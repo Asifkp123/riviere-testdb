@@ -10,6 +10,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -686,7 +687,7 @@ class ServiceReportScreen extends StatelessWidget {
                                 return InkWell(
                                   onTap: (){
                                     adPro.fetchInitialServiceRequests(
-                                      queryText: adPro.serviceRequestSearchQuery.text,
+                                      queryText: adPro.serviceRequestSearchQuery.text.trim(),
                                     );
                                   },
                                   child: Container(
@@ -827,14 +828,14 @@ class ServiceReportScreen extends StatelessWidget {
                         child:
                         // _buildDataTable(headingsForCustomerConsumption,
                         //     rowDataForCustomerConsumption, context),
-                        ServiceRequestReportTable(requests:adPro.filterServiceRequestReportList,),
+                        ServiceRequestReportTable(),
                       );
                     }
                   ),
 
                   Padding(
                     padding: const EdgeInsets.all(16),
-                    child: _buildPagination(rowDataForCustomerConsumption),
+                    child: Center(child: paginationWidget()),
                   ),
                 ],
               );
@@ -845,225 +846,169 @@ class ServiceReportScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
-    return GestureDetector(
-      onTap: () async {
-        DateTime? selectedDate = await showDatePicker(
-          context: context,
-          initialDate: DateTime.now(),
-          firstDate: DateTime(2000),
-          lastDate: DateTime(2100),
-        );
 
-        if (selectedDate != null) {
-          final dateProvider =
-              Provider.of<AdminWebProvider>(context, listen: false);
-          if (isFromDate) {
-            dateProvider.setFromDate(selectedDate);
-          } else {
-            dateProvider.setToDate(selectedDate);
-          }
-        }
-      },
-      child: Consumer<AdminWebProvider>(
-        builder: (context, dateProvider, child) {
-          String displayText = label;
-          final dateFormatter = DateFormat('MM/dd/yyyy');
-          if (isFromDate && dateProvider.fromDate != null) {
-            displayText = dateFormatter.format(dateProvider.fromDate!);
-          } else if (!isFromDate && dateProvider.toDate != null) {
-            displayText = dateFormatter.format(dateProvider.toDate!);
-          }
-
-          return Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(40, 12, 12, 12),
-                  child: Text(
-                    displayText,
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-                const Positioned(
-                  left: 12,
-                  top: 12,
-                  child: Icon(Icons.calendar_month_outlined,
-                      size: 20, color: Colors.black),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildDropdown(String hint) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          hint: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              hint,
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 14,
-              ),
-            ),
-          ),
-          items: [],
-          onChanged: (value) {},
-          isExpanded: true,
-          icon: const Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBalanceCard(String title, String value) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: blueEDFF,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: 14,
-                  fontWeight: wt600,
-                  color: black1111,
-                ),
-              )),
-          sizedBoxHT3,
-          Text(value,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: 16,
-                  fontWeight: wt600,
-                  color: black2129,
-                ),
-              )),
-        ],
-      ),
-    );
-  }
 }
 class ServiceRequestReportTable extends StatelessWidget {
-  final List<ServiceRequestModel> requests;
-
-  const ServiceRequestReportTable({super.key, required this.requests});
+  const ServiceRequestReportTable({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final serviceProvider = Provider.of<AdminProvider>(context);
+    final paginationProvider = Provider.of<PaginationProvider>(context);
     final DateFormat fmt = DateFormat('dd/MM/yyyy');
 
-    final rowDataForCustomerConsumption = requests.expand((req) {
-      final productsList = (req.products['items'] as List<dynamic>? ?? [])
-          .map((prod) => [
-        prod['PRODUCT_NAME'] ?? "",
-        prod['SALE_TYPE'] ?? "",
-        req.complaint,
-        req.complaintBrief,
-        req.customerName,
-        req.customerId,
-        req.region,
-        req.route,
-        req.salesMan,
-        req.pickupDate != DateTime(0) ? fmt.format(req.pickupDate) : "",
-        req.pendingDate != DateTime(0) ? fmt.format(req.pendingDate) : "",
-        req.postponedDate != DateTime(0) ? fmt.format(req.postponedDate) : "",
-        req.returnedDate != DateTime(0) ? fmt.format(req.returnedDate) : "",
-        req.servicedDate != DateTime(0) ? fmt.format(req.servicedDate) : "",
-      ])
-          .toList();
+    if (serviceProvider.isLoadingServiceRequest) {
+      return const Padding(
+        padding: EdgeInsets.all(32.0),
+        child: Center(
+          child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+        ),
+      );
+    }
 
-      if (productsList.isEmpty) {
-        productsList.add([
-          "",
-          "",
-          req.complaint,
-          req.complaintBrief,
-          req.customerName,
-          req.customerId,
-          req.region,
-          req.route,
-          req.salesMan,
-          req.pickupDate != DateTime(0) ? fmt.format(req.pickupDate) : "",
-          req.pendingDate != DateTime(0) ? fmt.format(req.pendingDate) : "",
-          req.postponedDate != DateTime(0) ? fmt.format(req.postponedDate) : "",
-          req.returnedDate != DateTime(0) ? fmt.format(req.returnedDate) : "",
-          req.servicedDate != DateTime(0) ? fmt.format(req.servicedDate) : "",
-        ]);
-      }
-
-      return productsList;
-    }).toList();
-
-    final headingsForCustomerConsumption = [
-      'Product',
-      'Product Type',
-      'Complaint',
-      'Complaint Brief',
-      'Customer Name',
-      'Customer ID',
-      'Region',
-      'Route',
-      'Salesman',
-      'Pickup Date',
-      'Pending Date',
-      'Postponed Date',
-      'Returned Date',
-      'Serviced Date',
-    ];
-
-    return _buildDataTable(headingsForCustomerConsumption, rowDataForCustomerConsumption, context);
-  }
-
-  Widget _buildDataTable(List<String> columns, List<List<dynamic>> rows, BuildContext context) {
-    final paginationProvider = Provider.of<PaginationProvider>(context);
-    final paginatedRows = paginationProvider.getPaginatedData(rows);
-
-    final startIndex = (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
+    if (serviceProvider.filterServiceRequestReportList.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(32.0),
+        child: Center(child: Text('No data available')),
+      );
+    }
 
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: DataTable(
-          border: TableBorder.all(color: Colors.grey.shade300),
-          columns: [
-            const DataColumn(label: Text('SL')),
-            ...columns.map((col) => DataColumn(label: Text(col))),
-          ],
-          rows: List.generate(
-            paginatedRows.length,
-                (index) => DataRow(cells: [
-              DataCell(Text('${startIndex + index + 1}')),
-              ...paginatedRows[index].map((cell) => DataCell(Text(cell))),
-            ]),
-          ),
+        child: Consumer<AdminProvider>(
+          builder: (context,adPro,_) {
+            return DataTable(
+              dataRowMinHeight: 40,
+              dataRowMaxHeight: double.infinity,
+              headingRowColor: MaterialStateProperty.all(blueF3FF),
+              border: TableBorder.all(color: Colors.white, width: 1.5),
+              columns: const [
+                DataColumn(label: Text('SL', style: _headerStyle)),
+                DataColumn(label: Text('Product', style: _headerStyle)),
+                DataColumn(label: Text('Product Type', style: _headerStyle)),
+                DataColumn(label: Text('Complaint', style: _headerStyle)),
+                DataColumn(label: Text('Complaint Brief', style: _headerStyle)),
+                DataColumn(label: Text('Customer Name', style: _headerStyle)),
+                DataColumn(label: Text('Customer ID', style: _headerStyle)),
+                DataColumn(label: Text('Region', style: _headerStyle)),
+                DataColumn(label: Text('Route', style: _headerStyle)),
+                DataColumn(label: Text('Salesman', style: _headerStyle)),
+                DataColumn(label: Text('Pickup Date', style: _headerStyle)),
+                DataColumn(label: Text('Pending Date', style: _headerStyle)),
+                DataColumn(label: Text('Postponed Date', style: _headerStyle)),
+                DataColumn(label: Text('Returned Date', style: _headerStyle)),
+                DataColumn(label: Text('Serviced Date', style: _headerStyle)),
+              ],
+              rows: List.generate(adPro.filterServiceRequestReportList.length, (index) {
+                final req = adPro.filterServiceRequestReportList[index];
+                    print(req.complaint);
+                    print("dskjvnkjnjndsf");
+                final productsList = (req.products['items'] as List<dynamic>? ?? [])
+                    .map((prod) => [
+                  prod['PRODUCT_NAME'] ?? "",
+                  prod['SALE_TYPE'] ?? "",
+                ])
+                    .toList();
+                if (productsList.isEmpty) {
+                  productsList.add(["", ""]);
+                }
+                print(req.complaint);
+                print("kjdnjdfkjndjfnjd");
+                return DataRow(
+                  color: MaterialStateProperty.all(
+                      index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
+                  cells: [
+                    DataCell(Text('${index + 1}', style: _cellStyle)),
+                    DataCell(Text(productsList.map((p) => p[0]).join(', '),
+                        style: _cellStyle)),
+                    DataCell(Text(productsList.map((p) => p[1]).join(', '),
+                        style: _cellStyle)),
+                    DataCell(Text(req.complaint, style: _cellStyle)),
+                    DataCell(Text(req.complaintBrief, style: _cellStyle)),
+                    DataCell(Text(req.customerName, style: _cellStyle)),
+                    DataCell(Text(req.customerId, style: _cellStyle)),
+                    DataCell(Text(req.region, style: _cellStyle)),
+                    DataCell(Text(req.route, style: _cellStyle)),
+                    DataCell(Text(req.salesMan, style: _cellStyle)),
+                    DataCell(Text(_formatDate(req.pickupDate, fmt),
+                        style: _cellStyle)),
+                    DataCell(Text(_formatDate(req.pendingDate, fmt),
+                        style: _cellStyle)),
+                    DataCell(Text(_formatDate(req.postponedDate, fmt),
+                        style: _cellStyle)),
+                    DataCell(Text(_formatDate(req.returnedDate, fmt),
+                        style: _cellStyle)),
+                    DataCell(Text(_formatDate(req.servicedDate, fmt),
+                        style: _cellStyle)),
+                  ],
+                );
+              }),
+            );
+          }
         ),
       ),
+    );
+  }
+
+  static const TextStyle _headerStyle = TextStyle(
+    color: black1111,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+  );
+
+  static const TextStyle _cellStyle = TextStyle(
+    color: Color(0xFF545454),
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+  );
+
+  static String _formatDate(DateTime? date, DateFormat fmt) {
+    return date != null ? fmt.format(date) : '';
+  }
+}
+
+class paginationWidget extends StatelessWidget {
+  const paginationWidget({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    // Replace YourProvider with your actual provider name
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        return FirestorePaginationWidget(
+          totalDocCount: provider.serviceRequestDocCount,
+          pageSize: provider.serviceRequestPageSize,
+          currentPageIndex: provider.serviceRequestCurrentPageIndex,
+          isLoading: provider.isLoadingServiceRequest,
+          callType: '',
+          onPageSelected: (pageIndex, callType) {
+            provider.fetchServiceRequestsAtPage(
+              pageIndex,
+              queryText: provider.serviceRequestSearchQuery.text,
+            );
+          },
+          onPreviousPage: () {
+            provider.fetchServiceRequestsAtPage(
+              provider.serviceRequestCurrentPageIndex - 1,
+              queryText: provider.serviceRequestSearchQuery.text,
+            );
+          },
+          onNextPage: (callType) {
+            provider.fetchServiceRequestsAtPage(
+              provider.serviceRequestCurrentPageIndex + 1,
+              queryText: provider.serviceRequestSearchQuery.text,
+            );
+          },
+          // Optional: Customize colors
+          selectedColor: const Color(0xFF3F9DFF),
+          unselectedColor: Colors.white,
+          borderColor: const Color(0xFF9B9B9B),
+          textColor: const Color(0xFF111111),
+          selectedTextColor: Colors.white,
+        );
+      },
     );
   }
 }
