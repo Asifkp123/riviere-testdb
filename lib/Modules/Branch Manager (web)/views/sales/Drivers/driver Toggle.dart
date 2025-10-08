@@ -140,8 +140,7 @@ class DriverToggle extends StatelessWidget {
                           builder: (context, gmValue, _) {
                             final selectedIndex = gmValue.selectedDriverBmIndex;
                             if (selectedIndex == 0) {
-                              BranchManagerProvider bmPro=Provider.of<BranchManagerProvider>(context,listen: false);
-                              bmPro.getActiveDriverForBm(regionId);
+
                               return DriverBuildActiveGrid(context);
                             } else if (selectedIndex == 1) {
                               return DriverVacationGrid(context);

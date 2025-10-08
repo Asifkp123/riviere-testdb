@@ -253,6 +253,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "SERVICE_REQUEST_ID": serviceRequestId,
         "CUSTOMER_ID": customerId,
         "REQUEST_STATUS": "PENDING", // Standardized casing
+        "DATE":DateFormat('yyyy-MM-dd').format(DateTime.now()),
         "CREATED_DATE": Timestamp.now(),
         "CREATED_AT": Timestamp.now(),
         "CREATED_DATE_MILLIS": DateTime
@@ -265,6 +266,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "SERVICE_PHOTO": photoUrl,
         "CUSTOMER_NAME": customerName,
         "CUSTOMER_PHONE": customerPhone,
+        "CUSTOMER_STATUS": customerData['CUSTOMER_STATUS'] ?? '',
+        "CUSTOMER_PHONE_NUMBERS": customerData['CUSTOMER_PHONE_NUMBERS'] ?? [],
         "CUSTOMER_CATEGORY": customerType,
         "DELIVERY_DAY": customerData['DELIVERY_DAY'] ?? '',
         "ROUTE": customerRoute,

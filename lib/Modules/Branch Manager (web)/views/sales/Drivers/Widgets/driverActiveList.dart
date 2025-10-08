@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 
+import '../../../../../../Constants/myColors.dart';
 import '../../../../Providers/branch_manager_provider.dart';
 
 Widget DriverBuildActiveGrid(BuildContext context) {
@@ -12,7 +13,25 @@ Widget DriverBuildActiveGrid(BuildContext context) {
   var width = MediaQuery.of(context).size.width;
   return Consumer<BranchManagerProvider>(
     builder: (context32,bmPro,child) {
-      return GridView.builder(
+      return bmPro.isLoadingDrivers?
+   const CircularProgressIndicator(
+     color: blue4E9E,
+   ):
+      bmPro.activeDriversList.isEmpty?
+      Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Text(
+            'No Data Found',
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey[600],
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ):
+        GridView.builder(
         itemCount: bmPro.activeDriversList.length,
         shrinkWrap: true,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

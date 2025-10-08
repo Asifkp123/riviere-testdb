@@ -129,6 +129,9 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         bmSalesProvider.fetchBranchWiseSalesMan();
         print(' IOJFOERIJFERF ');
         break;
+      case 5:
+        branchProvider.getActiveDriverForBm(widget.regionId);
+        break;
       case 9:
         branchProvider.clearDate('TICKET');
         branchProvider.fetchAllActivitiesTicketRaisedCount();
