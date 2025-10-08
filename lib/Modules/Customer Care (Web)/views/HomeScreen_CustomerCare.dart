@@ -534,13 +534,14 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                     InkWell(
                                       onTap: () async {
                                         carePro.fetchActivityRegions();
+                                        carePro.selectCategoryListing();
                                         // carePro.fetchInitalActivities("TICKET");
                                         carePro.fetchInitalActivities("PHONEORDER");
                                         carePro.fetchTicketCounts();
                                         carePro.fetchAllActivitiesTicketRaisedCount();
-                                        carePro.fetchAgentsData("",context);
-                                        carePro. selectedTabIndex = 0;
-                                        carePro.isActivityFilterActive = false;
+                                        // carePro.fetchAgentsData("",context);
+                                        // carePro. selectedTabIndex = 0;
+                                        // carePro.isActivityFilterActive = false;
                                         // callNext(const ActivitiesCustomTabCareWeb(), context);
                                         callNext(const ActivitiesNewStructure(), context);
                                       },
@@ -809,126 +810,132 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                     sizedBoxWT10,
                                     Consumer<SalesExecutiveProvider>(
                                         builder: (context26, salesProvider, child) {
-                                          return InkWell(
-                                            onTap: () async {
-                                              await carePro.getRegionsForAddNewCustomer();
-                                              if(carePro.regionList.isNotEmpty) {
+                                          return Column(
+                                            children: [
+                                              InkWell(
+                                                onTap: () async {
+                                                  await carePro.getRegionsForAddNewCustomer();
+                                                  if(carePro.regionList.isNotEmpty) {
 
-                                                salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
-                                                carePro.getCoupenProducts(carePro.regionList[0].regionName);
+                                                    salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+                                                    carePro.getCoupenProducts(carePro.regionList[0].regionName);
 
-                                              }
-                                              final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
-                                              final adminPro = Provider.of<AdminProvider>(context, listen: false);
-                                              mobPro.clearAll();
-                                              carePro.fetchAllProducts();
-                                              carePro.fetchCoupons();
-                                              carePro.changeTab(0);
-                                              carePro.cleardata();
-                                              carePro.jobrollSelectionFalse();
-                                              // carePro.selectedCustomerType = '';
-                                              // CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-                                              carePro.fetchRoutes(context,carePro.regionList.first.regionName);
-                                              carePro. fetchFiveGallonBottlePrice(carePro.regionList.first.regionName);
-                                              carePro. fetchBottlePriceCalculation("0");
-                                              carePro. fetchJobRolesForNewConnection();
-                                              adminPro.getSuppliers();
-                                              mobPro.setIsPrimaryWhatsapp(false);
-                                              carePro.getCoupenProducts(carePro.regionList.first.regionName);
+                                                  }
+                                                  final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+                                                  final adminPro = Provider.of<AdminProvider>(context, listen: false);
+                                                  mobPro.clearAll();
+                                                  carePro.fetchAllProducts();
+                                                  carePro.fetchCoupons();
+                                                  carePro.changeTab(0);
+                                                  carePro.cleardata();
+                                                  carePro.jobrollSelectionFalse();
+                                                  // carePro.selectedCustomerType = '';
+                                                  // CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                                                  carePro.fetchRoutes(context,carePro.regionList.first.regionName);
+                                                  carePro. fetchFiveGallonBottlePrice(carePro.regionList.first.regionName);
+                                                  carePro. fetchBottlePriceCalculation("0");
+                                                  carePro. fetchJobRolesForNewConnection();
+                                                  adminPro.getSuppliers();
+                                                  mobPro.setIsPrimaryWhatsapp(false);
+                                                  carePro.getCoupenProducts(carePro.regionList.first.regionName);
 
 
 
-                                              callNext(const AddNewCustomerScreen(), context);
-                                            },
-                                            child: Container(
-                                              width: width / 6.8,
-                                              height: height / 16,
-                                              decoration: BoxDecoration(
-                                                  color: whiteFFFF,
-                                                  borderRadius:
-                                                  BorderRadius.circular(8),
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color:
-                                                      Colors.grey.withOpacity(0.5),
-                                                      spreadRadius: -4,
-                                                      blurRadius: 13,
-                                                      offset: const Offset(0, 5),
-                                                    ),
-                                                  ]),
-                                              // color: whiteFFFF,
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                                children: [
-                                                  Image.asset(
-                                                    "assets/icons/NewCustomer.png",
-                                                    scale: 5.5,
+                                                  callNext(const AddNewCustomerScreen(), context);
+                                                },
+                                                child: Container(
+                                                  width: width / 6.8,
+                                                  height: height / 16,
+                                                  decoration: BoxDecoration(
+                                                      color: whiteFFFF,
+                                                      borderRadius:
+                                                      BorderRadius.circular(8),
+                                                      boxShadow: [
+                                                        BoxShadow(
+                                                          color:
+                                                          Colors.grey.withOpacity(0.5),
+                                                          spreadRadius: -4,
+                                                          blurRadius: 13,
+                                                          offset: const Offset(0, 5),
+                                                        ),
+                                                      ]),
+                                                  // color: whiteFFFF,
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                    children: [
+                                                      Image.asset(
+                                                        "assets/icons/NewCustomer.png",
+                                                        scale: 5.5,
+                                                      ),
+                                                      sizedBoxWT5,
+                                                      Text_Widget(
+                                                        text: "Add Customer",
+                                                        fontSize: font14,
+                                                        fontweight: wt700,
+                                                        color: black0000,
+                                                      )
+                                                    ],
                                                   ),
-                                                  sizedBoxWT5,
-                                                  Text_Widget(
-                                                    text: "Add Customer",
-                                                    fontSize: font14,
-                                                    fontweight: wt700,
-                                                    color: black0000,
-                                                  )
-                                                ],
+                                                ),
                                               ),
-                                            ),
+                                              const SizedBox(height: 20,),
+                                              InkWell(
+                                                onTap: () async {
+                                                  // print("calledsdfw2222");
+
+
+                                                  servicePro.resetPendingFilters();
+                                                  servicePro.fetchActivityRegions();
+                                                  servicePro.initializeTabOptions(context, 'home');
+                                                  servicePro.fetchCountOfTotalAgreements("NEW",'home',context);
+                                                  servicePro.fetchInitalPendingTasks("NEW",'home',context);
+                                                  servicePro.isAgreementFilterBool = false;
+
+                                                  callNext( const ServiceAgremenScreen(fromWhere: 'home',), context);
+                                                },
+                                                child: Container(
+                                                  width: width / 6.8,
+                                                  height: height / 16,
+                                                  decoration: BoxDecoration(
+                                                      color: whiteFFFF,
+                                                      borderRadius:
+                                                      BorderRadius.circular(8),
+                                                      boxShadow: [
+                                                        BoxShadow(
+                                                          color:
+                                                          Colors.grey.withOpacity(0.5),
+                                                          spreadRadius: -4,
+                                                          blurRadius: 13,
+                                                          offset: const Offset(0, 5),
+                                                        ),
+                                                      ]),
+                                                  // color: whiteFFFF,
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                    children: [
+                                                      Image.asset(
+                                                        "assets/icons/agreement.png",
+                                                        scale: 5.5,
+                                                      ),
+                                                      sizedBoxWT5,
+                                                      Text_Widget(
+                                                        text: "Agreements",
+                                                        fontSize: font14,
+                                                        fontweight: wt700,
+                                                        color: black0000,
+                                                      )
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+
+                                            ],
                                           );
                                         }
                                     ),
                                     sizedBoxWT10,
-                                    InkWell(
-                                      onTap: () async {
-                                        // print("calledsdfw2222");
-
-
-                                        servicePro.resetPendingFilters();
-                                        servicePro.fetchActivityRegions();
-                                        servicePro.initializeTabOptions(context, 'home');
-                                        servicePro.fetchCountOfTotalAgreements("NEW",'home',context);
-                                      servicePro.fetchInitalPendingTasks("NEW",'home',context);
-                                        servicePro.isAgreementFilterBool = false;
-
-                                        callNext( const ServiceAgremenScreen(fromWhere: 'home',), context);
-                                      },
-                                      child: Container(
-                                        width: width / 6.8,
-                                        height: height / 16,
-                                        decoration: BoxDecoration(
-                                            color: whiteFFFF,
-                                            borderRadius:
-                                            BorderRadius.circular(8),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color:
-                                                Colors.grey.withOpacity(0.5),
-                                                spreadRadius: -4,
-                                                blurRadius: 13,
-                                                offset: const Offset(0, 5),
-                                              ),
-                                            ]),
-                                        // color: whiteFFFF,
-                                        child: Row(
-                                          mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                          children: [
-                                            Image.asset(
-                                              "assets/icons/agreement.png",
-                                              scale: 5.5,
-                                            ),
-                                            sizedBoxWT5,
-                                            Text_Widget(
-                                              text: "Agreements",
-                                              fontSize: font14,
-                                              fontweight: wt700,
-                                              color: black0000,
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                    ),
                                     sizedBoxWT10,
 
                                     InkWell(
