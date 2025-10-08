@@ -35,7 +35,9 @@ class SalesReportModelForSe {
   double card;
   double coupon;
   double credit;
-
+  double couponBook; //
+  double couponAmountBook;
+  Map<String, dynamic> couponData;
   SalesReportModelForSe({
     required this.customerId,
     required this.customerName,
@@ -66,6 +68,9 @@ class SalesReportModelForSe {
     required this.card,
     required this.coupon,
     required this.credit,
+    required this.couponBook,
+    required this.couponAmountBook,
+    required this.couponData,
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
     facility: 0,
@@ -162,6 +167,9 @@ class SalesReportModelForSe {
       card: (map["CARD"] ?? 0).toDouble(),
       coupon: (map["COUPON"] ?? 0).toDouble(),
       credit: (map["CREDIT"] ?? 0).toDouble(),
+      couponBook: (map["COUPON"] ?? 0).toDouble(),
+      couponAmountBook: (map["COUPON_AMOUNT"] ?? 0).toDouble(),
+      couponData: map["COUPON_DATA"] ?? {},
 
     );
   }

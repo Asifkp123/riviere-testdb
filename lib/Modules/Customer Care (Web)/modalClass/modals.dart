@@ -444,11 +444,11 @@ class ServiceRequestModel{
  final String region;
  final String route;
  final String salesMan;
- final DateTime pickupDate;
- final DateTime pendingDate;
- final DateTime postponedDate;
- final DateTime servicedDate;
- final DateTime returnedDate;
+ final DateTime? pickupDate;
+ final DateTime? pendingDate;
+ final DateTime? postponedDate;
+ final DateTime? servicedDate;
+ final DateTime? returnedDate;
 
   ServiceRequestModel({
     this.serialNumber,
@@ -460,30 +460,38 @@ class ServiceRequestModel{
     required this.region,
     required this.route,
     required this.salesMan,
-    required this.pickupDate,
-    required this.pendingDate,
-    required this.postponedDate,
-    required this.servicedDate,
-    required this.returnedDate,
+     this.pickupDate,
+     this.pendingDate,
+     this.postponedDate,
+     this.servicedDate,
+     this.returnedDate,
   } );
 
-  factory ServiceRequestModel.fromMap(Map<String,dynamic>map){
+  factory ServiceRequestModel.fromMap(Map<String,dynamic> map) {
+    DateTime? getDate(dynamic ts) {
+      if (ts == null) return null;
+      if (ts is Timestamp) return ts.toDate();
+      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is DateTime) return ts;
+      return null;
+    }
 
     return ServiceRequestModel(
-      complaint: map["COMPLAINT_TITLE"]??"",
-      complaintBrief: map["COMPLAINT_DETAILS"]??"",
-      customerName: map["CUSTOMER_NAME"]??"",
-      customerId: map["CUSTOMER_ID"]??"",
-      region: map["REGION"]??"",
-      route: map["ROUTE"]??"",
-      salesMan: map["PICKED_UP_BY"]??"",
-      pickupDate:(map['PICKED_UP_TIMESTAMP'] as Timestamp).toDate(),
-      pendingDate: (map['PENDING_TIMESTAMP'] as Timestamp).toDate(),
-      postponedDate: (map['POSTPONED_DATE_TIME'] as Timestamp).toDate(),
-      servicedDate: (map['SERVICE_TIME'] as Timestamp).toDate(),
-      returnedDate: (map['RETURNED_TIME'] as Timestamp).toDate(),
+      complaint: map["COMPLAINT"] ?? map["COMPLAINT_TITLE"] ?? "",
+      complaintBrief: map["COMPLAINT_BRIEF"] ?? map["COMPLAINT_DETAILS"] ?? "",
+      customerName: map["CUSTOMER_NAME"] ?? "",
+      customerId: map["CUSTOMER_ID"] ?? "",
+      region: map["REGION"] ?? "",
+      route: map["ROUTE"] ?? map["ROUTE_NUMBER"] ?? "",
+      salesMan: map["PICKED_UP_BY"] ?? "",
+      pickupDate: getDate(map['PICKED_UP_TIMESTAMP'] ?? map['CREATED_AT']),
+      pendingDate: getDate(map['PENDING_TIMESTAMP']),
+      postponedDate: getDate(map['POSTPONED_DATE_TIME']),
+      servicedDate: getDate(map['SERVICE_TIME']),
+      returnedDate: getDate(map['RETURNED_TIME']),
       products: Map<String, dynamic>.from(map["PRODUCTS"] ?? {}),
     );
   }
+
 
 }
