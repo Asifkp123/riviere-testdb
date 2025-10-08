@@ -2514,6 +2514,10 @@ print("ndjsfnindsiufuids $currentUserId");
   }
 
   void setEditedPrice(String productId, double newPrice, {bool updateController = true}) {
+
+    if (newPrice < 8 || newPrice > 10) {
+      return; // Ignore out-of-range values
+    }
     final index = petBottlesWithTissueList.indexWhere((p) => p.productId == productId);
     if (index == -1) return;
 

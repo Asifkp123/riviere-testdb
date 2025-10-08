@@ -135,11 +135,35 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                         ),
                                       ),
                                       onChanged: (value) {
+                                        // If the field is empty, set it to 10
+                                        if (value.isEmpty) {
+                                          item.priceController.text = '10';
+                                          item.priceController.selection = TextSelection.fromPosition(
+                                              const TextPosition(offset: 2)); // cursor at end
+                                          salesmanPro.setEditedPrice(item.productId, 10, updateController: false);
+                                          return;
+                                        }
+
+                                        // Parse the number
                                         double? newPrice = double.tryParse(value);
-                                        if (newPrice != null) {
+                                        if (newPrice == null) return; // invalid input, ignore
+                                        if (newPrice < 8) {
+                                          item.priceController.text = '8.0';
+                                          item.priceController.selection = TextSelection.fromPosition(
+                                              const TextPosition(offset: 1));
+                                          salesmanPro.setEditedPrice(item.productId, 8, updateController: false);
+                                        } else if (newPrice > 10) {
+                                          item.priceController.text = '10.0';
+                                          item.priceController.selection = TextSelection.fromPosition(
+                                              const TextPosition(offset: 2));
+                                          salesmanPro.setEditedPrice(item.productId, 10, updateController: false);
+                                        } else {
+                                          // Valid input within 8-10
                                           salesmanPro.setEditedPrice(item.productId, newPrice, updateController: false);
                                         }
                                       },
+
+
                                     ),
                                     ),
 
