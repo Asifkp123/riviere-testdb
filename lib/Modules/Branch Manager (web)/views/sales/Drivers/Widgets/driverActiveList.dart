@@ -14,10 +14,15 @@ Widget DriverBuildActiveGrid(BuildContext context) {
   return Consumer<BranchManagerProvider>(
     builder: (context32,bmPro,child) {
       return bmPro.isLoadingDrivers?
-   const CircularProgressIndicator(
-     color: blue4E9E,
+   const Center(
+     child: Padding(
+       padding: EdgeInsets.all(12),
+       child: CircularProgressIndicator(
+         color: blue4E9E,
+       ),
+     ),
    ):
-      bmPro.activeDriversList.isEmpty?
+      bmPro.driversListForBm.isEmpty?
       Center(
         child: Padding(
           padding: const EdgeInsets.all(20.0),
@@ -32,7 +37,7 @@ Widget DriverBuildActiveGrid(BuildContext context) {
         ),
       ):
         GridView.builder(
-        itemCount: bmPro.activeDriversList.length,
+        itemCount: bmPro.driversListForBm.length,
         shrinkWrap: true,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 1,
@@ -41,7 +46,7 @@ Widget DriverBuildActiveGrid(BuildContext context) {
           mainAxisExtent: 177,
         ),
         itemBuilder: (context, index) {
-          var item =bmPro.activeDriversList[index];
+          var item =bmPro.driversListForBm[index];
           return InkWell(
             onTap: () => provider.showDriverActiveDetailScreen(),
             child: Container(

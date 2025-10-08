@@ -9,6 +9,7 @@ import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../Providers/branch_manager_provider.dart';
+import '../Provider/branchManager_sales_provider.dart';
 import 'Widgets/driverActiveList.dart';
 import 'Widgets/driverLeaveList.dart';
 import 'Widgets/driverVacationList.dart';
@@ -53,7 +54,7 @@ class DriverToggle extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 8),
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
                                 height: 55,
                                 decoration: BoxDecoration(
                                     color: Colors.transparent,
@@ -61,37 +62,33 @@ class DriverToggle extends StatelessWidget {
                                     border: Border.all(
                                         color: CupertinoColors.inactiveGray
                                             .withOpacity(0.34))),
-                                child: Center(
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: _buildToggleButton(
-                                          context,
-                                          0,
-                                          'Active',
-                                          count: 50,
-                                        ),
+                                child: Consumer<BranchManagerProvider>(
+                                  builder: (context23,bmPro,child) {
+                                    return Center(
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: _buildToggleButton(
+                                              context,
+                                              0,
+                                              'Active',regionId,
+                                              count: bmPro.activeDriversCount,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: _buildToggleButton(
+                                              context,
+                                              1,
+                                              'Vacation',regionId,
+                                              count: bmPro.vacationDriversCount,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                        ],
                                       ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: _buildToggleButton(
-                                          context,
-                                          1,
-                                          'Vacation',
-                                          count: 50,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: _buildToggleButton(
-                                          context,
-                                          2,
-                                          'Leave',
-                                          count: 50,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                    );
+                                  }
                                 ),
                               ),
                             ),
@@ -140,7 +137,6 @@ class DriverToggle extends StatelessWidget {
                           builder: (context, gmValue, _) {
                             final selectedIndex = gmValue.selectedDriverBmIndex;
                             if (selectedIndex == 0) {
-
                               return DriverBuildActiveGrid(context);
                             } else if (selectedIndex == 1) {
                               return DriverVacationGrid(context);
@@ -162,14 +158,25 @@ class DriverToggle extends StatelessWidget {
     );
   }
 
-  Widget _buildToggleButton(BuildContext context, int index, String text,
-      {int? count}) {
+  Widget _buildToggleButton(BuildContext context, int index, String text, String regionId,{int? count}) {
     final branchController = Provider.of<BranchProvider>(context);
     final isSelected = branchController.selectedDriverBmIndex == index;
 
     return GestureDetector(
       onTap: () {
+        BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
         branchController.updateSelectedDriverBmIndex(index);
+        switch(index){
+          case 1:
+            branchProvider.getDriversForBm(regionId, statusType: "ACTIVE");
+            break;
+          case 2:
+            branchProvider.getDriversForBm(regionId, statusType: "On Vacation");
+            break;
+
+          default:
+            break;
+        }
       },
       child: Container(
         height: 37,

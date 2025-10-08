@@ -2392,23 +2392,35 @@ selectedRouteForVacationCustomer(String route){
 
 
   /// fetch driver
-  List<StaffDetailsClass> activeDriversList = [];
+  List<StaffDetailsClass> driversListForBm = [];
   bool isLoadingDrivers = false;
   loadingDriverLoader(bool value){
     isLoadingDrivers=value;
     notifyListeners();
   }
-  Future<void> getActiveDriverForBm(String regionId,) async {
+  int activeDriversCount=0;
+  int vacationDriversCount=0;
+  Future<void> getDriversForBm(String regionId, {required String statusType}) async {
     loadingDriverLoader(true);
-    try {
-      activeDriversList.clear();
 
-      var data = await db
+    try {
+      driversListForBm.clear();
+
+      // Choose the query based on statusType
+      var query = db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-          .where("STATUS", isEqualTo: "ACTIVE")
-          .where("STAFF_REGION_ID", isEqualTo: regionId)
-          .get();
+          .where("STAFF_REGION_ID", isEqualTo: regionId);
+
+      if (statusType == "ACTIVE") {
+        query = query.where("STATUS", isEqualTo: "ACTIVE");
+      } else if (statusType == "On Vacation") {
+        query = query.where("VACATION_STATUS", isEqualTo: "On Vacation");
+      }
+
+      var data = await query.get();
+
+      int count = 0;
 
       if (data.docs.isNotEmpty) {
         for (var element in data.docs) {
@@ -2419,17 +2431,16 @@ selectedRouteForVacationCustomer(String route){
 
           if (map["STAFF_ROUTE"] is List) {
             routes = List<String>.from(map["STAFF_ROUTE"]);
-          }
-          else if (map["STAFF_ROUTE"] != null) {
+          } else if (map["STAFF_ROUTE"] != null) {
             routes = [map["STAFF_ROUTE"].toString()];
           }
 
           if (map["STAFF_ROUTE_ID"] is List) {
             routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
-          }
-          else if (map["STAFF_ROUTE_ID"] != null) {
+          } else if (map["STAFF_ROUTE_ID"] != null) {
             routeIds = [map["STAFF_ROUTE_ID"].toString()];
           }
+
           String addedDate = '';
           if (map['ADDED_TIME'] != null) {
             if (map['ADDED_TIME'] is Timestamp) {
@@ -2438,6 +2449,7 @@ selectedRouteForVacationCustomer(String route){
               addedDate = map['ADDED_TIME'];
             }
           }
+
           String vacationFrom = '';
           String vacationTo = '';
 
@@ -2448,11 +2460,10 @@ selectedRouteForVacationCustomer(String route){
           if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
             vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
           }
-          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
 
           StaffDetailsClass staff = StaffDetailsClass(
             map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-            map['SECTION'] ??'',
+            map['SECTION'] ?? '',
             map['TRANSFER_TO_ROUTE_ID'] ?? '',
             map["STAFF_JOB_ROLE"]?.toString() ?? '',
             map["STAFF_ID"]?.toString() ?? '',
@@ -2464,22 +2475,31 @@ selectedRouteForVacationCustomer(String route){
             map["STAFF_IMAGE"]?.toString() ?? '',
             map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
             map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
-            map['STAFF_LATITUDE'] ?.toString() ?? '',
+            map['STAFF_LATITUDE']?.toString() ?? '',
             map['STAFF_LONGITUDE']?.toString() ?? '',
             routes,
             routeIds,
             map["ACTIVE_CUSTOMER"]?.toString() ?? '',
             map['VACATION_STATUS'] ?? '',
-            addedDate, vacationFrom,
+            addedDate,
+            vacationFrom,
             vacationTo,
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
           );
-          activeDriversList.add(staff);
+
+          driversListForBm.add(staff);
+          count++;
         }
-      } else {
-        print("No Driver records found in Firebase");
       }
+
+      if (statusType == "ACTIVE") {
+        activeDriversCount = count;
+      } else if (statusType == "On Vacation") {
+        vacationDriversCount = count;
+      }
+
+      notifyListeners();
     } catch (e) {
       print("Error fetching Driver details: $e");
     } finally {
@@ -2489,6 +2509,5 @@ selectedRouteForVacationCustomer(String route){
       });
     }
   }
-
 
 }
