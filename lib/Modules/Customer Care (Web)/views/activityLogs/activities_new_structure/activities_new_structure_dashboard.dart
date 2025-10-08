@@ -1,3 +1,4 @@
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,11 +9,13 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart' as myColors;
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Controllers/pendingTasksProvider.dart';
+import '../../../Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
 import '../../../modalClass/activityModel.dart';
 
 
@@ -387,272 +390,411 @@ class TopHeader extends StatelessWidget {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
     return Consumer3<PendingTasksProvider,CustomerCareWebMainProvider,MainProvider>(
-      builder: (context,care2,val4,mProvider,child) {
+      builder: (context,care2,carePro,mProvider,child) {
         return Container(
           padding: const EdgeInsets.all(16),
           color: Colors.white,
           child: Row(
             children: [
-              // Search bar
-              Expanded(
-                child:
-
-                Container(
-                  // width: width / 6.99,
-                  width: width / 7.4,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: const Color(0xfff9B9B9B)),                                      // boxShadow: [
-                    //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                    //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                    // ],
+              SizedBox(
+                height: 40,
+                width: 210,
+                child: TextFormField(
+                  controller:carePro. activitySearchNewController,
+                  onChanged: (value) {
+                    carePro.activitySearchController.text = value;
+                  },
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search, color: Colors.grey, size: 20),
+                    hintText: "Search Customer Name , Id",
+                    hintStyle: GoogleFonts.poppins(
+                      color: const Color(0xFF545454),
+                      fontWeight: FontWeight.w500,
+                      fontSize: width/125,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide(color: Colors.grey.shade400),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide(color: Colors.grey.shade400),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: const BorderSide(color: Colors.blue),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   ),
-                  child: TextFormField(
-                    // controller: provider.pendingSearchController,
-                    decoration: InputDecoration(
-                      prefixIcon: Icon(Icons.search, color: Colors.grey, size: width / 70),
-                      hintText: "Search Customer Name, ID",
-                      hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
+                ),
+              ),
+              const SizedBox(width: 10),
+              GestureDetector(
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: const Text(" Date  "),
+                      content: SizedBox(
+                        height: 300,
+                        width: 300,
+                        child: SfDateRangePicker(
+                            selectionMode: DateRangePickerSelectionMode.range,
+                            onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                              if (args.value is PickerDateRange) {
+                                carePro.setActivityAllDate(args);
+                              }
+                            },
+                            initialSelectedRange: PickerDateRange(carePro.fromDate, carePro.toDate),
+                            maxDate: DateTime.now()
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () {
+                            carePro.setActivityAllDateClear();
+                            finish(context);
+                          },
+                          child: const Text("Clear"),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text("OK"),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+                child: Container(
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey.shade400,width: 1),
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.calendar_month, size: 16, color: Colors.black),
+                      const SizedBox(width: 5),
+                      Text(
+                        carePro.fromDate != null && carePro.toDate != null
+                            ? "${carePro.fromDate!.day}/${carePro.fromDate!.month}/${carePro.fromDate!.year} - ${carePro.toDate!.day}/${carePro.toDate!.month}/${carePro.toDate!.year}"
+                            : " Date ",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: carePro.fromDate != null && carePro.toDate != null ? Colors.black : const Color(0xFF545454),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              // Region Dropdown
+              Container(
+                width: 142,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: Colors.grey.shade400,width: 1),
+                  // boxShadow: [
+                  //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                  //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                  // ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Center(
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton2<dynamic>(
+                        iconStyleData: IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
+                        ),
+                        isExpanded: true,
+                        items: carePro.dateRanges.map((item) {
+                          return DropdownMenuItem(
+                            value: item,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
+                                const Divider(color: clF2F2F2, thickness: 1),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                        value: carePro.selectedWeek,
+                        onChanged: (value) {
+                          carePro.selectCusWeekDate(value);
+                          carePro.weekClear();
+                        },
+                        buttonStyleData: ButtonStyleData(width: width / 8),
+                        dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                        menuItemStyleData: MenuItemStyleData(height: height / 12),
+                        selectedItemBuilder: (BuildContext context) {
+                          return carePro.dateRanges.map((item) {
+                            return Container(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                item,
+                                style: GoogleFonts.poppins(
+                                  color: carePro.selectedWeek == "Select Week" ? const Color(0xFF545454) : Colors.black,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: width / 125,
+                                ),
+                              ),
+                            );
+                          }).toList();
+                        },
+                        onMenuStateChange: (isOpen) {
+                          if (!isOpen) {}
+                        },
+                      ),
                     ),
                   ),
                 ),
-
-
               ),
-              const SizedBox(width: 10),
-
-              Consumer<PendingTasksProvider>(
-                  builder: (context,pendPro,child) {
-                    return Row(
-                      children: [
-
-                        GestureDetector(
-                          onTap: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: const Text(" Date ",style:
-                                TextStyle(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 14,
-
-                                  color: Colors.black,
-                                )
-
-                                ),
-                                content: SizedBox(
-                                  height: 300,
-                                  width: 300,
-                                  child: SfDateRangePicker(
-
-                                    // maxDate: mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" && mProvider.selectedSecondNotifier.value=="New Customer"?DateTime.now():DateTime(2100),
-                                    selectionMode: DateRangePickerSelectionMode.range,
-                                    onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                                      if (args.value is PickerDateRange) {
-                                        pendPro.setActivityAllDate(args);
-                                      }
-                                    },
-                                    initialSelectedRange: PickerDateRange(pendPro.fromDate, pendPro.toDate),
-                                    maxDate: DateTime.now(),
-                                  ),
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    child: const Text("OK"),
-                                  ),
-                                  TextButton(
-                                    onPressed: () {
-                                      pendPro.setActivityAllDateClear();
-                                    },
-                                    child: const Text("Clear"),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                          child: Container(
-                            height: 40,
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: const Color(0xfff9B9B9B)),
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            child: Row(
+              sizedBoxWT10,
+              Container(
+                width: width / 9.3,
+                height:40,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: Colors.grey.shade400,width: 1),
+                  // boxShadow: [
+                  //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                  //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                  // ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Center(
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton2<dynamic>(
+                        iconStyleData: IconStyleData(
+                          icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
+                        ),
+                        isExpanded: true,
+                        items: [
+                          "Select Month",
+                          "January",
+                          "February",
+                          "March",
+                          "April",
+                          "May",
+                          "June",
+                          "July",
+                          "August",
+                          "September",
+                          "October",
+                          "November",
+                          "December"
+                        ].map((item) {
+                          return DropdownMenuItem(
+                            value: item,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(Icons.calendar_month, size: 16, color: Colors.black),
-                                const SizedBox(width: 5),
-                                Text(
-                                  pendPro.fromDate != null && pendPro.toDate != null
-                                      ? "${pendPro.fromDate!.day}/${pendPro.fromDate!.month}/${pendPro.fromDate!.year} - ${pendPro.toDate!.day}/${pendPro.toDate!.month}/${pendPro.toDate!.year}"
-                                      : " Date ",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: pendPro.fromDate != null && pendPro.toDate != null ? Colors.black : myColors.grey9B9B,
-                                  ),
-                                ),
+                                Text(item, style: TextStyle(fontSize: width / 125,
+                                    color:  Colors.black
+                                )),
+                                const Divider(color: clF2F2F2, thickness: 1),
                               ],
                             ),
-                          ),
+                          );
+                        }).toList(),
+                        value: carePro.selectedActivityMonth,
+                        style: GoogleFonts.poppins(
+                            color: carePro.selectedActivityMonth =="Select Month" ? const Color(0xFF545454):Colors.black
                         ),
-                        const SizedBox(width: 10),
-                        Row (
-                          children: [
-
-                            // sizedBoxWT5,
-                            Consumer<PendingTasksProvider>(
-                              builder: (context, value100, child) {
-                                return buildDropdownField(
-                                    'Region',
-                                    value100.regionModelList.map((e) => e.regionName).toList(),
-                                    value100.selectedPendingTaskRegion,
-                                        (value) {
-                                      value100.selectedPendingTaskRegion.value = value;
-                                      value100.fetchRoutesByRegion(value!);
-                                      // print("Selected status: $value");
-                                    },
-                                    120,
-                                    40,
-                                    baseFontSize,
-                                    20//baseIconSize,
-                                );
-                              },
-                            ),
-                            // sizedBoxWT5,
-
-                            const SizedBox(width: 10),
-                            Consumer<PendingTasksProvider>(
-                              builder: (context, value123, child) {
-                                return buildDropdownField(
-                                    'Route',
-                                    value123.routeList,
-                                    value123.selectedPendingTaskRoute,
-                                        (value) {
-                                      value123.setSelectedRoute(value); // Use the provider method to update the value
-                                      // print("Selected status: $value");
-                                    },
-                                    120,
-                                    40,
-                                    baseFontSize,
-                                    20//baseIconSize,
-
-                                );
-                              },
-                            ),
-
-
-                            Consumer3<PendingTasksProvider,CustomerCareWebMainProvider,MainProvider>(
-                                builder: (context,care2,val4,mProvider,child) {
-                                  print( mProvider.selectedCategoryNotifier.value);
-                                  print(" mProvider.selectedCategoryNotifier.value");
-                                  return
-                                    mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" &&
-                                        mProvider.selectedSecondNotifier.value == "Phone Orders" ?
-                                    Row(
-                                      children: [
-                                        const SizedBox(width: 10),
-                                        buildProductDropdownField(
-                                          'Products',
-                                          val4.allProductNames, // List of categories
-                                          val4.selectedProductName, // ValueNotifier for selected category
-                                              (value) {
-                                            // val4.selectedProductName.value = value; // Update selected category
-                                            val4.selectedProductName.value = value; // Update selected category
-                                          },
-                                          110, // Width
-                                          40, // Height
-                                          baseFontSize, // Font size
-                                          16, // Icon size
-                                        ),
-                                      ],
-                                    ):const SizedBox();
-                                }
-                            )
-
-                          ],
-                        ),
-
-                      ],
-                    );
-                  }
-              ),
-              const SizedBox(width: 16),
-
-              Row(
-                children: [
-                  // sizedBoxWT5,
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                    ),
-                    onPressed: () {
-                      care2.fetchInitalPendingTasks( care2.selectedCallTypeNotifier.value! ,context);
-                    },
-                    child: Container(
-                      width: 100,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: care2.isPendingTskFilterActive?myColors.blue3F9D:myColors.clr818181,
-                        borderRadius: BorderRadius.circular(28),
-                        // boxShadow: [
-                        //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                        //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                        // ],
-                      ),
-                      child:  Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // Icon(Icons.search, color: whiteFFFF,size: 15, ),
-                          // sizedBoxWT5,
-                          Text_Widget(text: "Apply", fontSize: 14, fontweight: wt500, color: Colors.white),
-                        ],
+                        onChanged: (value) {
+                          carePro.selectMonth(value);
+                          carePro.monthClear();
+                        },
+                        buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
+                        dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                        menuItemStyleData: const MenuItemStyleData(),
+                        selectedItemBuilder: (BuildContext context) {
+                          return [
+                            "Select Month",
+                            "January",
+                            "February",
+                            "March",
+                            "April",
+                            "May",
+                            "June",
+                            "July",
+                            "August",
+                            "September",
+                            "October",
+                            "November",
+                            "December"
+                          ].map((item) {
+                            return Container(
+                              height: height / 18,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                item,
+                                style: GoogleFonts.poppins(
+                                  color: carePro.selectedActivityMonth == "Select Month" ? const Color(0xFF545454) : Colors.black,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: width / 125,
+                                ),
+                              ),
+                            );
+                          }).toList();
+                        },
+                        onMenuStateChange: (isOpen) {
+                          if (!isOpen) {}
+                        },
                       ),
                     ),
                   ),
-                  sizedBoxWT5,
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                        elevation: 0,
-                        padding: EdgeInsets.zero,
-                        // shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        shape: const CircleBorder()
-                    ),
-                    onPressed: () {
-                      try {
-                        care2.resetAndFetchPendingTaskProvider( care2.selectedCallTypeNotifier.value!,context);
-                      } catch (e, stack) {
-                        print('Error in resetPendingFilters: $e\n$stack');
-                      }
-                    },
-                    child: Container(
-                      width:40,
-                      height: height / 17,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: myColors.blue3F9D,
-                        // boxShadow: [
-                        //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                        //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                        // ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+
+                      // sizedBoxWT5,
+                      buildDropdownField(
+                        'Select region',
+                        carePro.activityRegionList.map((e) => e.regionName).toList(),
+                        carePro.selectedActivityRegion,
+                            (value) {
+                          carePro.selectedActivityRegionn = value;
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            carePro.fetchRoutesByRegion(value!);
+                          });
+                          print("Selected status: $value");
+                        },
+                        width / 9.3,
+                        height / 17,
+                        width / 125,
+                        16,
                       ),
-                      child: const Icon(Icons.replay, color: myColors.whiteFFFF, size: 20),
-                    ),
+                      sizedBoxWT5,
+                      buildDropdownField(
+                        ' Route',
+                        carePro.routeList,
+                        carePro.selectedActivityRoute,
+                            (value) {
+                          carePro.selectedActivityRoutee = value;
+
+
+
+                        },
+                        100,
+                        height / 17,
+                        width / 125,
+                        16,
+                      ),
+
+                      const SizedBox(width: 10),
+
+                      carePro. tabOptions[ carePro. selectedTabIndex]['label']=="Phone Orders"?
+                      buildProductDropdownField(
+                        'Products',
+                        carePro.allProductNames, // List of categories
+                        carePro.selectedProductName, // ValueNotifier for selected category
+                            (value) {
+                          carePro.selectedProductName.value = value; // Update selected category
+                        },
+                        110, // Width
+                        40, // Height
+                        width / 125, // Font size
+                        16, // Icon size
+                      ):const SizedBox(),
+
+                      carePro.tabOptions[ carePro. selectedTabIndex]['label']=="Tickets Raised"?
+                      // Call the widget
+                      buildComplaintTypeDropdownField(
+                        'Complaint',
+                        carePro.complaintTypes, // List of ComplaintType objects
+                        carePro.selectedComplaintType, // ValueNotifier for selected complaint type
+                            (value) {
+                          carePro.selectedComplaintType.value = value; // Update selected complaint type
+                        },
+                        110, // Width
+                        40, // Height
+                        width / 125,
+                        16, // Icon size
+                      ):SizedBox(),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      sizedBoxWT10,
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
+                          padding: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                        ),
+                        onPressed: () {
+                          carePro.fetchInitalActivitySearch(carePro.selectedCategory);
+                        },
+                        child: Container(
+                          width: 80,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: carePro.isActivityFilterActive?blue3F9D:Colors.grey,
+                            borderRadius: BorderRadius.circular(28),
+                            // boxShadow: [
+                            //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                            //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                            // ],
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              // const Icon(Icons.search, color: whiteFFFF,size: 15, ),
+                              // sizedBoxWT5,
+                              Text_Widget(text: "Apply", fontSize: width / 118, fontweight: wt500, color: Colors.white),
+                            ],
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT10,
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                            elevation: 0,
+                            padding: EdgeInsets.zero,
+                            // shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                            shape: const CircleBorder()
+                        ),
+                        onPressed: () {
+
+
+                          carePro.clearActivityController();
+
+                          carePro.resetAndFetchActivities(carePro.selectedCategory);
+                        },
+                        child: Container(
+                          width:50,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: blue3F9D,
+                            // boxShadow: [
+                            //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                            //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                            // ],
+                          ),
+                          child: Icon(Icons.replay, color: whiteFFFF, size: width / 60),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-
-
-
-
-              // Filter buttons
-
-              const SizedBox(width: 16),
 
             ],
           ),
@@ -691,148 +833,255 @@ class StatusSummaryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    double width = MediaQuery.of(context).size.width;
+    double height = MediaQuery.of(context).size.height;
 
-double width = MediaQuery.of(context).size.width;
-double height = MediaQuery.of(context).size.height;
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context, provider, child) {
+        // Fetch counts based on selected category
+        String selectedCategory = provider.selectedCategory;
+        Map<String, dynamic> counts = _getCountsForCategory(selectedCategory, provider);
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      color: Colors.white,
-      child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Container(
-          height: height/16.5,
-          width: width/6,
-          decoration: BoxDecoration(
-              color: myColors.blueF3FF,
-              borderRadius: BorderRadius.circular(8)
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(5),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Center(child: Text_Widget(text: "Total Tickets Raised", fontSize: width/100,fontweight: FontWeight.w500,)),
-                sizedBoxWT30,
-                // Text_Widget(text: val.ticketRaisedCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                Text_Widget(text:"7", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-              ],
-            ),
-          ),
-        ),
-        sizedBoxWT5,
-        Container(
-          height: height/16.5,
-          width: width/5,
-          decoration: BoxDecoration(
-              color: blueF3FF,
-              borderRadius: BorderRadius.circular(8)
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(5),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Center(child: Text_Widget(text: "Completed", fontSize: width/100,fontweight: FontWeight.w500,)),
-                sizedBoxWT30,
-                // Text_Widget(text: val.ticketRaised_ResolvedCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                Text_Widget(text:"6", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-              ],
-            ),
-          ),
-        ),
-        sizedBoxWT5,
-        Container(
-          height: height/16.5,
-          width: width/6,
-          decoration: BoxDecoration(
-              color: blueF3FF,
-              borderRadius: BorderRadius.circular(8)
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(5),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Center(child: Text_Widget(text: "Attending", fontSize: width/100,fontweight: FontWeight.w500,)),
-                sizedBoxWT30,
-                // Text_Widget(text: val.ticketRaised_AttendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                Text_Widget(text: "5", fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-              ],
-            ),
-          ),
-        ),
-        sizedBoxWT5,
-        Container(
-          height: height/16.5,
-          width: width/6,
-          decoration: BoxDecoration(
-              color: blueF3FF,
-              borderRadius: BorderRadius.circular(8)
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(5),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Center(child: Text_Widget(text: "Pending", fontSize: width/100,fontweight: FontWeight.w500,)),
-                sizedBoxWT30,
-                // Text_Widget(text:  pendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                Text_Widget(text:
+        return Container(
+          padding: const EdgeInsets.all(16),
+          color: Colors.white,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Completed/Resolved/Delivered Container
+              Container(
+                height: height/16.5,
+                width: width/5,
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(8)
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Center(
+                        child: Text_Widget(
+                          text: counts['completedLabel'],
+                          fontSize: width/100,
+                          fontweight: FontWeight.w500,
+                        )
+                      ),
+                      sizedBoxWT30,
+                      Text_Widget(
+                        text: counts['completed'].toString(),
+                        fontSize: width/98,
+                        fontweight: FontWeight.w700,
+                        color: blue3F9D,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              sizedBoxWT5,
 
-                "2",
+              // Attending Container (if applicable)
+              if (counts['showAttending'])
+                Container(
+                  height: height/16.5,
+                  width: width/6,
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(
+                          child: Text_Widget(
+                            text: "Attending",
+                            fontSize: width/100,
+                            fontweight: FontWeight.w500,
+                          )
+                        ),
+                        sizedBoxWT30,
+                        Text_Widget(
+                          text: counts['attending'].toString(),
+                          fontSize: width/98,
+                          fontweight: FontWeight.w700,
+                          color: blue3F9D,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (counts['showAttending']) sizedBoxWT5,
 
-                  fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-              ],
-            ),
+              // Pending Container
+              Container(
+                height: height/16.5,
+                width: width/6,
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(8)
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Center(
+                        child: Text_Widget(
+                          text: "Pending",
+                          fontSize: width/100,
+                          fontweight: FontWeight.w500,
+                        )
+                      ),
+                      sizedBoxWT30,
+                      Text_Widget(
+                        text: counts['pending'].toString(),
+                        fontSize: width/98,
+                        fontweight: FontWeight.w700,
+                        color: blue3F9D,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              sizedBoxWT5,
+
+              // Download Button
+              InkWell(
+                onTap: () {
+                  print("Downloading...");
+                  // TODO: Implement export functionality
+                  // provider.exportActivityReportToExcel(selectedCategory, context);
+                },
+                child: Container(
+                  height: height/16.5,
+                  width: width/10,
+                  decoration: BoxDecoration(
+                    color: clFFFFFF,
+                    borderRadius: BorderRadius.circular(8),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 6,
+                        spreadRadius: -0.25,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        "assets/images/excel icon.png",
+                        scale: 4.5,
+                        color: const Color(0xff238D3E),
+                      ),
+                      sizedBoxWT5,
+                      Text_Widget(
+                        text: "Download",
+                        fontSize: width/108,
+                        fontweight: wt500,
+                        color: const Color(0xff238D3E),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-        sizedBoxWT5,
-        InkWell(
-          onTap: () {
-            print("dowmloadddd..");
-            // val.exportActivityReportToExcel("TICKET",context);
-          },
-          child: Container(
-            height: height/16.5,
-            width: width/10,
-            decoration: BoxDecoration(
-              color: clFFFFFF,
-              borderRadius: BorderRadius.circular(8),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  blurRadius: 6,
-                  spreadRadius: -0.25,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset("assets/images/excel icon.png",scale:4.5,                  color: Color(0xff238D3E),
-                ),
-                sizedBoxWT5,
-                Text_Widget(
-                  text: "Download",
-                  fontSize: width/108,
-                  fontweight: wt500,
-                  color: Color(0xff238D3E),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-            ),
+        );
+      },
     );
+  }
+
+  // Helper method to get counts based on selected category
+  Map<String, dynamic> _getCountsForCategory(String category, CustomerCareWebMainProvider provider) {
+    switch (category) {
+      case 'Tickets Raised':
+        return {
+          'completed': provider.ticketRaised_ResolvedCount,
+          'completedLabel': 'Resolved',
+          'attending': 0,
+          'showAttending': false,
+          'pending': provider.ticketRaised_PendingCount,
+        };
+
+      case 'Phone Orders':
+        return {
+          'completed': provider.phoneOrders_DeliveredCount,
+          'completedLabel': 'Delivered',
+          'attending': 0,
+          'showAttending': false,
+          'pending': provider.phoneOrders_PendingCount,
+        };
+
+      case 'Location Shifted':
+        return {
+          'completed': provider.locationShifted_VerifiedCount,
+          'completedLabel': 'Verified',
+          'attending': 0,
+          'showAttending': false,
+          'pending': provider.locationShifted_PendingCount,
+        };
+
+      case 'Return Product':
+        return {
+          'completed': provider.returnProduct_CompletedCount,
+          'completedLabel': 'Completed',
+          'attending': 0,
+          'showAttending': false,
+          'pending': provider.returnProduct_PendingCount,
+        };
+
+      case 'Service Request':
+        return {
+          'completed': provider.serviceRequest_ResolvedCount,
+          'completedLabel': 'Resolved',
+          'attending': 0,
+          'showAttending': false,
+          'pending': provider.serviceRequest_PendingCount,
+        };
+
+      case 'New Customer':
+        return {
+          'completed': provider.newCustomer_ActiveCount,
+          'completedLabel': 'Active',
+          'attending': 0,
+          'showAttending': false,
+          'pending': provider.newCustomer_PendingCount,
+        };
+
+      case 'New Connection':
+        return {
+          'completed': provider.newConnection_CompletedCount,
+          'completedLabel': 'Completed',
+          'attending': 0,
+          'showAttending': false,
+          'pending': provider.newConnection_PendingCount,
+        };
+
+      case 'Other':
+      case 'On Vacation':
+      default:
+        // For categories without specific counts, return zeros
+        return {
+          'completed': 0,
+          'completedLabel': 'Completed',
+          'attending': 0,
+          'showAttending': false,
+          'pending': 0,
+        };
+    }
   }
 
   Widget _buildStatusChip(String label, String count, Color color) {
@@ -892,7 +1141,12 @@ class TasksListPanel extends StatelessWidget {
               ),
             ),
             // Pagination
-            const PaginationWidget(),
+            // const PaginationWidget(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+
+              child: PaginationWidget(callType: provider.selectedCategory),
+            ),
           ],
         );
       },
@@ -1130,10 +1384,10 @@ class TaskListItem extends StatelessWidget {
             ),
           ),
 
-        const SizedBox(width: 16),
+        // const SizedBox(width: 16),
 
         // Assignee Chip
-        _buildAssigneeChip(task.agentName.isNotEmpty ? task.agentName : task.assignedTo),
+        // _buildAssigneeChip(task.agentName.isNotEmpty ? task.agentName : task.assignedTo),
 
         const SizedBox(width: 12),
 
@@ -1275,75 +1529,7 @@ class TaskListItem extends StatelessWidget {
 
 }
 
-// Pagination Widget
-class PaginationWidget extends StatelessWidget {
-  const PaginationWidget({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<CustomerCareWebMainProvider>(
-      builder: (context, provider, child) {
-        return Container(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                onPressed: provider.currentPage > 1
-                    ? () => provider.setCurrentPage(provider.currentPage - 1)
-                    : null,
-                icon: const Icon(Icons.chevron_left),
-              ),
-              const SizedBox(width: 8),
-              _buildPageNumber(1, provider.currentPage, provider),
-              const SizedBox(width: 4),
-              _buildPageNumber(2, provider.currentPage, provider),
-              const SizedBox(width: 4),
-              _buildPageNumber(3, provider.currentPage, provider),
-              const SizedBox(width: 4),
-              const Text('...'),
-              const SizedBox(width: 4),
-              _buildPageNumber(9, provider.currentPage, provider),
-              const SizedBox(width: 4),
-              _buildPageNumber(10, provider.currentPage, provider),
-              const SizedBox(width: 8),
-              IconButton(
-                onPressed: provider.currentPage < provider.totalPages
-                    ? () => provider.setCurrentPage(provider.currentPage + 1)
-                    : null,
-                icon: const Icon(Icons.chevron_right),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildPageNumber(int page, int currentPage, CustomerCareWebMainProvider provider) {
-    final isSelected = page == currentPage;
-    return InkWell(
-      onTap: () => provider.setCurrentPage(page),
-      child: Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.blue[600] : Colors.transparent,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Center(
-          child: Text(
-            page.toString(),
-            style: GoogleFonts.poppins(
-              color: isSelected ? Colors.white : Colors.black,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 //description widget for Activities
 class ActivitiesCallTypeDescription extends StatelessWidget {

@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
@@ -15,26 +17,12 @@ import '../../../../SalesManager/views/Routes/buidingWidget.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../Provider/branchManager_sales_provider.dart';
 import '../Sales Executives/Widgets/cards.dart';
+import 'Widgets/BMhorizontalCalender.dart';
 import 'Widgets/BuildingContainerSalesMenBM.dart';
 import 'branch_buildings_with_floorCard.dart';
 
-class SalesMenviewActive extends StatefulWidget {
-  const SalesMenviewActive({super.key});
-
-  @override
-  State<SalesMenviewActive> createState() => _SalesMenviewActiveState();
-}
-
-class _SalesMenviewActiveState extends State<SalesMenviewActive> {
-  List<String> names = [
-    "Muhammed Irfan",
-    "Muhammed Irfan",
-    "Muhammed Irfan",
-    "Muhammed Irfan",
-    "Muhammed Irfan",
-    "Muhammed Irfan",
-    "Muhammed Irfan",
-  ];
+class SalesMenviewActive extends StatelessWidget {
+   SalesMenviewActive({super.key});
 
   List<String> listImages = [
     "assets/icons/personBlack.png",
@@ -51,6 +39,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
     "assets/icons/dnd list.png",
     "assets/icons/vacation list.png",
   ];
+
   List<String> listNames = [
     "Customer Name",
     "Phone Number",
@@ -66,31 +55,8 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
     "DND",
     "Vacation",
   ];
+
   int selectedIndex = 1;
-
-  String? addedById;
-  String? addedByName;
-  String? addedByPhone;
-  String? region;
-  String? regionId;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadSharedPrefData();
-  }
-
-  Future<void> _loadSharedPrefData() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    setState(() {
-      addedById = prefs.getString('userId');
-      addedByName = prefs.getString('userName');
-      addedByPhone = prefs.getString('phoneNumber');
-      region = prefs.getString('region');
-      regionId = prefs.getString('regionId');
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -166,8 +132,8 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                     horizontal: 16,
                     vertical: 4,
                   ),
-                  child: Consumer<BranchManagerSalesProvider>(
-                    builder: (context,value,child) {
+                  child: Consumer2<BranchManagerSalesProvider,SalesManProvider>(
+                    builder: (context,value,salesPro,child) {
                       return Container(
                         width: width,
                         height: height,
@@ -280,7 +246,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                                                         Colors.blue,
                                                                     fontWeight:
                                                                         FontWeight
-                                                                            .w600,
+                                                                             .w600,
                                                                   ),
                                                                 ),
                                                               ],
@@ -422,7 +388,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                       child: Container(
                                           height: 110,
                                           child: Expanded(
-                                              child: HorizontalCalendar(staffRegionId: '',))),
+                                              child: BMHorizontalCalendar())),
                                     ),
                                     SizedBox(
                                       width: 23,
@@ -432,7 +398,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                       child: Column(
                                         children: [
                                           InkWell(
-                                            onTap: () => branchValue
+                                            onTap: () => salesPro
                                                 .fromDatePickerSalesMenBM(context),
                                             child: Container(
                                               // width: 170,
@@ -451,11 +417,11 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                                 mainAxisAlignment:
                                                     MainAxisAlignment.spaceBetween,
                                                 children: [
-                                                  branchValue.selectedFromDateSalesMenBM !=
+                                                  salesPro.selectedFromDateSalesMenBM !=
                                                           null
                                                       ? Text(DateFormat(
                                                               'dd/MM/yyyy')
-                                                          .format(branchValue
+                                                          .format(salesPro
                                                               .selectedFromDateSalesMenBM!))
                                                       : Text("From Date",
                                                           style:
@@ -474,47 +440,68 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                             ),
                                           ),
                                           sizedBoxHT15,
-                                          InkWell(
-                                            onTap: () => branchValue
-                                                .toDatePickerSalesMenBM(context),
-                                            child: Container(
-                                              // width: 170,
-                                              padding: const EdgeInsets.symmetric(
-                                                  vertical: 13, horizontal: 16),
-                                              decoration: BoxDecoration(
-                                                  color: Colors.transparent,
-                                                  borderRadius:
-                                                      BorderRadius.circular(14),
-                                                  border: Border.all(
-                                                      color: CupertinoColors
-                                                          .inactiveGray
-                                                          .withOpacity(0.34),
-                                                      width: 1)),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.spaceBetween,
-                                                children: [
-                                                  branchValue.selectedToDateSalesMenBM !=
-                                                          null
-                                                      ? Text(DateFormat(
-                                                              'dd/MM/yyyy')
-                                                          .format(branchValue
-                                                              .selectedToDateSalesMenBM!))
-                                                      : Text("To Date",
-                                                          style:
-                                                              GoogleFonts.poppins(
-                                                            color: grey5454,
-                                                            fontWeight:
-                                                                FontWeight.w400,
-                                                            fontSize: 14,
-                                                          )),
-                                                  const Icon(
-                                                    Icons.calendar_month,
-                                                    color: grey5454,
+                                          Consumer<BranchProvider>(
+                                            builder: (context,branchPro,child) {
+                                              return InkWell(
+                                                onTap: () {
+                                                  final type = switch (branchPro.selectedToggleIndex) {
+                                                    0 => 'pending',
+                                                    1 => 'completed',
+                                                    _ => 'cancelled',
+                                                  };
+
+                                                  final details = value.salesmanDetails;
+
+                                                  salesPro.toDatePickerSalesMenBM(
+                                                    context,
+                                                    type,
+                                                    details.routeIds.first,
+                                                    details.regionId,
+                                                    details.routeNumber.first,
+                                                    details.section,
+                                                  );
+                                                },
+
+                                                child: Container(
+                                                  // width: 170,
+                                                  padding: const EdgeInsets.symmetric(
+                                                      vertical: 13, horizontal: 16),
+                                                  decoration: BoxDecoration(
+                                                      color: Colors.transparent,
+                                                      borderRadius:
+                                                          BorderRadius.circular(14),
+                                                      border: Border.all(
+                                                          color: CupertinoColors
+                                                              .inactiveGray
+                                                              .withOpacity(0.34),
+                                                          width: 1)),
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      salesPro.selectedToDateSalesMenBM !=
+                                                              null
+                                                          ? Text(DateFormat(
+                                                                  'dd/MM/yyyy')
+                                                              .format(salesPro
+                                                                  .selectedToDateSalesMenBM!))
+                                                          : Text("To Date",
+                                                              style:
+                                                                  GoogleFonts.poppins(
+                                                                color: grey5454,
+                                                                fontWeight:
+                                                                    FontWeight.w400,
+                                                                fontSize: 14,
+                                                              )),
+                                                      const Icon(
+                                                        Icons.calendar_month,
+                                                        color: grey5454,
+                                                      ),
+                                                    ],
                                                   ),
-                                                ],
-                                              ),
-                                            ),
+                                                ),
+                                              );
+                                            }
                                           ),
                                         ],
                                       ),
@@ -627,9 +614,14 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                     },
                                   ),
                                 ),
-                            
+
                                 sizedBoxHT18,
-                                BranchBuildingsWithFloorCard(addedById: addedById.toString(),addedByName:addedByName.toString() ,addedByPhone: addedByPhone.toString(),),
+                                Consumer<AuthProviderForBM>(
+                                  builder: (context,pro,child) {
+                                    return BranchBuildingsWithFloorCard(addedById: pro.bmDetails.id.toString(),addedByName:pro.bmDetails.name.toString() ,
+                                      addedByPhone: pro.bmDetails.phoneNumber.toString(),);
+                                  }
+                                ),
                                 // BuildingContainersSalesMen_BM(context),
                               ],
                             ),
@@ -650,14 +642,15 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
     final generalController = Provider.of<BranchProvider>(context);
     final isSelected = generalController.selectedToggleIndex == index;
 
-    return Consumer<BranchManagerSalesProvider>(
-      builder: (context,value,child) {
+    return Consumer2<BranchManagerSalesProvider,SalesManProvider>(
+      builder: (context,value,salesmanPro,child) {
         return GestureDetector(
           onTap: () async {
             generalController.updateToggleIndex(index);
             SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
-            final now = DateTime.now();
-            final firstDate = DateTime(now.year, now.month, now.day);
+            SalesmenHomescreenProvider salesmenHomescreenProvider=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
+            final now = salesmanPro.selectedDate;
+            final firstDate =  DateTime(now.year, now.month, now.day);
             final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
             SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -668,12 +661,8 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                 value.salesmanDetails.routeIds.isNotEmpty &&
                 value.salesmanDetails.routeNumber != null &&
                 value.salesmanDetails.routeNumber.isNotEmpty) {
-              print(' This code is working ');
-              print(' ROUTE ID ${value.salesmanDetails.routeIds.first}');
-              print(' ROUTE no ${value.salesmanDetails.routeNumber.first}');
-              print(' REGION ${regionID}');
-              print(' SECTION ${value.salesmanDetails.section}');
 
+              salesmenHomescreenProvider.selectCategory(text);
 
               salesManProvider.fetchSaleBuildings(
                 text.toLowerCase(),

@@ -1077,8 +1077,9 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       var datas = await db
           .collection("STAFF_DETAILS")
-          .where("STAFF_JOB_ROLE", isEqualTo: "Driver").where(
-          "STAFF_REGION", isEqualTo: region)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .where("STAFF_REGION", isEqualTo: region)
           .get();
 
       if (datas.docs.isNotEmpty) {
@@ -1090,15 +1091,18 @@ class SalesManagerMainProvider with ChangeNotifier {
 
           if (map["STAFF_ROUTE"] is List) {
             routes = List<String>.from(map["STAFF_ROUTE"]);
-          } else if (map["STAFF_ROUTE"] != null) {
+          }
+          else if (map["STAFF_ROUTE"] != null) {
             routes = [map["STAFF_ROUTE"].toString()];
           }
 
           if (map["STAFF_ROUTE_ID"] is List) {
             routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
-          } else if (map["STAFF_ROUTE_ID"] != null) {
+          }
+          else if (map["STAFF_ROUTE_ID"] != null) {
             routeIds = [map["STAFF_ROUTE_ID"].toString()];
-          }String addedDate = '';
+          }
+          String addedDate = '';
           if (map['ADDED_TIME'] != null) {
             if (map['ADDED_TIME'] is Timestamp) {
               addedDate = DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate());
@@ -1168,7 +1172,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       var datas = await db
           .collection("STAFF_DETAILS")
-          .where("STAFF_JOB_ROLE", isEqualTo: "Driver").where(
+          .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+          .where(
           "STAFF_REGION", isEqualTo: region).where("VACATION_STATUS",isEqualTo:"On Vacation")
           .get();
 

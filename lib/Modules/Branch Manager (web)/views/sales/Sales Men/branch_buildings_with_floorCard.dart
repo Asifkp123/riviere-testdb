@@ -19,8 +19,9 @@ import 'branch_building_wise_customers.dart';
 // BranchBuildingsWithFloorCard
 
 import 'package:flutter/material.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:provider/provider.dart';
+
+import 'package:flutter/material.dart';
 
 class BranchBuildingsWithFloorCard extends StatefulWidget {
   final String addedById;
@@ -39,7 +40,6 @@ class BranchBuildingsWithFloorCard extends StatefulWidget {
 }
 
 class _BranchBuildingsWithFloorCardState extends State<BranchBuildingsWithFloorCard> {
-  // Track expanded status per building index
   final Map<int, bool> expandedMap = {};
 
   @override
@@ -73,38 +73,37 @@ class _BranchBuildingsWithFloorCardState extends State<BranchBuildingsWithFloorC
 
         final buildingsList = buildingsData.buildingsList;
 
+        // --- MasonryGrid.count automatically wraps each tile to its content height
         return Padding(
           padding: const EdgeInsets.all(10.0),
-          child: StaggeredGrid.count(
+          child: MasonryGridView.count(
             crossAxisCount: 2,
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            children: List.generate(buildingsList.length, (index) {
+            itemCount: buildingsList.length,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (context, index) {
               final building = buildingsList[index];
               final isExpanded = expandedMap[index] ?? false;
 
-              return StaggeredGridTile.count(
-                crossAxisCellCount: 1,
-                mainAxisCellCount: isExpanded ? 2.2 : 0.2,  // Adjust as needed
-                child: GestureDetector(
-                  onTap: () {
-                    print(' FIRNFKRFKFNRFNRJFR ');
-                    setState(() {
-                      expandedMap[index] = !isExpanded;
-                    });
-                  },
-                  child: BuildingTile(
-                    fromWhere: "BUILDINGS",
-                    building: building,
-                    provider: provider,
-                    addedByPhone: widget.addedByPhone,
-                    addedById: widget.addedById,
-                    addedByName: widget.addedByName,
-                    isExpanded: isExpanded,
-                  ),
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    expandedMap[index] = !isExpanded;
+                  });
+                },
+                child: BuildingTile(
+                  fromWhere: "BUILDINGS",
+                  building: building,
+                  provider: provider,
+                  addedByPhone: widget.addedByPhone,
+                  addedById: widget.addedById,
+                  addedByName: widget.addedByName,
+                  isExpanded: isExpanded,
                 ),
               );
-            }),
+            },
           ),
         );
       },
@@ -231,6 +230,7 @@ class BuildingTile extends StatelessWidget {
     );
   }
 }
+
 
 class FloorListWidget extends StatelessWidget {
   final dynamic building;

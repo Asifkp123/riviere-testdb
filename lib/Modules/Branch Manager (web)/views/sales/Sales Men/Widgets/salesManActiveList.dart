@@ -38,7 +38,7 @@ Widget SalesMenBuildActiveGrid(BuildContext context) {
               final managerProvider =
               Provider.of<SalesManagerMainProvider>(context, listen: false);
               value.setSalesManDetails(salesman);
-
+              salesManProvider.clearFilterDates();
               final now = DateTime.now();
               final firstDate = DateTime(now.year, now.month, now.day);
               final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
@@ -47,8 +47,6 @@ Widget SalesMenBuildActiveGrid(BuildContext context) {
               SharedPreferences prefs = await SharedPreferences.getInstance();
               String regionID = prefs.getString('regionId').toString();
 
-              final today = DateFormat('EEEE').format(now);
-              // managerProvider.getBuildingsAndFloorsByRoute(value.salesmanDetails.routeNumber.first,today);
               salesManProvider.fetchSaleBuildings(
                 'pending',
                 firstDate,

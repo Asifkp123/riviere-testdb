@@ -553,7 +553,9 @@ class ReportSidebarForAdmin extends StatelessWidget {
               label: 'Service Report',
               selected: sidebarProvider.selectedReportIndex == 9,
               onTap: () {
+                adminPro.clearServiceRequestReports();
                 sidebarProvider.setSelectedReportIndex(9);
+                adminPro.fetchComplaintTypes();
                 adminPro.fetchInitialServiceRequests();
                 },
             ),
