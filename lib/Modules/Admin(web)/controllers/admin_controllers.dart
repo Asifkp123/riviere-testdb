@@ -35,6 +35,7 @@ import '../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../Salesman/models/salesDetailsModel.dart';
 import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
+import '../models/daily_sales_report_model.dart';
 import '../models/new_enquiry_report_model.dart';
 import '../models/phoneOrderModel.dart';
 import '../models/shifted_customers_model.dart';
@@ -12383,6 +12384,143 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
     } catch (e, st) {
       print("❌ Algolia ShiftedCustomer search error: $e\n$st");
       return [];
+    }
+  }
+///daily sales report
+  List<int>totalProgressItems=[];
+  List<int>deliveredProgressItems=[];
+  List<int>pendingProgressItems=[];
+  List<int>cancelledProgressItems=[];
+  int totalCustomersCount=0;
+  int completedCustomersCount=0;
+  int cancelledCustomersCount=0;
+  double totalBottlesCount=0;
+  double totalCompletedBottlesCount=0;
+  double totalCancelledBottlesCount=0;
+  int totalPhoneOrders=0;
+  int completedPhoneOrders=0;
+  int cancelledPhoneOrders=0;
+  int totalCancelledBottles=0;
+  int totalBuildings = 0;
+  int totalCancelledBuildings = 0;
+  int totalDeliveredBuilding = 0;
+  int totalPendingBuilding = 0;
+  int totalPetBottles = 0;
+  Future<RegionDeliverySummary> fetchRegionDeliveriesCount(
+      String regionId, String regionName, DateTime selectedDate) async {
+    print("DEBUG: Fetching deliveries for region=$regionName on ${DateFormat('yyyy-MM-dd').format(selectedDate)}");
+
+    int totalPhoneOrders = 0;
+    int completedBottles = 0;
+    int cancelledBottles = 0;
+
+    try {
+      // Define full day range (00:00–23:59)
+      DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+      DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+
+      final results = await Future.wait([
+        // Completed bottles
+        db.collection("BILLS")
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("REGION_ID", isEqualTo: regionId)
+            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .get(),
+
+        // Cancelled bottles
+        db.collection("BILLS")
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
+            .where("STATUS", isEqualTo: "CANCELLED")
+            .where("REGION_ID", isEqualTo: regionId)
+            .aggregate(sum('DSR_BOTTLES'))
+            .get(),
+
+        // All phone orders
+        db.collection("PHONE_ORDERS")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
+            .where("REGION_ID", isEqualTo: regionId)
+            .count()
+            .get(),
+      ]);
+
+      // Safe extraction
+      final completedBottleQuery = results[0] as AggregateQuerySnapshot;
+      final cancelledBottleQuery = results[1] as AggregateQuerySnapshot;
+      final phoneOrderQuery = results[2] as AggregateQuerySnapshot;
+
+      completedBottles = ((completedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0) as num).toInt();
+      cancelledBottles = ((cancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0) as num).toInt();
+      totalPhoneOrders = phoneOrderQuery.count ?? 0;
+
+      print("✅ $regionName -> CompletedBottles=$completedBottles, CancelledBottles=$cancelledBottles, PhoneOrders=$totalPhoneOrders");
+    } catch (e, st) {
+      print("❌ Error fetching region deliveries for $regionName: $e");
+      print(st);
+    }
+
+    // Always return an object, even if all counts are zero
+    return RegionDeliverySummary(
+      regionId: regionId,
+      regionName: regionName,
+      totalPhoneOrders: totalPhoneOrders,
+      completedBottles: completedBottles,
+      cancelledBottles: cancelledBottles,
+    );
+  }
+
+
+  List<RegionDeliverySummary> allRegionDeliverySummaries = [];
+  bool isLoadingRegionsDeliveries = false;
+  // bool get isLoadingDailyRegionsDeliveries => isLoadingRegionsDeliveries;
+  Future<void> fetchAllRegionsDeliveriesCount(DateTime selectedDate) async {
+    if (isLoadingRegionsDeliveries) return;
+    isLoadingRegionsDeliveries = true;
+    notifyListeners();
+
+    print("DEBUG: Fetching deliveries summary for all regions on ${DateFormat('yyyy-MM-dd').format(selectedDate)}");
+
+    allRegionDeliverySummaries.clear();
+
+    try {
+      QuerySnapshot regionSnapshot = await db.collection("REGIONS").get();
+
+      for (var regionDoc in regionSnapshot.docs) {
+        Map<String, dynamic> regionData = regionDoc.data() as Map<String, dynamic>;
+        String regionId = regionDoc.id;
+        String regionName = regionData["REGION_NAME"] ?? "Unknown";
+
+        // Always fetch region summary — even if all counts = 0
+        final summary = await fetchRegionDeliveriesCount(regionId, regionName, selectedDate);
+
+        allRegionDeliverySummaries.add(summary);
+      }
+
+      print("✅ All region summaries fetched successfully.");
+    } catch (e, st) {
+      print("❌ Error fetching all region summaries: $e");
+      print(st);
+    }
+
+    isLoadingRegionsDeliveries = false;
+    notifyListeners();
+  }
+  DateTime selectDailySalesReportDate = DateTime.now();
+  DateTime get selectedDailySalesReportDate => selectDailySalesReportDate;
+  Future<void> selectDailySalesReportDateWiseFilter(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectDailySalesReportDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (pickedDate != null) {
+      selectDailySalesReportDate = pickedDate;
+      notifyListeners();
+      await fetchAllRegionsDeliveriesCount(selectDailySalesReportDate);
     }
   }
 
