@@ -92,6 +92,11 @@ import '../sales/Provider/branchManager_sales_provider.dart';
 
 
 class DashboardScreenForBM extends StatefulWidget {
+  String regionId;
+  DashboardScreenForBM({
+    super.key,
+    required this.regionId,
+  });
   @override
   State<DashboardScreenForBM> createState() => _DashboardScreenForBMState();
 }
@@ -157,44 +162,45 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     }
   }
 
-  final List<Widget> sections = [
-    HomeScreenForBranchManager(),
-    ReportScreen_BM(),
-    NormalAndStatic(),
-    SalesExecutiveToggle(),
-    SalesMenToggle(),
-    DriverToggle(),
-    CustomersScreenBm(),
-    NewCustomerScreen(), //pending
-    DashboardScreenForCMR(),
-    TotalRaisedTickets(),
-    PhoneOrders(),
-    ServiceStatusTabbar(),
-    LocationShiftedScreenBm(), /// to
-    NewCustomerScreencrmBm(),
-    CustomerOnVacationScreenBm(),
-    SplitAccountscreencrmBm(),  /// from
-    othercallBM(), //pending
-    existingcustomersBM(), //pending
-    PendingTaskScreenCRMBM(),
-    AgentScreen(),
-    DashboardScreenForAccInBM(),
-    HeadCashierScreenBM(),
-    SettlementreportBranch(),/// settlement report
-    CreditsettlementBranch(),
-    CorporateCustomersScreen(),
-    BranchRouteScreenBm(),
-    CurrentStatusScreenBm(),
-    InventoryscreenTabbar(),
-    StoreOperatorsScreenBranch(),
-
-    // AddBuildingScreen(),
-    // AddRoutesScreen(),
-    // AddRegionScreen(),
-  ];
 
   @override
   Widget build(BuildContext context) {
+
+    final List<Widget> sections = [
+      HomeScreenForBranchManager(),
+      ReportScreen_BM(),
+      NormalAndStatic(),
+      SalesExecutiveToggle(),
+      SalesMenToggle(),
+      DriverToggle(regionId: widget.regionId,),
+      CustomersScreenBm(),
+      NewCustomerScreen(), //pending
+      DashboardScreenForCMR(),
+      TotalRaisedTickets(),
+      PhoneOrders(),
+      ServiceStatusTabbar(),
+      LocationShiftedScreenBm(), /// to
+      NewCustomerScreencrmBm(),
+      CustomerOnVacationScreenBm(),
+      SplitAccountscreencrmBm(),  /// from
+      othercallBM(), //pending
+      existingcustomersBM(), //pending
+      PendingTaskScreenCRMBM(),
+      AgentScreen(),
+      DashboardScreenForAccInBM(),
+      HeadCashierScreenBM(),
+      SettlementreportBranch(),/// settlement report
+      CreditsettlementBranch(),
+      CorporateCustomersScreen(),
+      BranchRouteScreenBm(),
+      CurrentStatusScreenBm(),
+      InventoryscreenTabbar(),
+      StoreOperatorsScreenBranch(),
+
+      // AddBuildingScreen(),
+      // AddRoutesScreen(),
+      // AddRegionScreen(),
+    ];
     final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context);
     CustomerCareWebMainProvider custPro = Provider.of<CustomerCareWebMainProvider>(context,listen: false);
 

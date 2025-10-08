@@ -2389,4 +2389,106 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
+
+  /// fetch driver
+  List<StaffDetailsClass> activeDriversList = [];
+  bool isLoadingDrivers = false;
+  loadingDriverLoader(bool value){
+    isLoadingDrivers=value;
+    notifyListeners();
+  }
+  Future<void> getActiveDriverForBm(String regionId,) async {
+    loadingDriverLoader(true);
+    try {
+      activeDriversList.clear();
+
+      var data = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
+          .get();
+
+      if (data.docs.isNotEmpty) {
+        for (var element in data.docs) {
+          Map<String, dynamic> map = element.data();
+
+          List<String> routes = [];
+          List<String> routeIds = [];
+
+          if (map["STAFF_ROUTE"] is List) {
+            routes = List<String>.from(map["STAFF_ROUTE"]);
+          }
+          else if (map["STAFF_ROUTE"] != null) {
+            routes = [map["STAFF_ROUTE"].toString()];
+          }
+
+          if (map["STAFF_ROUTE_ID"] is List) {
+            routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+          }
+          else if (map["STAFF_ROUTE_ID"] != null) {
+            routeIds = [map["STAFF_ROUTE_ID"].toString()];
+          }
+          String addedDate = '';
+          if (map['ADDED_TIME'] != null) {
+            if (map['ADDED_TIME'] is Timestamp) {
+              addedDate = DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate());
+            } else if (map['ADDED_TIME'] is String) {
+              addedDate = map['ADDED_TIME'];
+            }
+          }
+          String vacationFrom = '';
+          String vacationTo = '';
+
+          if (map['VACATION_FROM'] != null && map['VACATION_FROM'] is Timestamp) {
+            vacationFrom = DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate());
+          }
+
+          if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
+            vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
+          }
+          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
+
+          StaffDetailsClass staff = StaffDetailsClass(
+            map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            map['SECTION'] ??'',
+            map['TRANSFER_TO_ROUTE_ID'] ?? '',
+            map["STAFF_JOB_ROLE"]?.toString() ?? '',
+            map["STAFF_ID"]?.toString() ?? '',
+            map["STAFF_REGION"]?.toString() ?? '',
+            map["STAFF_REGION_ID"]?.toString() ?? '',
+            map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
+            map["STAFF_EMIRATES_ID"]?.toString() ?? '',
+            map["STAFF_NAME"]?.toString() ?? '',
+            map["STAFF_IMAGE"]?.toString() ?? '',
+            map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
+            map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
+            map['STAFF_LATITUDE'] ?.toString() ?? '',
+            map['STAFF_LONGITUDE']?.toString() ?? '',
+            routes,
+            routeIds,
+            map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+            map['VACATION_STATUS'] ?? '',
+            addedDate, vacationFrom,
+            vacationTo,
+            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+            double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
+          );
+          activeDriversList.add(staff);
+        }
+      } else {
+        print("No Driver records found in Firebase");
+      }
+    } catch (e) {
+      print("Error fetching Driver details: $e");
+    } finally {
+      Future.microtask(() {
+        loadingDriverLoader(false);
+        notifyListeners();
+      });
+    }
+  }
+
+
 }

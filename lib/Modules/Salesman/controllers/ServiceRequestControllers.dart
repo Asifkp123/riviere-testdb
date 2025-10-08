@@ -254,6 +254,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "CUSTOMER_ID": customerId,
         "REQUEST_STATUS": "PENDING", // Standardized casing
         "CREATED_DATE": Timestamp.now(),
+        "CREATED_AT": Timestamp.now(),
         "CREATED_DATE_MILLIS": DateTime
             .now()
             .millisecondsSinceEpoch,
@@ -264,7 +265,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "SERVICE_PHOTO": photoUrl,
         "CUSTOMER_NAME": customerName,
         "CUSTOMER_PHONE": customerPhone,
-        "CUSTOMER_TYPE": customerType,
+        "CUSTOMER_CATEGORY": customerType,
+        "DELIVERY_DAY": customerData['DELIVERY_DAY'] ?? '',
         "ROUTE": customerRoute,
         "ROUTE_NUMBER": customerRoute,
         "REGION_ID":customerData["REGION_ID"],

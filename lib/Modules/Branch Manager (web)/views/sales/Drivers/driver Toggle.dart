@@ -8,12 +8,14 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../Providers/branch_manager_provider.dart';
 import 'Widgets/driverActiveList.dart';
 import 'Widgets/driverLeaveList.dart';
 import 'Widgets/driverVacationList.dart';
 
 class DriverToggle extends StatelessWidget {
-  DriverToggle({super.key});
+  String regionId;
+  DriverToggle({super.key,required this.regionId});
 
   int selectedIndex = 0;
 
@@ -138,6 +140,8 @@ class DriverToggle extends StatelessWidget {
                           builder: (context, gmValue, _) {
                             final selectedIndex = gmValue.selectedDriverBmIndex;
                             if (selectedIndex == 0) {
+                              BranchManagerProvider bmPro=Provider.of<BranchManagerProvider>(context,listen: false);
+                              bmPro.getActiveDriverForBm(regionId);
                               return DriverBuildActiveGrid(context);
                             } else if (selectedIndex == 1) {
                               return DriverVacationGrid(context);
