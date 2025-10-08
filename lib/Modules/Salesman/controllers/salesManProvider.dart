@@ -2500,6 +2500,25 @@ print("ndjsfnindsiufuids $currentUserId");
          extractVolumeInML(b.productName).compareTo(extractVolumeInML(a.productName)));
      notifyListeners();
   }
+  void setEditedPrice(String productId, double newPrice) {
+     print("aqqqqqqqqqqqqqqqqqqqqqqqq $newPrice");
+    int index = petBottlesWithTissueList.indexWhere((p) => p.productId == productId);
+    if (index != -1) {
+      petBottlesWithTissueList[index].editedPrice = newPrice;
+      notifyListeners();
+    }
+  }
+
+  void saveEditedPrices() {
+    for (var item in petBottlesWithTissueList) {
+      if (item.editedPrice != null) {
+        item.price = item.editedPrice;
+        // item.editedPrice = null;
+      }
+    }
+    notifyListeners();
+  }
+
    int extractVolumeInML(String name) {
      final regex = RegExp(r'([\d.]+)\s*(ml|Ltr)', caseSensitive: false);
      final match = regex.firstMatch(name);

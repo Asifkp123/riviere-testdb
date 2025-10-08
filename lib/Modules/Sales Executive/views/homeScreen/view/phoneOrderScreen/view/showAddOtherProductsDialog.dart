@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -57,12 +58,15 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context59, int index) {
                             var item =salesmanPro.petBottlesWithTissueList[index];
+                            TextEditingController priceController = TextEditingController(
+                                text: item.editedPrice?.toString() ?? item.price.toString());
                             return InkWell(
                               onTap: () {
                                 if(item.isSelected){
                                   salesmanPro.unselectPetBottlesAndTissue(item.productId);
                                 }else{
                                   salesmanPro.selectPetBottlesAndTissue(item.productId);
+                                  salesmanPro.saveEditedPrices();
                                   Navigator.pop(context);
                                 }
                                 salesmanPro.salesDetailsGrandTotalSum(customerData);
@@ -88,7 +92,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                           height: height / 19,
                                           width: width / 8,
                                           margin: const EdgeInsets.only(right: 10),
-                                          padding: EdgeInsets.all(6),
+                                          padding: const EdgeInsets.all(6),
                                           decoration: BoxDecoration(
                                             borderRadius: BorderRadius.circular(10),
                                             boxShadow: const [
@@ -105,11 +109,45 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                         text:item.productName,
                                         fontSize: font12,
                                       ),
-                                      Spacer(),
-                                      Text_Widget(
-                                        text: '${item.price} AED',
-                                        fontSize: font12,
-                                      )
+                                      const Spacer(),
+                                      // Text_Widget(
+                                      //   text: '${item.price} AED',
+                                      //   fontSize: font12,
+                                      // )
+
+                                  SizedBox(
+                                    width: 88,
+                                    height: 40,
+                                    child: TextFormField(
+                                      controller: priceController,
+                                      keyboardType:
+                                      const TextInputType.numberWithOptions(decimal: true),
+                                      textAlign: TextAlign.right,
+                                      style:  GoogleFonts.poppins(
+                                          fontSize: 13
+                                      ),
+                                      decoration: InputDecoration(
+                                        suffixText: 'AED',
+                                        suffixStyle: GoogleFonts.poppins(
+                                          fontSize: 12
+                                        ),
+                                        contentPadding: const EdgeInsets.symmetric(
+                                            vertical: 0, horizontal: 10),
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                      ),
+                                      onChanged: (value) {
+                                        print("retttttttttttttt $value");
+                                        double? newPrice = double.tryParse(value);
+                                        print("kdsmvodnvuinevn $newPrice");
+                                        if (newPrice != null) {
+                                          salesmanPro.setEditedPrice(item.productId, newPrice);
+                                        }
+                                      },
+                                    ),
+                                    ),
+
                                     ],
                                   )),
                             );

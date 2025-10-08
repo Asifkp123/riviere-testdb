@@ -22,11 +22,55 @@
 
 import 'package:flutter/cupertino.dart';
 
+// class ProductModel {
+//   String productId;
+//   String productImage;
+//   String productName;
+//   double price;
+//   int salesCount;
+//   bool isSelected;
+//   String plans;
+//   String productCategory;
+//   double offerPrice;
+//   double offPrice;
+//   String region;
+//   TextEditingController productSaleQuantity;
+//   TextEditingController productFacilityQuantity;
+//   String? returnProductId;
+//   ProductModel(
+//       this.productId,
+//       this.productImage,
+//       this.productName,
+//       this.price,
+//       this.salesCount,
+//       this.isSelected,
+//       this.plans,
+//       this.productCategory,
+//       this.offerPrice,
+//       this.offPrice,
+//       this.region,
+//       this.productSaleQuantity,
+//       this.productFacilityQuantity,
+//   this.returnProductId,
+//       );
+//
+//   @override
+//   bool operator ==(Object other) =>
+//       identical(this, other) ||
+//           other is ProductModel && runtimeType == other.runtimeType && productId == other.productId;
+//
+//   @override
+//   int get hashCode => productId.hashCode;
+// }
+
+import 'package:flutter/material.dart';
+
 class ProductModel {
   String productId;
   String productImage;
   String productName;
   double price;
+  double editedPrice; // initialized to price
   int salesCount;
   bool isSelected;
   String plans;
@@ -36,7 +80,9 @@ class ProductModel {
   String region;
   TextEditingController productSaleQuantity;
   TextEditingController productFacilityQuantity;
+  TextEditingController priceController; // controller for editing price
   String? returnProductId;
+
   ProductModel(
       this.productId,
       this.productImage,
@@ -51,17 +97,12 @@ class ProductModel {
       this.region,
       this.productSaleQuantity,
       this.productFacilityQuantity,
-  this.returnProductId,
-      );
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-          other is ProductModel && runtimeType == other.runtimeType && productId == other.productId;
-
-  @override
-  int get hashCode => productId.hashCode;
+      this.returnProductId,
+      )   : editedPrice = price,
+        priceController = TextEditingController(text: price.toString());
 }
+
+
 
 class ExistingProductModel {
   String productId;
