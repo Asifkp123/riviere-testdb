@@ -257,8 +257,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "CREATED_DATE_MILLIS": DateTime
             .now()
             .millisecondsSinceEpoch,
+        "MAIN_ISSUE": complaintTitle,
         "COMPLAINT_TITLE": complaintTitle,
         "COMPLAINT_DETAILS": complaintDetails,
+        "COMPLAINT_BRIEF": complaintDetails,
         "SERVICE_PHOTO": photoUrl,
         "CUSTOMER_NAME": customerName,
         "CUSTOMER_PHONE": customerPhone,

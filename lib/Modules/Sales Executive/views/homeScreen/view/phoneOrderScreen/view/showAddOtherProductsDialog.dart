@@ -58,8 +58,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context59, int index) {
                             var item =salesmanPro.petBottlesWithTissueList[index];
-                            TextEditingController priceController = TextEditingController(
-                                text: item.editedPrice?.toString() ?? item.price.toString());
+
                             return InkWell(
                               onTap: () {
                                 if(item.isSelected){
@@ -119,7 +118,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                     width: 88,
                                     height: 40,
                                     child: TextFormField(
-                                      controller: priceController,
+                                      controller: item.priceController,
                                       keyboardType:
                                       const TextInputType.numberWithOptions(decimal: true),
                                       textAlign: TextAlign.right,

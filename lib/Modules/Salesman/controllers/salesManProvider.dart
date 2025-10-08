@@ -2515,6 +2515,8 @@ print("ndjsfnindsiufuids $currentUserId");
     int index = petBottlesWithTissueList.indexWhere((p) => p.productId == productId);
     if (index != -1) {
       petBottlesWithTissueList[index].editedPrice = newPrice;
+      petBottlesWithTissueList[index].priceController.text = newPrice.toString();
+
       notifyListeners();
     }
   }
