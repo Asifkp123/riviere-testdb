@@ -20,8 +20,6 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<CreatephoneorderscreenProvider>(context, listen: false);
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Stack(
@@ -50,6 +48,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                     ),
                   ),
                 ),
+
                 Consumer<SalesManProvider>(
                     builder: (context3,salesmanPro,child) {
                       return ListView.builder(
@@ -65,7 +64,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                   salesmanPro.unselectPetBottlesAndTissue(item.productId);
                                 }else{
                                   salesmanPro.selectPetBottlesAndTissue(item.productId);
-                                  salesmanPro.saveEditedPrices();
+                                  // salesmanPro.saveEditedPrices();
                                   Navigator.pop(context);
                                 }
                                 salesmanPro.salesDetailsGrandTotalSum(customerData);
@@ -119,8 +118,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                     height: 40,
                                     child: TextFormField(
                                       controller: item.priceController,
-                                      keyboardType:
-                                      const TextInputType.numberWithOptions(decimal: true),
+                                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                       textAlign: TextAlign.right,
                                       style:  GoogleFonts.poppins(
                                           fontSize: 13
@@ -137,11 +135,9 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                         ),
                                       ),
                                       onChanged: (value) {
-                                        print("retttttttttttttt $value");
                                         double? newPrice = double.tryParse(value);
-                                        print("kdsmvodnvuinevn $newPrice");
                                         if (newPrice != null) {
-                                          salesmanPro.setEditedPrice(item.productId, newPrice);
+                                          salesmanPro.setEditedPrice(item.productId, newPrice, updateController: false);
                                         }
                                       },
                                     ),

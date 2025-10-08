@@ -2500,25 +2500,35 @@ print("ndjsfnindsiufuids $currentUserId");
    List<ProductModel>petBottlesWithTissueList=[];
    fetchPetBottlesAndTissue(){
      petBottlesWithTissueList.clear();
-     print("dddddddddddddddd ${salesExecutiveProvider.productsList.length}");
      petBottlesWithTissueList= salesExecutiveProvider.productsList
          .where((item) => item.productCategory == "Pet Bottles" ||
          item.productName == "Tissue (5pcs)")
          .toList();
 
+     for(var eee in petBottlesWithTissueList ){
+       eee.priceController.text=eee.price.toString();
+     }
      petBottlesWithTissueList.sort((a, b) =>
          extractVolumeInML(b.productName).compareTo(extractVolumeInML(a.productName)));
      notifyListeners();
   }
-  void setEditedPrice(String productId, double newPrice) {
-     print("aqqqqqqqqqqqqqqqqqqqqqqqq $newPrice");
-    int index = petBottlesWithTissueList.indexWhere((p) => p.productId == productId);
-    if (index != -1) {
-      petBottlesWithTissueList[index].editedPrice = newPrice;
-      petBottlesWithTissueList[index].priceController.text = newPrice.toString();
 
-      notifyListeners();
+  void setEditedPrice(String productId, double newPrice, {bool updateController = true}) {
+    final index = petBottlesWithTissueList.indexWhere((p) => p.productId == productId);
+    if (index == -1) return;
+
+    final oldProduct = petBottlesWithTissueList[index];
+    final updatedProduct = oldProduct.copyWith(
+      price: newPrice,
+      editedPrice: newPrice,
+    );
+
+    if (updateController) {
+      updatedProduct.priceController.text = newPrice.toString();
     }
+
+    petBottlesWithTissueList[index] = updatedProduct;
+    notifyListeners();
   }
 
   void saveEditedPrices() {
@@ -2745,7 +2755,6 @@ notifySalesShowCount(CustomerDetailsModel customerData){
                  debugPrint("Weekly service is due - ${daysSinceLastService.toStringAsFixed(2)} days passed");
                }
              }
-
 
              break;
            case "Monthly":

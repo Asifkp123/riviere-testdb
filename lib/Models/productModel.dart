@@ -70,7 +70,7 @@ class ProductModel {
   String productImage;
   String productName;
   double price;
-  double editedPrice; // initialized to price
+  double editedPrice;
   int salesCount;
   bool isSelected;
   String plans;
@@ -80,7 +80,7 @@ class ProductModel {
   String region;
   TextEditingController productSaleQuantity;
   TextEditingController productFacilityQuantity;
-  TextEditingController priceController; // controller for editing price
+  TextEditingController priceController;
   String? returnProductId;
 
   ProductModel(
@@ -98,9 +98,48 @@ class ProductModel {
       this.productSaleQuantity,
       this.productFacilityQuantity,
       this.returnProductId,
-      )   : editedPrice = price,
+      ) : editedPrice = price,
         priceController = TextEditingController(text: price.toString());
+
+  ProductModel copyWith({
+    String? productId,
+    String? productImage,
+    String? productName,
+    double? price,
+    double? editedPrice,
+    int? salesCount,
+    bool? isSelected,
+    String? plans,
+    String? productCategory,
+    double? offerPrice,
+    double? offPrice,
+    String? region,
+    TextEditingController? productSaleQuantity,
+    TextEditingController? productFacilityQuantity,
+    TextEditingController? priceController,
+    String? returnProductId,
+  }) {
+    return ProductModel(
+      productId ?? this.productId,
+      productImage ?? this.productImage,
+      productName ?? this.productName,
+      price ?? this.price,
+      salesCount ?? this.salesCount,
+      isSelected ?? this.isSelected,
+      plans ?? this.plans,
+      productCategory ?? this.productCategory,
+      offerPrice ?? this.offerPrice,
+      offPrice ?? this.offPrice,
+      region ?? this.region,
+      productSaleQuantity ?? this.productSaleQuantity,
+      productFacilityQuantity ?? this.productFacilityQuantity,
+      returnProductId ?? this.returnProductId,
+    )..priceController = priceController ?? this.priceController;
+  }
 }
+
+
+
 
 
 
