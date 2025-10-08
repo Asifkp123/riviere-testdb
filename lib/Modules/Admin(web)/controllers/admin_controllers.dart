@@ -16010,7 +16010,7 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
     }
   }
 
-  int serviceRequestPageSize = 10;
+  int serviceRequestPageSize = 1;
   int serviceRequestCurrentPageIndex = 0;
   int serviceRequestTotalPages = 0;
   int serviceRequestDocCount = 0;
@@ -16080,12 +16080,12 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
     try {
       final hasFilters = hasActiveServiceRequestFilters(
         queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        customerTypeQuery: customerTypeQuery,
-        complaintType:complaintType,
-        fromDate: fromDate,
-        toDate: toDate,
+        // regionQuery: regionQuery,
+        // routeQuery: routeQuery,
+        // customerTypeQuery: customerTypeQuery,
+        // complaintType:complaintType,
+        // fromDate: fromDate,
+        // toDate: toDate,
       );
 
       if (!hasFilters) {
@@ -16101,12 +16101,12 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
 
         final results = await searchAllServiceRequests(
           queryText: queryText,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          customerTypeQuery: customerTypeQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          complaintType:complaintType,
+          // regionQuery: regionQuery,
+          // routeQuery: routeQuery,
+          // customerTypeQuery: customerTypeQuery,
+          // fromDate: fromDate,
+          // toDate: toDate,
+          // complaintType:complaintType,
           page: 0,
         );
 
@@ -16141,23 +16141,23 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
       final results = await searchAllServiceRequests(
         page: pageIndex,
         queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        complaintType: complaintType,
-        customerTypeQuery: customerTypeQuery,
-        fromDate: fromDate,
-        toDate: toDate,
+        // regionQuery: regionQuery,
+        // routeQuery: routeQuery,
+        // complaintType: complaintType,
+        // customerTypeQuery: customerTypeQuery,
+        // fromDate: fromDate,
+        // toDate: toDate,
       );
 
       assignSerialNumbersRequests(
         results,
-        start: pageIndex * serviceAgreementPageSize + 1,
+        start: pageIndex * serviceRequestPageSize + 1,
       );
 
-      serviceAgreementCurrentPageIndex = pageIndex;
+      serviceRequestCurrentPageIndex = pageIndex;
       _processFetchedDataForServiceRequests(results);
     } catch (e) {
-      print("Error fetching service agreements page $pageIndex: $e");
+      print("Error fetching service page $pageIndex: $e");
     } finally {
       isLoadingServiceRequest = false;
       notifyListeners();
@@ -16254,5 +16254,85 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
     }
   }
 
+  Future<void> downloadFilteredServiceReportAsExcel() async {
+    final excel = Excel.createExcel();
+    final customSheet = excel['Sheet1'];
+
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'All Customers Report';
+    final headers = [
+      'Date',
+      'Customer Name',
+      'Mobile Number',
+      'Region',
+      'Route',
+      'Enquiry Added By',
+      'Building Name',
+      'Building No',
+      'Floor No',
+      'Room No'
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .value = headers[i];
+    }
+
+    var row = 4;
+    for (var settlement in filterCustomersReportList) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value =
+      settlement.followUpDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.followUpDate!)
+          : '';
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = settlement.customerName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = settlement.customerPhone;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = settlement.region;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = settlement.route;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = settlement.addedBy;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = settlement.buildingName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = settlement.buildingNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = settlement.floor;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = settlement.roomNumber;
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "allcustomers_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {}
+    } catch (e) {
+      print('Error generating Excel: $e');
+    }
+  }
 
 }

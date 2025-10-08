@@ -2498,16 +2498,51 @@ print("ndjsfnindsiufuids $currentUserId");
    List<ProductModel>petBottlesWithTissueList=[];
    fetchPetBottlesAndTissue(){
      petBottlesWithTissueList.clear();
-     print("dddddddddddddddd ${salesExecutiveProvider.productsList.length}");
      petBottlesWithTissueList= salesExecutiveProvider.productsList
          .where((item) => item.productCategory == "Pet Bottles" ||
          item.productName == "Tissue (5pcs)")
          .toList();
 
+     for(var eee in petBottlesWithTissueList ){
+       eee.priceController.text=eee.price.toString();
+     }
      petBottlesWithTissueList.sort((a, b) =>
          extractVolumeInML(b.productName).compareTo(extractVolumeInML(a.productName)));
      notifyListeners();
   }
+
+  void setEditedPrice(String productId, double newPrice, {bool updateController = true}) {
+
+    if (newPrice < 8 || newPrice > 10) {
+      return; // Ignore out-of-range values
+    }
+    final index = petBottlesWithTissueList.indexWhere((p) => p.productId == productId);
+    if (index == -1) return;
+
+    final oldProduct = petBottlesWithTissueList[index];
+    final updatedProduct = oldProduct.copyWith(
+      price: newPrice,
+      editedPrice: newPrice,
+    );
+
+    if (updateController) {
+      updatedProduct.priceController.text = newPrice.toString();
+    }
+
+    petBottlesWithTissueList[index] = updatedProduct;
+    notifyListeners();
+  }
+
+  void saveEditedPrices() {
+    for (var item in petBottlesWithTissueList) {
+      if (item.editedPrice != null) {
+        item.price = item.editedPrice;
+        // item.editedPrice = null;
+      }
+    }
+    notifyListeners();
+  }
+
    int extractVolumeInML(String name) {
      final regex = RegExp(r'([\d.]+)\s*(ml|Ltr)', caseSensitive: false);
      final match = regex.firstMatch(name);
@@ -2722,7 +2757,6 @@ notifySalesShowCount(CustomerDetailsModel customerData){
                  debugPrint("Weekly service is due - ${daysSinceLastService.toStringAsFixed(2)} days passed");
                }
              }
-
 
              break;
            case "Monthly":
@@ -3065,7 +3099,9 @@ notifyAgreementPdf(bool value){
        for (var coupon in couponsDataList.where((item) => item.isSelected)) {
          couponMap[coupon.couponName] = createCouponMap(coupon, customerData.route, key);
        }
+
        salesMap["COUPON_DATA"] = couponMap;
+       salesMap["COUPON_AMOUNT"] = couponsDataList.where((item) => item.isSelected).fold(0.0, (total, product) => total + (product.couponPrice));
        if (isCancelAgreement == "YES") {
          // Check if there are any lost items
          bool hasLostItems = getSelectedLostAgreementItems().any((item) => item.salesCount > 0) || lostDepositQuantity != 0;

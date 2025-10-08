@@ -73,6 +73,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                       salesExecutivePro.clearQrControllers();
                       salesExecutivePro.clearCouponQRVariables();
                       salesmanPro.showOtherProducts(customerDetailsModel);
+                      salesmanPro.fetchPetBottlesAndTissue();
                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                       salesmanPro.notifySalesShowCount(customerDetailsModel);
                       if(from!='salesman'&&from!='driver')  {
@@ -276,6 +277,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                     salesExecutivePro.clearCouponQRVariables();
                     salesExecutivePro.clearQrControllers();
                     salesmanPro.showOtherProducts(customerDetailsModel);
+                    salesmanPro.fetchPetBottlesAndTissue();
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
                     if(prefs.getString('job_role')!='Sales Manager'){
@@ -947,6 +949,7 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                       salesExecutivePro.clearCouponQRVariables();
                       salesExecutivePro.clearQrControllers();
                       salesmanPro.showOtherProducts(customerDetailsModel);
+                      salesmanPro.fetchPetBottlesAndTissue();
                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                       salesmanPro.notifySalesShowCount(customerDetailsModel);
                       if(from!='salesman'&&from!='driver')  {

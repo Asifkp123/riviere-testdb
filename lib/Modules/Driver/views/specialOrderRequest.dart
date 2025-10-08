@@ -299,7 +299,8 @@ class CustomAlertDialog extends StatelessWidget {
                       bottleText: item.productName,
                       packageImagePath:
                       'assets/icons/package-received.png',
-                      scale: (index >= accessoriesLoadingList.length - 2) ? 30.0 : 14.0,
+                      scale: (index >= accessoriesLoadingList.length - 3) ? 78.0 : 14.0,
+
                       // productId: item.productId,
                     ),
                   );
