@@ -324,6 +324,7 @@ class AuthProviderForBM with ChangeNotifier {
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
       prefs.setString('phoneNumber', phoneNumber!);
+      prefs.setString('loginType', 'BranchManager');
       bmDetails = BranchManagerDetails(staffId,staffName,staffPhone,staffRegion);
       bmProvider.fetchRoutesByRegion(staffRegion);
       bmProvider.fetchRegions();
