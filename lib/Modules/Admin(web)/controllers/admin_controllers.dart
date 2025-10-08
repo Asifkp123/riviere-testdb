@@ -80,7 +80,6 @@ class AdminProvider with ChangeNotifier {
     fetchAndAddSalesExecutiveAndSalesmanNames();
     fetchAndAddSalesManNames();
     getAllregions();
-
     // Initialize FocusNodes
     customerNameFocus = FocusNode();
     mobileNumberFocus = FocusNode();
@@ -12723,6 +12722,13 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
     notifyListeners();
   }
 
+  String? selectedComplaintTypeForReport;
+
+  void setSelectedComplaintTypeForReport(String type) {
+    selectedComplaintTypeForReport = type;
+    notifyListeners();
+  }
+
   String selectedProductForReport = 'Product';
 
   void setSelectedProductForReport(String type) {
@@ -16010,7 +16016,7 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
     }
   }
 
-  int serviceRequestPageSize = 1;
+  int serviceRequestPageSize = 10;
   int serviceRequestCurrentPageIndex = 0;
   int serviceRequestTotalPages = 0;
   int serviceRequestDocCount = 0;
@@ -16080,12 +16086,12 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
     try {
       final hasFilters = hasActiveServiceRequestFilters(
         queryText: queryText,
-        // regionQuery: regionQuery,
-        // routeQuery: routeQuery,
-        // customerTypeQuery: customerTypeQuery,
-        // complaintType:complaintType,
-        // fromDate: fromDate,
-        // toDate: toDate,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        complaintType:complaintType,
+        fromDate: fromDate,
+        toDate: toDate,
       );
 
       if (!hasFilters) {
@@ -16101,12 +16107,12 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
 
         final results = await searchAllServiceRequests(
           queryText: queryText,
-          // regionQuery: regionQuery,
-          // routeQuery: routeQuery,
-          // customerTypeQuery: customerTypeQuery,
-          // fromDate: fromDate,
-          // toDate: toDate,
-          // complaintType:complaintType,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerTypeQuery: customerTypeQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          complaintType:complaintType,
           page: 0,
         );
 
@@ -16141,12 +16147,12 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
       final results = await searchAllServiceRequests(
         page: pageIndex,
         queryText: queryText,
-        // regionQuery: regionQuery,
-        // routeQuery: routeQuery,
-        // complaintType: complaintType,
-        // customerTypeQuery: customerTypeQuery,
-        // fromDate: fromDate,
-        // toDate: toDate,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        complaintType: complaintType,
+        customerTypeQuery: customerTypeQuery,
+        fromDate: fromDate,
+        toDate: toDate,
       );
 
       assignSerialNumbersRequests(
@@ -16180,19 +16186,16 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
   }) async {
     try {
       final filterableFields = {
-        // 'AGREEMENT_TYPE': (serviceAgreementType == null ||
-        //     serviceAgreementType == "") ? null : serviceAgreementType,
-        // 'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
-        //     ? null
-        //     : routeNumber,
-        // 'REGION': (regionQuery == null || regionQuery == "Region")
-        //     ? null
-        //     : regionQuery,
-        // 'ADDED_BY_NAME': (salesManQuery == null || salesManQuery == "Salesman")
-        //     ? null
-        //     : salesManQuery,
-        // 'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
-        //     customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+        'MAIN_ISSUE': (complaintType == null ||
+            complaintType == "") ? null : complaintType,
+        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route")
+            ? null
+            : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
+        'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
+            customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
       };
 
       List<String> filtersList = [];
@@ -16205,13 +16208,13 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
         }
       });
 
-      // if (fromDate != null && toDate != null) {
-      //   filtersList.add(
-      //     'ADDED_BY_DATE >= ${fromDate
-      //         .millisecondsSinceEpoch} AND ADDED_BY_DATE <= ${toDate
-      //         .millisecondsSinceEpoch}',
-      //   );
-      // }
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'CREATED_AT >= ${fromDate
+              .millisecondsSinceEpoch} AND CREATED_AT <= ${toDate
+              .millisecondsSinceEpoch}',
+        );
+      }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
       if (
@@ -16260,18 +16263,22 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
 
     customSheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'All Customers Report';
+        .value = 'Service Report';
     final headers = [
-      'Date',
+      'Product',
+      'Product Type',
+      'Complaint',
+      'Complaint Brief',
       'Customer Name',
-      'Mobile Number',
+      'Customer ID',
       'Region',
       'Route',
-      'Enquiry Added By',
-      'Building Name',
-      'Building No',
-      'Floor No',
-      'Room No'
+      'Salesman',
+      'Pickup Date',
+      'Pending Date',
+      'Postponed Date',
+      'Returned Date',
+      'Serviced Date',
     ];
     for (var i = 0; i < headers.length; i++) {
       customSheet
@@ -16280,41 +16287,64 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
     }
 
     var row = 4;
-    for (var settlement in filterCustomersReportList) {
+    for (var settlement in filterServiceRequestReportList) {
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value =
-      settlement.followUpDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.followUpDate!)
-          : '';
+          .value = settlement.products['PRODUCT_NAME']??"";
 
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = settlement.customerName;
+          .value = settlement.products['SALE_TYPE'] ?? "";
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = settlement.customerPhone;
+          .value = settlement.complaint;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.region;
+          .value = settlement.complaintBrief;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = settlement.route;
+          .value = settlement.customerName;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.addedBy;
+          .value = settlement.customerId;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = settlement.buildingName;
+          .value = settlement.region;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = settlement.buildingNumber;
+          .value = settlement.route;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = settlement.floor;
+          .value = settlement.salesMan;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = settlement.roomNumber;
+          .value = settlement.pickupDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.pickupDate!)
+          : '';
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = settlement.pendingDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.pendingDate!)
+          : '';
+
+          customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = settlement.postponedDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.postponedDate!)
+          : '';
+
+          customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = settlement.returnedDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.returnedDate!)
+          : '';
+
+          customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+          .value = settlement.servicedDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.servicedDate!)
+          : '';
       row++;
     }
 
@@ -16326,13 +16356,47 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
         ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         final url = html.Url.createObjectUrlFromBlob(blob);
         final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
+          ..setAttribute("download", "service_report.xlsx")
           ..click();
         html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
     }
+  }
+
+  List<String> complaintTypesList = [];
+
+  Future<void> fetchComplaintTypes() async {
+    complaintTypesList.clear();
+    try {
+      final docSnapshot = await db.collection('DEFAULTS').doc('COMPLAINTS').get();
+
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data();
+        if (data != null && data['COMPLAINTS'] != null) {
+          complaintTypesList = List<String>.from(data['COMPLAINTS']);
+        }
+      }
+    } catch (e) {
+      print("Error fetching complaints: $e");
+      complaintTypesList = [];
+    }
+    print(complaintTypesList.length);
+    print("dshbfdbhfh");
+    notifyListeners();
+  }
+
+  void clearServiceRequestReports() {
+    selectedCustomerTypeForReport = "Customer Type";
+    serviceRequestSearchQuery.clear();
+    selectedRegionForCustomerReport = "Region";
+    _selectedRouteNoForReport = 'Route';
+    selectedComplaintTypeForReport = null;
+    fromCustomerReportDate = null;
+    toCustomerReportDate = null;
+    filterServiceRequestReportList.clear();
+    notifyListeners();
   }
 
 }
