@@ -34,6 +34,7 @@ Widget SalesMenBuildActiveGrid(BuildContext context) {
           var salesman = value.filterBranchWiseSalesManList[index];
           return InkWell(
             onTap: () async {
+              print(' FRJFRKFRF ');
               final managerProvider =
               Provider.of<SalesManagerMainProvider>(context, listen: false);
               value.setSalesManDetails(salesman);
@@ -47,7 +48,7 @@ Widget SalesMenBuildActiveGrid(BuildContext context) {
               String regionID = prefs.getString('regionId').toString();
 
               final today = DateFormat('EEEE').format(now);
-              managerProvider.getBuildingsAndFloorsByRoute(value.salesmanDetails.routeNumber.first,today);
+              // managerProvider.getBuildingsAndFloorsByRoute(value.salesmanDetails.routeNumber.first,today);
               salesManProvider.fetchSaleBuildings(
                 'pending',
                 firstDate,

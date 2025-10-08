@@ -5,80 +5,122 @@ import 'package:riviere/Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
-
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import '../../../../../Constants/my_functions.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../../../SalesManager/views/Routes/newBuidingCustomerDetails.dart';
+import '../../../../Salesman/controllers/salesManProvider.dart';
+import '../../../../Salesman/controllers/salesmanHomeScreenController.dart';
+import '../../../../Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
+import 'bmPendingOrderDetailCard.dart';
 import 'branch_building_wise_customers.dart';
+// BranchBuildingsWithFloorCard
 
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import 'package:flutter/material.dart';
 
-class BranchBuildingsWithFloorCard extends StatelessWidget {
+class BranchBuildingsWithFloorCard extends StatefulWidget {
   final String addedById;
   final String addedByName;
   final String addedByPhone;
-  final String region;
-  final String regionId;
 
   const BranchBuildingsWithFloorCard({
-    Key? key,
+    super.key,
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
-    required this.region,
-    required this.regionId,
-  }) : super(key: key);
+  });
+
+  @override
+  State<BranchBuildingsWithFloorCard> createState() => _BranchBuildingsWithFloorCardState();
+}
+
+class _BranchBuildingsWithFloorCardState extends State<BranchBuildingsWithFloorCard> {
+  final Map<int, bool> expandedMap = {};
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SalesManagerMainProvider>(
-      builder: (context56, provider, child) {
-        return GridView.builder(
-          padding: const EdgeInsets.all(8),
-          cacheExtent: 400,
-          shrinkWrap: true, // ✅ allows embedding inside scrollable
-          physics: const NeverScrollableScrollPhysics(), // ✅ disables nested scrolling
-          itemCount: provider.buildingNames.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2, // 2 per row
-            crossAxisSpacing: 10,
+    var height = MediaQuery.of(context).size.height;
+
+    return Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
+      builder: (context, provider, salesHomePro, child) {
+        final buildingsData = provider.filterSalesBuildingsData;
+
+        if (provider.isBuildingLoad) {
+          return Center(
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: CircularProgressIndicator(color: blue0DED),
+            ),
+          );
+        }
+
+        if (buildingsData == null || buildingsData.buildingsList.isEmpty) {
+          return SizedBox(
+              height: height / 2,
+              child: salesHomePro.selectedStatusCategory == "Pending"
+                  ? Center(child: Text("No Orders Pending!"))
+                  : salesHomePro.selectedStatusCategory == "Completed"
+                  ? Center(child: Text("No Orders Completed!"))
+                  : Center(child: Text("No Orders Cancelled!"))
+          );
+        }
+
+        final buildingsList = buildingsData.buildingsList;
+
+        // --- MasonryGrid.count automatically wraps each tile to its content height
+        return Padding(
+          padding: const EdgeInsets.all(10.0),
+          child: MasonryGridView.count(
+            crossAxisCount: 2,
             mainAxisSpacing: 10,
-            childAspectRatio: 6, // ✅ better balance (adjust as needed)
+            crossAxisSpacing: 10,
+            itemCount: buildingsList.length,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (context, index) {
+              final building = buildingsList[index];
+              final isExpanded = expandedMap[index] ?? false;
+
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    expandedMap[index] = !isExpanded;
+                  });
+                },
+                child: BuildingTile(
+                  fromWhere: "BUILDINGS",
+                  building: building,
+                  provider: provider,
+                  addedByPhone: widget.addedByPhone,
+                  addedById: widget.addedById,
+                  addedByName: widget.addedByName,
+                  isExpanded: isExpanded,
+                ),
+              );
+            },
           ),
-          itemBuilder: (context, index) {
-            final building = provider.buildingNames[index];
-            return BuildingTile(
-              fromWhere: "BUILDINGS",
-              building: building,
-              provider: provider,
-              addedByPhone: addedByPhone,
-              addedById: addedById,
-              addedByName: addedByName,
-              region: region,
-              buildingId: building.buildingId,
-              regionId: regionId,
-            );
-          },
         );
       },
     );
   }
 }
 
-
 class BuildingTile extends StatelessWidget {
-  final CustomerModel building;
-  final SalesManagerMainProvider provider;
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-  String fromWhere;
-  String region;
-  String buildingId;
-  String regionId;
+  final dynamic building;
+  final SalesManProvider provider;
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String fromWhere;
+  final bool isExpanded;
 
-  BuildingTile({
+  const BuildingTile({
     super.key,
     required this.building,
     required this.provider,
@@ -86,261 +128,169 @@ class BuildingTile extends StatelessWidget {
     required this.addedByName,
     required this.addedByPhone,
     required this.fromWhere,
-    required this.region,
-    required this.buildingId,
-    required this.regionId,
+    required this.isExpanded,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isExpanded = provider.isBuildingExpanded(building.buildingName);
-
-    return Consumer<SalesManagerMainProvider>(
-        builder: (context1,value,child) {
-          return Container(
-            margin: const EdgeInsets.symmetric(vertical: 7),
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: blue3F9D,
-              borderRadius: BorderRadius.circular(20),
-              image: const DecorationImage(
-                image: AssetImage("assets/deliverInfoCardBgImage.png"),
-                fit: BoxFit.fill,
-              ),
-            ),
-            child: Column(
-              children: [
-                InkWell(
-                  onTap: () {
-                    _showFloorsDialog(context, building, addedById, addedByName, addedByPhone);
-                  },
-                  // onTap: () => provider.toggleBuilding(building.buildingName),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    child: Row(
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 7),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: blue3F9D,
+        borderRadius: BorderRadius.circular(20),
+        image: const DecorationImage(
+          image: AssetImage("assets/deliverInfoCardBgImage.png"),
+          fit: BoxFit.fill,
+        ),
+      ),
+      child: Column(
+        children: [
+          InkWell(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    backgroundImage: AssetImage('assets/icons/buildingIcon.png'),
+                    radius: 15.64,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Building icon
-                        const CircleAvatar(
-                          backgroundImage: AssetImage('assets/icons/buildingIcon.png'),
-                          radius: 15.64,
+                        Text(
+                          "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - ${building.name}",
+                          style: const TextStyle(color: Colors.white, fontSize: 14),
                         ),
-                        const SizedBox(width: 12),
-
-                        // Building details
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    // "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - "+building.name,
-                                    "${building.routeNumber} ${building.section.replaceFirst('Section ', '')}",
-                                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                        const SizedBox(height: 10),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Image.asset(
+                                  'assets/icons/water_bottle.png',
+                                  color: whiteFFFF,
+                                  scale: 3,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  '${building.totalBottles}',
+                                  style: const TextStyle(
+                                    color: whiteFFFF,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 15,
                                   ),
-                                  sizedBoxWT10,
-                                  Expanded(
-                                    child: Text(
-                                      building.buildingName,
-                                      style: GoogleFonts.poppins(
-                                        color: Colors.white,
-                                        fontSize: 15,
-                                        fontWeight: wt600,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                      maxLines: 1,
+                                ),
+                              ],
+                            ),
+                            Row(
+                              children: [
+                                Container(
+                                  height: 31,
+                                  width: 31,
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Center(
+                                    child: Icon(
+                                      isExpanded
+                                          ? Icons.keyboard_arrow_up
+                                          : Icons.keyboard_arrow_down,
+                                      color: blue3F9D,
+                                      size: 25,
                                     ),
                                   ),
-
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Image.asset(
-                                        'assets/icons/water_bottle.png',
-                                        color: whiteFFFF,
-                                        scale: 3,
-                                      ),
-                                      const SizedBox(width: 5),
-                                      // Total dsr
-                                      Text(
-                                        "${provider.getTotalDSRBottlesForBuilding(building.buildingId)}",
-                                        style: GoogleFonts.poppins(color: Colors.white, fontSize: 15, fontWeight: wt600),
-                                      ),
-                                    ],
-                                  ),
-                                  Row(
-                                    children: [
-                                      // IconTextButton_Widget(
-                                      //   backgroundColor: whiteFFFF,
-                                      //   borderRadius: 10,
-                                      //   fontSize: 12,
-                                      //   height: 31,
-                                      //   width: 130,
-                                      //   scale: 4,
-                                      //   iconColor: blue3F9D,
-                                      //   labelColor: blue3F9D,
-                                      //   image: "assets/icons/shareDeliverIcon (2).png",
-                                      //   label: 'Change Day or Route ',
-                                      //   onPressed: () {
-                                      //     print("rrrrrrrrrrrrrrrrrr : $regionId");
-                                      //     value.clearChangeRoute();
-                                      //     value.getRouteNumbersForChange(regionId);
-                                      //     showDialog(
-                                      //       context: context,
-                                      //       builder: (BuildContext context) {
-                                      //         return  RouteDayDialog(regionName: region,buildingId: buildingId,regionId: regionId,);
-                                      //       },
-                                      //     );
-                                      //   },
-                                      // ),
-                                      // const SizedBox(width: 5),
-                                      Container(
-                                        height: 31,
-                                        width: 31,
-                                        decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(10),
-                                        ),
-                                        child: Center(
-                                          child: Icon(
-                                            isExpanded
-                                                ? Icons.keyboard_arrow_up
-                                                : Icons.keyboard_arrow_down,
-                                            color: blue3F9D,
-                                            size: 25,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                ],
-                              ),
-                            ],
-                          ),
+                                ),
+                              ],
+                            )
+                          ],
                         ),
                       ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 5),
-
-                // Floor list (visible when expanded)
-                // if (isExpanded)
-                //   _buildFloorsList(context, building, addedById, addedByName, addedByPhone),
-              ],
-            ),
-          );
-        }
-    );
-  }
-  void _showFloorsDialog(
-      BuildContext context,
-      CustomerModel building,
-      String addedById,
-      String addedByName,
-      String addedByPhone,
-      ) {
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (BuildContext context) {
-        final isWideScreen = MediaQuery.of(context).size.width > 800;
-
-        return Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: isWideScreen ? 600 : MediaQuery.of(context).size.width * 0.9,
-              maxHeight: MediaQuery.of(context).size.height * 0.8,
-            ),
-            child: StatefulBuilder(
-              builder: (context, setState) {
-                return AlertDialog(
-                  backgroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  title: Text(
-                    "Floors in ${building.buildingName}",
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  content: SizedBox(
-                    width: double.maxFinite,
-                    height: MediaQuery.of(context).size.height * 0.6,
-                    child: Scrollbar(
-                      thumbVisibility: true,
-                      radius: const Radius.circular(10),
-                      child: _buildFloorsList(
-                          context, building, addedById, addedByName, addedByPhone),
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text("Close"),
-                    ),
-                  ],
-                );
-              },
+                ],
+              ),
             ),
           ),
-        );
-      },
-    );
-  }
-
-
-
-  Widget _buildFloorsList(
-      BuildContext context,
-      CustomerModel building,
-      String addedById,
-      String addedByName,
-      String addedByPhone,
-      ) {
-    // Get the floors for this building using our provider method
-    List<FloorModel> floorsList = provider.getFloorsList(building.buildingId);
-
-    return ListView.builder(
-      // ✅ Allow scrolling inside the dialog
-      shrinkWrap: true,
-      physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: floorsList.length,
-      itemBuilder: (context56, index) {
-        return FloorTile(
-          building: building,
-          floor: floorsList[index],
-          provider: provider,
-          addedByPhone: addedByPhone,
-          addedById: addedById,
-          addedByName: addedByName,
-        );
-      },
+          const SizedBox(height: 5),
+          if (isExpanded)
+            FloorListWidget(
+              building: building,
+              provider: provider,
+              addedByPhone: addedByPhone,
+              addedById: addedById,
+              addedByName: addedByName,
+            ),
+        ],
+      ),
     );
   }
 }
 
-class FloorTile extends StatefulWidget {
-  final CustomerModel building;
-  final FloorModel floor;
-  final SalesManagerMainProvider provider;
+
+class FloorListWidget extends StatelessWidget {
+  final dynamic building;
+  final SalesManProvider provider;
   final String addedById;
   final String addedByName;
   final String addedByPhone;
 
-  const FloorTile({
-    Key? key,
+  const FloorListWidget({
+    super.key,
+    required this.building,
+    required this.provider,
+    required this.addedByPhone,
+    required this.addedById,
+    required this.addedByName,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (building.floorsList == null || building.floorsList.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      children: [
+        for (var floor in building.floorsList)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 5.0,right: 2,left: 2),
+            child: FloorTile(
+              building: building,
+              floor: floor,
+              provider: provider,
+              addedByPhone: addedByPhone,
+              addedById: addedById,
+              addedByName: addedByName,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+
+
+class FloorTile extends StatefulWidget {
+  final dynamic building;
+  final dynamic floor;
+  final SalesManProvider provider;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+
+  FloorTile({
+    super.key,
     required this.building,
     required this.floor,
     required this.provider,
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
-  }) : super(key: key);
+  });
 
   @override
   State<FloorTile> createState() => _FloorTileState();
@@ -349,106 +299,95 @@ class FloorTile extends StatefulWidget {
 class _FloorTileState extends State<FloorTile> {
   @override
   Widget build(BuildContext context) {
-    final isExpanded = widget.provider.isFloorExpanded(widget.floor.name, widget.addedById);
+    final isExpanded = widget.provider.isFloorExpanded(widget.building.name, widget.floor.name);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 4,
-            spreadRadius: 1,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          // Floor header
-          InkWell(
-            onTap: () {
-              setState(() {
-                widget.provider.toggleFloor(widget.floor.name, widget.addedById);
-              });
-
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.layers_outlined,
+    return Column(
+      children: [
+        // Floor header (always visible)
+        InkWell(
+          onTap: (){
+            setState(() {
+              widget.provider.toggleFloor(widget.building.name, widget.floor.name);
+            });
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(13.6),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.1),
+                  spreadRadius: 1,
+                  blurRadius: 5,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.layers_outlined, color: blue3F9D),
+                const SizedBox(width: 10),
+                Text(
+                  'Floor: ${widget.floor.name}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
                     color: blue3F9D,
-                    size: 18,
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    "Floor ${widget.floor.name}",
-                    style: GoogleFonts.poppins(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: blue3F9D,
-                    ),
+                ),
+                const SizedBox(width: 20),
+                Image.asset(
+                  'assets/icons/water_bottle.png',
+                  scale: 2.5,
+                  color: blue3F9D,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  '${widget.floor.totalBottles}',
+                  style: const TextStyle(
+                    color: blue3F9D,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
                   ),
-                  const Spacer(),
-                  Row(
-                    children: [
-                      Image.asset(
-                        "assets/icons/water_bottle.png",
-                        scale: 3.5,
-                        color: blue3F9D,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        "${widget.floor.dsrBottles}",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: blue3F9D,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Icon(
-                        isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                        color: Colors.black54,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                ),
+                const Spacer(),
+                Icon(
+                  isExpanded
+                      ? Icons.keyboard_arrow_up
+                      : Icons.keyboard_arrow_down,
+                  color: blue3F9D,
+                  size: 30,
+                ),
+              ],
             ),
           ),
+        ),
+        // Enquiry list (visible when expanded)
+        if (isExpanded)
+          _buildEnquiriesList(context),
+      ],
+    );
+  }
 
-          if (isExpanded)
-            ListView.builder(
-              physics: const NeverScrollableScrollPhysics(),
-              shrinkWrap: true,
-              itemCount: widget.floor.customers.length,
-              itemBuilder: (context, index) {
-                CustomerModel customer = widget.floor.customers[index];
-                return InkWell(
-                  onTap: (){
-
-
-                  },
-                  child: CustomerCard(
-                    customer: customer,
-                    addedById: widget.addedById,
-                    addedByName: widget.addedByName,
-                    addedByPhone: widget.addedByPhone,
-                  ),
-                );
-              },
-            ),
-        ],
-      ),
+  Widget _buildEnquiriesList(BuildContext context) {
+    return ListView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: widget.floor.enquiries.length,
+      itemBuilder: (context, index) {
+        final enquiry = widget.floor.enquiries[index];
+        return Padding(
+          padding: const EdgeInsets.only(top: 8.0,left: 3,right: 3),
+          child: BMPendingOrderDetailCard(
+            items: enquiry,
+            addedByPhone: widget.addedByPhone,
+            addedById: widget.addedById,
+            addedByName: widget.addedByName,
+            from: '',
+            userJobRole: '',
+          ),
+        );
+      },
     );
   }
 }

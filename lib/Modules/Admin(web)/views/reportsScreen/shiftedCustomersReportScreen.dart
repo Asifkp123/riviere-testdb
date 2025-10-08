@@ -17,6 +17,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 
 import '../../models/shifted_customers_model.dart';
+import 'allCustomersScreen.dart';
 
 class ShiftedCustomersReportScreen extends StatelessWidget {
   ShiftedCustomersReportScreen({super.key});
@@ -435,6 +436,7 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                             InkWell(
                               onTap: (){
                                 adminPro.fetchInitialShiftedCustomerReport(
+                                  customerTypeQuery: adminPro.selectedCustomerTypeForReport,
                                   regionQuery: adminPro.selectedRegionForCustomerReport,
                                   queryText: adminPro.shiftedCustomerSearchController.text
                                 );
@@ -523,15 +525,23 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          child: DropdownButtonExample(
-                            options: [
-                              'Customer Type',
-                              'Residence Customer',
-                              'Corporate customer',
-                              'Watch Man',
-                              'Shop',
-                            ],
-                            initialValue: 'Customer Type',
+                          child: DropdownNewButtonExample(
+                              options: const [
+                                'Customer Type',
+                                'Residence Customer',
+                                'Residence',
+                                'Corporate customer',
+                                'Watch Man',
+                                'Shop',
+                              ],
+                              initialValue: 'Customer Type',
+
+                              onChanged: (String? selection) {
+                                if (selection != null) {
+                                  adminPro.setSelecteedCustomerTypeForCustomerReport(
+                                      selection);
+                                  print('Selected type: $selection');
+                                }}
                           ),
                         ),
                       ],
@@ -555,8 +565,7 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                               child: CircularProgressIndicator(color: blue0DED,
                                 // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
                               ),
-                            )
-                                :PaginationShiftedWidget()
+                            ) :PaginationShiftedWidget()
                         );
                       }
                   ),
@@ -588,6 +597,7 @@ class PaginationShiftedWidget extends StatelessWidget {
             provider.fetchShiftedCustomerReportAtPage(
               pageIndex,
               // routeNumber: provider.selectedRouteNoForReport,
+              customerTypeQuery: provider.selectedCustomerTypeForReport,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: provider.shiftedCustomerSearchController.text,
               // fromDate: provider.fromCustomerReportDate,
@@ -596,9 +606,10 @@ class PaginationShiftedWidget extends StatelessWidget {
           },
           onPreviousPage: () {
             provider.fetchShiftedCustomerReportAtPage(
-              provider.customersCurrentPageIndex + 1,
+              provider.customersCurrentPageIndex -1,
 
               // routeNumber: provider.selectedRouteNoForReport,
+              customerTypeQuery: provider.selectedCustomerTypeForReport,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: provider.shiftedCustomerSearchController.text,
               // fromDate: provider.fromCustomerReportDate,
@@ -609,6 +620,7 @@ class PaginationShiftedWidget extends StatelessWidget {
             provider.fetchShiftedCustomerReportAtPage(
               provider.customersCurrentPageIndex + 1,
               // routeNumber: provider.selectedRouteNoForReport,
+              customerTypeQuery: provider.selectedCustomerTypeForReport,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: provider.shiftedCustomerSearchController.text,
               // fromDate: provider.fromCustomerReportDate,

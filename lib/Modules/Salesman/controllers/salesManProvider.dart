@@ -96,8 +96,10 @@ class SalesManProvider extends ChangeNotifier{
 
    TextEditingController  searchPhoneOrderCt = TextEditingController();
    void searchCustomerOrBuildings(String searchQuery) {
+     print(searchQuery+' FKJNRFRF ');
      _debounce?.cancel();
      _debounce = Timer(const Duration(milliseconds: 200), () {
+       print(' RFJRIF ');
        final newQuery = searchQuery.toLowerCase().trim();
        if (this.searchQuery == newQuery) return; // Skip redundant updates
        this.searchQuery = newQuery;
@@ -453,7 +455,6 @@ notifyListeners();
      filterSalesBuildingsData = salesBuildingsData;
 
      print(filterSalesBuildingsData?.buildings.toString());
-     print(' JNDJENFRJFRNJRF ');
      int count = filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;
@@ -467,6 +468,8 @@ notifyListeners();
      } else if (type == "pending") {
        pendingBuildingCustomersCount = count;
      }
+     print(' JNDJENFRJFRNJRF '+pendingBuildingCustomersCount.toString());
+
      isBuildingLoad=false;
      notifyListeners();
    }
@@ -496,6 +499,15 @@ notifyListeners();
      }
    }
 
+   String getCount(String from){
+     if(from.toLowerCase()=='pending'){
+      return pendingBuildingCustomersCount.toString();
+     }else if(from.toLowerCase()=='completed'){
+       return completedBuildingCustomersCount.toString();
+     }else{
+       return cancelledBuildingCustomersCount.toString();
+     }
+   }
 
    Future<BuildingsData> fetchPendingSaleCustomers(
        var startDate,
@@ -4202,8 +4214,108 @@ List<ProductsModel>returnAccessoriesList=[];
      }
      notifyListeners();
    }
-   /// cancel agreement
 
+   /// return agreement latest
+
+  void incrementDepositReturnQuantity(double depositPrice) {
+    fiveGallonReturnDeposit++;
+    fiveGallonReturnQuantity++;
+    returnFiveGallonTotalPrice=fiveGallonReturnDeposit*depositPrice;
+    returnDepositController.text=fiveGallonReturnDeposit.toString();
+    returnGrandTotal();
+    notifyListeners();
+  }
+
+  void decrementDepositReturnQuantity(double depositPrice) {
+    if (fiveGallonReturnDeposit > 0) {
+      fiveGallonReturnDeposit--;
+      fiveGallonReturnQuantity--;
+      returnFiveGallonTotalPrice=fiveGallonReturnDeposit*depositPrice;
+      returnDepositController.text=fiveGallonReturnDeposit.toString();
+      returnGrandTotal();
+      notifyListeners();
+    }
+  }
+
+  void updateDepositReturnQuantity({
+    required int newQuantity,
+    required double depositPrice,
+    required int deposit,
+    required String isShiftLocation,
+  }) {
+    if (newQuantity < 0) return;
+
+    fiveGallonReturnDeposit = newQuantity;
+    fiveGallonReturnQuantity = newQuantity + fiveGallonReturnFacility;
+    returnFiveGallonTotalPrice = fiveGallonReturnDeposit * depositPrice;
+    returnDepositController.text = newQuantity.toString();
+
+    // Update totals
+    returnGrandTotal();
+    notifyListeners();
+  }
+
+
+  void incrementFacilityReturnQuantity(int facility,int focBottle) {
+     int total=facility+focBottle;
+     if(fiveGallonReturnFacility<total){
+       fiveGallonReturnFacility++;
+       fiveGallonReturnQuantity++;
+       returnFacilityController.text=fiveGallonReturnFacility.toString();
+     }
+    notifyListeners();
+  }
+
+  void decrementFacilityReturnQuantity(int facility,int focBottle) {
+    if (fiveGallonReturnFacility > 0) {
+      fiveGallonReturnFacility--;
+      fiveGallonReturnQuantity--;
+      returnFacilityController.text=fiveGallonReturnFacility.toString();
+      notifyListeners();
+    }
+  }
+  final returnDepositController = TextEditingController(text: '0');
+  final returnFacilityController = TextEditingController(text: '0');
+
+  void resetDeposit() {
+    returnDepositController.text = '0';
+    fiveGallonReturnDeposit=0;
+    fiveGallonReturnQuantity = fiveGallonReturnFacility+fiveGallonReturnDeposit;
+    notifyListeners(); // ✅ This is valid now
+  }
+
+  void resetFacility() {
+    returnFacilityController.text = '0';
+    fiveGallonReturnFacility=0;
+    fiveGallonReturnQuantity = fiveGallonReturnFacility+fiveGallonReturnDeposit;
+    notifyListeners(); // ✅ This is valid now
+  }
+
+
+  void updateFacilityReturnQuantity(
+      int newQuantity,
+      int facility,
+      int focBottle,
+      String isShiftLocation,
+      ) {
+    if (newQuantity < 0) return;
+
+    fiveGallonReturnFacility = newQuantity;
+    fiveGallonReturnQuantity = fiveGallonReturnDeposit + newQuantity;
+
+    // Optional but recommended if you track total value for return
+    returnFacilityController.text = newQuantity.toString();
+
+    // ✅ Call total recalculation (same as deposit)
+    returnGrandTotal();
+
+    notifyListeners();
+  }
+
+
+
+
+  /// cancel agreement
 
   int fiveGallonCancelQuantity=0;
   double cancelFiveGallonTotalPrice=0;
@@ -4682,6 +4794,8 @@ print("sjncsuncusbuvbeubvu ");
       fiveGallonReturnFacility=0;
        returnAgreementGrandTotal=0;
        returnFiveGallonTotalPrice=0;
+      returnFacilityController.text='0';
+      returnDepositController.text='0';
       for(var element in returnAccessoriesList){
         element.salesCount=0;
       }
