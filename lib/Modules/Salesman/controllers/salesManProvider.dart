@@ -96,8 +96,10 @@ class SalesManProvider extends ChangeNotifier{
 
    TextEditingController  searchPhoneOrderCt = TextEditingController();
    void searchCustomerOrBuildings(String searchQuery) {
+     print(searchQuery+' FKJNRFRF ');
      _debounce?.cancel();
      _debounce = Timer(const Duration(milliseconds: 200), () {
+       print(' RFJRIF ');
        final newQuery = searchQuery.toLowerCase().trim();
        if (this.searchQuery == newQuery) return; // Skip redundant updates
        this.searchQuery = newQuery;
@@ -364,7 +366,7 @@ class SalesManProvider extends ChangeNotifier{
       cancelMap["ORDER_TYPE"]='DSR';
       await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(cancelMap);
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
-      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
+      // db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
       db.collection("CUSTOMER_LOGS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
       if(customerData.lastServiceDate!=null){
         bool inactive = isCustomerInactive(customerData.lastServiceDate!);
@@ -452,6 +454,7 @@ notifyListeners();
 
      filterSalesBuildingsData = salesBuildingsData;
 
+     print(filterSalesBuildingsData?.buildings.toString());
      int count = filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;
@@ -465,6 +468,8 @@ notifyListeners();
      } else if (type == "pending") {
        pendingBuildingCustomersCount = count;
      }
+     print(' JNDJENFRJFRNJRF '+pendingBuildingCustomersCount.toString());
+
      isBuildingLoad=false;
      notifyListeners();
    }
@@ -494,6 +499,15 @@ notifyListeners();
      }
    }
 
+   String getCount(String from){
+     if(from.toLowerCase()=='pending'){
+      return pendingBuildingCustomersCount.toString();
+     }else if(from.toLowerCase()=='completed'){
+       return completedBuildingCustomersCount.toString();
+     }else{
+       return cancelledBuildingCustomersCount.toString();
+     }
+   }
 
    Future<BuildingsData> fetchPendingSaleCustomers(
        var startDate,
@@ -1720,6 +1734,7 @@ bool customerDetailsLoading=false;
     required DateTime endDate,
   }) async {
     try {
+      print("customerId $customerId");
       final snapshot = await db
           .collection("BILLS")
           .where('CUSTOMER_ID', isEqualTo: customerId)
@@ -1736,8 +1751,10 @@ bool customerDetailsLoading=false;
 
       for (var doc in snapshot.docs) {
         final billData = doc.data();
-        final billId = doc.id;
+        print("kssssssssssssssssss $billData");
 
+        final billId = doc.id;
+        print("tttttttttttttttttttt $billId");
         // Ensure agreements is a List<String>
         final agreements = List<String>.from(billData["AGREEMENTS"] ?? []);
         if (agreements.contains("CANCELLED")) {
@@ -1757,12 +1774,14 @@ bool customerDetailsLoading=false;
             }
           }
         } else {
+          print("dkkkkkkkkkkkkk : ${billData['FILLED_FIVE_GALLON_BOTTLE']}");
           print("kmdvdmvdm ");
           bills.add(SummaryDetailsModel.fromMap(billData, billId));
         }
       }
 
       bills.sort((b, a) => a.addedDate.compareTo(b.addedDate));
+      notifyListeners();
       return bills;
     } catch (e) {
       print("Error: $e");
@@ -2810,19 +2829,85 @@ notifyAgreementPdf(bool value){
    }
 
   bool itemSelectedOrNot() {
-    if (dsrSaleCount == 0 &&
-        !petBottlesWithTissueList.any((element) => element.isSelected) &&
-        !couponsDataList.any((element) => element.isSelected) &&
-        !getSelectedExtraAgreementItems().any((element) => element.isSelected) &&
-        extraFiveGallonFacilityQty == 0 &&
-        extraFiveGallonDepositQty == 0) {
-      print("fkkkkkkkkkkkk");
-      return true; // Nothing selected
+    final bool hasPetBottle = petBottlesWithTissueList.any((e) => e.isSelected);
+    final bool hasCoupon = couponsDataList.any((e) => e.isSelected);
+    final bool hasExtraAgreement = getSelectedExtraAgreementItems().isNotEmpty;
+    final bool hasFiveGallon = extraFiveGallonFacilityQty > 0 || extraFiveGallonDepositQty > 0;
+
+    if (dsrSaleCount == 0 && !hasPetBottle && !hasCoupon && !hasExtraAgreement && !hasFiveGallon) {
+      print("Nothing selected");
+      return true;
     } else {
-      print("rrrrrrrrrrrrrr");
-      return false; // Something selected
+      print("Something selected");
+      return false;
     }
   }
+
+  // bool itemSelectedOrNot() {
+  //    print("dddddddddddddddd $dsrSaleCount");
+  //   if (dsrSaleCount == 0 &&
+  //       !petBottlesWithTissueList.any((element) => element.isSelected) &&
+  //       !couponsDataList.any((element) => element.isSelected) &&
+  //       !getSelectedExtraAgreementItems().any((element) => element.isSelected) &&
+  //       extraFiveGallonFacilityQty == 0 &&
+  //       extraFiveGallonDepositQty == 0) {
+  //     print("fkkkkkkkkkkkk");
+  //     return false; // Nothing selected
+  //   } else {
+  //     print("rrrrrrrrrrrrrr");
+  //     return true; // Something selected
+  //   }
+  // }
+
+/// sale again
+
+  Future<int> todayBalanceDsrBottles(String routeId, String customerId) async {
+    final now = DateTime.now();
+    final firstDate = DateTime(now.year, now.month, now.day);
+    final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    // --- STOCK_TRANSFER ---
+    final stockSnapshot = await db
+        .collection("STOCKS")
+        .doc(routeId)
+        .collection("STOCK_TRANSFER")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    int dsrBottlesTotal = stockSnapshot.docs.fold(0, (sum, doc) {
+      final map = doc.data();
+      // Handle both int and String values safely
+      final value = map["FILLED_FIVE_GALLON_BOTTLE"];
+      int bottles = (value is int) ? value : int.tryParse(value.toString()) ?? 0;
+      return sum + bottles;
+    });
+
+    // --- SERVICE_AGREEMENTS ---
+    final agreementSnapshot = await db
+        .collection("SERVICE_AGREEMENTS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("AGREEMENT_TYPE", whereIn: ["RETURN", "LOST"])
+        .get();
+
+    int agreementTotal = agreementSnapshot.docs.fold(0, (sum, doc) {
+      final map1 = doc.data();
+      // If your field is nested like FIVE_GALLON_BOTTLE: { TOTAL_COUNT: 3 }
+      int count = 0;
+      if (map1["FIVE_GALLON_BOTTLE"] is Map) {
+        count = map1["FIVE_GALLON_BOTTLE"]["TOTAL_COUNT"] ?? 0;
+      } else {
+        count = map1["FIVE_GALLON_BOTTLE.TOTAL_COUNT"] ?? 0; // if flat
+      }
+      return sum + count;
+    });
+
+    return dsrBottlesTotal + agreementTotal;
+  }
+
 
 
   Map<String, dynamic> productsMapToBills = {};
@@ -3054,7 +3139,6 @@ notifyAgreementPdf(bool value){
    }
 
 
-
    Future<void> populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
        CustomerDetailsModel customerData, String key) async {
 
@@ -3262,6 +3346,7 @@ notifyAgreementPdf(bool value){
 
      cancelAgreementMap.addAll({
      "PRODUCTS": cancelProductsMap,
+       "PRODUCT_IDS": cancelProductsMap['PRODUCT_ID'],
      "FIVE_GALLON_BOTTLE": fiveGallonData,
      "BILL_ID": "${customerData.route}_$key",
      "AGREEMENT_TYPE": "CANCEL",
@@ -3371,6 +3456,7 @@ notifyAgreementPdf(bool value){
 
        cancelAgreementMap.addAll({
          "PRODUCTS": activeProductsMap,
+         "PRODUCT_IDS": activeProductsMap['PRODUCT_ID'],
          "FIVE_GALLON_BOTTLE": fiveGallonData,
          "BILL_ID": "${customerData.route}_$key",
          "AGREEMENT_TYPE": "CANCEL",
@@ -3557,7 +3643,6 @@ notifyAgreementPdf(bool value){
             errors.add("Failed to add product ${accessory.productId}: $e");
           }
         }
-
         // Process Returns
         for (var returnItem in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
           try {
@@ -3851,6 +3936,7 @@ print("entered to cancelAgreementGrandTotal $cancelAgreementLostGrandTotal");
      agreementMap.addAll({
        "BILL_ID": "${customerData.route}_$key",
        "PRODUCTS": productsMap,
+       "PRODUCT_IDS": productsMap['PRODUCT_ID'],
        "FIVE_GALLON_BOTTLE": fiveGallonData,
        "AGREEMENT_TYPE": agreementType=="LOST_AND_CANCEL"?"LOST":agreementType,
        "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
@@ -4126,8 +4212,108 @@ List<ProductsModel>returnAccessoriesList=[];
      }
      notifyListeners();
    }
-   /// cancel agreement
 
+   /// return agreement latest
+
+  void incrementDepositReturnQuantity(double depositPrice) {
+    fiveGallonReturnDeposit++;
+    fiveGallonReturnQuantity++;
+    returnFiveGallonTotalPrice=fiveGallonReturnDeposit*depositPrice;
+    returnDepositController.text=fiveGallonReturnDeposit.toString();
+    returnGrandTotal();
+    notifyListeners();
+  }
+
+  void decrementDepositReturnQuantity(double depositPrice) {
+    if (fiveGallonReturnDeposit > 0) {
+      fiveGallonReturnDeposit--;
+      fiveGallonReturnQuantity--;
+      returnFiveGallonTotalPrice=fiveGallonReturnDeposit*depositPrice;
+      returnDepositController.text=fiveGallonReturnDeposit.toString();
+      returnGrandTotal();
+      notifyListeners();
+    }
+  }
+
+  void updateDepositReturnQuantity({
+    required int newQuantity,
+    required double depositPrice,
+    required int deposit,
+    required String isShiftLocation,
+  }) {
+    if (newQuantity < 0) return;
+
+    fiveGallonReturnDeposit = newQuantity;
+    fiveGallonReturnQuantity = newQuantity + fiveGallonReturnFacility;
+    returnFiveGallonTotalPrice = fiveGallonReturnDeposit * depositPrice;
+    returnDepositController.text = newQuantity.toString();
+
+    // Update totals
+    returnGrandTotal();
+    notifyListeners();
+  }
+
+
+  void incrementFacilityReturnQuantity(int facility,int focBottle) {
+     int total=facility+focBottle;
+     if(fiveGallonReturnFacility<total){
+       fiveGallonReturnFacility++;
+       fiveGallonReturnQuantity++;
+       returnFacilityController.text=fiveGallonReturnFacility.toString();
+     }
+    notifyListeners();
+  }
+
+  void decrementFacilityReturnQuantity(int facility,int focBottle) {
+    if (fiveGallonReturnFacility > 0) {
+      fiveGallonReturnFacility--;
+      fiveGallonReturnQuantity--;
+      returnFacilityController.text=fiveGallonReturnFacility.toString();
+      notifyListeners();
+    }
+  }
+  final returnDepositController = TextEditingController(text: '0');
+  final returnFacilityController = TextEditingController(text: '0');
+
+  void resetDeposit() {
+    returnDepositController.text = '0';
+    fiveGallonReturnDeposit=0;
+    fiveGallonReturnQuantity = fiveGallonReturnFacility+fiveGallonReturnDeposit;
+    notifyListeners(); // ✅ This is valid now
+  }
+
+  void resetFacility() {
+    returnFacilityController.text = '0';
+    fiveGallonReturnFacility=0;
+    fiveGallonReturnQuantity = fiveGallonReturnFacility+fiveGallonReturnDeposit;
+    notifyListeners(); // ✅ This is valid now
+  }
+
+
+  void updateFacilityReturnQuantity(
+      int newQuantity,
+      int facility,
+      int focBottle,
+      String isShiftLocation,
+      ) {
+    if (newQuantity < 0) return;
+
+    fiveGallonReturnFacility = newQuantity;
+    fiveGallonReturnQuantity = fiveGallonReturnDeposit + newQuantity;
+
+    // Optional but recommended if you track total value for return
+    returnFacilityController.text = newQuantity.toString();
+
+    // ✅ Call total recalculation (same as deposit)
+    returnGrandTotal();
+
+    notifyListeners();
+  }
+
+
+
+
+  /// cancel agreement
 
   int fiveGallonCancelQuantity=0;
   double cancelFiveGallonTotalPrice=0;
@@ -4606,6 +4792,8 @@ print("sjncsuncusbuvbeubvu ");
       fiveGallonReturnFacility=0;
        returnAgreementGrandTotal=0;
        returnFiveGallonTotalPrice=0;
+      returnFacilityController.text='0';
+      returnDepositController.text='0';
       for(var element in returnAccessoriesList){
         element.salesCount=0;
       }

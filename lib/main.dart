@@ -80,6 +80,7 @@ import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
 import 'Modules/Branch Manager (web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'Modules/Branch Manager (web)/views/HomeScreen/homeScreen.dart';
+import 'Modules/Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
 
@@ -89,6 +90,7 @@ import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/activityLogsProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/callback_alert_provider.dart';
+import 'Modules/Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
 import 'Modules/Customer Care (Web)/views/AdvancedSearch.dart';
@@ -406,6 +408,9 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => ServiceAgreementProviderForSE(),
     ),
+    ChangeNotifierProvider(
+      create: (context) => PendingTaskProviderNew(),
+    ),
     // ChangeNotifierProvider(
     //   create: (context) => DatabaseFunctionProvider(),
     // ),
@@ -519,6 +524,7 @@ void main() async {
     ChangeNotifierProvider(create: (context) => ForTestProvider()),
     ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
     ChangeNotifierProvider(create: (context) => BranchManagerProvider()),
+    ChangeNotifierProvider(create: (context) => BranchManagerSalesProvider()),
   ], child: const MyApp()));
 }
 
@@ -559,10 +565,10 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForSalesMan(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
-            // home: SplashScreenForSalesMan(),
+            // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
-            // home:SplashScreenForBranchManager(),
+            home:SplashScreenForBranchManager(),
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
             // home:SplashScreenForCashier(),

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -12,6 +15,7 @@ import 'package:riviere/Providers/MainProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Models/newProductModel.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Cashier(Web)/models/cashSettleMentModel.dart';
 import '../../Customer Care (Web)/modalClass/activityModel.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
@@ -1872,4 +1876,517 @@ selectedRouteForVacationCustomer(String route){
 
 
 
+
+  /// fetch settlement report.......
+
+  void resetAndFetchPendingTaskProvider() {
+    print("cliked............");
+    resetPendingFilters();
+    fetchSettlements(isRefresh: true,);
+    fetchTotalDocCount();
+  }
+  final TextEditingController searchController = TextEditingController();
+
+  void resetPendingFilters() {
+
+    _searchQuery = '';
+    _filterDate = null;
+    _filterCashier = null;
+    _lastDocument = null;
+    _hasMoreData = true;
+    _currentPageIndex = 1;
+    searchController.clear();
+    _settlements.clear();
+    _settlementPages.clear();
+    notifyListeners();
+  }
+  String? _selectedRouteNo;
+  List<Map<String, dynamic>> _routes = [];
+
+  String? get selectedRouteNo => _selectedRouteNo;
+  List<Map<String, dynamic>> get routes => _routes;
+
+  void setSelectedRouteNo(String? routeNo) {
+    _selectedRouteNo = routeNo;
+    notifyListeners();
+  }
+  Timer? _debounceTimer;
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+
+    if (_debounceTimer?.isActive ?? false) {
+      _debounceTimer!.cancel();
+    }
+
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+      fetchSettlements(isRefresh: true);
+      fetchTotalDocCount();
+    });
+
+    notifyListeners();
+  }
+  void _processFetchedSettlements(List<DocumentSnapshot> docs) {
+    _settlements.clear();
+    _settlements.addAll(docs.map((doc) {
+      return CashierSettlement.fromMap(doc.data() as Map<String, dynamic>, doc.id);
+    }).toList());
+  }
+  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber,String? from}) async {
+    if (_isLoading && !isRefresh) return;
+    print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
+
+    _isLoading = true;
+    notifyListeners();
+
+    if (isRefresh) {
+      print("Refreshing: Clearing settlements and resetting pagination");
+      _settlements.clear();
+      _settlementPages.clear();
+      _lastDocument = null;
+      _hasMoreData = true;
+      _currentPageIndex = 1;
+    }
+
+    if (pageNumber != null && pageNumber <= _settlementPages.length) {
+      print("Using cached page: $pageNumber");
+      _currentPageIndex = pageNumber;
+      _lastDocument = _settlementPages[pageNumber - 1].isNotEmpty
+          ? _settlementPages[pageNumber - 1].last
+          : null;
+      _hasMoreData = pageNumber < (totalDocs / pageSize).ceil();
+      _processFetchedSettlements(_settlementPages[pageNumber - 1]);
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      Query query = _settlementReports;
+
+      // SharedPreferences prefs = await SharedPreferences.getInstance();
+      // String? userRegionId = prefs.getString('regionId');
+      // print("Region ID: $userRegionId");
+      String? userRegionId;
+
+      if (from == "head") {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        userRegionId = prefs.getString('staffRegionId');
+      }
+      else {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        userRegionId = prefs.getString('regionId');
+      }
+
+      if (userRegionId != null && userRegionId.isNotEmpty) {
+        query = query.where('REGION_ID', isEqualTo: userRegionId);
+      }
+
+      if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
+        query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
+      }
+
+      bool hasDateFilter = _filterDate != null && _filterDate!.isNotEmpty;
+      if (hasDateFilter) {
+        try {
+          List<String> dateParts = _filterDate!.split('/');
+          if (dateParts.length == 3) {
+            int day = int.parse(dateParts[0]);
+            int month = int.parse(dateParts[1]);
+            int year = int.parse(dateParts[2]);
+
+            DateTime startDate = DateTime(year, month, day, 0, 0, 0);
+            DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
+
+            Timestamp startTimestamp = Timestamp.fromDate(startDate);
+            Timestamp endTimestamp = Timestamp.fromDate(endDate);
+
+            print("Date filter: $startDate to $endDate");
+
+            query = query
+                .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+                .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+                .orderBy('ADDED_DATE', descending: true);
+          }
+        } catch (e) {
+          print("Error parsing filterDate: $e");
+          hasDateFilter = false;
+        }
+      }
+
+      bool hasSearchQuery = _searchQuery.isNotEmpty;
+      String searchQuery = _searchQuery.trim();
+
+      if (hasSearchQuery && !hasDateFilter) {
+        query = query
+            .orderBy('CASHIER')
+            .where('CASHIER', isGreaterThanOrEqualTo: searchQuery)
+            .where('CASHIER', isLessThanOrEqualTo: '$searchQuery\uf8ff');
+      } else if (!hasDateFilter && !hasSearchQuery) {
+        query = query.orderBy(FieldPath.documentId, descending: true);
+      }
+
+      query = query.limit(_pageSize);
+      if (_lastDocument != null && pageNumber == null) {
+        query = query.startAfterDocument(_lastDocument!);
+      }
+
+      print("Executing query...");
+      QuerySnapshot snapshot = await query.get();
+      print("Documents fetched: ${snapshot.docs.length}");
+
+      if (snapshot.docs.isEmpty) {
+        print("No documents found");
+        _hasMoreData = false;
+      } else {
+        _lastDocument = snapshot.docs.last;
+
+        if (pageNumber == null || pageNumber > _settlementPages.length) {
+          _settlementPages.add(snapshot.docs);
+          _currentPageIndex = _settlementPages.length;
+        }
+
+        _processFetchedSettlements(snapshot.docs);
+        _hasMoreData = snapshot.docs.length == _pageSize &&
+            _currentPageIndex < (totalDocs / pageSize).ceil();
+
+        print("Current page: $_currentPageIndex, Has more: $_hasMoreData");
+      }
+    } catch (e) {
+      print("Error fetching settlements: $e");
+      print("Error details: ${e.toString()}");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchNextPage() async {
+    if (_isLoading || !_hasMoreData) return;
+    print("Next page fetch started");
+
+    loadingArrowDirection = 'next';
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      Query query = _settlementReports;
+
+      if (_filterDate != null && _filterDate!.isNotEmpty) {
+        try {
+          List<String> dateParts = _filterDate!.split('/');
+          if (dateParts.length == 3) {
+            int day = int.parse(dateParts[0]);
+            int month = int.parse(dateParts[1]);
+            int year = int.parse(dateParts[2]);
+            DateTime startDate = DateTime(year, month, day);
+            DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
+            Timestamp startTimestamp = Timestamp.fromDate(startDate);
+            Timestamp endTimestamp = Timestamp.fromDate(endDate);
+            query = query.orderBy('ADDED_DATE');
+            query = query
+                .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+                .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+          }
+        } catch (e) {
+          print("Error parsing filterDate: $e");
+        }
+      }
+
+      if (_searchQuery.isNotEmpty) {
+        query = query.orderBy('CASHIER');
+        query = query
+            .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
+            .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
+      } else if (_filterDate == null || _filterDate!.isEmpty) {
+        query = query.orderBy(FieldPath.documentId, descending: true);
+      }
+
+      query = query.startAfterDocument(_lastDocument!).limit(_pageSize);
+
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _settlementPages.add(snapshot.docs);
+        _lastDocument = snapshot.docs.last;
+        _currentPageIndex++;
+        _processFetchedSettlements(snapshot.docs);
+        _hasMoreData = snapshot.docs.length == _pageSize && _currentPageIndex < (totalDocs / pageSize).ceil();
+        print("Fetched ${snapshot.docs.length} documents for page $_currentPageIndex");
+      } else {
+        _hasMoreData = false;
+        print("No more documents to load");
+      }
+    } catch (error) {
+      print("Failed to fetch next page: $error");
+    } finally {
+      _isLoading = false;
+      loadingArrowDirection = '';
+      notifyListeners();
+    }
+  }
+  final CollectionReference _settlementReports = FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
+  var outputDateFormat = DateFormat('dd-MM-yyyy');
+  String loadingArrowDirection = '';
+  List<CashierSettlement> _settlements = [];
+  bool _isLoading = false;
+  bool _hasMoreData = true;
+  DocumentSnapshot? _lastDocument;
+  final int _pageSize = 6;
+  int _currentPageIndex = 1;
+  int _totalDocs = 0;
+  String _searchQuery = '';
+  String? _filterDate;
+  String? _filterCashier;
+  List<List<DocumentSnapshot>> _settlementPages = [];
+  List<CashierSettlement> get settlements => _settlements;
+  bool get isLoading => _isLoading;
+  bool get hasMoreData => _hasMoreData;
+  int get currentPageIndex => _currentPageIndex;
+  int get pageSize => _pageSize;
+  int get totalDocs => _totalDocs;
+  Future<void> fetchTotalDocCount() async {
+    Query query = _settlementReports;
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? userRegionId = prefs.getString('regionId');
+    print("region id............"+userRegionId!);
+
+    if (userRegionId != null && userRegionId.isNotEmpty) {
+      query = query.where('REGION_ID', isEqualTo: userRegionId);
+    }
+    if (_filterDate != null && _filterDate!.isNotEmpty) {
+      try {
+        List<String> dateParts = _filterDate!.split('/');
+        if (dateParts.length == 3) {
+          int day = int.parse(dateParts[0]);
+          int month = int.parse(dateParts[1]);
+          int year = int.parse(dateParts[2]);
+          DateTime startDate = DateTime(year, month, day);
+          DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
+          Timestamp startTimestamp = Timestamp.fromDate(startDate);
+          Timestamp endTimestamp = Timestamp.fromDate(endDate);
+          query = query
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+        }
+      } catch (e) {
+        print("Error parsing filterDate: $e");
+      }
+    }
+
+    if (_searchQuery.isNotEmpty) {
+      query = query
+          .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
+          .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
+    }
+    if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
+      query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
+    }
+
+    AggregateQuerySnapshot snapshot = await query.count().get();
+    _totalDocs = snapshot.count ?? 0;
+    notifyListeners();
+  }
+  void setDateFilter(String? date) {
+    _filterDate = date;
+    fetchSettlements(isRefresh: true);
+    fetchTotalDocCount();
+  }
+  String selectedsettlementdate = '';
+
+  void selectSettlementDate(String date) {
+    selectedsettlementdate = date;
+    notifyListeners();
+  }
+  Future<void> generateExcel() async {
+    if (_settlements.isEmpty) {
+      print("No settlements data to export");
+      return;
+    }
+    await _fetchAllSettlementsForExport();
+    final excel = Excel.createExcel();
+    final sheet = excel['Settlements'];
+
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Cashier Settlements Report';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .cellStyle = CellStyle(bold: true, fontSize: 14);
+
+    final headers = [
+      'Doc ID',
+      'Credit Limit',
+      'Route Number',
+      'Region',
+      'Region ID',
+      'Search Type',
+      'Added Date',
+      'Added Time',
+      'Cashier',
+      'Cashier ID',
+      'Cashier Phone',
+      'Salesman',
+      'Penalty',
+      'Company Adjustment',
+      'Cash Received',
+      'Receivable Amount',
+      'Credit',
+      'Sales by Credit',
+      'Sales by Offline Coupon',
+      'Sales by Online Coupon',
+      'Sales by Cash',
+      'Sales by Card',
+      'Document ID',
+    ];
+
+    for (var i = 0; i < headers.length; i++) {
+      final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+      cell.value = headers[i];
+      cell.cellStyle = CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+    }
+
+    int row = 3;
+    for (var settlement in _settlements) {
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
+          settlement.docId;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.creditLimit)} AED';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+          settlement.routeNumber.join(', ');
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value =
+          settlement.region;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value =
+          settlement.regionId;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value =
+          settlement.searchType;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value =
+          DateFormat('dd/MM/yyyy').format(settlement.addedDate);
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value =
+          settlement.addedTime;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value =
+          settlement.cashier;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value =
+          settlement.cashierId;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value =
+      '+${settlement.cashierPhone}';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row)).value =
+          settlement.salesman;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.penalty)} AED';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.companyAdjustment)} AED';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.cashReceived)} AED';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.totalSalesAmount)} AED';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.credit)} AED';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.salesByCredit)} AED';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 18, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.salesByOfflineCoupon)} AED';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 19, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.salesByOnlineCoupon)} AED';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 20, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.salesByCash)} AED';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 21, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.salesByCard)} AED';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 22, rowIndex: row)).value =
+          settlement.documentId;
+
+      row++;
+    }
+
+    for (int i = 0; i < headers.length; i++) {
+      sheet.setColAutoFit(i);
+    }
+
+    try {
+      final bytes = excel.save();
+      if (bytes != null) {
+      }
+    } catch (e) {
+      print('Error downloading Excel: $e');
+    }
+  }
+  Future<void> _fetchAllSettlementsForExport() async {
+    print("Fetching all settlements for export...");
+
+    try {
+      Query query = _settlementReports;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userRegionId = prefs.getString('regionId');
+      print("Export - Region ID: $userRegionId");
+
+      if (userRegionId != null && userRegionId.isNotEmpty) {
+        query = query.where('REGION_ID', isEqualTo: userRegionId);
+      }
+
+      if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
+        query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
+      }
+
+      if (_filterDate != null && _filterDate!.isNotEmpty) {
+        try {
+          List<String> dateParts = _filterDate!.split('/');
+          if (dateParts.length == 3) {
+            int day = int.parse(dateParts[0]);
+            int month = int.parse(dateParts[1]);
+            int year = int.parse(dateParts[2]);
+            DateTime startDate = DateTime(year, month, day);
+            DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
+            Timestamp startTimestamp = Timestamp.fromDate(startDate);
+            Timestamp endTimestamp = Timestamp.fromDate(endDate);
+            query = query.orderBy('ADDED_DATE');
+            query = query
+                .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+                .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+          }
+        } catch (e) {
+          print("Error parsing filterDate: $e");
+        }
+      }
+
+      if (_searchQuery.isNotEmpty) {
+        query = query.orderBy('CASHIER');
+        query = query
+            .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
+            .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
+      } else if (_filterDate == null || _filterDate!.isEmpty) {
+        query = query.orderBy(FieldPath.documentId, descending: true);
+      }
+
+      QuerySnapshot snapshot = await query.get();
+
+      _settlements.clear();
+      _processFetchedSettlements(snapshot.docs);
+
+      print("Fetched ${snapshot.docs.length} documents for export");
+
+    } catch (e) {
+      print("Error fetching all settlements for export: $e");
+    }
+  }
+  Future<void> fetchPreviousPage() async {
+    if (_currentPageIndex <= 1 || _isLoading) return;
+    print("Previous page fetch started");
+
+    loadingArrowDirection = 'previous';
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      _currentPageIndex--;
+      _lastDocument = _settlementPages[_currentPageIndex - 1].isNotEmpty
+          ? _settlementPages[_currentPageIndex - 1].last
+          : null;
+      _processFetchedSettlements(_settlementPages[_currentPageIndex - 1]);
+      _hasMoreData = _currentPageIndex < (totalDocs / pageSize).ceil();
+    } catch (error) {
+      print("Failed to fetch previous page: $error");
+    } finally {
+      _isLoading = false;
+      loadingArrowDirection = '';
+      notifyListeners();
+    }
+  }
 }

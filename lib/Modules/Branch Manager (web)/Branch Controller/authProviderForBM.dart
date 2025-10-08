@@ -10,7 +10,10 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../Providers/branch_manager_provider.dart';
+import '../views/LoginScreen/loginScreenForBM.dart';
+import '../views/sales/Sales Men/models/BranchSalesManModel.dart';
 
 class AuthProviderForBM with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -293,6 +296,7 @@ class AuthProviderForBM with ChangeNotifier {
 
   }
 
+ late BranchManagerDetails bmDetails;
   Future<void> userAuthorizedForBM(String? phoneNumber, BuildContext context) async {
     BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(
         context, listen: false);
@@ -320,6 +324,7 @@ class AuthProviderForBM with ChangeNotifier {
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
       prefs.setString('phoneNumber', phoneNumber!);
+      bmDetails = BranchManagerDetails(staffName,staffPhone,staffRegion);
       bmProvider.fetchRoutesByRegion(staffRegion);
       bmProvider.fetchRegions();
       callNextReplacement(DashboardScreenForBM(), context);
@@ -334,4 +339,72 @@ class AuthProviderForBM with ChangeNotifier {
     otpController.dispose();
     super.dispose();
   }
+
+  logOutAlert(BuildContext context) {
+    AlertDialog alert = AlertDialog(
+      backgroundColor: Colors.white,
+      scrollable: true,
+      title: const Text(
+        "Do you want to Logout",
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      ),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.black),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: TextButton(
+                    child:
+                    const Text('No', style: TextStyle(color: Colors.black)),
+                    onPressed: () async{
+                      Navigator.pop(context);
+                      final prefs = await SharedPreferences.getInstance();
+                      await prefs.clear();
+                    }),
+              ),
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.deepPurple),
+                  color: Colors.deepPurple,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: TextButton(
+                    child: const Text(
+                      'Yes',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    onPressed: () async {
+                      SharedPreferences prefs = await SharedPreferences.getInstance();
+                      mobileController.clear();
+                      otpController.clear();
+                        pushAndRemoveUntil(LoginScreenForBM(), context);
+                        prefs.clear();
+
+                      notifyListeners();
+                    }),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return alert;
+      },
+    );
+  }
+
 }

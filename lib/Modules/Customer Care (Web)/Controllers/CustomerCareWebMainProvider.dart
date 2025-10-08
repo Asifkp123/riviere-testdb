@@ -615,11 +615,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
 
         'ADDED_BY_NAME': forwardedByName,
-        'DATE': now.toLocal().toString().split(' ')[0],
-        'TIME': now.toLocal().toString().split(' ')[1],
-        'ADDED_DATE': now,
+
         'FORWARDED_BY_ID': forwardedById,
-        'CREATED_AT': FieldValue.serverTimestamp(),
         'ID': phoneOrderId,
         'PHONE_ORDER_ID': phoneOrderId,
         'CUSTOMER_STATUS': 'PENDING',
@@ -641,7 +638,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
       if (isEdit == false) {
-        phoneOrderData['CALLED_STATUS'] = "Pending";
+        phoneOrderData['CREATED_AT']= FieldValue.serverTimestamp();
+        phoneOrderData['DATE']= now.toLocal().toString().split(' ')[0];
+        phoneOrderData['TIME']= now.toLocal().toString().split(' ')[1];
+        phoneOrderData['ADDED_DATE']= now;
+    phoneOrderData['CALLED_STATUS'] = "Pending";
       }
 
       if (compressedImage != null) {
@@ -3625,7 +3626,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         } else {
           print("Added to CUSTOMER_CARE_LOGS.............");
           print("Added to CUSTOMER_CARE_LOGS");
-          map["CUSTOMER_ID"] = connectionAddedBy;
+          // map["CUSTOMER_ID"] = connectionAddedBy;
           map["ROUTE"] = _selectedRoutes ?? "";
           await db
               .collection("CUSTOMER_CARE_LOGS")
@@ -14112,7 +14113,7 @@ print("data['DSR_BOTTLES']");
             'ROUTE': r['ROUTE'],
             'REGION': r['REGION'],
             'STATUS': 'PREVIOUS',
-            'ADDED_AT': r['ADDED_AT'], // keep old timestamp if any
+            // 'ADDED_AT': r['ADDED_AT'], // keep old timestamp if any
           });
         }
       }
@@ -14123,7 +14124,7 @@ print("data['DSR_BOTTLES']");
       'ROUTE': newRoute,
       'REGION': newRegion,
       'STATUS': 'CURRENT',
-      'ADDED_AT': FieldValue.serverTimestamp(),
+      // 'ADDED_AT': FieldValue.serverTimestamp(),
     });
 
     // Merge into the document
@@ -18783,6 +18784,7 @@ List<PreviousRouteModel> previousRouteList = [];
   bool get isCollapsed => _isCollapsed;
 
   int selectedTaskIndex = 0;
+  int selectedActivityIndex = 0;
 
   ValueNotifier<String> thisPage = ValueNotifier("listing");
 
@@ -18791,6 +18793,11 @@ List<PreviousRouteModel> previousRouteList = [];
     if(page == 'description' ){
       _isCollapsed = true;
     }
+    notifyListeners();
+  }
+
+  void selectActivityIndex(int index) {
+    selectedActivityIndex = index;
     notifyListeners();
   }
 

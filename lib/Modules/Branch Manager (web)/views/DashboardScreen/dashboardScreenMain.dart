@@ -88,6 +88,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../Providers/branch_manager_provider.dart';
+import '../sales/Provider/branchManager_sales_provider.dart';
 
 
 class DashboardScreenForBM extends StatefulWidget {
@@ -109,6 +110,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
   void _onSidebarIndexChanged() {
     final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
     BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
+    BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
     int index = sidebarProvider.selectedIndex;
     print(sidebarProvider.selectedIndex.toString()+' FRKFJRF ');
     // ✅ Call function only once on selection
@@ -117,7 +119,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 0:
         break;
       case 2:
-
+        break;
+      case 4:
+        bmSalesProvider.fetchBranchWiseSalesMan();
+        print(' IOJFOERIJFERF ');
+        break;
       case 9:
         branchProvider.clearDate('TICKET');
         branchProvider.fetchAllActivitiesTicketRaisedCount();
@@ -144,7 +150,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         branchProvider.fetchAllActivitiesNewCustomerCount();
         branchProvider.fetchBranchInitalActivities('NEW CUSTOMER');
         break;
-      case 20:
+      case 22:
+        branchProvider.resetAndFetchPendingTaskProvider();
         break;
     // add other cases if needed
     }
@@ -173,7 +180,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     AgentScreen(),
     DashboardScreenForAccInBM(),
     HeadCashierScreenBM(),
-    SettlementreportBranch(),
+    SettlementreportBranch(),/// settlement report
     CreditsettlementBranch(),
     CorporateCustomersScreen(),
     BranchRouteScreenBm(),
