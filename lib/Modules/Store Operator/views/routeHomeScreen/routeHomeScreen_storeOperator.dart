@@ -722,7 +722,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
   Future<void> _loadData() async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     String? userRegion = widget.region;
-    // print("🟢 DEBUG: _loadData() started at ${DateTime.now()} for region: $userRegion");
+    print("🟢 DEBUG: _loadData() started at ${DateTime.now()} for region: $userRegion");
     Map<String, int> counts = {
       provider.pendingStatus: 0,
       provider.closedStatus: 0
