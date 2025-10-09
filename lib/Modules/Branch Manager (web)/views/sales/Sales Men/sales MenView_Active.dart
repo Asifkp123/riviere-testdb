@@ -18,6 +18,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../../Cashier(Web)/Views/cashier_homescreen.dart';
 import '../../../../Cashier(Web)/models/searchRoute_Model.dart';
+import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../SalesManager/views/Routes/buidingWidget.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/views/customerScreen/widgets/salesmanCustomersList.dart';
@@ -353,8 +354,8 @@ class SalesMenviewActive extends StatelessWidget {
                                       // Right Side Containers
                                       Expanded(
                                           flex: 1,
-                                          child: Consumer<BranchManagerSalesProvider>(
-                                            builder: (context,value,child) {
+                                          child: Consumer2<BranchManagerSalesProvider,SalesExecutiveProvider>(
+                                            builder: (context,value,salesExPro,child) {
                                               return GridView(
                                                 shrinkWrap: true,
                                                 gridDelegate:
@@ -399,6 +400,14 @@ class SalesMenviewActive extends StatelessWidget {
                                                       double.infinity,
                                                       context,
                                                       () {
+                                                        final salesManPro = Provider.of<SalesManProvider>(context, listen: false);
+                                                        salesExPro.clearCalenderVariables();
+                                                        salesManPro.categorySelection('Enquiries');
+                                                        DateTime day = DateTime.now();
+                                                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                                        salesExPro.fetchEnquiries(value.salesmanDetails.staffId,"SAVED",
+                                                            value.salesmanDetails.regionId,value.salesmanDetails.routeNumber.first,firstDate,endDate);
                                                         callNext(CustomersScreen(
                                                           regionId: value.salesmanDetails.regionId,
                                                           region: value.salesmanDetails.region,
