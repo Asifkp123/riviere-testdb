@@ -796,7 +796,6 @@ class _RouteListWidgetState extends State<RouteListWidget> {
           provider.getOperatorSpecialOrders(routeName),
           provider.fetchDamageDataForOperator(routeName),
           provider.getExcessShortageData(routeName),
-          // provider.checkApprovedByStatus(routeId),
           provider.getDriverAndSalesmanByRoute(routeName),
         ]);
       }

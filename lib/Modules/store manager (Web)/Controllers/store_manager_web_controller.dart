@@ -8056,6 +8056,29 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
           unloadedProducts.add(productData);
         }
+        // 🧩 Add Damage Section (Filled + Empty Gallon Damage)
+        for (var product in unloadedProductsWithQuantity) {
+          if (product.productCategory == 'Five Gallon Filled Damage Bottle' ||
+              product.productCategory == 'Empty Gallon Damage Bottle') {
+            var damageProduct = {
+              'productName': product.productName,
+              'productCategory': product.productCategory,
+              'productId': product.productId ?? '',
+              'quantity': int.parse(product.controller.text),
+              'transferType': 'UNLOADED',
+              'transferId': transferId,
+            };
+
+            if (product.productName == 'Others' &&
+                product.additionalController != null &&
+                product.additionalController!.text.isNotEmpty) {
+              damageProduct['remark'] = product.additionalController!.text;
+            }
+
+            unloadedProducts.add(damageProduct);
+          }
+        }
+
       }
 
       WriteBatch batch = db.batch();

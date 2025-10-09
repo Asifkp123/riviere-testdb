@@ -2107,6 +2107,8 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       0,
                   otherProducts: otherProducts,
                 ));
+                print("Unloaded Damage Data: $unloadedDamageData");
+                print("Empty Damage items in list: ${value.unloadedList.where((item) => item.productCategory == "Empty Gallon Damage Bottle").length}");
                 provider.calculateAndUpdateRemainingStock();
                 callNext(StockTransferDetailPage(
                     addedByName: addedByName,

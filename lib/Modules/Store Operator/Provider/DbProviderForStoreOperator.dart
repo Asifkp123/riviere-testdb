@@ -1053,10 +1053,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
               unloadedProducts.add(productData);
             }
-            else if (product['productCategory'] == 'Five Gallon Filled Damage Bottle') {
+            else if (product['productCategory'] == 'Five Gallon Filled Damage Bottle' ||
+                product['productCategory'] == 'Empty Gallon Damage Bottle') {
               var productData = {
                 'productName': product['productName'],
-                'productCategory': 'Five Gallon Filled Damage Bottle',
+                'productCategory': product['productCategory'],
                 'productId': product['productId'] ?? '',
                 'quantity': product['quantity'],
                 'transferType': 'UNLOADED',
@@ -4027,6 +4028,68 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<SpecialOrderModelClass> specialOrderList = [];
   bool isLoadingSpecialOrders = false;
 
+  // Future<void> getOperatorSpecialOrders(String routeNo) async {
+  //   try {
+  //     isLoadingSpecialOrders = true;
+  //     notifyListeners();
+  //
+  //     specialOrderItems = [];
+  //     specialOrderList = [];
+  //
+  //
+  //     final db = FirebaseFirestore.instance;
+  //
+  //     // DateTime now = DateTime.now();
+  //     // DateTime today = DateTime(now.year, now.month, now.day);
+  //     // DateTime tomorrow = today.add(Duration(days: 1));
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //     QuerySnapshot querySnapshot = await db
+  //         .collection("SPECIAL_ORDER_REQUEST")
+  //         // .where('VIEW_DATE', isGreaterThanOrEqualTo: today)
+  //         // .where('VIEW_DATE', isLessThan: tomorrow)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .where("ROUTE_NUMBER", arrayContains: routeNo)
+  //         .get();
+  //
+  //
+  //     for (var doc in querySnapshot.docs) {
+  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //
+  //       SpecialOrderModelClass orderModel = SpecialOrderModelClass
+  //           .fromFirestore(doc.id, data);
+  //       specialOrderList.add(orderModel);
+  //
+  //       int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+  //       if (filledBottles > 0) {
+  //         specialOrderItems.add({
+  //           'label': '5 Gallon Bottle',
+  //           'count': filledBottles,
+  //           'icons': 'assets/manual pump.png'
+  //         });
+  //       }
+  //
+  //       List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+  //       for (var product in otherProducts) {
+  //         specialOrderItems.add({
+  //           'label': product['productName'],
+  //           'count': product['quantity'],
+  //           'icons': 'assets/manual pump.png'
+  //         });
+  //       }
+  //     }
+  //
+  //     isLoadingSpecialOrders = false;
+  //     notifyListeners();
+  //   } catch (e) {
+  //     isLoadingSpecialOrders = false;
+  //     notifyListeners();
+  //     print("Error fetching special orders: $e");
+  //   }
+  // }
   Future<void> getOperatorSpecialOrders(String routeNo) async {
     try {
       isLoadingSpecialOrders = true;
@@ -4035,34 +4098,27 @@ class DbProviderForStoreOperator with ChangeNotifier {
       specialOrderItems = [];
       specialOrderList = [];
 
-
       final db = FirebaseFirestore.instance;
 
-      // DateTime now = DateTime.now();
-      // DateTime today = DateTime(now.year, now.month, now.day);
-      // DateTime tomorrow = today.add(Duration(days: 1));
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day);
+      final endOfDay = startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-      QuerySnapshot querySnapshot = await db
+      final querySnapshot = await db
           .collection("SPECIAL_ORDER_REQUEST")
-          // .where('VIEW_DATE', isGreaterThanOrEqualTo: today)
-          // .where('VIEW_DATE', isLessThan: tomorrow)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
           .where("ROUTE_NUMBER", arrayContains: routeNo)
           .get();
 
-
       for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        final data = doc.data() as Map<String, dynamic>;
 
-        SpecialOrderModelClass orderModel = SpecialOrderModelClass
-            .fromFirestore(doc.id, data);
+        // convert to model
+        final orderModel = SpecialOrderModelClass.fromFirestore(doc.id, data);
         specialOrderList.add(orderModel);
 
-        int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        final filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         if (filledBottles > 0) {
           specialOrderItems.add({
             'label': '5 Gallon Bottle',
@@ -4071,22 +4127,21 @@ class DbProviderForStoreOperator with ChangeNotifier {
           });
         }
 
-        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
-        for (var product in otherProducts) {
-          specialOrderItems.add({
-            'label': product['productName'],
-            'count': product['quantity'],
-            'icons': 'assets/manual pump.png'
-          });
-        }
-      }
 
-      isLoadingSpecialOrders = false;
-      notifyListeners();
+        final otherProducts = List<Map<String, dynamic>>.from(data['OTHER_PRODUCTS'] ?? []);
+        final mappedProducts = otherProducts.map((p) => {
+          'label': p['productName'],
+          'count': p['quantity'],
+          'icons': 'assets/manual pump.png'
+        });
+
+        specialOrderItems.addAll(mappedProducts);
+      }
     } catch (e) {
+      print("Error fetching special orders: $e");
+    } finally {
       isLoadingSpecialOrders = false;
       notifyListeners();
-      print("Error fetching special orders: $e");
     }
   }
 
@@ -4310,58 +4365,106 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<Map<String, dynamic>> shortageItems = [];
   List<Map<String, dynamic>> excessItems = [];
   bool isLoadingExcessShortage = false;
-
   Future<void> getExcessShortageData(String route) async {
     try {
-
-      print("route........"+route);
+      print("route........$route");
       isLoadingExcessShortage = true;
       notifyListeners();
 
       shortageItems = [];
       excessItems = [];
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(
-          const Duration(hours: 23, minutes: 59, seconds: 59));
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day);
+      final endOfDay = startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       final db = FirebaseFirestore.instance;
-      QuerySnapshot querySnapshot = await db
+      final querySnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
           .where("ROUTE_NUMBER", arrayContains: route)
           .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .get();
 
       for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        String type = data['TYPE'] ?? "Excess";
+        final data = doc.data() as Map<String, dynamic>;
+        final type = data['TYPE'] ?? "Excess";
+        final products = List<Map<String, dynamic>>.from(data['OTHER_PRODUCTS'] ?? []);
 
-        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
-        for (var product in otherProducts) {
-          Map<String, dynamic> item = {
-            'name': product['productName'],
-            'count': product['quantity']
-          };
+        final mappedProducts = products.map((p) => {
+          'name': p['productName'],
+          'count': p['quantity'],
+        });
 
-          if (type == "Shortage") {
-            shortageItems.add(item);
-          } else {
-            excessItems.add(item);
-          }
+        if (type == "Shortage") {
+          shortageItems.addAll(mappedProducts);
+        } else {
+          excessItems.addAll(mappedProducts);
         }
       }
+
       shortageItems.addAll(excessItems);
-      isLoadingExcessShortage = false;
-      notifyListeners();
+
     } catch (error) {
       print("Error fetching excess/shortage data: $error");
+    } finally {
       isLoadingExcessShortage = false;
       notifyListeners();
     }
   }
+
+  // Future<void> getExcessShortageData(String route) async {
+  //   try {
+  //
+  //     print("route........"+route);
+  //     isLoadingExcessShortage = true;
+  //     notifyListeners();
+  //
+  //     shortageItems = [];
+  //     excessItems = [];
+  //
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(
+  //         const Duration(hours: 23, minutes: 59, seconds: 59));
+  //
+  //     final db = FirebaseFirestore.instance;
+  //     QuerySnapshot querySnapshot = await db
+  //         .collection("SHORTAGE_OR_EXCESS")
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .where("ROUTE_NUMBER", arrayContains: route)
+  //         .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+  //         .get();
+  //
+  //     for (var doc in querySnapshot.docs) {
+  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //       String type = data['TYPE'] ?? "Excess";
+  //
+  //       List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+  //       for (var product in otherProducts) {
+  //         Map<String, dynamic> item = {
+  //           'name': product['productName'],
+  //           'count': product['quantity']
+  //         };
+  //
+  //         if (type == "Shortage") {
+  //           shortageItems.add(item);
+  //         } else {
+  //           excessItems.add(item);
+  //         }
+  //       }
+  //     }
+  //     shortageItems.addAll(excessItems);
+  //     isLoadingExcessShortage = false;
+  //     notifyListeners();
+  //   } catch (error) {
+  //     print("Error fetching excess/shortage data: $error");
+  //     isLoadingExcessShortage = false;
+  //     notifyListeners();
+  //   }
+  // }
 
   Future<void> getExcessShortageDataExe(String executiveId) async {
     try {
