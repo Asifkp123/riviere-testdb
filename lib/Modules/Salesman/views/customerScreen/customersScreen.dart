@@ -22,8 +22,9 @@ import '../../controllers/customerDetailScreenController.dart';
 import '../../controllers/customerStatusScreenController.dart';
 
 class CustomersScreen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,route;
-   CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.route,});
+  String userId,userName,userPhone,region,regionId,route,fromWhere;
+   CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId
+     ,required this.route,required this.fromWhere,});
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +82,7 @@ class CustomersScreen extends StatelessWidget {
                        DateTime day = DateTime.now();
                        DateTime firstDate = DateTime(day.year, day.month, day.day);
                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                       print(userId+' KFRFRFN '+regionId+' RMFRMFRF '+route);
                        salesExPro.fetchEnquiries(userId,"SAVED",regionId,route,firstDate,endDate);
                        break;
                        case 'Sales':
