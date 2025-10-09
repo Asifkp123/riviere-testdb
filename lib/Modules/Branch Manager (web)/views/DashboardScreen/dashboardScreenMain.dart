@@ -117,7 +117,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
     BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
-    final branchController = Provider.of<BranchProvider>(context);
+    BranchProvider branchController = Provider.of<BranchProvider>(context,listen: false);
+    // final branchController = Provider.of<BranchProvider>(context);
     int index = sidebarProvider.selectedIndex;
     print(sidebarProvider.selectedIndex.toString()+' FRKFJRF ');
     // ✅ Call function only once on selection
