@@ -489,7 +489,8 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'All Customers Report',
               selected: sidebarProvider.selectedReportIndex == 0,
-              onTap: (){adminPro.fetchInitialCustomersReport();
+              onTap: (){
+                adminPro.refreshCustomerReport(context);
                 sidebarProvider.setSelectedReportIndex(0);
               },
             ),
@@ -525,7 +526,11 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'Shifted Customers Report',
               selected: sidebarProvider.selectedReportIndex == 5,
-              onTap: () => sidebarProvider.setSelectedReportIndex(5),
+              onTap: (){
+                adminPro.refreshShiftedCustomerReport();
+                sidebarProvider.setSelectedReportIndex(5);
+              },
+
             ),
             ReportSidebarItemForAdmin(
               label: 'Daily Sales Report',
@@ -540,8 +545,9 @@ class ReportSidebarForAdmin extends StatelessWidget {
               label: 'New Enquiries Report',
               selected: sidebarProvider.selectedReportIndex == 7,
               onTap: () {
+                adminPro.refreshNewEnquiryReport(context);
                 sidebarProvider.setSelectedReportIndex(7);
-                adminPro.enquirySearchController.clear();
+
               }
             ),
             ReportSidebarItemForAdmin(

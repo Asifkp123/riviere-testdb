@@ -1262,8 +1262,109 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     );
                                   },
                                 ),
-                                sizedBoxHT10,
+                                ///empty damage bottle ......... manager
+                                Consumer<StoreManagerWebProvider>(
+                                  builder: (context, value, child) {
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "5 Gallon Filled Empty Damage Bottle",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
+                                                ),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("othersFiveEmpty");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
+                                                  decoration: BoxDecoration(
+                                                    color: whiteFFFF,
+                                                    borderRadius: BorderRadius.circular(15),
+                                                    border: Border.all(color: black1111),
+                                                  ),
+                                                  child: AnimatedSwitcher(
+                                                    duration: const Duration(milliseconds: 300),
+                                                    transitionBuilder: (child, animation) {
+                                                      return RotationTransition(
+                                                        turns: animation,
+                                                        child: child,
+                                                      );
+                                                    },
+                                                    child: Icon(
+                                                      value.isItemExpanded("othersFiveEmpty")
+                                                          ? Icons.keyboard_arrow_up
+                                                          : Icons.keyboard_arrow_down,
+                                                      key: ValueKey(value.isItemExpanded("othersFiveEmpty")),
+                                                      color: black1111,
+                                                      size: 20,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("othersFiveEmpty"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                               shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.unloadedList
+                                                    .where((item) => item.productCategory == "Empty Gallon Damage Bottle")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final damageList = value.unloadedList
 
+                                                      .where((item) => item.productCategory ==  "Empty Gallon Damage Bottle")
+                                                      .toList();
+                                                  final item = damageList[index];
+                                                  final focusIndex = value.getFocusIndexForSectionUnloading("Empty Gallon Damage Bottle", index);
+                                                  if (item.additionalController == null && item.productName == "Others") {
+                                                    item.additionalController = TextEditingController();
+                                                  }
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 2),
+                                                    child: damageTextFiled(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_downward_sharp,
+                                                      productColor: redD0CA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      showAdditionalTextField: item.productName == "Others",
+                                                      additionalController: item.additionalController,
+                                                      additionalHint: 'Type here',
+                                                      focusNode: value.getFocusNodeUnloading(focusIndex),
+                                                      fieldIndex: focusIndex,
+                                                      onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
+
+                                                      // productId: item.productId,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
+                                sizedBoxHT10,
                                 /// Pet Bottles unloading List.............
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
@@ -2018,12 +2119,13 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                         .toList();
                                     List<Map<String, dynamic>> unloadedDamageData = value1.unloadedList
                                         .where((item) =>
-                                    item.productCategory == "Five Gallon Filled Damage Bottle" &&
+                                    (item.productCategory == "Five Gallon Filled Damage Bottle" ||
+                                        item.productCategory == "Empty Gallon Damage Bottle") &&
                                         (int.tryParse(item.controller.text) ?? 0) > 0)
                                         .map((item) => {
                                       'productName': item.productName,
                                       'quantity': int.tryParse(item.controller.text) ?? 0,
-                                      'productCategory': 'Five Gallon Filled Damage Bottle',
+                                      'productCategory': item.productCategory,
                                       'productId': item.productId,
                                       'productImage': item.productImage,
                                       if (item.productName == "Others" && item.additionalController != null)
@@ -2151,7 +2253,10 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                           product['productCategory']?.toString() != 'Pet Bottles' &&
                                           product['productCategory']?.toString() != 'Accessories' &&
                                           product['productCategory']?.toString() != 'Others' &&
-                                          product['productCategory']?.toString() != 'Five Gallon Filled Damage Bottle')
+                                          product['productCategory']?.toString() !=
+                                              'Five Gallon Filled Damage Bottle' &&
+                                          product['productCategory']?.toString() !=
+                                              'Empty Gallon Damage Bottle')
                                           .toList(),
                                       ...unloadedPetBottleData,
                                       ...unloadedAccessoriesData,
@@ -2264,6 +2369,21 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   'productImage': item.productImage,
                                 })
                                     .toList();
+                                List<Map<String, dynamic>> unloadedDamageData = value1.unloadedList
+                                    .where((item) =>
+                                (item.productCategory == "Five Gallon Filled Damage Bottle" ||
+                                    item.productCategory == "Empty Gallon Damage Bottle") &&
+                                    (int.tryParse(item.controller.text) ?? 0) > 0)
+                                    .map((item) => {
+                                  'productName': item.productName,
+                                  'quantity': int.tryParse(item.controller.text) ?? 0,
+                                  'productCategory': item.productCategory,
+                                  'productId': item.productId,
+                                  'productImage': item.productImage,
+                                  if (item.productName == "Others" && item.additionalController != null)
+                                    'remark': item.additionalController!.text,
+                                })
+                                    .toList();
 
                                 List<Map<String, dynamic>> loadedPetBottleData = provider.loadingList
                                     .where((item) =>
@@ -2335,11 +2455,16 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   product is Map &&
                                       product['productCategory']?.toString() != 'Pet Bottles' &&
                                       product['productCategory']?.toString() != 'Accessories' &&
-                                      product['productCategory']?.toString() != 'Others')
+                                      product['productCategory']?.toString() != 'Others' &&
+                                      product['productCategory']?.toString() !=
+                                          'Five Gallon Filled Damage Bottle' &&
+                                      product['productCategory']?.toString() !=
+                                          'Empty Gallon Damage Bottle')
                                       .toList(),
                                   ...unloadedPetBottleData,
                                   ...unloadedAccessoriesData,
                                   ...unloadedOthersData,
+                                  ...unloadedDamageData,
                                 ];
 
                                 // Update the stock transfer data

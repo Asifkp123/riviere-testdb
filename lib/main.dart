@@ -511,15 +511,9 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => MapProvider(),
     ),
-    ChangeNotifierProvider(
-      create: (context) => Servicerequestcontrollers(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => FinanaceManagerMainProvider(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => StoreManagerNotificationProvider(),
-    ),
+    ChangeNotifierProvider(create: (context) => Servicerequestcontrollers(),),
+    ChangeNotifierProvider(create: (context) => FinanaceManagerMainProvider(),),
+    ChangeNotifierProvider(create: (context) => StoreManagerNotificationProvider(),),
     ChangeNotifierProvider(create: (context) => ServiceTechnicianProvider()),
     ChangeNotifierProvider(create: (context) => ForTestProvider()),
     ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
@@ -568,7 +562,7 @@ class MyApp extends StatelessWidget {
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
-            // home:SplashScreenForBranchManager(),
+            home:SplashScreenForBranchManager(),
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
             // home:SplashScreenForSalesMan(),
@@ -579,7 +573,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',sa`lesmanRegion: '',),
             // home: const LoopScreen(),
-            home: SplashScreenForAdmin(),
+            // home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home: LoginScreenForCustomerCare(),
             //  home: SplashScreenForAdmin(),

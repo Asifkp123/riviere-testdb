@@ -19,237 +19,258 @@ import '../../../widgets/CustomerDetailCardForEnquiries.dart';
 import '../../../widgets/CustomerDetailsFor_SalesTab.dart';
 
 class SalesmanSalesList extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId;
-  SalesmanSalesList({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
+  final String userId, userName, userPhone, region, regionId;
+
+  const SalesmanSalesList({
+    super.key,
+    required this.userId,
+    required this.userName,
+    required this.userPhone,
+    required this.region,
+    required this.regionId,
+  });
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
-    return ListView(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.start,
+    final height = MediaQuery.of(context).size.height;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        bool isWeb = constraints.maxWidth > 800; // breakpoint for web
+        double fontSize = isWeb ? 13 : 12;
+        double spacing = isWeb ? 12 : 7;
+        double horizontalPadding = isWeb ? 20 : 10;
+
+        return ListView(
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 10),
           children: [
-            SizedBox(
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.corporate_fare_outlined,
-                    size: 12,
-                    color: black0000,
-                  ),
-                  sizedBoxWT3,
-                  Text_Widget(
-                    text: 'Building',
-                    fontSize: font12,
-                    color: grey8181,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(
-              width: 7,
-            ),
-
-            SizedBox(
-              child: Row(
-                children: [
-                  const Image(
-                    image: AssetImage('assets/icons/stackIcon.png'),
-                    width: 12,
-                    color: black0000,
-                  ),
-                  sizedBoxWT3,
-                  Text_Widget(
-                    text: 'floor',
-                    fontSize: font12,
-                    color: grey8181,
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              width: 7,
-            ),
-
-            SizedBox(
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.circle,
-                    size: 12,
-                    color: greenCF08,
-                  ),
-                  sizedBoxWT3,
-                  Text_Widget(
-                    text: 'New',
-                    fontSize: font12,
-                    color: grey8181,
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              width: 7,
-            ),
-            SizedBox(
-                child: Row(
+            // ---------------- Legend Section ----------------
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: spacing,
+              runSpacing: 4,
               children: [
-                const Icon(
-                  Icons.remove_circle,
-                  size: 12,
-                  color: red30000,
+                _buildLegendItem(Icons.corporate_fare_outlined, 'Building', fontSize),
+                _buildLegendItem(Icons.layers_outlined, 'Floor', fontSize),
+                _buildLegendItem(Icons.circle, 'New', fontSize, iconColor: Colors.green),
+                _buildLegendItem(Icons.remove_circle, 'DND', fontSize, iconColor: Colors.red),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            // ---------------- Search Bar ----------------
+            Consumer<SalesExecutiveProvider>(
+              builder: (context, salesExPro, _) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: SizedBox(
+                    width: isWeb ? 400 : double.infinity,
+                    child: SearchBar_Widget(
+                      label: 'Search',
+                      controller: salesExPro.homeSearchController,
+                      onChanged: (text) {
+                        salesExPro.searchEnquiriesList(text, "Sales");
+                      },
+                      suffixIcon: salesExPro.isSearching
+                          ? IconButton(
+                        icon: const Icon(Icons.close, color: Colors.blue),
+                        onPressed: () {
+                          salesExPro.clearTextField();
+                        },
+                      )
+                          : null,
+                    ),
+                  ),
+                );
+              },
+            ),
+
+            // ---------------- Date Filters ----------------
+            Row(
+              children: [
+                Expanded(
+                  child: Consumer<SalesExecutiveProvider>(
+                    builder: (context, salesExProvider, _) {
+                      return CalendarDateTextFieldWidget(
+                        controller: salesExProvider.customerFromDateCt,
+                        label: salesExProvider.customerFromDateCt.text.isEmpty ? 'From Date' : '',
+                        iconColor: Colors.black,
+                        onPressed: () {
+                          salesExProvider.customerFilterDateWise(
+                            context,
+                            "FROM_DATE",
+                            "SALE",
+                            userId,
+                            salesExProvider.selectedRoute,
+                            regionId,
+                            'salesMan',
+                          );
+                        },
+                      );
+                    },
+                  ),
                 ),
-                sizedBoxWT3,
-                Text_Widget(
-                  text: 'DND',
-                  fontSize: font12,
-                  color: grey8181,
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Consumer<SalesExecutiveProvider>(
+                    builder: (context, salesExProv, _) {
+                      return CalendarDateTextFieldWidget(
+                        controller: salesExProv.customerToDateCt,
+                        label: salesExProv.customerToDateCt.text.isEmpty ? 'To Date' : '',
+                        iconColor: Colors.black,
+                        onPressed: () {
+                          salesExProv.customerFilterDateWise(
+                            context,
+                            "TO_DATE",
+                            "SALE",
+                            userId,
+                            salesExProv.selectedRoute,
+                            regionId,
+                            'salesMan',
+                          );
+                        },
+                      );
+                    },
+                  ),
                 ),
               ],
-            )),
-          ],
-        ),
-        Consumer<SalesExecutiveProvider>(
-            builder: (context12,salesExPro,child) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
-                child: SearchBar_Widget(
-                  label: 'Search',
-                  controller: salesExPro.homeSearchController,
-                  onChanged: (text) {
-                    salesExPro.searchEnquiriesList(text,"Sales");
-                  },
-                  suffixIcon: salesExPro.isSearching
-                      ? IconButton(
-                    icon: const Icon(Icons.close, color: blue3F9D),
-                    onPressed: () {
-                      salesExPro.clearTextField();
-                    },
-                  )
-                      : null,
-                ),
-              );
-            }),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            Expanded(
-              flex: 1,
-              child: Consumer<SalesExecutiveProvider>(
-                  builder: (context32,salesExProvider,child) {
-                    return  Padding(
-                      padding: const EdgeInsets.only(right: 0,left: 3),
-                      child: CalendarDateTextFieldWidget(
-                        controller:salesExProvider.customerFromDateCt,
-                        label:salesExProvider.customerFromDateCt.text.isEmpty?'From Date':'',
-                        iconColor: black0000,
-                        onPressed: () {
-                          salesExProvider.customerFilterDateWise(context,"FROM_DATE","SALE",userId,salesExProvider.selectedRoute,regionId,'salesMan');
-                        },
-                      ),
-                    );
-                  }
-              ),
             ),
-            Expanded(
-              flex: 1,
-              child: Consumer<SalesExecutiveProvider>(
-                  builder: (context02,salesExProv,child) {
-                    return Padding(
-                      padding: const EdgeInsets.only(left: 5,right: 3),
-                      child: CalendarDateTextFieldWidget(
-                        controller:salesExProv.customerToDateCt,
-                        label:salesExProv.customerToDateCt.text.isEmpty?'To Date':"",
-                        iconColor: black0000, onPressed: () {
-                        salesExProv.customerFilterDateWise(context,"TO_DATE","SALE",userId,salesExProv.selectedRoute,regionId,'salesMan');
-                      },
-                      ),
-                    );
-                  }
-              ),
-            ),
-          ],
-        ),
-        sizedBoxHT8,
-        Consumer2<SalesExecutiveProvider,MainProvider>(
-            builder: (context23,salesExPro,mainPro,child) {
-              return salesExPro.isHomeListLoading?
-              Image.asset('assets/loading.gif', scale: 4.5,):
-              salesExPro.filterEnquiriesList.isEmpty?SizedBox(
-                height: height/2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
-                    Text_Widget(
-                      text: "No Sales yet!",
-                      fontSize: font14,
-                      fontweight: wt500,
-                      color: Colors.black,
+            const SizedBox(height: 10),
+
+            // ---------------- Sales List / Grid ----------------
+            Consumer2<SalesExecutiveProvider, MainProvider>(
+              builder: (context, salesExPro, mainPro, _) {
+                if (salesExPro.isHomeListLoading) {
+                  return Center(child: Image.asset('assets/loading.gif', scale: 4.5));
+                }
+
+                if (salesExPro.filterEnquiriesList.isEmpty) {
+                  return SizedBox(
+                    height: height / 2.5,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset("assets/saleExecutive/emptyEnquiryList.png", scale: 1.1),
+                        const SizedBox(height: 8),
+                        Text_Widget(
+                          text: "No Sales yet!",
+                          fontSize: fontSize + 2,
+                          fontweight: FontWeight.w500,
+                          color: Colors.black,
+                        ),
+                      ],
                     ),
-
-                  ],
-                ),
-              ):
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                  separatorBuilder: (context54, index) => const SizedBox(height: 14,),
-                  itemCount: salesExPro.filterEnquiriesList.length,
-                itemBuilder: (context55, index){
-                  var item=salesExPro.filterEnquiriesList[index];
-                  return InkWell(
-                    onTap: () {
-                      salesExPro.clearPickUpControllers();
-                      mainPro.toggleDismiss();
-                      salesExPro.setFollowupNotRequired(false);
-                      if(item.enquiryStatus!="SALE"){
-                        salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
-                          if (customerDetailsModel != null) {
-                            if(item.customerCategory=="Watchman"){
-                              salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
-                            }
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY', fromTasks: '', taskId: '',), context);
-
-                          }else{
-                            ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Customer details not found'))
-                            );
-                          }
-                        });
-
-                      }else{
-                        salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
-                          if (customerDetailsModel != null) {
-                            if(item.customerCategory=="Watchman"){
-                              salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
-                            }
-                            salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
-                            salesExPro.isViewAgreement(false);
-                            salesExPro.isViewInvoice(false);
-                            callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
-                            salesExPro.downloadLoaderOff();
-                          }else{
-                            ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Customer details not found'))
-                            );
-                          }
-                        });
-
-
-                      }
-                    },
-                    child: SalesmanOrderCard(enquiry:item,),
                   );
                 }
 
+                // ✅ Web: Show 2 per row
+                if (isWeb) {
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: salesExPro.filterEnquiriesList.length,
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2, // two cards per row
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 14,
+                      childAspectRatio: 2.6, // adjust height ratio
+                    ),
+                    itemBuilder: (context, index) {
+                      final item = salesExPro.filterEnquiriesList[index];
+                      return InkWell(
+                        onTap: () {
+                          _handleCardTap(context, item, salesExPro, mainPro);
+                        },
+                        child: SalesmanOrderCard(enquiry: item),
+                      );
+                    },
+                  );
+                }
+
+                // ✅ Mobile: Single-column ListView
+                return ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  separatorBuilder: (context, index) => const SizedBox(height: 14),
+                  itemCount: salesExPro.filterEnquiriesList.length,
+                  itemBuilder: (context, index) {
+                    final item = salesExPro.filterEnquiriesList[index];
+                    return InkWell(
+                      onTap: () {
+                        _handleCardTap(context, item, salesExPro, mainPro);
+                      },
+                      child: SalesmanOrderCard(enquiry: item),
+                    );
+                  },
                 );
-          }
-        ),
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // ---------------- Helper Widgets ----------------
+  Widget _buildLegendItem(IconData icon, String label, double fontSize,
+      {Color iconColor = Colors.black}) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 12, color: iconColor),
+        const SizedBox(width: 3),
+        Text_Widget(text: label, fontSize: fontSize, color: Colors.grey[700]!),
       ],
     );
+  }
+
+  void _handleCardTap(
+      BuildContext context, dynamic item, SalesExecutiveProvider salesExPro, MainProvider mainPro) {
+    salesExPro.clearPickUpControllers();
+    mainPro.toggleDismiss();
+    salesExPro.setFollowupNotRequired(false);
+
+    if (item.enquiryStatus != "SALE") {
+      salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
+        if (customerDetailsModel != null) {
+          if (item.customerCategory == "Watchman") {
+            salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
+          }
+          callNext(
+            EnquiryCustomerDetailsScreen(
+              customerData: customerDetailsModel,
+              userId: userId,
+              userName: userName,
+              userPhone: userPhone,
+              region: region,
+              regionId: regionId,
+              fromWhere: 'ENQUIRY',
+              fromTasks: '',
+              taskId: '',
+            ),
+            context,
+          );
+        } else {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('Customer details not found')));
+        }
+      });
+    } else {
+      salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
+        if (customerDetailsModel != null) {
+          if (item.customerCategory == "Watchman") {
+            salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
+          }
+          salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
+          salesExPro.isViewAgreement(false);
+          salesExPro.isViewInvoice(false);
+          callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
+          salesExPro.downloadLoaderOff();
+        } else {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('Customer details not found')));
+        }
+      });
+    }
   }
 }

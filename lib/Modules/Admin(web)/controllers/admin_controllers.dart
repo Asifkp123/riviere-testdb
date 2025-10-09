@@ -12032,7 +12032,7 @@ print("sssssssssssssssssssssss");
       DateTime? fromEnquiryReportDate,
       DateTime? toEnquiryReportDate,) async {
     final excel = Excel.createExcel();
-    final customSheet = excel['New Enquiries'];
+    final customSheet = excel['Sheet1'];
 
     // Report Title
     customSheet
@@ -12205,16 +12205,14 @@ print("sssssssssssssssssssssss");
         .isNotEmpty);
   }
 
-  void _processFetchedDataForShiftedCustomer(
-      List<ShiftedCustomerReportModel> results) {
+  void _processFetchedDataForShiftedCustomer(List<ShiftedCustomerReportModel> results) {
     shiftedCustomerReportList = results;
     filterShiftedCustomerReportList =
     List<ShiftedCustomerReportModel>.from(results);
     notifyListeners();
   }
 
-  void assignShiftedCustomerSerialNumbers(List<ShiftedCustomerReportModel> list,
-      {int start = 1}) {
+  void assignShiftedCustomerSerialNumbers(List<ShiftedCustomerReportModel> list, {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
       list[i].serialNo = start + i;
     }
@@ -12223,12 +12221,10 @@ print("sssssssssssssssssssssss");
   Future<void> fetchInitialShiftedCustomerReport({
     String? queryText,
     String? regionQuery,
-    String? salesExecutiveQuery,
     String? customerTypeQuery,
     String? routeNumber,
     DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+    DateTime? toDate,}) async {
     isLoadingShiftedCustomer = true;
     notifyListeners();
 
@@ -12237,10 +12233,10 @@ print("sssssssssssssssssssssss");
         queryText: queryText,
         regionQuery: regionQuery,
         customerTypeQuery: customerTypeQuery,
-        callType: "SHIFT_LOCATION"
-        // routeNumber: routeNumber,
-        // fromDate: fromDate,
-        // toDate: toDate,
+        callType: "SHIFT_LOCATION",
+        routeNumber: routeNumber,
+        fromDate: fromDate,
+        toDate: toDate,
       );
 
       if (!hasFilters) {
@@ -12259,9 +12255,9 @@ print("sssssssssssssssssssssss");
           regionQuery: regionQuery,
           customerTypeQuery: customerTypeQuery,
           callType: "SHIFT_LOCATION",
-          // routeNumber: routeNumber,
-          // fromDate: fromDate,
-          // toDate: toDate,
+          routeNumber: routeNumber,
+          fromDate: fromDate,
+          toDate: toDate,
           page: 0,
         );
         print(results);
@@ -12329,7 +12325,7 @@ print("sssssssssssssssssssssss");
         'CALL_TYPE': callType !,
         'REGION': (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
         'CUSTOMER_CATEGORY': (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
-        // 'ROUTE': (routeNumber != null && routeNumber.trim().isNotEmpty) ? routeNumber : null,
+        'ROUTE': (routeNumber != null && routeNumber.trim().isNotEmpty&&routeNumber != "Route") ? routeNumber : null,
       };
 
       // Convert filters map to a list of strings
@@ -12342,6 +12338,14 @@ print("sssssssssssssssssssssss");
         }
       });
 
+      //  Step 2: Date filter
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'CREATED_AT >= ${fromDate
+              .millisecondsSinceEpoch} AND CREATED_AT <= ${toDate
+              .millisecondsSinceEpoch}',
+        );
+      }
       final filters = filtersList.join(' AND ');
 
       if (filters.isEmpty && (queryText == null || queryText
@@ -12369,8 +12373,7 @@ print("sssssssssssssssssssssss");
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-print(hits);
-print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
+
       // Update pagination variables
       shiftedCustomerDocCount = result['nbHits'] ?? hits.length;
       shiftedCustomerTotalPages = result['nbPages'] ?? 1;
@@ -12385,40 +12388,184 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
       return [];
     }
   }
-///daily sales report
-  List<int>totalProgressItems=[];
-  List<int>deliveredProgressItems=[];
-  List<int>pendingProgressItems=[];
-  List<int>cancelledProgressItems=[];
-  int totalCustomersCount=0;
-  int completedCustomersCount=0;
-  int cancelledCustomersCount=0;
-  double totalBottlesCount=0;
-  double totalCompletedBottlesCount=0;
-  double totalCancelledBottlesCount=0;
-  int totalPhoneOrders=0;
-  int completedPhoneOrders=0;
-  int cancelledPhoneOrders=0;
-  int totalCancelledBottles=0;
-  int totalBuildings = 0;
-  int totalCancelledBuildings = 0;
-  int totalDeliveredBuilding = 0;
-  int totalPendingBuilding = 0;
-  int totalPetBottles = 0;
+
+  Future<void> downloadFilteredShiftedCustomerAsExcel(
+      List<ShiftedCustomerReportModel> shiftedList,
+      DateTime? fromDate,
+      DateTime? toDate,
+      ) async {
+    final excel = Excel.createExcel();
+    final customSheet = excel['Sheet1'];
+
+    // Title
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Shifted Customer Report';
+
+    // Date Range
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+        .value =
+    'Date Range: ${fromDate != null && toDate != null
+        ? '${DateFormat('dd/MM/yyyy').format(fromDate)} - ${DateFormat('dd/MM/yyyy').format(toDate)}'
+        : '-'}';
+
+    // Headers
+    final headers = [
+      'Region',
+      'Route',
+      'Date & Time',
+      'Staff Type',
+      'Staff Name',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Phone Number',
+      'Service Day',
+      'DSR Bottles',
+      'Building Name',
+      'Floor',
+      'Room Number',
+      'Shifted Region',
+      'Shifted Route',
+      'Shifted Address',
+      'Shifted Building Name',
+      'Shifted Building Number',
+      'Shifted Floor',
+      'Shifted Room Number',
+    ];
+
+    // Header Styling
+    for (var i = 0; i < headers.length; i++) {
+      final cell = customSheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3));
+      cell.value = headers[i];
+      cell.cellStyle = CellStyle(
+        bold: true,
+        horizontalAlign: HorizontalAlign.Center,
+        backgroundColorHex: "#D9D9D9",
+      );
+      customSheet.setColAutoFit(i);
+    }
+
+    // Fill Data Rows
+    var row = 4;
+    for (var item in shiftedList) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = item.region;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = item.route;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = DateFormat('dd/MM/yyyy hh:mm a').format(item.dateTime);
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = item.staff;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = item.salesExecutive;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = item.customerType;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = item.customerName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = item.customerId;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = item.phoneNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = item.serviceDay;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = item.dsrBottles.toString();
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = item.buildingName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = item.floor;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+          .value = item.roomNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+          .value = item.shiftedRegion;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
+          .value = item.shiftedRoute;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
+          .value = item.shiftedAddress;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
+          .value = item.shiftedBuildingName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 18, rowIndex: row))
+          .value = item.shiftedBuildingNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 19, rowIndex: row))
+          .value = item.shiftedFloor;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 20, rowIndex: row))
+          .value = item.shiftedRoomNumber;
+
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final fileName =
+            "shifted_customer_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      print('❌ Error generating Excel: $e');
+    }
+  }
+  void refreshShiftedCustomerReport() {
+    onRegionNewEnquiryChanged('Region');
+    setSelectedRouteForCustomerReport('Route');
+    setSelecteedCustomerTypeForCustomerReport('Customer Type');
+    fromEnquiryReportDate = null;
+    toEnquiryReportDate = null;
+    shiftedCustomerSearchController.clear();
+    shiftedCustomerReportList.clear();
+    filterShiftedCustomerReportList.clear();
+    shiftedCustomerCurrentPageIndex = 0;
+    shiftedCustomerTotalPages = 0;
+    shiftedCustomerDocCount = 0;
+    isUsingShiftedCustomerAlgolia = false;
+    notifyListeners();
+  }
+
+  ///daily sales report
+
   Future<RegionDeliverySummary> fetchRegionDeliveriesCount(
       String regionId, String regionName, DateTime selectedDate) async {
-    print("DEBUG: Fetching deliveries for region=$regionName on ${DateFormat('yyyy-MM-dd').format(selectedDate)}");
 
     int totalPhoneOrders = 0;
     int completedBottles = 0;
     int cancelledBottles = 0;
 
     try {
-      // Define full day range (00:00–23:59)
       DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
       DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
-
       final results = await Future.wait([
+
         // Completed bottles
         db.collection("BILLS")
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
@@ -12455,13 +12602,12 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
       cancelledBottles = ((cancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0) as num).toInt();
       totalPhoneOrders = phoneOrderQuery.count ?? 0;
 
-      print("✅ $regionName -> CompletedBottles=$completedBottles, CancelledBottles=$cancelledBottles, PhoneOrders=$totalPhoneOrders");
+      print(" $regionName -> CompletedBottles=$completedBottles, CancelledBottles=$cancelledBottles, PhoneOrders=$totalPhoneOrders");
     } catch (e, st) {
-      print("❌ Error fetching region deliveries for $regionName: $e");
+      print(" Error fetching region deliveries for $regionName: $e");
       print(st);
     }
 
-    // Always return an object, even if all counts are zero
     return RegionDeliverySummary(
       regionId: regionId,
       regionName: regionName,
@@ -12471,19 +12617,14 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
     );
   }
 
-
   List<RegionDeliverySummary> allRegionDeliverySummaries = [];
   bool isLoadingRegionsDeliveries = false;
-  // bool get isLoadingDailyRegionsDeliveries => isLoadingRegionsDeliveries;
   Future<void> fetchAllRegionsDeliveriesCount(DateTime selectedDate) async {
     if (isLoadingRegionsDeliveries) return;
     isLoadingRegionsDeliveries = true;
     notifyListeners();
 
-    print("DEBUG: Fetching deliveries summary for all regions on ${DateFormat('yyyy-MM-dd').format(selectedDate)}");
-
     allRegionDeliverySummaries.clear();
-
     try {
       QuerySnapshot regionSnapshot = await db.collection("REGIONS").get();
 
@@ -12492,9 +12633,7 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
         String regionId = regionDoc.id;
         String regionName = regionData["REGION_NAME"] ?? "Unknown";
 
-        // Always fetch region summary — even if all counts = 0
         final summary = await fetchRegionDeliveriesCount(regionId, regionName, selectedDate);
-
         allRegionDeliverySummaries.add(summary);
       }
 
@@ -12503,10 +12642,10 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
       print("❌ Error fetching all region summaries: $e");
       print(st);
     }
-
     isLoadingRegionsDeliveries = false;
     notifyListeners();
   }
+
   DateTime selectDailySalesReportDate = DateTime.now();
   DateTime get selectedDailySalesReportDate => selectDailySalesReportDate;
   Future<void> selectDailySalesReportDateWiseFilter(BuildContext context) async {
@@ -12522,12 +12661,76 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
       await fetchAllRegionsDeliveriesCount(selectDailySalesReportDate);
     }
   }
+  Future<void> downloadFilteredDailySalesReportAsExcel(List<RegionDeliverySummary> enquiryList, DateTime? selectedDate,) async {
+    final excel = Excel.createExcel();
+    final customSheet = excel['Sheet1'];
 
+    // Report Title
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Daily Sales Report';
+
+    // Date Range
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value = 'Date Range: ${selectedDate != null ? DateFormat('dd/MM/yyyy').format(selectedDate) : '-'}';
+
+    // Headers
+    final headers = [
+      'Region',
+      "Sold Bottles",
+     'Cancelled Bottles',
+      'Phone Orders',
+
+    ];
+
+    for (var i = 0; i < headers.length; i++) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value = headers[i];
+      // Style headers
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).cellStyle = CellStyle(
+        bold: true,
+        horizontalAlign: HorizontalAlign.Center,
+        backgroundColorHex: "#D9D9D9",
+      );
+
+      // Autofit column
+      customSheet.setColAutoFit(i);
+    }
+
+    // Fill Data
+    var row = 4;
+    for (var enquiry in enquiryList) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = enquiry.regionName ?? '-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = enquiry.completedBottles ?? '-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = enquiry.cancelledBottles ?? '-';
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = enquiry.totalPhoneOrders ?? '-';
+
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final fileName =
+            "daily_sales_report${DateFormat('ddMMyyyy_HHmm').format(
+            DateTime.now())}.xlsx";
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      print('❌ Error generating Excel: $e');
+    }
+  }
   ///
 
   ///date filter
   DateTime? fromEnquiryReportDate;
   DateTime? toEnquiryReportDate;
+
 
   /// Helper to show a date picker
   Future<DateTime?> pickDate(BuildContext context, {

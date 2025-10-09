@@ -3,18 +3,25 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
-
+import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Cashier(Web)/Controllers/casher_controller.dart';
+import '../../../../Cashier(Web)/Views/cashier_homescreen.dart';
+import '../../../../Cashier(Web)/models/searchRoute_Model.dart';
+import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../SalesManager/views/Routes/buidingWidget.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
+import '../../../../Salesman/views/customerScreen/widgets/salesmanCustomersList.dart';
 import '../Provider/branchManager_sales_provider.dart';
 import '../Sales Executives/Widgets/cards.dart';
 import 'Widgets/BMhorizontalCalender.dart';
@@ -347,36 +354,104 @@ class SalesMenviewActive extends StatelessWidget {
                                       // Right Side Containers
                                       Expanded(
                                           flex: 1,
-                                          child: GridView(
-                                            shrinkWrap: true,
-                                            gridDelegate:
-                                                SliverGridDelegateWithFixedCrossAxisCount(
-                                                    crossAxisCount: 2,
-                                                    mainAxisExtent: 80,
-                                                    crossAxisSpacing: 10,
-                                                    mainAxisSpacing: 10,
+                                          child: Consumer2<BranchManagerSalesProvider,SalesExecutiveProvider>(
+                                            builder: (context,value,salesExPro,child) {
+                                              return GridView(
+                                                shrinkWrap: true,
+                                                gridDelegate:
+                                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                                        crossAxisCount: 2,
+                                                        mainAxisExtent: 80,
+                                                        crossAxisSpacing: 10,
+                                                        mainAxisSpacing: 10,
 
-                                                ),
-                                            children: [
-                                              buildColumn(
-                                                  "Sales Report",
-                                                  "assets/icons/report.png",
-                                                  double.infinity,
-                                                  context,
-                                                  () {}),
-                                              buildColumn(
-                                                  "Customers",
-                                                  "assets/icons/report.png",
-                                                  double.infinity,
-                                                  context,
-                                                  () {}),
-                                              buildColumn(
-                                                  "Phone Orders",
-                                                  "assets/icons/phoneorder.png",
-                                                  double.infinity,
-                                                  context,
-                                                  () {}),
-                                            ],
+                                                    ),
+                                                children: [
+                                                  buildColumn(
+                                                      "Sales Report",
+                                                      "assets/icons/report.png",
+                                                      double.infinity,
+                                                      context,
+                                                      () async {
+                                                        BranchManagerSalesProvider bmSalesProvider=Provider.of<BranchManagerSalesProvider>(context,listen: false);
+
+                                                        DateTime day = DateTime.now();
+                                                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                                                        CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
+                                                        SearchRouteAndSEModel searchedModel = SearchRouteAndSEModel(
+                                                          '', '', '', '', 0.0, [], '', '', '', '',
+                                                        );
+                                                        bmSalesProvider.fetchCreditAmount(value.salesmanDetails.staffId,value.salesmanDetails.routeNumber.first);
+                                                        bmSalesProvider.fetchTotalPaidCreditAmount(value.salesmanDetails.routeNumber.first);
+                                                        cashierProvider.fetchCreditAmount(value.salesmanDetails.staffId);
+                                                        callNext(CashierHomeScreen(docId: value.salesmanDetails.staffId, fromWhere: 'BRANCH_MANAGER',
+                                                          regionId: '', routeNumber: '',searchedModel: searchedModel,
+                                                          queryId: '', cashierId: '', staffName: '', routeList: '',
+                                                          staffJobRole: '',), context);
+                                                        await cashierProvider.fetchSeOrRouteSalesReport(value.salesmanDetails.staffId,
+                                                            firstDate, endDate);
+
+                                                      }),
+                                                  buildColumn(
+                                                      "Customers",
+                                                      "assets/icons/report.png",
+                                                      double.infinity,
+                                                      context,
+                                                      () {
+                                                        final salesManPro = Provider.of<SalesManProvider>(context, listen: false);
+                                                        salesExPro.clearCalenderVariables();
+                                                        salesManPro.categorySelection('Enquiries');
+                                                        DateTime day = DateTime.now();
+                                                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                                        salesExPro.fetchEnquiries(value.salesmanDetails.staffId,"SAVED",
+                                                            value.salesmanDetails.regionId,value.salesmanDetails.routeNumber.first,firstDate,endDate);
+                                                        callNext(CustomersScreen(
+                                                          regionId: value.salesmanDetails.regionId,
+                                                          region: value.salesmanDetails.region,
+                                                          userName: value.salesmanDetails.staffName,
+                                                          route:value.salesmanDetails.routeNumber.first ,
+                                                          userId: value.salesmanDetails.staffId,
+                                                          userPhone: value.salesmanDetails.staffPhone,
+                                                            fromWhere:'BRANCH_MANAGER'
+                                                        ), context);
+
+                                                      }),
+                                                  buildColumn(
+                                                      "Phone Orders",
+                                                      "assets/icons/phoneorder.png",
+                                                      double.infinity,
+                                                      context,
+                                                      () async {
+                                                        final homeProvider =
+                                                        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+                                                        DateTime now = DateTime.now();
+                                                        DateTime firstDate = DateTime(now.year, now.month, now.day);
+                                                        DateTime endDate =
+                                                        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                                                        salesPro.buildingSearchClear();
+                                                        salesPro.updatePhoneOrderDate(now);
+                                                        await salesPro.fetchPhoneOrdersForSalesMan(value.salesmanDetails.regionId!,
+                                                            value.salesmanDetails.staffJobRole,
+                                                            value.salesmanDetails.routeNumber.first??"",
+                                                            "PENDING",firstDate,endDate);
+                                                        homeProvider.selectCategoryPhoneOrder('Pending');
+                                                        callNext(PhoneOrderScreen(
+                                                          addedByName: value.salesmanDetails.staffName,
+                                                          addedById: value.salesmanDetails.staffId,
+                                                          addedByPhone: value.salesmanDetails.staffPhone,
+                                                          userRouteNumber: value.salesmanDetails.routeNumber.first,
+                                                          fromWhere: 'SALESMAN',
+                                                          userDesignation: value.salesmanDetails.staffJobRole,
+                                                        ), context);
+                                                        await salesPro.markOrdersAsViewed(value.salesmanDetails.staffId);
+
+                                                      }),
+                                                ],
+                                              );
+                                            }
                                           )),
                                     ],
                                   ),

@@ -82,6 +82,9 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                                     // callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??"",), context);
                                   },
                                   onConfirm: () async {
+                                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                                    String? staffRegion = prefs.getString('operatorRegion');
+                                    String? operatorRegionId = prefs.getString('operatorRegionId');
                                     // Show loading indicator
                                     showDialog(
                                       context: context,
@@ -106,7 +109,7 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
 
                                       // Navigate back to main screen
                                       Future.delayed(Duration(milliseconds: 500), () {
-                                        callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: '',), context);
+                                        callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: '',regionName: staffRegion,), context);
                                       });
                                     } catch (e) {
                                       // Close loading dialog

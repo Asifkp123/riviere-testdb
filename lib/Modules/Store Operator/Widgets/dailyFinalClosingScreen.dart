@@ -86,14 +86,14 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                         AlertBox_ProcessCompletedForStoreOperator(
                           onCancel: ()async {
                             SharedPreferences prefs = await SharedPreferences.getInstance();
-
+                            String? staffRegion = prefs.getString('operatorRegion');
                             String? operatorRegionId = prefs.getString('operatorRegionId');
 
-                            callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??'',), context);
+                            callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??'',regionName: staffRegion,), context);
                           },
                           onConfirm: () async {
                             SharedPreferences prefs = await SharedPreferences.getInstance();
-
+                            String? staffRegion = prefs.getString('operatorRegion');
                             String? operatorRegionId = prefs.getString('operatorRegionId');
 
                             showDialog(
@@ -117,7 +117,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                               Navigator.of(context).pop();
 
                               Future.delayed(Duration(milliseconds: 500), () {
-                                callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: operatorRegionId??"",), context);
+                                callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: operatorRegionId??"",regionName: staffRegion,), context);
                               });
                             } catch (e) {
                               // Close loading dialog

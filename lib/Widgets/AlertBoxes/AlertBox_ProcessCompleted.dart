@@ -102,9 +102,9 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                     onTap: () async{
                       SharedPreferences prefs = await SharedPreferences.getInstance();
                       String? driverRouteId = prefs.getString('driverrouteId') ?? '';
-
+                      String? staffRegion = prefs.getString('operatorRegion');
                       String? operatorRegionId = prefs.getString('operatorRegionId');
-
+print("region name............."+staffRegion!);
                       finish(context);
                       showDialog(
                         context: context,
@@ -117,7 +117,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                             } else if (stockTransferScreenForDriver == true) {
                               callNext(NavBarScreen_Driver(userName: addedByName,userId: addedById,userPhone: addedByPhone, userRouteNumber: '', userRegionId: '', userRegion: '', userDesignation: '', userRouteId: driverRouteId,), context);
                             } else if (stockTransfer3ForStoreOperator == true) {
-                              callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId:operatorRegionId??'',), context);
+                              callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId:operatorRegionId??'',regionName: staffRegion,), context);
                             }else if (stockTransferScreenForSalesExecutive == true) {
                               callNext(BottomNavigation(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
                             }else if (stockTransferScreenForStoreManagerWeb == true) {
@@ -162,7 +162,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                       onTap: () async {
                         // Show loading indicator
                         SharedPreferences prefs = await SharedPreferences.getInstance();
-
+                        String? staffRegion = prefs.getString('operatorRegion');
                         String? operatorRegionId = prefs.getString('operatorRegionId');
 
                         showDialog(
@@ -189,6 +189,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                               addedById: addedById,
                               addedByName: addedByName,
                               regionId: operatorRegionId??'',
+                              regionName: staffRegion,
                             ),
                             context
                         );
