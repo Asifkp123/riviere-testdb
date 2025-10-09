@@ -511,15 +511,9 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => MapProvider(),
     ),
-    ChangeNotifierProvider(
-      create: (context) => Servicerequestcontrollers(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => FinanaceManagerMainProvider(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => StoreManagerNotificationProvider(),
-    ),
+    ChangeNotifierProvider(create: (context) => Servicerequestcontrollers(),),
+    ChangeNotifierProvider(create: (context) => FinanaceManagerMainProvider(),),
+    ChangeNotifierProvider(create: (context) => StoreManagerNotificationProvider(),),
     ChangeNotifierProvider(create: (context) => ServiceTechnicianProvider()),
     ChangeNotifierProvider(create: (context) => ForTestProvider()),
     ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
@@ -571,7 +565,7 @@ class MyApp extends StatelessWidget {
             // home:SplashScreenForBranchManager(),
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
-            home:SplashScreenForSalesMan(),
+            // home:SplashScreenForSalesMan(),
             // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home: LoginScreen(),
