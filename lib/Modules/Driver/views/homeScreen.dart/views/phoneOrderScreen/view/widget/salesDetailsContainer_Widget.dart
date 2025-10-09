@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -19,6 +20,7 @@ import '../../../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart'
 import '../../../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../../../../../Branch Manager (web)/screens/sales/BM_customer_details_view.dart';
 import '../../../../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../../../../Salesman/controllers/ServiceRequestControllers.dart';
@@ -141,44 +143,6 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                 ),
               ),
 
-              // Map Button
-              InkWell(
-                onTap: () {
-                  print('map Button clicked');
-                  launchMaps(customerData.latitude, customerData.longitude);
-                },
-                child: Image.asset(
-                  'assets/mapButton.png',
-                  scale: 2.5,
-                ),
-              ),
-              sizedBoxWT20,
-
-              // WhatsApp Button
-              InkWell(
-                onTap: () {
-                  whatsappLaunch(
-                    number: customerData.customerPhone,
-                    message: '',
-                  );
-                },
-                child: Image.asset(
-                  'assets/whatsAppButton.png',
-                  scale: 2.5,
-                ),
-              ),
-              sizedBoxWT20,
-
-              // Call Button
-              InkWell(
-                onTap: () {
-                  launchUrl(Uri.parse("tel://${customerData.customerPhone}"));
-                },
-                child: Image.asset(
-                  'assets/callButton.png',
-                  scale: 2.3,
-                ),
-              ),
             ],
           ),
 
@@ -549,13 +513,22 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                   Consumer2<MainProvider,ServiceAgreementProviderForSalesMan>(
                     builder: (context33,mainPro,smPro,child) {
                       return InkWell(
-                        onTap: () {
+                        onTap: () async {
+
                           mainPro.toggleDismiss();
                           SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
                           provider.weeklyAverageConsumption(customerData.customerId);
                           smPro.setDndStatusForCustomer(customerData.enableDndStatus!);
-                        callNext(CustomerDetailsScreenForSalesman(customerData: customerData,addedByName: addedByName,
-                          addedById: addedById,addedByPhone: addedByPhone,), context);
+                          SharedPreferences prefs = await SharedPreferences.getInstance();
+                          String? loginType = prefs.getString('loginType') ?? '';
+                          if(loginType=='BranchManager'&&kIsWeb){ /// For Branch manager access to customer details
+                            callNext(BMCustomerDetailsScreenForSalesman(customerData: customerData,addedByName: addedByName,
+                              addedById: addedById,addedByPhone: addedByPhone,), context);
+                          }else{
+                            callNext(CustomerDetailsScreenForSalesman(customerData: customerData,addedByName: addedByName,
+                              addedById: addedById,addedByPhone: addedByPhone,), context);
+                          }
+
                         },
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 300),

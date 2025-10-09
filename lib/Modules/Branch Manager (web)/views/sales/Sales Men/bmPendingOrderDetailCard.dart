@@ -22,6 +22,7 @@ import '../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/
 import '../../../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../../Salesman/models/SalesManPhoneOrderModel.dart';
+import '../../../screens/sales/BmView_SalesDetailsScreen.dart';
 import 'Widgets/BMCustomCardWidget.dart';
 
 
@@ -77,7 +78,7 @@ class BMPendingOrderDetailCard extends StatelessWidget {
                         salesmanPro.notifySalesShowCount(customerDetailsModel);
                         if(from!='salesman'&&from!='driver')  {
                           callNext(
-                            SalesDetailsScreen(
+                            BMViewSalesDetailsScreen(
                               customerData: customerDetailsModel,
                               addedByPhone: addedByPhone,
                               addedById: addedById,
@@ -274,7 +275,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                       salesmanPro.notifySalesShowCount(customerDetailsModel);
                       if(prefs.getString('job_role')!='Sales Manager'){
                         callNext(
-                          SalesDetailsScreen(
+                          BMViewSalesDetailsScreen(
                             customerData: customerDetailsModel,
                             addedByPhone: addedByPhone,
                             addedById: addedById,
@@ -475,7 +476,7 @@ class BMPendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                 salesmanPro.notifySalesShowCount(customerDetailsModel);
 
 
-                callNext(SalesDetailsScreen(
+                callNext(BMViewSalesDetailsScreen(
                   customerData: customerDetailsModel,
                   addedByPhone: addedByPhone,
                   addedById: addedById,
@@ -945,7 +946,7 @@ class BMPendingOrderDetailCardAdmin extends StatelessWidget {
                       salesmanPro.notifySalesShowCount(customerDetailsModel);
                       if(from!='salesman'&&from!='driver')  {
                         callNext(
-                          SalesDetailsScreen(
+                          BMViewSalesDetailsScreen(
                             customerData: customerDetailsModel,
                             addedByPhone: addedByPhone,
                             addedById: addedById,

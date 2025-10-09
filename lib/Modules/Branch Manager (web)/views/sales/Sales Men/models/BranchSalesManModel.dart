@@ -52,8 +52,9 @@ class BranchSalesManModel {
 
 
 class BranchManagerDetails{
+  String id;
   String name;
   String phoneNumber;
   String staffRegion;
-  BranchManagerDetails(this.name,this.phoneNumber,this.staffRegion);
+  BranchManagerDetails(this.id,this.name,this.phoneNumber,this.staffRegion);
 }

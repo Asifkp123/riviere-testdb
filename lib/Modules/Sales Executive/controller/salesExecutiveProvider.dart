@@ -14804,6 +14804,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     notifyListeners();
   }
   bool isShortageLoading = false;
+  String? currentRemark;
   Future<void> addExcessOrShortageExe() async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> routeNumbers = prefs.getStringList('routeString') ?? [];
@@ -15044,6 +15045,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         "TYPE": _selectedExcessShortageTab,
         "FILLED_FIVE_GALLON_BOTTLE": filledBottleQuantity,
         "EMPTY_FIVE_GALLON_BOTTLE": emptyBottleQuantity,
+        "REMARK": currentRemark ?? "",
       };
 
       await db.collection("SHORTAGE_OR_EXCESS").doc(id).set(orderData);
@@ -15087,7 +15089,8 @@ List<AllProductDetailsModel>allProductDetailsList=[];
       notifyListeners();
     }
   }
-
+  List<String> shortageRemarks = [];
+  List<String> excessRemarks = [];
   Future<void> getExcessShortageData() async {
     final prefs = await SharedPreferences.getInstance();
     final String? staffId = prefs.getString('userId');
@@ -15653,7 +15656,8 @@ List<AllProductDetailsModel>allProductDetailsList=[];
 
       shortageItemsForReport.clear();
       excessItemsForReport.clear();
-
+      shortageRemarks.clear();
+      excessRemarks.clear();
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(
@@ -15673,10 +15677,26 @@ List<AllProductDetailsModel>allProductDetailsList=[];
 
           List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
           String recordType = data['TYPE'] ?? 'EXCESS';
+          String? remark = data['REMARK'];
+
+          // if (recordType.toLowerCase() == "shortage") {
+          //   shortageApprovalStatus = data['APPROVAL_STATUS'] ?? 'not Approved yet';
+          //   print("Shortage document found with status: $shortageApprovalStatus");
+          // }
+
           if (recordType.toLowerCase() == "shortage") {
             shortageApprovalStatus = data['APPROVAL_STATUS'] ?? 'not Approved yet';
+            if (remark != null && remark.isNotEmpty) {
+              shortageRemarks.add(remark);
+            }
             print("Shortage document found with status: $shortageApprovalStatus");
+          } else if (recordType.toLowerCase() == "excess") {
+
+            if (remark != null && remark.isNotEmpty) {
+              excessRemarks.add(remark);
+            }
           }
+
 
           for (var product in otherProducts) {
             Map<String, dynamic> item = {

@@ -87,11 +87,17 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../Branch Controller/branchProvider.dart';
 import '../../Providers/branch_manager_provider.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
 
 
 class DashboardScreenForBM extends StatefulWidget {
+  String regionId;
+  DashboardScreenForBM({
+    super.key,
+    required this.regionId,
+  });
   @override
   State<DashboardScreenForBM> createState() => _DashboardScreenForBMState();
 }
@@ -111,6 +117,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
     BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
+    final branchController = Provider.of<BranchProvider>(context);
     int index = sidebarProvider.selectedIndex;
     print(sidebarProvider.selectedIndex.toString()+' FRKFJRF ');
     // ✅ Call function only once on selection
@@ -123,6 +130,10 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 4:
         bmSalesProvider.fetchBranchWiseSalesMan();
         print(' IOJFOERIJFERF ');
+        break;
+      case 5:
+        branchController.updateSelectedDriverBmIndex(0);
+        branchProvider.getDriversForBm(widget.regionId, statusType: "ACTIVE");
         break;
       case 9:
         branchProvider.clearDate('TICKET');
@@ -157,44 +168,45 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     }
   }
 
-  final List<Widget> sections = [
-    HomeScreenForBranchManager(),
-    ReportScreen_BM(),
-    NormalAndStatic(),
-    SalesExecutiveToggle(),
-    SalesMenToggle(),
-    DriverToggle(),
-    CustomersScreenBm(),
-    NewCustomerScreen(), //pending
-    DashboardScreenForCMR(),
-    TotalRaisedTickets(),
-    PhoneOrders(),
-    ServiceStatusTabbar(),
-    LocationShiftedScreenBm(), /// to
-    NewCustomerScreencrmBm(),
-    CustomerOnVacationScreenBm(),
-    SplitAccountscreencrmBm(),  /// from
-    othercallBM(), //pending
-    existingcustomersBM(), //pending
-    PendingTaskScreenCRMBM(),
-    AgentScreen(),
-    DashboardScreenForAccInBM(),
-    HeadCashierScreenBM(),
-    SettlementreportBranch(),/// settlement report
-    CreditsettlementBranch(),
-    CorporateCustomersScreen(),
-    BranchRouteScreenBm(),
-    CurrentStatusScreenBm(),
-    InventoryscreenTabbar(),
-    StoreOperatorsScreenBranch(),
-
-    // AddBuildingScreen(),
-    // AddRoutesScreen(),
-    // AddRegionScreen(),
-  ];
 
   @override
   Widget build(BuildContext context) {
+
+    final List<Widget> sections = [
+      HomeScreenForBranchManager(),
+      ReportScreen_BM(),
+      NormalAndStatic(),
+      SalesExecutiveToggle(),
+      SalesMenToggle(),
+      DriverToggle(regionId: widget.regionId,),
+      CustomersScreenBm(),
+      NewCustomerScreen(), //pending
+      DashboardScreenForCMR(),
+      TotalRaisedTickets(),
+      PhoneOrders(),
+      ServiceStatusTabbar(),
+      LocationShiftedScreenBm(), /// to
+      NewCustomerScreencrmBm(),
+      CustomerOnVacationScreenBm(),
+      SplitAccountscreencrmBm(),  /// from
+      othercallBM(), //pending
+      existingcustomersBM(), //pending
+      PendingTaskScreenCRMBM(),
+      AgentScreen(),
+      DashboardScreenForAccInBM(),
+      HeadCashierScreenBM(),
+      SettlementreportBranch(),/// settlement report
+      CreditsettlementBranch(),
+      CorporateCustomersScreen(),
+      BranchRouteScreenBm(),
+      CurrentStatusScreenBm(),
+      InventoryscreenTabbar(),
+      StoreOperatorsScreenBranch(),
+
+      // AddBuildingScreen(),
+      // AddRoutesScreen(),
+      // AddRegionScreen(),
+    ];
     final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context);
     CustomerCareWebMainProvider custPro = Provider.of<CustomerCareWebMainProvider>(context,listen: false);
 
