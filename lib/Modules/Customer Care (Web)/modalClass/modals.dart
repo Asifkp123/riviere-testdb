@@ -495,3 +495,64 @@ class ServiceRequestModel{
 
 
 }
+
+class ComplaintsReportModel{
+  int? serialNumber;
+ final String region;
+ final String routeNumber;
+ final String customerType;
+ final String customerName;
+ final String customerId;
+ final String customerPhone;
+ final String complaintCategory;
+ final String assignedStaff;
+ final String complaintBrief;
+ final String status;
+ final DateTime? ticketRaisedDate;
+ final List<String>assignedToStaffName;
+
+  ComplaintsReportModel({
+    this.serialNumber,
+    required this.region,
+    required this.routeNumber,
+    required this.customerType,
+    required this.customerName,
+    required this.customerId,
+    required this.customerPhone,
+    required this.complaintCategory,
+    required this.assignedStaff,
+    required this.complaintBrief,
+    required this.status,
+    required this.assignedToStaffName,
+     this.ticketRaisedDate,
+  } );
+
+  factory ComplaintsReportModel.fromMap(Map<String,dynamic> map) {
+    DateTime? getDate(dynamic ts) {
+      if (ts == null) return null;
+      if (ts is Timestamp) return ts.toDate();
+      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is DateTime) return ts;
+      return null;
+    }
+
+    return ComplaintsReportModel(
+      region: map["REGION"]??"",
+      customerId: map["CUSTOMER_ID"]??"",
+      customerName: map["CUSTOMER_NAME"]??"",
+      complaintBrief: map["COMPLAINT_BRIEF"]??"",
+      routeNumber: map["ROUTE_NUMBER"]??"",
+      assignedStaff: map["ASSIGNED_TO"]??"",
+      complaintCategory: map["MAIN_ISSUE"]??"",
+      customerType: map["CUSTOMER_CATEGORY"]??"",
+      customerPhone: map["CUSTOMER_PHONE"]??"",
+      status: map["CALL_TYPE_STATUS"]??"",
+      ticketRaisedDate: getDate(map["CREATED_AT"]),
+      assignedToStaffName: (map["ASSIGNED_STAFF_NAME"] as List<dynamic>? ?? [])
+          .map((e) => e.toString())
+          .toList(),
+    );
+  }
+
+
+}

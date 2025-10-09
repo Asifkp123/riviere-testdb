@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/penalty_for_cashier.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
@@ -20,6 +21,7 @@ import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
+import '../../Salesman/controllers/salesManProvider.dart';
 import '../Controllers/casher_controller.dart';
 import '../models/searchRoute_Model.dart';
 import '../models/search_tabs_Model.dart';
@@ -187,8 +189,8 @@ class CashierHomeScreen extends StatelessWidget {
                             // color: Colors.red,
                             height: 50,
                             width: width * 0.61,
-                            child: Consumer<CashierProvider>(
-                              builder: (context98, cashierPro, child) {
+                            child: Consumer2<CashierProvider,BranchManagerSalesProvider>(
+                              builder: (context98, cashierPro,bmSalesPro, child) {
                                 return ValueListenableBuilder<int>(
                                     valueListenable:cashierPro.selectedIndexNotifier,
                                     builder: (context69, selectedIndex, _) {
@@ -204,6 +206,10 @@ class CashierHomeScreen extends StatelessWidget {
                                             child: GestureDetector(
                                               // onTap: () => selectedIndexNotifier.value = index,
                                               onTap: () async {
+                                                BranchManagerSalesProvider bmSalesProvider=Provider.of<BranchManagerSalesProvider>(context,listen: false);
+                                                CashierProvider cashierProvider =
+                                                Provider.of<CashierProvider>(context,
+                                                    listen: false);
                                                 cashierPro.clearHomeSearchCt();
                                                 cashierPro.notifySelectedSearchTab(index);
                                                 DateTime day = DateTime.now();
@@ -214,68 +220,80 @@ class CashierHomeScreen extends StatelessWidget {
                                                   barrierDismissible: false,
                                                   builder: (_) => const Center(child: CircularProgressIndicator()),
                                                 );
-                                                try {
-                                                  cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
-                                                  print("queryCategory  : ${item.queryCategory}");
-                                                  if (item.queryCategory != "ROUTE") {
-                                                    cashierPro.selectCashierDate(day);
-                                                    await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
-                                                    await cashierPro.fetchStoreStatusForCashier(
-                                                      item.regionId, '', item.staffId, 'SALES_EXECUTIVE', firstDate, endDate,);
-                                                    Navigator.of(context).pop();
-                                                    cashierPro.setSearchStaffDetails(
-                                                        item.staffJobRole,
-                                                        item.staffName,
-                                                        item.staffId,item.staffPhone,"SALES_EXECUTIVE",item.routeNumber,
-                                                        item.creditLimit);
-
-                                                  }
-                                                  else {
-                                                    String loggedInCashierRoute = "104";
-                                                    print("Region Id  : ${item.regionId}");
-                                                    print("item.routeNumber.first : "+item.routeNumber.first);
-                                                    await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
-                                                    if (cashierPro.searchedSalesMansList.isNotEmpty) {
-                                                      final firstDoc = cashierPro.searchedSalesMansList.first.docId;
-                                                      await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate,isSalesmenRequired: true);
+                                                if(fromWhere=='BRANCH_MANAGER'){
+                                                  bmSalesProvider.fetchCreditAmount(bmSalesPro.salesmanDetails.staffId,bmSalesPro.salesmanDetails.routeNumber.first);
+                                                  bmSalesProvider.fetchTotalPaidCreditAmount(bmSalesPro.salesmanDetails.routeNumber.first);
+                                                  cashierPro.selectCashierDate(day);
+                                                  await cashierPro.fetchSeOrRouteSalesReport(bmSalesPro.salesmanDetails.staffId,
+                                                      firstDate, endDate);
+                                                  cashierProvider.fetchCreditAmount(bmSalesPro.salesmanDetails.staffId);
+                                                }else{
+                                                  try {
+                                                    cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
+                                                    print("queryCategory  : ${item.queryCategory}");
+                                                    if (item.queryCategory != "ROUTE") {
+                                                      cashierPro.selectCashierDate(day);
+                                                      await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
                                                       await cashierPro.fetchStoreStatusForCashier(
-                                                        item.regionId, item.routeNumber.first,item.staffId, 'ROUTE', firstDate, endDate,
-                                                      );
+                                                        item.regionId, '', item.staffId, 'SALES_EXECUTIVE', firstDate, endDate,);
                                                       Navigator.of(context).pop();
-                                                      cashierPro.setSalesmanSelection();
-                                                      cashierPro.setSearchStaffDetails(cashierPro.searchedSalesMansList.first.staffJobRole,
-                                                          cashierPro.searchedSalesMansList.first.staffName,
-                                                          cashierPro.searchedSalesMansList.first.staffId, cashierPro.searchedSalesMansList.first.staffPhone,"ROUTE",
-                                                          item.routeNumber,cashierPro.searchedSalesMansList.first.creditLimit);
+                                                      cashierPro.setSearchStaffDetails(
+                                                          item.staffJobRole,
+                                                          item.staffName,
+                                                          item.staffId,item.staffPhone,"SALES_EXECUTIVE",item.routeNumber,
+                                                          item.creditLimit);
 
-                                                      // callNextReplacement(
-                                                      //   CashierHomeScreen(
-                                                      //     docId: firstDoc,
-                                                      //     fromWhere: 'ROUTE',
-                                                      //     regionId: item.regionId,
-                                                      //     routeNumber: item.routeNumber,
-                                                      //     searchedModel: searchModel, queryId: item.queryId,cashierId:cashierId,
-                                                      //   ),
-                                                      //   context,
-                                                      // );
-
-                                                    } else {
-                                                      Navigator.of(context).pop(); // Close if no results
-                                                      ScaffoldMessenger.of(context).showSnackBar(
-                                                        const SnackBar(content: Text('No salesman found for this route.')),
-                                                      );
                                                     }
+                                                    else {
+                                                      String loggedInCashierRoute = "104";
+                                                      print("Region Id  : ${item.regionId}");
+                                                      print("item.routeNumber.first : "+item.routeNumber.first);
+                                                      await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
+                                                      if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                                        final firstDoc = cashierPro.searchedSalesMansList.first.docId;
+                                                        await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate,isSalesmenRequired: true);
+                                                        await cashierPro.fetchStoreStatusForCashier(
+                                                          item.regionId, item.routeNumber.first,item.staffId, 'ROUTE', firstDate, endDate,
+                                                        );
+                                                        Navigator.of(context).pop();
+                                                        cashierPro.setSalesmanSelection();
+                                                        cashierPro.setSearchStaffDetails(cashierPro.searchedSalesMansList.first.staffJobRole,
+                                                            cashierPro.searchedSalesMansList.first.staffName,
+                                                            cashierPro.searchedSalesMansList.first.staffId, cashierPro.searchedSalesMansList.first.staffPhone,"ROUTE",
+                                                            item.routeNumber,cashierPro.searchedSalesMansList.first.creditLimit);
+
+                                                        // callNextReplacement(
+                                                        //   CashierHomeScreen(
+                                                        //     docId: firstDoc,
+                                                        //     fromWhere: 'ROUTE',
+                                                        //     regionId: item.regionId,
+                                                        //     routeNumber: item.routeNumber,
+                                                        //     searchedModel: searchModel, queryId: item.queryId,cashierId:cashierId,
+                                                        //   ),
+                                                        //   context,
+                                                        // );
+
+                                                      } else {
+                                                        Navigator.of(context).pop(); // Close if no results
+                                                        ScaffoldMessenger.of(context).showSnackBar(
+                                                          const SnackBar(content: Text('No salesman found for this route.')),
+                                                        );
+                                                      }
+                                                    }
+                                                    cashierPro.clearSettlementControllers();
+                                                    cashierPro.fetchCreditAmount(item.staffId);
+
+
+                                                  } catch (e) {
+                                                    Navigator.of(context).pop(); // Ensure dialog is closed on error
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      SnackBar(content: Text('Error: $e')),
+                                                    );
                                                   }
-                                                  cashierPro.clearSettlementControllers();
-                                                  cashierPro.fetchCreditAmount(item.staffId);
-
-
-                                                } catch (e) {
-                                                  Navigator.of(context).pop(); // Ensure dialog is closed on error
-                                                  ScaffoldMessenger.of(context).showSnackBar(
-                                                    SnackBar(content: Text('Error: $e')),
-                                                  );
                                                 }
+
+
+
                                               },
                                               child: Container(
                                                 width: 175,
@@ -441,81 +459,83 @@ class CashierHomeScreen extends StatelessWidget {
                       ),
                       Row(
                         children: [
-                          InkWell(
-                            onTap: () {
-                              print("ddddddddddddddddd");
-                              if (fromWhere == 'ROUTE') {
-                                final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+                          Visibility(visible:fromWhere != 'BRANCH_MANAGER',
+                            child: InkWell(
+                              onTap: () {
+                                print("ddddddddddddddddd");
+                                if (fromWhere == 'ROUTE') {
+                                  final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
 
-                                SearchSalesmanDetailsModel? selectedSalesman;
+                                  SearchSalesmanDetailsModel? selectedSalesman;
 
-                                try {
-                                  selectedSalesman = cashierProvider.searchedSalesMansList
-                                      .firstWhere((element) => element.isSelected);
-                                } catch (e) {
-                                  selectedSalesman = null;
+                                  try {
+                                    selectedSalesman = cashierProvider.searchedSalesMansList
+                                        .firstWhere((element) => element.isSelected);
+                                  } catch (e) {
+                                    selectedSalesman = null;
+                                  }
+
+                                  final staffIdToUse = selectedSalesman != null ? selectedSalesman.staffId : docId;
+                                  final staffNameToUse = selectedSalesman != null ? selectedSalesman.staffName : staffName;
+                                  final staffJobRolee= selectedSalesman != null ? selectedSalesman.staffJobRole : staffJobRole;
+                                  print("Selected Staff ID (ROUTE): $staffIdToUse");
+                                  print("Selected Staff Name : $staffNameToUse");
+                                  cashierProvider.creditSearchController.clear();
+                                  cashierProvider.filterStartDate = null;
+                                  cashierProvider.filterEndDate = null;
+                                  callNext(CreditSettlementScreen(staffId: staffIdToUse,
+                                    route: routeNumber,
+                                    staffName: staffNameToUse,staffJobRole: staffJobRolee,
+                                    routeList: routeList,
+                                    isSelectedStaff: true,
+                                    fromWhere: 'DASHBOARD',
+                                    autoOpenDialog: true,
+                                  ), context);
+                                } else if (fromWhere == 'SALES_EXECUTIVE') {
+                                  final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+                                  cashierProvider.creditSearchController.clear();
+                                  cashierProvider.filterStartDate = null;
+                                  cashierProvider.filterEndDate = null;
+                                  callNext(CreditSettlementScreen(staffId: docId,
+                                    route: routeNumber ,staffName: staffName,staffJobRole: staffJobRole,
+                                    routeList: routeList,
+                                    isSelectedStaff: true,
+                                    fromWhere: 'DASHBOARD',
+                                    autoOpenDialog: true,
+                                  ), context);
                                 }
-
-                                final staffIdToUse = selectedSalesman != null ? selectedSalesman.staffId : docId;
-                                final staffNameToUse = selectedSalesman != null ? selectedSalesman.staffName : staffName;
-                                final staffJobRolee= selectedSalesman != null ? selectedSalesman.staffJobRole : staffJobRole;
-                                print("Selected Staff ID (ROUTE): $staffIdToUse");
-                                print("Selected Staff Name : $staffNameToUse");
-                                cashierProvider.creditSearchController.clear();
-                                cashierProvider.filterStartDate = null;
-                                cashierProvider.filterEndDate = null;
-                                callNext(CreditSettlementScreen(staffId: staffIdToUse,
-                                  route: routeNumber,
-                                  staffName: staffNameToUse,staffJobRole: staffJobRolee,
-                                  routeList: routeList,
-                                  isSelectedStaff: true,
-                                  fromWhere: 'DASHBOARD',
-                                  autoOpenDialog: true,
-                                ), context);
-                              } else if (fromWhere == 'SALES_EXECUTIVE') {
-                                final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
-                                cashierProvider.creditSearchController.clear();
-                                cashierProvider.filterStartDate = null;
-                                cashierProvider.filterEndDate = null;
-                                callNext(CreditSettlementScreen(staffId: docId,
-                                  route: routeNumber ,staffName: staffName,staffJobRole: staffJobRole,
-                                  routeList: routeList,
-                                  isSelectedStaff: true,
-                                  fromWhere: 'DASHBOARD',
-                                  autoOpenDialog: true,
-                                ), context);
-                              }
-                            },
-                            child: Container(
-                                height: 40,
-                                width: 185,
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(9),
-                                    image: const DecorationImage(
-                                        image: AssetImage(
-                                            "assets/images/settlebg.png"),
-                                        fit: BoxFit.cover)),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(
-                                      Icons.credit_card,
-                                      color: whiteFFFF,
-                                      size: 15,
-                                    ),
-                                    const SizedBox(
-                                      width: 5,
-                                    ),
-                                    Text(
-                                      "Credit Settlement",
-                                      style: GoogleFonts.poppins(
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: 14,
+                              },
+                              child: Container(
+                                  height: 40,
+                                  width: 185,
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(9),
+                                      image: const DecorationImage(
+                                          image: AssetImage(
+                                              "assets/images/settlebg.png"),
+                                          fit: BoxFit.cover)),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.credit_card,
                                         color: whiteFFFF,
+                                        size: 15,
                                       ),
-                                    ),
-                                  ],
-                                )),
+                                      const SizedBox(
+                                        width: 5,
+                                      ),
+                                      Text(
+                                        "Credit Settlement",
+                                        style: GoogleFonts.poppins(
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14,
+                                          color: whiteFFFF,
+                                        ),
+                                      ),
+                                    ],
+                                  )),
+                            ),
                           ),
                           SizedBox(
                             width: width / 60,
@@ -589,73 +609,75 @@ class CashierHomeScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                      Row(
-                        children: [
-                          Text(
-                            "Today's Sales Report",
-                            style: GoogleFonts.poppins(
-                              color: black1111,
-                              fontWeight: FontWeight.w300,
-                              fontSize: 22,
+                      Visibility(visible:fromWhere != 'BRANCH_MANAGER',
+                        child: Row(
+                          children: [
+                            Text(
+                              "Today's Sales Report",
+                              style: GoogleFonts.poppins(
+                                color: black1111,
+                                fontWeight: FontWeight.w300,
+                                fontSize: 22,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 20,),
-                          Consumer<CashierProvider>(
-                              builder: (context58, cashierPro,child){
-                                return SizedBox(
-                                  height: 50,
-                                  child: ListView.builder(
-                                      shrinkWrap: true,
-                                      scrollDirection:Axis.horizontal,
-                                      itemCount: cashierPro.searchedSalesMansList.length,
-                                      itemBuilder: (context21,int index){
-                                        SearchSalesmanDetailsModel item = cashierPro.searchedSalesMansList[index];
-                                        return InkWell(
-                                          splashColor: Colors.transparent,
-                                          hoverColor: Colors.transparent,
-                                          onTap: () async {
-                                            if (cashierPro.isFetchingSalesReport) return;
-                                            if (item.staffJobRole == "Driver"||item.staffJobRole == "Sales Executive") {
-                                              cashierPro.setDriverSelected(true);
-                                            } else {
-                                              cashierPro.setDriverSelected(false);
-                                            }
-                                            DateTime day = DateTime.now();
-                                            DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                                            cashierPro.clearSettlementControllers();
-                                            cashierPro.fetchCreditAmount(item.staffId);
-                                            cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
-                                            cashierPro.setSalesmanSelectionItemWiseSr(item.staffId);
-                                            cashierPro.selectCashierDate(day);
+                            const SizedBox(width: 20,),
+                            Consumer<CashierProvider>(
+                                builder: (context58, cashierPro,child){
+                                  return SizedBox(
+                                    height: 50,
+                                    child: ListView.builder(
+                                        shrinkWrap: true,
+                                        scrollDirection:Axis.horizontal,
+                                        itemCount: cashierPro.searchedSalesMansList.length,
+                                        itemBuilder: (context21,int index){
+                                          SearchSalesmanDetailsModel item = cashierPro.searchedSalesMansList[index];
+                                          return InkWell(
+                                            splashColor: Colors.transparent,
+                                            hoverColor: Colors.transparent,
+                                            onTap: () async {
+                                              if (cashierPro.isFetchingSalesReport) return;
+                                              if (item.staffJobRole == "Driver"||item.staffJobRole == "Sales Executive") {
+                                                cashierPro.setDriverSelected(true);
+                                              } else {
+                                                cashierPro.setDriverSelected(false);
+                                              }
+                                              DateTime day = DateTime.now();
+                                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                              DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                              cashierPro.clearSettlementControllers();
+                                              cashierPro.fetchCreditAmount(item.staffId);
+                                              cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
+                                              cashierPro.setSalesmanSelectionItemWiseSr(item.staffId);
+                                              cashierPro.selectCashierDate(day);
 
-                                            cashierPro.setSearchStaffDetails(
-                                                item.staffJobRole,item.staffName,item.staffId, item.staffPhone,"ROUTE",
-                                                item.routeNumber, item.creditLimit);
-                                            await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate,isSalesmenRequired: true);
-                                            cashierPro.setSearchFocused(false);
-                                            FocusScope.of(context).unfocus();
-                                          },
-                                          child: Container(
-                                            alignment: Alignment.center,
-                                            padding: const EdgeInsets.symmetric(vertical: 7,horizontal: 10),
-                                            margin: const EdgeInsets.only(top: 5,bottom: 5,right: 10),
-                                            decoration:  BoxDecoration(
-                                                color:item.isSelected?blue8ED0:Colors.white,
-                                                border: Border.all(color:item.isSelected?blue8ED0:Colors.grey, ),
-                                                borderRadius: const BorderRadius.all(Radius.circular(15))
+                                              cashierPro.setSearchStaffDetails(
+                                                  item.staffJobRole,item.staffName,item.staffId, item.staffPhone,"ROUTE",
+                                                  item.routeNumber, item.creditLimit);
+                                              await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate,isSalesmenRequired: true);
+                                              cashierPro.setSearchFocused(false);
+                                              FocusScope.of(context).unfocus();
+                                            },
+                                            child: Container(
+                                              alignment: Alignment.center,
+                                              padding: const EdgeInsets.symmetric(vertical: 7,horizontal: 10),
+                                              margin: const EdgeInsets.only(top: 5,bottom: 5,right: 10),
+                                              decoration:  BoxDecoration(
+                                                  color:item.isSelected?blue8ED0:Colors.white,
+                                                  border: Border.all(color:item.isSelected?blue8ED0:Colors.grey, ),
+                                                  borderRadius: const BorderRadius.all(Radius.circular(15))
+                                              ),
+                                              child: Text(item.staffName,style: GoogleFonts.poppins(
+                                                  color:item.isSelected?Colors.white:Colors.black,
+                                                  fontSize: 14,fontWeight: FontWeight.w500
+                                              ),),
                                             ),
-                                            child: Text(item.staffName,style: GoogleFonts.poppins(
-                                                color:item.isSelected?Colors.white:Colors.black,
-                                                fontSize: 14,fontWeight: FontWeight.w500
-                                            ),),
-                                          ),
-                                        );
-                                      }),
-                                );
-                              }
-                          ),
-                        ],
+                                          );
+                                        }),
+                                  );
+                                }
+                            ),
+                          ],
+                        ),
                       ),
 
                         Row(
@@ -783,6 +805,7 @@ class CashierHomeScreen extends StatelessWidget {
                                 builder: (context58, cashierPro, child) {
                                   return InkWell(
                                     onTap: () {
+                                      print(' KJEFEKFRIJFRIF ');
                                       selectDateDialogue(
                                         context: context,
                                         lastDate: DateTime.now(),
@@ -881,6 +904,53 @@ class CashierHomeScreen extends StatelessWidget {
                     ),
                     SizedBox(
                       height: height / 20,
+                    ),
+                    Visibility(
+                      visible: fromWhere=='BRANCH_MANAGER',
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10.0),
+                        child: Container(
+                          height: height / 18.3,
+                          width: width / 1.1,
+                          color: Colors.red.withOpacity(0.18),
+                          alignment: Alignment.center,
+                          child: Consumer<BranchManagerSalesProvider>(
+                            builder: (context22, reportPro, child) {
+                              return  reportPro.isLoadingCreditAmount
+                                  ? const Text(
+                                'Credit amount loading...',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w400,
+                                  color: Colors.black,
+                                ),
+                              )
+                                  :RichText(
+                                text: TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: 'Total Credit Payable: ',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 15,
+                                        fontWeight: wt400,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: '${amountFormat(reportPro.totalCreditAmount-reportPro.totalCreditPaidAmount)} AED',
+                                      style:GoogleFonts.poppins(
+                                          fontSize: 16,
+                                          fontWeight: wt700,
+                                          color: Colors.red
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
                     ),
                     Consumer<CashierProvider>(
                      builder: (context58, cashierPro,child){
@@ -1565,286 +1635,288 @@ class CashierHomeScreen extends StatelessWidget {
                                   SizedBox(
                                     height: height / 40,
                                   ),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(vertical: 15),
-                                              decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(9),
-                                                color: whiteFFFF,
-                                                boxShadow: const [
-                                                  BoxShadow(
-                                                    color: Color(0x21000000), // Shadow color with 12.5% opacity (#00000021)
-                                                    offset: Offset(0, 0), // 0px horizontal and 0px vertical offset
-                                                    blurRadius: 5, // 5px blur radius
-                                                    spreadRadius: 0, // 0px spread radius (no spread)
-                                                  ),
-                                                ],
+                                  Visibility(visible: fromWhere!='BRANCH_MANAGER',
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(vertical: 15),
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(9),
+                                                  color: whiteFFFF,
+                                                  boxShadow: const [
+                                                    BoxShadow(
+                                                      color: Color(0x21000000), // Shadow color with 12.5% opacity (#00000021)
+                                                      offset: Offset(0, 0), // 0px horizontal and 0px vertical offset
+                                                      blurRadius: 5, // 5px blur radius
+                                                      spreadRadius: 0, // 0px spread radius (no spread)
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Text_Widget(
+                                                      text: "Receiving Amount",
+                                                      fontSize: 16,
+                                                      fontweight: wt500,
+                                                      color: grey5454,
+                                                    ),
+                                                    Row(
+                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                                                      textBaseline: TextBaseline.alphabetic,
+                                                      children: [
+                                                        Flexible(
+                                                          child: Consumer<CashierProvider>(
+                                                            builder: (context58,cashierPro,child) {
+                                                              return SizedBox(
+                                                                width: 125, // Adjust width as needed
+                                                                child: TextFormField(
+                                                                  controller: cashierPro.receiveAmountCt,
+                                                                  // keyboardType: const TextInputType.numberWithOptions(decimal: true,),
+                                                                  style: GoogleFonts.poppins(
+                                                                    fontSize: 20,
+                                                                    color: black1111,
+                                                                    fontWeight: FontWeight.w600,
+                                                                  ),
+                                                                  keyboardType: TextInputType.phone,
+                                                                  inputFormatters: [
+                                                                    // FilteringTextInputFormatter.digitsOnly,
+                                                                    LengthLimitingTextInputFormatter(7),
+                                                                  ],
+                                                                  decoration: InputDecoration(
+                                                                    isDense: true,
+                                                                    contentPadding: EdgeInsets.zero,
+                                                                    border: InputBorder.none,
+                                                                    hintText: "Enter amount",
+                                                                    hintStyle: GoogleFonts.poppins(
+                                                                      fontSize: 14,
+                                                                      color: black1111,
+                                                                      fontWeight: FontWeight.w500,
+                                                                    ),
+                                                                    suffixText: " | ",
+                                                                    suffixStyle: GoogleFonts.poppins(
+                                                                      fontSize: 20,
+                                                                      color: black1111,
+                                                                      fontWeight: FontWeight.w600,
+                                                                    ),
+                                                                  ),
+                                                                  textAlign: TextAlign.center,
+                                                                    onChanged: (text){
+
+                                                                      double receivableAmount = cashierPro.totalSalesByCashAmount +
+                                                                          (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
+
+
+                                                                      if(receivableAmount>0){
+                                                                        if (text.isNotEmpty && double.tryParse(text) != null && double.parse(text) > receivableAmount) {
+                                                                          ScaffoldMessenger.of(context58).showSnackBar(
+                                                                            SnackBar(
+                                                                              content: Text(
+                                                                                "Cannot pay more than the amount due",
+                                                                                style: GoogleFonts.poppins(
+                                                                                  fontSize: 14,
+                                                                                  fontWeight: FontWeight.w500,
+                                                                                ),
+                                                                              ),
+                                                                              backgroundColor: Colors.red,
+                                                                              duration: const Duration(seconds: 2),
+                                                                            ),
+                                                                          );
+                                                                          cashierPro.receiveAmountCt.clear();
+                                                                        }
+                                                                        cashierPro.calculateDailySettlementPendingAmount(
+                                                                           text);
+                                                                      }
+                                                                    }
+                                                                ),
+                                                              );
+                                                            }
+                                                          ),
+                                                        ),
+                                                        Text(
+                                                          "AED",
+                                                          style: GoogleFonts.poppins(
+                                                            fontSize: 13,
+                                                            color: grey5454,
+                                                            fontWeight: FontWeight.w500,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
-                                              child: Column(
-                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                children: [
-                                                  Text_Widget(
-                                                    text: "Receiving Amount",
-                                                    fontSize: 16,
-                                                    fontweight: wt500,
-                                                    color: grey5454,
-                                                  ),
-                                                  Row(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                                                    textBaseline: TextBaseline.alphabetic,
-                                                    children: [
-                                                      Flexible(
-                                                        child: Consumer<CashierProvider>(
-                                                          builder: (context58,cashierPro,child) {
-                                                            return SizedBox(
-                                                              width: 125, // Adjust width as needed
-                                                              child: TextFormField(
-                                                                controller: cashierPro.receiveAmountCt,
-                                                                // keyboardType: const TextInputType.numberWithOptions(decimal: true,),
+                                            ),
+                                            const SizedBox(
+                                              width: 16,
+                                            ),
+                                            Expanded(
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                    vertical: 15),
+                                                decoration: BoxDecoration(
+                                                    borderRadius:
+                                                    BorderRadius.circular(9),
+                                                    color: orangeFFDFBC,
+                                                    border:
+                                                    Border.all(color: orangeF67F00)),
+                                                child: Column(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                                  children: [
+                                                    Text_Widget(
+                                                      text: "Pending Amount",
+                                                      fontSize: 16,
+                                                      fontweight: wt500,
+                                                      color: grey5454,
+                                                    ),
+                                                    Consumer<CashierProvider>(
+                                                      builder: (context23,cashierPro,child) {
+                                                        return RichText(
+                                                          text: TextSpan(
+                                                            children: [
+                                                              TextSpan(
+                                                                text:'${cashierPro.salesPendingAmount}',
                                                                 style: GoogleFonts.poppins(
                                                                   fontSize: 20,
                                                                   color: black1111,
                                                                   fontWeight: FontWeight.w600,
                                                                 ),
-                                                                keyboardType: TextInputType.phone,
-                                                                inputFormatters: [
-                                                                  // FilteringTextInputFormatter.digitsOnly,
-                                                                  LengthLimitingTextInputFormatter(7),
-                                                                ],
-                                                                decoration: InputDecoration(
-                                                                  isDense: true,
-                                                                  contentPadding: EdgeInsets.zero,
-                                                                  border: InputBorder.none,
-                                                                  hintText: "Enter amount",
-                                                                  hintStyle: GoogleFonts.poppins(
-                                                                    fontSize: 14,
-                                                                    color: black1111,
-                                                                    fontWeight: FontWeight.w500,
-                                                                  ),
-                                                                  suffixText: " | ",
-                                                                  suffixStyle: GoogleFonts.poppins(
-                                                                    fontSize: 20,
-                                                                    color: black1111,
-                                                                    fontWeight: FontWeight.w600,
-                                                                  ),
+                                                              ),
+                                                              TextSpan(
+                                                                text: "AED",
+                                                                style: GoogleFonts.poppins(
+                                                                  fontSize: 13,
+                                                                  color: grey5454,
+                                                                  fontWeight: FontWeight.w500,
                                                                 ),
-                                                                textAlign: TextAlign.center,
-                                                                  onChanged: (text){
-
-                                                                    double receivableAmount = cashierPro.totalSalesByCashAmount +
-                                                                        (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
-
-
-                                                                    if(receivableAmount>0){
-                                                                      if (text.isNotEmpty && double.tryParse(text) != null && double.parse(text) > receivableAmount) {
-                                                                        ScaffoldMessenger.of(context58).showSnackBar(
-                                                                          SnackBar(
-                                                                            content: Text(
-                                                                              "Cannot pay more than the amount due",
-                                                                              style: GoogleFonts.poppins(
-                                                                                fontSize: 14,
-                                                                                fontWeight: FontWeight.w500,
-                                                                              ),
-                                                                            ),
-                                                                            backgroundColor: Colors.red,
-                                                                            duration: const Duration(seconds: 2),
-                                                                          ),
-                                                                        );
-                                                                        cashierPro.receiveAmountCt.clear();
-                                                                      }
-                                                                      cashierPro.calculateDailySettlementPendingAmount(
-                                                                         text);
-                                                                    }
-                                                                  }
                                                               ),
-                                                            );
-                                                          }
-                                                        ),
-                                                      ),
-                                                      Text(
-                                                        "AED",
-                                                        style: GoogleFonts.poppins(
-                                                          fontSize: 13,
-                                                          color: grey5454,
-                                                          fontWeight: FontWeight.w500,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(
-                                            width: 16,
-                                          ),
-                                          Expanded(
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  vertical: 15),
-                                              decoration: BoxDecoration(
-                                                  borderRadius:
-                                                  BorderRadius.circular(9),
-                                                  color: orangeFFDFBC,
-                                                  border:
-                                                  Border.all(color: orangeF67F00)),
-                                              child: Column(
-                                                mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                                children: [
-                                                  Text_Widget(
-                                                    text: "Pending Amount",
-                                                    fontSize: 16,
-                                                    fontweight: wt500,
-                                                    color: grey5454,
-                                                  ),
-                                                  Consumer<CashierProvider>(
-                                                    builder: (context23,cashierPro,child) {
-                                                      return RichText(
-                                                        text: TextSpan(
-                                                          children: [
-                                                            TextSpan(
-                                                              text:'${cashierPro.salesPendingAmount}',
-                                                              style: GoogleFonts.poppins(
-                                                                fontSize: 20,
-                                                                color: black1111,
-                                                                fontWeight: FontWeight.w600,
-                                                              ),
-                                                            ),
-                                                            TextSpan(
-                                                              text: "AED",
-                                                              style: GoogleFonts.poppins(
-                                                                fontSize: 13,
-                                                                color: grey5454,
-                                                                fontWeight: FontWeight.w500,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      );
-                                                    }
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                            
-                                        ],
-                                      ),
-                                      SizedBox(
-                                        height: height / 40,
-                                      ),
-                                      Consumer<CashierProvider>(
-                                          builder: (context25,cashierPro,child) {
-                                            return InkWell(
-                                              // onTap:cashierPro.isLoadingDailySettlement?null: () {
-                                              //   if(cashierPro.receiveAmountCt.text.isNotEmpty){
-                                              //     cashierPro.addDailySettlement(
-                                              //       context,
-                                              //       searchedModel,
-                                              //       cashierPro.totalSalesByCashAmount,
-                                              //       cashierPro.totalSalesByCardAmount,
-                                              //       cashierPro.totalPenalty,
-                                              //       cashierPro.totalSalesByCashAmountCount,
-                                              //       cashierPro.totalCountByCard,
-                                              //       cashierPro.totalPenaltyCount,
-                                              //       double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
-                                              //     );
-                                              //   }else{
-                                              //     showSnackbar(context, "Please enter amount");
-                                              //   }
-                                              //
-                                              // },
-                                                onTap: cashierPro.isLoadingDailySettlement ? null : () {
-                                                  if (cashierPro.totalSalesByCashAmount == 0) {
-                                                    showSnackbar(context, "Your receivable amount is empty");
-                                                  } else if (cashierPro.receiveAmountCt.text.isNotEmpty) {
-                                                    if(cashierPro.dialyClosingStatus=='Closed'){
-                                                      showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
-                                                          cashierPro.salesPendingAmount.toString());
-                                                    }else{
-                                                      showSnackbar(context, "Daily Closing Not Done Yet");
-                                                    }
-
-
-                                                    // cashierPro.addDailySettlement(
-                                                    //   context,
-                                                    //   searchedModel,
-                                                    //   cashierPro.totalSalesByCashAmount,
-                                                    //   cashierPro.totalSalesByCardAmount,
-                                                    //   cashierPro.totalPenalty,
-                                                    //   cashierPro.totalSalesByCashAmountCount,
-                                                    //   cashierPro.totalCountByCard,
-                                                    //   cashierPro.totalPenaltyCount,
-                                                    //   double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
-                                                    // );
-                                                  } else {
-                                                    showSnackbar(context, "Please enter amount");
-                                                  }
-                                                },
-
-                                                child: Container(
-                                            width: double.infinity,
-                                            padding:
-                                            const EdgeInsets.symmetric(vertical: 15),
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(42),
-                                              color: blue2C3F,
-                                            ),
-                                            child: Column(
-                                              mainAxisAlignment: MainAxisAlignment.center,
-                                              children: [
-                                                cashierPro.isLoadingDailySettlement?
-                                                const SizedBox(
-                                                    width: 20,
-                                                    height: 20,
-                                                    child: CircularProgressIndicator(color: blue0DED,)):
-                                                Text_Widget(
-                                                  text: "Submit",
-                                                  fontSize: 19,
-                                                  fontweight: wt600,
-                                                  color: whiteFFFF,
+                                                            ],
+                                                          ),
+                                                        );
+                                                      }
+                                                    ),
+                                                  ],
                                                 ),
-                                              ],
+                                              ),
                                             ),
-                                          ));
-                                        }
-                                      ),
-                                      SizedBox(
-                                        height: height / 40,
-                                      ),
-                                      // InkWell(
-                                      //   onTap: () {
-                                      //     callNext(CouponDetailsForCashier(), context);
-                                      //   },
-                                      //   child: Container(
-                                      //     width: double.infinity,
-                                      //     padding:
-                                      //         const EdgeInsets.symmetric(vertical: 15),
-                                      //     decoration: BoxDecoration(
-                                      //         borderRadius: BorderRadius.circular(42),
-                                      //         color: blueDBF3,
-                                      //         border: Border.all(color: blue2C3F)),
-                                      //     child: Column(
-                                      //       mainAxisAlignment: MainAxisAlignment.center,
-                                      //       children: [
-                                      //         Text_Widget(
-                                      //           text: "Coupen Details",
-                                      //           fontSize: 16,
-                                      //           fontweight: wt500,
-                                      //           color: blue2C3F,
-                                      //         ),
-                                      //       ],
-                                      //     ),
-                                      //   ),
-                                      // ),
-                                    ],
+
+                                          ],
+                                        ),
+                                        SizedBox(
+                                          height: height / 40,
+                                        ),
+                                        Consumer<CashierProvider>(
+                                            builder: (context25,cashierPro,child) {
+                                              return InkWell(
+                                                // onTap:cashierPro.isLoadingDailySettlement?null: () {
+                                                //   if(cashierPro.receiveAmountCt.text.isNotEmpty){
+                                                //     cashierPro.addDailySettlement(
+                                                //       context,
+                                                //       searchedModel,
+                                                //       cashierPro.totalSalesByCashAmount,
+                                                //       cashierPro.totalSalesByCardAmount,
+                                                //       cashierPro.totalPenalty,
+                                                //       cashierPro.totalSalesByCashAmountCount,
+                                                //       cashierPro.totalCountByCard,
+                                                //       cashierPro.totalPenaltyCount,
+                                                //       double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
+                                                //     );
+                                                //   }else{
+                                                //     showSnackbar(context, "Please enter amount");
+                                                //   }
+                                                //
+                                                // },
+                                                  onTap: cashierPro.isLoadingDailySettlement ? null : () {
+                                                    if (cashierPro.totalSalesByCashAmount == 0) {
+                                                      showSnackbar(context, "Your receivable amount is empty");
+                                                    } else if (cashierPro.receiveAmountCt.text.isNotEmpty) {
+                                                      if(cashierPro.dialyClosingStatus=='Closed'){
+                                                        showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
+                                                            cashierPro.salesPendingAmount.toString());
+                                                      }else{
+                                                        showSnackbar(context, "Daily Closing Not Done Yet");
+                                                      }
+
+
+                                                      // cashierPro.addDailySettlement(
+                                                      //   context,
+                                                      //   searchedModel,
+                                                      //   cashierPro.totalSalesByCashAmount,
+                                                      //   cashierPro.totalSalesByCardAmount,
+                                                      //   cashierPro.totalPenalty,
+                                                      //   cashierPro.totalSalesByCashAmountCount,
+                                                      //   cashierPro.totalCountByCard,
+                                                      //   cashierPro.totalPenaltyCount,
+                                                      //   double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
+                                                      // );
+                                                    } else {
+                                                      showSnackbar(context, "Please enter amount");
+                                                    }
+                                                  },
+
+                                                  child: Container(
+                                              width: double.infinity,
+                                              padding:
+                                              const EdgeInsets.symmetric(vertical: 15),
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(42),
+                                                color: blue2C3F,
+                                              ),
+                                              child: Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  cashierPro.isLoadingDailySettlement?
+                                                  const SizedBox(
+                                                      width: 20,
+                                                      height: 20,
+                                                      child: CircularProgressIndicator(color: blue0DED,)):
+                                                  Text_Widget(
+                                                    text: "Submit",
+                                                    fontSize: 19,
+                                                    fontweight: wt600,
+                                                    color: whiteFFFF,
+                                                  ),
+                                                ],
+                                              ),
+                                            ));
+                                          }
+                                        ),
+                                        SizedBox(
+                                          height: height / 40,
+                                        ),
+                                        // InkWell(
+                                        //   onTap: () {
+                                        //     callNext(CouponDetailsForCashier(), context);
+                                        //   },
+                                        //   child: Container(
+                                        //     width: double.infinity,
+                                        //     padding:
+                                        //         const EdgeInsets.symmetric(vertical: 15),
+                                        //     decoration: BoxDecoration(
+                                        //         borderRadius: BorderRadius.circular(42),
+                                        //         color: blueDBF3,
+                                        //         border: Border.all(color: blue2C3F)),
+                                        //     child: Column(
+                                        //       mainAxisAlignment: MainAxisAlignment.center,
+                                        //       children: [
+                                        //         Text_Widget(
+                                        //           text: "Coupen Details",
+                                        //           fontSize: 16,
+                                        //           fontweight: wt500,
+                                        //           color: blue2C3F,
+                                        //         ),
+                                        //       ],
+                                        //     ),
+                                        //   ),
+                                        // ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),

@@ -87,9 +87,11 @@ import 'modals/class.dart';
                 unloadedPetBottles.add(productMap);
               } else if (category == 'Accessories') {
                 unloadedAccessories.add(productMap);
-              } else if(category == 'Five Gallon Filled Damage Bottle') {
+              } else if (category == 'Five Gallon Filled Damage Bottle' ||
+                  category == 'Empty Gallon Damage Bottle') {
                 unloadedDamage.add(productMap);
-              } else if (category == 'Others') {
+              }
+              else if (category == 'Others') {
                 unloadedOthers.add(productMap);
                 print("Unloaded Others Product: ${productMap['productName']} - Quantity: ${productMap['quantity']}");
               }

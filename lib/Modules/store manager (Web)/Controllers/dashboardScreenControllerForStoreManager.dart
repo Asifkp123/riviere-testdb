@@ -132,10 +132,12 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   // }
   String? currentRouteNumber;
   String? currentExecutiveName;
+  String? currentRouteId;
   void showTransferStatusScreenForRoute({
     bool executive = false,
     String? routeNumber,
     String? executiveName,
+    String? routeId,
   }) {
     showTransferStatusForRoute = true;
     routeVisible = true;
@@ -143,6 +145,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
     this.currentRouteNumber = routeNumber;
     this.currentExecutiveName = executiveName;
+    this.currentRouteId = routeId;
 
     notifyListeners();
   }

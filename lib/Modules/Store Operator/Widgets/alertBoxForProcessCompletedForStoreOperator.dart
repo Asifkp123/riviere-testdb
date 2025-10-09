@@ -78,7 +78,7 @@ class AlertBox_ProcessCompletedForStoreOperator extends StatelessWidget {
               InkWell(
                 onTap: () async{
                   SharedPreferences prefs = await SharedPreferences.getInstance();
-
+                  String? staffRegion = prefs.getString('operatorRegion');
                   String? operatorRegionId = prefs.getString('operatorRegionId');
 
                   finish(context);
@@ -87,7 +87,7 @@ class AlertBox_ProcessCompletedForStoreOperator extends StatelessWidget {
                     barrierDismissible: false,
                     builder: (BuildContext context) {
                       Future.delayed(Duration(seconds: 1), () {
-                        callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: operatorRegionId??'',), context);
+                        callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: operatorRegionId??'',regionName: staffRegion,), context);
                       });
 
                       return AlertDialog(
