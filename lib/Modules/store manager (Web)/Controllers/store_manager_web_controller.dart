@@ -8056,29 +8056,60 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
           unloadedProducts.add(productData);
         }
-        // 🧩 Add Damage Section (Filled + Empty Gallon Damage)
+
+
+      }
+
+      if (hasUnloadedItems) {
         for (var product in unloadedProductsWithQuantity) {
-          if (product.productCategory == 'Five Gallon Filled Damage Bottle' ||
-              product.productCategory == 'Empty Gallon Damage Bottle') {
-            var damageProduct = {
-              'productName': product.productName,
-              'productCategory': product.productCategory,
-              'productId': product.productId ?? '',
-              'quantity': int.parse(product.controller.text),
-              'transferType': 'UNLOADED',
-              'transferId': transferId,
-            };
+          var productData = {
+            'productName': product.productName,
+            'productCategory': product.productCategory,
+            'productId': product.productId,
+            'quantity': int.parse(product.controller.text),
+            'transferType': 'UNLOADED',
+            'transferId': transferId,
+          };
 
-            if (product.productName == 'Others' &&
-                product.additionalController != null &&
-                product.additionalController!.text.isNotEmpty) {
-              damageProduct['remark'] = product.additionalController!.text;
-            }
-
-            unloadedProducts.add(damageProduct);
+          if (product.productName == 'Others' &&
+              product.additionalController != null &&
+              product.additionalController!.text.isNotEmpty) {
+            productData['remark'] = product.additionalController!.text;
           }
+          unloadedProducts.add(productData);
         }
 
+        if (stockTransferData?.otherProducts != null) {
+          Map<String, dynamic> otherProducts = stockTransferData!.otherProducts as Map<String, dynamic>;
+
+          if (otherProducts.containsKey('UNLOADED')) {
+            List<dynamic> unloadedOthersFromUI = otherProducts['UNLOADED'] as List<dynamic>;
+
+            for (var product in unloadedOthersFromUI) {
+              if (product is Map &&
+                  (product['productCategory'] == 'Five Gallon Filled Damage Bottle' ||
+                      product['productCategory'] == 'Empty Gallon Damage Bottle')) {
+
+                var damageProductData = {
+                  'productName': product['productName'],
+                  'productCategory': product['productCategory'],
+                  'productId': product['productId'] ?? '',
+                  'quantity': product['quantity'],
+                  'transferType': 'UNLOADED',
+                  'transferId': transferId,
+                };
+
+                if (product['productName'] == 'Others' &&
+                    product['remark'] != null &&
+                    product['remark'].toString().isNotEmpty) {
+                  damageProductData['remark'] = product['remark'].toString();
+                }
+
+                unloadedProducts.add(damageProductData);
+              }
+            }
+          }
+        }
       }
 
       WriteBatch batch = db.batch();
