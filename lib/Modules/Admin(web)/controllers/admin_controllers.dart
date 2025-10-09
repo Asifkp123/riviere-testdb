@@ -16517,11 +16517,9 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
         }
       }
     } catch (e) {
-      print("Error fetching complaints: $e");
+      debugPrint("Error fetching complaints: $e");
       complaintTypesList = [];
     }
-    print(complaintTypesList.length);
-    print("dshbfdbhfh");
     notifyListeners();
   }
 
@@ -16535,6 +16533,349 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
     toCustomerReportDate = null;
     filterServiceRequestReportList.clear();
     notifyListeners();
+  }
+
+
+  int complaintReportPageSize = 10;
+  int complaintReportCurrentPageIndex = 0;
+  int complaintReportTotalPages = 0;
+  int complaintReportDocCount = 0;
+
+  bool isLoadingComplaintReport = false;
+  bool isUsingAlgoliaForComplaintReport = false;
+
+  TextEditingController complaintReportSearchQuery = TextEditingController();
+
+  List<ComplaintsReportModel> complaintReportList = [];
+  List<ComplaintsReportModel> filterComplaintReportList = [];
+
+
+  void assignSerialNumbersComplaintReport(List<ComplaintsReportModel> list,
+      {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNumber = start + i;
+    }
+  }
+
+
+  void _processFetchedDataForComplaintReport(
+      List<ComplaintsReportModel> results) {
+    complaintReportList = results;
+    filterComplaintReportList =
+    List<ComplaintsReportModel>.from(results);
+    notifyListeners();
+  }
+
+
+  bool hasActiveComplaintReportFilters({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? complaintType,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      routeQuery,
+      customerTypeQuery,
+      complaintType,
+      fromDate,
+      toDate,
+    ].any((e) =>
+    e != null && e
+        .toString()
+        .trim()
+        .isNotEmpty);
+  }
+
+  Future<void> fetchInitialComplaintReport({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? complaintType,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingComplaintReport = true;
+    notifyListeners();
+
+    try {
+      final hasFilters = hasActiveComplaintReportFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        complaintType:complaintType,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (!hasFilters) {
+        isUsingAlgoliaForComplaintReport = false;
+        complaintReportList.clear();
+        filterComplaintReportList.clear();
+        complaintReportCurrentPageIndex = 0;
+        complaintReportTotalPages = 0;
+        complaintReportDocCount = 0;
+      } else {
+        isUsingAlgoliaForComplaintReport = true;
+        complaintReportCurrentPageIndex = 0;
+
+        final results = await searchAllComplaintReport(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerTypeQuery: customerTypeQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          complaintType:complaintType,
+          page: 0,
+        );
+
+        assignSerialNumbersComplaintReport(results, start: 1);
+        _processFetchedDataForComplaintReport(results);
+      }
+    } catch (e, st) {
+      print("Error in fetchInitialServiceAgreements: $e\n$st");
+    } finally {
+      isLoadingComplaintReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchComplaintReportAtPage(
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? routeQuery,
+        String? customerTypeQuery,
+        String? complaintType,
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+    if (!isUsingAlgoliaForComplaintReport) return;
+    if (pageIndex < 0 || pageIndex >= complaintReportTotalPages) return;
+
+    isLoadingComplaintReport = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllComplaintReport(
+        page: pageIndex,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        complaintType: complaintType,
+        customerTypeQuery: customerTypeQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      assignSerialNumbersComplaintReport(
+        results,
+        start: pageIndex * complaintReportPageSize + 1,
+      );
+
+      complaintReportCurrentPageIndex = pageIndex;
+      _processFetchedDataForComplaintReport(results);
+    } catch (e) {
+      print("Error fetching complaint report page $pageIndex: $e");
+    } finally {
+      isLoadingComplaintReport = false;
+      notifyListeners();
+    }
+  }
+
+  static final SearchClient _complaintReport = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: 'a636b6e723c7180ead590d0fc1ef3bc9',
+  );
+  Future<List<ComplaintsReportModel>> searchAllComplaintReport({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? complaintType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      final filterableFields = {
+        'MAIN_ISSUE': (complaintType == null ||
+            complaintType == "") ? null : complaintType,
+        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route")
+            ? null
+            : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
+        'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
+            customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+
+      };
+
+      List<String> filtersList = [];
+      filterableFields.forEach((key, value) {
+        if (value != null && value
+            .toString()
+            .trim()
+            .isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'CREATED_AT >= ${fromDate
+              .millisecondsSinceEpoch} AND CREATED_AT <= ${toDate
+              .millisecondsSinceEpoch}',
+        );
+      }
+
+      if (filtersList.isNotEmpty || (queryText != null && queryText.trim().isNotEmpty)) {
+        filtersList.insert(0, 'CALL_TYPE:"TICKET"');
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+      if (
+      filters == null &&
+          (queryText == null || queryText
+              .trim()
+              .isEmpty)) {
+        print("⚠️ No filters and no queryText — skipping Algolia request.");
+        return [];
+      }
+
+      final searchParams = SearchForHits(
+        indexName: 'shifted customer report search',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: complaintReportPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      SearchResponses response = await _complaintReport.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+      print(response);
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      complaintReportDocCount = result['nbHits'] ?? hits.length;
+      complaintReportTotalPages = result['nbPages'] ?? 1;
+      complaintReportCurrentPageIndex = result['page'] ?? 0;
+      return hits.map((hit) => ComplaintsReportModel.fromMap(Map<String, dynamic>.from(hit as Map))
+      ).toList();
+    } catch (e, st) {
+      debugPrint("Algolia search error for complaintReport: $e\n$st");
+      return [];
+    }
+  }
+
+  void clearComplaintsReports() {
+    selectedCustomerTypeForReport = "Customer Type";
+    complaintReportSearchQuery.clear();
+    selectedRegionForCustomerReport = "Region";
+    _selectedRouteNoForReport = 'Route';
+    selectedComplaintTypeForReport = null;
+    fromCustomerReportDate = null;
+    toCustomerReportDate = null;
+    filterComplaintReportList.clear();
+    notifyListeners();
+  }
+
+  Future<void> downloadFilteredComplaintReportAsExcel() async {
+    final excel = Excel.createExcel();
+    final customSheet = excel['Sheet1'];
+
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Complaints Report';
+    final headers = [
+      'Region',
+      'Route',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Mobile Number',
+      'Ticket Raised Date',
+      'Complaint Category',
+      'Assigned Staff',
+      'Staff Name',
+      'Complaint Brief',
+      'Status',
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .value = headers[i];
+    }
+
+    var row = 4;
+    for (var settlement in filterComplaintReportList) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = settlement.region;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = settlement.routeNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = settlement.customerType;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = settlement.customerName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = settlement.customerId;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = settlement.customerPhone;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = settlement.ticketRaisedDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.ticketRaisedDate!)
+          : '';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = settlement.complaintCategory;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = settlement.assignedStaff;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = settlement.assignedToStaffName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = settlement.complaintBrief;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = settlement.status;
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "complaint_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {}
+    } catch (e) {
+      print('Error generating Excel: $e');
+    }
   }
 
 }
