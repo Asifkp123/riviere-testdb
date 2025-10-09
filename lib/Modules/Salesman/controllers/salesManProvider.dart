@@ -2754,6 +2754,7 @@ notifySalesShowCount(CustomerDetailsModel customerData){
                  petBottlesWithTissueList[index].isSelected = true;
                  petBottlesWithTissueList[index].plans = product.plans;
                  petBottlesWithTissueList[index].salesCount = product.quantity;
+                 petBottlesWithTissueList[index].price = product.price.toDouble();
                  debugPrint("Weekly service is due - ${daysSinceLastService.toStringAsFixed(2)} days passed");
                }
              }
@@ -2768,6 +2769,7 @@ notifySalesShowCount(CustomerDetailsModel customerData){
                petBottlesWithTissueList[index].isSelected = true;
                petBottlesWithTissueList[index].plans = product.plans;
                petBottlesWithTissueList[index].salesCount = product.quantity;
+               petBottlesWithTissueList[index].price = product.price.toDouble();
              }
              break;
            default:
