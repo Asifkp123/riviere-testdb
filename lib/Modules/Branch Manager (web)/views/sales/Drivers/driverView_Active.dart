@@ -9,12 +9,17 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Driver%20GM/W
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
+import '../../../../Cashier(Web)/Controllers/casher_controller.dart';
+import '../../../../Cashier(Web)/Views/cashier_homescreen.dart';
+import '../../../../Cashier(Web)/models/searchRoute_Model.dart';
 import '../../../../Driver/Provider/Driver_provider.dart';
 import '../../../../Store Operator/modals/class.dart';
 import '../../../Providers/branch_manager_provider.dart';
+import '../Provider/branchManager_sales_provider.dart';
 import '../Sales Executives/Widgets/cards.dart';
 
 class DriverViewActive extends StatelessWidget {
@@ -316,34 +321,60 @@ class DriverViewActive extends StatelessWidget {
                                       // Right Side Containers
                                       Expanded(
                                           flex: 1,
-                                          child: GridView(
-                                            shrinkWrap: true,
-                                            gridDelegate:
-                                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                                    crossAxisCount: 2,
-                                                    mainAxisExtent: 80,
-                                                    crossAxisSpacing: 10,
-                                                    mainAxisSpacing: 10),
-                                            children: [
-                                              buildColumn(
-                                                  "Sales Report",
-                                                  "assets/icons/report.png",
-                                                  double.infinity,
-                                                  context,
-                                                  () {}),
-                                              buildColumn(
-                                                  "Customers",
-                                                  "assets/icons/report.png",
-                                                  double.infinity,
-                                                  context,
-                                                  () {}),
-                                              buildColumn(
-                                                  "Phone Orders",
-                                                  "assets/icons/phoneorder.png",
-                                                  double.infinity,
-                                                  context,
-                                                  () {}),
-                                            ],
+                                          child: Consumer<BranchManagerProvider>(
+                                              builder: (context5,bmPro,child) {
+                                              return GridView(
+                                                shrinkWrap: true,
+                                                gridDelegate:
+                                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                                        crossAxisCount: 2,
+                                                        mainAxisExtent: 80,
+                                                        crossAxisSpacing: 10,
+                                                        mainAxisSpacing: 10),
+                                                children: [
+                                                  buildColumn(
+                                                      "Sales Report",
+                                                      "assets/icons/report.png",
+                                                      double.infinity,
+                                                      context,
+                                                          () async {
+                                                        BranchManagerSalesProvider bmSalesProvider=Provider.of<BranchManagerSalesProvider>(context,listen: false);
+
+                                                        DateTime day = DateTime.now();
+                                                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                                                        CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
+                                                        cashierProvider.setDriverSelected(true);
+                                                        SearchRouteAndSEModel searchedModel = SearchRouteAndSEModel(
+                                                          '', '', '', '', 0.0, [], '', '', '', 'Driver',
+                                                        );
+                                                        bmSalesProvider.fetchCreditAmount(bmPro.driverItem.staffId,bmPro.driverItem.staffRoute.first);
+                                                        bmSalesProvider.fetchTotalPaidCreditAmount(bmPro.driverItem.staffRoute.first);
+                                                        cashierProvider.fetchCreditAmount(bmPro.driverItem.staffId);
+                                                        callNext(CashierHomeScreen(docId: bmPro.driverItem.staffId, fromWhere: 'BRANCH_MANAGER',
+                                                          regionId: '', routeNumber: '',searchedModel: searchedModel,
+                                                          queryId: '', cashierId: '', staffName: '', routeList: '',
+                                                          staffJobRole: 'Driver',), context);
+                                                        await cashierProvider.fetchSeOrRouteSalesReport(bmPro.driverItem.staffId,
+                                                            firstDate, endDate,isSalesmenRequired: false);
+
+                                                      }),
+                                                  buildColumn(
+                                                      "Customers",
+                                                      "assets/icons/report.png",
+                                                      double.infinity,
+                                                      context,
+                                                      () {}),
+                                                  buildColumn(
+                                                      "Phone Orders",
+                                                      "assets/icons/phoneorder.png",
+                                                      double.infinity,
+                                                      context,
+                                                      () {}),
+                                                ],
+                                              );
+                                            }
                                           )),
                                     ],
                                   ),

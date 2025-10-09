@@ -388,7 +388,7 @@ class SalesMenviewActive extends StatelessWidget {
                                                         callNext(CashierHomeScreen(docId: value.salesmanDetails.staffId, fromWhere: 'BRANCH_MANAGER',
                                                           regionId: '', routeNumber: '',searchedModel: searchedModel,
                                                           queryId: '', cashierId: '', staffName: '', routeList: '',
-                                                          staffJobRole: '',), context);
+                                                          staffJobRole: 'Salesman',), context);
                                                         await cashierProvider.fetchSeOrRouteSalesReport(value.salesmanDetails.staffId,
                                                             firstDate, endDate);
 
