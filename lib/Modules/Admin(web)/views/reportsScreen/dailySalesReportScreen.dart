@@ -1,295 +1,45 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'dart:math' as math;
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
+
+import '../../models/daily_sales_report_model.dart';
 
 class DailySalesReportScreen extends StatelessWidget {
   DailySalesReportScreen({super.key});
 
-  List<String> generateRoutes() {
-    return List.generate(
-      55,
-      (index) => 'Route-${101 + index}',
-    );
-  }
+
 
   List<String> headingsForCustomerConsumption = [
     'Region',
-    'Route',
-    'Completed Orders',
-    'Canceled Orders',
-    'Other Orders',
-    'Customers',
+    'Saled Bottles',
+    'Canceled Bottles',
+    'Phone Orders',
   ];
-  List<List<String>> rowDataForCustomerConsumption = [
-    [
-      'Dubai',
-      'Route-101',
-      '10000',
-      '200',
-      '1000',
-      '2500',
-    ],
-    [
-      'Abu Dhabi',
-      'Route-102',
-      '300',
-      '50',
-      '20',
-      '500',
-    ],
-    [
-      'Al Ain',
-      'Route-103',
-      '400',
-      '60',
-      '30',
-      '600',
-    ],
-    [
-      'Ajman',
-      'Route-104',
-      '600',
-      '80',
-      '40',
-      '700',
-    ],
-    [
-      'Sharjah',
-      'Route-105',
-      '200',
-      '30',
-      '10',
-      '300',
-    ],
-    [
-      'Dubai',
-      'Route-106',
-      '100',
-      '20',
-      '5',
-      '200',
-    ],
-    [
-      'Abu Dhabi',
-      'Route-107',
-      '50',
-      '10',
-      '2',
-      '100',
-    ],
-    [
-      'Al Ain',
-      'Route-108',
-      '200',
-      '40',
-      '15',
-      '400',
-    ],
-  ];
+  List<List<String>> convertDailySalesReportToRows(List<RegionDeliverySummary> reports,) {
 
-  Widget _buildDataTable(
-      List<String> columns, List<List<String>> rows, BuildContext context) {
-    final paginationProvider = Provider.of<PaginationProvider>(context);
-    final paginatedRows = paginationProvider.getPaginatedData(rows);
-
-    final startIndex =
-        (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
-
-    return SizedBox(
-      width: double.infinity,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints:
-              BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-                dataTextStyle: const TextStyle(fontSize: 14),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                headingRowColor: MaterialStateProperty.all(blueF3FF),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: [
-                const DataColumn(
-                  label: Text(
-                    'SL',
-                    style: TextStyle(
-                        color: black1111,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600),
-                  ),
-                ),
-                ...columns.map((column) => DataColumn(
-                      label: Text(
-                        column,
-                        style: const TextStyle(
-                            color: black1111,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600),
-                      ),
-                    )),
-              ],
-              rows: List.generate(
-                paginatedRows.length,
-                (index) => DataRow(
-                  color: MaterialStateProperty.all(
-                    index.isEven ? Colors.white : whiteF5F5,
-                  ),
-                  cells: [
-                    DataCell(Text(
-                      '${startIndex + index + 1}',
-                      style: const TextStyle(
-                          color: Color(0xFF545454),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600),
-                    )),
-                    ...paginatedRows[index].map((cell) => DataCell(Text(
-                          cell,
-                          style: const TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        ))),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+    return reports.map((report) {
+      return [
+        report.regionName,
+        report.completedBottles.toString(),
+        report.cancelledBottles.toString(),
+        report.totalPhoneOrders.toString(),
+      ];
+    }).toList();
   }
 
-  Widget _buildPagination(List<List<String>> currentRows) {
-    return Consumer<PaginationProvider>(
-      builder: (context, paginationProvider, child) {
-        int totalItems = currentRows.length;
-        int itemsPerPage = paginationProvider.itemsPerPage;
-        int totalPages = (totalItems / itemsPerPage).ceil();
-        int currentPage = paginationProvider.currentPage;
-
-        // Don't show pagination if there's only one page
-        if (totalPages <= 1) return const SizedBox();
-
-        if (totalPages <= 1) return const SizedBox();
-
-        return Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: const BoxDecoration(
-            color: whiteFFFF,
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x1F000000),
-                offset: Offset(0, -1),
-                blurRadius: 16.6,
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Previous page button
-              IconButton(
-                icon: const Icon(Icons.chevron_left),
-                onPressed: currentPage > 1
-                    ? () => paginationProvider.previousPage()
-                    : null,
-                color: currentPage > 1 ? const Color(0xFF3F9DE0) : Colors.grey,
-              ),
-
-              // First page
-              if (totalPages > 0)
-                _buildPageButton(1, currentPage, paginationProvider),
-
-              // Ellipsis if needed
-              if (currentPage > 3)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Text('...', style: TextStyle(color: Colors.grey)),
-                ),
-
-              // Current page and surrounding pages
-              for (int i = math.max(2, currentPage - 1);
-                  i <= math.min(totalPages - 1, currentPage + 1);
-                  i++)
-                _buildPageButton(i, currentPage, paginationProvider),
-
-              // Ellipsis if needed
-              if (currentPage < totalPages - 2)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Text('...', style: TextStyle(color: Colors.grey)),
-                ),
-
-              // Last page
-              if (totalPages > 1)
-                _buildPageButton(totalPages, currentPage, paginationProvider),
-
-              // Next page button
-              IconButton(
-                icon: const Icon(Icons.chevron_right),
-                onPressed: currentPage < totalPages
-                    ? () => paginationProvider.nextPage(totalPages)
-                    : null,
-                color: currentPage < totalPages
-                    ? const Color(0xFF3F9DE0)
-                    : Colors.grey,
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildPageButton(
-      int pageNum, int currentPage, PaginationProvider provider) {
-    return TextButton(
-      onPressed: () => provider.setPage(pageNum),
-      child: Text(
-        '$pageNum',
-        style: TextStyle(
-          color: currentPage == pageNum ? const Color(0xFF3F9DE0) : Colors.grey,
-          fontWeight:
-              currentPage == pageNum ? FontWeight.bold : FontWeight.normal,
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
-    final homeProvider = Provider.of<AdminProviderTwo>(context);
+    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       body: SingleChildScrollView(
@@ -301,26 +51,28 @@ class DailySalesReportScreen extends StatelessWidget {
               topRight: Radius.circular(12),
             ),
           ),
-          child: Consumer<AdminWebProvider>(
-            builder: (context, filterProvider, child) {
+          child: Consumer<AdminProvider>(
+            builder: (context1, adminPro, child) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                    alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.grey.withOpacity(0.1),
-                          spreadRadius: 1,
-                          blurRadius: 2,
+                          color:cl000000.withValues(alpha: 0.12) ,
+                          spreadRadius: 0,
+                          blurRadius: 15,
                           offset:
-                              const Offset(0, 4), // changes position of shadow
+                              const Offset(1, 4),
                         ),
                       ],
                     ),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         sidebarProvider.isReportSidebarVisible == false
@@ -343,8 +95,8 @@ class DailySalesReportScreen extends StatelessWidget {
                                       )),
                                 ),
                               )
-                            : SizedBox(),
-                        SizedBox(width: 16),
+                            : const SizedBox(),
+                        sizedBoxWT16,
                         Text_Widget(
                           text: "Daily Sales Report",
                           fontSize: 22,
@@ -354,335 +106,47 @@ class DailySalesReportScreen extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT10,
-                  // Filter Chips
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Row(
+                  Container(
+                    color: clFFFFFF,
+                    padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 16),
+                    child: Column(
                       children: [
-                        Container(
-                          width: 250,
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(
-                              Radius.circular(30.0),
-                            ),
-                            // color: whiteFFFF,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(
-                                    0, 1), // changes position of shadow
-                              ),
-                            ],
-                          ),
-                          child: const TextField(
-                            decoration: InputDecoration(
-                              fillColor: whiteFFFF,
-                              filled: true,
-                              hintText: 'Search Name,ID,Building Name',
-                              prefixIcon: Padding(
-                                padding: EdgeInsets.only(left: 10.0),
-                                child: Icon(Icons.search),
-                              ),
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              disabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(30.0)),
-                              ),
-                            ),
-                          ),
-                        ),
-                        sizedBoxWT10,
-                        Expanded(
-                          flex: 14,
-                          child: Row(
-                            children: [
-                              Expanded(
-                                flex: 1,
-                                child: InkWell(
-                                  onTap: () {
-                                    homeProvider.selectFromDate(context);
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 12),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      color: Colors.white,
-                                      border: Border.all(color: Colors.grey),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
-                                      children: [
-                                        Text(
-                                          homeProvider
-                                              .formattedSelectedFromDate,
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        SizedBox(width: 5),
-                                        Icon(
-                                          Icons.calendar_month,
-                                          color: grey5454,
-                                          size: 24,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 16.0),
-                              Expanded(
-                                flex: 1,
-                                child: InkWell(
-                                  onTap: () {
-                                    homeProvider.selectToDate(context);
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 12),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      color: Colors.white,
-                                      border: Border.all(color: Colors.grey),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
-                                      children: [
-                                        Text(
-                                          homeProvider.formattedSelectedToDate,
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        SizedBox(width: 5),
-                                        Icon(
-                                          Icons.calendar_month,
-                                          color: grey5454,
-                                          size: 24,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 16.0),
-                              Expanded(
-                                  flex: 1,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: DropdownButtonExample(
-                                      options: [
-                                        'Selected Region',
-                                        'All',
-                                        'Dubai',
-                                        'Sharjah',
-                                        'Al Ain',
-                                        'Ajman',
-                                        'Abu Dhabi'
-                                      ],
-                                      initialValue: 'Selected Region',
-                                    ),
-                                  )),
-                              SizedBox(width: 16.0),
-                              Expanded(
-                                  flex: 1,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: CustomAutocomplete(
-                                      showTitle: false,
-                                      title: "",
-                                      hintText: "Select Route",
-                                      options: const [
-                                        '101',
-                                        '102',
-                                        '103',
-                                        '104',
-                                        '105',
-                                        '106'
-                                      ],
-                                      onSelected: (String selection) {},
-                                      borderRadius: 30,
-                                      borderColor: grey,
-                                    ),
-                                  )),
-                            ],
-                          ),
-                        ),
-
-                        SizedBox(width: 10.0),
-                        // Expanded(flex: 2, child: SizedBox()),
-                        Row(
+                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 15),
-                              decoration: BoxDecoration(
-                                  color: blue3F9D,
-                                  borderRadius: BorderRadius.circular(27)),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.search,
-                                    color: whiteFFFF,
-                                  ),
-                                  sizedBoxWT5,
-                                  Text_Widget(
-                                    text: 'Search',
-                                    fontSize: 15,
-                                    fontweight: FontWeight.w500,
-                                    color: whiteF4F4,
-                                  )
-                                ],
-                              ),
+                            CustomFilterButton(
+                              text: " ${adminPro.selectedDailySalesReportDate != null ? DateFormat('dd/MM/yyyy').format(adminPro.selectedDailySalesReportDate) : DateFormat('dd/MM/yyyy').format(adminPro.selectedDailySalesReportDate)}",
+                              onTap: () => adminPro.selectDailySalesReportDateWiseFilter(context),
+                              trailingIcon: Icons.calendar_month,
+                              iconColor: const Color(0xff545454),
+                              width: 170,
                             ),
-                            const SizedBox(width: 10.0),
                             Container(
-                                height: 50,
-                                width: 50,
-                                padding: EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: grey),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Center(
-                                  child: Icon(
-                                    Icons.replay,
-                                    size: 30,
-                                    color: black0000,
+                                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(30),
+                                    border: Border.all(color: blue3F9D),
                                   ),
-                                )),
+                                  child: Image.asset(
+                                    'assets/icons/excel.png',
+                                    scale: 4,
+                                    color: blue3F9D,
+                                  ),
+                                ),
+
                           ],
                         ),
-                        sizedBoxWT10,
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 12),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(color: blue3F9D)),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/icons/excel.png',
-                                scale: 4,
-                                color: blue3F9D,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  sizedBoxHT10,
+                        sizedBoxHT16,
 
-                  Padding(
-                    padding: const EdgeInsets.only(
-                        left: 16.0, bottom: 16.0, right: 16.0),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 200,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: DropdownButtonExample(
-                            options: [
-                              'Customer Type',
-                              'Residence Customer',
-                              'Corporate customer',
-                              'Watch Man',
-                              'Shop',
-                            ],
-                            initialValue: 'Customer Type',
-                          ),
-                        ),
+
+                        _buildDataTable(headingsForCustomerConsumption,
+                            convertDailySalesReportToRows(adminPro.allRegionDeliverySummaries) , context),
                       ],
                     ),
                   ),
 
-                  // Data Table
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _buildDataTable(headingsForCustomerConsumption,
-                        rowDataForCustomerConsumption, context),
-                  ),
 
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: _buildPagination(rowDataForCustomerConsumption),
-                  ),
                 ],
               );
             },
@@ -692,126 +156,70 @@ class DailySalesReportScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
-    return GestureDetector(
-      onTap: () async {
-        DateTime? selectedDate = await showDatePicker(
-          context: context,
-          initialDate: DateTime.now(),
-          firstDate: DateTime(2000),
-          lastDate: DateTime(2100),
-        );
+  Widget _buildDataTable(
+      List<String> columns, List<List<String>> rows, BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
 
-        if (selectedDate != null) {
-          final dateProvider =
-              Provider.of<AdminWebProvider>(context, listen: false);
-          if (isFromDate) {
-            dateProvider.setFromDate(selectedDate);
-          } else {
-            dateProvider.setToDate(selectedDate);
-          }
-        }
-      },
-      child: Consumer<AdminWebProvider>(
-        builder: (context, dateProvider, child) {
-          String displayText = label;
-          final dateFormatter = DateFormat('MM/dd/yyyy');
-          if (isFromDate && dateProvider.fromDate != null) {
-            displayText = dateFormatter.format(dateProvider.fromDate!);
-          } else if (!isFromDate && dateProvider.toDate != null) {
-            displayText = dateFormatter.format(dateProvider.toDate!);
-          }
+    // Column widths
+    final columnWidths = <int, TableColumnWidth>{
+      0: const FixedColumnWidth(50),  // SL
+      1:  FixedColumnWidth(width*0.180), // Column 1
+      2:  FixedColumnWidth(width*0.170), // Column 2
+      3:  FixedColumnWidth(width*0.170), // Column 3
+      4:  FixedColumnWidth(width*0.170), // Column 4
+    };
 
-          return Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Stack(
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Table(
+
+        columnWidths: columnWidths,
+
+        border: TableBorder.all(color: Colors.white, width: 1.5),
+        children: [
+          // Header row
+          TableRow(
+
+            decoration: BoxDecoration(color: blueF3FF),
+            children: [
+              const Padding(
+                padding:  EdgeInsets.symmetric(vertical: 20, horizontal: 8), // <-- increase vertical padding
+                child: Text('SL', style: TextStyle(color: black1111, fontWeight: FontWeight.w600)),
+              ),
+              ...columns.map((col) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8), // <-- increase vertical padding
+                child: Text(col, style: const TextStyle(color: black1111, fontWeight: FontWeight.w600)),
+              )),
+            ],
+          ),
+          // Data rows
+          ...List.generate(rows.length, (rowIndex) {
+            return TableRow(
+              decoration: BoxDecoration(
+                  color: rowIndex.isEven ? Colors.white : whiteF5F5),
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(40, 12, 12, 12),
-                  child: Text(
-                    displayText,
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 14,
-                    ),
-                  ),
+                  padding:  EdgeInsets.symmetric(vertical: 20, horizontal: 8), // <-- increase vertical padding
+                  child: Text('${rowIndex + 1}', style: const TextStyle(fontWeight: FontWeight.w600)),
                 ),
-                const Positioned(
-                  left: 12,
-                  top: 12,
-                  child: Icon(Icons.calendar_month_outlined,
-                      size: 20, color: Colors.black),
-                ),
+                ...List.generate(rows[rowIndex].length, (colIndex) {
+                  return Padding(
+                    padding:  EdgeInsets.symmetric(vertical: 20, horizontal: 8), // <-- increase vertical padding
+                    child: Text(rows[rowIndex][colIndex]),
+                  );
+                }),
               ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildDropdown(String hint) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          hint: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              hint,
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 14,
-              ),
-            ),
-          ),
-          items: [],
-          onChanged: (value) {},
-          isExpanded: true,
-          icon: const Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBalanceCard(String title, String value) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: blueEDFF,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: 14,
-                  fontWeight: wt600,
-                  color: black1111,
-                ),
-              )),
-          sizedBoxHT3,
-          Text(value,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: 16,
-                  fontWeight: wt600,
-                  color: black2129,
-                ),
-              )),
+            );
+          }),
         ],
       ),
     );
   }
+
+
+
+
+
+
+
 }

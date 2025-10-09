@@ -35,6 +35,7 @@ import '../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../Salesman/models/salesDetailsModel.dart';
 import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
+import '../models/daily_sales_report_model.dart';
 import '../models/new_enquiry_report_model.dart';
 import '../models/phoneOrderModel.dart';
 import '../models/shifted_customers_model.dart';
@@ -80,7 +81,6 @@ class AdminProvider with ChangeNotifier {
     fetchAndAddSalesExecutiveAndSalesmanNames();
     fetchAndAddSalesManNames();
     getAllregions();
-
     // Initialize FocusNodes
     customerNameFocus = FocusNode();
     mobileNumberFocus = FocusNode();
@@ -12385,6 +12385,143 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
       return [];
     }
   }
+///daily sales report
+  List<int>totalProgressItems=[];
+  List<int>deliveredProgressItems=[];
+  List<int>pendingProgressItems=[];
+  List<int>cancelledProgressItems=[];
+  int totalCustomersCount=0;
+  int completedCustomersCount=0;
+  int cancelledCustomersCount=0;
+  double totalBottlesCount=0;
+  double totalCompletedBottlesCount=0;
+  double totalCancelledBottlesCount=0;
+  int totalPhoneOrders=0;
+  int completedPhoneOrders=0;
+  int cancelledPhoneOrders=0;
+  int totalCancelledBottles=0;
+  int totalBuildings = 0;
+  int totalCancelledBuildings = 0;
+  int totalDeliveredBuilding = 0;
+  int totalPendingBuilding = 0;
+  int totalPetBottles = 0;
+  Future<RegionDeliverySummary> fetchRegionDeliveriesCount(
+      String regionId, String regionName, DateTime selectedDate) async {
+    print("DEBUG: Fetching deliveries for region=$regionName on ${DateFormat('yyyy-MM-dd').format(selectedDate)}");
+
+    int totalPhoneOrders = 0;
+    int completedBottles = 0;
+    int cancelledBottles = 0;
+
+    try {
+      // Define full day range (00:00–23:59)
+      DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+      DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+
+      final results = await Future.wait([
+        // Completed bottles
+        db.collection("BILLS")
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("REGION_ID", isEqualTo: regionId)
+            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .get(),
+
+        // Cancelled bottles
+        db.collection("BILLS")
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
+            .where("STATUS", isEqualTo: "CANCELLED")
+            .where("REGION_ID", isEqualTo: regionId)
+            .aggregate(sum('DSR_BOTTLES'))
+            .get(),
+
+        // All phone orders
+        db.collection("PHONE_ORDERS")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
+            .where("REGION_ID", isEqualTo: regionId)
+            .count()
+            .get(),
+      ]);
+
+      // Safe extraction
+      final completedBottleQuery = results[0] as AggregateQuerySnapshot;
+      final cancelledBottleQuery = results[1] as AggregateQuerySnapshot;
+      final phoneOrderQuery = results[2] as AggregateQuerySnapshot;
+
+      completedBottles = ((completedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0) as num).toInt();
+      cancelledBottles = ((cancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0) as num).toInt();
+      totalPhoneOrders = phoneOrderQuery.count ?? 0;
+
+      print("✅ $regionName -> CompletedBottles=$completedBottles, CancelledBottles=$cancelledBottles, PhoneOrders=$totalPhoneOrders");
+    } catch (e, st) {
+      print("❌ Error fetching region deliveries for $regionName: $e");
+      print(st);
+    }
+
+    // Always return an object, even if all counts are zero
+    return RegionDeliverySummary(
+      regionId: regionId,
+      regionName: regionName,
+      totalPhoneOrders: totalPhoneOrders,
+      completedBottles: completedBottles,
+      cancelledBottles: cancelledBottles,
+    );
+  }
+
+
+  List<RegionDeliverySummary> allRegionDeliverySummaries = [];
+  bool isLoadingRegionsDeliveries = false;
+  // bool get isLoadingDailyRegionsDeliveries => isLoadingRegionsDeliveries;
+  Future<void> fetchAllRegionsDeliveriesCount(DateTime selectedDate) async {
+    if (isLoadingRegionsDeliveries) return;
+    isLoadingRegionsDeliveries = true;
+    notifyListeners();
+
+    print("DEBUG: Fetching deliveries summary for all regions on ${DateFormat('yyyy-MM-dd').format(selectedDate)}");
+
+    allRegionDeliverySummaries.clear();
+
+    try {
+      QuerySnapshot regionSnapshot = await db.collection("REGIONS").get();
+
+      for (var regionDoc in regionSnapshot.docs) {
+        Map<String, dynamic> regionData = regionDoc.data() as Map<String, dynamic>;
+        String regionId = regionDoc.id;
+        String regionName = regionData["REGION_NAME"] ?? "Unknown";
+
+        // Always fetch region summary — even if all counts = 0
+        final summary = await fetchRegionDeliveriesCount(regionId, regionName, selectedDate);
+
+        allRegionDeliverySummaries.add(summary);
+      }
+
+      print("✅ All region summaries fetched successfully.");
+    } catch (e, st) {
+      print("❌ Error fetching all region summaries: $e");
+      print(st);
+    }
+
+    isLoadingRegionsDeliveries = false;
+    notifyListeners();
+  }
+  DateTime selectDailySalesReportDate = DateTime.now();
+  DateTime get selectedDailySalesReportDate => selectDailySalesReportDate;
+  Future<void> selectDailySalesReportDateWiseFilter(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectDailySalesReportDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (pickedDate != null) {
+      selectDailySalesReportDate = pickedDate;
+      notifyListeners();
+      await fetchAllRegionsDeliveriesCount(selectDailySalesReportDate);
+    }
+  }
 
   ///
 
@@ -12720,6 +12857,13 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
 
   void setSelecteedCustomerTypeForCustomerReport(String type) {
     selectedCustomerTypeForReport = type;
+    notifyListeners();
+  }
+
+  String? selectedComplaintTypeForReport;
+
+  void setSelectedComplaintTypeForReport(String type) {
+    selectedComplaintTypeForReport = type;
     notifyListeners();
   }
 
@@ -16010,7 +16154,7 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
     }
   }
 
-  int serviceRequestPageSize = 1;
+  int serviceRequestPageSize = 10;
   int serviceRequestCurrentPageIndex = 0;
   int serviceRequestTotalPages = 0;
   int serviceRequestDocCount = 0;
@@ -16080,12 +16224,12 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
     try {
       final hasFilters = hasActiveServiceRequestFilters(
         queryText: queryText,
-        // regionQuery: regionQuery,
-        // routeQuery: routeQuery,
-        // customerTypeQuery: customerTypeQuery,
-        // complaintType:complaintType,
-        // fromDate: fromDate,
-        // toDate: toDate,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        complaintType:complaintType,
+        fromDate: fromDate,
+        toDate: toDate,
       );
 
       if (!hasFilters) {
@@ -16101,12 +16245,12 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
 
         final results = await searchAllServiceRequests(
           queryText: queryText,
-          // regionQuery: regionQuery,
-          // routeQuery: routeQuery,
-          // customerTypeQuery: customerTypeQuery,
-          // fromDate: fromDate,
-          // toDate: toDate,
-          // complaintType:complaintType,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerTypeQuery: customerTypeQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          complaintType:complaintType,
           page: 0,
         );
 
@@ -16141,12 +16285,12 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
       final results = await searchAllServiceRequests(
         page: pageIndex,
         queryText: queryText,
-        // regionQuery: regionQuery,
-        // routeQuery: routeQuery,
-        // complaintType: complaintType,
-        // customerTypeQuery: customerTypeQuery,
-        // fromDate: fromDate,
-        // toDate: toDate,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        complaintType: complaintType,
+        customerTypeQuery: customerTypeQuery,
+        fromDate: fromDate,
+        toDate: toDate,
       );
 
       assignSerialNumbersRequests(
@@ -16180,19 +16324,16 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
   }) async {
     try {
       final filterableFields = {
-        // 'AGREEMENT_TYPE': (serviceAgreementType == null ||
-        //     serviceAgreementType == "") ? null : serviceAgreementType,
-        // 'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
-        //     ? null
-        //     : routeNumber,
-        // 'REGION': (regionQuery == null || regionQuery == "Region")
-        //     ? null
-        //     : regionQuery,
-        // 'ADDED_BY_NAME': (salesManQuery == null || salesManQuery == "Salesman")
-        //     ? null
-        //     : salesManQuery,
-        // 'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
-        //     customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+        'MAIN_ISSUE': (complaintType == null ||
+            complaintType == "") ? null : complaintType,
+        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route")
+            ? null
+            : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
+        'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
+            customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
       };
 
       List<String> filtersList = [];
@@ -16205,13 +16346,13 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
         }
       });
 
-      // if (fromDate != null && toDate != null) {
-      //   filtersList.add(
-      //     'ADDED_BY_DATE >= ${fromDate
-      //         .millisecondsSinceEpoch} AND ADDED_BY_DATE <= ${toDate
-      //         .millisecondsSinceEpoch}',
-      //   );
-      // }
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'CREATED_AT >= ${fromDate
+              .millisecondsSinceEpoch} AND CREATED_AT <= ${toDate
+              .millisecondsSinceEpoch}',
+        );
+      }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
       if (
@@ -16260,18 +16401,22 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
 
     customSheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'All Customers Report';
+        .value = 'Service Report';
     final headers = [
-      'Date',
+      'Product',
+      'Product Type',
+      'Complaint',
+      'Complaint Brief',
       'Customer Name',
-      'Mobile Number',
+      'Customer ID',
       'Region',
       'Route',
-      'Enquiry Added By',
-      'Building Name',
-      'Building No',
-      'Floor No',
-      'Room No'
+      'Salesman',
+      'Pickup Date',
+      'Pending Date',
+      'Postponed Date',
+      'Returned Date',
+      'Serviced Date',
     ];
     for (var i = 0; i < headers.length; i++) {
       customSheet
@@ -16280,41 +16425,64 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
     }
 
     var row = 4;
-    for (var settlement in filterCustomersReportList) {
+    for (var settlement in filterServiceRequestReportList) {
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value =
-      settlement.followUpDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.followUpDate!)
-          : '';
+          .value = settlement.products['PRODUCT_NAME']??"";
 
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = settlement.customerName;
+          .value = settlement.products['SALE_TYPE'] ?? "";
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = settlement.customerPhone;
+          .value = settlement.complaint;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.region;
+          .value = settlement.complaintBrief;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = settlement.route;
+          .value = settlement.customerName;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.addedBy;
+          .value = settlement.customerId;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = settlement.buildingName;
+          .value = settlement.region;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = settlement.buildingNumber;
+          .value = settlement.route;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = settlement.floor;
+          .value = settlement.salesMan;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = settlement.roomNumber;
+          .value = settlement.pickupDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.pickupDate!)
+          : '';
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = settlement.pendingDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.pendingDate!)
+          : '';
+
+          customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = settlement.postponedDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.postponedDate!)
+          : '';
+
+          customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = settlement.returnedDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.returnedDate!)
+          : '';
+
+          customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+          .value = settlement.servicedDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.servicedDate!)
+          : '';
       row++;
     }
 
@@ -16326,13 +16494,47 @@ print("ggggggggggggggggggggggggggggggggggggggggggggggggggggg");
         ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         final url = html.Url.createObjectUrlFromBlob(blob);
         final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
+          ..setAttribute("download", "service_report.xlsx")
           ..click();
         html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
     }
+  }
+
+  List<String> complaintTypesList = [];
+
+  Future<void> fetchComplaintTypes() async {
+    complaintTypesList.clear();
+    try {
+      final docSnapshot = await db.collection('DEFAULTS').doc('COMPLAINTS').get();
+
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data();
+        if (data != null && data['COMPLAINTS'] != null) {
+          complaintTypesList = List<String>.from(data['COMPLAINTS']);
+        }
+      }
+    } catch (e) {
+      print("Error fetching complaints: $e");
+      complaintTypesList = [];
+    }
+    print(complaintTypesList.length);
+    print("dshbfdbhfh");
+    notifyListeners();
+  }
+
+  void clearServiceRequestReports() {
+    selectedCustomerTypeForReport = "Customer Type";
+    serviceRequestSearchQuery.clear();
+    selectedRegionForCustomerReport = "Region";
+    _selectedRouteNoForReport = 'Route';
+    selectedComplaintTypeForReport = null;
+    fromCustomerReportDate = null;
+    toCustomerReportDate = null;
+    filterServiceRequestReportList.clear();
+    notifyListeners();
   }
 
 }

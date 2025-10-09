@@ -530,7 +530,11 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'Daily Sales Report',
               selected: sidebarProvider.selectedReportIndex == 6,
-              onTap: () => sidebarProvider.setSelectedReportIndex(6),
+              onTap: (){
+                sidebarProvider.setSelectedReportIndex(6);
+                adminPro.selectDailySalesReportDate = DateTime.now();
+                adminPro.fetchAllRegionsDeliveriesCount(adminPro.selectDailySalesReportDate!);
+              }
             ),
             ReportSidebarItemForAdmin(
               label: 'New Enquiries Report',
@@ -549,7 +553,9 @@ class ReportSidebarForAdmin extends StatelessWidget {
               label: 'Service Report',
               selected: sidebarProvider.selectedReportIndex == 9,
               onTap: () {
+                adminPro.clearServiceRequestReports();
                 sidebarProvider.setSelectedReportIndex(9);
+                adminPro.fetchComplaintTypes();
                 adminPro.fetchInitialServiceRequests();
                 },
             ),

@@ -1088,6 +1088,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                     salesExecutivePro.clearQrControllers();
                     salesExecutivePro.checkStockAvailable(staffRouteId.first);
                     salesmanPro.showOtherProducts(updatedCustomerDetails);
+                    salesmanPro.fetchPetBottlesAndTissue();
                     salesmanPro.salesDetailsGrandTotalSum(updatedCustomerDetails);
                     salesmanPro.notifySalesShowCount(updatedCustomerDetails);
 

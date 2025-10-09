@@ -254,7 +254,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                         height: 48,
                         width: formElementWidth / 3,
                         decoration: BoxDecoration(
-                          boxShadow: [
+                          boxShadow: const [
                             BoxShadow(
                                 color: Colors.black12,
                                 blurStyle: BlurStyle.outer,
@@ -338,7 +338,7 @@ print("value10.selectedAgents");
                             height:48,
                             width: formElementWidth / 3,
                             decoration: BoxDecoration(
-                              boxShadow: [
+                              boxShadow: const [
                                 BoxShadow(
                                     color: Colors.black12,
                                     blurStyle: BlurStyle.outer,
