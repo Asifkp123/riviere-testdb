@@ -336,7 +336,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     child: TextFormField2_Widget(
                       readOnly: provider.enquiryCustomerBuildingNumberCt.text.isNotEmpty?true:false,
                       controller: provider.enquiryCustomerBuildingNumberCt,
-                      showMandatoryIcon: true,
+                      showMandatoryIcon: false,
 
                       inputFormatters: [
                         LengthLimitingTextInputFormatter(10),
@@ -344,9 +344,9 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                       ],
                       title: "Building Number",
                       validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your Building Number';
-                        }
+                        // if (value == null || value.isEmpty) {
+                        //   return 'Please enter your Building Number';
+                        // }
                         return null;
                       },
                     ),

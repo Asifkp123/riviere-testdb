@@ -22,7 +22,7 @@ Widget DriverVacationGrid(BuildContext context) {
           ),
         ),
       ):
-      bmPro.driversListForBm.isEmpty?
+      bmPro.filterDriversListForBm.isEmpty?
       Center(
         child: Padding(
           padding: const EdgeInsets.all(20.0),
@@ -35,10 +35,9 @@ Widget DriverVacationGrid(BuildContext context) {
             ),
           ),
         ),
-      ):
-        GridView.builder(
+      ):GridView.builder(
         shrinkWrap: true,
-        itemCount: bmPro.driversListForBm.length,
+        itemCount: bmPro.filterDriversListForBm.length,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 1,
           crossAxisSpacing: 10,
@@ -46,7 +45,7 @@ Widget DriverVacationGrid(BuildContext context) {
           mainAxisExtent: 150,
         ),
         itemBuilder: (context, index) {
-          var item =bmPro.driversListForBm[index];
+          var item =bmPro.filterDriversListForBm[index];
           return InkWell(
             onTap: () => provider.showDriverVacationDetailScreen(),
             child: Container(
