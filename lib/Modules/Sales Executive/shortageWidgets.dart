@@ -36,70 +36,70 @@ class markExess extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 15),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Row(
                 children: [
-                  // Expanded(
-                  //   child: InkWell(
-                  //     onTap: () {
-                  //       Provider.of<SalesExecutiveProvider>(context, listen: false).setExcessShortageTab("Shortage");
-                  //     },
-                  //     child: Container(
-                  //       padding: EdgeInsets.symmetric(vertical: 11),
-                  //       decoration: BoxDecoration(
-                  //         color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Shortage"
-                  //             ?Color(0xff008ED0)
-                  //             : Colors.white,
-                  //         borderRadius: BorderRadius.circular(8),
-                  //       ),
-                  //       child: Center(
-                  //         child: Text(
-                  //           "Shortage",
-                  //           style: TextStyle(
-                  //             color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Shortage"
-                  //                 ? Colors.white
-                  //                 : Colors.black,
-                  //             fontSize: 16,
-                  //             fontWeight: FontWeight.w400,
-                  //           ),
-                  //         ),
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
-                  // SizedBox(width: 10),
-                  // Expanded(
-                  //   child: InkWell(
-                  //     onTap: () {
-                  //
-                  //       Provider.of<SalesExecutiveProvider>(context, listen: false).setExcessShortageTab("Excess");
-                  //       Provider.of<SalesExecutiveProvider>(context, listen: false).clearShortageAndExcessValue();
-                  //
-                  //     },
-                  //     child: Container(
-                  //       padding: EdgeInsets.symmetric(vertical: 11),
-                  //       decoration: BoxDecoration(
-                  //         color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Excess"
-                  //             ? Color(0xff008ED0)
-                  //             : Colors.white,
-                  //         borderRadius: BorderRadius.circular(8),
-                  //       ),
-                  //       child: Center(
-                  //         child: Text(
-                  //           "Excess",
-                  //           style: TextStyle(
-                  //             color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Excess"
-                  //                 ? Colors.white
-                  //                 : Colors.black,
-                  //             fontSize: 16,
-                  //             fontWeight: FontWeight.w400,
-                  //           ),
-                  //         ),
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        Provider.of<SalesExecutiveProvider>(context, listen: false).setExcessShortageTab("Shortage");
+                      },
+                      child:  Container(
+                        padding: EdgeInsets.symmetric(vertical: 11),
+                        decoration: BoxDecoration(
+                          color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Shortage"
+                              ?Color(0xff008ED0)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Center(
+                          child: Text(
+                            "Shortage",
+                            style: TextStyle(
+                              color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Shortage"
+                                  ? Colors.white
+                                  : Colors.black,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                   SizedBox(width: 10),
+                   Expanded(
+                    child: InkWell(
+                      onTap: () {
+
+                        Provider.of<SalesExecutiveProvider>(context, listen: false).setExcessShortageTab("Excess");
+                        Provider.of<SalesExecutiveProvider>(context, listen: false).clearShortageAndExcessValue();
+
+                      },
+                      child: Container(
+                        padding: EdgeInsets.symmetric(vertical: 11),
+                        decoration: BoxDecoration(
+                          color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Excess"
+                              ? Color(0xff008ED0)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Center(
+                          child: Text(
+                            "Excess",
+                            style: TextStyle(
+                              color: Provider.of<SalesExecutiveProvider>(context).selectedExcessShortageTab == "Excess"
+                                  ? Colors.white
+                                  : Colors.black,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -346,6 +346,8 @@ class shortageOrExcess extends StatelessWidget {
                           if (hasValue) {
 
                             onSubmit();
+                            showRemarkDialog(context, (String remark) {
+                        value.currentRemark = remark;
                             showDialog(
                               context: context,
                               barrierDismissible: false,
@@ -467,7 +469,7 @@ class shortageOrExcess extends StatelessWidget {
                                   },
                                 );
                               },
-                            );
+                            );});
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -494,7 +496,78 @@ class shortageOrExcess extends StatelessWidget {
     );
   }
 }
+void showRemarkDialog(BuildContext context, Function(String remark) onSubmit) {
+  TextEditingController remarkController = TextEditingController();
 
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          "Add Remark",
+          style: TextStyle(fontWeight: FontWeight.bold,fontSize: 17),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: remarkController,
+              maxLines: 3,
+              decoration: InputDecoration(
+                labelText: 'Remark',
+                // hintText: 'Enter your remark',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
+
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text(
+                    "Cancel",
+                    style: TextStyle(color: Colors.red),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                ElevatedButton(
+                  onPressed: () {
+                    String remark = remarkController.text.trim();
+                    if (remark.isNotEmpty) {
+                      Navigator.pop(context);
+                      onSubmit(remark);
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Please enter a remark"),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2C3F91),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text("Confirm", style: TextStyle(color: Colors.white)),
+                ),
+              ],
+            )
+          ],
+        ),
+      );
+    },
+  );
+}
 class MarckDamage extends StatelessWidget {
   const MarckDamage({super.key});
 

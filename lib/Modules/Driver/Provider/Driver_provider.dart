@@ -36,7 +36,7 @@ class DriverProvider with ChangeNotifier {
     getSpecialOrders();
     getDamageDataHome();
     startNotificationListener();
-    checkTodayDamageData();
+    // checkTodayDamageData();
     checkTodayClosingData();
   }
 
@@ -9472,7 +9472,17 @@ class DriverProvider with ChangeNotifier {
           regionalPrices: regionalPrices,
         );
 
+        UnloadedClass unloadedProduct = UnloadedClass(
+          productId: productMap['PRODUCT_ID'] ?? '',
+          productName: productMap['PRODUCT_NAME'] ?? '',
+          productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+          subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
+          subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
+          productImage: productMap['PRODUCT_IMAGE'] ?? '',
+          quantity: 0,
+        );
         productList.add(loadedProduct);
+        unloadedList.add(unloadedProduct);
       }
 
       notifyListeners();
@@ -9694,7 +9704,48 @@ class DriverProvider with ChangeNotifier {
   int _totalDamagedCount = 0;
 
   int get totalDamagedCount => _totalDamagedCount;
-
+  bool _isSubmittingDamage = false;
+  bool get isSubmittingDamage => _isSubmittingDamage;
+  // Future<void> addDamage() async {
+  //   String id = DateTime.now().millisecondsSinceEpoch.toString();
+  //
+  //   int filledFiveGallonCount = int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
+  //   int emptyFiveGallonCount = int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0;
+  //
+  //   if (filledFiveGallonCount > 0 || emptyFiveGallonCount > 0) {
+  //     DateTime now = DateTime.now();
+  //
+  //     Map<String, dynamic> damageData = {
+  //       "ID": id,
+  //       "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
+  //       "ROUTE_ID": currentStaffDetails?.staffRouteId,
+  //       "REGION_NAME": currentStaffDetails?.staffRegion,
+  //       "REGION_ID": currentStaffDetails?.staffRegionId,
+  //       "ADDED_BY": currentStaffDetails?.staffId,
+  //       "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+  //       "ADDED_DATE": now,
+  //       "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
+  //       "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
+  //       "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+  //       "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+  //     };
+  //
+  //     await db.collection("MARK_DAMAGE").doc(id).set(damageData);
+  //
+  //
+  //     await calculateCurrentStock();
+  //     String routeId = (currentStaffDetails?.staffRouteId ?? []).join();
+  //     await getDamageDataHome();
+  //     await fetchDriverStatus(routeId);
+  //     print("Before fetch: $_totalDamagedCount");
+  //     print("After fetch: $_totalDamagedCount");
+  //
+  //     loadingFiveGallonBottleController.clear();
+  //     loadedEmptyFiveGallonBottleController.clear();
+  //
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> addDamage() async {
     String id = DateTime.now().millisecondsSinceEpoch.toString();
 
@@ -9703,6 +9754,21 @@ class DriverProvider with ChangeNotifier {
 
     if (filledFiveGallonCount > 0 || emptyFiveGallonCount > 0) {
       DateTime now = DateTime.now();
+      _isSubmittingDamage = true;
+      notifyListeners();
+      List<Map<String, dynamic>> damageItems = [];
+
+      for (var item in unloadedList) {
+        int quantity = int.tryParse(item.controller.text) ?? 0;
+        if (quantity > 0) {
+          damageItems.add({
+            "productCategory": item.productCategory,
+            "productId": item.productId,
+            "productName": item.productName,
+            "quantity": quantity,
+          });
+        }
+      }
 
       Map<String, dynamic> damageData = {
         "ID": id,
@@ -9717,10 +9783,10 @@ class DriverProvider with ChangeNotifier {
         "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
         "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
         "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+        "DAMAGE_ITEMS": damageItems,
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
-
 
       await calculateCurrentStock();
       String routeId = (currentStaffDetails?.staffRouteId ?? []).join();
@@ -9732,6 +9798,7 @@ class DriverProvider with ChangeNotifier {
       loadingFiveGallonBottleController.clear();
       loadedEmptyFiveGallonBottleController.clear();
 
+      _isSubmittingDamage = false;
       notifyListeners();
     }
   }
@@ -10247,6 +10314,7 @@ class DriverProvider with ChangeNotifier {
   }
 
 bool isShortageLoading = false;
+  String? currentRemark;
   Future<void> addExcessOrShortage() async {
     //
     // isShortageLoading = true;
@@ -10420,6 +10488,7 @@ bool isShortageLoading = false;
         "FILLED_FIVE_GALLON_BOTTLE":
         int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
         "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
+        "REMARK": currentRemark ?? "",
       };
 
 
@@ -10522,6 +10591,8 @@ bool isShortageLoading = false;
   List<Map<String, dynamic>> shortageItemsForReport = [];
   List<Map<String, dynamic>> excessItemsForReport = [];
   String shortageStatus = 'not Approved yet';
+  List<String> shortageRemarks = [];
+  List<String> excessRemarks = [];
   Future<void> getExcessShortageDataForSalesReport() async {
     if(isLoadingExcessShortage){
       print("Already loading... prevent double call");
@@ -10533,6 +10604,8 @@ bool isShortageLoading = false;
 
       shortageItemsForReport.clear();
       excessItemsForReport.clear();
+      shortageRemarks.clear();
+      excessRemarks.clear();
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -10561,9 +10634,24 @@ bool isShortageLoading = false;
 
         List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
         String recordType = data['TYPE'] ?? 'EXCESS';
+        String? remark = data['REMARK'];
+
+        // if (recordType.toLowerCase() == "shortage") {
+        //   shortageApprovalStatus = data['APPROVAL_STATUS'] ?? 'not Approved yet';
+        //   print("Shortage document found with status: $shortageApprovalStatus");
+        // }
+
         if (recordType.toLowerCase() == "shortage") {
           shortageApprovalStatus = data['APPROVAL_STATUS'] ?? 'not Approved yet';
+          if (remark != null && remark.isNotEmpty) {
+            shortageRemarks.add(remark);
+          }
           print("Shortage document found with status: $shortageApprovalStatus");
+        } else if (recordType.toLowerCase() == "excess") {
+
+          if (remark != null && remark.isNotEmpty) {
+            excessRemarks.add(remark);
+          }
         }
 
         for (var product in otherProducts) {

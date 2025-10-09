@@ -2393,6 +2393,7 @@ selectedRouteForVacationCustomer(String route){
 
   /// fetch driver
   List<StaffDetailsClass> driversListForBm = [];
+  List<StaffDetailsClass> filterDriversListForBm = [];
   bool isLoadingDrivers = false;
   loadingDriverLoader(bool value){
     isLoadingDrivers=value;
@@ -2491,6 +2492,7 @@ selectedRouteForVacationCustomer(String route){
           driversListForBm.add(staff);
           count++;
         }
+        filterDriversListForBm=driversListForBm;
       }
 
       if (statusType == "ACTIVE") {
@@ -2509,5 +2511,17 @@ selectedRouteForVacationCustomer(String route){
       });
     }
   }
+
+  void searchDriver(String query) {
+
+    final lowerQuery = query.toLowerCase();
+    filterDriversListForBm = driversListForBm.where((staff) {
+      final nameMatch = staff.staffName.toLowerCase().contains(lowerQuery);
+      final empIdMatch = staff.staffEmployeeId.toLowerCase().contains(lowerQuery);
+      return nameMatch || empIdMatch;
+    }).toList();
+    notifyListeners();
+  }
+
 
 }

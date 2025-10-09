@@ -397,7 +397,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                         value.fetchDailyClosingStatus();
                         value.getExcessShortageDataForSalesReport();
                         value.checkTodayClosingData();
-                        value.checkTodayDamageData();
+                        // value.checkTodayDamageData();
                         value.getDamageDataHome();
                         // value. startNotificationListener();
                         value.fetchDriverStatus(userRouteId);

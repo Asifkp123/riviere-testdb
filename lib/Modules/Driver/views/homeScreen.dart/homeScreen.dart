@@ -266,6 +266,55 @@ class HomeScreen_Driver extends StatelessWidget {
                                         );
                                       },
                                     ),
+                                  if (driver.shortageRemarks.isNotEmpty)
+                                    Container(
+                                      padding: const EdgeInsets.all(16),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        border: Border(
+                                          top: BorderSide(color: Colors.grey[300]!, width: 1),
+                                        ),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Text(
+                                            "Reason",
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.black87,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          ...driver.shortageRemarks.map((remark) => Padding(
+                                            padding: const EdgeInsets.only(bottom: 6),
+                                            child: Row(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                const Text(
+                                                  "• ",
+                                                  style: TextStyle(
+                                                    color: Colors.black54,
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  child: Text(
+                                                    remark,
+                                                    style: const TextStyle(
+                                                      color: Colors.black,
+                                                      fontSize: 15,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          )).toList(),
+                                        ],
+                                      ),
+                                    ),
                                 ],
                               ),
                             ),
@@ -431,6 +480,55 @@ class HomeScreen_Driver extends StatelessWidget {
                                           ),
                                         );
                                       },
+                                    ),
+                                  if (driver.excessRemarks.isNotEmpty)
+                                    Container(
+                                      padding: const EdgeInsets.all(16),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        border: Border(
+                                          top: BorderSide(color: Colors.grey[300]!, width: 1),
+                                        ),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Text(
+                                            "Reason",
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.black87,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          ...driver.excessRemarks.map((remark) => Padding(
+                                            padding: const EdgeInsets.only(bottom: 6),
+                                            child: Row(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                const Text(
+                                                  "• ",
+                                                  style: TextStyle(
+                                                    color: Colors.black54,
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  child: Text(
+                                                    remark,
+                                                    style: const TextStyle(
+                                                      color: Colors.black,
+                                                      fontSize: 15,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          )).toList(),
+                                        ],
+                                      ),
                                     ),
                                 ],
                               ),
@@ -929,44 +1027,28 @@ class HomeScreen_Driver extends StatelessWidget {
                         InkWell(
                           onTap: () async {
                             print("Driver has today damage data: ${driver.hasTodayDamageData}");
-                            if (driver.hasTodayDamageData) {
-                              final damageData = await Provider.of<DriverProvider>(context, listen: false).fetchTodayDamage();
-                              if (damageData != null) {
-                                final provider = Provider.of<DriverProvider>(context, listen: false);
-                                provider.loadingFiveGallonBottleController.text = damageData.filledCount.toString();
-                                provider.loadedEmptyFiveGallonBottleController.text = damageData.emptyCount.toString();
-                              }
-                            } else {
-                              final provider = Provider.of<DriverProvider>(context, listen: false);
-                              provider.loadingFiveGallonBottleController.clear();
-                              provider.loadedEmptyFiveGallonBottleController.clear();
-                            }
-
-                            showDialog(
-                              context: context,
-                              builder: (BuildContext context) {
-                                return Dialog(
-                                  insetPadding: const EdgeInsets.symmetric(
-                                      horizontal: 20, vertical: 24),
-                                  child: Container(
-                                    height: 300,
-                                    decoration: BoxDecoration(
-                                      color: whiteF7F7,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: const MarckDamage(),
-                                    ),
-                                  ),
-                                );
-                              },
-                            );
+                            // if (driver.hasTodayDamageData) {
+                            //   final damageData = await Provider.of<DriverProvider>(context, listen: false).fetchTodayDamage();
+                            //   if (damageData != null) {
+                            //     final provider = Provider.of<DriverProvider>(context, listen: false);
+                            //     provider.loadingFiveGallonBottleController.text = damageData.filledCount.toString();
+                            //     provider.loadedEmptyFiveGallonBottleController.text = damageData.emptyCount.toString();
+                            //   }
+                            // }
+                            // else {
+                            //   final provider = Provider.of<DriverProvider>(context, listen: false);
+                            //   provider.loadingFiveGallonBottleController.clear();
+                            //   provider.loadedEmptyFiveGallonBottleController.clear();
+                            // }
+                            callNext(MarkDamagePage(), context);
                           },
+                          // child: ButtonContainer(
+                          //   ButtonName: driver.hasTodayDamageData || driver.hasTodayClosingData
+                          //       ? "Edit Damage"
+                          //       : "Mark Damage",
+                          // ),
                           child: ButtonContainer(
-                            ButtonName: driver.hasTodayDamageData || driver.hasTodayClosingData
-                                ? "Edit Damage"
-                                : "Mark Damage",
+                            ButtonName: "Mark Damage",
                           ),
                         ),
                       ],

@@ -19,6 +19,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionID = prefs.getString('regionId').toString();
 
+    print(regionID+' JRRKRF ');
     final querySnapshot = await db
         .collection('STAFF_DETAILS')
         .where("STAFF_REGION_ID", isEqualTo: regionID)
