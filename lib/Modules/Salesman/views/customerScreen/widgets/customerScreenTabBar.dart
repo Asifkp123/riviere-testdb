@@ -11,6 +11,7 @@ class CustomerScreenTabBar extends StatelessWidget {
   final int EnqiriesCount;
   final int SalesCount;
   final int Follow_UpCount;
+  final String fromWhere; // 👈 new field
 
   const CustomerScreenTabBar({
     super.key,
@@ -20,7 +21,9 @@ class CustomerScreenTabBar extends StatelessWidget {
     required this.EnqiriesCount,
     required this.SalesCount,
     required this.Follow_UpCount,
+    required this.fromWhere, // 👈 new param
   });
+
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +40,13 @@ class CustomerScreenTabBar extends StatelessWidget {
         child: Row(
           children: [
             sizedBoxWT10,
-            _buildTab("Customers", CustomerCount),
-            sizedBoxWT10,
+
+            // 👇 Hide "Customers" tab if fromWhere == 'BRANCH_MANAGER'
+            if (fromWhere != 'BRANCH_MANAGER') ...[
+              _buildTab("Customers", CustomerCount),
+              sizedBoxWT10,
+            ],
+
             _buildTab("Enquiries", EnqiriesCount),
             sizedBoxWT10,
             _buildTab("Sales", SalesCount),
