@@ -19,6 +19,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionID = prefs.getString('regionId').toString();
 
+    print(regionID+' JRRKRF ');
     final querySnapshot = await db
         .collection('STAFF_DETAILS')
         .where("STAFF_REGION_ID", isEqualTo: regionID)
@@ -82,7 +83,71 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     notifyListeners();
   }
 
+  double totalCreditAmount = 0.0;
+  bool isLoadingCreditAmount = false;
 
+
+  Future<void> fetchCreditAmount(String staffId,String routeNo) async {
+    isLoadingCreditAmount = true;
+    notifyListeners();
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    totalCreditAmount = 0.0;
+
+    print(regionId.toString()+' iIEIFRF '+routeNo.toString());
+    try {
+      final query = db
+          .collection('CASHIER_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STAFF_JOB_ROLE', whereIn: ['Salesman','Driver'])
+          .where('ROUTE_NUMBER', arrayContains: routeNo);
+      // .where('STAFF_ID', isEqualTo: staffId);
+
+      final aggregateSnapshot = await query.aggregate(sum('PENDING_AMOUNT')).get();
+
+      totalCreditAmount = aggregateSnapshot.getSum('PENDING_AMOUNT') ?? 0.0;
+
+      print("Total Credit Amount: ooooo $totalCreditAmount");
+    } catch (e) {
+      print("Error fetching credit amount: $e");
+    } finally {
+      isLoadingCreditAmount = false;
+      notifyListeners();
+    }
+  }
+
+  double totalCreditPaidAmount = 0.0;
+  Future<void> fetchTotalPaidCreditAmount(String routeNo) async {
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+
+    totalCreditPaidAmount = 0.0;
+
+    print(regionId.toString()+' KRFRKF '+routeNo);
+    try {
+      final totalBottleQuery = db
+          .collection('CREDIT_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', arrayContains: routeNo)
+          .where('STAFF_JOB_ROLE', whereIn: ['Salesman','Driver']);
+
+      final aggregateQuery = totalBottleQuery.aggregate(sum('RECEIVED_AMOUNT')); // Correct aggregation syntax
+
+      final snapshot = await aggregateQuery.get(); // Get the AggregateQuerySnapshot
+
+      totalCreditPaidAmount = snapshot.getSum('RECEIVED_AMOUNT') ?? 0.0; // Use getSum to retrieve the sum
+
+      print("Total Credit Amount: $totalCreditPaidAmount");
+
+    } catch (e) {
+      print("Error fetching credit amount: $e");
+      totalCreditPaidAmount = 0.0; // Reset on error
+    }
+
+    notifyListeners();
+  }
 
 
 }

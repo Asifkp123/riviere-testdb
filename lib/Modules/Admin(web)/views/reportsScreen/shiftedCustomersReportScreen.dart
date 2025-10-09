@@ -286,7 +286,7 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                 flex: 1,
                                 child: InkWell(
                                   onTap: () {
-                                    homeProvider.selectFromDate(context);
+                                    adminPro.selectFromDateEnquiryReport(context);
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -306,18 +306,19 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
+                                      MainAxisAlignment.spaceAround,
                                       children: [
                                         Text(
-                                          homeProvider
-                                              .formattedSelectedFromDate,
-                                          style: TextStyle(
+                                          adminPro.fromEnquiryReportDate != null
+                                              ? DateFormat('dd-MM-yyyy').format(adminPro.fromEnquiryReportDate!)
+                                              : 'From Date',
+                                          style: const TextStyle(
                                             fontSize: 15,
                                           ),
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         SizedBox(width: 5),
-                                        Icon(
+                                        const Icon(
                                           Icons.calendar_month,
                                           color: grey5454,
                                           size: 24,
@@ -327,12 +328,12 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              SizedBox(width: 16.0),
+                              const SizedBox(width: 16.0),
                               Expanded(
                                 flex: 1,
                                 child: InkWell(
                                   onTap: () {
-                                    homeProvider.selectToDate(context);
+                                    adminPro.selectToDateEnquiryReport(context);
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -352,17 +353,19 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
+                                      MainAxisAlignment.spaceAround,
                                       children: [
                                         Text(
-                                          homeProvider.formattedSelectedToDate,
-                                          style: TextStyle(
+                                          adminPro.toEnquiryReportDate != null
+                                              ? DateFormat('dd-MM-yyyy').format(adminPro.toEnquiryReportDate!)
+                                              : 'To Date',
+                                          style: const TextStyle(
                                             fontSize: 15,
                                           ),
                                           overflow: TextOverflow.ellipsis,
                                         ),
-                                        SizedBox(width: 5),
-                                        Icon(
+                                        const SizedBox(width: 5),
+                                        const Icon(
                                           Icons.calendar_month,
                                           color: grey5454,
                                           size: 24,
@@ -397,33 +400,46 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                               Expanded(
                                   flex: 1,
                                   child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: CustomAutocomplete(
-                                      showTitle: false,
-                                      title: "",
-                                      hintText: "Select Route",
-                                      options: const [
-                                        '101',
-                                        '102',
-                                        '103',
-                                        '104',
-                                        '105',
-                                        '106'
-                                      ],
-                                      onSelected: (String selection) {},
-                                      borderRadius: 30,
-                                      borderColor: grey,
-                                    ),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(30),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey.withOpacity(0.5),
+                                            spreadRadius: 1,
+                                            blurRadius: 2,
+                                            offset: const Offset(0, 1),
+                                          ),
+                                        ],
+                                      ),
+                                      child: CustomAutocomplete(
+                                        key: ValueKey(
+                                            adminPro.selectedRegionForCustomerReport),
+                                        showTitle: false,
+                                        onChanged: (v){
+                                          if(v!=null||v.isNotEmpty){
+                                            adminPro. setSelectedRouteForCustomerReport(v);
+                                          }else{
+
+                                            adminPro. setSelectedRouteForCustomerReport('Route');
+                                          }
+                                        },
+                                        title: "",
+                                        hintText: "Routes",
+                                        hintTextSize: 16,
+                                        options: adminPro.getRoutesByRegion(
+                                            context,
+                                            adminPro.selectedRegionForCustomerReport),
+                                        onSelected: (String? selection) {
+                                          if (selection != null) {
+                                            adminPro.setSelectedRouteForCustomerReport(
+                                                selection);
+                                            print('Selected Route: $selection');
+                                          }
+                                        },
+                                        borderRadius: 30,
+                                        borderColor: grey9B9B,
+                                        showShadow: true,
+                                      )
                                   )),
                             ],
                           ),
@@ -438,7 +454,10 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                 adminPro.fetchInitialShiftedCustomerReport(
                                   customerTypeQuery: adminPro.selectedCustomerTypeForReport,
                                   regionQuery: adminPro.selectedRegionForCustomerReport,
-                                  queryText: adminPro.shiftedCustomerSearchController.text
+                                  queryText: adminPro.shiftedCustomerSearchController.text,
+                                  fromDate: adminPro.fromEnquiryReportDate,
+                                  toDate: adminPro.toEnquiryReportDate,
+                                  routeNumber: adminPro.selectedRouteNoForReport
                                 );
                               },
                               child: Container(
@@ -466,40 +485,51 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 10.0),
-                            Container(
-                                height: 50,
-                                width: 50,
-                                padding: EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: grey),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Center(
-                                  child: Icon(
-                                    Icons.replay,
-                                    size: 30,
-                                    color: black0000,
+                            InkWell(
+                              onTap: (){
+                                adminPro.refreshShiftedCustomerReport();
+                              },
+                              child: Container(
+                                  height: 50,
+                                  width: 50,
+                                  padding: EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: grey),
+                                    shape: BoxShape.circle,
                                   ),
-                                )),
+                                  child: Center(
+                                    child: Icon(
+                                      Icons.replay,
+                                      size: 30,
+                                      color: black0000,
+                                    ),
+                                  )),
+                            ),
                           ],
                         ),
                         sizedBoxWT10,
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 12),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(color: blue3F9D)),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/icons/excel.png',
-                                scale: 4,
-                                color: blue3F9D,
-                              ),
-                            ],
+                        InkWell(
+                          onTap: (){
+                            adminPro.downloadFilteredShiftedCustomerAsExcel(adminPro.filterShiftedCustomerReportList,adminPro.fromEnquiryReportDate,adminPro.toEnquiryReportDate);
+                          },
+
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 12),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(30),
+                                border: Border.all(color: blue3F9D)),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/icons/excel.png',
+                                  scale: 4,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -596,38 +626,37 @@ class PaginationShiftedWidget extends StatelessWidget {
           onPageSelected: (pageIndex, callType) {
             provider.fetchShiftedCustomerReportAtPage(
               pageIndex,
-              // routeNumber: provider.selectedRouteNoForReport,
+              routeNumber: provider.selectedRouteNoForReport,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: provider.shiftedCustomerSearchController.text,
-              // fromDate: provider.fromCustomerReportDate,
-              // toDate: provider.toCustomerReportDate,
+              fromDate: provider.fromEnquiryReportDate,
+              toDate: provider.toEnquiryReportDate,
             );
           },
           onPreviousPage: () {
             provider.fetchShiftedCustomerReportAtPage(
               provider.customersCurrentPageIndex -1,
 
-              // routeNumber: provider.selectedRouteNoForReport,
+              routeNumber: provider.selectedRouteNoForReport,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: provider.shiftedCustomerSearchController.text,
-              // fromDate: provider.fromCustomerReportDate,
-              // toDate: provider.toCustomerReportDate,
+              fromDate: provider.fromEnquiryReportDate,
+              toDate: provider.toEnquiryReportDate,
             );
           },
           onNextPage: (callType) {
             provider.fetchShiftedCustomerReportAtPage(
               provider.customersCurrentPageIndex + 1,
-              // routeNumber: provider.selectedRouteNoForReport,
+              routeNumber: provider.selectedRouteNoForReport,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: provider.shiftedCustomerSearchController.text,
-              // fromDate: provider.fromCustomerReportDate,
-              // toDate: provider.toCustomerReportDate,
+              fromDate: provider.fromEnquiryReportDate,
+              toDate: provider.toEnquiryReportDate,
             );
           },
-          // Optional: Customize colors
           selectedColor: const Color(0xFF3F9DFF),
           unselectedColor: Colors.white,
           borderColor: const Color(0xFF9B9B9B),

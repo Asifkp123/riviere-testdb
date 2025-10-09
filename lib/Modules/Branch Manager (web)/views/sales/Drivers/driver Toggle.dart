@@ -94,31 +94,38 @@ class DriverToggle extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: Container(
-                                height: height / 15,
-                                decoration: BoxDecoration(
-                                  color: Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: Color(0xFF9B9B9B).withOpacity(0.20),
-                                  ),
-                                ),
-                                child: TextField(
-                                  decoration: InputDecoration(
-                                    prefixIcon: Icon(Icons.search,
-                                        color: grey9B9B, size: 20),
-                                    hintText: "Search Name, EMP ID",
-                                    hintStyle: TextStyle(
-                                        color: grey9B9B, fontSize: 14),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        vertical: 0, horizontal: 16),
-                                    alignLabelWithHint: true,
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(30),
-                                      borderSide: BorderSide.none,
+                              child: Consumer<BranchManagerProvider>(
+                                  builder: (context23,bmPro,child) {
+                                  return Container(
+                                    height: height / 15,
+                                    decoration: BoxDecoration(
+                                      color: Colors.transparent,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: const Color(0xFF9B9B9B).withOpacity(0.20),
+                                      ),
                                     ),
-                                  ),
-                                ),
+                                    child: TextField(
+                                      decoration: InputDecoration(
+                                        prefixIcon: const Icon(Icons.search,
+                                            color: grey9B9B, size: 20),
+                                        hintText: "Search Name, EMP ID",
+                                        hintStyle: const TextStyle(
+                                            color: grey9B9B, fontSize: 14),
+                                        contentPadding: const EdgeInsets.symmetric(
+                                            vertical: 0, horizontal: 16),
+                                        alignLabelWithHint: true,
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(30),
+                                          borderSide: BorderSide.none,
+                                        ),
+                                      ),
+                                      onChanged: (value){
+                                        bmPro.searchDriver(value);
+                                      },
+                                    ),
+                                  );
+                                }
                               ),
                             ),
                           ],
@@ -167,10 +174,10 @@ class DriverToggle extends StatelessWidget {
         BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
         branchController.updateSelectedDriverBmIndex(index);
         switch(index){
-          case 1:
+          case 0:
             branchProvider.getDriversForBm(regionId, statusType: "ACTIVE");
             break;
-          case 2:
+          case 1:
             branchProvider.getDriversForBm(regionId, statusType: "On Vacation");
             break;
 

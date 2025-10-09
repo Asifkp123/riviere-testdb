@@ -1177,6 +1177,7 @@ DateTime selectedDateForCashier=DateTime.now();
         updateData['VACATION_FROM'] = fromDate;
         updateData['VACATION_TO'] = toDate;
         updateData['VACATION_STATUS'] = 'On Vacation';
+        updateData['STATUS'] = 'On Vacation';
         updateData['VACATION_UPDATED_AT'] = DateTime.now();
         updateData['VACATION_UPDATED_BY'] = loggedInStaffId;
       }

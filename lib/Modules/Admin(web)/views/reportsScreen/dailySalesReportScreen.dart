@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -121,19 +122,25 @@ class DailySalesReportScreen extends StatelessWidget {
                               iconColor: const Color(0xff545454),
                               width: 170,
                             ),
-                            Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(30),
-                                    border: Border.all(color: blue3F9D),
+                            InkWell(
+                              borderRadius: BorderRadius.circular(30),
+                              onTap: (){
+                                adminPro.downloadFilteredDailySalesReportAsExcel(adminPro.allRegionDeliverySummaries,adminPro.selectedDailySalesReportDate);
+                              },
+                              child: Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(30),
+                                      border: Border.all(color: blue3F9D),
+                                    ),
+                                    child: Image.asset(
+                                      'assets/icons/excel.png',
+                                      scale: 4,
+                                      color: blue3F9D,
+                                    ),
                                   ),
-                                  child: Image.asset(
-                                    'assets/icons/excel.png',
-                                    scale: 4,
-                                    color: blue3F9D,
-                                  ),
-                                ),
+                            ),
 
                           ],
                         ),
@@ -159,22 +166,18 @@ class DailySalesReportScreen extends StatelessWidget {
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-
-    // Column widths
     final columnWidths = <int, TableColumnWidth>{
-      0: const FixedColumnWidth(50),  // SL
-      1:  FixedColumnWidth(width*0.180), // Column 1
-      2:  FixedColumnWidth(width*0.170), // Column 2
-      3:  FixedColumnWidth(width*0.170), // Column 3
-      4:  FixedColumnWidth(width*0.170), // Column 4
+      0: const FixedColumnWidth(50),
+      1:  FixedColumnWidth(width*0.180),
+      2:  FixedColumnWidth(width*0.170),
+      3:  FixedColumnWidth(width*0.170),
+      4:  FixedColumnWidth(width*0.170),
     };
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Table(
-
         columnWidths: columnWidths,
-
         border: TableBorder.all(color: Colors.white, width: 1.5),
         children: [
           // Header row
@@ -182,13 +185,13 @@ class DailySalesReportScreen extends StatelessWidget {
 
             decoration: BoxDecoration(color: blueF3FF),
             children: [
-              const Padding(
-                padding:  EdgeInsets.symmetric(vertical: 20, horizontal: 8), // <-- increase vertical padding
-                child: Text('SL', style: TextStyle(color: black1111, fontWeight: FontWeight.w600)),
+               Padding(
+                padding:  EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+                child: Text('SL', style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)),
               ),
               ...columns.map((col) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8), // <-- increase vertical padding
-                child: Text(col, style: const TextStyle(color: black1111, fontWeight: FontWeight.w600)),
+                padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+                child: Text(col,  style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)),
               )),
             ],
           ),
@@ -200,12 +203,12 @@ class DailySalesReportScreen extends StatelessWidget {
               children: [
                 Padding(
                   padding:  EdgeInsets.symmetric(vertical: 20, horizontal: 8), // <-- increase vertical padding
-                  child: Text('${rowIndex + 1}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                  child: Text('${rowIndex + 1}', style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)),
                 ),
                 ...List.generate(rows[rowIndex].length, (colIndex) {
                   return Padding(
                     padding:  EdgeInsets.symmetric(vertical: 20, horizontal: 8), // <-- increase vertical padding
-                    child: Text(rows[rowIndex][colIndex]),
+                    child: Text(rows[rowIndex][colIndex] ,style: GoogleFonts.inter(color: black1111, fontWeight: FontWeight.w400,fontSize: 16)),
                   );
                 }),
               ],
