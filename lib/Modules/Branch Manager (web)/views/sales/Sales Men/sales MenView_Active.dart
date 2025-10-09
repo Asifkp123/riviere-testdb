@@ -10,7 +10,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/das
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.dart';
-
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
@@ -424,7 +424,31 @@ class SalesMenviewActive extends StatelessWidget {
                                                       "assets/icons/phoneorder.png",
                                                       double.infinity,
                                                       context,
-                                                      () {}),
+                                                      () async {
+                                                        final homeProvider =
+                                                        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+                                                        DateTime now = DateTime.now();
+                                                        DateTime firstDate = DateTime(now.year, now.month, now.day);
+                                                        DateTime endDate =
+                                                        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                                                        salesPro.buildingSearchClear();
+                                                        salesPro.updatePhoneOrderDate(now);
+                                                        await salesPro.fetchPhoneOrdersForSalesMan(value.salesmanDetails.regionId!,
+                                                            value.salesmanDetails.staffJobRole,
+                                                            value.salesmanDetails.routeNumber.first??"",
+                                                            "PENDING",firstDate,endDate);
+                                                        homeProvider.selectCategoryPhoneOrder('Pending');
+                                                        callNext(PhoneOrderScreen(
+                                                          addedByName: value.salesmanDetails.staffName,
+                                                          addedById: value.salesmanDetails.staffId,
+                                                          addedByPhone: value.salesmanDetails.staffPhone,
+                                                          userRouteNumber: value.salesmanDetails.routeNumber.first,
+                                                          fromWhere: 'SALESMAN',
+                                                          userDesignation: value.salesmanDetails.staffJobRole,
+                                                        ), context);
+                                                        await salesPro.markOrdersAsViewed(value.salesmanDetails.staffId);
+
+                                                      }),
                                                 ],
                                               );
                                             }
