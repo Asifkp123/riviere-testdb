@@ -420,14 +420,14 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     Expanded(
                       child: TextFormField2_Widget(
                         controller: provider.enquiryCustomerBuildingNumberCt,
-                        showMandatoryIcon: true,
+                        showMandatoryIcon: false,
                         readOnly: provider.enquiryCustomerBuildingNumberCt.text.isNotEmpty?true:false,
                         title: "Building Number",
                         inputFormatters: [ LengthLimitingTextInputFormatter(10),],
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your Building Number';
-                          }
+                          // if (value == null || value.isEmpty) {
+                          //   return 'Please enter your Building Number';
+                          // }
                           return null;
                         },
                       ),
