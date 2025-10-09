@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
@@ -13,6 +14,9 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Cashier(Web)/Controllers/casher_controller.dart';
+import '../../../../Cashier(Web)/Views/cashier_homescreen.dart';
+import '../../../../Cashier(Web)/models/searchRoute_Model.dart';
 import '../../../../SalesManager/views/Routes/buidingWidget.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../Provider/branchManager_sales_provider.dart';
@@ -347,36 +351,60 @@ class SalesMenviewActive extends StatelessWidget {
                                       // Right Side Containers
                                       Expanded(
                                           flex: 1,
-                                          child: GridView(
-                                            shrinkWrap: true,
-                                            gridDelegate:
-                                                SliverGridDelegateWithFixedCrossAxisCount(
-                                                    crossAxisCount: 2,
-                                                    mainAxisExtent: 80,
-                                                    crossAxisSpacing: 10,
-                                                    mainAxisSpacing: 10,
+                                          child: Consumer<BranchManagerSalesProvider>(
+                                            builder: (context,value,child) {
+                                              return GridView(
+                                                shrinkWrap: true,
+                                                gridDelegate:
+                                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                                        crossAxisCount: 2,
+                                                        mainAxisExtent: 80,
+                                                        crossAxisSpacing: 10,
+                                                        mainAxisSpacing: 10,
 
-                                                ),
-                                            children: [
-                                              buildColumn(
-                                                  "Sales Report",
-                                                  "assets/icons/report.png",
-                                                  double.infinity,
-                                                  context,
-                                                  () {}),
-                                              buildColumn(
-                                                  "Customers",
-                                                  "assets/icons/report.png",
-                                                  double.infinity,
-                                                  context,
-                                                  () {}),
-                                              buildColumn(
-                                                  "Phone Orders",
-                                                  "assets/icons/phoneorder.png",
-                                                  double.infinity,
-                                                  context,
-                                                  () {}),
-                                            ],
+                                                    ),
+                                                children: [
+                                                  buildColumn(
+                                                      "Sales Report",
+                                                      "assets/icons/report.png",
+                                                      double.infinity,
+                                                      context,
+                                                      () async {
+                                                        BranchManagerSalesProvider bmSalesProvider=Provider.of<BranchManagerSalesProvider>(context,listen: false);
+
+                                                        DateTime day = DateTime.now();
+                                                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                                                        CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
+                                                        SearchRouteAndSEModel searchedModel = SearchRouteAndSEModel(
+                                                          '', '', '', '', 0.0, [], '', '', '', '',
+                                                        );
+                                                        bmSalesProvider.fetchCreditAmount(value.salesmanDetails.staffId,value.salesmanDetails.routeNumber.first);
+                                                        bmSalesProvider.fetchTotalPaidCreditAmount(value.salesmanDetails.routeNumber.first);
+                                                        cashierProvider.fetchCreditAmount(value.salesmanDetails.staffId);
+                                                        await cashierProvider.fetchSeOrRouteSalesReport(value.salesmanDetails.staffId,
+                                                            firstDate, endDate);
+                                                        callNext(CashierHomeScreen(docId: value.salesmanDetails.staffId, fromWhere: 'BRANCH_MANAGER',
+                                                        regionId: '', routeNumber: '',searchedModel: searchedModel,
+                                                        queryId: '', cashierId: '', staffName: '', routeList: '',
+                                                        staffJobRole: '',), context);
+                                                      }),
+                                                  buildColumn(
+                                                      "Customers",
+                                                      "assets/icons/report.png",
+                                                      double.infinity,
+                                                      context,
+                                                      () {}),
+                                                  buildColumn(
+                                                      "Phone Orders",
+                                                      "assets/icons/phoneorder.png",
+                                                      double.infinity,
+                                                      context,
+                                                      () {}),
+                                                ],
+                                              );
+                                            }
                                           )),
                                     ],
                                   ),
