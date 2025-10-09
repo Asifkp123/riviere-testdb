@@ -11309,6 +11309,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // 'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
       'ASSIGNED_STAFF_ID' : selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentID).toList()
           : selectedExecutive.map((a) => a.agentID).toList(),
+        'ASSIGNED_STAFF_NAME' : selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentName).toList()
+          : selectedExecutive.map((a) => a.agentName).toList(),
+
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
