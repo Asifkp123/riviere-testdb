@@ -65,7 +65,8 @@ class TransferPreviewStoreweb extends StatelessWidget {
               unloadedPetBottles.add(Map<String, dynamic>.from(product));
             } else if (category == 'Accessories') {
               unloadedAccessories.add(Map<String, dynamic>.from(product));
-            } else if(category == 'Five Gallon Filled Damage Bottle') {
+            } else if (category == 'Five Gallon Filled Damage Bottle' ||
+                category == 'Empty Gallon Damage Bottle') {
               unloadedDamage.add(Map<String, dynamic>.from(product));
             } else if (category == 'Others') {
               unloadedOthers.add(Map<String, dynamic>.from(product));

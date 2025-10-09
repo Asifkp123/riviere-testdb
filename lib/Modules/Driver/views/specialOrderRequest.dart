@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -1867,43 +1868,42 @@ class MarkDamagePage extends StatelessWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        backgroundColor: whiteF7F7,
-        appBar: AppBar(
-          backgroundColor: whiteF7F7,
-          leading: IconButton(
-            icon: Icon(Icons.keyboard_arrow_left_sharp, color: Colors.black),
-            onPressed: () => back(context),
-          ),
-          title: Text(
-            "Mark Damage",
-            style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.w600),
-          ),
-          bottom: TabBar(
-            indicatorColor: Colors.black,
-            labelColor: Colors.black,
-            unselectedLabelColor: Colors.blue,
-            tabs: [
-              Tab(text: "Filled Gallon"),
-              Tab(text: "Empty Gallon"),
-            ],
-          ),
+        backgroundColor: whiteFFFF,
+        appBar: Appbar_Widget(
+          title: 'Mark Damage',
+          fontSize: font16,
+          fontWeight: wt600,
+          onBackPressed: () => Navigator.pop(context),
         ),
+
         body: Consumer<DriverProvider>(
           builder: (context, value, child) {
             return Column(
               children: [
+
+                Container(
+                  color: whiteFFFF,
+                  child: const TabBar(
+                    indicatorColor: Colors.black,
+                    labelColor: Colors.black,
+                    unselectedLabelColor: Colors.blue,
+                    tabs: [
+                      Tab(text: "Filled Gallon"),
+                      Tab(text: "Empty Gallon"),
+                    ],
+                  ),
+                ),
+
+                sizedBoxHT10,
                 Expanded(
                   child: TabBarView(
                     children: [
-                      // Filled Gallon Tab
-                    _KeepAliveWrapper(
+                      _KeepAliveWrapper(
                         child: _buildDamageList(
                           value: value,
                           category: "Five Gallon Filled Damage Bottle",
                         ),
                       ),
-
-                      // Empty Gallon Tab
                       _KeepAliveWrapper(
                         child: _buildDamageList(
                           value: value,
@@ -1914,7 +1914,7 @@ class MarkDamagePage extends StatelessWidget {
                   ),
                 ),
 
-                // Bottom Buttons
+
                 Container(
                   padding: EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -1954,7 +1954,8 @@ class MarkDamagePage extends StatelessWidget {
                             bool hasValue = false;
 
                             for (var item in value.unloadedList) {
-                              int quantity = int.tryParse(item.controller.text) ?? 0;
+                              int quantity =
+                                  int.tryParse(item.controller.text) ?? 0;
                               if (quantity > 0) {
                                 hasValue = true;
                                 break;
@@ -1962,21 +1963,23 @@ class MarkDamagePage extends StatelessWidget {
                             }
 
                             if (hasValue) {
-                              // SHOW CONFIRMATION DIALOG
                               bool? confirm = await showDialog<bool>(
                                 context: context,
                                 barrierDismissible: false,
                                 builder: (BuildContext context) {
                                   return AlertDialog(
                                     title: Text("Confirm Submit"),
-                                    content: Text("Are you sure you want to submit the damage report?"),
+                                    content: Text(
+                                        "Are you sure you want to submit the damage report?"),
                                     actions: [
                                       TextButton(
-                                        onPressed: () => Navigator.pop(context, false),
+                                        onPressed: () =>
+                                            Navigator.pop(context, false),
                                         child: Text("Cancel"),
                                       ),
                                       TextButton(
-                                        onPressed: () => Navigator.pop(context, true),
+                                        onPressed: () =>
+                                            Navigator.pop(context, true),
                                         child: Text("Submit"),
                                       ),
                                     ],
@@ -1984,9 +1987,7 @@ class MarkDamagePage extends StatelessWidget {
                                 },
                               );
 
-                              // IF USER CONFIRMED
                               if (confirm == true) {
-                                // SHOW LOADING DIALOG
                                 showDialog(
                                   context: context,
                                   barrierDismissible: false,
@@ -1996,7 +1997,9 @@ class MarkDamagePage extends StatelessWidget {
                                       child: Dialog(
                                         backgroundColor: Colors.transparent,
                                         child: Center(
-                                          child: Image.asset('assets/loading.gif', scale: 5),
+                                          child: Image.asset(
+                                              'assets/loading.gif',
+                                              scale: 5),
                                         ),
                                       ),
                                     );
@@ -2007,21 +2010,27 @@ class MarkDamagePage extends StatelessWidget {
                                 int totalEmptyCount = 0;
 
                                 for (var item in value.unloadedList) {
-                                  int quantity = int.tryParse(item.controller.text) ?? 0;
+                                  int quantity =
+                                      int.tryParse(item.controller.text) ?? 0;
                                   if (quantity > 0) {
-                                    if (item.productCategory == "Five Gallon Filled Damage Bottle") {
+                                    if (item.productCategory ==
+                                        "Five Gallon Filled Damage Bottle") {
                                       totalFilledCount += quantity;
-                                    } else if (item.productCategory == "Empty Gallon Damage Bottle") {
+                                    } else if (item.productCategory ==
+                                        "Empty Gallon Damage Bottle") {
                                       totalEmptyCount += quantity;
                                     }
                                   }
                                 }
 
-                                value.loadingFiveGallonBottleController.text = totalFilledCount.toString();
-                                value.loadedEmptyFiveGallonBottleController.text = totalEmptyCount.toString();
+                                value.loadingFiveGallonBottleController.text =
+                                    totalFilledCount.toString();
+                                value.loadedEmptyFiveGallonBottleController.text =
+                                    totalEmptyCount.toString();
 
                                 if (value.hasTodayDamageData) {
-                                  final damageData = await value.fetchTodayDamage();
+                                  final damageData =
+                                  await value.fetchTodayDamage();
                                   if (damageData != null) {
                                     await value.updateDamage(damageData.id);
                                   }
@@ -2029,7 +2038,6 @@ class MarkDamagePage extends StatelessWidget {
                                   await value.addDamage();
                                 }
 
-                                // CLEAR CONTROLLERS
                                 for (var item in value.unloadedList) {
                                   item.controller.clear();
                                   if (item.additionalController != null) {
@@ -2037,18 +2045,14 @@ class MarkDamagePage extends StatelessWidget {
                                   }
                                 }
 
-                                // value.checkTodayDamageData();
-
-                                // CLOSE LOADING DIALOG
                                 Navigator.pop(context);
-
-                                // CLOSE PAGE
                                 back(context);
                               }
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text("Please enter at least one product quantity"),
+                                  content: Text(
+                                      "Please enter at least one product quantity"),
                                   backgroundColor: Colors.red,
                                   behavior: SnackBarBehavior.floating,
                                   duration: Duration(seconds: 2),
@@ -2077,9 +2081,8 @@ class MarkDamagePage extends StatelessWidget {
     required DriverProvider value,
     required String category,
   }) {
-    final damageList = value.unloadedList
-        .where((item) => item.productCategory == category)
-        .toList();
+    final damageList =
+    value.unloadedList.where((item) => item.productCategory == category).toList();
 
     return ListView.builder(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -2087,7 +2090,8 @@ class MarkDamagePage extends StatelessWidget {
       itemBuilder: (context, index) {
         final item = damageList[index];
 
-        if (item.additionalController == null && item.productName == "Others") {
+        if (item.additionalController == null &&
+            item.productName == "Others") {
           item.additionalController = TextEditingController();
         }
 
@@ -2110,6 +2114,7 @@ class MarkDamagePage extends StatelessWidget {
     );
   }
 }
+
 class _KeepAliveWrapper extends StatefulWidget {
   final Widget child;
 

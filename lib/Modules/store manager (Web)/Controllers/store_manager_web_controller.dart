@@ -1208,6 +1208,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               warehouseLoadedList.add(loadedProduct);
               break;
             case 'Five Gallon Filled Damage Bottle':
+            case "Empty Gallon Damage Bottle":
               ProductClass damageProduct = ProductClass(
                 productMap['PRODUCT_ID'] ?? '',
                 productMap['PRODUCT_NAME'] ?? '',
@@ -11720,7 +11721,13 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
 
-      typeId = selectedRouteId.isNotEmpty ? selectedRouteId : routeToUse;
+      if (selectedRouteIdd.isNotEmpty) {
+        typeId = selectedRouteIdd;
+      } else if (selectedRouteId.isNotEmpty) {
+        typeId = selectedRouteId;
+      } else {
+        typeId = routeToUse;
+      }
       typeName = routeToUse;
 
     } else if (staffType == 'Sales Executive') {
@@ -11900,53 +11907,45 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where("ADDED_BY_TYPE", isEqualTo: "Sales Executive");
       }
 
-      print("Fetching damage data for $staffType: $typeName");
-      print("Query filters - ADDED_BY_TYPE: ${staffType == "Route" ? "Driver" : "Sales Executive"}");
-
       QuerySnapshot querySnapshot = await query.get();
-
-      print("Found ${querySnapshot.docs.length} damage records");
-
-      int totalFilledDamage = 0;
-      int totalEmptyDamage = 0;
+      Map<String, int> damageQuantityMap = {};
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-        print("Processing damage record:");
-        print("  - ADDED_BY_TYPE: ${data['ADDED_BY_TYPE']}");
-        print("  - ROUTE_NUMBER: ${data['ROUTE_NUMBER']}");
-        print("  - FILLED_DAMAGE: ${data['FILLED_FIVE_GALLON_BOTTLE']}");
-        print("  - EMPTY_DAMAGE: ${data['EMPTY_FIVE_GALLON_BOTTLE']}");
+        List<dynamic> damageItems = data['DAMAGE_ITEMS'] ?? [];
 
-        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
-        }
+        for (var damageItem in damageItems) {
+          String productId = damageItem['productId'] ?? '';
+          int quantity = (damageItem['quantity'] ?? 0) as int;
 
-        if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
-          totalEmptyDamage += (data['EMPTY_FIVE_GALLON_BOTTLE'] as num).toInt();
-        }
-      }
-
-      // Apply damage to unloaded list
-      for (var item in unloadedList) {
-        if (item.productCategory == "Five Gallon Filled Damage Bottle") {
-          if (item.productName == "Bottle Leak") {
-            item.controller.text = totalFilledDamage.toString();
-          } else if (item.productName == "Empty Damaged Bottle") {
-            item.controller.text = totalEmptyDamage.toString();
+          if (productId.isNotEmpty) {
+            damageQuantityMap[productId] = (damageQuantityMap[productId] ?? 0) + quantity;
           }
         }
       }
 
-      print("Manager - Total Filled Damage for $staffType '$typeName': $totalFilledDamage");
-      print("Manager - Total Empty Damage for $staffType '$typeName': $totalEmptyDamage");
-      print("Note: Route damage shows only Driver damages, Executive damage shows only Executive damages");
+      for (var item in unloadedList) {
+        if (item.productCategory == "Five Gallon Filled Damage Bottle" ||
+            item.productCategory == "Empty Gallon Damage Bottle") {
 
-    } catch (e) {
-      print("Manager - Error fetching damage data: $e");
+          item.controller.text = damageQuantityMap[item.productId]?.toString() ?? "0";
+
+          if (damageQuantityMap.containsKey(item.productId)) {
+            print("Applied damage for ${item.productName} (${item.productId}): ${damageQuantityMap[item.productId]}");
+          }
+        }
+      }
+
+      notifyListeners();
+      print("Damage data applied successfully. Total unique damaged products: ${damageQuantityMap.length}");
+
+    } catch (e, stackTrace) {
+      print("Error fetching damage data: $e");
+      print("StackTrace: $stackTrace");
     }
   }
+
   void _populateUnloadedFields(ProductStock product, String categoryName, String subCategoryName) {
     for (var unloadedItem in unloadedList) {
       if (unloadedItem.productId == product.productId) {
