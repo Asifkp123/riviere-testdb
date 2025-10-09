@@ -490,7 +490,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
               label: 'All Customers Report',
               selected: sidebarProvider.selectedReportIndex == 0,
               onTap: (){
-                adminPro.refreshCustomerReport(context);
+                adminPro.refreshCustomerReport();
                 sidebarProvider.setSelectedReportIndex(0);
               },
             ),

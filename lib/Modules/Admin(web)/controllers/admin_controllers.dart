@@ -13083,6 +13083,12 @@ print("sssssssssssssssssssssss");
     selectedServiceDayForReport = type;
     notifyListeners();
   }
+  String selectedCustomerStatus = '';
+
+  void setSelectedCustomerStatus(String type) {
+    selectedCustomerStatus = type;
+    notifyListeners();
+  }
 
   String selectedProductForServiceAgreementReport = 'Products';
 
@@ -13367,15 +13373,13 @@ print("sssssssssssssssssssssss");
     notifyListeners();
   }
 
-  void refreshCustomerReport(BuildContext context) {
-    _selectedRouteNoForReport = 'Route';
-    onRegionChanged('Region');
-    setSelectedRouteForCustomerReport('Route');
-    setSelectedCustomerStatusForReport('Active');
+  void refreshCustomerReport() {
+    _selectedRouteNoForReport = '';
+    selectedRegionForCustomerReport = '';
+    selectedCustomerStatus='';
+    selectedCustomerTypeForReport = '';
     updateSelectedValue('Sales Executive');
-    setSelectedServiceDayForCustomerReport('Service Day');
-    setSelecteedCustomerTypeForCustomerReport('Customer Type');
-    selectedServiceDayForReport = 'Service Day';
+    selectedServiceDayForReport = '';
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
     searchControllerforCustomerReport.clear();
