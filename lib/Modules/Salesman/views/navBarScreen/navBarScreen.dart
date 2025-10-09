@@ -89,6 +89,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
         region: widget.region,
         regionId: widget.regionId,
         route: widget.route,
+        fromWhere: 'SALESMAN',
       ),
     ];
 

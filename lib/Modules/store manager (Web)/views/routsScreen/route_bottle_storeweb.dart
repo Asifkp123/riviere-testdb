@@ -566,16 +566,19 @@ class RouteDetailsPageSM extends StatelessWidget {
                                           executive: true,
                                           routeNumber: routeNumber,
                                           executiveName: executiveName,
+
                                         );
                                       } else {
                                         // Route case
                                         providerrr.selectStaffType("Route");
                                         providerrr.selectType(routeNumber ?? "");
+                                        providerrr.setSelectedRouteId(routeId ?? "");
                                         providerrr.selectedRouteForCurrentReport = routeNumber;
                                         provider.showTransferStatusScreenForRoute(
                                           executive: false,
                                           routeNumber: routeNumber,
                                           executiveName: executiveName,
+                                          routeId: routeId
                                         );
                                       }
                                     }

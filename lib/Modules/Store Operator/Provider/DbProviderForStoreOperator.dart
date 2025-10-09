@@ -6434,38 +6434,41 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
 
       QuerySnapshot querySnapshot = await query.get();
-
-      int totalFilledDamage = 0;
-      int totalEmptyDamage = 0;
+      Map<String, int> damageQuantityMap = {};
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
-        }
+        List<dynamic> damageItems = data['DAMAGE_ITEMS'] ?? [];
 
-        if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
-          totalEmptyDamage += (data['EMPTY_FIVE_GALLON_BOTTLE'] as num).toInt();
+        for (var damageItem in damageItems) {
+          String productId = damageItem['productId'] ?? '';
+          int quantity = (damageItem['quantity'] ?? 0) as int;
+
+          if (productId.isNotEmpty) {
+            damageQuantityMap[productId] = (damageQuantityMap[productId] ?? 0) + quantity;
+          }
         }
       }
 
       for (var item in unloadedList) {
-        if (item.productCategory == "Five Gallon Filled Damage Bottle") {
-          if (item.productName == "Bottle Leak") {
-            item.controller.text = totalFilledDamage.toString();
-          } else if (item.productName == "Empty Damaged Bottle") {
-            item.controller.text = totalEmptyDamage.toString();
+        if (item.productCategory == "Five Gallon Filled Damage Bottle" ||
+            item.productCategory == "Empty Gallon Damage Bottle") {
+
+          item.controller.text = damageQuantityMap[item.productId]?.toString() ?? "0";
+
+          if (damageQuantityMap.containsKey(item.productId)) {
+            print("Applied damage for ${item.productName} (${item.productId}): ${damageQuantityMap[item.productId]}");
           }
         }
       }
 
       notifyListeners();
-      print("Filled Damage applied: $totalFilledDamage");
-      print("Empty Damage applied: $totalEmptyDamage");
+      print("Damage data applied successfully. Total unique damaged products: ${damageQuantityMap.length}");
 
-    } catch (e) {
+    } catch (e, stackTrace) {
       print("Error fetching damage data: $e");
+      print("StackTrace: $stackTrace");
     }
   }
 

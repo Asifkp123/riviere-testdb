@@ -22,43 +22,46 @@ import '../../controllers/customerDetailScreenController.dart';
 import '../../controllers/customerStatusScreenController.dart';
 
 class CustomersScreen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,route;
-   CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.route,});
+  String userId,userName,userPhone,region,regionId,route,fromWhere;
+   CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId
+     ,required this.route,required this.fromWhere,});
 
   @override
   Widget build(BuildContext context) {
     SalesManProvider salesPro=Provider.of<SalesManProvider>(context,listen: false);
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton: Consumer<SalesManProvider>(
-          builder: (context2,salesManPro,child) {
-          return salesManPro.selectedCategory=="Enquiries"?
-            FloatingActionButton(
-            onPressed: () {
-              SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
-              if(provider.selectedRoute.isEmpty){
-                provider.selectedRoute=route;
-              }
-              salesManPro.checkStockAvailable(route);
-              // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
-              provider.clearAddEnquiryControllers();
-              provider.fetchPetBottlesAndAccessories(region);
-              provider.fetchLocation(provider.selectedRoute,region);
-              provider.fetchSuppliers();
-              provider.setSalesManEnquiryRoute(route);
-              callNext(CustomerAddEnquiryScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
-                regionId: regionId, fromWhere: 'NEW', enquiryId: '', route: route, taskId: '',), context);
+      floatingActionButton: Visibility(visible: fromWhere!='BRANCH_MANAGER',
+        child: Consumer<SalesManProvider>(
+            builder: (context2,salesManPro,child) {
+            return salesManPro.selectedCategory=="Enquiries"?
+              FloatingActionButton(
+              onPressed: () {
+                SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                if(provider.selectedRoute.isEmpty){
+                  provider.selectedRoute=route;
+                }
+                salesManPro.checkStockAvailable(route);
+                // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
+                provider.clearAddEnquiryControllers();
+                provider.fetchPetBottlesAndAccessories(region);
+                provider.fetchLocation(provider.selectedRoute,region);
+                provider.fetchSuppliers();
+                provider.setSalesManEnquiryRoute(route);
+                callNext(CustomerAddEnquiryScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
+                  regionId: regionId, fromWhere: 'NEW', enquiryId: '', route: route, taskId: '',), context);
 
-            },
-            backgroundColor: blue3F9D,
-            shape: const CircleBorder(),
-            child: const Icon(
-              Icons.add,
-              color: whiteFFFF,
-              size: 20,
-            ),
-          ):const SizedBox.shrink();
-        }
+              },
+              backgroundColor: blue3F9D,
+              shape: const CircleBorder(),
+              child: const Icon(
+                Icons.add,
+                color: whiteFFFF,
+                size: 20,
+              ),
+            ):const SizedBox.shrink();
+          }
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
@@ -69,6 +72,7 @@ class CustomersScreen extends StatelessWidget {
               Consumer<SalesExecutiveProvider>(
                 builder: (context54,salesExPro,child) {
                   return CustomerScreenTabBar(
+                    fromWhere: fromWhere,
                   selectedCategory: salesPro.selectedCategory,
                   onCategorySelected: (category) {
                     SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
@@ -81,6 +85,7 @@ class CustomersScreen extends StatelessWidget {
                        DateTime day = DateTime.now();
                        DateTime firstDate = DateTime(day.year, day.month, day.day);
                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                       print(userId+' KFRFRFN '+regionId+' RMFRMFRF '+route);
                        salesExPro.fetchEnquiries(userId,"SAVED",regionId,route,firstDate,endDate);
                        break;
                        case 'Sales':
@@ -119,7 +124,7 @@ class CustomersScreen extends StatelessWidget {
                 Expanded(
                     child: Consumer<SalesManProvider>(
                         builder: (context54,salesPro,child) {
-                        return getContentForSelectedCategory(salesPro.selectedCategory,region,regionId,route,userId,userName,userPhone);
+                        return getContentForSelectedCategory(salesPro.selectedCategory,region,regionId,route,userId,userName,userPhone,fromWhere);
                       }
                     )),
               ],
@@ -130,18 +135,68 @@ class CustomersScreen extends StatelessWidget {
     );
   }
 
-  Widget getContentForSelectedCategory(String category,String region,String regionId,String route,String userId,String userName,String userPhone) {
+  Widget getContentForSelectedCategory(
+      String category,
+      String region,
+      String regionId,
+      String route,
+      String userId,
+      String userName,
+      String userPhone,
+      String fromWhere, // 👈 new parameter
+      ) {
     switch (category) {
       case "Customers":
-        return SalesmanCustomersList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,route:route,);
+      // 👇 Hide Customers tab content for BRANCH_MANAGER
+        if (fromWhere == 'BRANCH_MANAGER') {
+          return const SizedBox.shrink();
+        }
+        return SalesmanCustomersList(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          region: region,
+          regionId: regionId,
+          route: route,
+        );
       case "Enquiries":
-        return SalesmanEnquiriesList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,);
+        return SalesmanEnquiriesList(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          region: region,
+          regionId: regionId,
+        );
       case "Sales":
-        return SalesmanSalesList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,);
+        return SalesmanSalesList(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          region: region,
+          regionId: regionId,
+        );
       case "Follow-Up":
-        return SalesmanFollowupList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId, route: route,);
+        return SalesmanFollowupList(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          region: region,
+          regionId: regionId,
+          route: route,
+        );
       default:
-        return SalesmanCustomersList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,route:route,);
+      // 👇 Default also respects the condition
+        if (fromWhere == 'BRANCH_MANAGER') {
+          return const SizedBox.shrink();
+        }
+        return SalesmanCustomersList(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          region: region,
+          regionId: regionId,
+          route: route,
+        );
     }
   }
 

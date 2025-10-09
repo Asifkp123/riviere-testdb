@@ -568,7 +568,13 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'Complaints Report',
               selected: sidebarProvider.selectedReportIndex == 10,
-              onTap: () => sidebarProvider.setSelectedReportIndex(10),
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(10);
+                adminPro.clearComplaintsReports();
+                context.read<CustomerCareWebMainProvider>().selectedComplaintType.value = null;
+                custCare.fetchComplaintTypes();
+                adminPro.fetchInitialComplaintReport();
+              },
             ),
             ReportSidebarItemForAdmin(
               label: 'Accessories Tracking Report',
