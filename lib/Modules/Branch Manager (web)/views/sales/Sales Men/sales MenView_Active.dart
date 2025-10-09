@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/bra
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
@@ -19,6 +20,7 @@ import '../../../../Cashier(Web)/Views/cashier_homescreen.dart';
 import '../../../../Cashier(Web)/models/searchRoute_Model.dart';
 import '../../../../SalesManager/views/Routes/buidingWidget.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
+import '../../../../Salesman/views/customerScreen/widgets/salesmanCustomersList.dart';
 import '../Provider/branchManager_sales_provider.dart';
 import '../Sales Executives/Widgets/cards.dart';
 import 'Widgets/BMhorizontalCalender.dart';
@@ -396,7 +398,18 @@ class SalesMenviewActive extends StatelessWidget {
                                                       "assets/icons/report.png",
                                                       double.infinity,
                                                       context,
-                                                      () {}),
+                                                      () {
+                                                        callNext(CustomersScreen(
+                                                          regionId: value.salesmanDetails.regionId,
+                                                          region: value.salesmanDetails.region,
+                                                          userName: value.salesmanDetails.staffName,
+                                                          route:value.salesmanDetails.routeNumber.first ,
+                                                          userId: value.salesmanDetails.staffId,
+                                                          userPhone: value.salesmanDetails.staffPhone,
+                                                            fromWhere:'BRANCH_MANAGER'
+                                                        ), context);
+
+                                                      }),
                                                   buildColumn(
                                                       "Phone Orders",
                                                       "assets/icons/phoneorder.png",
