@@ -360,18 +360,20 @@ class DriverViewActive extends StatelessWidget {
                                                             firstDate, endDate,isSalesmenRequired: false);
 
                                                       }),
-                                                  buildColumn(
-                                                      "Customers",
-                                                      "assets/icons/report.png",
-                                                      double.infinity,
-                                                      context,
-                                                      () {}),
+                                                  // buildColumn(
+                                                  //     "Customers",
+                                                  //     "assets/icons/report.png",
+                                                  //     double.infinity,
+                                                  //     context,
+                                                  //     () {}),
                                                   buildColumn(
                                                       "Phone Orders",
                                                       "assets/icons/phoneorder.png",
                                                       double.infinity,
                                                       context,
-                                                      () {}),
+                                                      () {
+
+                                                      }),
                                                 ],
                                               );
                                             }
