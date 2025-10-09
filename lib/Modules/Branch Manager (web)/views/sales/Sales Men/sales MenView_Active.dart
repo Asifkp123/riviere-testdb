@@ -383,12 +383,13 @@ class SalesMenviewActive extends StatelessWidget {
                                                         bmSalesProvider.fetchCreditAmount(value.salesmanDetails.staffId,value.salesmanDetails.routeNumber.first);
                                                         bmSalesProvider.fetchTotalPaidCreditAmount(value.salesmanDetails.routeNumber.first);
                                                         cashierProvider.fetchCreditAmount(value.salesmanDetails.staffId);
+                                                        callNext(CashierHomeScreen(docId: value.salesmanDetails.staffId, fromWhere: 'BRANCH_MANAGER',
+                                                          regionId: '', routeNumber: '',searchedModel: searchedModel,
+                                                          queryId: '', cashierId: '', staffName: '', routeList: '',
+                                                          staffJobRole: '',), context);
                                                         await cashierProvider.fetchSeOrRouteSalesReport(value.salesmanDetails.staffId,
                                                             firstDate, endDate);
-                                                        callNext(CashierHomeScreen(docId: value.salesmanDetails.staffId, fromWhere: 'BRANCH_MANAGER',
-                                                        regionId: '', routeNumber: '',searchedModel: searchedModel,
-                                                        queryId: '', cashierId: '', staffName: '', routeList: '',
-                                                        staffJobRole: '',), context);
+
                                                       }),
                                                   buildColumn(
                                                       "Customers",
