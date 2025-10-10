@@ -440,7 +440,6 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                       driverProvider.getDamageDataHome();
                       driverProvider.fetchDriverStatus(widget.routeId);
-                      salesReportPro.fetchCouponBookSalesDataForCurrent(widget.userId, firstDate, endDate);
                       salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);
                       break;
                     case 3:

@@ -2511,6 +2511,7 @@ print("ndjsfnindsiufuids $currentUserId");
      notifyListeners();
   }
 
+
   void setEditedPrice(String productId, double newPrice, {bool updateController = true}) {
 
     if (newPrice < 8 || newPrice > 10) {
@@ -3217,6 +3218,7 @@ notifyAgreementPdf(bool value){
        "BUILDING_ID": customerData.buildingId,
        "BUILDING_LOCATION": customerData.buildingLocation,
        "CUSTOMER_PRICE": customerData.customerPrice,
+       "DELIVERY_DAY": customerData.serviceDay,
        "REGION": customerData.region,
        "REGION_ID": customerData.regionId,
        "ROOM_NUMBER": customerData.roomNumber,
