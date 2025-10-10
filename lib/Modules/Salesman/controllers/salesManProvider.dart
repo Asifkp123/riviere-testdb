@@ -8339,7 +8339,11 @@ bool servicePickUpLoader=false;
     }
   }
 
-
+  bool couponViewMore = false;
+  void couponToggle() {
+    couponViewMore = !couponViewMore;
+    notifyListeners();
+  }
 
 
 
