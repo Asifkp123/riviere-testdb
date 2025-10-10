@@ -27,6 +27,7 @@ import '../../Controllers/mapProvider.dart';
 import '../../modalClass/jobRoles.dart';
 import '../../views/widgets/customerFormData.dart';
 import '../AssignCheckBoxForCustomer.dart';
+import '../appbarWidget/navigation_row_widget.dart';
 import '../product_accessory_count_list_widget.dart';
 
 class AddNewCustomerScreen extends StatefulWidget {
@@ -776,7 +777,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                   children: [
                     // Header
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         InkWell(
                           onTap: () => Navigator.pop(context), // Go back
@@ -797,32 +798,46 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                           ),
                         ),
                         sizedBoxWT3,
-                        const Expanded(
-                          child: Text(
-                            "Add Customer",
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
+                        Text(
+                          "Add Customer",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        InkWell(
-                          onTap: () => Navigator.pop(context),
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.05),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(Icons.close, size: 16),
+                        // InkWell(
+                        //   onTap: () => Navigator.pop(context),
+                        //   borderRadius: BorderRadius.circular(12),
+                        //   child: Container(
+                        //     padding: const EdgeInsets.all(8),
+                        //     decoration: BoxDecoration(
+                        //       color: Colors.white,
+                        //       borderRadius: BorderRadius.circular(12),
+                        //       boxShadow: [
+                        //         BoxShadow(
+                        //           color: Colors.black.withOpacity(0.05),
+                        //           blurRadius: 4,
+                        //           offset: const Offset(0, 2),
+                        //         ),
+                        //       ],
+                        //     ),
+                        //     child: const Icon(Icons.close, size: 16),
+                        //   ),
+                        // ),
+                        Spacer(),
+                        SizedBox(
+                          width: width * 0.8,
+                          height: 60,
+                          child: const NavigationRowWidget(
+                            backgroundColor: Colors.transparent,
+                            selectedItemColor: Colors.white,
+                            unselectedItemColor: Colors.white70,
+                            textColor: Colors.white,
+                            brandName: "Rivière",
+                            selectedPage: "Add Customer",
+                            padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                            brandSpacing: 50,
+                            from: "Table",
                           ),
                         ),
                       ],

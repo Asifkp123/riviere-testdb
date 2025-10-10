@@ -10,12 +10,16 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScr
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../Widgets/appbarWidget/navigation_row_widget.dart';
+
 class CallLoggs extends StatelessWidget {
   String fromWhere;
    CallLoggs({super.key,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+
     final categoryModel = Provider.of<HomeScreenProvider>(context);
     return  WillPopScope(
       onWillPop: () async{
@@ -44,7 +48,25 @@ class CallLoggs extends StatelessWidget {
                     Text_Widget(
                         text: "Call Logs",
                         fontSize: 14,
-                        fontweight: FontWeight.w600)
+                        fontweight: FontWeight.w600),
+
+                    Spacer(),
+                    SizedBox(
+                      width: width * 0.8,
+                      height: 60,
+                      child: NavigationRowWidget(
+                        backgroundColor: Colors.transparent,
+                        selectedItemColor: Colors.white,
+                        unselectedItemColor: Colors.white70,
+                        textColor: Colors.white,
+                        brandName: "Rivière",
+                        selectedPage: "Call Logs",
+                        padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                        brandSpacing: 50,
+                        from: "Table",
+                      ),
+                    ),
+
                   ],
                 ),
               ),

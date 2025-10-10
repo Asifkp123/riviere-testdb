@@ -16,6 +16,7 @@ import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 
+import '../../../../Constants/report_section_widgets.dart';
 import '../../models/shifted_customers_model.dart';
 import 'allCustomersScreen.dart';
 
