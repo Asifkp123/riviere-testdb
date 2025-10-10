@@ -3424,6 +3424,7 @@ notifyAgreementPdf(bool value){
          .doc(customerData.customerId)
          .update({
        "STATUS": "CANCEL",
+       "CUSTOMER_STATUS": "CANCEL",
        "CANCELLED_REMARKS": cancelRemarkController.text,
        "ACTIVE_ACCESSORIES": cancelProductsMap,
      });
@@ -3535,6 +3536,7 @@ notifyAgreementPdf(bool value){
            .doc(customerData.customerId)
            .update({
          "STATUS": "CANCEL",
+         "CUSTOMER_STATUS": "CANCEL",
          "CANCELLED_REMARKS": cancelRemarkController.text,
          "ACTIVE_ACCESSORIES": activeProductsMap,
        });
