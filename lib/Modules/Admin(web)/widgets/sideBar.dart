@@ -545,7 +545,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
               label: 'New Enquiries Report',
               selected: sidebarProvider.selectedReportIndex == 7,
               onTap: () {
-                adminPro.refreshNewEnquiryReport(context);
+                adminPro.refreshNewEnquiryReport();
                 sidebarProvider.setSelectedReportIndex(7);
 
               }

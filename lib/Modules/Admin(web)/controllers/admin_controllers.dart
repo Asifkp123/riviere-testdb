@@ -11690,26 +11690,13 @@ class AdminProvider with ChangeNotifier {
     try {
       //  Step 1: Build filters
       final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
-            ? null
-            : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
-        'ADDED_BY_NAME': (salesExecutiveQuery == null ||
-            salesExecutiveQuery == "Sales Executive")
-            ? null
-            : salesExecutiveQuery,
-        'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
-            customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
-        'DELIVERY_DAY': (serviceDayQuery == null ||
-            serviceDayQuery == "Service Day") ? null : serviceDayQuery,
-        'CUSTOMER_STATUS': (statusQuery == null || statusQuery == "Status")
-            ? null
-            : statusQuery,
-        'DSR_BOTTLES': (dsrBottlesQuery?.isEmpty ?? true)
-            ? null
-            : dsrBottlesQuery,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+        'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == "Sales Executive") ? null : salesExecutiveQuery,
+        'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+        'DELIVERY_DAY': (serviceDayQuery == null || serviceDayQuery == "Service Day") ? null : serviceDayQuery,
+        'CUSTOMER_STATUS': (statusQuery == null || statusQuery == "Status") ? null : statusQuery,
+        'DSR_BOTTLES': (dsrBottlesQuery?.isEmpty ?? true) ? null : dsrBottlesQuery,
       };
 
       List<String> filtersList = [];
@@ -11937,16 +11924,10 @@ class AdminProvider with ChangeNotifier {
     try {
       //  Step 1: Build filters
       final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
-            ? null
-            : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
-        'ADDED_BY_NAME': (salesExecutiveQuery == null ||
-            salesExecutiveQuery == 'Staff Name') ? null : salesExecutiveQuery,
-        'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
-            customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+        'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name') ? null : salesExecutiveQuery,
+        'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
       };
 
       List<String> filtersList = [];
@@ -11959,15 +11940,12 @@ class AdminProvider with ChangeNotifier {
         }
       });
 
-      //  Step 2: Date filter
-      if (fromDate != null && toDate != null) {
-        filtersList.add(
-          'ENQUIRY_DATE >= ${fromDate
-              .millisecondsSinceEpoch} AND ENQUIRY_DATE <= ${toDate
-              .millisecondsSinceEpoch}',
-        );
-      }
 
+      if (fromDate != null && toDate != null) {
+        final from = fromDate.millisecondsSinceEpoch;
+        final to = toDate.millisecondsSinceEpoch;
+        filtersList.add('ENQUIRY_DATE >= $from AND ENQUIRY_DATE <= $to');
+      }
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
       if (filters == null && (queryText == null || queryText
           .trim()
@@ -11985,7 +11963,7 @@ class AdminProvider with ChangeNotifier {
         query: queryText?.trim() ?? "",
         hitsPerPage: newEnquiryPageSize,
         page: page,
-        // filters: filters,
+        filters: filters,
       );
 
       final response = await _enquiry.search(
@@ -12010,11 +11988,11 @@ print("sssssssssssssssssssssss");
     }
   }
 
-  void refreshNewEnquiryReport(BuildContext context) {
-    onRegionNewEnquiryChanged('Region');
-    setSelectedRouteForCustomerReport('Route');
-    updateSelectedValue('Staff Name');
-    setSelecteedCustomerTypeForCustomerReport('Customer Type');
+  void refreshNewEnquiryReport() {
+    selectedRegionForCustomerReport='';
+    _selectedRouteNoForReport='';
+    selectedValueforreport='';
+    selectedCustomerTypeForReport='';
     fromEnquiryReportDate = null;
     toEnquiryReportDate = null;
     enquirySearchController.clear();
@@ -12321,8 +12299,9 @@ print("sssssssssssssssssssssss");
   }) async {
     try {
       // Build a map of filters with non-null values
-      final filterableFields = <String, String?>{
+      final filterableFields = <String, dynamic?>{
         'CALL_TYPE': callType !,
+        'CALLED_STATUS':"Completed",
         'REGION': (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
         'CUSTOMER_CATEGORY': (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
         'ROUTE': (routeNumber != null && routeNumber.trim().isNotEmpty&&routeNumber != "Route") ? routeNumber : null,
@@ -12338,13 +12317,10 @@ print("sssssssssssssssssssssss");
         }
       });
 
-      //  Step 2: Date filter
       if (fromDate != null && toDate != null) {
-        filtersList.add(
-          'CREATED_AT >= ${fromDate
-              .millisecondsSinceEpoch} AND CREATED_AT <= ${toDate
-              .millisecondsSinceEpoch}',
-        );
+        final from = fromDate.millisecondsSinceEpoch;
+        final to = toDate.millisecondsSinceEpoch;
+        filtersList.add('CREATED_AT >= $from AND CREATED_AT <= $to');
       }
       final filters = filtersList.join(' AND ');
 
@@ -12537,9 +12513,9 @@ print("sssssssssssssssssssssss");
     }
   }
   void refreshShiftedCustomerReport() {
-    onRegionNewEnquiryChanged('Region');
-    setSelectedRouteForCustomerReport('Route');
-    setSelecteedCustomerTypeForCustomerReport('Customer Type');
+    selectedRegionForCustomerReport='';
+    _selectedRouteNoForReport='';
+    selectedCustomerTypeForReport='';
     fromEnquiryReportDate = null;
     toEnquiryReportDate = null;
     shiftedCustomerSearchController.clear();
