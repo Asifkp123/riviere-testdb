@@ -1011,7 +1011,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                     );
                   }
               ),
-              sizedBoxHT30,
+              sizedBoxHT50,
               // sizedBoxHT20,
               // PrimaryButtonWithIcon_Widget(
               //     text: 'Scan Barcode and Redeem',
@@ -1079,13 +1079,17 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                     final prefs = await SharedPreferences.getInstance();
                     List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];
 
-                    int totalDsrBottle = await salesmanPro.todayBalanceDsrBottles(
-                        staffRouteId.first,
-                        fetchedCustomerDetails.customerId
+                    final totalDsrBottle = await salesmanPro.todayBalanceDsrBottles(
+                      staffRouteId.first,
+                      fetchedCustomerDetails.customerId,
                     );
 
-                    // Update the customerDetailsModel with the new dsrBottles value
-                    var updatedCustomerDetails = fetchedCustomerDetails.copyWith(dsrBottles:fetchedCustomerDetails.dsrBottles-totalDsrBottle);
+                    int balanceDsr = fetchedCustomerDetails.dsrBottles - totalDsrBottle;
+                    balanceDsr = balanceDsr < 0 ? 0 : balanceDsr;
+
+                    final updatedCustomerDetails = fetchedCustomerDetails.copyWith(
+                      dsrBottles: balanceDsr,
+                    );
 
                     salesExecutivePro.clearQrControllers();
                     salesExecutivePro.checkStockAvailable(staffRouteId.first);

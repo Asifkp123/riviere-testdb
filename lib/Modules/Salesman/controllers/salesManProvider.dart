@@ -1343,9 +1343,9 @@ if(extraQty!=0){
      notifyListeners();
    }
 
-   void setAgreements(int activeDsr, dynamic agreementInput) {
+   void setAgreements(CustomerDetailsModel customerData,int activeDsr, dynamic agreementInput) {
      numberOfCoupons = 0;
-
+activeDsr=customerData.fiveGallonBottle.deposit+customerData.fiveGallonBottle.facility;
      final List<AgreementType> agreements = agreementInput is AgreementType
          ? [agreementInput]
          : (agreementInput as List<AgreementType>);
@@ -2689,6 +2689,7 @@ if(fromWhere=="PHONE_ORDER"){
   soldFocBottles=0;
   numberOfCoupons=0;
   dsrReturnCount=0;
+  couponViewMore = true;
   isAgreementGenerated=false;
   checkGrandAmountEqual=false;
   for(var element in petBottlesWithTissueList){
@@ -3018,7 +3019,8 @@ notifyAgreementPdf(bool value){
        salesMap["LOST_AMOUNT"] = lostAgreementGrandTotal;
        int totalReturnBottles =fiveGallonReturnDeposit+ fiveGallonReturnFacility;
        int totalLostBottles =fiveGallonLostDeposit+ fiveGallonLostFacility;
-       salesMap['DSR_BOTTLES']= customerData.dsrBottles+extraFiveGallonFacilityQty+extraFiveGallonDepositQty-(totalReturnBottles+totalLostBottles);
+       int totalDsrBottles=customerData.dsrBottles+extraFiveGallonFacilityQty+extraFiveGallonDepositQty-(totalReturnBottles+totalLostBottles);
+       salesMap['DSR_BOTTLES']=totalDsrBottles;
        List<String> paymentTypeListNew = [];
        // if(customerData.classification=="Corporate Customer"){
        if(isCancelAgreement != "YES"){
@@ -3137,10 +3139,11 @@ notifyAgreementPdf(bool value){
        await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
        await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
        await db.collection("TRANSACTIONS").doc("${customerData.route}_$key").set(salesMap,SetOptions(merge: true));
+       print("dsr bottles count ${customerData.dsrBottles}  $extraFiveGallonDepositQty $extraFiveGallonFacilityQty $totalReturnBottles $totalLostBottles");
+       print("totalDsrBottles $totalDsrBottles");
        await db.collection("CUSTOMERS").doc(customerData.customerId).update({
-         'DSR_BOTTLES': customerData.dsrBottles+extraFiveGallonFacilityQty+extraFiveGallonDepositQty-(totalReturnBottles+totalLostBottles),
          'LAST_SERVICE_DATE': DateTime.now(),
-         "LAST_SERVICE_QUANTITY": customerData.dsrBottles+extraFiveGallonFacilityQty+extraFiveGallonDepositQty-(totalReturnBottles+totalLostBottles),
+         "LAST_SERVICE_QUANTITY": totalDsrBottles,
        });
        updateCustomerProducts(customerData,key,);
        buildingSearchClear();
@@ -3662,6 +3665,21 @@ notifyAgreementPdf(bool value){
 
         Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
         Map<String, dynamic> productMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? {});
+        int totalReturnBottles =fiveGallonReturnDeposit+ fiveGallonReturnFacility;
+        int totalLostBottles =fiveGallonLostDeposit+ fiveGallonLostFacility;
+        int totalDsrBottles=0;
+        int totalFiveGallonBottle=customerData.fiveGallonBottle.facility+customerData.fiveGallonBottle.deposit;
+        Map<String, dynamic> updateData = {};
+        if(selectedSaleAgreements.contains(AgreementType.extra)){
+          totalDsrBottles=totalFiveGallonBottle+extraFiveGallonFacilityQty+extraFiveGallonDepositQty;
+          updateData["DSR_BOTTLES"]=totalDsrBottles;
+        }else if(selectedSaleAgreements.contains(AgreementType.returnAgreement)){
+          totalDsrBottles=totalFiveGallonBottle-totalReturnBottles;
+          updateData["DSR_BOTTLES"]=totalDsrBottles;
+        }else if(selectedSaleAgreements.contains(AgreementType.lost)){
+          totalDsrBottles=totalFiveGallonBottle-totalLostBottles;
+          updateData["DSR_BOTTLES"]=totalDsrBottles;
+        }
 
         // Validate and process extra items
         List<String> errors = [];
@@ -3722,12 +3740,10 @@ notifyAgreementPdf(bool value){
           debugPrint("Errors during processing: ${errors.join(', ')}");
         }
 
-        // Update with transaction
-        Map<String, dynamic> updateData = {
-          "PRODUCTS": productMap,
-          "LAST_UPDATED": FieldValue.serverTimestamp(),
-          "UPDATED_BY": key,
-        };
+        updateData["PRODUCTS"]=productMap;
+        updateData["LAST_UPDATED"]=FieldValue.serverTimestamp();
+        updateData["UPDATED_BY"]= key;
+
 
         transaction.update(customerRef, updateData);
 
@@ -5294,7 +5310,7 @@ int lostFacilityFiveGallon=0;
       }
 
       Future.delayed(const Duration(seconds: 2), () {
-        setAgreements(customerData.dsrBottles, selectedSaleAgreements);
+        setAgreements(customerData,customerData.dsrBottles, selectedSaleAgreements);
         salesDetailsGrandTotalSum(customerData);
         back(context);
         back(context);
@@ -5343,7 +5359,7 @@ int lostFacilityFiveGallon=0;
      }
 
       Future.delayed(const Duration(seconds: 2), () {
-        setAgreements(customerData.dsrBottles, selectedSaleAgreements);
+        setAgreements(customerData,customerData.dsrBottles, selectedSaleAgreements);
         salesDetailsGrandTotalSum(customerData);
         back(context);
         back(context);
