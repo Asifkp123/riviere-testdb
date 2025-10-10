@@ -650,6 +650,23 @@ for(var element in filterSalesByCardList){
               }
             }
           }
+          totalCouponBookSaleCountDetails++;
+          totalCouponBookSaleDetails += (billData["COUPON_AMOUNT"] ?? 0);
+          if (billData.containsKey("COUPON_DATA")) {
+            Map<String, dynamic> couponData = billData["COUPON_DATA"];
+
+            couponData.forEach((key, value) {
+              if (value is Map) {
+                String couponId = value["COUPON_ID"] ?? "";
+                int quantity = value["QUANTITY"] ?? 0;
+
+                if (couponId.isNotEmpty) {
+                  couponSalesQuantityMap[couponId] =
+                      (couponSalesQuantityMap[couponId] ?? 0) + quantity;
+                }
+              }
+            });
+          }
         }
       }
 
@@ -1400,56 +1417,6 @@ for(var item in filterCorporateReportList){
     }
   }
 
-
-  Future<void> fetchCouponBookSalesDataForCurrent(
-      String userId, DateTime startDate, DateTime endDate) async {
-    try {
-      final snapshot = await db
-          .collection("BILLS")
-          .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .get();
-
-      couponSalesQuantityMap.clear();
-      totalCouponBookSaleCountDetails = 0;
-      totalCouponBookSaleDetails = 0;
-
-      if (snapshot.docs.isNotEmpty) {
-        for (var doc in snapshot.docs) {
-          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
-          couponBookSaleReportList.add(SalesReportModelForSe.fromMap(map));
-          totalCouponBookSaleCountDetails++;
-          totalCouponBookSaleDetails += (map["COUPON_AMOUNT"] ?? 0);
-          if (map["COUPON_DATA"] != null) {
-            Map<String, dynamic> couponData = map["COUPON_DATA"];
-
-            couponData.forEach((key, value) {
-              if (value is Map) {
-                String couponId = value["COUPON_ID"] ?? "";
-                int quantity = value["QUANTITY"] ?? 0;
-
-                if (couponId.isNotEmpty) {
-                  couponSalesQuantityMap[couponId] =
-                      (couponSalesQuantityMap[couponId] ?? 0) + quantity;
-                }
-              }
-            });
-          }
-        }
-
-        filterCouponBookSaleReportList.addAll(couponBookSaleReportList);
-      } else {
-        print("No coupon book sales found");
-      }
-    } catch (e) {
-      print(" Error: $e");
-    } finally {
-      notifyListeners();
-    }
-  }
 
   int getCouponSoldQuantity(String couponId) {
     return couponSalesQuantityMap[couponId] ?? 0;

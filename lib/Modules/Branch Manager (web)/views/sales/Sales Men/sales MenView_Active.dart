@@ -433,10 +433,7 @@ class SalesMenviewActive extends StatelessWidget {
                                                         firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                                                         salesPro.buildingSearchClear();
                                                         salesPro.updatePhoneOrderDate(now);
-                                                        await salesPro.fetchPhoneOrdersForSalesMan(value.salesmanDetails.regionId!,
-                                                            value.salesmanDetails.staffJobRole,
-                                                            value.salesmanDetails.routeNumber.first??"",
-                                                            "PENDING",firstDate,endDate);
+
                                                         homeProvider.selectCategoryPhoneOrder('Pending');
                                                         callNext(PhoneOrderScreen(
                                                           addedByName: value.salesmanDetails.staffName,
@@ -447,7 +444,10 @@ class SalesMenviewActive extends StatelessWidget {
                                                           userDesignation: value.salesmanDetails.staffJobRole,
                                                         ), context);
                                                         await salesPro.markOrdersAsViewed(value.salesmanDetails.staffId);
-
+                                                        await salesPro.fetchPhoneOrdersForSalesMan(value.salesmanDetails.regionId!,
+                                                            value.salesmanDetails.staffJobRole,
+                                                            value.salesmanDetails.routeNumber.first??"",
+                                                            "PENDING",firstDate,endDate);
                                                       }),
                                                 ],
                                               );

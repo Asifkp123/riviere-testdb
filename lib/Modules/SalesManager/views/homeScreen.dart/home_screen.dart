@@ -101,7 +101,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                           width: double.infinity,
                           height: 250,
                           decoration: BoxDecoration(
-                            image: DecorationImage(
+                            image: const DecorationImage(
                               image: AssetImage("assets/graph.png"),
                               fit: BoxFit.cover,
                             ),
