@@ -246,6 +246,7 @@ class ActivityModel {
   Uint8List? transactionImage;
   DateTime? returnDate;
   String remarks;
+  String selectedChannel; // Call, WhatsApp, Mail, App, Other
 
   ActivityModel(
       this.sl,
@@ -342,7 +343,8 @@ class ActivityModel {
       this.transactionImage,
       this.returnDate,
       this.remarks,
-      );
+      this.selectedChannel,
+    );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1, String? docId}) {
     // Debug logging for all fields
@@ -746,6 +748,7 @@ class ActivityModel {
       transactionBytes,
       returnDate,
       map["remark"]?.toString() ??"-",
+      map["SELECTED_CHANNEL"]?.toString() ??"Call", // Default to "Call" if not specified
     );
   }
 

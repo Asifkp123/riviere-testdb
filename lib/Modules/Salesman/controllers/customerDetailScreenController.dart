@@ -941,7 +941,7 @@ class CustomerDetailsProvider with ChangeNotifier {
     }
 
     pro.selectedReturnProductImage = null;
-    pro.returnProductDateNew = null;
+    pro.returnProductDateNew = DateTime.now(); // Set current date as default return date
     if (pro.fetchPhoneOrderJobRolesList.isNotEmpty) {
       pro.fetchPhoneOrderJobRolesList[2].isJobRollSelected = false;
       pro.selectedExecutive.clear();

@@ -578,6 +578,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("selectedAgents.length");
       print("selectedExecutive.length    ${phoneOrderAmountController.text}");
       print("selectedProductsForCC.fold(0.0, (sum, p) => sum + p.priceForFirebase)  ${selectedProductsForCC.fold(0.0, (sum, p) => sum + p.priceForFirebase)}");
+     print(selectedActionLabel);
+     print("selectedActionLabelselectedActionLabel");
       // -- Build phone order data
       final Map<String, dynamic> phoneOrderData = {
         'DELIVERY_DATE': formattedDate,
@@ -640,6 +642,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'DSR_BOTTLES': cusDsrBottles,
         'VIEWED_BY': null,
         'SEARCHABLE_FIELD': prefixes.toList(),
+        'SELECTED_CHANNEL': selectedActionLabel,
+
+
       };
 
 
@@ -3236,7 +3241,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // 'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
 
       map["CUSTOMER_ID"] = id;
-      map["SECTION"] = sectionNo ?? "";
+      map["SELECTED_CHANNEL"] = selectedActionLabel;
+
+    map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
       map["DATE"] = formattedDate;
@@ -5386,6 +5393,39 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   int _selectedIndexForNewStructure = 0;
+
+  // Selected action index for Call/WhatsApp/Mail/App/Other
+  int _selectedActionIndex = 0; // Default to Call (index 0)
+
+  int get selectedActionIndex => _selectedActionIndex;
+
+  // Get the selected action label (Call, WhatsApp, Mail, App, Other)
+  String get selectedActionLabel {
+    switch (_selectedActionIndex) {
+      case 0:
+        return 'Call';
+      case 1:
+        return 'WhatsApp';
+      case 2:
+        return 'Mail';
+      case 3:
+        return 'App';
+      case 4:
+        return 'Other';
+      default:
+        return 'Call';
+    }
+  }
+
+  // Check if a specific action is selected
+  bool isActionSelected(String actionName) {
+    return selectedActionLabel.toLowerCase() == actionName.toLowerCase();
+  }
+
+  void setSelectedActionIndex(int index) {
+    _selectedActionIndex = index;
+    notifyListeners();
+  }
 
   int get selectedIndexForNewStructure => _selectedIndexNewStructure;
 
@@ -8571,6 +8611,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             transactionBytes,
           returnDate,
           map["remark"]?.toString() ??"-",
+          map["SELECTED_CHANNEL"]?.toString() ??"-",
+
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
@@ -10487,7 +10529,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void clearVacationData() {
-    vacationFromDate = null;
+    vacationFromDate = DateTime.now(); // Set current date as default from date
     vacationToDate = null;
     vacationNextDeliveryDate = null;
     vacationRemarkController.clear();
@@ -10812,6 +10854,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_MESSAGE': messageController.text,
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         'ADDED_ADMIN_TYPE': type,
+        'SELECTED_CHANNEL': selectedActionLabel,
+
       };
 
       String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
@@ -11325,7 +11369,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
         'CALLED_STATUS': 'Pending',
-        'REPLACEMENT_BOTTLE_COUNT' : bottleQuantity
+        'REPLACEMENT_BOTTLE_COUNT' : bottleQuantity,
+        'SELECTED_CHANNEL': selectedActionLabel,
+
       };
 
       // Handle image upload to Firebase Storage
@@ -11485,6 +11531,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
         'CALLED_STATUS': 'Pending',
+        'SELECTED_CHANNEL': selectedActionLabel,
+
       };
 
       // Handle image upload to Firebase Storage
@@ -11714,6 +11762,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'DOC_ID': key,
 
         'SEARCHABLE_FIELD': prefixes.toList(),
+        'SELECTED_CHANNEL': selectedActionLabel,
+
       };
 
       // Handle image upload to Firebase Storage
@@ -14317,6 +14367,9 @@ print("data['DSR_BOTTLES']");
       'DOC_ID': key,
       'CALLED_STATUS': "Pending",
       'PRODUCTS': productsMap,
+      'SELECTED_CHANNEL': selectedActionLabel,
+
+
     };
 
     // Optional shift details
@@ -14838,7 +14891,7 @@ print("data['DSR_BOTTLES']");
     }
 
     // Reset date and payment type if applicable
-    _shiftingDate = null;
+    _shiftingDate = DateTime.now(); // Set current date as default shifting date
     _radioVal = ''; // Same here
     notifyListeners();
   }
@@ -18567,6 +18620,8 @@ print("returnProduct_PendingCount");
         "CALLED_STATUS": "Pending",
         "RETURN_DATE": returnProductDateNew,
         "ASSIGNED_ROUTE": routeNo,
+        'SELECTED_CHANNEL': selectedActionLabel,
+
 
       };
 
