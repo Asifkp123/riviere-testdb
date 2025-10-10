@@ -1,0 +1,330 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTaskProviderNew.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activities_custom_tab_care_web.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTasksHomeFor_CustomerCare.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/active_customers_screen.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/callLoggs/call_loggs.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addNewCustomer.dart';
+import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Providers/ServiceAgrementProvider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/add_customer.dart';
+import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
+
+import '../../views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
+import '../../views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
+
+class NavigationRowWidget extends StatelessWidget {
+  final Color backgroundColor;
+  final Color selectedItemColor;
+  final Color unselectedItemColor;
+  final Color textColor;
+  final String? brandName;
+  final TextStyle? brandTextStyle;
+  final String? selectedPage;
+  final EdgeInsetsGeometry? padding;
+  final double? brandSpacing;
+  final double? height;
+  final String? from;
+
+
+  const NavigationRowWidget({
+    super.key,
+    required this.backgroundColor,
+    this.selectedItemColor = Colors.white,
+    this.unselectedItemColor = Colors.white70,
+    this.textColor = Colors.white,
+    this.brandName = "Rivière",
+    this.brandTextStyle,
+    this.selectedPage,
+    this.padding,
+    this.brandSpacing = 40,
+    this.height,
+    this.from
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context, carePro, child) {
+        // Determine background color based on 'from' parameter
+        Color bgColor = backgroundColor;
+        DecorationImage? bgImage;
+        
+        // if (from == 'home') {
+        //   bgColor = const Color(0xFF122CB1);
+        //   // bgImage = const DecorationImage(
+        //   //   image: AssetImage("assets/waterImageAppBar.png"),
+        //   //   fit: BoxFit.fill,
+        //   // );
+        // } else if (from == 'Table') {
+        //   bgColor = Colors.white;
+        //   bgImage = null;
+        // }
+        
+        return SizedBox(
+          width: double.infinity,
+          height: 60,
+          child: Container(
+            decoration: BoxDecoration(
+              color: bgColor,
+              image: bgImage,
+            ),
+            padding: padding ?? const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+            child: Row(
+            children: [
+              // Brand Section
+
+              from == 'home'? Image.asset(
+                "assets/riviere.png",
+                scale: 3,
+                color: Colors.white,
+              ):SizedBox(),
+
+              // Navigation Items
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    // Activities
+                    _buildNavigationItem(
+                      context: context,
+                      label: "Activities",
+                      icon: Icons.description_outlined,
+                      isSelected: selectedPage == "Activities",
+                      from: from ?? 'home',
+                      onTap: () async {
+                        carePro.fetchActivityRegions();
+                        carePro.fetchAllActivitiesPhoneOrderCount();
+
+                        carePro.selectCategoryListing();
+                        // carePro.fetchInitalActivities("TICKET");
+                        carePro.fetchInitalActivities("PHONEORDER");
+                        carePro.fetchTicketCounts();
+                        carePro.fetchAllActivitiesTicketRaisedCount();
+                        // carePro.fetchAgentsData("",context);
+                        // carePro. selectedTabIndex = 0;
+                        // carePro.isActivityFilterActive = false;
+                        // callNext(const ActivitiesCustomTabCareWeb(), context);
+                        callNext(const ActivitiesNewStructure(), context);
+                      },
+                    ),
+
+                    // Pending Task
+                    Consumer3<MainProvider,PendingTasksProvider,PendingTaskProviderNew>(
+                        builder: (context1,mainPro,pendingTaskPro,pendingTaskProNew,child) {
+                        return _buildNavigationItem(
+                          context: context,
+                          from: from ?? 'home',
+
+                          label: "Pending Task",
+                          icon: Icons.assignment_outlined,
+                          isSelected: selectedPage == "Pending Task",
+                          onTap: () async {
+                            // Reset filters
+                            pendingTaskPro.isPendingTskFilterActive = false;
+                            carePro.fetchAgentsData("",context);
+
+                            await pendingTaskPro.getPendingTasksHeaderCount();
+                            await pendingTaskPro.fetchAllStatusCounts(); // Fetch all status counts for dashboard
+
+                            // Trigger initial data fetch
+                            await pendingTaskProNew.selectCategory('All', context);
+
+                            // Navigate to dashboard
+                            callNext(const PendingTasksDashboard(), context);
+                          },
+                          showBadge: pendingTaskPro.totalallCount > 0,
+                          badgeCount: pendingTaskPro.totalallCount,
+                        );
+                      }
+                    ),
+
+                    // Chats
+                    // _buildNavigationItem(
+                    //   from: from ?? 'home',
+                    //
+                    //   context: context,
+                    //   label: "Chats",
+                    //   icon: Icons.chat_bubble_outline,
+                    //   isSelected: selectedPage == "Chats",
+                    //   onTap: () {
+                    //     // Add chat navigation logic here
+                    //   },
+                    // ),
+
+                    // Customers
+                    Consumer<CustomerCareWebMainProvider>(
+                      builder: (context1, val, child) {
+                        return _buildNavigationItem(
+                          from: from ?? 'home',
+
+                          context: context,
+                          label: "Customers",
+                          icon: Icons.people_outline,
+                          isSelected: selectedPage == "Customers",
+                          onTap: () {
+                            val.resetFilters();
+                            val.clearDateFilters();
+                            val.resetActiveCusFilter();
+                            val.refreshCustomers();
+                            val.isActiveCustomerFilterBool = false;
+                            callNext(ActiveCustomersScreen(), context);
+                          },
+                        );
+                      }
+                    ),
+
+                    // Add Customer
+                    Consumer<SalesExecutiveProvider>(
+                      builder: (context26, salesProvider, child) {
+                        return _buildNavigationItem(
+                          from: from ?? 'home',
+
+                          context: context,
+                          label: "Add Customer",
+                          icon: Icons.person_add_outlined,
+                          isSelected: selectedPage == "Add Customer",
+                          onTap: () async {
+                            await carePro.getRegionsForAddNewCustomer();
+                            if (carePro.regionList.isNotEmpty) {
+                              salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+                              carePro.getCoupenProducts(carePro.regionList[0].regionName);
+                            }
+                            final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+                            final adminPro = Provider.of<AdminProvider>(context, listen: false);
+                            mobPro.clearAll();
+                            carePro.fetchAllProducts();
+                            carePro.fetchCoupons();
+                            carePro.changeTab(0);
+                            carePro.cleardata();
+                            carePro.jobrollSelectionFalse();
+                            carePro.fetchRoutes(context, carePro.regionList.first.regionName);
+                            carePro.fetchFiveGallonBottlePrice(carePro.regionList.first.regionName);
+                            carePro.fetchBottlePriceCalculation("0");
+                            carePro.fetchJobRolesForNewConnection();
+                            adminPro.getSuppliers();
+                            mobPro.setIsPrimaryWhatsapp(false);
+                            carePro.getCoupenProducts(carePro.regionList.first.regionName);
+                            callNext(const AddNewCustomerScreen(), context);
+                          },
+                        );
+                      }
+                    ),
+
+                    // Agreements
+                    Consumer<ServiceAgreementProvider>(
+                      builder: (context, servicePro, child) {
+                        return _buildNavigationItem(
+                          from: from ?? 'home',
+
+                          context: context,
+                          label: "Agreements",
+                          icon: Icons.description_outlined,
+                          isSelected: selectedPage == "Agreements",
+                          onTap: () async {
+                            servicePro.resetPendingFilters();
+                            servicePro.fetchActivityRegions();
+                            servicePro.initializeTabOptions(context, 'home');
+                            servicePro.fetchCountOfTotalAgreements("NEW", 'home', context);
+                            servicePro.fetchInitalPendingTasks("NEW", 'home', context);
+                            servicePro.isAgreementFilterBool = false;
+                            callNext(const ServiceAgremenScreen(fromWhere: 'home'), context);
+                          },
+                        );
+                      }
+                    ),
+
+                    // Call Logs
+                    _buildNavigationItem(
+                      from: from ?? 'home',
+                      context: context,
+                      label: "Call Logs",
+                      icon: Icons.phone_outlined,
+                      isSelected: selectedPage == "Call Logs",
+                      onTap: () {
+                        callNext(CallLoggs(fromWhere: 'home'), context);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            ),
+          ),
+        );
+      }
+    );
+  }
+
+  Widget _buildNavigationItem({
+    required BuildContext context,
+    required String label,
+    required IconData icon,
+    required bool isSelected,
+    required VoidCallback onTap,
+    required String from,
+
+    bool showBadge = false,
+    int? badgeCount,
+  }) {
+    // Determine colors based on 'from' parameter
+    Color itemColor;
+    if (from == 'home') {
+      // Home: white for both selected and unselected
+      itemColor = Colors.white;
+    } else if (from == 'Table') {
+      // Table: blue if selected, grey if unselected
+      itemColor = isSelected ? Colors.blue : Colors.grey;
+    } else {
+      // Default fallback
+      itemColor = isSelected ? selectedItemColor : unselectedItemColor;
+    }
+    
+    return InkWell(
+      onTap: onTap,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            color: itemColor,
+            size: 20,
+          ),
+          SizedBox(width: 8),
+          Text(
+            label,
+            style: TextStyle(
+              color: itemColor,
+              fontSize: 16,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+          if (showBadge && badgeCount != null && badgeCount > 0)
+            Container(
+              margin: EdgeInsets.only(left: 8),
+              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: Colors.red,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                '$badgeCount',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
