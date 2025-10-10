@@ -24,6 +24,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:developer';
 import '../../../Constants/my_functions.dart';
+import '../../../Models/bulk_change_model.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Customer Care (Web)/Controllers/activityLogsProvider.dart';
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
@@ -52,6 +53,8 @@ class AdminProvider with ChangeNotifier {
     getBuildingDetails();
     getRegionsForAdmin();
     getCustomerType();
+    _initializeDummyData();
+
     // getStaffDetails();
     getProductCategories();
     getProductsPriceByCategory();
@@ -11690,26 +11693,13 @@ class AdminProvider with ChangeNotifier {
     try {
       //  Step 1: Build filters
       final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
-            ? null
-            : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
-        'ADDED_BY_NAME': (salesExecutiveQuery == null ||
-            salesExecutiveQuery == "Sales Executive")
-            ? null
-            : salesExecutiveQuery,
-        'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
-            customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
-        'DELIVERY_DAY': (serviceDayQuery == null ||
-            serviceDayQuery == "Service Day") ? null : serviceDayQuery,
-        'CUSTOMER_STATUS': (statusQuery == null || statusQuery == "Status")
-            ? null
-            : statusQuery,
-        'DSR_BOTTLES': (dsrBottlesQuery?.isEmpty ?? true)
-            ? null
-            : dsrBottlesQuery,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+        'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == "Sales Executive") ? null : salesExecutiveQuery,
+        'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+        'DELIVERY_DAY': (serviceDayQuery == null || serviceDayQuery == "Service Day") ? null : serviceDayQuery,
+        'CUSTOMER_STATUS': (statusQuery == null || statusQuery == "Status") ? null : statusQuery,
+        'DSR_BOTTLES': (dsrBottlesQuery?.isEmpty ?? true) ? null : dsrBottlesQuery,
       };
 
       List<String> filtersList = [];
@@ -11937,16 +11927,10 @@ class AdminProvider with ChangeNotifier {
     try {
       //  Step 1: Build filters
       final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
-            ? null
-            : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
-        'ADDED_BY_NAME': (salesExecutiveQuery == null ||
-            salesExecutiveQuery == 'Staff Name') ? null : salesExecutiveQuery,
-        'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
-            customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+        'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name') ? null : salesExecutiveQuery,
+        'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
       };
 
       List<String> filtersList = [];
@@ -11959,15 +11943,12 @@ class AdminProvider with ChangeNotifier {
         }
       });
 
-      //  Step 2: Date filter
-      if (fromDate != null && toDate != null) {
-        filtersList.add(
-          'ENQUIRY_DATE >= ${fromDate
-              .millisecondsSinceEpoch} AND ENQUIRY_DATE <= ${toDate
-              .millisecondsSinceEpoch}',
-        );
-      }
 
+      if (fromDate != null && toDate != null) {
+        final from = fromDate.millisecondsSinceEpoch;
+        final to = toDate.millisecondsSinceEpoch;
+        filtersList.add('ENQUIRY_DATE >= $from AND ENQUIRY_DATE <= $to');
+      }
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
       if (filters == null && (queryText == null || queryText
           .trim()
@@ -11985,7 +11966,7 @@ class AdminProvider with ChangeNotifier {
         query: queryText?.trim() ?? "",
         hitsPerPage: newEnquiryPageSize,
         page: page,
-        // filters: filters,
+        filters: filters,
       );
 
       final response = await _enquiry.search(
@@ -12010,11 +11991,11 @@ print("sssssssssssssssssssssss");
     }
   }
 
-  void refreshNewEnquiryReport(BuildContext context) {
-    onRegionNewEnquiryChanged('Region');
-    setSelectedRouteForCustomerReport('Route');
-    updateSelectedValue('Staff Name');
-    setSelecteedCustomerTypeForCustomerReport('Customer Type');
+  void refreshNewEnquiryReport() {
+    selectedRegionForCustomerReport='';
+    _selectedRouteNoForReport='';
+    selectedValueforreport='';
+    selectedCustomerTypeForReport='';
     fromEnquiryReportDate = null;
     toEnquiryReportDate = null;
     enquirySearchController.clear();
@@ -12321,8 +12302,9 @@ print("sssssssssssssssssssssss");
   }) async {
     try {
       // Build a map of filters with non-null values
-      final filterableFields = <String, String?>{
+      final filterableFields = <String, dynamic?>{
         'CALL_TYPE': callType !,
+        'CALLED_STATUS':"Completed",
         'REGION': (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
         'CUSTOMER_CATEGORY': (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
         'ROUTE': (routeNumber != null && routeNumber.trim().isNotEmpty&&routeNumber != "Route") ? routeNumber : null,
@@ -12338,13 +12320,10 @@ print("sssssssssssssssssssssss");
         }
       });
 
-      //  Step 2: Date filter
       if (fromDate != null && toDate != null) {
-        filtersList.add(
-          'CREATED_AT >= ${fromDate
-              .millisecondsSinceEpoch} AND CREATED_AT <= ${toDate
-              .millisecondsSinceEpoch}',
-        );
+        final from = fromDate.millisecondsSinceEpoch;
+        final to = toDate.millisecondsSinceEpoch;
+        filtersList.add('CREATED_AT >= $from AND CREATED_AT <= $to');
       }
       final filters = filtersList.join(' AND ');
 
@@ -12537,9 +12516,9 @@ print("sssssssssssssssssssssss");
     }
   }
   void refreshShiftedCustomerReport() {
-    onRegionNewEnquiryChanged('Region');
-    setSelectedRouteForCustomerReport('Route');
-    setSelecteedCustomerTypeForCustomerReport('Customer Type');
+    selectedRegionForCustomerReport='';
+    _selectedRouteNoForReport='';
+    selectedCustomerTypeForReport='';
     fromEnquiryReportDate = null;
     toEnquiryReportDate = null;
     shiftedCustomerSearchController.clear();
@@ -12724,6 +12703,145 @@ print("sssssssssssssssssssssss");
     } catch (e) {
       print('❌ Error generating Excel: $e');
     }
+  }
+  ///bulk change section
+  List<BulkChangeItem> _allItems = [];
+  List<BulkChangeItem> _filteredItems = [];
+
+
+  List<BulkChangeItem> get items => _filteredItems;
+
+  void _initializeDummyData() {
+    _allItems = [
+      BulkChangeItem(
+        fromRegion: 'Dubai',
+        toRegion: 'Dubai',
+        route: '107',
+        toRoute: '107',
+        location: 'Airport Road',
+        salesExecutive: 'Rashid',
+        salesman: 'Rashid',
+        building: 'Royal',
+        serviceDayFrom: 'Monday, Tuesday',
+        serviceDayTo: 'Wednesday',
+        date: '20/05/2025',
+      ),
+      BulkChangeItem(
+        fromRegion: 'Abu Dhabi',
+        toRegion: 'Abu Dhabi',
+        route: '108',
+        toRoute: '109',
+        location: 'Airport Road',
+        salesExecutive: 'Rashid',
+        salesman: 'Rashid',
+        building: 'Royal',
+        serviceDayFrom: 'Monday, Tuesday',
+        serviceDayTo: 'Wednesday',
+        date: '20/05/2025',
+      ),
+      BulkChangeItem(
+        fromRegion: 'Sharjah',
+        toRegion: 'Sharjah',
+        route: '107',
+        toRoute: '107',
+        location: 'Airport Road',
+        salesExecutive: 'Salman',
+        salesman: 'Salman',
+        building: 'Royal',
+        serviceDayFrom: 'Monday, Tuesday',
+        serviceDayTo: 'Wednesday',
+        date: '20/05/2025',
+      ),
+    ];
+    _filteredItems = List.from(_allItems);
+  }
+
+  void selectRegion(String region) {
+    _selectedRegion = region;
+    _applyFilters();
+    notifyListeners();
+  }
+
+  void updateSearch(String query) {
+    _searchQuery = query.toLowerCase();
+    _applyFilters();
+  }
+
+  void _applyFilters() {
+    _filteredItems = _allItems.where((item) {
+      final matchesRegion =
+          _selectedRegion == 'All' || item.fromRegion == _selectedRegion;
+      final matchesSearch = _searchQuery.isEmpty ||
+          item!.fromRegion.toLowerCase().contains(_searchQuery) ||
+          item.route.toLowerCase().contains(_searchQuery);
+      return matchesRegion && matchesSearch;
+    }).toList();
+    notifyListeners();
+  }
+
+  void performBulkChange() {
+    // Mock function for "Change" button
+    debugPrint('Bulk Change triggered for ${_filteredItems.length} items.');
+  }
+  // Dropdown selected values
+  String selectedRegionFrom = 'Dubai';
+  String selectedRouteFrom = '107';
+  String selectedLocationFrom = 'Airport Road';
+  String selectedSalesmanFrom = 'Rashid';
+  String selectedBuildingFrom = 'Royal';
+  String selectedServiceDayFrom = 'Monday';
+
+  String selectedRegionTo = 'Dubai';
+  String selectedRouteTo = '107';
+  String selectedLocationTo = 'Airport Road';
+  String selectedSalesmanTo = 'Rashid';
+  String selectedBuildingTo = 'Royal';
+  String selectedServiceDayTo = 'Thursday';
+
+  // Dummy data for dropdowns
+  List<String> serviceDays = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Saturday',
+    'Sunday'
+  ];
+
+  // For Search, Refresh, Change button functionality placeholders
+  void search() {
+    debugPrint("Search triggered ✅");
+  }
+
+
+
+  void change() {
+    debugPrint("Change triggered ⚙️");
+  }
+
+  // Update dropdown selections
+  void selectValue(String field, String value) {
+    switch (field) {
+      case 'regionFrom':
+        selectedRegionFrom = value;
+        break;
+      case 'routeFrom':
+        selectedRouteFrom = value;
+        break;
+      case 'serviceDayFrom':
+        selectedServiceDayFrom = value;
+        break;
+      case 'regionTo':
+        selectedRegionTo = value;
+        break;
+      case 'routeTo':
+        selectedRouteTo = value;
+        break;
+      case 'serviceDayTo':
+        selectedServiceDayTo = value;
+        break;
+    }
+    notifyListeners();
   }
   ///
 
@@ -13378,7 +13496,7 @@ print("sssssssssssssssssssssss");
     selectedRegionForCustomerReport = '';
     selectedCustomerStatus='';
     selectedCustomerTypeForReport = '';
-    updateSelectedValue('Sales Executive');
+    selectedValueforreport='';
     selectedServiceDayForReport = '';
     fromCustomerReportDate = null;
     toCustomerReportDate = null;

@@ -35,7 +35,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
   final ValueNotifier<CustomerDetailsModel?> customerNotifier = ValueNotifier(null);
   @override
   Widget build(BuildContext context) {
-    print("dddddddddddddddd ${summaryData.first.filledfivegallonbottle}");
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
@@ -1043,7 +1043,9 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
 /// commented yasar
-      floatingActionButton: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+      floatingActionButton:customerData.customerStatus=="CANCEL"?
+          const SizedBox.shrink()
+          : Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
           builder: (context12,salesmanPro,salesmanHomePro,child) {
             return from!="Sales Manager"?
             Container(

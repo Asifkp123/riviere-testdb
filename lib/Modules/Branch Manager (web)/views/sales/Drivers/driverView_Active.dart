@@ -9,70 +9,18 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Driver%20GM/W
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
+import '../../../../Cashier(Web)/Controllers/casher_controller.dart';
+import '../../../../Cashier(Web)/Views/cashier_homescreen.dart';
+import '../../../../Cashier(Web)/models/searchRoute_Model.dart';
+import '../../../../Driver/Provider/Driver_provider.dart';
+import '../../../../Store Operator/modals/class.dart';
+import '../../../Providers/branch_manager_provider.dart';
+import '../Provider/branchManager_sales_provider.dart';
 import '../Sales Executives/Widgets/cards.dart';
-
-final List<Product> petBottlesData = [
-  const Product(
-    image: 'assets/petBottles/petBottle.png',
-    text: '220 ml x 1 Carton',
-    count: '4000',
-    amount: 2000,
-  ),
-  const Product(
-    image: 'assets/petBottles/petBottle.png',
-    text: '330 ml x 24 Pcs',
-    count: '4000',
-    amount: 2000,
-  ),
-  const Product(
-    image: 'assets/petBottles/petBottle.png',
-    text: '500 ml x 24 Pcs',
-    count: '4000',
-    amount: 2000,
-  ),
-  const Product(
-    image: 'assets/petBottles/petBottle.png',
-    text: '1.5 Ltr x 12 Pcs',
-    count: '4000',
-    amount: 2000,
-  ),
-];
-
-final List<Product> accessoriesData = [
-  const Product(
-    image: 'assets/hot&Cool Dispenser.png',
-    text: 'Hot & Cool Dispenser',
-    count: '350',
-    amount: 2000,
-  ),
-  const Product(
-    image: 'assets/bottleRak.png',
-    text: 'Bottle Rak',
-    count: '350',
-    amount: 2000,
-  ),
-  const Product(
-    image: 'assets/icons/miniwaterdispenser.png',
-    text: 'Mini Water Dispenser',
-    count: '350',
-    amount: 2000,
-  ),
-  const Product(
-    image: 'assets/manual pump.png',
-    text: 'Manual Pump',
-    count: '350',
-    amount: 2000,
-  ),
-  const Product(
-    image: 'assets/Tissue.png',
-    text: 'Tissue 1*5 150 double ply',
-    count: '350',
-    amount: 2000,
-  ),
-];
 
 class DriverViewActive extends StatelessWidget {
   DriverViewActive({super.key});
@@ -82,7 +30,6 @@ class DriverViewActive extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
-    String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<BranchProvider>(builder: (context, branchValue, child) {
@@ -93,7 +40,7 @@ class DriverViewActive extends StatelessWidget {
               children: [
                 sizedBoxHT16,
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 17),
+                  padding: const EdgeInsets.symmetric(horizontal: 17),
                   child: Container(
                     height: 65,
                     padding: const EdgeInsets.symmetric(
@@ -137,7 +84,7 @@ class DriverViewActive extends StatelessWidget {
                           ),
                         ),
                         sizedBoxWT15,
-                        Text_Widget(
+                        const Text_Widget(
                           text: "Driver",
                           fontSize: 18,
                           fontweight: FontWeight.w600,
@@ -149,7 +96,7 @@ class DriverViewActive extends StatelessWidget {
                 ),
                 sizedBoxHT13,
                 Padding(
-                  padding: EdgeInsets.symmetric(
+                  padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 4,
                   ),
@@ -163,7 +110,7 @@ class DriverViewActive extends StatelessWidget {
                             color: CupertinoColors.inactiveGray
                                 .withOpacity(0.34))),
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: SingleChildScrollView(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.start,
@@ -171,370 +118,299 @@ class DriverViewActive extends StatelessWidget {
                           children: [
                             // view container...............
                             sizedBoxHT16,
-                            SizedBox(
-                              height: 180,
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Left Profile Container
-                                  Expanded(
-                                    flex: 2,
-                                    child: Container(
-                                      width: 650,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                          color: CupertinoColors.inactiveGray
-                                              .withOpacity(0.34),
-                                        ),
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(15),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            // Profile Info Row
-                                            Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
+                            Consumer<BranchManagerProvider>(
+                                builder: (context12,bmPro,child) {
+                                return SizedBox(
+                                  height: 180,
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      // Left Profile Container
+                                      Expanded(
+                                        flex: 2,
+                                        child: Container(
+                                          width: 650,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(10),
+                                            border: Border.all(
+                                              color: CupertinoColors.inactiveGray
+                                                  .withOpacity(0.34),
+                                            ),
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(15),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                // Profile Image
-                                                Container(
-                                                  height: 85,
-                                                  width: 85,
-                                                  decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            20),
-                                                    image: DecorationImage(
-                                                      image: AssetImage(
-                                                          "assets/images/personimg.png"),
-                                                      fit: BoxFit.cover,
+                                                // Profile Info Row
+                                                Row(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    // Profile Image
+                                                    Container(
+                                                      height: 85,
+                                                      width: 85,
+                                                      decoration: BoxDecoration(
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                                20),
+                                                        image: const DecorationImage(
+                                                          image: AssetImage(
+                                                              "assets/images/personimg.png"),
+                                                          fit: BoxFit.cover,
+                                                        ),
+                                                      ),
                                                     ),
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 15),
-                                                // Profile Details
-                                                Expanded(
-                                                  child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
+                                                    const SizedBox(width: 15),
+                                                    // Profile Details
+                                                    Expanded(
+                                                      child: Column(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
                                                         children: [
-                                                          Text(
-                                                            "Ahsan Abdullah",
-                                                            style: TextStyle(
-                                                              fontSize: 14,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                              color:
-                                                                  Colors.black,
+                                                          Row(
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .spaceBetween,
+                                                            children: [
+                                                              Text(
+                                                                bmPro.driverItem.staffName,
+                                                                style: const TextStyle(
+                                                                  fontSize: 14,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                  color:
+                                                                      Colors.black,
+                                                                ),
+                                                              ),
+                                                              InkWell(
+                                                                onTap: () {},
+                                                                child: Image.asset(
+                                                                  "assets/images/edits.png",
+                                                                  height: 24,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                          const SizedBox(height: 8),
+                                                          RichText(
+                                                            text: TextSpan(
+                                                              children: [
+                                                                TextSpan(
+                                                                  text: "EMP ID ",
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    fontSize: 10,
+                                                                    color:
+                                                                        Colors.grey,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                  ),
+                                                                ),
+                                                                TextSpan(
+                                                                  text: bmPro.driverItem.staffEmployeeId,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    fontSize: 12,
+                                                                    color:
+                                                                        Colors.blue,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w600,
+                                                                  ),
+                                                                ),
+                                                              ],
                                                             ),
                                                           ),
-                                                          InkWell(
-                                                            onTap: () {},
-                                                            child: Image.asset(
-                                                              "assets/images/edits.png",
-                                                              height: 24,
+                                                          const SizedBox(height: 4),
+                                                          Text(
+                                                            bmPro.driverItem.staffPhoneNumber,
+                                                            style: const TextStyle(
+                                                              fontSize: 10,
+                                                              fontWeight:
+                                                                  FontWeight.w400,
+                                                              color: Colors.grey,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(height: 4),
+                                                          Text(
+                                                            bmPro.driverItem.staffEmiratesId,
+                                                            style: const TextStyle(
+                                                              fontSize: 10,
+                                                              fontWeight:
+                                                                  FontWeight.w400,
+                                                              color: Colors.grey,
                                                             ),
                                                           ),
                                                         ],
                                                       ),
-                                                      const SizedBox(height: 8),
-                                                      RichText(
-                                                        text: TextSpan(
-                                                          children: [
-                                                            TextSpan(
-                                                              text: "EMP ID ",
-                                                              style: GoogleFonts
-                                                                  .poppins(
-                                                                fontSize: 10,
-                                                                color:
-                                                                    Colors.grey,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w400,
-                                                              ),
-                                                            ),
-                                                            TextSpan(
-                                                              text: "1030",
-                                                              style: GoogleFonts
-                                                                  .poppins(
-                                                                fontSize: 12,
-                                                                color:
-                                                                    Colors.blue,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                      const SizedBox(height: 4),
-                                                      Text(
-                                                        "055 7483347",
-                                                        style: TextStyle(
-                                                          fontSize: 10,
-                                                          fontWeight:
-                                                              FontWeight.w400,
-                                                          color: Colors.grey,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(height: 4),
-                                                      Text(
-                                                        "EID 784 9876 12345671",
-                                                        style: TextStyle(
-                                                          fontSize: 10,
-                                                          fontWeight:
-                                                              FontWeight.w400,
-                                                          color: Colors.grey,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            const SizedBox(height: 15),
-                                            // Route Info Row
-                                            Row(
-                                              children: [
-                                                // In charge Route Container
-                                                Container(
-                                                  padding: EdgeInsets.symmetric(
-                                                      horizontal: 15,
-                                                      vertical: 6),
-                                                  decoration: BoxDecoration(
-                                                    color: Color(0xFFDBF3FF),
-                                                    borderRadius:
-                                                        BorderRadius.only(
-                                                      topRight:
-                                                          Radius.circular(26),
-                                                      bottomRight:
-                                                          Radius.circular(26),
                                                     ),
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      Text(
-                                                        "In charge Route",
-                                                        style: TextStyle(
-                                                          fontSize: 10,
-                                                          color:
-                                                              Color(0xFF2C3F7E),
-                                                          fontWeight:
-                                                              FontWeight.w400,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(width: 5),
-                                                      Container(
-                                                        padding: EdgeInsets
-                                                            .symmetric(
-                                                                horizontal: 10,
-                                                                vertical: 4),
-                                                        decoration:
-                                                            BoxDecoration(
-                                                          color: Colors.white,
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(18),
-                                                        ),
-                                                        child: Text(
-                                                          "102",
-                                                          style: TextStyle(
-                                                            fontSize: 12,
-                                                            fontWeight:
-                                                                FontWeight.w400,
-                                                            color: Colors.black,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
+                                                  ],
                                                 ),
-                                                const Spacer(),
-                                                // Communication Buttons
+                                                const SizedBox(height: 15),
+                                                // Route Info Row
                                                 Row(
+                                                  mainAxisAlignment: MainAxisAlignment.start,
                                                   children: [
-                                                    Image.asset(
-                                                      'assets/whatsAppButton.png',
-                                                      height: 32,
-                                                    ),
-                                                    const SizedBox(width: 8),
-                                                    Image.asset(
-                                                      'assets/callButton.png',
-                                                      height: 32,
+                                                    // In charge Route Container
+                                                    Container(
+                                                      padding: const EdgeInsets.symmetric(
+                                                          horizontal: 15,
+                                                          vertical: 6),
+                                                      decoration: const BoxDecoration(
+                                                        color: Color(0xFFDBF3FF),
+                                                        borderRadius:
+                                                            BorderRadius.only(
+                                                          topRight:
+                                                              Radius.circular(26),
+                                                          bottomRight:
+                                                              Radius.circular(26),
+                                                        ),
+                                                      ),
+                                                      child: Row(
+                                                        children: [
+                                                          const Text(
+                                                            "In charge Route",
+                                                            style: TextStyle(
+                                                              fontSize: 10,
+                                                              color:
+                                                                  Color(0xFF2C3F7E),
+                                                              fontWeight:
+                                                                  FontWeight.w400,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(width: 5),
+                                                          Container(
+                                                            padding: const EdgeInsets
+                                                                .symmetric(
+                                                                    horizontal: 10,
+                                                                    vertical: 4),
+                                                            decoration:
+                                                                BoxDecoration(
+                                                              color: Colors.white,
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(18),
+                                                            ),
+                                                            child: Text(
+                                                              bmPro.driverItem.staffRoute.first,
+                                                              style: const TextStyle(
+                                                                fontSize: 12,
+                                                                fontWeight:
+                                                                    FontWeight.w400,
+                                                                color: Colors.black,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
                                                     ),
                                                   ],
                                                 ),
                                               ],
                                             ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 40),
-                                  // Right Side Containers
-                                  Expanded(
-                                      flex: 1,
-                                      child: GridView(
-                                        shrinkWrap: true,
-                                        gridDelegate:
-                                            SliverGridDelegateWithFixedCrossAxisCount(
-                                                crossAxisCount: 2,
-                                                mainAxisExtent: 80,
-                                                crossAxisSpacing: 10,
-                                                mainAxisSpacing: 10),
-                                        children: [
-                                          buildColumn(
-                                              "Sales Report",
-                                              "assets/icons/report.png",
-                                              double.infinity,
-                                              context,
-                                              () {}),
-                                          buildColumn(
-                                              "Customers",
-                                              "assets/icons/report.png",
-                                              double.infinity,
-                                              context,
-                                              () {}),
-                                          buildColumn(
-                                              "Phone Orders",
-                                              "assets/icons/phoneorder.png",
-                                              double.infinity,
-                                              context,
-                                              () {}),
-                                        ],
-                                      )),
-                                ],
-                              ),
-                            ),
-                            Row(
-                              children: [
-                                Expanded(
-                                  flex: 4,
-                                  child: Container(
-                                      height: 110,
-                                      child: Expanded(
-                                          child: HorizontalCalendar(staffRegionId: '',))),
-                                ),
-                                SizedBox(
-                                  width: 23,
-                                ),
-                                Expanded(
-                                  flex: 1,
-                                  child: Column(
-                                    children: [
-                                      InkWell(
-                                        onTap: () => branchValue
-                                            .fromDatePickerDriverBM(context),
-                                        child: Container(
-                                          // width: 170,
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 13, horizontal: 16),
-                                          decoration: BoxDecoration(
-                                              color: Colors.transparent,
-                                              borderRadius:
-                                                  BorderRadius.circular(14),
-                                              border: Border.all(
-                                                  color: CupertinoColors
-                                                      .inactiveGray
-                                                      .withOpacity(0.34),
-                                                  width: 1)),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              branchValue.selectedFromDateDriverBM !=
-                                                      null
-                                                  ? Text(DateFormat(
-                                                          'dd/MM/yyyy')
-                                                      .format(branchValue
-                                                          .selectedFromDateDriverBM!))
-                                                  : Text("From Date",
-                                                      style:
-                                                          GoogleFonts.poppins(
-                                                        color: grey5454,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                        fontSize: 14,
-                                                      )),
-                                              const Icon(
-                                                Icons.calendar_month,
-                                                color: grey5454,
-                                              ),
-                                            ],
                                           ),
                                         ),
                                       ),
-                                      sizedBoxHT15,
-                                      InkWell(
-                                        onTap: () => branchValue
-                                            .toDatePickerDriverBM(context),
-                                        child: Container(
-                                          // width: 170,
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 13, horizontal: 16),
-                                          decoration: BoxDecoration(
-                                              color: Colors.transparent,
-                                              borderRadius:
-                                                  BorderRadius.circular(14),
-                                              border: Border.all(
-                                                  color: CupertinoColors
-                                                      .inactiveGray
-                                                      .withOpacity(0.34),
-                                                  width: 1)),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              branchValue.selectedToDateDriverBM !=
-                                                      null
-                                                  ? Text(DateFormat(
-                                                          'dd/MM/yyyy')
-                                                      .format(branchValue
-                                                          .selectedToDateDriverBM!))
-                                                  : Text("To Date",
-                                                      style:
-                                                          GoogleFonts.poppins(
-                                                        color: grey5454,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                        fontSize: 14,
-                                                      )),
-                                              const Icon(
-                                                Icons.calendar_month,
-                                                color: grey5454,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
+                                      const SizedBox(width: 40),
+                                      // Right Side Containers
+                                      Expanded(
+                                          flex: 1,
+                                          child: Consumer<BranchManagerProvider>(
+                                              builder: (context5,bmPro,child) {
+                                              return GridView(
+                                                shrinkWrap: true,
+                                                gridDelegate:
+                                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                                        crossAxisCount: 2,
+                                                        mainAxisExtent: 80,
+                                                        crossAxisSpacing: 10,
+                                                        mainAxisSpacing: 10),
+                                                children: [
+                                                  buildColumn(
+                                                      "Sales Report",
+                                                      "assets/icons/report.png",
+                                                      double.infinity,
+                                                      context,
+                                                          () async {
+                                                        BranchManagerSalesProvider bmSalesProvider=Provider.of<BranchManagerSalesProvider>(context,listen: false);
+
+                                                        DateTime day = DateTime.now();
+                                                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                                                        CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
+                                                        cashierProvider.setDriverSelected(true);
+                                                        SearchRouteAndSEModel searchedModel = SearchRouteAndSEModel(
+                                                          '', '', '', '', 0.0, [], '', '', '', 'Driver',
+                                                        );
+                                                        bmSalesProvider.fetchCreditAmount(bmPro.driverItem.staffId,bmPro.driverItem.staffRoute.first);
+                                                        bmSalesProvider.fetchTotalPaidCreditAmount(bmPro.driverItem.staffRoute.first);
+                                                        cashierProvider.fetchCreditAmount(bmPro.driverItem.staffId);
+                                                        callNext(CashierHomeScreen(docId: bmPro.driverItem.staffId, fromWhere: 'BRANCH_MANAGER',
+                                                          regionId: '', routeNumber: '',searchedModel: searchedModel,
+                                                          queryId: '', cashierId: '', staffName: '', routeList: '',
+                                                          staffJobRole: 'Driver',), context);
+                                                        await cashierProvider.fetchSeOrRouteSalesReport(bmPro.driverItem.staffId,
+                                                            firstDate, endDate,isSalesmenRequired: false);
+
+                                                      }),
+                                                  // buildColumn(
+                                                  //     "Customers",
+                                                  //     "assets/icons/report.png",
+                                                  //     double.infinity,
+                                                  //     context,
+                                                  //     () {}),
+                                                  buildColumn(
+                                                      "Phone Orders",
+                                                      "assets/icons/phoneorder.png",
+                                                      double.infinity,
+                                                      context,
+                                                      () {
+
+                                                      }),
+                                                ],
+                                              );
+                                            }
+                                          )),
                                     ],
                                   ),
-                                ),
-                              ],
+                                );
+                              }
                             ),
 
                             sizedBoxHT18,
-                            Bottlestatus_GM_Widget(
-                                showDamagedSection: true,
-                                title: '5 Gallon Bottles - 50',
-                                filledCount: '30',
-                                emptyCount: '20',
-                                damagedCount: '0'),
-                            sizedBoxHT18,
+                            Consumer<DriverProvider>(
+                                builder: (context12,driverPro,child) {
+                                  final status = driverPro.driverCurrentStatus;
+                                  if (status == null) {
+                                    return const Center(
+                                      child: SizedBox(
+                                          width: 30,
+                                          height: 30,
+                                          child: CircularProgressIndicator(color: blue2C3F,)),
+                                    ); // or a placeholder widget
+                                  }
+                                return Column(
+                                  children: [
+                                    Bottlestatus_GM_Widget(
+                                        showDamagedSection: true,
+                                        title: '5 Gallon Bottles',
+                                        filledCount: '${driverPro.driverCurrentStatus!.filledFiveGallonStock}',
+                                        emptyCount:'${driverPro.driverCurrentStatus!.emptyFiveGallonStock}',
+                                        damagedCount:  '${driverPro.totalDamagedCountHome}',),
+                                    sizedBoxHT18,
+                                    _buildMainContent(context, width, height),
+                                  ],
+                                );
+                              }
+                            ),
 
-                            _buildMainContent(context, width, height),
                           ],
                         ),
                       ),
@@ -566,52 +442,51 @@ class DriverViewActive extends StatelessWidget {
   }
 
   Widget _buildProductList(double width, double height) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: width / 80,
-        vertical: width / 80,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFFEBEBEB)),
-      ),
-      child: Column(
-        children: [
-          // _buildProductSection(
-          //   title: "Five Gallon Bottle",
-          //   products: [
-          //     const Product(
-          //       image: 'assets/bottle_Img.png',
-          //       text: 'Five Gallon Bottle',
-          //       count: '2000',
-          //       amount: 40000,
-          //     ),
-          //   ],
-          //   width: width,
-          //   height: height,
-          // ),
-          const SizedBox(height: 15),
-          _buildProductSection(
-            title: "Pet Bottles",
-            products: petBottlesData,
-            width: width,
-            height: height,
+    return  Consumer<DriverProvider>(
+        builder: (context12,driverPro,child) {
+        return Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: width / 80,
+            vertical: width / 80,
           ),
-          const SizedBox(height: 15),
-          _buildProductSection(
-            title: "Accessories",
-            products: accessoriesData,
-            width: width,
-            height: height,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: const Color(0xFFEBEBEB)),
           ),
-        ],
-      ),
+          child: Column(
+            children: [
+              _buildSectionHeader(),
+              const SizedBox(height: 15),
+              _buildProductSection(
+                title: "Pet Bottles",
+                products:  driverPro.driverCurrentStatus!.petBottles,
+                width: width,
+                height: height,
+              ),
+              const SizedBox(height: 15),
+              _buildProductSection(
+                title: "Accessories",
+                products: driverPro.driverCurrentStatus!.accessories,
+                width: width,
+                height: height,
+              ),
+              const SizedBox(height: 15),
+              _buildProductSection(
+                title: "Others",
+                products: driverPro.driverCurrentStatus!.others,
+                width: width,
+                height: height,
+              ),
+            ],
+          ),
+        );
+      }
     );
   }
 
   Widget _buildProductSection({
     required String title,
-    required List<Product> products,
+    required List<StockItem> products,
     required double width,
     required double height,
   }) {
@@ -625,7 +500,22 @@ class DriverViewActive extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildSectionHeader(),
+      Row(
+      children: [
+      Expanded(
+      flex: 2,
+        child: Text(title,
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: Color(0xFF545454),
+                fontWeight: FontWeight.w500,
+                fontSize: 15,
+              ),
+            )),
+      ),
+
+      ],
+    ),
           const SizedBox(height: 10),
           ListView.builder(
             shrinkWrap: true,
@@ -651,42 +541,30 @@ class DriverViewActive extends StatelessWidget {
               style: GoogleFonts.poppins(
                 textStyle: const TextStyle(
                   color: Color(0xFF545454),
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
                 ),
               )),
         ),
         Expanded(
           child: Center(
-            child: Text('Quantity',
+            child: Text('Stock',
                 style: GoogleFonts.poppins(
                   textStyle: const TextStyle(
                     color: Color(0xFF545454),
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
                   ),
                 )),
           ),
         ),
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: Text('Amount',
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
-                )),
-          ),
-        ),
+
       ],
     );
   }
 
   Widget _buildProductRow({
-    required Product product,
+    required StockItem product,
     required double width,
     required double height,
   }) {
@@ -699,14 +577,14 @@ class DriverViewActive extends StatelessWidget {
             child: Row(
               children: [
                 _buildProductImage(
-                  product.image,
+                  product.productImage,
                   width: width,
                   height: height,
                 ),
-                Text(product.text,
+                Text(product.name,
                     style: GoogleFonts.poppins(
                       textStyle: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 15,
                         fontWeight: FontWeight.w500,
                       ),
                     )),
@@ -715,29 +593,17 @@ class DriverViewActive extends StatelessWidget {
           ),
           Expanded(
             child: Center(
-              child: Text(product.count,
+              child: Text('${product.stock}',
                   style: GoogleFonts.poppins(
                     textStyle: const TextStyle(
                       color: Colors.black,
                       fontWeight: FontWeight.w600,
-                      fontSize: 14,
+                      fontSize: 15,
                     ),
                   )),
             ),
           ),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Text('${product.amount.toStringAsFixed(0)} AED',
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  )),
-            ),
-          ),
+
         ],
       ),
     );
@@ -764,8 +630,8 @@ class DriverViewActive extends StatelessWidget {
         ],
         color: Colors.white,
       ),
-      child: Image.asset(
-        image,
+      child: Image.network(
+        "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$image" ,
         fit: BoxFit.contain,
       ),
     );

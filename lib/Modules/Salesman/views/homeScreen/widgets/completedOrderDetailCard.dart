@@ -15,9 +15,10 @@ import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../models/SalesManPhoneOrderModel.dart';
 
 class CompletedOrderDetailCard extends StatelessWidget {
-  final String DeliveredTime,addedById,addedByName,addedByPhone;
+  final String DeliveredTime,addedById,addedByName,addedByPhone,fromWhere;
   SalesManPhoneOrderModel customerData;
-   CompletedOrderDetailCard({super.key, required this.DeliveredTime ,required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone});
+   CompletedOrderDetailCard({super.key, required this.DeliveredTime ,required this.customerData,required this.addedById,
+     required this.addedByName,required this.addedByPhone,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -27,8 +28,12 @@ class CompletedOrderDetailCard extends StatelessWidget {
       builder: (context58,salesmanPro,child) {
         return InkWell(
           onTap: () async {
-            await salesmanPro.fetchPhoneOrderCompletedDetails(context,customerData.customerId, customerData.phoneOrderId, addedByPhone, addedById, addedByName,);
-          },
+            if(fromWhere!='BRANCH_MANAGER') {
+              await salesmanPro.fetchPhoneOrderCompletedDetails(
+                context, customerData.customerId, customerData.phoneOrderId,
+                addedByPhone, addedById, addedByName,);
+            }
+            },
           child: Container(
             width: width / 1.08,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),

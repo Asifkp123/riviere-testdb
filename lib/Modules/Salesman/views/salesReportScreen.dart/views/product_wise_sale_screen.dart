@@ -22,6 +22,7 @@ class ProductWiseSaleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -186,7 +187,71 @@ class ProductWiseSaleScreen extends StatelessWidget {
                               );
                             }
                         ),
-
+                        const SizedBox(height: 5),
+                        Text_Widget(
+                          text: 'Coupons',
+                          fontSize: font14,
+                          fontweight: wt600,
+                        ),
+                        const SizedBox(
+                          height: 13,
+                        ),
+                        Consumer2<SalesManProvider,SaleReportScreenProvider>(
+                          builder: (context, provider,salesReportPro, child) {
+                            return ListView.builder(
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: provider.couponsDataList.length,
+                              shrinkWrap: true,
+                              itemBuilder: (BuildContext context, int index) {
+                                final coupon = provider.couponsDataList[index];
+                                final soldQuantity = salesReportPro.getCouponSoldQuantity(coupon.couponId);
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                  margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                  width: width / 1.1,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(15),
+                                    color: whiteFFFF,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        height: 40,
+                                        width: 40,
+                                        margin: EdgeInsets.only(right: 10),
+                                        padding: EdgeInsets.all(6),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(10),
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color: grey0D0D,
+                                              blurRadius: 1,
+                                              spreadRadius: 1,
+                                            ),
+                                          ],
+                                          color: whiteFFFF,
+                                        ),
+                                        child: Image.network(coupon.couponImage,scale: 3,),
+                                      ),
+                                      Text_Widget(
+                                        text: coupon.couponName,
+                                        fontSize: font14,
+                                        textOverflow: TextOverflow.ellipsis,
+                                      ),
+                                      const Spacer(),
+                                      Text_Widget(
+                                        text: '$soldQuantity',
+                                        fontSize: font16,
+                                        fontweight: wt600,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                        sizedBoxHT25,
                       ],
                     ):Center(child: Image.asset('assets/loading.gif', scale: 4.5,))  ;
                   }

@@ -2512,6 +2512,11 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
+  late StaffDetailsClass driverItem;
+  setSelectedDriverDetails(StaffDetailsClass item){
+    driverItem=item;
+    notifyListeners();
+  }
   void searchDriver(String query) {
 
     final lowerQuery = query.toLowerCase();
