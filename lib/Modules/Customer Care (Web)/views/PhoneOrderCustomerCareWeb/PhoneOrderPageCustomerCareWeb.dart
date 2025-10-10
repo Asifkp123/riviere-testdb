@@ -72,13 +72,7 @@ class _PhoneOrderPageCustomerCareWebState extends State<PhoneOrderPage_CustomerC
       child: Consumer<AdminProvider>(builder: (context2, admin, child) {
         return Consumer<CustomerCareWebMainProvider>(
             builder: (context1, value, child) {
-              print("📱 PhoneOrderPage BUILD - isEdit=${widget.isEdit}");
-              print("📱 PhoneOrderPage BUILD - isEdit=${widget.routeId}");
-              print("📱 _selectedDate1111111111: ${value.selectedDate}");
-              print("📱 messageController: ${value.messageController.text}");
-              print("📱 radioVal: ${value.radioVal}");
-              print("📱 isUrgentOrderSelected: ${value.isUrgentOrderSelected}");
-              print("📱 selectedProductsForCC count: ${value.selectedProductsForCC.length}");
+
               if (value.selectedProductsForCC.isNotEmpty) {
                 for (int i = 0; i < value.selectedProductsForCC.length; i++) {
                   print("📱 Product ${i}: ${value.selectedProductsForCC[i].productName}, Controller: '${value.selectedProductsForCC[i].proQuantity.text}'");
@@ -151,7 +145,7 @@ class _PhoneOrderPageCustomerCareWebState extends State<PhoneOrderPage_CustomerC
                                 ),
                                 TextFormField(
                                   controller: value14.messageController,
-                                  readOnly: true,
+                                  // readOnly: true,
                                   decoration: InputDecoration(
                                     hintText: "",
                                     border: OutlineInputBorder(

@@ -1457,6 +1457,8 @@ int selectedCustomerDsrBottles=0;
             transactionBytes,
             returnDate,
           data["remark"]?.toString() ??"-",
+          data["SELECTED_CHANNEL"]?.toString() ??"-",
+
 
         ));
 
