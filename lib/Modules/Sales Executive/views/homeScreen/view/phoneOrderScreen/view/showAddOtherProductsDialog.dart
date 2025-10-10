@@ -125,7 +125,30 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                     width: 88,
                                     child: TextField(
                                     controller: controller,
-                                    focusNode: priceFocusNode,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                                        TextInputFormatter.withFunction((oldValue, newValue) {
+                                          if (newValue.text.isEmpty) return newValue;
+
+                                          final text = newValue.text;
+
+                                          // Allow "1" (could be typing "10")
+                                          if (text == "1") return newValue;
+
+                                          final value = double.tryParse(text);
+                                          if (value == null) return oldValue;
+
+                                          // Check range 8-10
+                                          if (value < 8 || value > 10) {
+                                            return oldValue;
+                                          }
+
+                                          return newValue;
+                                        }),
+                                      ],
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 12,
+                                    ),
                                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                     textAlign: TextAlign.right,
                                     decoration: InputDecoration(
@@ -140,22 +163,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                         salesmanPro.setEditedPrice(item.productId, newPrice, updateController: false);
                                       }
                                     },
-                                    onEditingComplete: () {
-                                      double? newPrice = double.tryParse(controller.text);
-
-                                      if (newPrice == null || newPrice < 8) newPrice = 8;
-                                      if (newPrice > 10) newPrice = 10;
-
-                                      // Update the controller with the clamped value
-                                      controller.text = newPrice.toStringAsFixed(1);
-                                      controller.selection = TextSelection.fromPosition(
-                                        TextPosition(offset: controller.text.length),
-                                      );
-
-                                      salesmanPro.setEditedPrice(item.productId, newPrice, updateController: true);
-                                      priceFocusNode.unfocus();
-                                    },
-                                                                ),
+                                       ),
                                   );
                                 }
                               )
