@@ -516,7 +516,11 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'Customer Consumption Report',
               selected: sidebarProvider.selectedReportIndex == 3,
-              onTap: () => sidebarProvider.setSelectedReportIndex(3),
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(3);
+                adminPro.clearCustomerConsumptionReportModelReports();
+                adminPro.fetchInitialCustomerConsumptionReport();
+                },
             ),
             ReportSidebarItemForAdmin(
               label: 'Deposit Report',
