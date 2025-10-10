@@ -16,7 +16,9 @@ class PendingOrdersList extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String userDesignation;
-  PendingOrdersList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userDesignation});
+  String fromWhere;
+  PendingOrdersList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone
+    ,required this.userDesignation,required this.fromWhere});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -48,6 +50,7 @@ class PendingOrdersList extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
             itemBuilder: (context, index) => PendingOrderDetailCard_PhoneOrder(
+              fromWhere: fromWhere,
               customerName: salesmanPro.filterSaleManPhoneOrdersList[index].customerName,
               addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
               customerData: salesmanPro.filterSaleManPhoneOrdersList[index], userDesignation: userDesignation,),

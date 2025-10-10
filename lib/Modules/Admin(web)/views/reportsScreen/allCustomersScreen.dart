@@ -39,7 +39,6 @@ class AllCustomersScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
     final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     return Scaffold(
       backgroundColor: clFFFFFF,

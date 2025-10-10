@@ -47,6 +47,8 @@ import '../LoginScreen/loginScreen.dart';
 import '../addStaffScreen/StaffListScreen.dart';
 import '../addSupplierScreen/addSupplierScreen.dart';
 import '../addZoneScreen.dart';
+import '../bulk_change/bulk_change_screen.dart';
+import '../bulk_change/change_screen.dart';
 import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
 import '../customersScreen/customerScreen.dart';
 import '../dispenserQRcode/dispenserQRcodeScreen.dart';
@@ -133,6 +135,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
          return AddZoneScreen(addedBy: widget.addedByName,);
        }),
       Dsrclearanceforadmin(),
+       BulkChangeScreen(),
 
 
     ];

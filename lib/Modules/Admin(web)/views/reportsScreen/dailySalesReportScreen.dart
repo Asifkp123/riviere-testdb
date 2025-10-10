@@ -165,6 +165,31 @@ class DailySalesReportScreen extends StatelessWidget {
 
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
+    if (rows.isEmpty) {
+      return Consumer<AdminProvider>(
+        builder: (context,v,child) {
+          return SizedBox(
+            child: v.isLoadingRegionsDeliveries? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                        child:const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(color: blue0DED,
+                        // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                        ),
+                        )),
+            ):Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Text(
+                'No Data Found!',
+                style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)
+            ),
+          ),
+          );
+        }
+      );
+    }
     var width = MediaQuery.of(context).size.width;
     final columnWidths = <int, TableColumnWidth>{
       0: const FixedColumnWidth(50),

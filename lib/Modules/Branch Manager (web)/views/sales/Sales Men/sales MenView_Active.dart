@@ -433,21 +433,21 @@ class SalesMenviewActive extends StatelessWidget {
                                                         firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                                                         salesPro.buildingSearchClear();
                                                         salesPro.updatePhoneOrderDate(now);
-                                                        await salesPro.fetchPhoneOrdersForSalesMan(value.salesmanDetails.regionId!,
-                                                            value.salesmanDetails.staffJobRole,
-                                                            value.salesmanDetails.routeNumber.first??"",
-                                                            "PENDING",firstDate,endDate);
+
                                                         homeProvider.selectCategoryPhoneOrder('Pending');
                                                         callNext(PhoneOrderScreen(
                                                           addedByName: value.salesmanDetails.staffName,
                                                           addedById: value.salesmanDetails.staffId,
                                                           addedByPhone: value.salesmanDetails.staffPhone,
                                                           userRouteNumber: value.salesmanDetails.routeNumber.first,
-                                                          fromWhere: 'SALESMAN',
+                                                          fromWhere: 'BRANCH_MANAGER',
                                                           userDesignation: value.salesmanDetails.staffJobRole,
                                                         ), context);
                                                         await salesPro.markOrdersAsViewed(value.salesmanDetails.staffId);
-
+                                                        await salesPro.fetchPhoneOrdersForSalesMan(value.salesmanDetails.regionId!,
+                                                            value.salesmanDetails.staffJobRole,
+                                                            value.salesmanDetails.routeNumber.first??"",
+                                                            "PENDING",firstDate,endDate);
                                                       }),
                                                 ],
                                               );
