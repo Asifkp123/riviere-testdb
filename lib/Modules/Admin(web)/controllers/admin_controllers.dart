@@ -13378,7 +13378,7 @@ print("sssssssssssssssssssssss");
     selectedRegionForCustomerReport = '';
     selectedCustomerStatus='';
     selectedCustomerTypeForReport = '';
-    updateSelectedValue('Sales Executive');
+    selectedValueforreport='';
     selectedServiceDayForReport = '';
     fromCustomerReportDate = null;
     toCustomerReportDate = null;

@@ -10,11 +10,12 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart' hide DropdownButtonReportExample;
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 
+import '../../../../Constants/report_section_widgets.dart';
+import '../../../Branch Manager (web)/views/CRM/views/agentScreen/widgets/DropDouwnButtonExapmle.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../models/new_enquiry_report_model.dart';
 import 'allCustomersScreen.dart';
@@ -362,26 +363,27 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 16.0),
-                              Expanded(
-                                  flex: 1,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: DropdownButtonExample(
-                                      options: adminPro.regionListForRepost,
-                                      initialValue: adminPro.selectedRegionForCustomerReport,
-                                      onChanged: (region) => adminPro.onRegionNewEnquiryChanged(region),
-                                    ),
-                                  )),
+                              // Expanded(
+                              //     flex: 1,
+                              //     child: Container(
+                              //       decoration: BoxDecoration(
+                              //         borderRadius: BorderRadius.circular(30),
+                              //         boxShadow: [
+                              //           BoxShadow(
+                              //             color: Colors.grey.withOpacity(0.5),
+                              //             spreadRadius: 1,
+                              //             blurRadius: 2,
+                              //             offset: const Offset(0, 1),
+                              //           ),
+                              //         ],
+                              //       ),
+                              //       child: DropdownButtonExample(
+                              //         options: adminPro.regionListForRepost,
+                              //         initialValue: adminPro.selectedRegionForCustomerReport,
+                              //         onChanged: (region) => adminPro.onRegionNewEnquiryChanged(region),
+                              //       ),
+                              //     )),
+
                               SizedBox(width: 16.0),
                               Expanded(
                                   flex: 1,
