@@ -432,198 +432,208 @@ class PendingOrderDetailForDriver extends StatelessWidget {
 }
 
 // pending list for phone order
-class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-  String userDesignation;
-  SalesManPhoneOrderModel customerData;
-   PendingOrderDetailCard_PhoneOrder(
-      {super.key,
-        this.ordersCount,
-        this.customerName,
-        this.isFromSalesmanRoute = false,
-        required this.addedById,required this.addedByName,required this.addedByPhone,required this.userDesignation,required this.customerData
-      });
-  final List<String>? ordersCount;
-  final String? customerName;
-  final bool isFromSalesmanRoute;
+  class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
+    String addedById;
+    String addedByName;
+    String addedByPhone;
+    String userDesignation;
+    SalesManPhoneOrderModel customerData;
+    String fromWhere;
+     PendingOrderDetailCard_PhoneOrder(
+        {super.key,
+          this.ordersCount,
+          this.customerName,
+          this.isFromSalesmanRoute = false,
+          required this.addedById,required this.addedByName,required this.addedByPhone,required this.userDesignation,required this.customerData,required this.fromWhere
+        });
+    final List<String>? ordersCount;
+    final String? customerName;
+    final bool isFromSalesmanRoute;
 
-  @override
-  Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
-    SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
-    return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-        builder: (context12,salesmanPro,salesmanHomePro,child) {
-        return InkWell(
-          onTap: () async {
-            if (salesmanPro.customerDetailsLoading) {
-              showCustomSnackBar(context);
-              return;
-            }
-            salesmanPro.toggleDismiss();
-            salesmanPro.clearSaleDetailsControllers();
-            salesmanPro.clearExtraAgreementControllers();
-            salesmanPro.clearReturnControllers();
-            salesmanPro.clearLostControllers();
-            salesmanPro.clearCancelAgreement();
-            salesmanPro.notifyAgreementPdf(false);
-            var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId,);
-            if (customerDetailsModel != null) {
-              final prefs = await SharedPreferences.getInstance();
-              List<String>? staffRouteId = prefs.getStringList('routeId');
-              // salesmanPro.checkStockAvailable(staffRouteId!.first);
-              salesExecutivePro.clearCouponQRVariables();
-              salesExecutivePro.clearQrControllers();
-              salesmanPro.fetchPetBottlesAndTissue();
-              await salesmanPro.fetchPhoneOrderProducts(customerData.phoneOrderId);
-              salesmanPro.showOtherProducts(customerDetailsModel);
-              salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-              salesmanPro.notifySalesShowCount(customerDetailsModel);
+    @override
+    Widget build(BuildContext context) {
+      var height = MediaQuery.of(context).size.height;
+      var width = MediaQuery.of(context).size.width;
+      SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+      return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+          builder: (context12,salesmanPro,salesmanHomePro,child) {
+          return InkWell(
+            onTap: () async {
+              if(fromWhere!='BRANCH_MANAGER') {
+                if (salesmanPro.customerDetailsLoading) {
+                  showCustomSnackBar(context);
+                  return;
+                }
+                salesmanPro.toggleDismiss();
+                salesmanPro.clearSaleDetailsControllers();
+                salesmanPro.clearExtraAgreementControllers();
+                salesmanPro.clearReturnControllers();
+                salesmanPro.clearLostControllers();
+                salesmanPro.clearCancelAgreement();
+                salesmanPro.notifyAgreementPdf(false);
+                var customerDetailsModel = await salesmanPro.getCustomerDetails(
+                  customerData.customerId,);
+                if (customerDetailsModel != null) {
+                  final prefs = await SharedPreferences.getInstance();
+                  List<String>? staffRouteId = prefs.getStringList('routeId');
+                  // salesmanPro.checkStockAvailable(staffRouteId!.first);
+                  salesExecutivePro.clearCouponQRVariables();
+                  salesExecutivePro.clearQrControllers();
+                  salesmanPro.fetchPetBottlesAndTissue();
+                  await salesmanPro.fetchPhoneOrderProducts(
+                      customerData.phoneOrderId);
+                  salesmanPro.showOtherProducts(customerDetailsModel);
+                  salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                  salesmanPro.notifySalesShowCount(customerDetailsModel);
 
 
-              callNext(SalesDetailsScreen(
-                customerData: customerDetailsModel,
-                addedByPhone: addedByPhone,
-                addedById: addedById,
-                addedByName: addedByName, fromWhere: 'PHONE_ORDER', phoneOrderId: customerData.phoneOrderId, userDesignation: userDesignation, fromShiftLocation: '',), context,
-              );
-            }
-            else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Customer details not found')),
-              );
-            }
-            },
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(15),
-              color: whiteFFFF,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      //  constraints: BoxConstraints(maxWidth: width/1.8,),
-                      decoration: BoxDecoration(
-                        color: blueF3FF,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            CupertinoIcons.person,
-                            color: blue3F9D,
-                            size: 12,
-                          ),
-                          Padding(
-                            padding:
-                            const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                            child: Text_Widget(
-                              text: customerData.customerCategory,
-                              fontSize: font10,
-                              color: blue3F9D,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    Spacer(),
-                    customerData.deliveryTime.isNotEmpty?
-                    EditDeliveryTimeButton(deliveryTime: customerData.deliveryTime, customerId: customerData.customerId, phoneOrderId: customerData.phoneOrderId,)
-                        : UpdateDeliveryTimeButton(deliveryTime: customerData.deliveryTime, customerId: customerData.customerId, phoneOrderId: customerData.phoneOrderId)
-
-                    // else
-                      // EditDeliveryTimeButton()
-                      //     : UpdateDeliveryTimeButton()
-
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.corporate_fare_outlined,
-                          color: black0000,
-                          size: 24,
+                  callNext(SalesDetailsScreen(
+                    customerData: customerDetailsModel,
+                    addedByPhone: addedByPhone,
+                    addedById: addedById,
+                    addedByName: addedByName,
+                    fromWhere: 'PHONE_ORDER',
+                    phoneOrderId: customerData.phoneOrderId,
+                    userDesignation: userDesignation,
+                    fromShiftLocation: '',), context,
+                  );
+                }
+                else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Customer details not found')),
+                  );
+                }
+              }
+              },
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                color: whiteFFFF,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                        decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: SizedBox(
-                            width: width*.65,
-                            child: Text_Widget(
-                              text: customerData.buildingName,
-                              fontSize: font14,
-                              fontweight: wt500,
-                            ),
-                          ),
-                        )
-                      ],
-                    ),
-                 Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          if (customerData.dndStatus == "YES")
+                        child: Row(
+                          children: [
                             const Icon(
-                              Icons.remove_circle,
-                              size: 13.5,
-                              color: red30000,
+                              CupertinoIcons.person,
+                              color: blue3F9D,
+                              size: 12,
                             ),
-
-                          if (customerData.customerStatus == "VACATION")
-                            CircleAvatar(
-                              radius: 6,
-                              backgroundColor: yellowD200,
-                              child: Center(
-                                child: Image.asset(
-                                  'assets/icons/markVacation_Img.png',
-                                  color: whiteFFFF,
-                                  fit: BoxFit.cover,
-                                  scale: 6,
-                                ),
+                            Padding(
+                              padding:
+                              const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                              child: Text_Widget(
+                                text: customerData.customerCategory,
+                                fontSize: font10,
+                                color: blue3F9D,
                               ),
                             ),
+                          ],
+                        ),
+                      ),
 
+                      Spacer(),
+                      fromWhere=='BRANCH_MANAGER'?SizedBox():
+                      customerData.deliveryTime.isNotEmpty?
+                      EditDeliveryTimeButton(deliveryTime: customerData.deliveryTime, customerId: customerData.customerId, phoneOrderId: customerData.phoneOrderId,)
+                          : UpdateDeliveryTimeButton(deliveryTime: customerData.deliveryTime, customerId: customerData.customerId, phoneOrderId: customerData.phoneOrderId)
+
+                      // else
+                        // EditDeliveryTimeButton()
+                        //     : UpdateDeliveryTimeButton()
+
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.corporate_fare_outlined,
+                            color: black0000,
+                            size: 24,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: SizedBox(
+                              width: width*.65,
+                              child: Text_Widget(
+                                text: customerData.buildingName,
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ),
+                          )
                         ],
                       ),
-                    ),
-                  ],
-                ),
-                CustomerCardWidget(
-                  items: EnquiryModel.fromSalesManPhoneOrder(customerData),
-                  // customereName: customerName,
-                ),
-               sizedBoxHT5,
-                Align(
-                  alignment:Alignment.topLeft,child:
-                customerData.urgentOrder == "Yes"?
-                  Text_Widget(
-                  text: "Very urgent",
-                  fontSize: font14,
-                  fontweight: wt500,
-                  color: Colors.red,
-                ):const SizedBox.shrink()
-                ),
-              ],
+                   Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            if (customerData.dndStatus == "YES")
+                              const Icon(
+                                Icons.remove_circle,
+                                size: 13.5,
+                                color: red30000,
+                              ),
+
+                            if (customerData.customerStatus == "VACATION")
+                              CircleAvatar(
+                                radius: 6,
+                                backgroundColor: yellowD200,
+                                child: Center(
+                                  child: Image.asset(
+                                    'assets/icons/markVacation_Img.png',
+                                    color: whiteFFFF,
+                                    fit: BoxFit.cover,
+                                    scale: 6,
+                                  ),
+                                ),
+                              ),
+
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  CustomerCardWidget(
+                    items: EnquiryModel.fromSalesManPhoneOrder(customerData),
+                    // customereName: customerName,
+                  ),
+                 sizedBoxHT5,
+                  Align(
+                    alignment:Alignment.topLeft,child:
+                  customerData.urgentOrder == "Yes"?
+                    Text_Widget(
+                    text: "Very urgent",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: Colors.red,
+                  ):const SizedBox.shrink()
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      }
-    );
+          );
+        }
+      );
+    }
   }
-}
 
  // another 2 list ..........
 

@@ -534,6 +534,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                     InkWell(
                                       onTap: () async {
                                         carePro.fetchActivityRegions();
+                                        carePro.fetchAllActivitiesPhoneOrderCount();
+
                                         carePro.selectCategoryListing();
                                         // carePro.fetchInitalActivities("TICKET");
                                         carePro.fetchInitalActivities("PHONEORDER");

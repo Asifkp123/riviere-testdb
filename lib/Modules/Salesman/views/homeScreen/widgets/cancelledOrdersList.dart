@@ -19,7 +19,9 @@ class CancelledOrdersList extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  CancelledOrdersList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String fromWhere;
+  CancelledOrdersList({super.key,required this.addedById,required this.addedByName
+    ,required this.addedByPhone,required this.fromWhere});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -53,11 +55,21 @@ class CancelledOrdersList extends StatelessWidget {
               var item= salesmanPro.filterSaleManPhoneOrdersList[index];
               return InkWell(
                   onTap: () async {
-                    salesmanPro.toggleDismiss();
-                    var customerDetailsModel = await salesmanPro.getCustomerDetails(salesmanPro.filterSaleManPhoneOrdersList[index].customerId,);
-                    if (customerDetailsModel != null) {
-                      callNext(CancelSalesDetailsScreenForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-                        customerData:customerDetailsModel, cancelReason: item.cancelReason, addedDate: item.dateTime,), context);
+                    if(fromWhere!='BRANCH_MANAGER') {
+                      salesmanPro.toggleDismiss();
+                      var customerDetailsModel = await salesmanPro
+                          .getCustomerDetails(
+                        salesmanPro.filterSaleManPhoneOrdersList[index]
+                            .customerId,);
+                      if (customerDetailsModel != null) {
+                        callNext(CancelSalesDetailsScreenForPhoneOrder(
+                          addedByPhone: addedByPhone,
+                          addedById: addedById,
+                          addedByName: addedByName,
+                          customerData: customerDetailsModel,
+                          cancelReason: item.cancelReason,
+                          addedDate: item.dateTime,), context);
+                      }
                     }
                   },
                   child: CancelledOrderDetailCard(customerData: salesmanPro.filterSaleManPhoneOrdersList[index],));
@@ -73,7 +85,9 @@ class RescheduledOrdersList extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String userDesignation;
-  RescheduledOrdersList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userDesignation});
+  String fromWhere;
+  RescheduledOrdersList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone
+    ,required this.userDesignation,required this.fromWhere});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -107,11 +121,21 @@ class RescheduledOrdersList extends StatelessWidget {
               var item= salesmanPro.filterSaleManPhoneOrdersList[index];
               return InkWell(
                   onTap: () async {
-                    salesmanPro.toggleDismiss();
-                    var customerDetailsModel = await salesmanPro.getCustomerDetails(salesmanPro.filterSaleManPhoneOrdersList[index].customerId,);
-                    if (customerDetailsModel != null) {
-                      callNext(RescheduledSalesDetailsForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-                        customerData:customerDetailsModel, phoneOrderId: item.phoneOrderId, addedDate: item.dateTime,), context);
+                    if(fromWhere!='BRANCH_MANAGER') {
+                      salesmanPro.toggleDismiss();
+                      var customerDetailsModel = await salesmanPro
+                          .getCustomerDetails(
+                        salesmanPro.filterSaleManPhoneOrdersList[index]
+                            .customerId,);
+                      if (customerDetailsModel != null) {
+                        callNext(RescheduledSalesDetailsForPhoneOrder(
+                          addedByPhone: addedByPhone,
+                          addedById: addedById,
+                          addedByName: addedByName,
+                          customerData: customerDetailsModel,
+                          phoneOrderId: item.phoneOrderId,
+                          addedDate: item.dateTime,), context);
+                      }
                     }
                   },
                   child: RescheduledOrderCard(customerData: salesmanPro.filterSaleManPhoneOrdersList[index],));

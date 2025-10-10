@@ -443,7 +443,7 @@ class SalesMenviewActive extends StatelessWidget {
                                                           addedById: value.salesmanDetails.staffId,
                                                           addedByPhone: value.salesmanDetails.staffPhone,
                                                           userRouteNumber: value.salesmanDetails.routeNumber.first,
-                                                          fromWhere: 'SALESMAN',
+                                                          fromWhere: 'BRANCH_MANAGER',
                                                           userDesignation: value.salesmanDetails.staffJobRole,
                                                         ), context);
                                                         await salesPro.markOrdersAsViewed(value.salesmanDetails.staffId);

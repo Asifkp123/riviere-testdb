@@ -15,8 +15,10 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Controllers/pendingTasksProvider.dart';
+import '../../../Widgets/appbarWidget/navigation_row_widget.dart';
 import '../../../Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
 import '../../../modalClass/activityModel.dart';
+import '../../HomeScreen_CustomerCare.dart';
 
 
 // Main Pending Tasks Dashboard
@@ -51,38 +53,58 @@ class ActivitiesNewStructureDashboard extends StatelessWidget {
           const LeftSidebar(),
           // Main Content
           Consumer<CustomerCareWebMainProvider>(
-              builder: (context1, provider, child) {
-              return provider.thisPage.value == 'listing' ?
-                Expanded(
+            builder: (context1, provider, child) {
+              return Expanded(
                 child: Column(
                   children: [
-                    // Top Header
-                    const TopHeader(),
-                    // Status Summary Bar
-                    const StatusSummaryBar(),
-                    // Main Content Area
-                    Expanded(
-                      child: Container(
-                        margin: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.1),
-                              spreadRadius: 1,
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: const TasksListPanel(),
+                    const SizedBox(
+                      height: 60,
+                      child: NavigationRowWidget(
+                        backgroundColor: Colors.transparent,
+                        selectedItemColor: Colors.white,
+                        unselectedItemColor: Colors.white70,
+                        textColor: Colors.white,
+                        brandName: "Rivière",
+                        selectedPage: "Activities",
+                        padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                        brandSpacing: 50,
+                        from: "Table",
                       ),
                     ),
+                    provider.thisPage.value == 'listing'
+                      ? Expanded(
+                          child: Column(
+                            children: [
+                              // Top Header
+                              const TopHeader(),
+                              // Status Summary Bar
+                              const StatusSummaryBar(),
+                              // Main Content Area
+                              Expanded(
+                                child: Container(
+                                  margin: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.grey.withOpacity(0.1),
+                                        spreadRadius: 1,
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: const TasksListPanel(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : const Expanded(child: ActivitiesCallTypeDescription()),
                   ],
                 ),
-              )
-                  : const Expanded(child: ActivitiesCallTypeDescription());
+              );
             }
           ),
         ],
@@ -126,8 +148,13 @@ class LeftSidebar extends StatelessWidget {
                         child: InkWell(
                             onTap: () {
                               if(provider.thisPage.value == 'listing'){
-                                Navigator.pop(context);
-                              }
+                                Navigator.pushAndRemoveUntil(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => HomeScreen_CustomerCare(), // 👈 Replace with your page
+                                  ),
+                                      (route) => false, // removes all previous routes
+                                );                              }
                               else{
                                 provider.changeThisPageValue('listing');
 
@@ -508,7 +535,7 @@ class TopHeader extends StatelessWidget {
                   child: Center(
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton2<dynamic>(
-                        iconStyleData: IconStyleData(
+                        iconStyleData: const IconStyleData(
                           icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
                         ),
                         isExpanded: true,
@@ -574,7 +601,7 @@ class TopHeader extends StatelessWidget {
                   child: Center(
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton2<dynamic>(
-                        iconStyleData: IconStyleData(
+                        iconStyleData: const IconStyleData(
                           icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
                         ),
                         isExpanded: true,
@@ -726,7 +753,7 @@ class TopHeader extends StatelessWidget {
                         40, // Height
                         width / 125,
                         16, // Icon size
-                      ):SizedBox(),
+                      ):const SizedBox(),
                     ],
                   ),
                   Row(
@@ -780,7 +807,7 @@ class TopHeader extends StatelessWidget {
                         child: Container(
                           width:50,
                           height: 40,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             shape: BoxShape.circle,
                             color: blue3F9D,
                             // boxShadow: [

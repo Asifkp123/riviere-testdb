@@ -217,7 +217,7 @@ class CancelledOrderListWidget extends StatelessWidget {
           SizedBox(
             height: 14,
           ),
-          if (controller.isOrderListVisible) CompletedOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+          if (controller.isOrderListVisible) CompletedOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,fromWhere: '',),
         ],
       ),
     );
