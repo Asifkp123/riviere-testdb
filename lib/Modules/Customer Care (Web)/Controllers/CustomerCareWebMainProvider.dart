@@ -12639,6 +12639,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
 
     String? selectedStatus;
+    print(_selectedStatusForFilterActiveCustomer.toString());
+    print('_selectedStatusForFilterActiveCustomer');
     switch (_selectedStatusForFilterActiveCustomer) {
       case 'ACTIVE':
         selectedStatus = 'ACTIVE';
@@ -12726,6 +12728,107 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<void> fetchInitialCustomersBranchWise() async {
+    _isLoading = true;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('regionId').toString();
+
+    String? selectedStatus;
+    print(_selectedStatusForFilterActiveCustomer.toString());
+    print('_selectedStatusForFilterActiveCustomer');
+    switch (_selectedStatusForFilterActiveCustomer) {
+      case 'ACTIVE':
+        selectedStatus = 'ACTIVE';
+        break;
+      case 'INACTIVE':
+        selectedStatus = 'INACTIVE';
+        break;
+      case 'ON VACATION':
+        selectedStatus = 'VACATION';
+        break;
+      default:
+        selectedStatus = 'ACTIVE';
+        break;
+    }
+    try {
+      firestore.Query baseQuery = db.collection('CUSTOMERS')
+          .where("REGION_ID", isEqualTo: regionID)
+          .where("CUSTOMER_STATUS", isNotEqualTo: "PENDING");
+
+      final query = _searchQuery?.toLowerCase().trim() ?? '';
+      if (query.isNotEmpty) {
+        print("dfsdfgdfghdfghfdghf $_searchQuery");
+        baseQuery = baseQuery.where('SEARCHABLE_FIELD', arrayContains: query);
+        isActiveCustomerFilterBool = true;
+      }
+
+      if (selectedCustomerRegion.isNotEmpty &&
+          selectedCustomerRegion != "Select Region") {
+        baseQuery =
+            baseQuery.where("REGION", isEqualTo: selectedCustomerRegion);
+        isActiveCustomerFilterBool = true;
+      }
+
+      if (selectedCustomerRoute.isNotEmpty &&
+          selectedCustomerRoute != "Select Route") {
+        baseQuery =
+            baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedCustomerRoute);
+        isActiveCustomerFilterBool = true;
+      }
+
+      print(
+          "_selectedStatusForFilterActiveCustomer $_selectedStatusForFilterActiveCustomer");
+      if (_selectedStatusForFilterActiveCustomer != null &&
+          _selectedStatusForFilterActiveCustomer != 'Selected Status') {
+        // baseQuery = baseQuery.where("CUSTOMER_STATUS", isEqualTo: _selectedStatusForFilterActiveCustomer);
+        baseQuery =
+            baseQuery.where("CUSTOMER_STATUS", isEqualTo: selectedStatus);
+        isActiveCustomerFilterBool = true;
+      }
+
+      print(
+          " selectedFromDate $selectedFromDate    selectedToDate $selectedToDate ");
+      // Date filter
+      if (selectedFromDate != null && selectedToDate != null) {
+        baseQuery = baseQuery
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: selectedFromDate)
+            .where('ADDED_DATE',
+            isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
+        isActiveCustomerFilterBool = true;
+      }
+
+      ///for count status
+      await _fetchFilteredCounts();
+
+      firestore.Query dataQuery = baseQuery
+          .orderBy("ADDED_DATE", descending: true)
+          .limit(customerPageSize);
+
+      final snapshot = await dataQuery.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        customerPages = [snapshot.docs];
+        customerCurrentPageIndex = 0;
+        customerLastDocument = snapshot.docs.last;
+        await _processCustomers(snapshot.docs, customerCurrentPageIndex);
+      } else {
+        _allCustomers.clear();
+        customerList.clear();
+      }
+
+      final countSnap = await baseQuery.count().get();
+      customerDocCount = countSnap.count ?? 0;
+    } catch (e) {
+      print("Error fetching initial customers: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
 
   Future<void> fetchNextCustomers(BuildContext context) async {
     print("rtrrtrtrtr $customerLastDocument");
@@ -13351,6 +13454,20 @@ print("data['DSR_BOTTLES']");
     _selectedCustomerRoute = '';
     _selectedStatusForFilterActiveCustomer = null;
     await fetchInitialCustomers();
+  }
+
+  Future<void> refreshBmViewCustomers() async {
+    customerPages.clear();
+    customerCurrentPageIndex = 0;
+    customerLastDocument = null;
+    customerDocCount = 0;
+    _searchQuery = '';
+    searchCustomerCtrl.clear();
+    _selectedCustomerRegion = '';
+    _selectedCustomerRoute = '';
+    print(' CODE PRINTTTTT ');
+    setSelectedStatus('ACTIVE');
+    await fetchInitialCustomersBranchWise();
   }
 
   ///*******************************************///
