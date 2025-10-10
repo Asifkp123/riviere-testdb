@@ -777,7 +777,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                   children: [
                     // Header
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         InkWell(
                           onTap: () => Navigator.pop(context), // Go back
@@ -798,13 +798,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                           ),
                         ),
                         sizedBoxWT3,
-                        const Expanded(
-                          child: Text(
-                            "Add Customer",
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
+                        Text(
+                          "Add Customer",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         // InkWell(
@@ -826,9 +824,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         //     child: const Icon(Icons.close, size: 16),
                         //   ),
                         // ),
-                        const SizedBox(
+                        Spacer(),
+                        SizedBox(
+                          width: width * 0.8,
                           height: 60,
-                          child: NavigationRowWidget(
+                          child: const NavigationRowWidget(
                             backgroundColor: Colors.transparent,
                             selectedItemColor: Colors.white,
                             unselectedItemColor: Colors.white70,

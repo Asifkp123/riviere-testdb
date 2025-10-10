@@ -32,6 +32,7 @@ class ActiveCustomersScreen extends StatelessWidget {
     double basePadding = (screenWidth / 1920) * 10;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
     return  WillPopScope(
       onWillPop: () async{
         return false;
@@ -70,9 +71,10 @@ class ActiveCustomersScreen extends StatelessWidget {
                         color: black1111,
                       ),
                       const SizedBox(width: 10.0),
-                       const SizedBox(
+                        SizedBox(
+                         width: width * 0.6,
                         height: 60,
-                        child: NavigationRowWidget(
+                        child: const NavigationRowWidget(
                           backgroundColor: Colors.transparent,
                           selectedItemColor: Colors.white,
                           unselectedItemColor: Colors.white70,

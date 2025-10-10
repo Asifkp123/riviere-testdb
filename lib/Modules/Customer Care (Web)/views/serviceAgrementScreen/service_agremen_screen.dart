@@ -80,18 +80,48 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
         backgroundColor: whiteF7F7,
         body: Column(
           children: [
-            const SizedBox(
-              height: 60,
-              child: NavigationRowWidget(
-                backgroundColor: Colors.transparent,
-                selectedItemColor: Colors.white,
-                unselectedItemColor: Colors.white70,
-                textColor: Colors.white,
-                brandName: "Rivière",
-                selectedPage: "Agreements",
-                padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
-                brandSpacing: 50,
-                from: "Table",
+            Container(
+              height: 70,
+              color: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child: Row(
+                children: [
+                  IgnorePointer(
+                    ignoring: !_isLayoutReady,
+                    child: InkWell(
+                      onTap: _isLayoutReady ? () => back(context) : null,
+                      child: const Icon(
+                        Icons.arrow_back_ios_new,
+                        color: grey4F4F,
+                        size: 15,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Text_Widget(
+                    text: "Service Agreement",
+                    fontSize: 14,
+                    fontweight: FontWeight.w600,
+                    color: black1111,
+                  ),
+                  const SizedBox(width: 20),
+                  const Expanded(
+                    child: SizedBox(
+                      height: 60,
+                      child: NavigationRowWidget(
+                        backgroundColor: Colors.transparent,
+                        selectedItemColor: Colors.white,
+                        unselectedItemColor: Colors.white70,
+                        textColor: Colors.white,
+                        brandName: "Rivière",
+                        selectedPage: "Agreements",
+                        padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                        brandSpacing: 50,
+                        from: "Table",
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             Row(

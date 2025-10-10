@@ -236,3 +236,5 @@ If you're migrating from the old navigation bar:
 4. Use appropriate icons that match the functionality
 5. Consider using badges for important notifications
 6. Test the navigation bar on different screen sizes
+
+
