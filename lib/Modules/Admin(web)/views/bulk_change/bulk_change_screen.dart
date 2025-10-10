@@ -1,0 +1,317 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+
+class BulkChangeScreen extends StatelessWidget {
+  const BulkChangeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<AdminProvider>(context,listen: false);
+    final regions = ['All', 'Abu Dhabi', 'Dubai', 'Sharjah', 'Ajman', 'Al Ain'];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: clFFFFFF,
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xff0C0C0D).withValues(alpha: 0.05),
+            spreadRadius: -4,
+            blurRadius: 4,
+            offset: const Offset(0, 4),
+          ),
+          BoxShadow(
+            color: const Color(0xff0C0C0D).withValues(alpha: 0.10),
+            spreadRadius: -8,
+            blurRadius: 16,
+            offset: const Offset(0, 16),
+          ),
+        ],
+      ),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              buildHeader(),
+              sizedBoxHT10,
+              buildFilterRow( regions),
+              sizedBoxHT10,
+              Expanded(child: Container(
+                color: clFFFFFF,
+                padding: const EdgeInsets.all(8),
+                  child: buildList(provider))),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0,vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            "Bulk Change",
+            style: GoogleFonts.poppins(
+              fontSize: 22,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          ElevatedButton(
+            onPressed: (){
+
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: blue3F9D,
+              foregroundColor: blue3F9D,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(42),
+              ),
+              padding:
+              const EdgeInsets.symmetric(horizontal: 29, vertical: 14),
+            ),
+            child: Text(
+              "Change",
+              style: GoogleFonts.poppins(
+                fontSize: 19,
+                fontWeight: FontWeight.w500,
+                color: clFFFFFF,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildFilterRow( List<String> regions) {
+    return Consumer<AdminProvider>(
+      builder: (context,provider,child) {
+        return Container(
+          alignment: Alignment.centerLeft,
+          padding:
+          const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+          decoration: BoxDecoration(
+            color: whiteFFFF,
+            boxShadow: [
+              BoxShadow(
+                color: cl000000.withValues(alpha: 0.10),
+                spreadRadius: 0,
+                blurRadius: 15,
+                offset: const Offset(1, 4),
+              ),
+            ],
+          ),
+          child: Wrap(
+            spacing: 14,
+            runSpacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              ...regions.map((region) {
+                final isSelected = provider.selectedRegion == region;
+                return ChoiceChip(
+                  showCheckmark: false,
+                  padding: const EdgeInsets.all(10),
+                  label: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        region,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          color: isSelected
+                              ? clFFFFFF
+                              : (region == "All" ? black1111 : grey5454),
+                        ),
+                      ),
+                      if (isSelected) const SizedBox(width: 5),
+                      if (isSelected)
+                        Container(
+                          decoration: BoxDecoration(
+                            color: clFFFFFF.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          padding:
+                          const EdgeInsets.symmetric(horizontal: 11, vertical: 1),
+                          child: Text(
+                            "3",
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              color: clFFFFFF,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  selected: isSelected,
+                  onSelected: (_) => provider.selectRegion(region),
+                  selectedColor: const Color(0xff2C3F9D),
+                  backgroundColor: clFFFFFF,
+                  elevation: 4,
+                  shadowColor: const Color(0xff0C0C0D).withValues(alpha: 0.15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                    side: BorderSide(
+                      width: 1,
+                      color: isSelected ? const Color(0xff2C3F9D) : grey9B9B,
+                    ),
+                  ),
+                );
+              }),
+              Container(
+                height: 40,
+                width: 215,
+                decoration: BoxDecoration(
+                  color: clFFFFFF,
+                  borderRadius: BorderRadius.circular(30.0),
+                  border: Border.all(width: 0.86, color: const Color(0xff9b9b9b)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xff0C0C0D).withValues(alpha: 0.05),
+                      spreadRadius: -1,
+                      blurRadius: 4,
+                      offset: const Offset(0, 4),
+                    ),
+                    BoxShadow(
+                      color: const Color(0xff0C0C0D).withValues(alpha: 0.10),
+                      spreadRadius: -1,
+                      blurRadius: 4,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: TextField(
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    color: black1111,
+                  ),
+                  decoration: InputDecoration(
+                    contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    hintText: "Search here",
+                    hintStyle: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                      color: cl9B9B9B,
+                    ),
+                    prefixIcon: const Padding(
+                      padding: EdgeInsets.only(left: 10.0),
+                      child: Icon(Icons.search, color: black1111),
+                    ),
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                      borderRadius: BorderRadius.circular(30.0),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          )
+
+        );
+      }
+    );
+  }
+
+  Widget buildList(AdminProvider provider) {
+    if (provider.items.isEmpty) {
+      return Center(
+        child: Text(
+          "No results found!",
+          style: GoogleFonts.poppins(fontSize: 16, color: Colors.grey),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      itemCount: provider.items.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 16),
+      itemBuilder: (context, index) {
+        final item = provider.items[index];
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
+          decoration: BoxDecoration(
+            color: clFFFFFF,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color:greyEBEB,width: 1),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: buildColumn("From", item.fromRegion, item.route,
+                  item.location, item.salesExecutive, item.salesman, item.building, item.serviceDayFrom)),
+              sizedBoxWT20,
+              Expanded(child: buildColumn("To", item.toRegion, item.toRoute,
+                  item.location, item.salesExecutive, item.salesman, item.building, item.serviceDayTo)),
+              Text(
+                item.date,
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: grey5454,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget buildColumn(
+      String title,
+      String region,
+      String route,
+      String location,
+      String salesExecutive,
+      String salesman,
+      String building,
+      String serviceDay,
+      ) {
+    TextStyle bold = GoogleFonts.poppins(fontWeight: FontWeight.w500);
+    TextStyle normal = GoogleFonts.poppins(fontWeight: FontWeight.w400);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: bold.copyWith(fontSize: 16,fontWeight: FontWeight.w600,color: grey5454)),
+        const SizedBox(height: 10),
+        infoRow("Region", region, bold, normal),
+        infoRow("Route", route, bold, normal),
+        infoRow("Location", location, bold, normal),
+        infoRow("Sales Executive", salesExecutive, bold, normal),
+        infoRow("Salesman", salesman, bold, normal),
+        infoRow("Building", building, bold, normal),
+        infoRow("Service Day", serviceDay, bold, normal),
+      ],
+    );
+  }
+
+  Widget infoRow(String label, String value, TextStyle bold, TextStyle normal) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(label, style: normal.copyWith(color: grey5454,fontSize: 16)),
+          ),
+          Expanded(
+            child: Text(value, style: bold.copyWith(color: black1111,fontSize: 16)),
+          ),
+        ],
+      ),
+    );
+  }
+}

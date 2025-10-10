@@ -53,7 +53,7 @@ class appbarWithblue extends StatelessWidget {
                 fit: BoxFit.fill,
               )),
           child: Padding(
-            padding: const EdgeInsets.only(left: 15),
+            padding: const EdgeInsets.only(left: 50),
             child: Column(
               children: [
                   const NavigationRowWidget(

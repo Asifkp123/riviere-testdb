@@ -1104,6 +1104,8 @@ selectedRouteForVacationCustomer(String route){
           transactionBytes,
           returnDate,
           map["remark"]?.toString() ??"-",
+          map["SELECTED_CHANNEL"]?.toString() ??"-",
+
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");

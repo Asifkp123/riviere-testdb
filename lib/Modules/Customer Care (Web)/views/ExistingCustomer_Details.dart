@@ -358,6 +358,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               admin.clearSelectedStaffIDs();
                                               admin.fetchPhoneOrderJobRoles();
                                               admin.getCoupenProducts(region);
+                                              // Set current day as default delivery date
+                                              value.updateDate(DateTime.now());
 
                                               callNext(
                                                   PhoneOrderPage_CustomerCareWeb(region:region,
@@ -1425,14 +1427,7 @@ void markStorageDialog(BuildContext context, String customer) {
 //           },
 //         ),
 }
-class SelectableActionRow extends StatefulWidget {
-  @override
-  _SelectableActionRowState createState() => _SelectableActionRowState();
-}
-
-class _SelectableActionRowState extends State<SelectableActionRow> {
-  int _selectedIndex = 0; // Default to Call selected (index 0)
-
+class SelectableActionRow extends StatelessWidget {
   final List<Map<String, dynamic>> _actions = [
     {
       'iconAsset': 'assets/icons/laptop-phone-sync.png', // Replace with your asset path
@@ -1458,49 +1453,57 @@ class _SelectableActionRowState extends State<SelectableActionRow> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: List.generate(_actions.length, (index) {
-        final action = _actions[index];
-        final isSelected = _selectedIndex == index;
-        final color = isSelected ? Colors.blue : Colors.grey;
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context, provider, child) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: List.generate(_actions.length, (index) {
+            final action = _actions[index];
+            final isSelected = provider.selectedActionIndex == index;
+            final color = isSelected ? Colors.white : Colors.black;
 
-        return GestureDetector(
-          onTap: () {
-            setState(() {
-              _selectedIndex = index;
-            });
-          },
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(20.0),
-              border: Border.all(color: color.withOpacity(0.3)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  action['iconAsset'],
-                  width: 20,
-                  height: 20,
-                  color: color,
-                ),
-                SizedBox(width: 4.0),
-                Text(
-                  action['label'],
-                  style: TextStyle(
-                    color: color,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    fontSize: 12,
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 14.0),
+              child: GestureDetector(
+                onTap: () {
+                  provider.setSelectedActionIndex(index);
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                  decoration: BoxDecoration(
+                    // color: color.withOpacity(0.1),
+                    color: isSelected ? blue8ED0 : Colors.white,
+                    borderRadius: BorderRadius.circular(20.0),
+                    border: Border.all(
+                      color: isSelected ? blue8ED0 : Colors.white,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset(
+                        action['iconAsset'],
+                        width: 20,
+                        height: 20,
+                        color: color,
+                      ),
+                      SizedBox(width: 4.0),
+                      Text(
+                        action['label'],
+                        style: TextStyle(
+                          color: color,
+                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
+              ),
+            );
+          }),
         );
-      }),
+      },
     );
   }
 }
