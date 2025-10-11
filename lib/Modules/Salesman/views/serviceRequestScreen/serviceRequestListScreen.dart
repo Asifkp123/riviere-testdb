@@ -37,6 +37,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
   final String region;
   final String regionId;
   final String taskId;
+  final String fromWhere;
 
   const PendingTaskScreenForSalesMan({
     super.key,
@@ -47,6 +48,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
     required this.region,
     required this.regionId,
     required this.taskId,
+    required this.fromWhere,
   });
 
   @override
@@ -112,6 +114,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
             // }
             return Column(
               children: [
+                if(fromWhere=="SE")
                 Consumer<SalesExecutiveProvider>(
                   builder: (context3,salesEx,child) {
                     return InkWell(
@@ -166,7 +169,6 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                     );
                   }
                 ),
-
 
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8.0),
