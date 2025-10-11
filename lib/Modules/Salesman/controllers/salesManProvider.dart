@@ -2689,7 +2689,7 @@ if(fromWhere=="PHONE_ORDER"){
   soldFocBottles=0;
   numberOfCoupons=0;
   dsrReturnCount=0;
-  couponViewMore = true;
+  couponViewMore = false;
   isAgreementGenerated=false;
   checkGrandAmountEqual=false;
   for(var element in petBottlesWithTissueList){
@@ -3194,11 +3194,12 @@ notifyAgreementPdf(bool value){
      }else{
        salesMap.addAll({
          "DSR_BOTTLES":0,
+         "CONSUMPTION_STATUS":updateConsumptionStatus(customerData.fiveGallonBottle.deposit+customerData.fiveGallonBottle.facility,dsrSaleCount),
          "FILLED_FIVE_GALLON_BOTTLE": 0,
          "FOC_BOTTLES": 0,
        });
      }
-     print("jobrole.........."+userData["job_role"]);
+
      salesMap.addAll({
        "ADDED_BY_ID": userData["userId"] ?? "",
        "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -3749,6 +3750,7 @@ notifyAgreementPdf(bool value){
           debugPrint("Errors during processing: ${errors.join(', ')}");
         }
 
+        updateData["CONSUMPTION_STATUS"]=updateConsumptionStatus(totalFiveGallonBottle,dsrSaleCount);
         updateData["PRODUCTS"]=productMap;
         updateData["LAST_UPDATED"]=FieldValue.serverTimestamp();
         updateData["UPDATED_BY"]= key;
@@ -3771,6 +3773,12 @@ notifyAgreementPdf(bool value){
       rethrow;
     }
   }
+
+  String updateConsumptionStatus(int dsrBottles, int dsrSale) {
+    return (dsrSale < dsrBottles / 2) ? "LOW" : "NORMAL";
+  }
+
+
 
 // Helper method to add or update product
   void _addOrUpdateProduct(
