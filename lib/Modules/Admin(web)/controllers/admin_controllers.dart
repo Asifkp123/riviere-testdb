@@ -11640,16 +11640,16 @@ class AdminProvider with ChangeNotifier {
     try {
       final results = await searchAllCustomers(
         page: pageIndex,
-        // queryText: queryText,
-        // routeNumber: routeNumber,
+        queryText: queryText,
+        routeNumber: routeNumber,
         regionQuery: regionQuery,
-        // salesExecutiveQuery: salesExecutiveQuery,
-        // customerTypeQuery: customerTypeQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
         serviceDayQuery: serviceDayQuery,
-        // statusQuery: statusQuery,
-        // dsrBottlesQuery: dsrBottlesQuery!,
-        // fromDate: fromDate,
-        // toDate: toDate,
+        statusQuery: statusQuery,
+        dsrBottlesQuery: dsrBottlesQuery!,
+        fromDate: fromDate,
+        toDate: toDate,
       );
       assignSerialNumbers(results, start: pageIndex * customersPageSize + 1,
       );
