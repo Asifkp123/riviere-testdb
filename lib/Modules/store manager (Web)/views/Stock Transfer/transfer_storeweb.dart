@@ -2046,6 +2046,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                     // Continue Button
                     Row(
                       children: [
+
                         Expanded(
                             child: SecondaryButton_Widget(
                           text: 'Clear',

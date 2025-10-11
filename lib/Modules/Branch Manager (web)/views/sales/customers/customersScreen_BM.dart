@@ -6,6 +6,7 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'activeCustomersScreen_BM.dart';
 import 'inactiveCustomersScreen_BM.dart';
 
@@ -78,6 +79,9 @@ class FilterButtons extends StatelessWidget {
                     padding: const EdgeInsets.only(right: 8),
                     child: GestureDetector(
                       onTap: () {
+                        print(' RIJFRIFR ');
+                        final provider = Provider.of<CustomerCareWebMainProvider>(context);
+                        provider.refreshBmViewCustomers();
                         filterProvider.updateCustomerTab(category);
                       },
                       child: Container(

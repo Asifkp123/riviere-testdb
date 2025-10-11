@@ -1026,21 +1026,39 @@ class SalesDetailsScreen extends StatelessWidget {
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(24),
                     ),
-                    child: Column(
-                      children: [
-                        Row(
+                    child: Consumer<SalesManProvider>(
+                        builder: (context, salesManPro, child) {
+                        return Column(
                           children: [
-                            Text_Widget(
-                              text: 'Coupons ',
-                              fontSize: font16,
-                              fontweight: wt500,
-                              color: blue3F9D,
-                            )
-                          ],
-                        ),
-                        Consumer<SalesManProvider>(
-                          builder: (context, salesManPro, child) {
-                            return GridView.builder(
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: 'Coupons ',
+                                  fontSize: font16,
+                                  fontweight: wt500,
+                                  color: blue3F9D,
+                                ),
+                                IconButton(onPressed: (){
+                                  salesManPro.couponToggle();
+                                }, icon: Column(
+                                  children: [
+                                    salesManPro.couponViewMore?
+                                    const Icon(
+                                      Icons.keyboard_arrow_up_outlined,
+                                      color: blue3F9D,
+                                      size: 27,
+                                    ): const Icon(
+                                      Icons.keyboard_arrow_down_outlined,
+                                      color: blue3F9D,
+                                      size: 27,
+                                    ),
+                                  ],
+                                )),
+                              ],
+                            ),
+                            if(salesManPro.couponViewMore)
+                            GridView.builder(
                               physics: const NeverScrollableScrollPhysics(),
                               shrinkWrap: true,
                               itemCount: salesManPro.couponsDataList.length,
@@ -1145,10 +1163,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                   ),
                                 );
                               },
-                            );
-                          },
-                        )
-                      ],
+                            )
+                          ],
+                        );
+                      }
                     ),
                   ),
                   if(salesmanPro.bankTransferAmount>0)

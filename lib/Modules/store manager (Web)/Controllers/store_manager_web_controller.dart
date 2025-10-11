@@ -129,7 +129,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             for (var product in otherProducts) {
               Map<String, dynamic> productData = product as Map<String, dynamic>;
 
-              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle") {
+              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle" ||
+                  productData['productCategory'] == "Empty Gallon Damage Bottle") {
                 if (productData['quantity'] != null) {
                   _stockTransferDamageSum += (productData['quantity'] as num).toInt();
                 }
@@ -181,7 +182,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             for (var product in otherProducts) {
               Map<String, dynamic> productData = product as Map<String, dynamic>;
 
-              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle") {
+              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle" ||
+                  productData['productCategory'] == "Empty Gallon Damage Bottle") {
                 if (productData['quantity'] != null) {
                   _stockTransferDamageSum += (productData['quantity'] as num).toInt();
                 }
@@ -8055,6 +8057,60 @@ class StoreManagerWebProvider with ChangeNotifier {
             productData['remark'] = product.additionalController!.text;
           }
           unloadedProducts.add(productData);
+        }
+
+
+      }
+
+      if (hasUnloadedItems) {
+        for (var product in unloadedProductsWithQuantity) {
+          var productData = {
+            'productName': product.productName,
+            'productCategory': product.productCategory,
+            'productId': product.productId,
+            'quantity': int.parse(product.controller.text),
+            'transferType': 'UNLOADED',
+            'transferId': transferId,
+          };
+
+          if (product.productName == 'Others' &&
+              product.additionalController != null &&
+              product.additionalController!.text.isNotEmpty) {
+            productData['remark'] = product.additionalController!.text;
+          }
+          unloadedProducts.add(productData);
+        }
+
+        if (stockTransferData?.otherProducts != null) {
+          Map<String, dynamic> otherProducts = stockTransferData!.otherProducts as Map<String, dynamic>;
+
+          if (otherProducts.containsKey('UNLOADED')) {
+            List<dynamic> unloadedOthersFromUI = otherProducts['UNLOADED'] as List<dynamic>;
+
+            for (var product in unloadedOthersFromUI) {
+              if (product is Map &&
+                  (product['productCategory'] == 'Five Gallon Filled Damage Bottle' ||
+                      product['productCategory'] == 'Empty Gallon Damage Bottle')) {
+
+                var damageProductData = {
+                  'productName': product['productName'],
+                  'productCategory': product['productCategory'],
+                  'productId': product['productId'] ?? '',
+                  'quantity': product['quantity'],
+                  'transferType': 'UNLOADED',
+                  'transferId': transferId,
+                };
+
+                if (product['productName'] == 'Others' &&
+                    product['remark'] != null &&
+                    product['remark'].toString().isNotEmpty) {
+                  damageProductData['remark'] = product['remark'].toString();
+                }
+
+                unloadedProducts.add(damageProductData);
+              }
+            }
+          }
         }
       }
 
