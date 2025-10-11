@@ -3673,12 +3673,21 @@ notifyAgreementPdf(bool value){
         if(selectedSaleAgreements.contains(AgreementType.extra)){
           totalDsrBottles=totalFiveGallonBottle+extraFiveGallonFacilityQty+extraFiveGallonDepositQty;
           updateData["DSR_BOTTLES"]=totalDsrBottles;
-        }else if(selectedSaleAgreements.contains(AgreementType.returnAgreement)){
+        }
+        else if(selectedSaleAgreements.contains(AgreementType.returnAgreement)){
           totalDsrBottles=totalFiveGallonBottle-totalReturnBottles;
           updateData["DSR_BOTTLES"]=totalDsrBottles;
-        }else if(selectedSaleAgreements.contains(AgreementType.lost)){
+        }
+        else if(selectedSaleAgreements.contains(AgreementType.lost)){
           totalDsrBottles=totalFiveGallonBottle-totalLostBottles;
           updateData["DSR_BOTTLES"]=totalDsrBottles;
+        }
+        else{
+          if (isCancelAgreement == "YES"){
+            totalDsrBottles=totalFiveGallonBottle-cancelledFacilityFiveGallon+cancelledDepositFiveGallon;
+            updateData["DSR_BOTTLES"]=totalDsrBottles;
+          }
+
         }
 
         // Validate and process extra items
