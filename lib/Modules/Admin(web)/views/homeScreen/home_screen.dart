@@ -135,7 +135,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
          return AddZoneScreen(addedBy: widget.addedByName,);
        }),
       Dsrclearanceforadmin(),
-       BulkChangeScreen(),
+       ChangeScreen(),
 
 
     ];

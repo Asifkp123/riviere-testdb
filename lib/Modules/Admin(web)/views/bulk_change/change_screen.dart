@@ -1,71 +1,128 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/views/bulk_change/widgets.dart';
 
-class ChangeScreen extends StatelessWidget {
-  const ChangeScreen({super.key});
+import '../../models/adminModels.dart';
+import '../reportsScreen/serviceAgreementReportScreen.dart';
 
+class ChangeScreen extends StatelessWidget {
+   ChangeScreen({super.key});
   @override
   Widget build(BuildContext context) {
-    return Consumer<AdminProvider>(
-      builder: (context, provider, _) {
-        return Scaffold(
-          backgroundColor: Colors.white,
-          body: Padding(
-            padding: const EdgeInsets.all(20),
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Consumer<AdminProvider>(
+          builder: (context, provider, _) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 🔹 Header
                   Row(
                     children: [
                       const Icon(Icons.arrow_back),
-                      const SizedBox(width: 8),
+                      sizedBoxWT8,
                       Text(
                         "Change",
                         style: GoogleFonts.poppins(
-                            fontSize: 20, fontWeight: FontWeight.w600),
+                            fontSize: 22, fontWeight: FontWeight.w500,color: black1111),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-
-                  // 🔹 FROM SECTION
-                  Text("From",
-                      style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.w600, fontSize: 16)),
-                  const SizedBox(height: 10),
+                 sizedBoxHT18,
+                  Text("From", style: GoogleFonts.poppins(color: grey5454, fontWeight: FontWeight.w600, fontSize: 16)),
+                  sizedBoxHT10,
                   Wrap(
-                    spacing: 15,
-                    runSpacing: 15,
+                    crossAxisAlignment: WrapCrossAlignment.end,
+                    spacing: 10,
+                    runSpacing: 10,
                     children: [
-                      _field("Region",
+                      field("Region",
                           child: CustomPopupDropdown(
+                            width: 200,
+                              innerWidth: 133,
                               title: "Region",
-                              items: provider.regions,
-                              selectedValue: provider.selectedRegionFrom,
+                              items: provider.regionListForRepost,
+                              selectedValue: provider.selectedRegionForCustomerReport,
                               onSelect: (v) => provider.selectValue(
                                   'regionFrom', v))),
-                      _field("Route",
-                          child: _textField(provider.selectedRouteFrom)),
-                      _field("Location",
-                          child: _textField(provider.selectedLocationFrom)),
-                      _field("Sales Executive",
-                          child: _textField("Rashid")),
-                      _field("Salesman",
-                          child: _textField(provider.selectedSalesmanFrom)),
-                      _field("Building",
-                          child: _textField(provider.selectedBuildingFrom)),
-                      _field("Service Day",
+                      field("Route",
+                          child: textField(provider.selectedRouteFrom)),
+                      field("Location",
+                          child: textField(provider.selectedLocationFrom)),
+                      field("Sales Executive",
+                          child:CustomPopupDropdown2(
+                            title: "Sales Executive",
+                            width: 260,
+                            innerWidth: 240,
+                            items: const [
+                              {'id': '111', 'name': 'Ali'},
+                              {'id': '112', 'name': 'Rashid'},
+                              {'id': '113', 'name': 'Muhammed'},
+                              {'id': '114', 'name': 'Lukman'},
+                              {'id': '215', 'name': 'Muneer'},
+                              {'id': '219', 'name': 'Yusuf'},
+                              {'id': '225', 'name': 'Rafeeq'},
+                              {'id': '230', 'name': 'Anas'},
+                              {'id': '230', 'name': 'Anas'},
+                              {'id': '230', 'name': 'Anas'},
+                              {'id': '230', 'name': 'Anas'},
+                              {'id': '230', 'name': 'Anas'},
+                              {'id': '230', 'name': 'Anas'},
+                              {'id': '230', 'name': 'Anas'},
+                              {'id': '230', 'name': 'Anas'},
+                            ],
+                            selectedValue: {'id': '112', 'name': 'Rashid'},
+                            onSelect: (value) {
+                              print("Selected: ${value['id']} - ${value['name']}");
+                            },
+                          ),
+                      ),
+                      field("Salesman",
+                          child: textField(provider.selectedSalesmanFrom)),
+                      field("Building",
+                          child: textField(provider.selectedBuildingFrom)),
+                      field("Service Day",
                           child: CustomPopupDropdown(
+                              width: 210,
+                              innerWidth: 133,
                               title: "Service Day",
                               items: provider.serviceDays,
                               selectedValue: provider.selectedServiceDayFrom,
                               onSelect: (v) => provider.selectValue(
                                   'serviceDayFrom', v))),
+                      // 🔹 Search & Button
+                      ElevatedButton.icon(
+
+
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xff2C3F9D),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(25)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 15),
+                        ),
+                        onPressed:(){
+                          provider.fetchInitialCustomersReport(
+                            regionQuery: provider.selectedRegionForCustomerReport,
+                            serviceDayQuery: provider.selectedServiceDayFrom,
+
+                          );
+                        },
+                        icon: const Icon(Icons.search, color: Colors.white),
+                        label: Text("Search",
+                            style: GoogleFonts.poppins(color: Colors.white)),
+                      ),
+                      const SizedBox(width: 10),
+                      IconButton(
+                        onPressed: (){},
+                        icon: const Icon(Icons.refresh),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 30),
@@ -79,25 +136,29 @@ class ChangeScreen extends StatelessWidget {
                     spacing: 15,
                     runSpacing: 15,
                     children: [
-                      _field("Region",
+                      field("Region",
                           child: CustomPopupDropdown(
+                              width: 200,
+                              innerWidth: 133,
                               title: "Region",
                               items: provider.regions,
                               selectedValue: provider.selectedRegionTo,
                               onSelect: (v) =>
                                   provider.selectValue('regionTo', v))),
-                      _field("Route",
-                          child: _textField(provider.selectedRouteTo)),
-                      _field("Location",
-                          child: _textField(provider.selectedLocationTo)),
-                      _field("Sales Executive",
-                          child: _textField("Rashid")),
-                      _field("Salesman",
-                          child: _textField(provider.selectedSalesmanTo)),
-                      _field("Building",
-                          child: _textField(provider.selectedBuildingTo)),
-                      _field("Service Day",
+                      field("Route",
+                          child: textField(provider.selectedRouteTo)),
+                      field("Location",
+                          child: textField(provider.selectedLocationTo)),
+                      field("Sales Executive",
+                          child: textField("Rashid")),
+                      field("Salesman",
+                          child: textField(provider.selectedSalesmanTo)),
+                      field("Building",
+                          child: textField(provider.selectedBuildingTo)),
+                      field("Service Day",
                           child: CustomPopupDropdown(
+                              width: 200,
+                              innerWidth: 133,
                               title: "Service Day",
                               items: provider.serviceDays,
                               selectedValue: provider.selectedServiceDayTo,
@@ -107,39 +168,33 @@ class ChangeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
 
-                  // 🔹 Search & Buttons
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xff2C3F9D),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(25)),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 10),
-                        ),
-                        onPressed: provider.search,
-                        icon: const Icon(Icons.search, color: Colors.white),
-                        label: Text("Search",
-                            style: GoogleFonts.poppins(color: Colors.white)),
-                      ),
-                      const SizedBox(width: 10),
-                      IconButton(
-                        onPressed: (){},
-                        icon: const Icon(Icons.refresh),
-                      ),
-                    ],
-                  ),
+
                   const SizedBox(height: 20),
 
                   // 🔹 Table
-                  _buildDataTable(),
+                  _buildDataTable(
+                      convertCustomerReportToRows(provider.filterCustomersReportList), ),
+                  Consumer<AdminProvider>(builder: (context, va, child) {
+                    return Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: va.isLoadingCustomers
+                            ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            color: blue0DED,
+                            // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                          ),
+                        )
+                            : PaginationCustomerWidget());
+                  }),
+                  // _buildDataTable( convertCustomerReportToRows(provider.filterCustomersReportList),),
                   const SizedBox(height: 30),
 
                   Align(
                     alignment: Alignment.centerRight,
                     child: ElevatedButton(
+
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xff2C3F9D),
                         shape: RoundedRectangleBorder(
@@ -147,7 +202,13 @@ class ChangeScreen extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 30, vertical: 12),
                       ),
-                      onPressed: provider.change,
+                      onPressed: (){
+                        provider.changeCustomers(
+                            toRegion:provider.selectedRegionTo,
+                            toRoute:"404",
+                          toServiceDay: provider.selectedServiceDayTo
+                        );
+                      },
                       child: Text("Change",
                           style: GoogleFonts.poppins(
                               color: Colors.white,
@@ -157,41 +218,42 @@ class ChangeScreen extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-        );
-      },
+          );
+        }
+      ),
     );
   }
 
-  Widget _field(String title, {required Widget child}) {
+  Widget field(String title, {required Widget child}) {
     return SizedBox(
-      width: 220,
+      width: 260,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w400, fontSize: 13)),
-          const SizedBox(height: 4),
+              style: GoogleFonts.poppins(color: grey5454,
+                  fontWeight: FontWeight.w400, fontSize: 12)),
+          const SizedBox(height: 2),
           child,
         ],
       ),
     );
   }
 
-  Widget _textField(String value) {
+  Widget textField(String value) {
     return Container(
       height: 40,
       alignment: Alignment.centerLeft,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
-        color: Colors.white,
+        color: whiteF5F5,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.2),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
+            spreadRadius: 0,
+            color: cl000000.withValues(alpha: 0.04),
+            blurRadius: 15,
+            offset: const Offset(0, 0),
           ),
         ],
       ),
@@ -200,7 +262,27 @@ class ChangeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDataTable() {
+  List<List<String>> convertCustomerReportToRows(
+      List<CustomerReportModel> reports,
+      ) {
+    return reports.map((report) {
+      return [
+        report.serialNo?.toString() ?? '-',
+        report.region,
+        report.route,
+        report.customerCategory,
+        report.customerName,
+        report.customerId,
+        report.customerPhone,
+        report.serviceDay,
+        report.dsrBottles.toString(),
+        report.customerPrice.toString(),
+
+      ];
+    }).toList();
+  }
+
+  Widget _buildDataTable( List<List<String>> rows,) {
     final headers = [
       "SL",
       "Region",
@@ -214,21 +296,21 @@ class ChangeScreen extends StatelessWidget {
       "Price"
     ];
 
-    final rows = List.generate(8, (i) {
-      return [
-        "${i + 1}",
-        "Dubai",
-        "107",
-        "Residence",
-        "Aminah Zahir",
-        "J48759655",
-        "055 748 3347",
-        "Monday",
-        "5",
-        "6.5 AED"
-      ];
-    });
 
+    if (rows.isEmpty) {
+      return SizedBox(
+        width: double.infinity,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Text(
+                'No Data Found!',
+                style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)
+            ),
+          ),
+        ),
+      );
+    }
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey.shade300),
@@ -268,6 +350,72 @@ class ChangeScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+}
+class PaginationCustomerWidget extends StatelessWidget {
+  const PaginationCustomerWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        return FirestorePaginationWidget(
+          totalDocCount: provider.customersDocCount,
+          pageSize: provider.customersPageSize,
+          currentPageIndex: provider.customersCurrentPageIndex,
+          isLoading: provider.isLoadingCustomers,
+          callType: '',
+          onPageSelected: (pageIndex, callType) {
+            provider.fetchCustomersReportAtPage(
+              pageIndex,
+              // routeNumber: provider.selectedRouteNoForReport,
+              serviceDayQuery: provider.selectedServiceDayFrom,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              // dsrBottlesQuery: provider.dsrbottlecontroller.text,
+              // queryText: provider.searchControllerforCustomerReport.text,
+              // fromDate: provider.fromCustomerReportDate,
+              // toDate: provider.toCustomerReportDate,
+              // statusQuery: provider.selectedCustomerStatus,
+
+            );
+          },
+          onPreviousPage: () {
+            provider.fetchCustomersReportAtPage(
+              provider.customersCurrentPageIndex - 1,
+              // routeNumber: provider.selectedRouteNoForReport,
+              serviceDayQuery: provider.selectedServiceDayFrom,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              // dsrBottlesQuery: provider.dsrbottlecontroller.text,
+              // queryText: provider.searchControllerforCustomerReport.text,
+              // fromDate: provider.fromCustomerReportDate,
+              // toDate: provider.toCustomerReportDate,
+              // statusQuery: provider.selectedCustomerStatus,
+
+            );
+          },
+          onNextPage: (callType) {
+            provider.fetchCustomersReportAtPage(
+              provider.customersCurrentPageIndex + 1,
+              // routeNumber: provider.selectedRouteNoForReport,
+              serviceDayQuery: provider.selectedServiceDayFrom,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              // dsrBottlesQuery: provider.dsrbottlecontroller.text,
+              // queryText: provider.searchControllerforCustomerReport.text,
+              // fromDate: provider.fromCustomerReportDate,
+              // toDate: provider.toCustomerReportDate,
+              // statusQuery: provider.selectedCustomerStatus,
+
+            );
+          },
+          selectedColor: const Color(0xFF3F9DFF),
+          unselectedColor: Colors.white,
+          borderColor: const Color(0xFF9B9B9B),
+          textColor: const Color(0xFF111111),
+          selectedTextColor: Colors.white,
+        );
+      },
     );
   }
 }

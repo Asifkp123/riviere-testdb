@@ -11620,7 +11620,8 @@ class AdminProvider with ChangeNotifier {
   }
 
 
-  Future<void> fetchCustomersReportAtPage(int pageIndex, {
+  Future<void> fetchCustomersReportAtPage(
+      int pageIndex, {
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -11639,16 +11640,16 @@ class AdminProvider with ChangeNotifier {
     try {
       final results = await searchAllCustomers(
         page: pageIndex,
-        queryText: queryText,
-        routeNumber: routeNumber,
+        // queryText: queryText,
+        // routeNumber: routeNumber,
         regionQuery: regionQuery,
-        salesExecutiveQuery: salesExecutiveQuery,
-        customerTypeQuery: customerTypeQuery,
+        // salesExecutiveQuery: salesExecutiveQuery,
+        // customerTypeQuery: customerTypeQuery,
         serviceDayQuery: serviceDayQuery,
-        statusQuery: statusQuery,
-        dsrBottlesQuery: dsrBottlesQuery!,
-        fromDate: fromDate,
-        toDate: toDate,
+        // statusQuery: statusQuery,
+        // dsrBottlesQuery: dsrBottlesQuery!,
+        // fromDate: fromDate,
+        // toDate: toDate,
       );
       assignSerialNumbers(results, start: pageIndex * customersPageSize + 1,
       );
@@ -12784,7 +12785,7 @@ print("sssssssssssssssssssssss");
     debugPrint('Bulk Change triggered for ${_filteredItems.length} items.');
   }
   // Dropdown selected values
-  String selectedRegionFrom = 'Dubai';
+  String selectedRegionFrom = '107';
   String selectedRouteFrom = '107';
   String selectedLocationFrom = 'Airport Road';
   String selectedSalesmanFrom = 'Rashid';
@@ -12804,6 +12805,7 @@ print("sssssssssssssssssssssss");
     'Tuesday',
     'Wednesday',
     'Thursday',
+    'Friday',
     'Saturday',
     'Sunday'
   ];
@@ -12823,7 +12825,7 @@ print("sssssssssssssssssssssss");
   void selectValue(String field, String value) {
     switch (field) {
       case 'regionFrom':
-        selectedRegionFrom = value;
+        selectedRegionForCustomerReport = value;
         break;
       case 'routeFrom':
         selectedRouteFrom = value;
@@ -12843,6 +12845,73 @@ print("sssssssssssssssssssssss");
     }
     notifyListeners();
   }
+
+  //bulk change function
+  Future<void> changeCustomers({
+    String? toRegion,
+    String? toRoute,
+    String? toLocation,
+    String? toBuilding,
+    String? toServiceDay,
+    String? toSalesExecutive,
+  }) async {
+    try {
+      if (filterCustomersReportList.isEmpty) {
+        print("⚠️ No customers to change.");
+        return;
+      }
+
+      // 🧩 Validation rule — Region needs Route
+      if ((toRegion != null && toRegion.isNotEmpty) &&
+          (toRoute == null || toRoute.isEmpty)) {
+        print("❌ Route is required when Region is selected!");
+        throw Exception("Please select Route along with Region.");
+      }
+
+      print("🟡 Changing ${filterCustomersReportList.length} customers "
+          "→ $toRegion / $toRoute");
+
+      final batch = db.batch();
+
+      for (var customer in filterCustomersReportList) {
+        final docRef = db
+            .collection('CUSTOMERS')
+            .doc(customer.customerId);
+
+        // 🧠 Build update map dynamically — only include non-empty fields
+        final Map<String, dynamic> updateData = {};
+
+        if (toRegion != null && toRegion.isNotEmpty) updateData['REGION'] = toRegion;
+        if (toRoute != null && toRoute.isNotEmpty) updateData['ROUTE_NUMBER'] = toRoute;
+        if (toLocation != null && toLocation.isNotEmpty) updateData['LOCATION'] = toLocation;
+        if (toBuilding != null && toBuilding.isNotEmpty) updateData['BUILDING_NAME'] = toBuilding;
+        if (toServiceDay != null && toServiceDay.isNotEmpty) updateData['DELIVERY_DAY'] = toServiceDay;
+        if (toSalesExecutive != null && toSalesExecutive.isNotEmpty) {
+          updateData['ADDED_BY_NAME'] = toSalesExecutive;
+        }
+
+        if (updateData.isEmpty) continue;
+
+        updateData['UPDATED_DATE'] = DateTime.now().millisecondsSinceEpoch;
+
+        batch.set(docRef, updateData, SetOptions(merge: true));
+      }
+
+      await batch.commit();
+      print("✅ Customers successfully updated (merge: true).");
+
+      // 🔄 Optional refresh
+      await fetchInitialCustomersReport(
+        regionQuery: toRegion,
+        routeNumber: toRoute,
+        serviceDayQuery: toServiceDay
+      );
+    } catch (e, st) {
+      print("❌ Error while changing customers: $e\n$st");
+    }
+  }
+
+
   ///
 
   ///date filter

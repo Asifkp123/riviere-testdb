@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 
-class CustomPopupDropdown extends StatelessWidget {
+import '../../../../Constants/myColors.dart';
+
+class CustomPopupDropdown extends StatefulWidget {
   final String title;
   final List<String> items;
   final String selectedValue;
+  final double width;
+  final double innerWidth;
   final Function(String) onSelect;
 
   const CustomPopupDropdown({
@@ -13,87 +18,123 @@ class CustomPopupDropdown extends StatelessWidget {
     required this.items,
     required this.selectedValue,
     required this.onSelect,
+    required this.width,
+    required this.innerWidth,
   });
 
-  void showPopup(BuildContext context) {
+  @override
+  State<CustomPopupDropdown> createState() => _CustomPopupDropdownState();
+}
+
+class _CustomPopupDropdownState extends State<CustomPopupDropdown> {
+  OverlayEntry? _overlayEntry;
+
+  void showPopup() {
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final Offset offset = renderBox.localToGlobal(Offset.zero);
     final Size size = renderBox.size;
 
-    final overlay = OverlayEntry(
-      builder: (context) => Positioned(
-        left: offset.dx,
-        top: offset.dy + size.height + 6,
-        width: size.width,
-        child: Material(
-          elevation: 6,
-          borderRadius: BorderRadius.circular(16),
-          color: Colors.white,
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(
+    _overlayEntry = OverlayEntry(
+      builder: (context) => Stack(
+        children: [
+          // 🔹 Tap outside to close popup
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: hidePopup,
+              behavior: HitTestBehavior.translucent,
+              child: Container(color: Colors.transparent),
+            ),
+          ),
+
+          // 🔹 Popup dropdown list
+          Positioned(
+            left: offset.dx,
+            top: offset.dy + size.height + 6,
+            width: widget.width,
+            child: Material(
+              elevation: 3,
               borderRadius: BorderRadius.circular(16),
               color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 10,
-                  spreadRadius: 1,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 24),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  color: clFFFFFF,
                 ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding:
-                  const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                  child: Text(
-                    "Select $title",
-                    style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w600, fontSize: 14),
-                  ),
-                ),
-                ...items.map(
-                      (item) => InkWell(
-                    onTap: () {
-                      onSelect(item);
-                      Overlay.of(context).dispose();
-                    },
-                    child: Container(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Select ${widget.title}",
+                      style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w500,
+                          fontSize: 16,
+                          color: grey5454
+                      ),
+                    ),
+                    sizedBoxHT8,
+                    Container(
                       alignment: Alignment.centerLeft,
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 10, horizontal: 12),
-                      color: item == selectedValue
-                          ? const Color(0xffEAF2FF)
-                          : Colors.white,
+                      width: widget.innerWidth  ,
+                      padding: const EdgeInsets.symmetric(vertical: 11.5,horizontal: 8),
+                      color: blueDBF3FF,
                       child: Text(
-                        item,
+                        widget.title,
                         style: GoogleFonts.poppins(
                           fontSize: 14,
-                          fontWeight: item == selectedValue
-                              ? FontWeight.w600
-                              : FontWeight.w400,
+                          color: black1111,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                  ),
+                    ...widget.items.map(
+                          (item) => InkWell(
+                        onTap: () {
+                          widget.onSelect(item);
+                          hidePopup();
+                        },
+                        child: Container(
+                          alignment: Alignment.centerLeft,
+                          width: widget.innerWidth  ,
+                          height: 50,
+                          margin: EdgeInsets.symmetric(vertical: 0),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          color: item == widget.selectedValue
+                              ?whiteF5F5
+                              : Colors.white,
+                          child: Text(
+                            item,
+                            style: GoogleFonts.inter(
+                              color: black2129,
+                              fontSize: 16,
+                              fontWeight:  FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
 
-    Overlay.of(context).insert(overlay);
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  void hidePopup() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
   }
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => showPopup(context),
+      onTap: showPopup,
       child: Container(
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -110,10 +151,209 @@ class CustomPopupDropdown extends StatelessWidget {
           ],
         ),
         child: Text(
-          selectedValue,
+          widget.selectedValue,
           style: GoogleFonts.poppins(fontSize: 14),
         ),
       ),
     );
   }
 }
+class CustomPopupDropdown2 extends StatefulWidget {
+  final String title;
+  final List<Map<String, String>> items;
+  final Map<String, String>? selectedValue;
+  final double width;
+  final double innerWidth;
+  final Function(Map<String, String>) onSelect;
+
+  const CustomPopupDropdown2({
+    super.key,
+    required this.title,
+    required this.items,
+    required this.onSelect,
+    required this.width,
+    required this.innerWidth,
+    this.selectedValue,
+  });
+
+  @override
+  State<CustomPopupDropdown2> createState() => _CustomPopupDropdown2State();
+}
+
+class _CustomPopupDropdown2State extends State<CustomPopupDropdown2> {
+  OverlayEntry? _overlayEntry;
+
+  void showPopup() {
+    final RenderBox renderBox = context.findRenderObject() as RenderBox;
+    final Offset offset = renderBox.localToGlobal(Offset.zero);
+    final Size size = renderBox.size;
+
+    _overlayEntry = OverlayEntry(
+      builder: (context) => Stack(
+        children: [
+          // 🔹 Tap outside to close popup
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: hidePopup,
+              behavior: HitTestBehavior.translucent,
+              child: Container(color: Colors.transparent),
+            ),
+          ),
+
+          // 🔹 Popup container
+          Positioned(
+            left: offset.dx,
+            top: offset.dy + size.height + 6,
+            width: widget.width,
+            child: Material(
+              elevation: 3,
+              borderRadius: BorderRadius.circular(16),
+              color: Colors.white,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  color: Colors.white,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // 🔹 Title
+                    Text(
+                      "Select ${widget.title}",
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16,
+                        color: Colors.black54,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+
+                    // 🔹 Table header
+                    Container(
+                      color: const Color(0xFFDBF3FF),
+                      padding: const EdgeInsets.symmetric(vertical: 11.5, horizontal: 8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 1,
+                            child: Text(
+                              "EMP.ID",
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                color: Colors.black87,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              "Sales Executive",
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                color: Colors.black87,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // 🔹 Scrollable area
+                    SizedBox(
+                      height: 250, // 👈 fixed height
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: widget.items.map((item) {
+                            final isSelected =
+                                widget.selectedValue?['id'] == item['id'];
+                            return InkWell(
+                              onTap: () {
+                                widget.onSelect(item);
+                                hidePopup();
+                              },
+                              child: Container(
+                                color: isSelected
+                                    ? const Color(0xFFF5F5F5)
+                                    : Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 12),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      flex: 1,
+                                      child: Text(
+                                        item['id'] ?? '',
+                                        style: GoogleFonts.inter(
+                                          color: Colors.black87,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 2,
+                                      child: Text(
+                                        item['name'] ?? '',
+                                        style: GoogleFonts.inter(
+                                          color: Colors.black87,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  void hidePopup() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: showPopup,
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        alignment: Alignment.centerLeft,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withValues(alpha: 0.2),
+              blurRadius: 4,
+              offset: const Offset(0, 1),
+            ),
+          ],
+        ),
+        child: Text(
+          widget.selectedValue?['name'] ?? "Select ${widget.title}",
+          style: GoogleFonts.poppins(fontSize: 14),
+        ),
+      ),
+    );
+  }
+}
+
+
