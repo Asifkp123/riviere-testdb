@@ -6,21 +6,14 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/customers/showDialogBox/showAddNewCustomerDialog.dart';
-import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Providers/MainProvider.dart';
-import '../../../../../Widgets/TextFormField_Widget.dart';
-import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../../../Widgets/calendarTextfield_Widget.dart';
-import '../../../../../Widgets/enableSwitch_Widget.dart';
-import '../../../../../Widgets/locationTextfield_Widget.dart';
-import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Admin(web)/models/adminModels.dart';
 import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
+import '../Sales Men/bm_pagination_active_customer.dart';
 
 class ActiveCustomersScreenBm extends StatelessWidget {
   const ActiveCustomersScreenBm({super.key});
@@ -62,6 +55,7 @@ class ActiveCustomersScreenBm extends StatelessWidget {
                 width: width*0.8,
                 height: height*0.7,
                 child: _buildActiveCustomerTable(value.customerList, context)),
+            PaginationForActiveCustomerBmVIew()
           ],
         );
       }

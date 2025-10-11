@@ -82,10 +82,10 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Vacation.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/customers/customersScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_tabBar.dart';
-
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
+import '../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../Branch Controller/branchProvider.dart';
 import '../../Providers/branch_manager_provider.dart';
@@ -114,7 +114,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
   }
 
   void _onSidebarIndexChanged() {
-    final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
+    DashboardScreenProviderForBM sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
     BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
     BranchProvider branchController = Provider.of<BranchProvider>(context,listen: false);
@@ -133,7 +133,10 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         break;
       case 6:
         CustomerCareWebMainProvider provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-        provider.refreshBmViewCustomers();
+        DashboardScreenProviderForAdmin provider2 = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+
+        provider2.updateCustomerTab('Active Customers');
+        provider.refreshBmViewCustomers('ACTIVE');
         break;
         case 7:
         branchController.updateSelectedDriverBmIndex(0);
