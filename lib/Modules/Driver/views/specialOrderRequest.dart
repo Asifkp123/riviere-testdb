@@ -1862,7 +1862,19 @@ class damageDialog extends StatelessWidget {
 }
 
 
-class MarkDamagePage extends StatelessWidget {
+class MarkDamagePage extends StatefulWidget {
+  @override
+  State<MarkDamagePage> createState() => _MarkDamagePageState();
+}
+
+class _MarkDamagePageState extends State<MarkDamagePage> {
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<DriverProvider>(context, listen: false);
+      provider.loadTodayDamageData();
+    });
+  }
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -2028,15 +2040,10 @@ class MarkDamagePage extends StatelessWidget {
                                 value.loadedEmptyFiveGallonBottleController.text =
                                     totalEmptyCount.toString();
 
-                                if (value.hasTodayDamageData) {
-                                  final damageData =
-                                  await value.fetchTodayDamage();
-                                  if (damageData != null) {
-                                    await value.updateDamage(damageData.id);
-                                  }
-                                } else {
-                                  await value.addDamage();
-                                }
+                                await value.submitDamageSeparately(
+                                  totalFilledCount: totalFilledCount,
+                                  totalEmptyCount: totalEmptyCount,
+                                );
 
                                 for (var item in value.unloadedList) {
                                   item.controller.clear();
