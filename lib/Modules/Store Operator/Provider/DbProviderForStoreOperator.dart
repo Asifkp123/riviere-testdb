@@ -4239,7 +4239,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             for (var product in otherProducts) {
               Map<String, dynamic> productData = product as Map<String, dynamic>;
 
-              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle") {
+              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle" ||
+                  productData['productCategory'] == "Empty Gallon Damage Bottle") {
                 if (productData['quantity'] != null) {
                   _stockTransferDamageSum += (productData['quantity'] as num).toInt();
                 }
@@ -4290,7 +4291,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             for (var product in otherProducts) {
               Map<String, dynamic> productData = product as Map<String, dynamic>;
 
-              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle") {
+              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle" ||
+                  productData['productCategory'] == "Empty Gallon Damage Bottle") {
                 if (productData['quantity'] != null) {
                   _stockTransferDamageSum += (productData['quantity'] as num).toInt();
                 }
