@@ -275,14 +275,14 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                         addedById: widget.userId,
                         addedbyName: widget.userName,
                         addedbyPhone: widget.userPhone,
-                        addedRoute: widget.route, region: widget.region, regionId:  widget.regionId, taskId:'',
+                        addedRoute: widget.route, region: widget.region, regionId:  widget.regionId, taskId:'', fromWhere: 'SM',
                       ), context);
                     },
                     icon: Badge.count(
                       backgroundColor: Colors.red,
                       padding: const EdgeInsets.all(1),
-                      isLabelVisible:  provider.pendingServiceRequestsCount > 0? true : false,
-                      count:provider.pendingServiceRequestsCount,
+                      isLabelVisible: false,
+                      count:0,
                       child: const Icon(
                         Icons.task_outlined,
                         color: blue3F9D, // Ensure blue3F9D is defined in your project

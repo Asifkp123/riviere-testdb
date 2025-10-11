@@ -38,7 +38,7 @@ class AgreementService {
         await _handleLost(context, customerData, fromWhere, phoneOrderId, fromShiftLocation, callNextReplacement);
         break;
       default:
-        await _handleDefault(context, customerData, fromWhere, phoneOrderId, fromShiftLocation, callNextReplacement);
+        await _handleCancel(context, customerData, fromWhere, phoneOrderId, fromShiftLocation, callNextReplacement);
         break;
     }
   }
@@ -175,7 +175,7 @@ class AgreementService {
     }
   }
 
-  Future<void> _handleDefault(
+  Future<void> _handleCancel(
       BuildContext context,
       CustomerDetailsModel customerData,
       String fromWhere,
@@ -183,22 +183,29 @@ class AgreementService {
       String fromShiftLocation,
       Function callNextReplacement,
       ) async {
-    if (customerData.fiveGallonBottle.deposit != 0 ||
-        customerData.fiveGallonBottle.facility != 0 ||
-        salesmanPro.cancelledAccessoriesList
-            .any((e) => e.salesCount != 0)) {
-      await _verifyOrSendOtp(
-        context,
-        category: "Cancel",
-        phoneNumber: customerData.customerPhone,
-        customerData: customerData,
-        fromWhere: fromWhere,
-        phoneOrderId: phoneOrderId,
-        fromShiftLocation: fromShiftLocation,
-        callNextReplacement: callNextReplacement,
-      );
-    } else {
-      showSnackbar(context, "No agreement found");
+
+    print("wwwwwwwwwwwwwwwwwwwwwwwwww ${salesmanPro.checkCompleteProductCancelled(customerData)}");
+    if(salesmanPro.checkCompleteProductCancelled(customerData)){
+      if (customerData.fiveGallonBottle.deposit != 0 ||
+          customerData.fiveGallonBottle.facility != 0 ||
+          salesmanPro.cancelledAccessoriesList
+              .any((e) => e.salesCount != 0)) {
+        await _verifyOrSendOtp(
+          context,
+          category: "Cancel",
+          phoneNumber: customerData.customerPhone,
+          customerData: customerData,
+          fromWhere: fromWhere,
+          phoneOrderId: phoneOrderId,
+          fromShiftLocation: fromShiftLocation,
+          callNextReplacement: callNextReplacement,
+        );
+      } else {
+        showSnackbar(context, "No agreement found");
+
+      }
+    }else{
+      showSnackbar(context, "Cannot cancel. Five-gallon bottles or accessories are insufficient");
     }
   }
 }

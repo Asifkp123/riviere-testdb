@@ -1008,6 +1008,8 @@ class HomeScreen_Driver extends StatelessWidget {
                       // SpecialOrderDialog
                       InkWell(
                           onTap: () {
+                            driver.loadingFiveGallonBottleController.clear();
+                            driver.loadedEmptyFiveGallonBottleController.clear();
                             callNext(const specialOrderRequest(), context);
                           },
                           child: const ButtonContainer(
@@ -1017,6 +1019,8 @@ class HomeScreen_Driver extends StatelessWidget {
 
                       InkWell(
                           onTap: () {
+                            driver.loadingFiveGallonBottleController.clear();
+                            driver.loadedEmptyFiveGallonBottleController.clear();
                             callNext(const markExess(), context);
                           },
                           child: const ButtonContainer(
