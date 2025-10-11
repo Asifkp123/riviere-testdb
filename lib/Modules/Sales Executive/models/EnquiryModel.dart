@@ -398,6 +398,7 @@ class EnquiryModel {
        "", // Default, as CustomerModel doesn't have paymentTerm
     );
   }
+
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
 
     try {
