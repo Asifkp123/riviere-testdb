@@ -417,6 +417,9 @@ for(var element in filterSalesByCardList){
       productReportAccessories.clear();
       productReportOthers.clear();
       fiveGallonBottleCount = 0;
+      totalCouponBookSaleCountDetails = 0;
+      totalCouponBookSaleDetails = 0;
+      couponSalesQuantityMap={};
       notifyListeners();
 
 

@@ -85,6 +85,8 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
+import '../../../Cashier(Web)/Controllers/casher_controller.dart';
+import '../../../Cashier(Web)/Views/credit_settlement_screen.dart';
 import '../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../Branch Controller/branchProvider.dart';
@@ -171,6 +173,16 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 22:
         branchProvider.resetAndFetchPendingTaskProvider();
         break;
+        case 23:
+          CashierProvider cashierProvider =
+          Provider.of<CashierProvider>(context,
+              listen: false);
+          cashierProvider.filterStartDate = null;
+          cashierProvider.filterEndDate = null;
+
+          cashierProvider.getCreditSettlementReport(widget.regionId);
+          cashierProvider.clearFiltersForCredit();
+        break;
     // add other cases if needed
     }
   }
@@ -203,7 +215,9 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       DashboardScreenForAccInBM(),
       HeadCashierScreenBM(),
       SettlementreportBranch(),/// settlement report
+      // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
       CreditsettlementBranch(),
+
       CorporateCustomersScreen(),
       BranchRouteScreenBm(),
       CurrentStatusScreenBm(),
@@ -219,6 +233,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
 
       Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
+
         case 0:
           if (sidebarProvider.showPhoneOrder == true) return PhoneOrders();
           if (sidebarProvider.showTotalRaisedTickets == true)

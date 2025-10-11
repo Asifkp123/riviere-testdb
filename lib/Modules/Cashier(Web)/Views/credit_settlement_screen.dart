@@ -1355,7 +1355,7 @@ class CreditSettlementScreen extends StatelessWidget {
                       Center(
                         child: InkWell(
                           onTap: () {
-                            print("cliked..........");
+
                   provider.downloadFilteredSettlementsAsPDF();
                   },
 
