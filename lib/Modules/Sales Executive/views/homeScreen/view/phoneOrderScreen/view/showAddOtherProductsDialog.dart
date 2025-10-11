@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -17,9 +18,11 @@ import '../../../../../models/customerDetailsModel.dart';
 class ShowAddOtherProductDialoge extends StatelessWidget {
   CustomerDetailsModel customerData;
    ShowAddOtherProductDialoge({super.key,required this.customerData});
+  FocusNode priceFocusNode = FocusNode();
 
   @override
   Widget build(BuildContext context) {
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Stack(
@@ -113,61 +116,61 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                       //   fontSize: font12,
                                       // )
 
-                                  SizedBox(
-                                    width: 88,
+
+                              Consumer<SalesManProvider>(
+                                builder: (context,sPro,child) {
+                                  final controller = item.priceController;
+                                  return SizedBox(
                                     height: 40,
-                                    child: TextFormField(
-                                      controller: item.priceController,
-                                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                      textAlign: TextAlign.right,
-                                      style:  GoogleFonts.poppins(
-                                          fontSize: 13
-                                      ),
-                                      decoration: InputDecoration(
-                                        suffixText: 'AED',
-                                        suffixStyle: GoogleFonts.poppins(
-                                          fontSize: 12
-                                        ),
-                                        contentPadding: const EdgeInsets.symmetric(
-                                            vertical: 0, horizontal: 10),
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                      ),
-                                      onChanged: (value) {
-                                        // If the field is empty, set it to 10
-                                        if (value.isEmpty) {
-                                          item.priceController.text = '10';
-                                          item.priceController.selection = TextSelection.fromPosition(
-                                              const TextPosition(offset: 2)); // cursor at end
-                                          salesmanPro.setEditedPrice(item.productId, 10, updateController: false);
-                                          return;
-                                        }
+                                    width: 88,
+                                    child: TextField(
+                                    controller: controller,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                                        TextInputFormatter.withFunction((oldValue, newValue) {
+                                          if (newValue.text.isEmpty) return newValue;
 
-                                        // Parse the number
-                                        double? newPrice = double.tryParse(value);
-                                        if (newPrice == null) return; // invalid input, ignore
-                                        if (newPrice < 8) {
-                                          item.priceController.text = '8.0';
-                                          item.priceController.selection = TextSelection.fromPosition(
-                                              const TextPosition(offset: 1));
-                                          salesmanPro.setEditedPrice(item.productId, 8, updateController: false);
-                                        } else if (newPrice > 10) {
-                                          item.priceController.text = '10.0';
-                                          item.priceController.selection = TextSelection.fromPosition(
-                                              const TextPosition(offset: 2));
-                                          salesmanPro.setEditedPrice(item.productId, 10, updateController: false);
-                                        } else {
-                                          // Valid input within 8-10
-                                          salesmanPro.setEditedPrice(item.productId, newPrice, updateController: false);
-                                        }
-                                      },
+                                          final text = newValue.text;
 
+                                          // Allow "1" (could be typing "10")
+                                          if (text == "1") return newValue;
 
+                                          final value = double.tryParse(text);
+                                          if (value == null) return oldValue;
+
+                                          // Check range 8-10
+                                          if (value < 8 || value > 10) {
+                                            return oldValue;
+                                          }
+
+                                          return newValue;
+                                        }),
+                                      ],
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 12,
                                     ),
+                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                    textAlign: TextAlign.right,
+                                    decoration: InputDecoration(
+                                      suffixText: 'AED',
+                                      contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                                     ),
+                                    onChanged: (value) {
+                                      // Allow any number while typing
+                                      double? newPrice = double.tryParse(value);
+                                      if (newPrice != null) {
+                                        salesmanPro.setEditedPrice(item.productId, newPrice, updateController: false);
+                                      }
+                                    },
+                                       ),
+                                  );
+                                }
+                              )
 
-                                    ],
+
+
+                            ],
                                   )),
                             );
                           });

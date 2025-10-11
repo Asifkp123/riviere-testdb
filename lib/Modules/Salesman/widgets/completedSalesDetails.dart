@@ -35,7 +35,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
   final ValueNotifier<CustomerDetailsModel?> customerNotifier = ValueNotifier(null);
   @override
   Widget build(BuildContext context) {
-    print("dddddddddddddddd ${summaryData.first.filledfivegallonbottle}");
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
@@ -1011,7 +1011,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                     );
                   }
               ),
-              sizedBoxHT30,
+              sizedBoxHT50,
               // sizedBoxHT20,
               // PrimaryButtonWithIcon_Widget(
               //     text: 'Scan Barcode and Redeem',
@@ -1043,7 +1043,9 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
 /// commented yasar
-      floatingActionButton: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+      floatingActionButton:customerData.customerStatus=="CANCEL"?
+          const SizedBox.shrink()
+          : Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
           builder: (context12,salesmanPro,salesmanHomePro,child) {
             return from!="Sales Manager"?
             Container(
@@ -1077,13 +1079,17 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                     final prefs = await SharedPreferences.getInstance();
                     List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];
 
-                    int totalDsrBottle = await salesmanPro.todayBalanceDsrBottles(
-                        staffRouteId.first,
-                        fetchedCustomerDetails.customerId
+                    final totalDsrBottle = await salesmanPro.todayBalanceDsrBottles(
+                      staffRouteId.first,
+                      fetchedCustomerDetails.customerId,
                     );
 
-                    // Update the customerDetailsModel with the new dsrBottles value
-                    var updatedCustomerDetails = fetchedCustomerDetails.copyWith(dsrBottles:fetchedCustomerDetails.dsrBottles-totalDsrBottle);
+                    int balanceDsr = fetchedCustomerDetails.dsrBottles - totalDsrBottle;
+                    balanceDsr = balanceDsr < 0 ? 0 : balanceDsr;
+
+                    final updatedCustomerDetails = fetchedCustomerDetails.copyWith(
+                      dsrBottles: balanceDsr,
+                    );
 
                     salesExecutivePro.clearQrControllers();
                     salesExecutivePro.checkStockAvailable(staffRouteId.first);

@@ -495,3 +495,125 @@ class ServiceRequestModel{
 
 
 }
+
+class ComplaintsReportModel{
+  int? serialNumber;
+ final String region;
+ final String routeNumber;
+ final String customerType;
+ final String customerName;
+ final String customerId;
+ final String customerPhone;
+ final String complaintCategory;
+ final String assignedStaff;
+ final String complaintBrief;
+ final String status;
+ final DateTime? ticketRaisedDate;
+ final List<String>assignedToStaffName;
+
+  ComplaintsReportModel({
+    this.serialNumber,
+    required this.region,
+    required this.routeNumber,
+    required this.customerType,
+    required this.customerName,
+    required this.customerId,
+    required this.customerPhone,
+    required this.complaintCategory,
+    required this.assignedStaff,
+    required this.complaintBrief,
+    required this.status,
+    required this.assignedToStaffName,
+     this.ticketRaisedDate,
+  } );
+
+  factory ComplaintsReportModel.fromMap(Map<String,dynamic> map) {
+    DateTime? getDate(dynamic ts) {
+      if (ts == null) return null;
+      if (ts is Timestamp) return ts.toDate();
+      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is DateTime) return ts;
+      return null;
+    }
+
+    return ComplaintsReportModel(
+      region: map["REGION"]??"",
+      customerId: map["CUSTOMER_ID"]??"",
+      customerName: map["CUSTOMER_NAME"]??"",
+      complaintBrief: map["COMPLAINT_BRIEF"]??"",
+      routeNumber: map["ROUTE_NUMBER"]??"",
+      assignedStaff: map["ASSIGNED_TO"]??"",
+      complaintCategory: map["MAIN_ISSUE"]??"",
+      customerType: map["CUSTOMER_CATEGORY"]??"",
+      customerPhone: map["CUSTOMER_PHONE"]??"",
+      status: map["CALL_TYPE_STATUS"]??"",
+      ticketRaisedDate: getDate(map["CREATED_AT"]),
+      assignedToStaffName: (map["ASSIGNED_STAFF_NAME"] as List<dynamic>? ?? [])
+          .map((e) => e.toString())
+          .toList(),
+    );
+  }
+}
+
+class CustomerConsumptionReportModel{
+  int? serialNumber;
+  String region;
+  String route;
+  int totalConsumption;
+  String customerType;
+  String customerName;
+  String customerID;
+  String customerPhone;
+  String serviceDay;
+  int dsrBottles;
+  String buildingName;
+  String buildingNumber;
+  String floor;
+  String roomNumber;
+  DateTime? activeDate;
+
+  CustomerConsumptionReportModel({
+    this.serialNumber,
+    required this.region,
+    required this.route,
+    required this.totalConsumption,
+    required this.customerType,
+    required this.customerName,
+    required this.customerID,
+    required this.customerPhone,
+    required this.serviceDay,
+    required this.dsrBottles,
+    required this.buildingName,
+    required this.buildingNumber,
+    required this.floor,
+    required this.roomNumber,
+    required this.activeDate,
+  });
+
+  factory CustomerConsumptionReportModel.fromMap(Map<String,dynamic>map){
+    DateTime? getDate(dynamic ts) {
+      if (ts == null) return null;
+      if (ts is Timestamp) return ts.toDate();
+      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is DateTime) return ts;
+      return null;
+    }
+
+    return CustomerConsumptionReportModel(
+        region: map["REGION"]??'',
+        route: map["ROUTE_NUMBER"]??'',
+        totalConsumption: map["FILLED_FIVE_GALLON_BOTTLE"]??0,
+        customerType: map["CUSTOMER_CATEGORY"]??'',
+        customerName: map["CUSTOMER_NAME"]??'',
+        customerID: map["CUSTOMER_ID"]??'',
+        customerPhone: map["CUSTOMER_PHONE"]??'',
+        serviceDay: map["DELIVERY_DAY"]??"",
+        dsrBottles: map["DSR_BOTTLES"]??'',
+        buildingName: map["BUILDING_NAME"]??'',
+        buildingNumber: map["BUILDING_NUMBER"]??'',
+        floor: map["FLOOR"]??'',
+        roomNumber: map["ROOM_NUMBER"]??'',
+        activeDate:  getDate(map["ADDED_BY_DATE"]),
+    );
+  }
+}

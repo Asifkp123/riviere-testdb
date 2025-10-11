@@ -224,11 +224,16 @@ class SidebarForAdmin extends StatelessWidget {
               label: 'DSR CLEARANCE ',
               selected: sidebarProvider.selectedIndex == 22,
               onTap: () => sidebarProvider.setSelectedIndex(22),
+            ),  SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/bulk_change.png",
+              label: 'Bulk Change',
+              selected: sidebarProvider.selectedIndex == 23,
+              onTap: () => sidebarProvider.setSelectedIndex(23),
             ),
             SidebarItemForAdmin(
                unselectedicon: "assets/adminImages/log-out (1).png",// Add a logout icon to your assets
                label: 'Logout',
-                    selected: sidebarProvider.selectedIndex == 23, // Adjust index as needed
+                    selected: sidebarProvider.selectedIndex == 24, // Adjust index as needed
              onTap: () {
           authProvider.otpController.clear();
           if (!_isTapped) {
@@ -411,6 +416,11 @@ class IconSidebarForAdmin extends StatelessWidget {
               unselectedicon: "assets/adminImages/route.png",
               selected: sidebarProvider.selectedIndex == 22,
               onTap: () => sidebarProvider.setSelectedIndex(22),
+            ), IconSidebarItemForAdmin(
+
+              unselectedicon: "assets/adminImages/bulk_change.png",
+              selected: sidebarProvider.selectedIndex == 23,
+              onTap: () => sidebarProvider.setSelectedIndex(23),
             ),
 
 
@@ -490,7 +500,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
               label: 'All Customers Report',
               selected: sidebarProvider.selectedReportIndex == 0,
               onTap: (){
-                adminPro.refreshCustomerReport(context);
+                adminPro.refreshCustomerReport();
                 sidebarProvider.setSelectedReportIndex(0);
               },
             ),
@@ -516,7 +526,11 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'Customer Consumption Report',
               selected: sidebarProvider.selectedReportIndex == 3,
-              onTap: () => sidebarProvider.setSelectedReportIndex(3),
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(3);
+                adminPro.clearCustomerConsumptionReportModelReports();
+                adminPro.fetchInitialCustomerConsumptionReport();
+                },
             ),
             ReportSidebarItemForAdmin(
               label: 'Deposit Report',
@@ -545,7 +559,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
               label: 'New Enquiries Report',
               selected: sidebarProvider.selectedReportIndex == 7,
               onTap: () {
-                adminPro.refreshNewEnquiryReport(context);
+                adminPro.refreshNewEnquiryReport();
                 sidebarProvider.setSelectedReportIndex(7);
 
               }
@@ -568,7 +582,13 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'Complaints Report',
               selected: sidebarProvider.selectedReportIndex == 10,
-              onTap: () => sidebarProvider.setSelectedReportIndex(10),
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(10);
+                adminPro.clearComplaintsReports();
+                context.read<CustomerCareWebMainProvider>().selectedComplaintType.value = null;
+                custCare.fetchComplaintTypes();
+                adminPro.fetchInitialComplaintReport();
+              },
             ),
             ReportSidebarItemForAdmin(
               label: 'Accessories Tracking Report',

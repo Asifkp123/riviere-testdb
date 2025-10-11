@@ -287,6 +287,9 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               );
                                             }
                                           ),
+
+
+
                                           const SizedBox(width: 5,),
 
                                           Consumer<CustomerCareWebMainProvider>(
@@ -329,7 +332,11 @@ class ExistingCustomer_Details extends StatelessWidget {
                                 ),
                               ),
 
-                            // complete container good morning customer message phone order buttons
+
+                              SelectableActionRow(),
+
+                            // complete contai
+                              // ner good morning customer message phone order buttons
                             sizedBoxHT25,
                             Container(
                               child: Column(
@@ -351,6 +358,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               admin.clearSelectedStaffIDs();
                                               admin.fetchPhoneOrderJobRoles();
                                               admin.getCoupenProducts(region);
+                                              // Set current day as default delivery date
+                                              value.updateDate(DateTime.now());
 
                                               callNext(
                                                   PhoneOrderPage_CustomerCareWeb(region:region,
@@ -1417,4 +1426,84 @@ void markStorageDialog(BuildContext context, String customer) {
 //             );
 //           },
 //         ),
+}
+class SelectableActionRow extends StatelessWidget {
+  final List<Map<String, dynamic>> _actions = [
+    {
+      'iconAsset': 'assets/icons/laptop-phone-sync.png', // Replace with your asset path
+      'label': 'Call',
+    },
+    {
+      'iconAsset': 'assets/icons/wati.png', // Replace with your asset path
+      'label': 'WhatsApp',
+    },
+    {
+      'iconAsset': 'assets/icons/mail.png', // Replace with your asset path
+      'label': 'Mail',
+    },
+    {
+      'iconAsset': 'assets/icons/laptop-phone-sync.png', // Replace with your asset path
+      'label': 'App',
+    },
+    {
+      'iconAsset': 'assets/icons/basil_other.png', // Replace with your asset path (e.g., ellipsis icon)
+      'label': 'Other',
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context, provider, child) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: List.generate(_actions.length, (index) {
+            final action = _actions[index];
+            final isSelected = provider.selectedActionIndex == index;
+            final color = isSelected ? Colors.white : Colors.black;
+
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 14.0),
+              child: GestureDetector(
+                onTap: () {
+                  provider.setSelectedActionIndex(index);
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                  decoration: BoxDecoration(
+                    // color: color.withOpacity(0.1),
+                    color: isSelected ? blue8ED0 : Colors.white,
+                    borderRadius: BorderRadius.circular(20.0),
+                    border: Border.all(
+                      color: isSelected ? blue8ED0 : Colors.white,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset(
+                        action['iconAsset'],
+                        width: 20,
+                        height: 20,
+                        color: color,
+                      ),
+                      SizedBox(width: 4.0),
+                      Text(
+                        action['label'],
+                        style: TextStyle(
+                          color: color,
+                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+        );
+      },
+    );
+  }
 }

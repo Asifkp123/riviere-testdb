@@ -109,7 +109,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                       ),
                                       TextFormField(
                                         controller: provider.messageController,
-                                        readOnly: true,
+                                        // readOnly: true,
                                         decoration: textFieldDecoration.copyWith(
                                           contentPadding: const EdgeInsets.only(top: 5),
                                         ),

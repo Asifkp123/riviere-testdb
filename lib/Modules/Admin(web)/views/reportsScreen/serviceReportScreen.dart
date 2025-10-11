@@ -531,14 +531,20 @@ class ServiceReportScreen extends StatelessWidget {
                   ),
                 ),
 
-              Container(
-               width: width,
-               color: clFFFFFF,
-                 child: const Padding(
-                   padding: EdgeInsets.only(top: 10.0),
-                  child: Center(child: paginationWidget()),
-                ),
-                      ),
+                Consumer<AdminProvider>(
+                    builder: (context,adPro,_) {
+                      return
+                        adPro.filterServiceRequestReportList.isNotEmpty?
+                        Container(
+                   width: width,
+                   color: clFFFFFF,
+                     child: const Padding(
+                       padding: EdgeInsets.only(top: 10.0),
+                      child: Center(child: paginationWidget()),
+                    ),
+                          ):SizedBox();
+                }
+              ),
               ],
             );
           },
@@ -657,7 +663,6 @@ class paginationWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Replace YourProvider with your actual provider name
     return Consumer<AdminProvider>(
       builder: (context, provider, child) {
         return FirestorePaginationWidget(

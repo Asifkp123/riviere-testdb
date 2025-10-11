@@ -13,6 +13,8 @@ import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_man
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/pendingTaskProviderNew.dart';
 import '../../Controllers/pendingTasksProvider.dart';
+import '../../Widgets/appbarWidget/navigation_row_widget.dart';
+import '../HomeScreen_CustomerCare.dart';
 import '../PendingTasksForCustomerCare/loadMoreForPendingTask.dart';
 import '../Pending_task_CC_new_design/callType_description_widgets.dart';
 
@@ -79,36 +81,57 @@ class PendingTasksScreen extends StatelessWidget {
               return ValueListenableBuilder<String>(
                 valueListenable: provider.thisPage,
                 builder: (context, pageValue, child) {
-                  return pageValue == 'listing' ?
-                    Expanded(
+                  return Expanded(
                     child: Column(
                       children: [
-                        // Top Header
-                        const TopHeader(),
-                        // Status Summary Bar
-                        // Main Content Area
-                        Expanded(
-                          child: Container(
-                            margin: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.1),
-                                  spreadRadius: 1,
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: const TasksListPanel(),
+                        const SizedBox(
+                          height: 60,
+                          child: NavigationRowWidget(
+                            backgroundColor: Colors.transparent,
+                            selectedItemColor: Colors.white,
+                            unselectedItemColor: Colors.white70,
+                            textColor: Colors.white,
+                            brandName: "Rivière",
+                            selectedPage: "Pending Task",
+                            padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                            brandSpacing: 50,
+                            from: "Table",
                           ),
                         ),
+                        pageValue == 'listing'
+                          ? Expanded(
+                              child: Column(
+                                children: [
+                                  // Top Header
+                                  const TopHeader(),
+                                  // Status Summary Bar
+                                  // Main Content Area
+                                  Expanded(
+                                    child: Container(
+                                      margin: const EdgeInsets.all(16),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(12),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey.withOpacity(0.1),
+                                            spreadRadius: 1,
+                                            blurRadius: 4,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+                                      child: const TasksListPanel(),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : const Expanded(child: PendingTaskCallTypeDescription()),
                       ],
                     ),
-                  )
-                  : const PendingTaskCallTypeDescription();
+                  );
+
                 },
               );
             }
@@ -151,18 +174,27 @@ class LeftSidebar extends StatelessWidget {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
                         // width: provider.isCollapsed ? 0 : 20,
-                        child: InkWell(
-                          onTap: () {
-                            if(provider.thisPage.value == 'listing'){
-                              Navigator.pop(context);
-                            }
-                            else{
-                              provider.changeThisPageValue('listing');
+                          child: InkWell(
+                            onTap: () {
+                              if(provider.thisPage.value == 'listing'){
 
-                            }
 
-                          },
-                            child: Icon(Icons.arrow_back, color: Colors.grey[700], size: 20)),
+                                Navigator.pushAndRemoveUntil(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => HomeScreen_CustomerCare(), // 👈 Replace with your page
+                                  ),
+                                      (route) => false, // removes all previous routes
+                                );
+
+                              }
+                              else{
+                                provider.changeThisPageValue('listing');
+
+                              }
+
+                            },
+                              child: Icon(Icons.arrow_back, color: Colors.grey[700], size: 20)),
                       ),
                     ),
                     
@@ -1283,14 +1315,19 @@ class TasksListPanel extends StatelessWidget {
                                         ),
                                         const SizedBox(width: 24),
 
-                                        // Call Icon
-                                        Icon(Icons.call, size: 16, color: Colors.grey[600]),
+                                        // Channel Icon
+                                        Image.asset(
+                                          _getChannelIcon(task.selectedChannel),
+                                          width: 16,
+                                          height: 16,
+                                          color: Colors.grey[600]
+                                        ),
                                         const SizedBox(width: 4),
                                         Text(
-                                          "Call",
-                                    style: GoogleFonts.poppins(
+                                          task.selectedChannel.isNotEmpty ? task.selectedChannel : "Call",
+                                          style: GoogleFonts.poppins(
                                             color: Colors.grey[600],
-                                      fontWeight: FontWeight.w400,
+                                            fontWeight: FontWeight.w400,
                                             fontSize: 13,
                                           ),
                                         ),
@@ -1388,6 +1425,20 @@ class TasksListPanel extends StatelessWidget {
   }
 }
 
-
-
-
+// Helper function to get channel icon asset
+String _getChannelIcon(String channel) {
+  switch (channel.toLowerCase()) {
+    case 'call':
+      return 'assets/icons/laptop-phone-sync.png';
+    case 'whatsapp':
+      return 'assets/icons/wati.png';
+    case 'mail':
+      return 'assets/icons/mail.png';
+    case 'app':
+      return 'assets/icons/laptop-phone-sync.png';
+    case 'other':
+      return 'assets/icons/basil_other.png';
+    default:
+      return 'assets/icons/laptop-phone-sync.png';
+  }
+}

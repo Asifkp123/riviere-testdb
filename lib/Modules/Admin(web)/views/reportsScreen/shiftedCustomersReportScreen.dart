@@ -16,13 +16,12 @@ import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 
+import '../../../../Constants/report_section_widgets.dart';
 import '../../models/shifted_customers_model.dart';
 import 'allCustomersScreen.dart';
 
 class ShiftedCustomersReportScreen extends StatelessWidget {
   ShiftedCustomersReportScreen({super.key});
-
-
 
   List<String> headingsForShiftCustomer = [
     'SL',
@@ -49,6 +48,227 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
     'Shifted Room Number',
   ];
 
+  @override
+  Widget build(BuildContext context) {
+    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+    return Scaffold(
+      backgroundColor: clFFFFFF,
+      body: Column(
+        children: [
+          Container(
+            alignment: Alignment.centerLeft,
+            padding:
+            const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              boxShadow: [
+                BoxShadow(
+                  color: cl000000.withValues(alpha: 0.12),
+                  spreadRadius: 0,
+                  blurRadius: 15,
+                  offset: const Offset(1, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                sidebarProvider.isReportSidebarVisible == false
+                    ? Container(
+                  height: 40,
+                  width: 40,
+                  decoration: BoxDecoration(
+                    color: whiteF4F5,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Center(
+                    child: InkWell(
+                        onTap: () {
+                          sidebarProvider
+                              .toggleReportSidebarVisibility();
+                        },
+                        child: Image.asset(
+                          'assets/arrow-right-double.png',
+                          scale: 4,
+                        )),
+                  ),
+                )
+                    : const SizedBox(),
+                sizedBoxWT16,
+                Text_Widget(
+                  text: "Shifted Customers Report",
+                  fontSize: 22,
+                  fontweight: wt500,
+                ),
+              ],
+            ),
+          ),
+          sizedBoxHT10,
+          Expanded(
+            child: SingleChildScrollView(
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: clFFFFFF,
+
+                ),
+                child: Consumer<AdminProvider>(
+                  builder: (context, adminPro, child) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 16),
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final width = constraints.maxWidth;
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Wrap(
+                                      spacing: 12,
+                                      runSpacing: 12,
+                                      children: [
+                                        CustomSearchField(
+                                          controller: adminPro.shiftedCustomerSearchController,
+                                          hintText: 'Search ',
+                                        ),
+                                        CustomFilterButton(
+                                          text: adminPro.fromEnquiryReportDate != null ? DateFormat('dd/MM/yyyy').format(adminPro.fromEnquiryReportDate!) : "From Date",
+                                          onTap: () => adminPro
+                                              .selectFromDateEnquiryReport(context),
+                                          trailingIcon: Icons.calendar_month,
+                                          iconColor: const Color(0xff545454),
+                                          width:140,
+                                        ),
+                                        CustomFilterButton(
+                                          text:
+                                          adminPro.toEnquiryReportDate != null ? DateFormat('dd/MM/yyyy').format(adminPro.toEnquiryReportDate!) : "To Date",
+                                          onTap: () => adminPro
+                                              .selectToDateEnquiryReport(context),
+                                          trailingIcon: Icons.calendar_month,
+                                          iconColor: const Color(0xff545454),
+                                          width:130,
+                                        ),
+                                        CustomDropdownButton(
+                                          options: adminPro.regionListForRepost,
+                                          initialValue: adminPro
+                                              .selectedRegionForCustomerReport,
+                                          hintText: "Region",
+                                          width: 120,
+                                          onSelected: (String value) =>
+                                              adminPro.onRegionChanged(value),
+                                        ),
+                                        CustomDropdownButton(
+                                          width:110,
+                                          key: ValueKey(adminPro
+                                              .selectedRegionForCustomerReport),
+                                          onChanged: (v) => adminPro
+                                              .setSelectedRouteForCustomerReport(
+                                              v ?? 'Route'),
+                                          hintText: "Route",
+                                          options: adminPro.getRoutesByRegion(
+                                              context,
+                                              adminPro
+                                                  .selectedRegionForCustomerReport),
+                                          onSelected: (String? selection) {
+                                            if (selection != null) {
+                                              adminPro
+                                                  .setSelectedRouteForCustomerReport(
+                                                  selection);
+                                            }
+                                          },
+                                        ),
+                                        CustomDropdownButton(
+                                          options:const [
+                                            'Customer Type',
+                                            'Residence Customer',
+                                            'Residence',
+                                            'Corporate customer',
+                                            'Watch Man',
+                                            'Shop',
+                                          ],
+                                          initialValue: adminPro.selectedCustomerTypeForReport,
+                                          hintText: "Customer Type",
+                                          width: 160,
+                                          onSelected: (String? selection) {
+                                            if (selection != null) {
+                                              adminPro.setSelecteedCustomerTypeForCustomerReport(
+                                                  selection);
+                                              print('Selected type: $selection');
+                                            }},
+
+                                        ),
+
+
+                                      ],
+                                    ),
+                                  ),
+                                  sizedBoxWT12,
+                                  Row(
+                                    children: [
+                                      SearchButton(
+                                        onTap: () =>
+                                            adminPro.fetchInitialShiftedCustomerReport(
+                                                customerTypeQuery: adminPro.selectedCustomerTypeForReport,
+                                                regionQuery: adminPro.selectedRegionForCustomerReport,
+                                                queryText: adminPro.shiftedCustomerSearchController.text,
+                                                fromDate: adminPro.fromEnquiryReportDate,
+                                                toDate: adminPro.toEnquiryReportDate,
+                                                routeNumber: adminPro.selectedRouteNoForReport
+                                            ),
+                                      ),
+                                      sizedBoxWT12,
+                                      RefreshButton(onTap: adminPro.refreshShiftedCustomerReport
+                                      ),
+                                      sizedBoxWT12,
+                                      ExcelDownloadButton(onTap:(){
+                                        adminPro.downloadFilteredShiftedCustomerAsExcel(adminPro.filterShiftedCustomerReportList,adminPro.fromEnquiryReportDate,adminPro.toEnquiryReportDate);
+
+                                      }),
+                                    ],
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+                        sizedBoxHT16,
+
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: _buildDataTable(headingsForShiftCustomer,
+                              convertShiftedCustomerReportToRows(adminPro.filterShiftedCustomerReportList),  context),
+                        ),
+
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+
+          Consumer<AdminProvider>(
+              builder: (context,va,child) {
+                return Padding(
+                    padding: const EdgeInsets.all(16),
+                    child:  va.isLoadingShiftedCustomer?const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(color: blue0DED,
+                        // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                      ),
+                    ) :PaginationShiftedWidget()
+                );
+              }
+          ),
+        ],
+      ),
+    );
+  }
   List<List<String>> convertShiftedCustomerReportToRows(List<ShiftedCustomerReportModel> reports,) {
 
     return reports.map((report) {
@@ -81,23 +301,33 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
   }
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
-
+    if (rows.isEmpty) {
+      return SizedBox(
+        width: double.infinity,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Text(
+                'No Data Found!',
+                style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)
+            ),
+          ),
+        ),
+      );
+    }
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: ConstrainedBox(
           constraints:
-              BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
+          BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
           child: Theme(
             data: Theme.of(context).copyWith(
               dataTableTheme: DataTableThemeData(
-                headingTextStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-                dataTextStyle: const TextStyle(fontSize: 14),
+                headingTextStyle:  GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14),
+
+                dataTextStyle:  GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w400,fontSize: 15),
                 horizontalMargin: 12,
                 columnSpacing: 20,
                 dividerThickness: 0.5,
@@ -115,29 +345,25 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
               columns: [
 
                 ...columns.map((column) => DataColumn(
-                      label: Text(
-                        column,
-                        style: const TextStyle(
-                            color: black1111,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600),
-                      ),
-                    )),
+                  label: Text(
+                    column,
+                      style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)
+
+                  ),
+                )),
               ],
               rows: List.generate(
                 rows.length,
-                (index) => DataRow(
+                    (index) => DataRow(
                   color: MaterialStateProperty.all(
-                    index.isEven ? Colors.white : whiteF5F5,
+                    index.isEven ? clFFFFFF : whiteF7F7,
                   ),
                   cells: [
                     ...rows[index].map((cell) => DataCell(Text(
-                          cell,
-                          style: const TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        ))),
+                      cell,
+                        style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w400,fontSize: 15)
+
+                    ))),
                   ],
                 ),
               ),
@@ -147,467 +373,6 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
       ),
     );
   }
-
-
-
-  @override
-  Widget build(BuildContext context) {
-    final sidebarProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
-    final homeProvider = Provider.of<AdminProviderTwo>(context);
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F4),
-      body: SingleChildScrollView(
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(12),
-              topRight: Radius.circular(12),
-            ),
-          ),
-          child: Consumer<AdminProvider>(
-            builder: (context, adminPro, child) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.1),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset:
-                              const Offset(0, 4), // changes position of shadow
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        sidebarProvider.isReportSidebarVisible == false
-                            ? Container(
-                                height: 40,
-                                width: 40,
-                                decoration: BoxDecoration(
-                                  color: whiteF4F5,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Center(
-                                  child: InkWell(
-                                      onTap: () {
-                                        sidebarProvider
-                                            .toggleReportSidebarVisibility();
-                                      },
-                                      child: Image.asset(
-                                        'assets/arrow-right-double.png',
-                                        scale: 4,
-                                      )),
-                                ),
-                              )
-                            : SizedBox(),
-                        SizedBox(width: 16),
-                        Text_Widget(
-                          text: "Shifted Customers Report",
-                          fontSize: 22,
-                          fontweight: wt500,
-                        ),
-                      ],
-                    ),
-                  ),
-                  sizedBoxHT10,
-                  // Filter Chips
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 250,
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(
-                              Radius.circular(30.0),
-                            ),
-                            // color: whiteFFFF,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(
-                                    0, 1), // changes position of shadow
-                              ),
-                            ],
-                          ),
-                          child:  TextField(
-                            controller: adminPro.shiftedCustomerSearchController,
-                            decoration: InputDecoration(
-                              fillColor: whiteFFFF,
-                              filled: true,
-                              hintText: 'Search Name,ID,Building Name',
-                              prefixIcon: Padding(
-                                padding: EdgeInsets.only(left: 10.0),
-                                child: Icon(Icons.search),
-                              ),
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              disabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(30.0)),
-                              ),
-                            ),
-                          ),
-                        ),
-                        sizedBoxWT10,
-                        Expanded(
-                          flex: 14,
-                          child: Row(
-                            children: [
-                              Expanded(
-                                flex: 1,
-                                child: InkWell(
-                                  onTap: () {
-                                    adminPro.selectFromDateEnquiryReport(context);
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 12),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      color: Colors.white,
-                                      border: Border.all(color: Colors.grey),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                      MainAxisAlignment.spaceAround,
-                                      children: [
-                                        Text(
-                                          adminPro.fromEnquiryReportDate != null
-                                              ? DateFormat('dd-MM-yyyy').format(adminPro.fromEnquiryReportDate!)
-                                              : 'From Date',
-                                          style: const TextStyle(
-                                            fontSize: 15,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        SizedBox(width: 5),
-                                        const Icon(
-                                          Icons.calendar_month,
-                                          color: grey5454,
-                                          size: 24,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 16.0),
-                              Expanded(
-                                flex: 1,
-                                child: InkWell(
-                                  onTap: () {
-                                    adminPro.selectToDateEnquiryReport(context);
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 12),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      color: Colors.white,
-                                      border: Border.all(color: Colors.grey),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                      MainAxisAlignment.spaceAround,
-                                      children: [
-                                        Text(
-                                          adminPro.toEnquiryReportDate != null
-                                              ? DateFormat('dd-MM-yyyy').format(adminPro.toEnquiryReportDate!)
-                                              : 'To Date',
-                                          style: const TextStyle(
-                                            fontSize: 15,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        const SizedBox(width: 5),
-                                        const Icon(
-                                          Icons.calendar_month,
-                                          color: grey5454,
-                                          size: 24,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 16.0),
-                              Expanded(
-                                  flex: 1,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: DropdownButtonExample(
-                                      options: adminPro.regionListForRepost,
-                                      initialValue: adminPro.selectedRegionForCustomerReport,
-                                      onChanged: (region) => adminPro.onRegionNewEnquiryChanged(region),
-                                    ),
-                                  )),
-                              SizedBox(width: 16.0),
-                              Expanded(
-                                  flex: 1,
-                                  child: Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(30),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey.withOpacity(0.5),
-                                            spreadRadius: 1,
-                                            blurRadius: 2,
-                                            offset: const Offset(0, 1),
-                                          ),
-                                        ],
-                                      ),
-                                      child: CustomAutocomplete(
-                                        key: ValueKey(
-                                            adminPro.selectedRegionForCustomerReport),
-                                        showTitle: false,
-                                        onChanged: (v){
-                                          if(v!=null||v.isNotEmpty){
-                                            adminPro. setSelectedRouteForCustomerReport(v);
-                                          }else{
-
-                                            adminPro. setSelectedRouteForCustomerReport('Route');
-                                          }
-                                        },
-                                        title: "",
-                                        hintText: "Routes",
-                                        hintTextSize: 16,
-                                        options: adminPro.getRoutesByRegion(
-                                            context,
-                                            adminPro.selectedRegionForCustomerReport),
-                                        onSelected: (String? selection) {
-                                          if (selection != null) {
-                                            adminPro.setSelectedRouteForCustomerReport(
-                                                selection);
-                                            print('Selected Route: $selection');
-                                          }
-                                        },
-                                        borderRadius: 30,
-                                        borderColor: grey9B9B,
-                                        showShadow: true,
-                                      )
-                                  )),
-                            ],
-                          ),
-                        ),
-
-                        SizedBox(width: 10.0),
-                        // Expanded(flex: 2, child: SizedBox()),
-                        Row(
-                          children: [
-                            InkWell(
-                              onTap: (){
-                                adminPro.fetchInitialShiftedCustomerReport(
-                                  customerTypeQuery: adminPro.selectedCustomerTypeForReport,
-                                  regionQuery: adminPro.selectedRegionForCustomerReport,
-                                  queryText: adminPro.shiftedCustomerSearchController.text,
-                                  fromDate: adminPro.fromEnquiryReportDate,
-                                  toDate: adminPro.toEnquiryReportDate,
-                                  routeNumber: adminPro.selectedRouteNoForReport
-                                );
-                              },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 12, horizontal: 15),
-                                decoration: BoxDecoration(
-                                    color: blue3F9D,
-                                    borderRadius: BorderRadius.circular(27)),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.search,
-                                      color: whiteFFFF,
-                                    ),
-                                    sizedBoxWT5,
-                                    Text_Widget(
-                                      text: 'Search',
-                                      fontSize: 15,
-                                      fontweight: FontWeight.w500,
-                                      color: whiteF4F4,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10.0),
-                            InkWell(
-                              onTap: (){
-                                adminPro.refreshShiftedCustomerReport();
-                              },
-                              child: Container(
-                                  height: 50,
-                                  width: 50,
-                                  padding: EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: grey),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Center(
-                                    child: Icon(
-                                      Icons.replay,
-                                      size: 30,
-                                      color: black0000,
-                                    ),
-                                  )),
-                            ),
-                          ],
-                        ),
-                        sizedBoxWT10,
-                        InkWell(
-                          onTap: (){
-                            adminPro.downloadFilteredShiftedCustomerAsExcel(adminPro.filterShiftedCustomerReportList,adminPro.fromEnquiryReportDate,adminPro.toEnquiryReportDate);
-                          },
-
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 12, horizontal: 12),
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: blue3F9D)),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  'assets/icons/excel.png',
-                                  scale: 4,
-                                  color: blue3F9D,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  sizedBoxHT10,
-
-                  Padding(
-                    padding: const EdgeInsets.only(
-                        left: 16.0, bottom: 16.0, right: 16.0),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 200,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: DropdownNewButtonExample(
-                              options: const [
-                                'Customer Type',
-                                'Residence Customer',
-                                'Residence',
-                                'Corporate customer',
-                                'Watch Man',
-                                'Shop',
-                              ],
-                              initialValue: 'Customer Type',
-
-                              onChanged: (String? selection) {
-                                if (selection != null) {
-                                  adminPro.setSelecteedCustomerTypeForCustomerReport(
-                                      selection);
-                                  print('Selected type: $selection');
-                                }}
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Data Table
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _buildDataTable(headingsForShiftCustomer,
-                        convertShiftedCustomerReportToRows(adminPro.filterShiftedCustomerReportList),  context),
-                  ),
-
-                  Consumer<AdminProvider>(
-                      builder: (context,va,child) {
-                        return Padding(
-                            padding: const EdgeInsets.all(16),
-                            child:  va.isLoadingShiftedCustomer?const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(color: blue0DED,
-                                // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
-                              ),
-                            ) :PaginationShiftedWidget()
-                        );
-                      }
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
 
 }
 class PaginationShiftedWidget extends StatelessWidget {

@@ -130,9 +130,12 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         break;
       case 4:
         bmSalesProvider.fetchBranchWiseSalesMan();
-        print(' IOJFOERIJFERF ');
         break;
-      case 5:
+      case 6:
+        CustomerCareWebMainProvider provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        provider.refreshBmViewCustomers();
+        break;
+        case 7:
         branchController.updateSelectedDriverBmIndex(0);
         branchProvider.getDriversForBm(widget.regionId, statusType: "ACTIVE");
         break;
