@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
+import 'package:riviere/Modules/Store%20Operator/views/DashBoard/routeTable.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -57,7 +59,7 @@ class dashBoardScreen extends StatelessWidget {
                                 builder: (context,value,salesManagerProvider,child) {
                                   return InkWell(
                                     onTap: () async{
-
+                                  callNext(RouteStatsTablePage(), context);
                                     },
                                     child: Container(
                                       width: width / 2.25,
@@ -107,7 +109,7 @@ class dashBoardScreen extends StatelessWidget {
                                 builder: (context32,salesManagerPro,smPro,child) {
                                   return InkWell(
                                     onTap: () {
-
+                                      callNext(RouteStatsTablePage(), context);
                                     },
                                     child: Container(
                                       width: width / 2.25,
@@ -160,7 +162,7 @@ class dashBoardScreen extends StatelessWidget {
                                 builder: (context,value,salesManagerProvider,child) {
                                   return InkWell(
                                     onTap: () async{
-
+                                      callNext(RouteStatsTablePage(), context);
                                     },
                                     child: Container(
                                       width: width / 2.25,
@@ -183,7 +185,7 @@ class dashBoardScreen extends StatelessWidget {
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                  value.totalFilledDamaged.toInt().toString(),
+                                                  totalDamage.toString(),
                                                   style: GoogleFonts.inter(
                                                     color: blue3F9D,
                                                     fontWeight: FontWeight.w600,
@@ -210,7 +212,7 @@ class dashBoardScreen extends StatelessWidget {
                                 builder: (context32,salesManagerPro,smPro,child) {
                                   return InkWell(
                                     onTap: () {
-
+                                      callNext(RouteStatsTablePage(), context);
                                     },
                                     child: Container(
                                       width: width / 2.25,
@@ -261,7 +263,7 @@ class dashBoardScreen extends StatelessWidget {
                           builder: (context32,salesManagerPro,smPro,child) {
                             return InkWell(
                               onTap: () {
-
+                                callNext(RouteStatsTablePage(), context);
                               },
                               child: Container(
                                 width: width / 2.25,
