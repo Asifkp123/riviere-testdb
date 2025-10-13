@@ -811,7 +811,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // clearStockById("1749710106477");
                       // deleteProduct("1752650742112");
                       // testPro.addProductsToStocksSubcollection();
-                      onAlbarshaButtonClick();
+                      onTestRegionButtonClick();
                       // deleteBillsByRoute("8181");
                       // addRegionForAllProducts("Test Region");
 
@@ -1361,6 +1361,12 @@ addCouponsToDbLatest({
       "T": 0, "N": 250, "P": 500, "U": 0, "V": 100,
       "W": 7, "G": 4, "Q": 89, "X": 9, "Y": 0
     },
+  "Test Region": {
+      "A": 65, "B": 155, "C": 0, "J": 425, "J": 0,
+      "K": 54, "L": 76, "M": 0, "R": 3, "S": 0,
+      "T": 0, "N": 250, "P": 500, "U": 0, "V": 100,
+      "W": 7, "G": 4, "Q": 89, "X": 9, "Y": 0
+    },
   };
 
   List<Map<String, dynamic>> coupons = [
@@ -1555,6 +1561,12 @@ void onAlbarshaButtonClick() {
   addCouponsToDbLatest(
     regionName: "Al Barsha",
     regionId: "1757318619480000",
+  );
+}
+void onTestRegionButtonClick() {
+  addCouponsToDbLatest(
+      regionName: "Test Region",
+      regionId: "1756891204994000"
   );
 }
 

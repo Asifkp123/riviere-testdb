@@ -1278,6 +1278,23 @@ class TaskListItem extends StatelessWidget {
     }
   }
 
+  String _getChannelIcon(String channel) {
+    switch (channel.toLowerCase()) {
+      case 'call':
+        return 'assets/icons/laptop-phone-sync.png';
+      case 'whatsapp':
+        return 'assets/icons/wati.png';
+      case 'mail':
+        return 'assets/icons/mail.png';
+      case 'app':
+        return 'assets/icons/laptop-phone-sync.png';
+      case 'other':
+        return 'assets/icons/basil_other.png';
+      default:
+        return 'assets/icons/laptop-phone-sync.png';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -1355,11 +1372,16 @@ class TaskListItem extends StatelessWidget {
                   ),
                   const SizedBox(width: 24),
 
-                  // Call Icon
-                  Icon(Icons.call, size: 16, color: Colors.grey[600]),
+                  // Channel Icon
+                  Image.asset(
+                    _getChannelIcon(task.selectedChannel), 
+                    width: 16,
+                    height: 16,
+                    color: Colors.grey[600]
+                  ),
                     const SizedBox(width: 4),
                     Text(
-                    "Call",
+                    task.selectedChannel.isNotEmpty ? task.selectedChannel : "Call",
                       style: GoogleFonts.poppins(
                       color: Colors.grey[600],
                       fontWeight: FontWeight.w400,
@@ -2019,7 +2041,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           Row(
             children: [
               Expanded(child: _buildDetailItem('Complaint Brief', activity.complaintBrief)),
-              Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+              // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
           ),
           const SizedBox(height: 12),
@@ -2177,7 +2199,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           Row(
             children: [
               Expanded(child: _buildDetailItem('Issue', activity.issue)),
-              Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+              // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
           ),
           const SizedBox(height: 12),
@@ -2215,7 +2237,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           Row(
             children: [
               Expanded(child: _buildDetailItem('Call Type', getActivityType(activity.callType))),
-              Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+              // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
           ),
           const SizedBox(height: 12),

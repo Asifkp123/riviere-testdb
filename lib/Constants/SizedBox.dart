@@ -102,6 +102,8 @@ Widget sizedBoxHT120 = const SizedBox(
 );
 Widget sizedBoxHT30 = const SizedBox(
   height: 30,
+);Widget sizedBoxHT50 = const SizedBox(
+  height: 50,
 );
 Widget sizedBoxHT130 = const SizedBox(
   height: 130,

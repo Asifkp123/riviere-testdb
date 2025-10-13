@@ -266,11 +266,11 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
   late ScrollController _loadHeaderScrollController;
   late ScrollController _loadContentScrollController;
 
-  // Add scroll controllers for Unload section
+
   late ScrollController _unloadHeaderScrollController;
   late ScrollController _unloadContentScrollController;
 
-  bool _isScrolling = false; // Prevent infinite loop
+  bool _isScrolling = false;
 
   @override
   void initState() {

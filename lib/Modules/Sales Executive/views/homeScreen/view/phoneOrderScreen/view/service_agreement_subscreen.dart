@@ -29,6 +29,7 @@ import '../../../../../../../Constants/myAlerts.dart';
 import '../../../../../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../../../../../Salesman/services/agreement_service.dart';
 import '../../../../../../Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
@@ -124,75 +125,25 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                             text: 'Get OTP',
                             fontSize: font14,
                             onPressed: salesmanPro.isOtpLoading
-                          ? null :()=>runOnce(() async {
-                              SalesExecutiveProvider salesExPro = Provider.of<SalesExecutiveProvider>(context,listen: false);
-                              switch(provider.serviceAgreementCategory){
-                                case "Extra":
-                                  bool hasValidationErrors = false;
-                                  if (salesExPro.extraAgreementAccessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
-                                   showSnackbar(context, "Please select product sale type");
-                                    hasValidationErrors = true;
-                                  }
-                                  if(salesmanPro.extraFiveGallonDepositQty!=0|| salesmanPro.extraFiveGallonFacilityQty!=0||
-                                 salesmanPro.getSelectedExtraAgreementItems().any((e) => e.isSelected&&e.salesCount!=0)){
-                                    if (!hasValidationErrors) {
-                      // bool isStockSufficient = await salesExPro.checkExtraAgreementStockAndShowAlert(context);
-                                      if (authPro.fixedOtpList.contains("9048521267")){
+                          ? null :()=>runOnce(() async
+                            {
 
-                                        callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory,
-                                          phoneNumber:"9048521267", customerDetailsModel: customerData, fromWhere: fromWhere, phoneOrderId: phoneOrderId, fromShiftLocation: fromShiftLocation,), context);
-                                      }else{
-                                        salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId,fromShiftLocation);
-                                      }
+                              final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                              final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+                              final authPro = Provider.of<AuthProviderForSalesMan>(context, listen: false);
+                              final service = AgreementService(salesmanPro, authPro, salesExPro);
+                              await service.handleAgreement(
+                                context,
+                                category: provider.serviceAgreementCategory,
+                                customerData: customerData,
+                                fromWhere: fromWhere,
+                                phoneOrderId: phoneOrderId,
+                                fromShiftLocation: fromShiftLocation,
+                                callNextReplacement: callNextReplacement,
+                              );
 
-                                    }
-                                  }else{
-                                   showSnackbar(context, "Please add the extra agreement count");
-                                  }
-                                  break;
-                                case "Return":
-                                  if(salesmanPro.fiveGallonReturnDeposit!=0|| salesmanPro.fiveGallonReturnFacility!=0||
-                                      salesmanPro.getSelectedReturnAgreementItems().any((e) => e.salesCount!=0)){
-                                    if (authPro.fixedOtpList.contains("9048521267")){
-                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId, fromShiftLocation: fromShiftLocation,), context);
-                                    }else{
-                                      salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId,fromShiftLocation);
-                                    }
-                                  }else{
-                                   showSnackbar(context, "Please add the return agreement count");
-                                  }
-                                  break;
-                                case "Lost":
-                                  if(salesmanPro.fiveGallonLostDeposit!=0|| salesmanPro.fiveGallonLostFacility!=0||
-                                      salesmanPro.getSelectedLostAgreementItems().any((e) => e.salesCount!=0)){
-                                    if (authPro.fixedOtpList.contains("9048521267")){
-                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory,
-                                        phoneNumber:"9048521267", customerDetailsModel: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId, fromShiftLocation: fromShiftLocation,), context);
-                                    }else{
-                                      salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId,fromShiftLocation);
-                                    }
-                                  }else{
-                                    showSnackbar(context, "Please add the lost agreement count");
-                                  }
-                                  break;
-                                default:
-                                  if(customerData.fiveGallonBottle.deposit!=0|| customerData.fiveGallonBottle.facility!=0||
-                                      salesmanPro.cancelledAccessoriesList.any((e) => e.salesCount!=0)){
-                                    if (authPro.fixedOtpList.contains("9048521267")){
-                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267",
-                                        customerDetailsModel: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId, fromShiftLocation: fromShiftLocation,), context);
-                                    }else{
-                                      salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId,fromShiftLocation);
-                                    }
-                                  }else{
-                                  showSnackbar(context, "No agreement found");
-                                  }
-                                  break;
-                              }
-                              // Provider.of<CreatephoneorderscreenProvider>(context, listen: false).showServiceAgreementUpdate();
-                              // callNext(OtpVerificationSalesManScreen(category: salesmanPro.selectedCategory,), context,);
-
-                            }),
+                            }
+                            ),
                             child: salesmanPro.isOtpLoading
                                 ? const SizedBox(
                               height: 20,
@@ -286,6 +237,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
       }
     );
   }
+
 }
 
 class OtpVerificationSalesManScreen extends StatelessWidget {

@@ -6,6 +6,7 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'activeCustomersScreen_BM.dart';
 import 'inactiveCustomersScreen_BM.dart';
 
@@ -67,76 +68,87 @@ class FilterButtons extends StatelessWidget {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             decoration: BoxDecoration(
-                color: whiteFFFF,
-                borderRadius: BorderRadius.circular(width / 106.66),
-                border: Border.all(color: whiteEBEB)),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: categories.map((category) {
-                return Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: GestureDetector(
-                      onTap: () {
-                        filterProvider.updateCustomerTab(category);
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(vertical: height / 120),
-                        decoration: BoxDecoration(
-                          boxShadow: [
-                            BoxShadow(
-                              color: whiteEBEB,
-                              spreadRadius: 0.5,
-                              blurRadius: 1,
-                              offset: Offset(1, 1),
-                            )
-                          ],
-                          borderRadius: BorderRadius.circular(width / 192),
-                          color: filterProvider.currentCustomerTab == category
-                              ? blue3F9D
-                              : whiteF3F3,
-                        ),
-                        child: Center(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text_Widget(
-                                text: category,
-                                fontSize: width / 130,
-                                color: filterProvider.currentCustomerTab ==
-                                        category
-                                    ? whiteFFFF
-                                    : black0000,
-                              ),
-                              Container(
-                                margin: EdgeInsets.only(left: 10),
-                                decoration: BoxDecoration(
-                                    color: filterProvider.currentCustomerTab ==
-                                            category
-                                        ? whiteop2FF
-                                        : whiteF5F5,
-                                    borderRadius: BorderRadius.circular(15)),
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 3, horizontal: 8),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: '10',
-                                    fontSize: width / 130,
-                                    color: filterProvider.currentCustomerTab ==
-                                            category
-                                        ? whiteFFFF
-                                        : black0000,
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(width / 106.66),
+              border: Border.all(color: whiteEBEB),
+            ),
+            child: Consumer<CustomerCareWebMainProvider>(
+              builder: (context,value,child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: categories.map((category) {
+                      // Determine the status for this tab
+                      String statusForCount = category == 'Active Customers' ? 'ACTIVE' : 'INACTIVE';
+
+                      return Flexible(
+                        fit: FlexFit.tight,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: GestureDetector(
+                            onTap: () {
+                              final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                              filterProvider.updateCustomerTab(category);
+
+                              print('$category JRKFNRJKRF');
+                              provider.refreshBmViewCustomers(statusForCount);
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(vertical: height / 120),
+                              decoration: BoxDecoration(
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: whiteEBEB,
+                                    spreadRadius: 0.5,
+                                    blurRadius: 1,
+                                    offset: Offset(1, 1),
                                   ),
+                                ],
+                                borderRadius: BorderRadius.circular(width / 192),
+                                color: filterProvider.currentCustomerTab == category
+                                    ? blue3F9D
+                                    : whiteF3F3,
+                              ),
+                              child: Center(
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text_Widget(
+                                      text: category,
+                                      fontSize: width / 130,
+                                      color: filterProvider.currentCustomerTab == category
+                                          ? whiteFFFF
+                                          : black0000,
+                                    ),
+                                    Container(
+                                      margin: EdgeInsets.only(left: 10),
+                                      decoration: BoxDecoration(
+                                        color: filterProvider.currentCustomerTab == category
+                                            ? whiteop2FF
+                                            : whiteF5F5,
+                                        borderRadius: BorderRadius.circular(15),
+                                      ),
+                                      padding: EdgeInsets.symmetric(vertical: 3, horizontal: 8),
+                                      child: Center(
+                                        child: Text_Widget(
+                                          text: (value.counts[statusForCount] ?? 0).toString(),
+                                          fontSize: width / 130,
+                                          color: filterProvider.currentCustomerTab == category
+                                              ? whiteFFFF
+                                              : black0000,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              )
-                            ],
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  ),
+                      );
+                    }).toList()
+,
                 );
-              }).toList(),
+              }
             ),
           ),
         ),
@@ -147,34 +159,97 @@ class FilterButtons extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Container(
-                  // width: width / 2.99,
-                  height: height / 18,
-                  decoration: BoxDecoration(
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(15),
-                    border:
-                        Border.all(color: Color(0xFF9B9B9B).withOpacity(0.20)),
-                  ),
-                  child: TextField(
-                    decoration: InputDecoration(
-                      prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
-                      hintText:
-                          "Search Name, Phone Number , ID, Building Name ",
-                      hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
-                      filled: true,
-                      fillColor: Colors.transparent,
-                      contentPadding: const EdgeInsets.symmetric(
-                          vertical: 0, horizontal: 16),
-                      alignLabelWithHint: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30),
-                        borderSide: BorderSide.none,
+                child: Consumer<CustomerCareWebMainProvider>(
+                  builder: (context,value,child) {
+                    return Container(
+                      // width: width / 2.99,
+                      height: height / 18,
+                      decoration: BoxDecoration(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(15),
+                        border:
+                            Border.all(color: Color(0xFF9B9B9B).withOpacity(0.20)),
                       ),
-                    ),
-                  ),
+                      child: TextField(
+                        controller: value.searchCustomerCtrl,
+                        decoration: InputDecoration(
+                          prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
+                          hintText:
+                              "Search Name, Phone Number , ID, Building Name ",
+                          hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
+                          filled: true,
+                          fillColor: Colors.transparent,
+                          contentPadding: const EdgeInsets.symmetric(
+                              vertical: 0, horizontal: 16),
+                          alignLabelWithHint: true,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
                 ),
               ),
+              Consumer<CustomerCareWebMainProvider>(
+                builder: (context11,provider,child) {
+                  return InkWell(
+                    onTap: (){
+                      if(provider.searchCustomerCtrl.text.isNotEmpty) {
+                        provider.setSearchQuery(provider.searchCustomerCtrl.text);
+                        provider.fetchInitialCustomersBranchWise();
+                      }
+                    },
+                    child: Container(
+                      // margin: EdgeInsets.only(top: 10),
+                      width: 35,
+                      height: 35,
+                      // padding: EdgeInsets.all(5),
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: blue3F9D,
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.search,
+                        color: Colors.white,
+                      ),
+                    ),
+                  );
+                }
+              ),
+              SizedBox(width: 5,),
+              Consumer<CustomerCareWebMainProvider>(
+                  builder: (context11,provider,child) {
+                    return InkWell(
+                      onTap: (){
+                        CustomerCareWebMainProvider provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                        DashboardScreenProviderForAdmin provider2 = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+
+                        provider2.updateCustomerTab('Active Customers');
+                        provider.refreshBmViewCustomers('ACTIVE');
+                      },
+                      child: Container(
+                        // margin: EdgeInsets.only(top: 10),
+                        width: 35,
+                        height: 35,
+                        // padding: EdgeInsets.all(5),
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: blue3F9D,
+                        ),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Icons.refresh,
+                          color: Colors.white,
+                        ),
+                      ),
+                    );
+                  }
+              ),
+              SizedBox(width: 5,),
+
             ],
           ),
         ),

@@ -9,11 +9,15 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Driver/Provider/Driver_provider.dart';
 import '../../../Driver/views/homeScreen.dart/homeScreen.dart';
 import '../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../../../Store Operator/modals/class.dart';
+import '../../../Store Operator/views/stockTransferScreen/stockTranscferWithContinue2_ForStoreOperator.dart';
 import '../../controller/salesExecutiveProvider.dart';
 import '../../inventoryNewReport_screen.dart';
 
@@ -925,6 +929,8 @@ class VehicleStatusScreen extends StatelessWidget {
                 sizedBoxHT15,
                 InkWell(
                     onTap: () {
+                      value.loadingFiveGallonBottleController.clear();
+                      value.loadedEmptyFiveGallonBottleController.clear();
                       callNext(const markExess(), context);
                     },
                     child: const ButtonContainer(
@@ -934,43 +940,10 @@ class VehicleStatusScreen extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: () async {
-                    if (value.hasTodayDamageData) {
-                      final damageData = await Provider.of<SalesExecutiveProvider>(context, listen: false).fetchTodayDamage();
-                      if (damageData != null) {
-                        final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
-                        provider.loadingFiveGallonBottleController.text = damageData.filledCount.toString();
-                        provider.loadedEmptyFiveGallonBottleController.text = damageData.emptyCount.toString();
-                      }
-                    } else {
-                      final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
-                      provider.loadingFiveGallonBottleController.clear();
-                      provider.loadedEmptyFiveGallonBottleController.clear();
-                    }
-
-                    showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return Dialog(
-                          insetPadding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 24),
-                          child: Container(
-                            height: 300,
-                            decoration: BoxDecoration(
-                              color: whiteF7F7,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: const MarckDamage(),
-                            ),
-                          ),
-                        );
-                      },
-                    );
+                    callNext(MarkDamagePage(), context);
                   },
-                  child: ButtonContainer(
-                    ButtonName:value.damageButtonText,
-                  ),
+                    child: const ButtonContainer(
+                        ButtonName: 'Mark Damage')
                 ),
 
 
@@ -1256,5 +1229,287 @@ class VehicleStatusScreen extends StatelessWidget {
       })
       );
     });
+  }
+}
+
+
+class MarkDamagePage extends StatefulWidget {
+  @override
+  State<MarkDamagePage> createState() => _MarkDamagePageState();
+}
+
+class _MarkDamagePageState extends State<MarkDamagePage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      provider.loadTodayDamageData();
+    });
+  }
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: whiteFFFF,
+        appBar: Appbar_Widget(
+          title: 'Mark Damage',
+          fontSize: font16,
+          fontWeight: wt600,
+          onBackPressed: () => Navigator.pop(context),
+        ),
+
+        body: Consumer<SalesExecutiveProvider>(
+          builder: (context, value, child) {
+            return Column(
+              children: [
+
+                Container(
+                  color: whiteFFFF,
+                  child: const TabBar(
+                    indicatorColor: Colors.black,
+                    labelColor: Colors.black,
+                    unselectedLabelColor: Colors.blue,
+                    tabs: [
+                      Tab(text: "Filled Gallon"),
+                      Tab(text: "Empty Gallon"),
+                    ],
+                  ),
+                ),
+
+                sizedBoxHT10,
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      _KeepAliveWrapper(
+                        child: _buildDamageList(
+                          value: value,
+                          category: "Five Gallon Filled Damage Bottle",
+                        ),
+                      ),
+                      _KeepAliveWrapper(
+                        child: _buildDamageList(
+                          value: value,
+                          category: "Empty Gallon Damage Bottle",
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+
+                Container(
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 4,
+                        offset: Offset(0, -2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SecondaryButton_Widget(
+                          text: "Cancel",
+                          onPressed: () {
+                            value.loadingFiveGallonBottleController.clear();
+                            value.loadedEmptyFiveGallonBottleController.clear();
+
+                            for (var item in value.unloadedList) {
+                              item.controller.clear();
+                              if (item.additionalController != null) {
+                                item.additionalController!.clear();
+                              }
+                            }
+                            back(context);
+                          },
+                        ),
+                      ),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: PrimaryButton_Widget(
+                          text: "Submit",
+                          onPressed: () async {
+                            bool hasValue = false;
+
+                            for (var item in value.unloadedList) {
+                              int quantity =
+                                  int.tryParse(item.controller.text) ?? 0;
+                              if (quantity > 0) {
+                                hasValue = true;
+                                break;
+                              }
+                            }
+
+                            if (hasValue) {
+                              bool? confirm = await showDialog<bool>(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (BuildContext context) {
+                                  return AlertDialog(
+                                    title: Text("Confirm Submit"),
+                                    content: Text(
+                                        "Are you sure you want to submit the damage item?"),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.pop(context, false),
+                                        child: Text("Cancel"),
+                                      ),
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.pop(context, true),
+                                        child: Text("Submit"),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+
+                              if (confirm == true) {
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (BuildContext context) {
+                                    return WillPopScope(
+                                      onWillPop: () async => false,
+                                      child: Dialog(
+                                        backgroundColor: Colors.transparent,
+                                        child: Center(
+                                          child: Image.asset(
+                                              'assets/loading.gif',
+                                              scale: 5),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+
+                                int totalFilledCount = 0;
+                                int totalEmptyCount = 0;
+
+                                for (var item in value.unloadedList) {
+                                  int quantity =
+                                      int.tryParse(item.controller.text) ?? 0;
+                                  if (quantity > 0) {
+                                    if (item.productCategory ==
+                                        "Five Gallon Filled Damage Bottle") {
+                                      totalFilledCount += quantity;
+                                    } else if (item.productCategory ==
+                                        "Empty Gallon Damage Bottle") {
+                                      totalEmptyCount += quantity;
+                                    }
+                                  }
+                                }
+
+                                value.loadingFiveGallonBottleController.text =
+                                    totalFilledCount.toString();
+                                value.loadedEmptyFiveGallonBottleController.text =
+                                    totalEmptyCount.toString();
+
+                                await value.submitDamageSeparately(
+                                  totalFilledCount: totalFilledCount,
+                                  totalEmptyCount: totalEmptyCount,
+                                );
+
+                                for (var item in value.unloadedList) {
+                                  item.controller.clear();
+                                  if (item.additionalController != null) {
+                                    item.additionalController!.clear();
+                                  }
+                                }
+
+                                Navigator.pop(context);
+                                back(context);
+                              }
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                      "Please enter at least one product quantity"),
+                                  backgroundColor: Colors.red,
+                                  behavior: SnackBarBehavior.floating,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                          },
+                          textColor: whiteFFFF,
+                          backgroundColor: blue3F9D,
+                          fontSize: 13,
+                          fontweight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDamageList({
+    required SalesExecutiveProvider value,
+    required String category,
+  }) {
+    final damageList =
+    value.unloadedList.where((item) => item.productCategory == category).toList();
+
+    return ListView.builder(
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      itemCount: damageList.length,
+      itemBuilder: (context, index) {
+        final item = damageList[index];
+
+        if (item.additionalController == null &&
+            item.productName == "Others") {
+          item.additionalController = TextEditingController();
+        }
+
+        return Padding(
+          padding: EdgeInsets.only(bottom: 8),
+          child: damageTextFiled(
+            controller: item.controller,
+            iconData: Icons.arrow_downward_sharp,
+            productColor: redD0CA,
+            backgroundColor: Colors.white,
+            quantityBoxColor: whiteF7F7,
+            bottleText: item.productName,
+            packageImagePath: 'assets/icons/package-received.png',
+            showAdditionalTextField: item.productName == "Others",
+            additionalController: item.additionalController,
+            additionalHint: 'Type here',
+          ),
+        );
+      },
+    );
+  }
+}
+class _KeepAliveWrapper extends StatefulWidget {
+  final Widget child;
+
+  const _KeepAliveWrapper({required this.child});
+
+  @override
+  State<_KeepAliveWrapper> createState() => _KeepAliveWrapperState();
+}
+
+class _KeepAliveWrapperState extends State<_KeepAliveWrapper>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

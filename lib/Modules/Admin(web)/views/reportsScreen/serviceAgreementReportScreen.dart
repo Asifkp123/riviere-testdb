@@ -979,7 +979,7 @@ class NewAgreementTable extends StatelessWidget {
 Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
   final List<String> productNames = [];
 
-  // Five Gallon (Deposit / Facility / Sales)
+  /// Five Gallon (Deposit / Facility / Sales)
   if ((model.fiveGallonBottle?['DEPOSIT'] ?? 0) > 0) {
     productNames.add("Five Gallon - Deposit (${model.fiveGallonBottle?['DEPOSIT']})");
   }

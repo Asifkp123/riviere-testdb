@@ -1053,10 +1053,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
               unloadedProducts.add(productData);
             }
-            else if (product['productCategory'] == 'Five Gallon Filled Damage Bottle') {
+            else if (product['productCategory'] == 'Five Gallon Filled Damage Bottle' ||
+                product['productCategory'] == 'Empty Gallon Damage Bottle') {
               var productData = {
                 'productName': product['productName'],
-                'productCategory': 'Five Gallon Filled Damage Bottle',
+                'productCategory': product['productCategory'],
                 'productId': product['productId'] ?? '',
                 'quantity': product['quantity'],
                 'transferType': 'UNLOADED',
@@ -4027,6 +4028,68 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<SpecialOrderModelClass> specialOrderList = [];
   bool isLoadingSpecialOrders = false;
 
+  // Future<void> getOperatorSpecialOrders(String routeNo) async {
+  //   try {
+  //     isLoadingSpecialOrders = true;
+  //     notifyListeners();
+  //
+  //     specialOrderItems = [];
+  //     specialOrderList = [];
+  //
+  //
+  //     final db = FirebaseFirestore.instance;
+  //
+  //     // DateTime now = DateTime.now();
+  //     // DateTime today = DateTime(now.year, now.month, now.day);
+  //     // DateTime tomorrow = today.add(Duration(days: 1));
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //     QuerySnapshot querySnapshot = await db
+  //         .collection("SPECIAL_ORDER_REQUEST")
+  //         // .where('VIEW_DATE', isGreaterThanOrEqualTo: today)
+  //         // .where('VIEW_DATE', isLessThan: tomorrow)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .where("ROUTE_NUMBER", arrayContains: routeNo)
+  //         .get();
+  //
+  //
+  //     for (var doc in querySnapshot.docs) {
+  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //
+  //       SpecialOrderModelClass orderModel = SpecialOrderModelClass
+  //           .fromFirestore(doc.id, data);
+  //       specialOrderList.add(orderModel);
+  //
+  //       int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+  //       if (filledBottles > 0) {
+  //         specialOrderItems.add({
+  //           'label': '5 Gallon Bottle',
+  //           'count': filledBottles,
+  //           'icons': 'assets/manual pump.png'
+  //         });
+  //       }
+  //
+  //       List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+  //       for (var product in otherProducts) {
+  //         specialOrderItems.add({
+  //           'label': product['productName'],
+  //           'count': product['quantity'],
+  //           'icons': 'assets/manual pump.png'
+  //         });
+  //       }
+  //     }
+  //
+  //     isLoadingSpecialOrders = false;
+  //     notifyListeners();
+  //   } catch (e) {
+  //     isLoadingSpecialOrders = false;
+  //     notifyListeners();
+  //     print("Error fetching special orders: $e");
+  //   }
+  // }
   Future<void> getOperatorSpecialOrders(String routeNo) async {
     try {
       isLoadingSpecialOrders = true;
@@ -4035,34 +4098,27 @@ class DbProviderForStoreOperator with ChangeNotifier {
       specialOrderItems = [];
       specialOrderList = [];
 
-
       final db = FirebaseFirestore.instance;
 
-      // DateTime now = DateTime.now();
-      // DateTime today = DateTime(now.year, now.month, now.day);
-      // DateTime tomorrow = today.add(Duration(days: 1));
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day);
+      final endOfDay = startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-      QuerySnapshot querySnapshot = await db
+      final querySnapshot = await db
           .collection("SPECIAL_ORDER_REQUEST")
-          // .where('VIEW_DATE', isGreaterThanOrEqualTo: today)
-          // .where('VIEW_DATE', isLessThan: tomorrow)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
           .where("ROUTE_NUMBER", arrayContains: routeNo)
           .get();
 
-
       for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        final data = doc.data() as Map<String, dynamic>;
 
-        SpecialOrderModelClass orderModel = SpecialOrderModelClass
-            .fromFirestore(doc.id, data);
+        // convert to model
+        final orderModel = SpecialOrderModelClass.fromFirestore(doc.id, data);
         specialOrderList.add(orderModel);
 
-        int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        final filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         if (filledBottles > 0) {
           specialOrderItems.add({
             'label': '5 Gallon Bottle',
@@ -4071,22 +4127,21 @@ class DbProviderForStoreOperator with ChangeNotifier {
           });
         }
 
-        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
-        for (var product in otherProducts) {
-          specialOrderItems.add({
-            'label': product['productName'],
-            'count': product['quantity'],
-            'icons': 'assets/manual pump.png'
-          });
-        }
-      }
 
-      isLoadingSpecialOrders = false;
-      notifyListeners();
+        final otherProducts = List<Map<String, dynamic>>.from(data['OTHER_PRODUCTS'] ?? []);
+        final mappedProducts = otherProducts.map((p) => {
+          'label': p['productName'],
+          'count': p['quantity'],
+          'icons': 'assets/manual pump.png'
+        });
+
+        specialOrderItems.addAll(mappedProducts);
+      }
     } catch (e) {
+      print("Error fetching special orders: $e");
+    } finally {
       isLoadingSpecialOrders = false;
       notifyListeners();
-      print("Error fetching special orders: $e");
     }
   }
 
@@ -4184,7 +4239,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             for (var product in otherProducts) {
               Map<String, dynamic> productData = product as Map<String, dynamic>;
 
-              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle") {
+              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle" ||
+                  productData['productCategory'] == "Empty Gallon Damage Bottle") {
                 if (productData['quantity'] != null) {
                   _stockTransferDamageSum += (productData['quantity'] as num).toInt();
                 }
@@ -4235,7 +4291,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             for (var product in otherProducts) {
               Map<String, dynamic> productData = product as Map<String, dynamic>;
 
-              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle") {
+              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle" ||
+                  productData['productCategory'] == "Empty Gallon Damage Bottle") {
                 if (productData['quantity'] != null) {
                   _stockTransferDamageSum += (productData['quantity'] as num).toInt();
                 }
@@ -4310,58 +4367,106 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<Map<String, dynamic>> shortageItems = [];
   List<Map<String, dynamic>> excessItems = [];
   bool isLoadingExcessShortage = false;
-
   Future<void> getExcessShortageData(String route) async {
     try {
-
-      print("route........"+route);
+      print("route........$route");
       isLoadingExcessShortage = true;
       notifyListeners();
 
       shortageItems = [];
       excessItems = [];
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(
-          const Duration(hours: 23, minutes: 59, seconds: 59));
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day);
+      final endOfDay = startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       final db = FirebaseFirestore.instance;
-      QuerySnapshot querySnapshot = await db
+      final querySnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
           .where("ROUTE_NUMBER", arrayContains: route)
           .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .get();
 
       for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        String type = data['TYPE'] ?? "Excess";
+        final data = doc.data() as Map<String, dynamic>;
+        final type = data['TYPE'] ?? "Excess";
+        final products = List<Map<String, dynamic>>.from(data['OTHER_PRODUCTS'] ?? []);
 
-        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
-        for (var product in otherProducts) {
-          Map<String, dynamic> item = {
-            'name': product['productName'],
-            'count': product['quantity']
-          };
+        final mappedProducts = products.map((p) => {
+          'name': p['productName'],
+          'count': p['quantity'],
+        });
 
-          if (type == "Shortage") {
-            shortageItems.add(item);
-          } else {
-            excessItems.add(item);
-          }
+        if (type == "Shortage") {
+          shortageItems.addAll(mappedProducts);
+        } else {
+          excessItems.addAll(mappedProducts);
         }
       }
+
       shortageItems.addAll(excessItems);
-      isLoadingExcessShortage = false;
-      notifyListeners();
+
     } catch (error) {
       print("Error fetching excess/shortage data: $error");
+    } finally {
       isLoadingExcessShortage = false;
       notifyListeners();
     }
   }
+
+  // Future<void> getExcessShortageData(String route) async {
+  //   try {
+  //
+  //     print("route........"+route);
+  //     isLoadingExcessShortage = true;
+  //     notifyListeners();
+  //
+  //     shortageItems = [];
+  //     excessItems = [];
+  //
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(
+  //         const Duration(hours: 23, minutes: 59, seconds: 59));
+  //
+  //     final db = FirebaseFirestore.instance;
+  //     QuerySnapshot querySnapshot = await db
+  //         .collection("SHORTAGE_OR_EXCESS")
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .where("ROUTE_NUMBER", arrayContains: route)
+  //         .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+  //         .get();
+  //
+  //     for (var doc in querySnapshot.docs) {
+  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //       String type = data['TYPE'] ?? "Excess";
+  //
+  //       List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+  //       for (var product in otherProducts) {
+  //         Map<String, dynamic> item = {
+  //           'name': product['productName'],
+  //           'count': product['quantity']
+  //         };
+  //
+  //         if (type == "Shortage") {
+  //           shortageItems.add(item);
+  //         } else {
+  //           excessItems.add(item);
+  //         }
+  //       }
+  //     }
+  //     shortageItems.addAll(excessItems);
+  //     isLoadingExcessShortage = false;
+  //     notifyListeners();
+  //   } catch (error) {
+  //     print("Error fetching excess/shortage data: $error");
+  //     isLoadingExcessShortage = false;
+  //     notifyListeners();
+  //   }
+  // }
 
   Future<void> getExcessShortageDataExe(String executiveId) async {
     try {
@@ -6692,7 +6797,336 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
+/// fetch dashBoard datas.......
 
+  num totalLoaded = 0;
+  num totalUnloaded = 0;
+  num totalFilledDamaged = 0;
+  num totalSold = 0;
+  num totalEmpty = 0;
+  num totalEmptyDamaged = 0;
+bool isDashLoading = false;
+  Future<void> fetchDashboardData() async {
+    isDashLoading = true;
+    notifyListeners();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    final regionId = prefs.getString('operatorRegionId');
+
+    final DateTime now = DateTime.now();
+    final DateTime startOfToday = DateTime(now.year, now.month, now.day);
+    final DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
+
+    try {
+      final futures = await Future.wait([
+        // 1️ Loaded bottles
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .get(),
+
+        // 2️ Unloaded bottles
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .get(),
+
+        // 3️ Damaged bottles
+        db
+            .collection('MARK_DAMAGE')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .get(),
+
+        // 4 Sold bottles
+        db
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .get(),
+
+        // 5 Unloaded empty bottles
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+            .get(),
+        // 6 Damaged bottles empty
+        db
+            .collection('MARK_DAMAGE')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+            .get(),
+
+
+      ]);
+
+
+      totalLoaded = futures[0].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+      totalUnloaded = futures[1].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+      totalFilledDamaged = futures[2].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+      totalSold = futures[3].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+      totalEmpty = futures[4].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
+      totalEmptyDamaged = futures[5].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
+
+      isDashLoading = false;
+      notifyListeners();
+      debugPrint('Loaded: $totalLoaded | Returned: $totalUnloaded | Damaged: $totalFilledDamaged | Sold: $totalSold');
+    } catch (e) {
+      debugPrint('Error fetching dashboard data: $e');
+    }
+  }
+
+
+  /// fetch current status..........
+
+  bool isLoadingCurrent = false;
+  Map<String, int> fiveGallonData = {
+    'filled': 0,
+    'empty': 0,
+    'damaged': 0,
+  };
+  Map<String, Map<String, dynamic>> petBottlesData = {};
+  Map<String, Map<String, dynamic>> accessoriesData = {};
+  List<ProductClass> allProducts = [];
+  Map<String, Map<String, dynamic>> othersData = {};
+
+  StreamSubscription<QuerySnapshot>? warehouseStockSubscription;
+  StreamSubscription<QuerySnapshot>? productsStockSubscription;
+  Future<void> fetchCurrentStockStatus() async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      final regionId = prefs.getString('operatorRegionId');
+      isLoadingCurrent = true;
+      notifyListeners();
+
+      await warehouseStockSubscription?.cancel();
+      await productsStockSubscription?.cancel();
+
+      warehouseStockSubscription = db.collection("STOCKS")
+          .where("TYPE", isEqualTo: "WAREHOUSE")
+          .where("REGION_ID", isEqualTo: regionId)
+          .snapshots()
+          .listen((QuerySnapshot warehouseSnapshot) async {
+
+        if (warehouseSnapshot.docs.isEmpty) {
+          errorMessage = "Warehouse not found for your region";
+          isLoadingCurrent = false;
+          notifyListeners();
+          return;
+        }
+
+        try {
+          String warehouseId = warehouseSnapshot.docs.first.id;
+          Map<String, dynamic> warehouseData = warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
+
+          fiveGallonData['filled'] = warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+          fiveGallonData['empty'] = warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+
+
+          _setupProductsSubscription(warehouseId);
+          notifyListeners();
+        } catch (e) {
+          print("Error processing warehouse stock data: $e");
+          errorMessage = "Error processing warehouse stock data: $e";
+          isLoadingCurrent = false;
+          notifyListeners();
+        }
+      });
+
+      errorMessage = "";
+      isLoadingCurrent = false;
+      notifyListeners();
+
+    } catch (e) {
+      print("Error setting up real-time stock listener: $e");
+      errorMessage = "Error setting up stock monitoring: $e";
+      isLoadingCurrent = false;
+      notifyListeners();
+    }
+  }
+  void _setupProductsSubscription(String warehouseId) {
+    productsStockSubscription = db.collection("STOCKS")
+        .doc(warehouseId)
+        .collection("PRODUCTS")
+        .snapshots()
+        .listen((QuerySnapshot productsSnapshot) {
+
+      petBottlesData.clear();
+      accessoriesData.clear();
+      othersData.clear();
+
+      for (var productDoc in productsSnapshot.docs) {
+        Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+
+        String productId = productData['PRODUCT_ID'] ?? '';
+        String productName = productData['NAME'] ?? '';
+        String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+        String productImage = productData['PRODUCT_IMAGE'] ?? '';
+        int stock = productData['STOCK'] ?? 0;
+
+        Map<String, dynamic> productInfo = {
+          'productId': productId,
+          'productName': productName,
+          'quantity': stock,
+          'category': productCategory,
+          'imageUrl': productImage,
+        };
+
+        if (productCategory == "Pet Bottles") {
+          petBottlesData[productId] = productInfo;
+        } else if (productCategory == "Accessories") {
+          accessoriesData[productId] = productInfo;
+        } else if (productCategory == "Others") {
+          othersData[productId] = productInfo;
+        }
+      }
+
+      print("Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
+      notifyListeners();
+    });
+  }
+
+
+  /// route wise fetch ,,,,,,,,,,,,,
+
+  List<RouteStatsModel> routeStatsList = [];
+  String? regionId;
+
+  Future<void> fetchRouteDataForTable() async {
+    isLoading = true;
+    notifyListeners();
+
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      regionId = prefs.getString('operatorRegionId');
+
+      if (regionId == null) {
+        debugPrint('Region ID not found');
+        isLoading = false;
+        notifyListeners();
+        return;
+      }
+      final routesSnapshot = await db
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      routeStatsList.clear();
+
+      final DateTime now = DateTime.now();
+      final DateTime startOfToday = DateTime(now.year, now.month, now.day);
+      final DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
+
+      for (var routeDoc in routesSnapshot.docs) {
+        final routeData = routeDoc.data();
+        final routeNumber = routeData['ROUTE_NO'] ?? '';
+        final routeId = routeDoc.id;
+
+        final futures = await Future.wait([
+          // 1️ Loaded bottles
+          db
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+              .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+              .get(),
+
+          // 2️ Unloaded (Returned) bottles
+          db
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+              .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+              .get(),
+
+          // 3️ Damaged filled bottles
+          db
+              .collection('MARK_DAMAGE')
+              .where('ROUTE_NUMBER', arrayContains: routeNumber)
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+              .get(),
+
+          // 4️ Empty bottles returned
+          db
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+              .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+              .get(),
+          // 5️ Empty damaged bottles
+          db
+              .collection('MARK_DAMAGE')
+              .where('ROUTE_NUMBER', arrayContains: routeNumber)
+              .where('REGION_ID', isEqualTo: regionId)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+              .get(),
+
+        ]);
+
+        final totalLoaded = futures[0].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final totalReturned = futures[1].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final damageFilled = futures[2].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final emptyReturned = futures[3].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
+        final emptyDamaged = futures[4].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
+        final totalDamage = (damageFilled + emptyDamaged).toInt();
+
+        routeStatsList.add(RouteStatsModel(
+          routeNumber: routeNumber,
+          totalLoaded: totalLoaded.toInt(),
+          totalReturned: totalReturned.toInt(),
+          damage: totalDamage,
+          emptyBottles: emptyReturned.toInt(),
+        ));
+      }
+
+      routeStatsList.sort((a, b) => a.routeNumber.compareTo(b.routeNumber));
+
+      debugPrint('Fetched stats for ${routeStatsList.length} routes');
+
+    } catch (e) {
+      debugPrint('Error fetching route-wise stats: $e');
+    }
+
+    isLoading = false;
+    notifyListeners();
+  }
 
 
 }

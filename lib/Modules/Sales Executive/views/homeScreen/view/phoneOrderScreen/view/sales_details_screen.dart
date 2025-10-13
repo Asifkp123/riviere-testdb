@@ -603,8 +603,12 @@ class SalesDetailsScreen extends StatelessWidget {
                                     const SizedBox(width: 8),
                                     InkWell(
                                       onTap: () {
-                                        salesManPro.incrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
-                                        salesManPro.salesDetailsGrandTotalSum(customerData);
+                                       if(customerData.dsrBottles>=0){
+                                       showSnackbar(context, "Please create an Extra agreement before making a sale");
+                                       }else{
+                                         salesManPro.incrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
+                                         salesManPro.salesDetailsGrandTotalSum(customerData);
+                                       }
                                       },
                                       borderRadius: BorderRadius.circular(15),
                                       child: const CircleAvatar(
@@ -1018,37 +1022,196 @@ class SalesDetailsScreen extends StatelessWidget {
                   // const CoupenRedeemedContainerWidget(),
 
                   sizedBoxHT16,
+                  // Container(
+                  //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                  //   decoration: BoxDecoration(
+                  //     color: whiteFFFF,
+                  //     borderRadius: BorderRadius.circular(24),
+                  //   ),
+                  //   child: Consumer<SalesManProvider>(
+                  //       builder: (context, salesManPro, child) {
+                  //       return Column(
+                  //         children: [
+                  //           Row(
+                  //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //             children: [
+                  //               Text_Widget(
+                  //                 text: 'Coupons ',
+                  //                 fontSize: font16,
+                  //                 fontweight: wt500,
+                  //                 color: blue3F9D,
+                  //               ),
+                  //               IconButton(onPressed: (){
+                  //                 salesManPro.couponToggle();
+                  //               }, icon: Column(
+                  //                 children: [
+                  //                   salesManPro.couponViewMore?
+                  //                   const Icon(
+                  //                     Icons.keyboard_arrow_up_outlined,
+                  //                     color: blue3F9D,
+                  //                     size: 27,
+                  //                   ): const Icon(
+                  //                     Icons.keyboard_arrow_down_outlined,
+                  //                     color: blue3F9D,
+                  //                     size: 27,
+                  //                   ),
+                  //                 ],
+                  //               )),
+                  //             ],
+                  //           ),
+                  //           if(salesManPro.couponViewMore)
+                  //           GridView.builder(
+                  //             physics: const NeverScrollableScrollPhysics(),
+                  //             shrinkWrap: true,
+                  //             itemCount: salesManPro.couponsDataList.length,
+                  //             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  //               crossAxisCount: 2,
+                  //               mainAxisSpacing: 10,
+                  //               crossAxisSpacing: 10,
+                  //               childAspectRatio: 1.1,
+                  //             ),
+                  //             padding: const EdgeInsets.all(6),
+                  //             itemBuilder: (context, index) {
+                  //               var item = salesManPro.couponsDataList[index];
+                  //               return GestureDetector(
+                  //                 onTap: () {
+                  //                   salesManPro.selectCoupon(item.couponId);
+                  //                   bool hasQRProducts = salesExecutivePro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
+                  //                   if (hasQRProducts) {
+                  //                     salesExecutivePro.startQRScanningProcessForCoupon(
+                  //                       productsList: salesManPro.couponsDataList,
+                  //                       context: context,
+                  //                       customerData: customerData,
+                  //                     );
+                  //                   }
+                  //                   salesManPro.salesDetailsGrandTotalSum(customerData);
+                  //                 },
+                  //                 child: Container(
+                  //                   decoration: BoxDecoration(
+                  //                     color: item.isSelected ? blueF3FF : whiteFFFF,
+                  //                     borderRadius: BorderRadius.circular(12),
+                  //                     border: Border.all(
+                  //                       color: item.isSelected ? blue8ED0 : Colors.grey.withOpacity(0.2),
+                  //                       width: item.isSelected ? 2 : 1,
+                  //                     ),
+                  //                     boxShadow: [
+                  //                       BoxShadow(
+                  //                         color: grey0D0D.withOpacity(0.1),
+                  //                         blurRadius: 4,
+                  //                         spreadRadius: 1,
+                  //                         offset: const Offset(0, 2),
+                  //                       ),
+                  //                     ],
+                  //                   ),
+                  //                   child: Padding(
+                  //                     padding: const EdgeInsets.all(10),
+                  //                     child: Column(
+                  //                       crossAxisAlignment: CrossAxisAlignment.start,
+                  //                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //                       children: [
+                  //                         // Image container
+                  //                         Expanded(
+                  //                           flex: 3,
+                  //                           child: Container(
+                  //                             width: double.infinity,
+                  //                             decoration: BoxDecoration(
+                  //                               borderRadius: BorderRadius.circular(8),
+                  //                               image: DecorationImage(
+                  //                                 image: NetworkImage(item.couponImage),
+                  //                                 fit: BoxFit.cover,
+                  //                               ),
+                  //                             ),
+                  //                           ),
+                  //                         ),
+                  //                         const SizedBox(height: 3),
+                  //
+                  //                         // Content section
+                  //                         Expanded(
+                  //                           flex: 2,
+                  //                           child: Column(
+                  //                             crossAxisAlignment: CrossAxisAlignment.start,
+                  //                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  //                             children: [
+                  //                               // Coupon name
+                  //                               Text_Widget(
+                  //                                 text: item.couponName,
+                  //                                 fontSize: font12,
+                  //                               ),
+                  //
+                  //                               // Price row
+                  //                               Row(
+                  //                                 children: [
+                  //                                   Text_Widget(
+                  //                                     text: "${item.couponPrice} ${item.symbol}",
+                  //                                     fontSize: font12,
+                  //                                     fontweight: wt500,
+                  //                                   ),
+                  //                                   sizedBoxWT5,
+                  //                                   if (item.couponOfferPrice > 0)
+                  //                                     Expanded(
+                  //                                       child: TextLine_Widget(
+                  //                                         text: "${item.couponOfferPrice} ${item.symbol}",
+                  //                                         fontSize: font11,
+                  //                                       ),
+                  //                                     ),
+                  //                                 ],
+                  //                               ),
+                  //                             ],
+                  //                           ),
+                  //                         ),
+                  //                       ],
+                  //                     ),
+                  //                   ),
+                  //                 ),
+                  //               );
+                  //             },
+                  //           )
+                  //         ],
+                  //       );
+                  //     }
+                  //   ),
+                  // ),
+
                   Container(
-                    // margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(24),
                     ),
-                    child: Column(
-                      children: [
-                        Row(
+                    child: Consumer<SalesManProvider>(
+                      builder: (context, salesManPro, child) {
+                        final totalCoupons = salesManPro.couponsDataList.length;
+                        final visibleCount = salesManPro.couponViewMore
+                            ? totalCoupons
+                            : (totalCoupons > 4 ? 4 : totalCoupons);
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text_Widget(
-                              text: 'Coupons ',
-                              fontSize: font16,
-                              fontweight: wt500,
-                              color: blue3F9D,
-                            )
-                          ],
-                        ),
-                        Consumer<SalesManProvider>(
-                          builder: (context, salesManPro, child) {
-                            return GridView.builder(
+                            // 🔹 Header Row
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: 'Coupons ',
+                                  fontSize: font16,
+                                  fontweight: wt500,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+
+                            // 🔹 GridView (Limited or Full)
+                            GridView.builder(
                               physics: const NeverScrollableScrollPhysics(),
                               shrinkWrap: true,
-                              itemCount: salesManPro.couponsDataList.length,
+                              itemCount: visibleCount,
                               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 2,
                                 mainAxisSpacing: 10,
                                 crossAxisSpacing: 10,
-                                childAspectRatio: 1.1,
+                                childAspectRatio: 0.962,
                               ),
                               padding: const EdgeInsets.all(6),
                               itemBuilder: (context, index) {
@@ -1056,7 +1219,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                 return GestureDetector(
                                   onTap: () {
                                     salesManPro.selectCoupon(item.couponId);
-                                    bool hasQRProducts = salesExecutivePro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
+                                    bool hasQRProducts = salesExecutivePro
+                                        .checkForQRRequiredCoupons(salesManPro.couponsDataList);
                                     if (hasQRProducts) {
                                       salesExecutivePro.startQRScanningProcessForCoupon(
                                         productsList: salesManPro.couponsDataList,
@@ -1071,7 +1235,9 @@ class SalesDetailsScreen extends StatelessWidget {
                                       color: item.isSelected ? blueF3FF : whiteFFFF,
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                        color: item.isSelected ? blue8ED0 : Colors.grey.withOpacity(0.2),
+                                        color: item.isSelected
+                                            ? blue8ED0
+                                            : Colors.grey.withOpacity(0.2),
                                         width: item.isSelected ? 2 : 1,
                                       ),
                                       boxShadow: [
@@ -1089,7 +1255,6 @@ class SalesDetailsScreen extends StatelessWidget {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          // Image container
                                           Expanded(
                                             flex: 3,
                                             child: Container(
@@ -1104,21 +1269,18 @@ class SalesDetailsScreen extends StatelessWidget {
                                             ),
                                           ),
                                           const SizedBox(height: 3),
-
-                                          // Content section
                                           Expanded(
                                             flex: 2,
                                             child: Column(
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                               children: [
-                                                // Coupon name
                                                 Text_Widget(
                                                   text: item.couponName,
+                                                  maxLine: 2,
+                                                  textOverflow: TextOverflow.ellipsis,
                                                   fontSize: font12,
                                                 ),
-
-                                                // Price row
                                                 Row(
                                                   children: [
                                                     Text_Widget(
@@ -1130,7 +1292,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                                     if (item.couponOfferPrice > 0)
                                                       Expanded(
                                                         child: TextLine_Widget(
-                                                          text: "${item.couponOfferPrice} ${item.symbol}",
+                                                          text:
+                                                          "${item.couponOfferPrice} ${item.symbol}",
                                                           fontSize: font11,
                                                         ),
                                                       ),
@@ -1145,12 +1308,46 @@ class SalesDetailsScreen extends StatelessWidget {
                                   ),
                                 );
                               },
-                            );
-                          },
-                        )
-                      ],
+                            ),
+
+                            if (totalCoupons > 4) ...[
+                              const SizedBox(height: 10),
+                              Container(
+                                width: width,
+                                margin: const EdgeInsets.symmetric(vertical: 4),
+                                child: TextButton.icon(
+                                  style: TextButton.styleFrom(
+                                    backgroundColor:blueF3FF, // keep container color visible
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.all(Radius.circular(16),),
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    salesManPro.couponToggle();
+                                  },
+                                  icon: Icon(
+                                    salesManPro.couponViewMore
+                                        ? Icons.keyboard_arrow_up_outlined
+                                        : Icons.keyboard_arrow_down_outlined,
+                                    color: blue3F9D,
+                                    size: 26,
+                                  ),
+                                  label:Text_Widget(
+                                    text: salesManPro.couponViewMore ?  'View Less' : 'View More',
+                                    fontSize: font13,
+                                    color: blue3F9D,
+                                    fontweight: wt500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        );
+                      },
                     ),
                   ),
+
+
                   if(salesmanPro.bankTransferAmount>0)
                   Consumer<SalesManProvider>(
                       builder: (context56, salesmanPro, child) {

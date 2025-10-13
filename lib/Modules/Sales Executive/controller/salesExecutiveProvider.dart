@@ -34,6 +34,7 @@ import '../../store manager (Web)/modal/modalClass.dart';
 import '../models/EnquiryModel.dart';
 import '../models/ProductDistributionReportModel.dart';
 import '../models/buildingModel.dart';
+import '../models/cancelDeliveriesModel.dart';
 import '../models/customerDetailsModel.dart';
 import '../models/locationModel.dart';
 import '../models/routessModel.dart';
@@ -8095,6 +8096,10 @@ clearDistributionControllers(){
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
               break;
+            case 'Five Gallon Filled Damage Bottle':
+            case 'Empty Gallon Damage Bottle':
+              unloadedList.add(unloadedProduct);
+              break;
           }
         }fetchFiveGallonBottles();
         notifyListeners();
@@ -15175,6 +15180,19 @@ List<AllProductDetailsModel>allProductDetailsList=[];
 
     if (filledFiveGallonCount > 0 || emptyFiveGallonCount > 0) {
       DateTime now = DateTime.now();
+      List<Map<String, dynamic>> damageItems = [];
+
+      for (var item in unloadedList) {
+        int quantity = int.tryParse(item.controller.text) ?? 0;
+        if (quantity > 0) {
+          damageItems.add({
+            "productCategory": item.productCategory,
+            "productId": item.productId,
+            "productName": item.productName,
+            "quantity": quantity,
+          });
+        }
+      }
 
       Map<String, dynamic> damageData = {
         "ID": id,
@@ -15190,6 +15208,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
         "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
         "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+        "DAMAGE_ITEMS": damageItems,
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
@@ -15608,7 +15627,8 @@ List<AllProductDetailsModel>allProductDetailsList=[];
             for (var product in otherProducts) {
               Map<String, dynamic> productData = product as Map<String, dynamic>;
 
-              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle") {
+              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle" ||
+                  productData['productCategory'] == "Empty Gallon Damage Bottle") {
                 if (productData['quantity'] != null) {
                   _stockTransferDamageSum += (productData['quantity'] as num).toInt();
                 }
@@ -15632,9 +15652,217 @@ List<AllProductDetailsModel>allProductDetailsList=[];
       _finalDamagedCount = _totalDamagedCountHome;
     }
   }
+  Future<Map<String, dynamic>?> fetchTodayDamageNew() async {
+    final prefs = await SharedPreferences.getInstance();
+    final String? staffId = prefs.getString('userId');
 
+    if (staffId == null) return null;
 
+    try {
+      DateTime now = DateTime.now();
+      DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
+      QuerySnapshot querySnapshot = await db
+          .collection("MARK_DAMAGE")
+          .where("ADDED_BY", isEqualTo: staffId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) return null;
+
+      Map<String, dynamic> mergedData = {
+        'FILLED_FIVE_GALLON_BOTTLE': 0,
+        'EMPTY_FIVE_GALLON_BOTTLE': 0,
+        'DAMAGE_ITEMS': [],
+      };
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        mergedData['FILLED_FIVE_GALLON_BOTTLE'] +=
+        (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+
+        mergedData['EMPTY_FIVE_GALLON_BOTTLE'] +=
+        (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+
+        List<dynamic> damageItems = data['DAMAGE_ITEMS'] ?? [];
+        (mergedData['DAMAGE_ITEMS'] as List<dynamic>).addAll(damageItems);
+
+        if (!mergedData.containsKey('documentId')) {
+          mergedData['documentId'] = doc.id;
+        }
+      }
+
+      return mergedData;
+    } catch (e) {
+      print("Error fetching today damage: $e");
+      return null;
+    }
+  }
+
+  Future<void> loadTodayDamageData() async {
+    final damageData = await fetchTodayDamageNew();
+
+    if (damageData != null) {
+      hasTodayDamageData = true;
+
+      loadingFiveGallonBottleController.text =
+          (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toString();
+      loadedEmptyFiveGallonBottleController.text =
+          (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0).toString();
+
+      List<dynamic> damageItems = damageData['DAMAGE_ITEMS'] ?? [];
+
+      for (var damageItem in damageItems) {
+        try {
+          var matchingProduct = unloadedList.firstWhere(
+                (item) => item.productId == damageItem['productId'],
+          );
+
+          matchingProduct.controller.text =
+              (damageItem['quantity'] ?? 0).toString();
+
+        } catch (e) {
+          print("Product not found: ${damageItem['productId']}");
+        }
+      }
+
+      notifyListeners();
+    } else {
+      hasTodayDamageData = false;
+    }
+  }
+  Future<void> submitDamageSeparately({
+    required int totalFilledCount,
+    required int totalEmptyCount,
+  })
+  async {
+    final prefs = await SharedPreferences.getInstance();
+    final List<String> routeNumbers = prefs.getStringList('routeString') ?? [];
+    final List<String> routeIds = prefs.getStringList('routeId') ?? [];
+    final String? staffId = prefs.getString('userId');
+    final String? staffName = prefs.getString('userName');
+    final String? staffJob = prefs.getString('job_role');
+    final String? staffRegion = prefs.getString('region');
+    final String? staffRegionId = prefs.getString('regionId');
+
+    DateTime now = DateTime.now();
+    DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+    DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    try {
+      if (totalFilledCount > 0) {
+        List<Map<String, dynamic>> filledItems = [];
+        for (var item in unloadedList) {
+          if (item.productCategory == "Five Gallon Filled Damage Bottle") {
+            int qty = int.tryParse(item.controller.text) ?? 0;
+            if (qty > 0) {
+              filledItems.add({
+                "productCategory": item.productCategory,
+                "productId": item.productId,
+                "productName": item.productName,
+                "quantity": qty,
+              });
+            }
+          }
+        }
+
+        QuerySnapshot filledDocs = await db
+            .collection("MARK_DAMAGE")
+            .where("ADDED_BY", isEqualTo: staffId)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+            .where("FILLED_FIVE_GALLON_BOTTLE", isGreaterThan: 0)
+            .get();
+
+        Map<String, dynamic> filledData = {
+          "ROUTE_NUMBER": routeNumbers,
+          "ROUTE_ID": routeIds,
+          "REGION_NAME": staffRegion,
+          "REGION_ID": staffRegionId,
+          "ADDED_BY": staffId,
+          "ADDED_BY_NAME": staffName,
+          "ADDED_BY_TYPE": staffJob,
+          "ADDED_DATE": now,
+          "FILLED_FIVE_GALLON_BOTTLE": totalFilledCount,
+          "EMPTY_FIVE_GALLON_BOTTLE": 0,
+          "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          "DAMAGE_ITEMS": filledItems,
+        };
+
+        if (filledDocs.docs.isNotEmpty) {
+          await db.collection("MARK_DAMAGE").doc(filledDocs.docs.first.id).update(filledData);
+        } else {
+          String docId = DateTime.now().millisecondsSinceEpoch.toString();
+          filledData["ID"] = docId;
+          await db.collection("MARK_DAMAGE").doc(docId).set(filledData);
+        }
+      }
+
+      if (totalEmptyCount > 0) {
+        List<Map<String, dynamic>> emptyItems = [];
+        for (var item in unloadedList) {
+          if (item.productCategory == "Empty Gallon Damage Bottle") {
+            int qty = int.tryParse(item.controller.text) ?? 0;
+            if (qty > 0) {
+              emptyItems.add({
+                "productCategory": item.productCategory,
+                "productId": item.productId,
+                "productName": item.productName,
+                "quantity": qty,
+              });
+            }
+          }
+        }
+
+        QuerySnapshot emptyDocs = await db
+            .collection("MARK_DAMAGE")
+            .where("ADDED_BY", isEqualTo: staffId)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+            .where("EMPTY_FIVE_GALLON_BOTTLE", isGreaterThan: 0)
+            .get();
+
+        Map<String, dynamic> emptyData = {
+          "ROUTE_NUMBER": routeNumbers,
+          "ROUTE_ID": routeIds,
+          "REGION_NAME": staffRegion,
+          "REGION_ID": staffRegionId,
+          "ADDED_BY": staffId,
+          "ADDED_BY_NAME": staffName,
+          "ADDED_BY_TYPE": staffJob,
+          "ADDED_DATE": now,
+          "FILLED_FIVE_GALLON_BOTTLE": 0,
+          "EMPTY_FIVE_GALLON_BOTTLE": totalEmptyCount,
+          "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          "DAMAGE_ITEMS": emptyItems,
+        };
+
+        if (emptyDocs.docs.isNotEmpty) {
+          await db.collection("MARK_DAMAGE").doc(emptyDocs.docs.first.id).update(emptyData);
+        } else {
+          String docId = DateTime.now().millisecondsSinceEpoch.toString();
+          emptyData["ID"] = docId;
+          await db.collection("MARK_DAMAGE").doc(docId).set(emptyData);
+        }
+      }
+
+      await calculateCurrentStock();
+      await getDamageExe();
+      await fetchVehicleStatus(staffId!);
+
+      loadingFiveGallonBottleController.clear();
+      loadedEmptyFiveGallonBottleController.clear();
+
+      notifyListeners();
+    } catch (e) {
+      print("Error submitting damage: $e");
+    }
+  }
   void clearShortageAndExcessValue(){
     loadingFiveGallonBottleController.clear();
     loadedEmptyFiveGallonBottleController.clear();
@@ -15892,16 +16120,61 @@ List<AllProductDetailsModel>allProductDetailsList=[];
   }
 
 
-  fetchPC() async {
-    final doc = await db.collection("CUSTOMERS").doc('CCE1758186862131').get();
+/// cancelled deliveries
+  List<CancelDeliveryModel>cancelledDeliveriesList=[];
+  int cancelledDeliveriesCount=0;
+  fetchDeliveriesCount(String regionId, List<String> routeNumber) async {
+    DateTime now = DateTime.now();
+    DateTime startOfToday = DateTime(now.year, now.month, now.day);
+    DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
 
-    if (doc.exists) {
-      final data = doc.data(); // already Map<String, dynamic>?
-      if (data != null) {
-        await db.collection("ENQUIRIES")
-            .doc('CCE1758186862131')
-            .set(data); // you can also use .update(data)
+    Timestamp startDate = Timestamp.fromDate(startOfToday);
+    Timestamp endDate = Timestamp.fromDate(startOfTomorrow);
+    cancelledDeliveriesCount=0;
+    final cancelQueryCount = await db
+        .collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", whereIn: routeNumber)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where("STATUS", isEqualTo: 'CANCELLED')
+        .aggregate(count())
+        .get();
+    cancelledDeliveriesCount = cancelQueryCount.count ?? 0;
+ notifyListeners();
+  }
+
+  Future<void> fetchCancelledDeliveries(String regionId, List<String> routeNumber) async {
+    cancelledDeliveriesList.clear();
+print("kmkfdmvmodmvo $regionId");
+    try {
+      final cancelQuery = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", whereIn:routeNumber)
+          // .where("DELIVER_STATUS", isEqualTo: 'PENDING')
+          .where("STATUS", isEqualTo: 'CANCELLED')
+          .get();
+
+      if (cancelQuery.docs.isNotEmpty) {
+        cancelledDeliveriesList.clear();
+        for (var element in cancelQuery.docs) {
+
+          try {
+            cancelledDeliveriesList.add(
+              CancelDeliveryModel.fromMap(element.data()),
+            );
+          } catch (e) {
+            debugPrint("$e  wwwwwwwwwwwwwwwwwwwww");
+          }
+        }
+        print("cancelledDeliveriesList ${cancelledDeliveriesList.length}");
+        notifyListeners();
+      } else {
+        debugPrint("No cancelled deliveries found");
       }
+    } catch (e) {
+      debugPrint("Error fetching cancelled deliveries: $e");
     }
   }
 

@@ -17406,4 +17406,926 @@ class AdminProvider with ChangeNotifier {
       print('Error generating Excel: $e');
     }
   }
+
+  // List<List<DocumentSnapshot>> customerConsumeReportPages = [];
+  // int customerConsumeReportCurrentPageIndex = 0;
+  // DocumentSnapshot? customerConsumeReportLastDocument;
+  // DocumentSnapshot? customerConsumeReportStartDocument;
+  // int customerConsumeReportDocCount = 0;
+  // final int customerConsumeReportPageSize = 10;
+  // List<CustomerConsumptionReportModel> customerConsumeReportList = [];
+  // List<CustomerConsumptionReportModel> filterCustomerConsumeReportList = [];
+  //
+  // bool customerConsumeReportLoading = false;
+  //
+  // // TextEditingController searchLedgerCT = TextEditingController();
+  //
+  // int getCustomerConsumeReportStartingIndex() {
+  //   return customerConsumeReportCurrentPageIndex * customerConsumeReportPageSize;
+  // }
+  //
+  // Future<void> fetchInitialCustomerConsumeReport() async {
+  //   customerConsumeReportLoading = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     Query query = FirebaseFirestore.instance
+  //         .collection("BILLS")
+  //         .where("STATUS", isEqualTo: "COMPLETED")
+  //         .orderBy("ADDED_BY_DATE", descending: true)
+  //         .limit(customerConsumeReportPageSize);
+  //
+  //     Query<Map<String, dynamic>> countQuery = FirebaseFirestore.instance
+  //         .collection("BILLS")
+  //         .where("STATUS", isEqualTo: "COMPLETED");
+  //
+  //     // if (selectedType != null) {
+  //     //   query = query.where("GROUP_TYPE", isEqualTo: selectedType);
+  //     //   countQuery = countQuery.where("GROUP_TYPE", isEqualTo: selectedType);
+  //     //
+  //     //   print(selectedType);
+  //     //   print("selectedType");
+  //     // }
+  //     // if (selectedfilterGroup != null) {
+  //     //   query = query.where(
+  //     //     "GROUP_NAME",
+  //     //     isEqualTo: selectedfilterGroup!.groupName,
+  //     //   );
+  //     //   countQuery = countQuery.where(
+  //     //     "GROUP_NAME",
+  //     //     isEqualTo: selectedfilterGroup!.groupName,
+  //     //   );
+  //     //   print(selectedfilterGroup!.groupName);
+  //     //   print("selectedfilterGroup");
+  //     // }
+  //     //
+  //     // if (searchLedgerCT.text.isNotEmpty) {
+  //     //   final keyword = searchLedgerCT.text.toLowerCase();
+  //     //   query = query.where('KEY_WORDS', arrayContains: keyword);
+  //     //   countQuery = countQuery.where('KEY_WORDS', arrayContains: keyword);
+  //     // }
+  //
+  //     final snapshot = await query.get();
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       customerConsumeReportPages = [snapshot.docs];
+  //       customerConsumeReportCurrentPageIndex = 0;
+  //       customerConsumeReportLastDocument = snapshot.docs.last;
+  //       processCustomerConsumeReportDocs(snapshot.docs);
+  //     } else {
+  //       customerConsumeReportList.clear();
+  //       filterCustomerConsumeReportList.clear();
+  //     }
+  //
+  //     final countSnapshot = await countQuery.count().get();
+  //     customerConsumeReportDocCount = countSnapshot.count!;
+  //   } catch (e) {
+  //     print("Error fetching customerConsumeReport: $e");
+  //   } finally {
+  //     customerConsumeReportLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+  //
+  // Future<void> fetchNextCustomerConsumeReport() async {
+  //   if (customerConsumeReportLastDocument == null && customerConsumeReportPages.isNotEmpty) return;
+  //
+  //   customerConsumeReportLoading = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     Query query = FirebaseFirestore.instance
+  //         .collection("BILLS")
+  //         .where("STATUS", isEqualTo: "COMPLETED")
+  //         .orderBy("ADDED_BY_DATE", descending: true)
+  //         .startAfterDocument(customerConsumeReportLastDocument!)
+  //         .limit(customerConsumeReportPageSize);
+  //
+  //     // if (searchLedgerCT.text.isNotEmpty) {
+  //     //   query = query.where(
+  //     //     'KEY_WORDS',
+  //     //     arrayContains: searchLedgerCT.text.toLowerCase(),
+  //     //   );
+  //     // }
+  //     //
+  //     // if (selectedType != null) {
+  //     //   query = query.where("GROUP_TYPE", isEqualTo: selectedType);
+  //     //   print(selectedType);
+  //     //   print("selectedType");
+  //     // }
+  //     // if (selectedfilterGroup != null) {
+  //     //   query = query.where(
+  //     //     "GROUP_NAME",
+  //     //     isEqualTo: selectedfilterGroup!.groupName,
+  //     //   );
+  //     //   print(selectedfilterGroup!.groupName);
+  //     //   print("selectedfilterGroup");
+  //     // }
+  //
+  //     final snapshot = await query.get();
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       customerConsumeReportPages.add(snapshot.docs);
+  //       customerConsumeReportLastDocument = snapshot.docs.last;
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching next customerConsumeReport page: $e");
+  //   } finally {
+  //     customerConsumeReportLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+  //
+  // Future<void> fetchCustomerConsumeReportAtPage(int pageIndex,) async {
+  //   if (pageIndex < 0 || pageIndex >= (customerConsumeReportDocCount / customerConsumeReportPageSize).ceil())
+  //     return;
+  //
+  //   customerConsumeReportLoading = true;
+  //   notifyListeners();
+  //
+  //   if (pageIndex < customerConsumeReportPages.length) {
+  //     customerConsumeReportCurrentPageIndex = pageIndex;
+  //     processCustomerConsumeReportDocs(customerConsumeReportPages[pageIndex]);
+  //     customerConsumeReportLoading = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   try {
+  //     for (int i = customerConsumeReportPages.length; i <= pageIndex; i++) {
+  //       fetchNextCustomerConsumeReport();
+  //     }
+  //
+  //     if (pageIndex < customerConsumeReportPages.length) {
+  //       customerConsumeReportCurrentPageIndex = pageIndex;
+  //       processCustomerConsumeReportDocs(customerConsumeReportPages[pageIndex]);
+  //     }
+  //   } catch (e) {
+  //     print("Error paginating ledgers : $e");
+  //   } finally {
+  //     customerConsumeReportLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+  //
+  // void processCustomerConsumeReportDocs(List<DocumentSnapshot> docs) {
+  //   customerConsumeReportList =
+  //       docs.map((doc) {
+  //         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //         return CustomerConsumptionReportModel.fromMap(data);
+  //       }).toList();
+  //   filterCustomerConsumeReportList = customerConsumeReportList;
+  //   print("Processed ${customerConsumeReportList.length} customerConsumeReport");
+  //   notifyListeners();
+  // }
+
+  int customerConsumptionReportPageSize = 10;
+  int customerConsumptionReportCurrentPageIndex = 0;
+  int customerConsumptionReportTotalPages = 0;
+  int customerConsumptionReportDocCount = 0;
+
+  bool isLoadingCustomerConsumptionReport = false;
+  bool isUsingAlgoliaForCustomerConsumptionReport = false;
+
+  TextEditingController customerConsumptionReportSearchQuery = TextEditingController();
+
+  List<CustomerConsumptionReportModel> customerConsumptionReportList = [];
+  List<CustomerConsumptionReportModel> filterCustomerConsumptionReportList = [];
+
+  bool showConsumptionStatus = false;
+  void setLowConsumptionButtonClicked() {
+    showConsumptionStatus = !showConsumptionStatus;
+    fetchInitialCustomerConsumptionReport(
+      queryText: customerConsumptionReportSearchQuery.text,
+      customerTypeQuery: selectedCustomerTypeForReport,
+      regionQuery: selectedRegionForCustomerReport,
+      routeQuery: selectedRouteNoForReport,
+      serviceDay: selectedServiceDayForReport,
+      fromDate: fromCustomerReportDate,
+      toDate: toCustomerReportDate,
+      consumptionStatus: showConsumptionStatus,
+    );
+    notifyListeners();
+  }
+
+  void assignSerialNumbersCustomerConsumptionReport(List<CustomerConsumptionReportModel> list,
+      {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNumber = start + i;
+    }
+  }
+
+
+  void _processFetchedDataForCustomerConsumptionReport(
+      List<CustomerConsumptionReportModel> results) {
+    customerConsumptionReportList = results;
+    filterCustomerConsumptionReportList =
+    List<CustomerConsumptionReportModel>.from(results);
+    notifyListeners();
+  }
+
+
+  bool hasActiveCustomerConsumptionReportFilters({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool? consumptionStatus,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      routeQuery,
+      customerTypeQuery,
+      serviceDay,
+      fromDate,
+      toDate,
+      consumptionStatus,
+    ].any((e) =>
+    e != null && e
+        .toString()
+        .trim()
+        .isNotEmpty);
+  }
+
+  Future<void> fetchInitialCustomerConsumptionReport({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool? consumptionStatus,
+  }) async {
+    isLoadingCustomerConsumptionReport = true;
+    notifyListeners();
+
+    try {
+      final hasFilters = hasActiveCustomerConsumptionReportFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDay:serviceDay,
+        fromDate: fromDate,
+        toDate: toDate,
+        consumptionStatus: consumptionStatus,
+      );
+
+      if (!hasFilters) {
+        isUsingAlgoliaForCustomerConsumptionReport = false;
+        customerConsumptionReportList.clear();
+        filterCustomerConsumptionReportList.clear();
+        customerConsumptionReportCurrentPageIndex = 0;
+        customerConsumptionReportTotalPages = 0;
+        customerConsumptionReportDocCount = 0;
+      } else {
+        isUsingAlgoliaForCustomerConsumptionReport = true;
+        customerConsumptionReportCurrentPageIndex = 0;
+
+        final results = await searchAllCustomerConsumptionReport(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerTypeQuery: customerTypeQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          serviceDay:serviceDay,
+          consumptionStatus:consumptionStatus,
+          page: 0,
+        );
+
+        assignSerialNumbersCustomerConsumptionReport(results, start: 1);
+        _processFetchedDataForCustomerConsumptionReport(results);
+      }
+    } catch (e, st) {
+      print("Error in fetchInitialCustomerConsumption: $e\n$st");
+    } finally {
+      isLoadingCustomerConsumptionReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchCustomerConsumptionReportAtPage(
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? routeQuery,
+        String? customerTypeQuery,
+        String? serviceDay,
+        DateTime? fromDate,
+        DateTime? toDate,
+        bool? consumptionStatus,
+      }) async {
+    if (!isUsingAlgoliaForCustomerConsumptionReport) return;
+    if (pageIndex < 0 || pageIndex >= customerConsumptionReportTotalPages) return;
+
+    isLoadingCustomerConsumptionReport = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllCustomerConsumptionReport(
+        page: pageIndex,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        serviceDay: serviceDay,
+        customerTypeQuery: customerTypeQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        consumptionStatus: consumptionStatus,
+      );
+
+      assignSerialNumbersCustomerConsumptionReport(
+        results,
+        start: pageIndex * customerConsumptionReportPageSize + 1,
+      );
+
+      customerConsumptionReportCurrentPageIndex = pageIndex;
+      _processFetchedDataForCustomerConsumptionReport(results);
+    } catch (e) {
+      print("Error fetching CustomerConsumption report page $pageIndex: $e");
+    } finally {
+      isLoadingCustomerConsumptionReport = false;
+      notifyListeners();
+    }
+  }
+
+  static final SearchClient _customerConsumptionReport = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
+  );
+
+  Future<List<CustomerConsumptionReportModel>> searchAllCustomerConsumptionReport({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool?consumptionStatus,
+    int page = 0,
+  }) async {
+    try {
+      final filterableFields = {
+        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route")
+            ? null
+            : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
+        'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
+            customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+
+        'DELIVERY_DAY': (serviceDay == null ||
+            serviceDay == "Service Day") ? null : serviceDay,
+        'CONSUMPTION_STATUS': (consumptionStatus == true) ? 'LOW' : null,
+      };
+
+      List<String> filtersList = [];
+      filterableFields.forEach((key, value) {
+        if (value != null && value
+            .toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'ADDED_BY_DATE >= ${fromDate
+              .millisecondsSinceEpoch} AND ADDED_BY_DATE <= ${toDate
+              .millisecondsSinceEpoch}',
+        );
+      }
+
+      if (filtersList.isNotEmpty || (queryText != null && queryText.trim().isNotEmpty)) {
+        filtersList.insert(0, 'STATUS :"COMPLETED"');
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+      if (
+      filters == null &&
+          (queryText == null || queryText
+              .trim()
+              .isEmpty)) {
+        print("No filters and no queryText — skipping Algolia request.");
+        return [];
+      }
+
+      final searchParams = SearchForHits(
+        indexName: 'bills filter',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: customerConsumptionReportPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      SearchResponses response = await _customerConsumptionReport.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+      print(response);
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      customerConsumptionReportDocCount = result['nbHits'] ?? hits.length;
+      customerConsumptionReportTotalPages = result['nbPages'] ?? 1;
+      customerConsumptionReportCurrentPageIndex = result['page'] ?? 0;
+      return hits.map((hit) => CustomerConsumptionReportModel.fromMap(Map<String, dynamic>.from(hit as Map))
+      ).toList();
+    } catch (e, st) {
+      debugPrint("Algolia search error for CustomerConsumptionReportModel: $e\n$st");
+      return [];
+    }
+  }
+
+  void clearCustomerConsumptionReportModelReports() {
+    selectedCustomerTypeForReport = "Customer Type";
+    customerConsumptionReportSearchQuery.clear();
+    selectedRegionForCustomerReport = "Region";
+    _selectedRouteNoForReport = 'Route';
+    selectedComplaintTypeForReport = null;
+    fromCustomerReportDate = null;
+    selectedServiceDayForReport = 'Service Day';
+    toCustomerReportDate = null;
+    showConsumptionStatus = false;
+    filterCustomerConsumptionReportList.clear();
+    notifyListeners();
+  }
+
+  Future<void> downloadFilteredCustomerConsumptionReportModelReportAsExcel() async {
+    final excel = Excel.createExcel();
+    final customSheet = excel['Sheet1'];
+
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Customer Counsumption Report';
+    final headers = [
+      'Region',
+      'Route',
+      'Total Consumption',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Mobile Number',
+      'Service Day',
+      'DSR Bottles',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+      'Active Date'
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .value = headers[i];
+    }
+
+    var row = 4;
+    for (var settlement in filterCustomerConsumptionReportList) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = settlement.region;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = settlement.route;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = settlement.totalConsumption.toString();
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = settlement.customerType;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = settlement.customerName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = settlement.customerID;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = settlement.customerPhone;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = settlement.serviceDay;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = settlement.dsrBottles.toString();
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = settlement.buildingName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = settlement.buildingNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = settlement.floor;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = settlement.roomNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+          .value = settlement.activeDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.activeDate!)
+          : '';
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "customerConsume_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {}
+    } catch (e) {
+      print('Error generating Excel: $e');
+    }
+  }
+
+
+  int depositReportPageSize = 10;
+  int depositReportCurrentPageIndex = 0;
+  int depositReportTotalPages = 0;
+  int depositReportDocCount = 0;
+
+  bool isLoadingDepositReport = false;
+  bool isUsingAlgoliaForDepositReport = false;
+
+  TextEditingController depositReportSearchQuery = TextEditingController();
+
+  List<DepositReportModel> depositReportList = [];
+  List<DepositReportModel> filterDepositReportList = [];
+
+
+  void assignSerialNumbersDepositReport(List<DepositReportModel> list,
+      {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNumber = start + i;
+    }
+  }
+
+
+  void _processFetchedDataForDepositReport(
+      List<DepositReportModel> results) {
+    depositReportList = results;
+    filterDepositReportList =
+    List<DepositReportModel>.from(results);
+    notifyListeners();
+  }
+
+
+  bool hasActiveDepositReportFilters({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      routeQuery,
+      customerTypeQuery,
+      serviceDay,
+      fromDate,
+      toDate,
+    ].any((e) =>
+    e != null && e
+        .toString()
+        .trim()
+        .isNotEmpty);
+  }
+
+  Future<void> fetchInitialDepositReport({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingDepositReport = true;
+    notifyListeners();
+
+    try {
+      final hasFilters = hasActiveDepositReportFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDay:serviceDay,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (!hasFilters) {
+        isUsingAlgoliaForDepositReport = false;
+        depositReportList.clear();
+        filterDepositReportList.clear();
+        depositReportCurrentPageIndex = 0;
+        depositReportTotalPages = 0;
+        depositReportDocCount = 0;
+      } else {
+        isUsingAlgoliaForDepositReport = true;
+        depositReportCurrentPageIndex = 0;
+
+        final results = await searchAllDepositReport(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          customerTypeQuery: customerTypeQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          serviceDay:serviceDay,
+          page: 0,
+        );
+
+        assignSerialNumbersDepositReport(results, start: 1);
+        _processFetchedDataForDepositReport(results);
+      }
+    } catch (e, st) {
+      print("Error in fetchInitialCustomerConsumption: $e\n$st");
+    } finally {
+      isLoadingDepositReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchDepositReportAtPage(
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? routeQuery,
+        String? customerTypeQuery,
+        String? serviceDay,
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+    if (!isUsingAlgoliaForDepositReport) return;
+    if (pageIndex < 0 || pageIndex >= depositReportTotalPages) return;
+
+    isLoadingDepositReport = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllDepositReport(
+        page: pageIndex,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        serviceDay: serviceDay,
+        customerTypeQuery: customerTypeQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      assignSerialNumbersDepositReport(
+        results,
+        start: pageIndex * depositReportPageSize + 1,
+      );
+
+      depositReportCurrentPageIndex = pageIndex;
+      _processFetchedDataForDepositReport(results);
+    } catch (e) {
+      print("Error fetching Deposit report page $pageIndex: $e");
+    } finally {
+      isLoadingDepositReport = false;
+      notifyListeners();
+    }
+  }
+
+  static final SearchClient _depositReport = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
+  );
+
+  Future<List<DepositReportModel>> searchAllDepositReport({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      final filterableFields = {
+        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route")
+            ? null
+            : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
+        'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
+            customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+
+        'DELIVERY_DAY': (serviceDay == null ||
+            serviceDay == "Service Day") ? null : serviceDay,
+      };
+
+      List<String> filtersList = [];
+      filterableFields.forEach((key, value) {
+        if (value != null && value
+            .toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'ADDED_BY_DATE >= ${fromDate
+              .millisecondsSinceEpoch} AND ADDED_BY_DATE <= ${toDate
+              .millisecondsSinceEpoch}',
+        );
+      }
+
+      if (filtersList.isNotEmpty || (queryText != null && queryText.trim().isNotEmpty)) {
+        // filtersList.insert(0, 'STATUS:"COMPLETED" AND (AGREEMENT_TYPE:"NEW" OR AGREEMENT_TYPE:"EXTRA")');
+        final baseFilter = 'STATUS:"COMPLETED" AND (AGREEMENT_TYPE:"NEW" OR AGREEMENT_TYPE:"EXTRA") AND FIVE_GALLON_BOTTLE.DEPOSIT > 0';
+        filtersList.insert(0, baseFilter);
+      }
+
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+      if (
+      filters == null &&
+          (queryText == null || queryText
+              .trim()
+              .isEmpty)) {
+        print("No filters and no queryText — skipping Algolia request.");
+        return [];
+      }
+
+      final searchParams = SearchForHits(
+        indexName: 'bills filter',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: depositReportPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      SearchResponses response = await _depositReport.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+      print(response);
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      depositReportDocCount = result['nbHits'] ?? hits.length;
+      depositReportTotalPages = result['nbPages'] ?? 1;
+      depositReportCurrentPageIndex = result['page'] ?? 0;
+
+      return hits.map((hit) => DepositReportModel.fromMap(Map<String, dynamic>.from(hit as Map))
+      ).toList();
+
+    } catch (e, st) {
+      debugPrint("Algolia search error for CustomerConsumptionReportModel: $e\n$st");
+      return [];
+    }
+  }
+
+  void clearDepositReportModelReports() {
+    selectedCustomerTypeForReport = "Customer Type";
+    depositReportSearchQuery.clear();
+    selectedRegionForCustomerReport = "Region";
+    _selectedRouteNoForReport = 'Route';
+    selectedComplaintTypeForReport = null;
+    fromCustomerReportDate = null;
+    selectedServiceDayForReport = 'Service Day';
+    toCustomerReportDate = null;
+    filterDepositReportList.clear();
+    notifyListeners();
+  }
+
+  Future<void> downloadFilteredDepositReportModelReportAsExcel() async {
+    final excel = Excel.createExcel();
+    final customSheet = excel['Sheet1'];
+
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Deposit Report';
+    final headers = [
+      'Region',
+      'Route',
+      'Deposit Amount',
+      'Quantity',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Mobile Number',
+      'Service Day',
+      'DSR Bottles',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+      'Active Date'
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .value = headers[i];
+    }
+    int safeInt(dynamic value) {
+      if (value == null) return 0;
+      if (value is int) return value;
+      if (value is double) return value.toInt();
+      if (value is String) return int.tryParse(value) ?? 0;
+      return 0;
+    }
+    var row = 4;
+    for (var settlement in filterDepositReportList) {
+      int depositQty = safeInt(settlement.fiveGallonBottle?["DEPOSIT"]);
+      int depositPrice = safeInt(settlement.fiveGallonBottle?["DEPOSIT_PRICE"]);
+      int totalDepositAmount = depositQty * depositPrice;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = settlement.region;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = settlement.route;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = "${totalDepositAmount.toString()} AED";
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = depositQty.toString();
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = settlement.customerType;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = settlement.customerName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = settlement.customerID;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = settlement.customerPhone;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = settlement.serviceDay;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = settlement.dsrBottles.toString();
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = settlement.buildingName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = settlement.buildingNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = settlement.floor;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+          .value = settlement.roomNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+          .value = settlement.activeDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.activeDate!)
+          : '';
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "deposit_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {}
+    } catch (e) {
+      print('Error generating Excel: $e');
+    }
+  }
+
+
 }

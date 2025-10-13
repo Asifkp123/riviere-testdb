@@ -2567,6 +2567,8 @@ print("pro.selectedComplaintType");
         transactionBytes,
         returnDate,
         map["remark"]?.toString() ?? "-",
+        map["SELECTED_CHANNEL"]?.toString() ??"-",
+
       ));
     }
 
