@@ -268,11 +268,25 @@ class _CustomPopupDropdown2State extends State<CustomPopupDropdown2> {
                       child: SingleChildScrollView(
                         child: Column(
                           children: widget.items.map((item) {
-                            final isSelected =
-                                widget.selectedValue?['id'] == item['id'];
+                            final isSelected = widget.selectedValue != null &&
+                                widget.selectedValue!['id'] != null &&
+                                item['id'] != null &&
+                                widget.selectedValue!['id'] == item['id'];
                             return InkWell(
                               onTap: () {
-                                widget.onSelect(item);
+                                try {
+                                  if (item != null && item['id'] != null && item['name'] != null) {
+                                    if (widget.onSelect != null) {
+                                      widget.onSelect(item);
+                                    } else {
+                                      print("⚠️ widget.onSelect is null!");
+                                    }
+                                  } else {
+                                    print("⚠️ Null item or invalid fields: $item");
+                                  }
+                                } catch (e, st) {
+                                  print("🚨 Error in onTap: $e\n$st");
+                                }
                                 hidePopup();
                               },
                               child: Container(

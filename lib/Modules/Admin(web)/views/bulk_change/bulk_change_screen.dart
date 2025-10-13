@@ -155,7 +155,14 @@ class BulkChangeScreen extends StatelessWidget {
                     ],
                   ),
                   selected: isSelected,
-                  onSelected: (_) => provider.selectRegion(region),
+                  onSelected: (_) async {
+                    provider.selectRegion(region);
+                    if(region=="All"){
+                      await provider.fetchBulkChangeReport('All');
+                    }else{
+                      await provider.fetchBulkChangeReport(region);
+                    }
+                  },
                   selectedColor: const Color(0xff2C3F9D),
                   backgroundColor: clFFFFFF,
                   elevation: 4,

@@ -36,6 +36,7 @@ import '../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../Salesman/models/salesDetailsModel.dart';
 import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
+import '../models/bulk_customers_model.dart';
 import '../models/daily_sales_report_model.dart';
 import '../models/new_enquiry_report_model.dart';
 import '../models/phoneOrderModel.dart';
@@ -53,7 +54,6 @@ class AdminProvider with ChangeNotifier {
     getBuildingDetails();
     getRegionsForAdmin();
     getCustomerType();
-    _initializeDummyData();
 
     // getStaffDetails();
     getProductCategories();
@@ -11687,6 +11687,9 @@ class AdminProvider with ChangeNotifier {
     String? statusQuery,
     String? routeNumber,
     String? dsrBottlesQuery,
+    String? building,
+    String? location,
+    String? salesManQuery,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
@@ -11696,7 +11699,21 @@ class AdminProvider with ChangeNotifier {
       final filterableFields = {
         'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
         'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
-        'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == "Sales Executive") ? null : salesExecutiveQuery,
+        'ADDED_BY_NAME': (() {
+          if (salesExecutiveQuery != null &&
+              salesExecutiveQuery != "Sales Executive" &&
+              salesExecutiveQuery.trim().isNotEmpty) {
+            return salesExecutiveQuery;
+          } else if (salesManQuery != null &&
+              salesManQuery != "Sales Man" &&
+              salesManQuery.trim().isNotEmpty) {
+            return salesManQuery;
+          } else {
+            return null;
+          }
+        })(),
+        // 'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == "Sales Executive") ? null : salesExecutiveQuery,
+        // 'ADDED_BY_NAME': (salesManQuery == null || salesManQuery == "Sales Man") ? null : salesManQuery,
         'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
         'DELIVERY_DAY': (serviceDayQuery == null || serviceDayQuery == "Service Day") ? null : serviceDayQuery,
         'CUSTOMER_STATUS': (statusQuery == null || statusQuery == "Status") ? null : statusQuery,
@@ -12706,84 +12723,35 @@ print("sssssssssssssssssssssss");
     }
   }
   ///bulk change section
-  List<BulkChangeItem> _allItems = [];
-  List<BulkChangeItem> _filteredItems = [];
 
 
-  List<BulkChangeItem> get items => _filteredItems;
 
-  void _initializeDummyData() {
-    _allItems = [
-      BulkChangeItem(
-        fromRegion: 'Dubai',
-        toRegion: 'Dubai',
-        route: '107',
-        toRoute: '107',
-        location: 'Airport Road',
-        salesExecutive: 'Rashid',
-        salesman: 'Rashid',
-        building: 'Royal',
-        serviceDayFrom: 'Monday, Tuesday',
-        serviceDayTo: 'Wednesday',
-        date: '20/05/2025',
-      ),
-      BulkChangeItem(
-        fromRegion: 'Abu Dhabi',
-        toRegion: 'Abu Dhabi',
-        route: '108',
-        toRoute: '109',
-        location: 'Airport Road',
-        salesExecutive: 'Rashid',
-        salesman: 'Rashid',
-        building: 'Royal',
-        serviceDayFrom: 'Monday, Tuesday',
-        serviceDayTo: 'Wednesday',
-        date: '20/05/2025',
-      ),
-      BulkChangeItem(
-        fromRegion: 'Sharjah',
-        toRegion: 'Sharjah',
-        route: '107',
-        toRoute: '107',
-        location: 'Airport Road',
-        salesExecutive: 'Salman',
-        salesman: 'Salman',
-        building: 'Royal',
-        serviceDayFrom: 'Monday, Tuesday',
-        serviceDayTo: 'Wednesday',
-        date: '20/05/2025',
-      ),
-    ];
-    _filteredItems = List.from(_allItems);
-  }
 
   void selectRegion(String region) {
     _selectedRegion = region;
-    _applyFilters();
     notifyListeners();
   }
 
   void updateSearch(String query) {
     _searchQuery = query.toLowerCase();
-    _applyFilters();
   }
 
-  void _applyFilters() {
-    _filteredItems = _allItems.where((item) {
-      final matchesRegion =
-          _selectedRegion == 'All' || item.fromRegion == _selectedRegion;
-      final matchesSearch = _searchQuery.isEmpty ||
-          item!.fromRegion.toLowerCase().contains(_searchQuery) ||
-          item.route.toLowerCase().contains(_searchQuery);
-      return matchesRegion && matchesSearch;
-    }).toList();
-    notifyListeners();
-  }
+  // void _applyFilters() {
+  //   _filteredItems = _allItems.where((item) {
+  //     final matchesRegion =
+  //         _selectedRegion == 'All' || item.fromRegion == _selectedRegion;
+  //     final matchesSearch = _searchQuery.isEmpty ||
+  //         item!.fromRegion.toLowerCase().contains(_searchQuery) ||
+  //         item.route.toLowerCase().contains(_searchQuery);
+  //     return matchesRegion && matchesSearch;
+  //   }).toList();
+  //   notifyListeners();
+  // }
 
-  void performBulkChange() {
-    // Mock function for "Change" button
-    debugPrint('Bulk Change triggered for ${_filteredItems.length} items.');
-  }
+  // void performBulkChange() {
+  //   // Mock function for "Change" button
+  //   debugPrint('Bulk Change triggered for ${_filteredItems.length} items.');
+  // }
   // Dropdown selected values
   String selectedRegionFrom = '107';
   String selectedRouteFrom = '107';
@@ -12792,34 +12760,26 @@ print("sssssssssssssssssssssss");
   String selectedBuildingFrom = 'Royal';
   String selectedServiceDayFrom = 'Monday';
 
-  String selectedRegionTo = 'Dubai';
+  String selectedRegionTo = '';
   String selectedRouteTo = '107';
   String selectedLocationTo = 'Airport Road';
   String selectedSalesmanTo = 'Rashid';
   String selectedBuildingTo = 'Royal';
   String selectedServiceDayTo = 'Thursday';
 
-  // Dummy data for dropdowns
   List<String> serviceDays = [
     'Monday',
     'Tuesday',
     'Wednesday',
     'Thursday',
-    'Friday',
     'Saturday',
     'Sunday'
   ];
 
-  // For Search, Refresh, Change button functionality placeholders
-  void search() {
-    debugPrint("Search triggered ✅");
-  }
 
 
 
-  void change() {
-    debugPrint("Change triggered ⚙️");
-  }
+
 
   // Update dropdown selections
   void selectValue(String field, String value) {
@@ -12828,7 +12788,7 @@ print("sssssssssssssssssssssss");
         selectedRegionForCustomerReport = value;
         break;
       case 'routeFrom':
-        selectedRouteFrom = value;
+        _selectedRouteNoForReport = value;
         break;
       case 'serviceDayFrom':
         selectedServiceDayFrom = value;
@@ -12848,12 +12808,24 @@ print("sssssssssssssssssssssss");
 
   //bulk change function
   Future<void> changeCustomers({
+    String? fromRegion,
+    String? fromRoute,
+    String? fromLocation,
+    String? fromBuilding,
+    String? fromServiceDay,
+    String? fromSalesExecutive,
+    String? fromSalesMan,
+
     String? toRegion,
     String? toRoute,
     String? toLocation,
     String? toBuilding,
     String? toServiceDay,
     String? toSalesExecutive,
+    String? toSalesMan,
+
+    required String addedByName,
+    required String addedByPhone,
   }) async {
     try {
       if (filterCustomersReportList.isEmpty) {
@@ -12861,57 +12833,274 @@ print("sssssssssssssssssssssss");
         return;
       }
 
-      // 🧩 Validation rule — Region needs Route
+      //  Validation — if Region selected, Route is required
       if ((toRegion != null && toRegion.isNotEmpty) &&
           (toRoute == null || toRoute.isEmpty)) {
-        print("❌ Route is required when Region is selected!");
         throw Exception("Please select Route along with Region.");
       }
 
-      print("🟡 Changing ${filterCustomersReportList.length} customers "
-          "→ $toRegion / $toRoute");
+      print("🟡 Bulk changing ${filterCustomersReportList.length} customers...");
 
       final batch = db.batch();
+      final now = DateTime.now();
+      final bulkChangeId = db.collection('BULK_CHANGE').doc().id;
 
+      // Prepare bulk change summary
+      final Map<String, dynamic> bulkChangeSummary = {
+        'BULK_CHANGE_ID': bulkChangeId,
+        'ADDED_BY_NAME': addedByName,
+        'ADDED_TIME': now.millisecondsSinceEpoch,
+
+        // FROM
+        'from': {
+          'REGION': fromRegion ?? '',
+          'ROUTE': fromRoute ?? '',
+          'LOCATION': fromLocation ?? '',
+          'BUILDING': fromBuilding ?? '',
+          'DELIVERY_DAY': fromServiceDay ?? '',
+          'SALES_EXECUTIVE': fromSalesExecutive ?? '',
+          'SALES_MAN': fromSalesExecutive ?? '',
+        },
+
+        // TO
+        'to': {
+          'REGION': toRegion ?? '',
+          'ROUTE': toRoute ?? '',
+          'LOCATION': toLocation ?? '',
+          'BUILDING': toBuilding ?? '',
+          'DELIVERY_DAY': toServiceDay ?? '',
+          'SALES_EXECUTIVE': toSalesExecutive ?? '',
+          'SALES_MAN': toSalesExecutive ?? '',
+        },
+
+        'CHANGED_CUSTOMERS': filterCustomersReportList.length,
+        'CHANGED_DATE': now.millisecondsSinceEpoch,
+      };
+
+      // Loop through each selected customer
       for (var customer in filterCustomersReportList) {
-        final docRef = db
-            .collection('CUSTOMERS')
-            .doc(customer.customerId);
-
-        // 🧠 Build update map dynamically — only include non-empty fields
-        final Map<String, dynamic> updateData = {};
-
-        if (toRegion != null && toRegion.isNotEmpty) updateData['REGION'] = toRegion;
-        if (toRoute != null && toRoute.isNotEmpty) updateData['ROUTE_NUMBER'] = toRoute;
-        if (toLocation != null && toLocation.isNotEmpty) updateData['LOCATION'] = toLocation;
-        if (toBuilding != null && toBuilding.isNotEmpty) updateData['BUILDING_NAME'] = toBuilding;
-        if (toServiceDay != null && toServiceDay.isNotEmpty) updateData['DELIVERY_DAY'] = toServiceDay;
-        if (toSalesExecutive != null && toSalesExecutive.isNotEmpty) {
-          updateData['ADDED_BY_NAME'] = toSalesExecutive;
-        }
+        final docRef = db.collection('CUSTOMERS').doc(customer.customerId);
+        final updateData = <String, dynamic>{};
+        if (toRegion?.isNotEmpty ?? false) updateData['REGION'] = toRegion;
+        if (toRoute?.isNotEmpty ?? false) updateData['ROUTE_NUMBER'] = toRoute;
+        if (toLocation?.isNotEmpty ?? false) updateData['LOCATION'] = toLocation;
+        if (toBuilding?.isNotEmpty ?? false) updateData['BUILDING_NAME'] = toBuilding;
+        if (toServiceDay?.isNotEmpty ?? false) updateData['DELIVERY_DAY'] = toServiceDay;
+        if (toSalesExecutive?.isNotEmpty ?? false) updateData['ADDED_BY_NAME'] = toSalesExecutive;
+        if (toSalesExecutive?.isNotEmpty ?? false) updateData['ADDED_BY_NAME'] = toSalesExecutive;
 
         if (updateData.isEmpty) continue;
-
-        updateData['UPDATED_DATE'] = DateTime.now().millisecondsSinceEpoch;
-
+        updateData['UPDATED_DATE'] = now.millisecondsSinceEpoch;
         batch.set(docRef, updateData, SetOptions(merge: true));
+
+
+        final subRef = docRef.collection('CHANGE_HISTORY').doc();
+        batch.set(subRef, {
+          'CHANGE_ID': subRef.id,
+          'BULK_CHANGE_ID': bulkChangeId,
+          'ADDED_BY_NAME': addedByName,
+          'ADDED_TIME': now.millisecondsSinceEpoch,
+          "FROM":"BULK_CHANGE",
+          // 'from': {
+          //   'REGION': fromRegion ?? '-',
+          //   'ROUTE': fromRoute ?? '-',
+          //   'LOCATION': fromLocation ?? '-',
+          //   'building': fromBuilding ??'-',
+          //   'serviceDay': fromServiceDay ??'-',
+          //   'salesExecutive': fromSalesExecutive ??'-',
+          // },
+          // 'to': {
+          //   'region': toRegion ?? '',
+          //   'route': toRoute ?? '',
+          //   'location': toLocation ?? '',
+          //   'building': toBuilding ?? '',
+          //   'serviceDay': toServiceDay ?? '',
+          //   'salesExecutive': toSalesExecutive ?? '',
+          // },
+        });
       }
 
-      await batch.commit();
-      print("✅ Customers successfully updated (merge: true).");
+      batch.set(db.collection('BULK_CHANGE').doc(bulkChangeId), bulkChangeSummary);
 
-      // 🔄 Optional refresh
+      await batch.commit();
+      print("✅ Bulk change completed & recorded successfully.");
+
       await fetchInitialCustomersReport(
-        regionQuery: toRegion,
-        routeNumber: toRoute,
-        serviceDayQuery: toServiceDay
+        // regionQuery: toRegion,
+        // routeNumber: toRoute,
+        // serviceDayQuery: toServiceDay,
       );
     } catch (e, st) {
       print("❌ Error while changing customers: $e\n$st");
     }
   }
+///fetch change customers
+
+  bool hasChangeCustomerFilters({
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? salesManQuery,
+    String? serviceDayQuery,
+    String? routeNumber,
+    String? building,
+    String? location,
+  }) {
+    return [
+      regionQuery,
+      salesExecutiveQuery,
+      salesManQuery,
+      serviceDayQuery,
+      routeNumber,
+      building,
+      location,
+
+    ].any((e) =>
+    e != null && e
+        .toString()
+        .trim()
+        .isNotEmpty);
+  }
 
 
+
+
+  void assignChangeCustomerSerialNumbers(List<CustomerReportModel> list, {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNo = start + i;
+    }
+  }
+
+  Future<void> fetchInitialChangedCustomersReport({
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? salesManQuery,
+    String? serviceDayQuery,
+    String? routeNumber,
+    String? building,
+    String? location,
+  }) async {
+    isLoadingCustomers = true;
+    notifyListeners();
+
+    try {
+      final hasFilters = hasChangeCustomerFilters(
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        serviceDayQuery: serviceDayQuery,
+        routeNumber: routeNumber,
+        building: building,
+        location: location,
+        salesManQuery: salesManQuery
+      );
+
+      if (!hasFilters) {
+        isUsingAlgolia = false;
+        customersReportList.clear();
+        filterCustomersReportList.clear();
+        customersCurrentPageIndex = 0;
+        customersTotalPages = 0;
+        customersDocCount = 0;
+      } else {
+        isUsingAlgolia = true;
+        customersCurrentPageIndex = 0;
+
+        final results = await searchAllCustomers(
+          regionQuery: regionQuery,
+          salesExecutiveQuery: salesExecutiveQuery,
+          serviceDayQuery: serviceDayQuery,
+          routeNumber: routeNumber,
+          building: building,
+          location: location,
+          salesManQuery: salesManQuery,
+          page: 0,
+        );
+        assignChangeCustomerSerialNumbers(
+            results, start: customersCurrentPageIndex * customersPageSize + 1);
+        _processFetchedDataForCustomers(results);
+      }
+    } catch (e, st) {
+      print("Error in fetchInitialChangeCustomersReport: $e\n$st");
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+
+  Future<void> fetchChangeCustomersReportAtPage(
+      int pageIndex, {
+        String? regionQuery,
+        String? salesExecutiveQuery,
+        String? salesManQuery,
+        String? serviceDayQuery,
+        String? routeNumber,
+        String? building,
+        String? location,
+      }) async {
+    if (!isUsingAlgolia) return;
+    if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
+
+    isLoadingCustomers = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllCustomers(
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        serviceDayQuery: serviceDayQuery,
+        routeNumber: routeNumber,
+        building: building,
+        location: location,
+        salesManQuery: salesManQuery,
+        page: 0,
+      );
+      assignChangeCustomerSerialNumbers(results, start: pageIndex * customersPageSize + 1,
+      );
+      customersCurrentPageIndex = pageIndex;
+
+      _processFetchedDataForCustomers(results);
+    } catch (e) {
+      print("Error fetching change Algolia page $pageIndex: $e");
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+
+///fetch bulk change
+  Future<List<BulkChangeModel>> fetchBulkChanges({required String region}) async {
+    try {
+      Query query = FirebaseFirestore.instance.collection('BULK_CHANGE');
+
+      // ✅ Region filter — only if not "All"
+      if (region != 'All') {
+        query = query.where('REGION', isEqualTo: region);
+      }
+
+      // Sort latest first
+      query = query.orderBy('CHANGED_DATE', descending: true);
+
+      final snapshot = await query.get();
+
+      List<BulkChangeModel> list = snapshot.docs
+          .map((doc) => BulkChangeModel.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      debugPrint("✅ Fetched ${list.length} bulk change records for region: $region");
+      return list;
+    } catch (e, st) {
+      debugPrint("❌ Error fetching bulk changes: $e\n$st");
+      return [];
+    }
+  }
+  List<BulkChangeModel> bulkChangeList = [];
+  List<BulkChangeModel> get items => bulkChangeList;
+
+  Future<void> fetchBulkChangeReport(String selectedRegion) async {
+    bulkChangeList = await fetchBulkChanges(region: selectedRegion);
+    notifyListeners();
+  }
   ///
 
   ///date filter
@@ -13216,6 +13405,7 @@ print("sssssssssssssssssssssss");
   void onRegionChanged(String region) {
     selectedRegionForCustomerReport = region;
     fetchAndAddSalesExecutiveNames();
+    fetchAndAddSalesManNames();
     notifyListeners(); // ✅ This tells all listeners to rebuild
     print('$selectedRegionForCustomerReport regionnnn');
   }
@@ -13315,7 +13505,12 @@ print("sssssssssssssssssssssss");
     selectedSalesMan = value;
     notifyListeners();
   }
-
+  List<Map<String, String>> salesExecutives = [];
+  Map<String, String>? selectedSalesExecutive;
+  void setSelectedSalesExecutive(String id, String name) {
+    selectedSalesExecutive = {'id': id, 'name': name};
+    notifyListeners();
+  }
   Future<void> fetchAndAddSalesExecutiveNames() async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -13329,7 +13524,13 @@ print("sssssssssssssssssssssss");
       query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
 
       final querySnapshot = await query.get();
-
+      salesExecutives = querySnapshot.docs.map((doc) {
+        final id = doc['STAFF_EMP_ID']?.toString() ?? '';
+        final name = doc['STAFF_NAME']?.toString() ?? '';
+        return {'id': id, 'name': name};
+      }).where((e) => e['id']!.isNotEmpty && e['name']!.isNotEmpty).toList();
+      print(salesExecutives);
+      print("salesExecutives");
       salesExecutiveNames = [
         'Sales Executive',
         ...querySnapshot.docs
@@ -13372,7 +13573,13 @@ print("sssssssssssssssssssssss");
       salesExecutiveNames = [];
     }
   }
-
+  List<Map<String, String>> salesMan = [];
+  Map<String, String>? selectedSalesMans;
+  void setSelectedSalesMan(Map<String, String> value) {
+    selectedSalesMans = value;
+    notifyListeners();
+    print('Selected Sales Executive: ${value['name']} (${value['id']})');
+  }
   Future<void> fetchAndAddSalesManNames() async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -13386,7 +13593,12 @@ print("sssssssssssssssssssssss");
       // query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
 
       final querySnapshot = await query.get();
-
+      salesMan = querySnapshot.docs.map((doc) {
+        return {
+          'id': doc['STAFF_EMPLOYEE_ID']?.toString() ?? '',
+          'name': doc['STAFF_NAME']?.toString() ?? '',
+        };
+      }).where((item) => item['name']!.isNotEmpty).toList();
       salesManNames = [
         'Salesman',
         ...querySnapshot.docs

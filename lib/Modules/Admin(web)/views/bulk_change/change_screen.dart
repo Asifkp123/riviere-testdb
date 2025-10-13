@@ -49,42 +49,69 @@ class ChangeScreen extends StatelessWidget {
                               title: "Region",
                               items: provider.regionListForRepost,
                               selectedValue: provider.selectedRegionForCustomerReport,
-                              onSelect: (v) => provider.selectValue(
-                                  'regionFrom', v))),
+                              onSelect: (v){
+                              provider.onRegionChanged(v);
+
+                              })),
                       field("Route",
-                          child: textField(provider.selectedRouteFrom)),
+                          child:CustomPopupDropdown(
+                              width: 200,
+                              innerWidth: 133,
+                              title: "Route",
+                              items:provider.getRoutesByRegion(
+                                  context,
+                                  provider
+                                      .selectedRegionForCustomerReport),
+                              selectedValue: provider.selectedRouteNoForReport,
+                              onSelect: (v) => provider.selectValue(
+                                  'routeFrom', v))),
                       field("Location",
                           child: textField(provider.selectedLocationFrom)),
-                      field("Sales Executive",
-                          child:CustomPopupDropdown2(
-                            title: "Sales Executive",
-                            width: 260,
-                            innerWidth: 240,
-                            items: const [
-                              {'id': '111', 'name': 'Ali'},
-                              {'id': '112', 'name': 'Rashid'},
-                              {'id': '113', 'name': 'Muhammed'},
-                              {'id': '114', 'name': 'Lukman'},
-                              {'id': '215', 'name': 'Muneer'},
-                              {'id': '219', 'name': 'Yusuf'},
-                              {'id': '225', 'name': 'Rafeeq'},
-                              {'id': '230', 'name': 'Anas'},
-                              {'id': '230', 'name': 'Anas'},
-                              {'id': '230', 'name': 'Anas'},
-                              {'id': '230', 'name': 'Anas'},
-                              {'id': '230', 'name': 'Anas'},
-                              {'id': '230', 'name': 'Anas'},
-                              {'id': '230', 'name': 'Anas'},
-                              {'id': '230', 'name': 'Anas'},
-                            ],
-                            selectedValue: {'id': '112', 'name': 'Rashid'},
-                            onSelect: (value) {
-                              print("Selected: ${value['id']} - ${value['name']}");
+                      field(
+                        "Sales Executive",
+                        child: Consumer<AdminProvider>(
+                          builder: (context, provider, child) {
+                            return CustomPopupDropdown2(
+                              title: "Sales Executive",
+                              width: 260,
+                              innerWidth: 240,
+
+                              selectedValue: provider.selectedSalesExecutive,
+
+                              items: provider.salesExecutives,
+
+                              onSelect: (value) {
+                                final id = value['id'] ?? '';
+                                final name = value['name'] ?? '';
+
+                                provider.setSelectedSalesExecutive(id, name);
+                              },
+                            );
+                          },
+                        ),
+                      ),
+
+                      field("Salesman",
+                          child: Consumer<AdminProvider>(
+                            builder: (context, provider, child) {
+                              return CustomPopupDropdown2(
+                                title: "Salesman",
+                                width: 260,
+                                innerWidth: 240,
+
+                                selectedValue: provider.selectedSalesMans,
+
+                                items: provider.salesMan,
+
+                                onSelect: (value) {
+                                  provider.setSelectedSalesMan(
+                                    provider.selectedSalesMans!,
+                                  );
+                                },
+                              );
                             },
                           ),
                       ),
-                      field("Salesman",
-                          child: textField(provider.selectedSalesmanFrom)),
                       field("Building",
                           child: textField(provider.selectedBuildingFrom)),
                       field("Service Day",
@@ -108,7 +135,9 @@ class ChangeScreen extends StatelessWidget {
                               horizontal: 20, vertical: 15),
                         ),
                         onPressed:(){
-                          provider.fetchInitialCustomersReport(
+                          provider.fetchInitialChangedCustomersReport(
+                            salesExecutiveQuery:provider.selectedSalesExecutive?['name'],
+                            salesManQuery: provider.selectedSalesMans?['name'],
                             regionQuery: provider.selectedRegionForCustomerReport,
                             serviceDayQuery: provider.selectedServiceDayFrom,
 
@@ -143,10 +172,21 @@ class ChangeScreen extends StatelessWidget {
                               title: "Region",
                               items: provider.regions,
                               selectedValue: provider.selectedRegionTo,
-                              onSelect: (v) =>
-                                  provider.selectValue('regionTo', v))),
+                              onSelect: (v){
+                                provider.selectValue('regionTo', v);
+
+                              }
+                                  )),
                       field("Route",
-                          child: textField(provider.selectedRouteTo)),
+                          child: CustomPopupDropdown(
+                              width: 200,
+                              innerWidth: 133,
+                              title: "Route",
+                              items:provider.getRoutesByRegion(
+                                  context,
+                                  provider.selectedRegionTo),
+                              selectedValue: provider.selectedRouteTo,
+                              onSelect: (v) => provider.selectValue('routeTo', v))),
                       field("Location",
                           child: textField(provider.selectedLocationTo)),
                       field("Sales Executive",
@@ -204,8 +244,10 @@ class ChangeScreen extends StatelessWidget {
                       ),
                       onPressed: (){
                         provider.changeCustomers(
+                          addedByName: "Admin",
+                            addedByPhone: '',
                             toRegion:provider.selectedRegionTo,
-                            toRoute:"404",
+                            toRoute:provider.selectedRouteTo,
                           toServiceDay: provider.selectedServiceDayTo
                         );
                       },
