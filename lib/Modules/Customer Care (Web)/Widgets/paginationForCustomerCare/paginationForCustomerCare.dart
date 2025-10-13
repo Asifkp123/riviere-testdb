@@ -44,6 +44,10 @@ class PaginationWidget extends StatelessWidget {
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, val, child) {
         int totalPages = (val.activityDocCount / val.activityPageSize).ceil();
+
+    print(val.activityPageSize);
+    print(val.activityDocCount );
+    print("val.activityDocCount val.activityDocCount ");
         int currentPage = val.activityCurrentPageIndex + 1;
 
         List<Widget> pageNumbers = [];

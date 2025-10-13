@@ -805,7 +805,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                               ),
                               sizedBoxWT5,
                               Text_Widget(
-                                text: "Cancel Order",
+                                text: "Cancel Vacation",
                                 fontSize: font12,
                                 fontweight: wt500,
                                 color: red3B30,
