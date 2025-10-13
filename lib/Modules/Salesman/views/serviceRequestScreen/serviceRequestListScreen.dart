@@ -13,6 +13,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/serviceRequestScreen/ApprovedServiceRequestList.dart';
 import 'package:riviere/Modules/Salesman/views/serviceRequestScreen/PendingServiceRequestList.dart';
 import 'package:riviere/Modules/Salesman/views/serviceRequestScreen/serviceRequestTabbar.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -20,6 +21,7 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/customerCardWidget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/views/homeScreen/view/TaskScreenForSe/cancelledDeliveries_screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
 import '../../models/serviceRequestSalesman.dart';
@@ -35,6 +37,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
   final String region;
   final String regionId;
   final String taskId;
+  final String fromWhere;
 
   const PendingTaskScreenForSalesMan({
     super.key,
@@ -45,6 +48,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
     required this.region,
     required this.regionId,
     required this.taskId,
+    required this.fromWhere,
   });
 
   @override
@@ -97,18 +101,75 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
   }
 
   Widget getContentForSelectedCategory(String category,BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
     switch (category) {
       case "Pending":
         return Consumer2<SalesManProvider,Servicerequestcontrollers>(
           builder: (context34,salesmanPro,servicePro,child) {
-            if (servicePro.pendingserviceRequests.isEmpty&&salesmanPro.ticketPendingTasks.isEmpty) {
-              return const Center(child: Padding(
-                padding: EdgeInsets.only(top: 20),
-                child: Text("No Pending Requests"),
-              ));
-            }
+            // if (servicePro.pendingserviceRequests.isEmpty&&salesmanPro.ticketPendingTasks.isEmpty) {
+            //   return const Center(child: Padding(
+            //     padding: EdgeInsets.only(top: 20),
+            //     child: Text("No Pending Requests"),
+            //   ));
+            // }
             return Column(
               children: [
+                if(fromWhere=="SE")
+                Consumer<SalesExecutiveProvider>(
+                  builder: (context3,salesEx,child) {
+                    return InkWell(
+                      onTap: () async {
+                        final prefs = await SharedPreferences.getInstance();
+                        List<String> routeList = prefs.getStringList('routeString')??[];
+                        salesEx.fetchCancelledDeliveries(regionId,routeList);
+                        callNext(CancelledDeliveriesScreen(), context);
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 10),
+                        padding: const EdgeInsets.symmetric(vertical: 8,horizontal: 9),
+                        width: width,
+                        decoration: BoxDecoration(
+                          color: clFFFFFF,
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+
+                        child: Row(
+                          children: [
+                            const Icon(Icons.cancel_outlined,color: red3B30,size: 30,),
+                            sizedBoxWT8,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Text(
+                                     "${salesEx.cancelledDeliveriesCount}",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 18,
+                                      color:red3B30,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  Text(
+                                     "Cancelled deliveries ",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 14,
+                                      color:black5454,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right,color: Colors.black,size: 25,),
+
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+                ),
+
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8.0),
                   child: Pendingservicerequestlist(

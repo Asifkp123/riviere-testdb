@@ -237,6 +237,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
       }
     );
   }
+
 }
 
 class OtpVerificationSalesManScreen extends StatelessWidget {

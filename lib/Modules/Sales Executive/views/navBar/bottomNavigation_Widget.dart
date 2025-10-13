@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/report
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransfer_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../../Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart';
@@ -120,7 +121,7 @@ class BottomNavigation extends StatelessWidget {
                       Consumer<Servicerequestcontrollers>(
                         builder: (context78, provider, child) {
                           return  IconButton(
-                            onPressed: () {
+                            onPressed: () async {
 
                               /// old
                               // SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
@@ -137,15 +138,20 @@ class BottomNavigation extends StatelessWidget {
                               // sePro.fetchAssignedPendingTicketsForSe(regionId,userId);
                               // callNext(TaskScreenForSe(), context);
 
+                              SalesExecutiveProvider saleExPro= Provider.of<SalesExecutiveProvider>(context,listen: false);
                               SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
                               salesmanPro.fetchAssignedPendingTasks(regionId,'','SALES_EXECUTIVE',userId);
+                              final prefs = await SharedPreferences.getInstance();
+                              List<String> routeList = prefs.getStringList('routeString')??[];
+                              saleExPro.fetchDeliveriesCount(regionId,routeList);
+
                               // provider.fetchPendingServiceRequests(route);
                               // provider.fetchReturnProductTask(regionId,route);
                               callNext(PendingTaskScreenForSalesMan(
                                 addedById: userId,
                                 addedbyName: userName,
                                 addedbyPhone: userPhone,
-                                addedRoute: '',region: region,regionId: regionId, taskId: '',
+                                addedRoute: '',region: region,regionId: regionId, taskId: '', fromWhere: 'SE',
                               ), context);
 
                             },

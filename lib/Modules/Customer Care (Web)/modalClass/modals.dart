@@ -617,3 +617,72 @@ class CustomerConsumptionReportModel{
     );
   }
 }
+
+class DepositReportModel {
+  int? serialNumber;
+  String region;
+  String route;
+  String customerType;
+  String customerName;
+  String customerID;
+  String customerPhone;
+  String serviceDay;
+  int dsrBottles;
+  String buildingName;
+  String buildingNumber;
+  String floor;
+  String roomNumber;
+  DateTime? activeDate;
+  Map<String, dynamic>? fiveGallonBottle;
+
+  DepositReportModel({
+    this.serialNumber,
+    required this.region,
+    required this.route,
+    required this.customerType,
+    required this.customerName,
+    required this.customerID,
+    required this.customerPhone,
+    required this.serviceDay,
+    required this.dsrBottles,
+    required this.buildingName,
+    required this.buildingNumber,
+    required this.floor,
+    required this.roomNumber,
+    required this.activeDate,
+    required this.fiveGallonBottle,
+  });
+
+  factory DepositReportModel.fromMap(Map<String, dynamic> map) {
+    DateTime? getDate(dynamic ts) {
+      if (ts == null) return null;
+      if (ts is Timestamp) return ts.toDate();
+      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is DateTime) return ts;
+      return null;
+    }
+
+    Map<String, dynamic>? safeFiveGallonBottle;
+    final data = map['FIVE_GALLON_BOTTLE'];
+    if (data is Map) {
+      safeFiveGallonBottle = Map<String, dynamic>.from(data);
+    }
+
+    return DepositReportModel(
+      region: map["REGION"] ?? '',
+      route: map["ROUTE_NUMBER"] ?? '',
+      customerType: map["CUSTOMER_CATEGORY"] ?? '',
+      customerName: map["CUSTOMER_NAME"] ?? '',
+      customerID: map["CUSTOMER_ID"] ?? '',
+      customerPhone: map["CUSTOMER_PHONE"] ?? '',
+      serviceDay: map["DELIVERY_DAY"] ?? "",
+      dsrBottles: int.tryParse(map["DSR_BOTTLES"]?.toString() ?? '0') ?? 0,
+      buildingName: map["BUILDING_NAME"] ?? '',
+      buildingNumber: map["BUILDING_NUMBER"] ?? '',
+      floor: map["FLOOR"] ?? '',
+      roomNumber: map["ROOM_NUMBER"] ?? '',
+      activeDate: getDate(map["ADDED_BY_DATE"]),
+      fiveGallonBottle: safeFiveGallonBottle,
+    );
+  }
+}

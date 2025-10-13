@@ -24,7 +24,7 @@ class PaginationForActiveCustomerTaskWidget extends StatelessWidget {
                 onTap: () {
 
                   if (val.customerCurrentPageIndex > 0) {
-                    val.fetchCustomersAtPage(val.customerCurrentPageIndex - 1, context);
+                    val.fetchCustomersAtPage(val.customerCurrentPageIndex - 1, context,'');
                   }
                 },
                 child: const Icon(Icons.arrow_back_ios_rounded, size: 15),
@@ -38,7 +38,7 @@ class PaginationForActiveCustomerTaskWidget extends StatelessWidget {
                 onTap: () {
 
                   if (val.customerCurrentPageIndex < totalPages - 1) {
-                    val.fetchCustomersAtPage(val.customerCurrentPageIndex + 1, context);
+                    val.fetchCustomersAtPage(val.customerCurrentPageIndex + 1, context,'');
                   }
                 },
                 child: const Icon(Icons.arrow_forward_ios_outlined, size: 15),
@@ -93,11 +93,11 @@ class PaginationForActiveCustomerTaskWidget extends StatelessWidget {
         print("mmmmmmmmmmmmmmmmmmm val.customerCurrentPageIndex ${val.customerCurrentPageIndex} page=$page currentPage=$currentPage ");
         if(totalPages <=5){
           if (page != currentPage && page <= totalPages) {
-            val.fetchCustomersAtPage(page - 1, context); // convert to 0-based index
+            val.fetchCustomersAtPage(page - 1, context,''); // convert to 0-based index
           }
         }
         else if (page != currentPage && page != totalPages) {
-          val.fetchCustomersAtPage(page - 1, context); // convert to 0-based index
+          val.fetchCustomersAtPage(page - 1, context,''); // convert to 0-based index
         }
       },
       child: Padding(
