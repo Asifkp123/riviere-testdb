@@ -77,7 +77,7 @@ class AdminProvider with ChangeNotifier {
     // fetchAllPhoneOrdersForAdmin();
     fetchAllPendingFOCForAdmin();
     fetchAllApprovedFOCForAdmin();
-    getZonesForAdmin();
+    // getZonesForAdmin();
     // fetchCustomersReport();
     fetchRegionsFromFirestore();
     fetchAndAddSalesExecutiveNames();
@@ -1565,11 +1565,13 @@ class AdminProvider with ChangeNotifier {
   TextEditingController zoneNameController = TextEditingController();
   TextEditingController searchControllerZones = TextEditingController();
   String _selectedRegion = 'All'; // Default to 'All'
+  String _selectedRegionToFilter = 'All'; // Default to 'All'
   List<ZonesModel> zoneModelList = [];
   List<ZonesModel> _filteredZonesModelList = [];
 
   // Getter for selected region
   String get selectedRegion => _selectedRegion;
+  String get selectedRegionToFilter => _selectedRegionToFilter;
 
   // Getter for filtered list
   List<ZonesModel> get filteredZoneModelList => _filteredZonesModelList;
@@ -1578,6 +1580,12 @@ class AdminProvider with ChangeNotifier {
   void setSelectedZonesRegions(String region, BuildContext context) {
     print('Setting selected region: $region');
     _selectedRegion = region;
+    ZoneSearch(searchControllerZones.text); // Re-apply search with new region
+    notifyListeners();
+  }
+  void setSelectedZonesRegionsToFilter(String region, BuildContext context) {
+    print('Setting selected region: $region');
+    _selectedRegionToFilter = region;
     ZoneSearch(searchControllerZones.text); // Re-apply search with new region
     notifyListeners();
   }
@@ -1600,12 +1608,16 @@ class AdminProvider with ChangeNotifier {
       final matchesQuery = query.isEmpty ||
           zoneName.contains(queryLower) ||
           regionName.contains(queryLower);
-      final matchesRegion =
-          _selectedRegion == 'All' || zone.regionName == _selectedRegion;
-      final result = matchesQuery && matchesRegion;
+      // final matchesRegion =
+      //     _selectedRegion == 'All' || zone.regionName == _selectedRegion;
+
+      final matchesRegionToFilter =
+          _selectedRegionToFilter == 'All' || zone.regionName == _selectedRegionToFilter;
+
+      final result = matchesQuery && matchesRegionToFilter;
       print(
           'Zone ${zone
-              .zoneName} matches: $result (query: $matchesQuery, region: $matchesRegion)');
+              .zoneName} matches: $result (query: $matchesQuery, region: $matchesRegionToFilter)');
       return result;
     }).toList();
 
@@ -1617,6 +1629,7 @@ class AdminProvider with ChangeNotifier {
   void resetSelectionZones() {
     print('Resetting selection');
     _selectedRegion = 'All';
+    _selectedRegionToFilter = 'All';
     searchControllerZones.clear();
     _filteredZonesModelList = List.from(zoneModelList); // Show all zones
     notifyListeners();
@@ -1631,22 +1644,25 @@ class AdminProvider with ChangeNotifier {
     return countMap;
   }
 
+  bool fetchZoneLoader =false;
+
   // Fetch zones from Firestore
   Future<void> getZonesForAdmin() async {
+    fetchZoneLoader = true;
+    // notifyListeners();
     try {
-      print('Fetching zones from Firestore...');
       var value = await db
           .collection("ZONES")
           .orderBy("ADDED_DATE", descending: true)
           .get();
 
       zoneModelList.clear();
-      print('Firestore docs retrieved: ${value.docs.length}');
+      // debugPrint('Firestore docs retrieved: ${value.docs.length}');
 
       if (value.docs.isNotEmpty) {
         for (var element in value.docs) {
           Map<String, dynamic> zones = element.data();
-          print('Adding zone: ${zones["ZONE_NAME"]}, ${zones["ZONE_REGION"]}');
+          debugPrint('Adding zone: ${zones["ZONE_NAME"]}, ${zones["ZONE_REGION"]}');
           zoneModelList.add(ZonesModel(
             element.id,
             zones["ZONE_NAME"]?.toString() ?? '',
@@ -1654,23 +1670,28 @@ class AdminProvider with ChangeNotifier {
           ));
         }
       } else {
-        print('No zones found in Firestore');
+        debugPrint('No zones found in Firestore');
       }
 
       // Initialize filtered list based on current search and region
       ZoneSearch(searchControllerZones.text);
+      fetchZoneLoader = false;
       notifyListeners();
     } catch (e) {
-      print('Error fetching zones: $e');
+      debugPrint('Error fetching zones: $e');
       zoneModelList.clear();
       _filteredZonesModelList.clear();
+      fetchZoneLoader = false;
       notifyListeners();
     }
   }
 
+  bool addZoneLoader =false;
   // Add or edit zone
   Future<void> addZoneForAdmin(BuildContext context, String from, String oldId,
       String addedBy) async {
+    addZoneLoader = true;
+    // notifyListeners();
     String id = oldId;
     HashMap<String, Object> addLoc = HashMap();
 
@@ -1688,10 +1709,17 @@ class AdminProvider with ChangeNotifier {
     addLoc["ADDED_BY"] = addedBy;
 
     try {
-      print('Saving zone to Firestore: $addLoc');
       await db.collection("ZONES").doc(id).set(addLoc, SetOptions(merge: true));
 
       if (from == "NEW") {
+        zoneModelList.insert(
+          0,
+          ZonesModel(
+            id,
+            addLoc["ZONE_NAME"].toString(),
+            addLoc["ZONE_REGION"].toString(),
+          ),
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Successfully Added"),
@@ -1709,6 +1737,15 @@ class AdminProvider with ChangeNotifier {
             .doc(id)
             .set(logMap, SetOptions(merge: true));
 
+        int index = zoneModelList.indexWhere((z) => z.zoneId == oldId);
+        if (index != -1) {
+          zoneModelList[index] = ZonesModel(
+            oldId,
+            addLoc["ZONE_NAME"].toString(),
+            addLoc["ZONE_REGION"].toString(),
+          );
+        }
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Edited successfully"),
@@ -1718,10 +1755,11 @@ class AdminProvider with ChangeNotifier {
       }
 
       // Refresh data
-      await getZonesForAdmin();
+      // await getZonesForAdmin();
       Navigator.pop(context);
+      clearZonesForAdmin();
     } catch (e) {
-      print('Error adding/editing zone: $e');
+      debugPrint('Error adding/editing zone: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error: $e"),
@@ -1729,12 +1767,15 @@ class AdminProvider with ChangeNotifier {
         ),
       );
     }
+    addZoneLoader = false;
+    notifyListeners();
   }
 
   // Clear form fields
   void clearZonesForAdmin() {
     zoneNameController.clear();
     _selectedRegion = 'All';
+    _selectedRegionToFilter = 'All';
     notifyListeners();
   }
 

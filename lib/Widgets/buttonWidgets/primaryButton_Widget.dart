@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-
 class PrimaryButton_Widget extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;
