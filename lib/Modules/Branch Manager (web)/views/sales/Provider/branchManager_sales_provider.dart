@@ -225,7 +225,8 @@ class BranchManagerSalesProvider extends ChangeNotifier{
 
   Future<void> _processCustomers(List<DocumentSnapshot> docs) async {
     branchWiseNewCustomersList.clear();
-
+    loaderBool = true;
+    notifyListeners();
     DateTime now = DateTime.now().toUtc();
 
     // Helper: get last Sunday for a date
