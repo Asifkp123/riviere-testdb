@@ -328,6 +328,7 @@ class SalesManProvider extends ChangeNotifier{
       cancelMap["REASON"]=unAvailableReason;
       phoneOrderMap["REASON"]=unAvailableReason;
     }
+    cancelMap["DELIVERY_STATUS"]="PENDING";
     cancelMap["DSR_BOTTLES"]=customerData.dsrBottles;
     cancelMap["REQUIRED_BOTTLES"]=customerData.dsrBottles;
     cancelMap["CUSTOMER_PRICE"]=customerData.customerPrice;

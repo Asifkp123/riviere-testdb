@@ -34,6 +34,7 @@ import '../../store manager (Web)/modal/modalClass.dart';
 import '../models/EnquiryModel.dart';
 import '../models/ProductDistributionReportModel.dart';
 import '../models/buildingModel.dart';
+import '../models/cancelDeliveriesModel.dart';
 import '../models/customerDetailsModel.dart';
 import '../models/locationModel.dart';
 import '../models/routessModel.dart';
@@ -16119,16 +16120,61 @@ List<AllProductDetailsModel>allProductDetailsList=[];
   }
 
 
-  fetchPC() async {
-    final doc = await db.collection("CUSTOMERS").doc('CCE1758186862131').get();
+/// cancelled deliveries
+  List<CancelDeliveryModel>cancelledDeliveriesList=[];
+  int cancelledDeliveriesCount=0;
+  fetchDeliveriesCount(String regionId, List<String> routeNumber) async {
+    DateTime now = DateTime.now();
+    DateTime startOfToday = DateTime(now.year, now.month, now.day);
+    DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
 
-    if (doc.exists) {
-      final data = doc.data(); // already Map<String, dynamic>?
-      if (data != null) {
-        await db.collection("ENQUIRIES")
-            .doc('CCE1758186862131')
-            .set(data); // you can also use .update(data)
+    Timestamp startDate = Timestamp.fromDate(startOfToday);
+    Timestamp endDate = Timestamp.fromDate(startOfTomorrow);
+    cancelledDeliveriesCount=0;
+    final cancelQueryCount = await db
+        .collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", whereIn: routeNumber)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where("STATUS", isEqualTo: 'CANCELLED')
+        .aggregate(count())
+        .get();
+    cancelledDeliveriesCount = cancelQueryCount.count ?? 0;
+ notifyListeners();
+  }
+
+  Future<void> fetchCancelledDeliveries(String regionId, List<String> routeNumber) async {
+    cancelledDeliveriesList.clear();
+print("kmkfdmvmodmvo $regionId");
+    try {
+      final cancelQuery = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", whereIn:routeNumber)
+          // .where("DELIVER_STATUS", isEqualTo: 'PENDING')
+          .where("STATUS", isEqualTo: 'CANCELLED')
+          .get();
+
+      if (cancelQuery.docs.isNotEmpty) {
+        cancelledDeliveriesList.clear();
+        for (var element in cancelQuery.docs) {
+
+          try {
+            cancelledDeliveriesList.add(
+              CancelDeliveryModel.fromMap(element.data()),
+            );
+          } catch (e) {
+            debugPrint("$e  wwwwwwwwwwwwwwwwwwwww");
+          }
+        }
+        print("cancelledDeliveriesList ${cancelledDeliveriesList.length}");
+        notifyListeners();
+      } else {
+        debugPrint("No cancelled deliveries found");
       }
+    } catch (e) {
+      debugPrint("Error fetching cancelled deliveries: $e");
     }
   }
 

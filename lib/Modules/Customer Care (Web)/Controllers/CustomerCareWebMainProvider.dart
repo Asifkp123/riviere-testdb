@@ -12787,8 +12787,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String regionID = prefs.getString('regionId').toString();
 
     String? selectedStatus;
-    print(_selectedStatusForFilterActiveCustomer.toString());
-    print('_selectedStatusForFilterActiveCustomer');
+
     switch (_selectedStatusForFilterActiveCustomer) {
       case 'ACTIVE':
         selectedStatus = 'ACTIVE';
@@ -12796,17 +12795,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'INACTIVE':
         selectedStatus = 'INACTIVE';
         break;
-      case 'ON VACATION':
-        selectedStatus = 'VACATION';
-        break;
-      default:
-        selectedStatus = 'ACTIVE';
-        break;
     }
+    print(_selectedStatusForFilterActiveCustomer);
+    print(selectedStatus);
+
+
     try {
-      firestore.Query baseQuery = db.collection('CUSTOMERS')
+      // 🔹 Get counts first
+
+
+      await _fetchFilteredCountsBranchWise();
+      print(' WKFMLKRMFLKERMF '+selectedStatus.toString());
+      // 🔹 Base query (for branch)
+      firestore.Query baseQuery = db
+          .collection('CUSTOMERS')
           .where("REGION_ID", isEqualTo: regionID)
-          .where("CUSTOMER_STATUS", isNotEqualTo: "PENDING");
+          .where("CUSTOMER_STATUS", isEqualTo: selectedStatus);
+      print(' FKMRELKFNERLNF ');
 
       final query = _searchQuery?.toLowerCase().trim() ?? '';
       if (query.isNotEmpty) {
@@ -12815,54 +12820,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         isActiveCustomerFilterBool = true;
       }
 
-      if (selectedCustomerRegion.isNotEmpty &&
-          selectedCustomerRegion != "Select Region") {
-        baseQuery =
-            baseQuery.where("REGION", isEqualTo: selectedCustomerRegion);
-        isActiveCustomerFilterBool = true;
-      }
-
-      if (selectedCustomerRoute.isNotEmpty &&
-          selectedCustomerRoute != "Select Route") {
-        baseQuery =
-            baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedCustomerRoute);
-        isActiveCustomerFilterBool = true;
-      }
-
-      print(
-          "_selectedStatusForFilterActiveCustomer $_selectedStatusForFilterActiveCustomer");
-      if (_selectedStatusForFilterActiveCustomer != null &&
-          _selectedStatusForFilterActiveCustomer != 'Selected Status') {
-        // baseQuery = baseQuery.where("CUSTOMER_STATUS", isEqualTo: _selectedStatusForFilterActiveCustomer);
-        baseQuery =
-            baseQuery.where("CUSTOMER_STATUS", isEqualTo: selectedStatus);
-        isActiveCustomerFilterBool = true;
-      }
-
-      print(
-          " selectedFromDate $selectedFromDate    selectedToDate $selectedToDate ");
-      // Date filter
-      if (selectedFromDate != null && selectedToDate != null) {
-        baseQuery = baseQuery
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: selectedFromDate)
-            .where('ADDED_DATE',
-            isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
-        isActiveCustomerFilterBool = true;
-      }
-
-      ///for count status
-      await _fetchFilteredCounts();
-
       firestore.Query dataQuery = baseQuery
           .orderBy("ADDED_DATE", descending: true)
           .limit(customerPageSize);
-
       final snapshot = await dataQuery.get();
 
       if (snapshot.docs.isNotEmpty) {
+        print(' LKFLKERFR ');
+
         customerPages = [snapshot.docs];
         customerCurrentPageIndex = 0;
         customerLastDocument = snapshot.docs.last;
+        print(' LKFRKLFNRENFER ');
+
         await _processCustomers(snapshot.docs, customerCurrentPageIndex);
       } else {
         _allCustomers.clear();
@@ -12878,12 +12848,62 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> _fetchFilteredCountsBranchWise() async {
+    print(' IFJRIFRFN ');
+    final prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('regionId').toString();
+    try {
+      // Reset counts
+      counts = {
+        'ACTIVE': 0,
+        'INACTIVE': 0,
+        'VACATION': 0,
+        'DEACTIVATED': 0,
+      };
+
+      // Remove any existing status condition from baseQuery
+      firestore.Query countBaseQuery = db.collection('CUSTOMERS')
+          .where("REGION_ID", isEqualTo: regionID);
 
 
-  Future<void> fetchNextCustomers(BuildContext context) async {
+      int activeCount = 0;
+      int inactiveCount = 0;
+
+
+
+          final activeQuery = await countBaseQuery
+              .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+              .count()
+              .get();
+          activeCount = activeQuery.count ?? 0;
+
+          final inactiveQuery = await countBaseQuery
+              .where('CUSTOMER_STATUS', isEqualTo: 'INACTIVE')
+              .count()
+              .get();
+          inactiveCount = inactiveQuery.count ?? 0;
+
+      counts = {
+        'ACTIVE': activeCount,
+        'INACTIVE': inactiveCount,
+      };
+
+      print("Filtered counts Branch Wise : $counts");
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching filtered counts: $e");
+    }
+  }
+
+
+  Future<void> fetchNextCustomers(BuildContext context,String from) async {
     print("rtrrtrtrtr $customerLastDocument");
     if (customerLastDocument == null && customerPages.isNotEmpty) return;
     // if (customerLastDocument == null && customerPages.isEmpty) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('regionId').toString();
 
     _isLoading = true;
     notifyListeners();
@@ -12905,8 +12925,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     try {
-      print("fgfgeklo");
-      firestore.Query baseQuery = db.collection('CUSTOMERS');
+      firestore.Query baseQuery;
+      if(from=='BRANCH_MANAGER'){
+        print(' OFJRIOFJRF ');
+        baseQuery = db.collection('CUSTOMERS').where('REGION_ID',isEqualTo: regionID);
+      }else{
+        baseQuery = db.collection('CUSTOMERS');
+      }
 
       final query = _searchQuery?.toLowerCase().trim() ?? '';
       if (query.isNotEmpty) {
@@ -12969,8 +12994,106 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> fetchCustomersAtPageBranchWise(
+      int pageIndex, BuildContext context, String from) async {
+    if (pageIndex < 0 ||
+        pageIndex >= (customerDocCount / customerPageSize).ceil()) return;
 
-  Future<void> fetchCustomersAtPage(int pageIndex, BuildContext context) async {
+    _isLoading = true;
+    notifyListeners();
+
+    if (pageIndex < customerPages.length) {
+      // 🔹 Already cached
+      customerCurrentPageIndex = pageIndex;
+      await _processCustomers(customerPages[pageIndex], pageIndex);
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      // 🔹 Load missing pages until target page is reached
+      for (int i = customerPages.length; i <= pageIndex; i++) {
+        await fetchNextCustomersBranchWise(context, from);
+      }
+
+      if (pageIndex < customerPages.length) {
+        customerCurrentPageIndex = pageIndex;
+        await _processCustomers(customerPages[pageIndex], pageIndex);
+      }
+
+      // 🔹 Refresh filtered counts
+      await _fetchFilteredCountsBranchWise();
+    } catch (e) {
+      print("❌ Customer pagination error: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchNextCustomersBranchWise(BuildContext context, String from) async {
+    print("➡️ fetchNextCustomersBranchWise called | lastDocument = $customerLastDocument");
+
+    // 🧠 Prevent duplicate fetch when already on the last page
+    if (customerLastDocument == null && customerPages.isNotEmpty) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('regionId').toString();
+
+    _isLoading = true;
+    notifyListeners();
+
+    // 🔹 Determine selected status
+    String? selectedStatus;
+    switch (_selectedStatusForFilterActiveCustomer) {
+      case 'ACTIVE':
+        selectedStatus = 'ACTIVE';
+        break;
+      case 'INACTIVE':
+        selectedStatus = 'INACTIVE';
+        break;
+      case 'ON VACATION':
+        selectedStatus = 'VACATION';
+        break;
+      default:
+        selectedStatus = 'ACTIVE';
+        break;
+    }
+
+    try {
+      firestore.Query baseQuery;
+
+      if (from == 'BRANCH_MANAGER') {
+        print('📍 Branch Manager Mode');
+        baseQuery = db.collection('CUSTOMERS').where('REGION_ID', isEqualTo: regionID);
+      } else {
+        baseQuery = db.collection('CUSTOMERS');
+      }
+
+      // 🔹 Pagination query
+      firestore.Query queryPaginated = baseQuery
+          .orderBy("ADDED_DATE", descending: true)
+          .startAfterDocument(customerLastDocument!)
+          .limit(customerPageSize);
+
+      final snapshot = await queryPaginated.get();
+
+      print("📄 Next page snapshot.docs.isNotEmpty = ${snapshot.docs.isNotEmpty}");
+
+      if (snapshot.docs.isNotEmpty) {
+        customerPages.add(snapshot.docs);
+        customerLastDocument = snapshot.docs.last;
+      }
+    } catch (e) {
+      print("❌ Error fetching next customers page: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchCustomersAtPage(int pageIndex, BuildContext context,String from) async {
     print(
         "bnnbnbnn pageIndex= $pageIndex, customerDocCount= $customerDocCount, customerPageSize= $customerPageSize customerPages.length= ${customerPages.length}");
 
@@ -12983,7 +13106,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     if (pageIndex < customerPages.length) {
       customerCurrentPageIndex = pageIndex;
-      await _processCustomers(customerPages[pageIndex], pageIndex);
+
+      await  _processCustomers(customerPages[pageIndex], pageIndex);
       _isLoading = false;
       notifyListeners();
       return;
@@ -12991,7 +13115,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     try {
       for (int i = customerPages.length; i <= pageIndex; i++) {
-        await fetchNextCustomers(context);
+        await fetchNextCustomers(context,from);
       }
 
       if (pageIndex < customerPages.length) {
@@ -13265,9 +13389,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> _processCustomers(
-      List<DocumentSnapshot> docs, int pageIndex) async {
-    print(pageIndex.toString() + "asdasdasdddddd1111111111111");
+  Future<void> _processCustomers(List<DocumentSnapshot> docs, int pageIndex) async {
+    print("Processing pageIndex: $pageIndex");
     customerList.clear();
     activeCustomers = 0;
     onVacationCustomers = 0;
@@ -13275,17 +13398,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     deactivatedCustomers = 0;
 
     try {
-      // Calculate the starting serial number for the current page
       int startSerialNumber = pageIndex * customerPageSize + 1;
 
       for (var i = 0; i < docs.length; i++) {
         var doc = docs[i];
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        print((startSerialNumber + i).toString() + " asdasdasdddddd");
 
-        // Parse status
         final status = data['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
-        print("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk status = $status");
+        print("CUSTOMER STATUS $status");
 
         // Count based on status
         switch (status) {
@@ -13301,60 +13421,87 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           case 'DEACTIVATED':
             deactivatedCustomers++;
             break;
+          case 'INACTIVE':
+            notActiveCustomers++;
+            break;
         }
-print(data['DSR_BOTTLES']);
-print("data['DSR_BOTTLES']");
-        // Convert to your model
+
+        // 🔹 Null-safe CustomerDetails creation
         CustomerDetails customer = CustomerDetails(
           slNO: startSerialNumber + i,
           customerId: doc.id,
-          customerName: data['CUSTOMER_NAME'] ?? '',
-          region: data['REGION'] ?? '',
-          routeNumber: data['ROUTE_NUMBER'] ?? '',
-          location: data['LOCATION'] ?? '',
-          streetName: data['STREET_NAME'] ?? '',
-          mainRoad: data['MAIN_ROAD'] ?? '',
-          mobileNumbers: _parseMobile(data['CUSTOMER_PHONE_NUMBERS']),
-          whatsappNumber: _parseWhatsapp(data['WHATSAPP_NUMBER']),
-          buildingName: data['BUILDING_NAME'] ?? '',
-          buildingNumber: data['BUILDING_NUMBER'] ?? '',
-          floor: data['FLOOR'] ?? '',
-          roomNumber: data['ROOM_NUMBER'] ?? '',
-          email: data['EMAIL_ID'] ?? '',
-          currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
-          weeklyConsumption: _toInt(data['WEEKLY_CONSUMPTION']),
-          currentWeeklyConsumption: _toInt(data['CURRENT_WEEKLY_CONSUMPTION']),
-          bottlePrice:
-              double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
-          numberOfDispensers: _toInt(data['NUMBER_OF_DISPENSER']),
-          landMark: data['LAND_MARK'] ?? '',
-          remark: data['REMARKS'] ?? '',
-          isBachelor: data['BACHELOR'] == 'YES',
-          isExistingCustomer: data['EXISTING_CUSTOMER'] == 'YES',
-          doNotDisturb: data['DND_STATUS'] == 'YES',
-          addedDate:
-              (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
-          buildingLocation: data['BUILDING_LOCATION'] ?? '',
-          customerType: data['CUSTOMER_CATEGORY'] ?? '',
+          customerName: data['CUSTOMER_NAME']?.toString() ?? '',
+          region: data['REGION']?.toString() ?? '',
+          routeNumber: data['ROUTE_NUMBER']?.toString() ?? '',
+          location: data['LOCATION']?.toString() ?? '',
+          streetName: data['STREET_NAME']?.toString() ?? '',
+          mainRoad: data['MAIN_ROAD']?.toString() ?? '',
+          mobileNumbers: _toListSafe(data['CUSTOMER_PHONE_NUMBERS']),
+          whatsappNumber: _toListSafe(data['WHATSAPP_NUMBER']),
+          buildingName: data['BUILDING_NAME']?.toString() ?? '',
+          buildingNumber: data['BUILDING_NUMBER']?.toString() ?? '',
+          floor: data['FLOOR']?.toString() ?? '',
+          roomNumber: data['ROOM_NUMBER']?.toString() ?? '',
+          email: data['EMAIL_ID']?.toString() ?? '',
+          currentSupplier: data['CURRENT_SUPPLIER']?.toString() ?? '',
+          weeklyConsumption: _toIntSafe(data['WEEKLY_CONSUMPTION']),
+          currentWeeklyConsumption: _toIntSafe(data['CURRENT_WEEKLY_CONSUMPTION']),
+          bottlePrice: _toDoubleSafe(data['BOTTLE_PRICE']),
+          numberOfDispensers: _toIntSafe(data['NUMBER_OF_DISPENSER']),
+          landMark: data['LAND_MARK']?.toString() ?? '',
+          remark: data['REMARKS']?.toString() ?? '',
+          isBachelor: data['BACHELOR']?.toString() == 'YES',
+          isExistingCustomer: data['EXISTING_CUSTOMER']?.toString() == 'YES',
+          doNotDisturb: data['DND_STATUS']?.toString() == 'YES',
+          addedDate: _toDateSafe(data['ADDED_DATE']),
+          buildingLocation: data['BUILDING_LOCATION']?.toString() ?? '',
+          customerType: data['CUSTOMER_CATEGORY']?.toString() ?? '',
           status: status,
-          addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
+          addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '',
           serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
-          mobilenumber: data['CUSTOMER_PHONE'] ?? '',
-          dsrBottleCount: _toInt(data['DSR_BOTTLES']),
-          followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
-              DateTime.now(),
-          enquiryDate:
-              (data['ENQUIRY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
+          dsrBottleCount: _toIntSafe(data['DSR_BOTTLES']),
+          followUpDate: _toDateSafe(data['FOLLOW_UP_DATE']),
+          enquiryDate: _toDateSafe(data['ENQUIRY_DATE']),
         );
 
         customerList.add(customer);
       }
-      print("vvvvvvvvvvvvv customerList length ${customerList.length}");
+
+      print("Total customers processed: ${customerList.length}");
     } catch (e) {
       print('Error processing customers: $e');
     }
 
     notifyListeners();
+  }
+  int _toIntSafe(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value) ?? 0;
+    if (value is double) return value.toInt();
+    return 0;
+  }
+
+  List<dynamic> _toListSafe(dynamic value) {
+    if (value == null) return [];
+    if (value is List) return value;
+    return [value];
+  }
+
+  double _toDoubleSafe(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+
+  DateTime _toDateSafe(dynamic value) {
+    if (value == null) return DateTime.now();
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    return DateTime.now();
   }
 
   Future<void> addAddedDateToAllCustomers() async {
@@ -13506,7 +13653,7 @@ print("data['DSR_BOTTLES']");
     await fetchInitialCustomers();
   }
 
-  Future<void> refreshBmViewCustomers() async {
+  Future<void> refreshBmViewCustomers(String from) async {
     customerPages.clear();
     customerCurrentPageIndex = 0;
     customerLastDocument = null;
@@ -13515,8 +13662,7 @@ print("data['DSR_BOTTLES']");
     searchCustomerCtrl.clear();
     _selectedCustomerRegion = '';
     _selectedCustomerRoute = '';
-    print(' CODE PRINTTTTT ');
-    setSelectedStatus('ACTIVE');
+    setSelectedStatus(from);
     await fetchInitialCustomersBranchWise();
   }
 
