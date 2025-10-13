@@ -673,3 +673,20 @@ class StockTransferClassForReport {
     };
   }
 }
+
+
+class RouteStatsModel {
+  final String routeNumber;
+  final int totalLoaded;
+  final int totalReturned;
+  final int damage;
+  final int emptyBottles;
+
+  RouteStatsModel({
+    required this.routeNumber,
+    required this.totalLoaded,
+    required this.totalReturned,
+    required this.damage,
+    required this.emptyBottles,
+  });
+}

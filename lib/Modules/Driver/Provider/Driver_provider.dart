@@ -28,7 +28,6 @@ class DriverProvider with ChangeNotifier {
     });
     getAllProducts();
     getStockTransferPending();
-    getStockTransferPending();
     getStockTransferApproved();
     getAllProductsNameForReport();
     reloadStockTransferDataLists();
