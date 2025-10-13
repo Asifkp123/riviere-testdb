@@ -66,7 +66,16 @@ class ChangeScreen extends StatelessWidget {
                               onSelect: (v) => provider.selectValue(
                                   'routeFrom', v))),
                       field("Location",
-                          child: textField(provider.selectedLocationFrom)),
+                          child: CustomPopupDropdown(
+                              width: 200,
+                              innerWidth: 133,
+                              title: "Location",
+                              items: provider.locationDetailsList
+                                  .map((loc) => loc.locationName)
+                                  .toList(),
+                              selectedValue: provider.selectedRouteNoForReport,
+                              onSelect: (v) => provider.selectValue(
+                                  'locationFrom', v))),
                       field(
                         "Sales Executive",
                         child: Consumer<AdminProvider>(
@@ -112,8 +121,17 @@ class ChangeScreen extends StatelessWidget {
                             },
                           ),
                       ),
-                      field("Building",
-                          child: textField(provider.selectedBuildingFrom)),
+                      field(
+                        "Building",
+                        child: CustomPopupDropdown(
+                          width: 200,
+                          innerWidth: 133,
+                          title: "Building",
+                          items: provider.buildingList,
+                          selectedValue: provider.selectedBuildingFrom,
+                          onSelect: (v) => provider.selectValue('buildingFrom', v),
+                        ),
+                      ),
                       field("Service Day",
                           child: CustomPopupDropdown(
                               width: 210,
