@@ -36,6 +36,7 @@ import '../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../Salesman/models/salesDetailsModel.dart';
 import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
+import '../models/bulk_customers_model.dart';
 import '../models/daily_sales_report_model.dart';
 import '../models/new_enquiry_report_model.dart';
 import '../models/phoneOrderModel.dart';
@@ -53,7 +54,6 @@ class AdminProvider with ChangeNotifier {
     getBuildingDetails();
     getRegionsForAdmin();
     getCustomerType();
-    _initializeDummyData();
 
     // getStaffDetails();
     getProductCategories();
@@ -77,7 +77,7 @@ class AdminProvider with ChangeNotifier {
     // fetchAllPhoneOrdersForAdmin();
     fetchAllPendingFOCForAdmin();
     fetchAllApprovedFOCForAdmin();
-    getZonesForAdmin();
+    // getZonesForAdmin();
     // fetchCustomersReport();
     fetchRegionsFromFirestore();
     fetchAndAddSalesExecutiveNames();
@@ -127,10 +127,7 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> addSubCategoryToFirestore(BuildContext context) async {
     try {
-      final String docId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      final String docId = DateTime.now().millisecondsSinceEpoch.toString();
       final String subCategoryId = docId;
 
       await FirebaseFirestore.instance
@@ -320,7 +317,7 @@ class AdminProvider with ChangeNotifier {
     try {
       // Access the 'regions' collection in Firestore
       QuerySnapshot snapshot =
-      await FirebaseFirestore.instance.collection('REGIONS').get();
+          await FirebaseFirestore.instance.collection('REGIONS').get();
       regions =
           snapshot.docs.map((doc) => doc['REGION_NAME'] as String).toList();
     } catch (e) {
@@ -576,77 +573,64 @@ class AdminProvider with ChangeNotifier {
   //     notifyListeners();
   //   });
   // }
-  void addRegionsForAdmin(BuildContext context, String from, String oldId) {
-    String id = oldId;
-    HashMap<String, Object> addRegion = HashMap();
-    String stockId = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
+  bool isAddingRegion = false;
 
-    String regionName = regionNameController.text.trim();
+  Future<void> addRegionsForAdmin(
+      BuildContext context, String from, String oldId) async {
+    try {
+      isAddingRegion = true;
 
-    if (from == "NEW") {
-      id = DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString();
-      addRegion["REGION_ID"] = id;
-      addRegion["ADDED_DATE"] = DateTime.now();
-    }
+      String id = oldId;
+      HashMap<String, Object> addRegion = HashMap();
+      String regionName = regionNameController.text.trim();
 
-    addRegion["REGION_NAME"] = regionName;
-    addRegion["ADDED_BY"] = "";
-
-    db
-        .collection("REGIONS")
-        .doc(id)
-        .set(addRegion, SetOptions(merge: true))
-        .then((value) async {
-      // ✅ Snackbar crash avoid fix
       if (from == "NEW") {
-        Future.delayed(Duration.zero, () {
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text("Successfully Added New Region"),
-                backgroundColor: Colors.green,
-              ),
-            );
-          }
-        });
-      } else {
-        Future.delayed(Duration.zero, () {
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text("Region Edited Successfully"),
-                backgroundColor: Colors.green,
-              ),
-            );
-          }
-        });
+        id = DateTime.now().microsecondsSinceEpoch.toString();
+        addRegion["REGION_ID"] = id;
+        addRegion["ADDED_DATE"] = DateTime.now();
+      }
+      addRegion["REGION_NAME"] = regionName;
+      addRegion["ADDED_BY"] = "";
 
+      await db
+          .collection("REGIONS")
+          .doc(id)
+          .set(addRegion, SetOptions(merge: true));
+      Future.delayed(Duration(milliseconds: 2), () {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(from == "NEW"
+                ? "Successfully Added New Region"
+                : "Region Edited Successfully"),
+            backgroundColor: Colors.green,
+          ),
+        );
+      });
+      if (from != "NEW") {
         getRegionsForAdmin();
-
         HashMap<String, Object> logmap = HashMap();
         logmap["EDITED_BY"] = "";
         logmap["EDITED_TIME"] = DateTime.now();
-
-        db
+        String logsId = DateTime.now().millisecondsSinceEpoch.toString();
+        await db
             .collection("REGIONS")
             .doc(oldId)
             .collection("LOGS")
-            .doc(id)
+            .doc(logsId)
             .set(logmap, SetOptions(merge: true));
       }
 
+      // --- STOCK UPDATE ---
       try {
         String filledBottleId = "";
         String emptyBottleId = "";
+        String stockDocId = "";
+
+        // Find product IDs
 
         final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
-        await db.collection("PRODUCTS").get();
+            await db.collection("PRODUCTS").get();
 
         for (var doc in productsSnapshot.docs) {
           final productMap = doc.data();
@@ -657,7 +641,18 @@ class AdminProvider with ChangeNotifier {
             emptyBottleId = productMap["PRODUCT_ID"];
           }
         }
+        // Check if STOCK document exists for this region
+        final QuerySnapshot<Map<String, dynamic>> stockSnapshot = await db
+            .collection("STOCKS")
+            .where("REGION_ID", isEqualTo: id)
+            .limit(1)
+            .get();
 
+        if (stockSnapshot.docs.isNotEmpty) {
+          stockDocId = stockSnapshot.docs.first.id;
+        } else {
+          stockDocId = DateTime.now().millisecondsSinceEpoch.toString();
+        }
         Map<String, dynamic> stockData = {
           "TYPE": "WAREHOUSE",
           "REGION_NAME": regionName,
@@ -671,20 +666,21 @@ class AdminProvider with ChangeNotifier {
           "TOTAL_FILLED_STOCK": 0,
         };
 
-        await db.collection("STOCKS").doc(stockId).set(
-          stockData,
-          SetOptions(merge: true),
-        );
+        await db.collection("STOCKS").doc(stockDocId).set(
+              stockData,
+              SetOptions(merge: true),
+            );
 
         final QuerySnapshot<Map<String, dynamic>> snapshot =
-        await db.collection("PRODUCTS").get();
+            await db.collection("PRODUCTS").get();
 
-        if (snapshot.docs.isNotEmpty) {
+        // Update products inside STOCKS
+        if (productsSnapshot.docs.isNotEmpty) {
           for (var element in snapshot.docs) {
             final productMap = element.data();
             await db
                 .collection("STOCKS")
-                .doc(stockId)
+                .doc(stockDocId)
                 .collection("PRODUCTS")
                 .doc(element.id)
                 .set({
@@ -704,12 +700,17 @@ class AdminProvider with ChangeNotifier {
       }
 
       notifyListeners();
-    });
+    } catch (e) {
+      print("⚠️ Error while adding region: $e");
+    } finally {
+      isAddingRegion = false;
+      notifyListeners();
+    }
   }
 
   bool isRegionNameExists(String regionName, String? editingRegionId) {
     return regionModelList.any((region) =>
-    region.regionName.toLowerCase() == regionName.toLowerCase() &&
+        region.regionName.toLowerCase() == regionName.toLowerCase() &&
         region.regionId != editingRegionId);
   }
 
@@ -797,58 +798,128 @@ class AdminProvider with ChangeNotifier {
   ///get region
 
   List<RegionModel> regionModelList = [];
-
+  bool isLoadingRegions = false;
   Future<void> getRegionsForAdmin() async {
-    db.collection("REGIONS").orderBy("ADDED_DATE", descending: true).get().then(
-          (value) {
-        if (value.docs.isNotEmpty) {
-          regionModelList.clear();
-          for (var element in value.docs) {
-            Map<String, dynamic> reg = element.data();
-            regionModelList.add(RegionModel(
-                element.id, reg["REGION_NAME"].toString() ?? "", false));
-          }
-          if (selectedRegion != null &&
-              regionModelList
-                  .any((region) => region.regionId == selectedRegion)) {
-            selectedRegionId = selectedRegion;
-          }
+    try {
+      isLoadingRegions = true;
+
+      final value = await db
+          .collection("REGIONS")
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      if (value.docs.isNotEmpty) {
+        regionModelList.clear();
+        for (var element in value.docs) {
+          final reg = element.data() as Map<String, dynamic>;
+          regionModelList.add(
+            RegionModel(
+              element.id,
+              reg["REGION_NAME"]?.toString() ?? "",
+              false,
+            ),
+          );
         }
-        notifyListeners();
-      },
-    );
+
+        if (selectedRegion != null &&
+            regionModelList
+                .any((region) => region.regionId == selectedRegion)) {
+          selectedRegionId = selectedRegion;
+        }
+      }
+    } catch (e) {
+      print("⚠️ Error fetching regions: $e");
+    } finally {
+      isLoadingRegions = false;
+      notifyListeners();
+    }
   }
 
   ///clear region
   void clearRegionForAdmin() {
+    isAddingRegion = false;
+
     regionNameController.clear();
+    notifyListeners();
   }
 
   /// Delete region
-  void deleteRegionForAdmin(BuildContext context, String regionId) async {
-    DocumentSnapshot value = await db.collection("REGIONS").doc(regionId).get();
+  bool isDeletingRegion = false;
+  Future<void> deleteRegionForAdmin(
+      BuildContext context, String regionId) async {
+    try {
+      isDeletingRegion = true;
+      notifyListeners();
 
-    if (value.exists) {
-      Map<String, dynamic> delRegions =
-      Map<String, dynamic>.from(value.data() as Map);
-      delRegions["DELETED_BY"] = "";
-      delRegions["DELETED_TIME"] = DateTime.now();
-      await db.collection("DELETED_REGIONS")
-        ..doc(regionId).set(delRegions);
+      final regionDoc = await db.collection("REGIONS").doc(regionId).get();
+
+      if (!regionDoc.exists) return;
+
+      // Copy data before deleting
+      final Map<String, dynamic> delRegion =
+          Map<String, dynamic>.from(regionDoc.data() as Map);
+      delRegion["DELETED_BY"] = "";
+      delRegion["DELETED_TIME"] = DateTime.now();
+      await db
+          .collection("DELETED_REGIONS")
+          .doc(regionId)
+          .set(delRegion, SetOptions(merge: true));
       await db.collection("REGIONS").doc(regionId).delete();
-      // Clear the selected region if it was the deleted one
+
+      back(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Region deleted successfully."),
+          backgroundColor: Colors.red,
+        ),
+      );
+      final stockSnapshot = await db
+          .collection("STOCKS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .get();
+
+      for (var stockDoc in stockSnapshot.docs) {
+        final productsSnapshot = await db
+            .collection("STOCKS")
+            .doc(stockDoc.id)
+            .collection("PRODUCTS")
+            .get();
+        for (var productDoc in productsSnapshot.docs) {
+          await db
+              .collection("STOCKS")
+              .doc(stockDoc.id)
+              .collection("PRODUCTS")
+              .doc(productDoc.id)
+              .delete();
+        }
+        await db.collection("STOCKS").doc(stockDoc.id).delete();
+      }
       if (selectedRegionId == regionId) {
         selectedRegionId = null;
       }
-
-      // Remove the region from the local list
       regionModelList.removeWhere((region) => region.regionId == regionId);
 
       await getRegionsForAdmin();
-      Navigator.pop(context);
+
+      // if (context.mounted) {
+
+      // }
+
+      notifyListeners();
+    } catch (e) {
+      print("❌ Error while deleting region and stocks: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error deleting region: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      isDeletingRegion = false;
       notifyListeners();
     }
-    notifyListeners();
   }
 
   String? editingRegionId; //editing an existing region or adding a new one.
@@ -856,7 +927,7 @@ class AdminProvider with ChangeNotifier {
 
   void editRegionForAdmin(BuildContext context, String regionId) {
     db.collection("REGIONS").doc(regionId).get().then(
-          (value) {
+      (value) {
         Map<dynamic, dynamic> region = value.data() as Map;
         if (value.exists) {
           regionNameController.text = region["REGION_NAME"].toString();
@@ -883,10 +954,7 @@ class AdminProvider with ChangeNotifier {
     String id = oldId;
     HashMap<String, Object> custType = HashMap();
     if (from == "NEW") {
-      id = DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString();
+      id = DateTime.now().microsecondsSinceEpoch.toString();
       custType["CUSTOMER_ID"] = "C" + id;
       custType["ADDED_DATE"] = DateTime.now();
     }
@@ -931,7 +999,7 @@ class AdminProvider with ChangeNotifier {
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then(
-          (value) {
+      (value) {
         if (value.docs.isNotEmpty) {
           customerTypeList.clear();
           for (var element in value.docs) {
@@ -953,11 +1021,11 @@ class AdminProvider with ChangeNotifier {
   ///delete customer type
   void deleteCustomerType(BuildContext context, String custId) async {
     DocumentSnapshot value =
-    await db.collection("CUSTOMER_TYPES").doc(custId).get();
+        await db.collection("CUSTOMER_TYPES").doc(custId).get();
 
     if (value.exists) {
       Map<String, dynamic> delRegions =
-      Map<String, dynamic>.from(value.data() as Map);
+          Map<String, dynamic>.from(value.data() as Map);
       delRegions["DELETED_BY"] = "";
       delRegions["DELETED_TIME"] = DateTime.now();
       await db.collection("DELETED_CUSTOMER_TYPES").doc(custId).set(delRegions);
@@ -966,7 +1034,7 @@ class AdminProvider with ChangeNotifier {
         selectedCustId = null;
       }
       customerTypeList.removeWhere(
-            (item) => item.custId == custId,
+        (item) => item.custId == custId,
       );
       await getCustomerType();
       notifyListeners();
@@ -989,7 +1057,7 @@ class AdminProvider with ChangeNotifier {
   String? editingCustomerId; //editing an existing region or adding a new one.
   void editCustomerType(BuildContext context, String custId) {
     db.collection("CUSTOMER_TYPES").doc(custId).get().then(
-          (value) {
+      (value) {
         Map<dynamic, dynamic> cust = value.data() as Map;
         if (value.exists) {
           customerNameController.text = cust["CUSTOMER_NAME"].toString();
@@ -1007,10 +1075,7 @@ class AdminProvider with ChangeNotifier {
     String id = oldId;
     HashMap<String, Object> supplier = HashMap();
     if (from == "NEW") {
-      id = DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString();
+      id = DateTime.now().microsecondsSinceEpoch.toString();
       supplier["SUPPLIER_ID"] = "S" + id;
       supplier["ADDED_DATE"] = DateTime.now();
     }
@@ -1053,7 +1118,7 @@ class AdminProvider with ChangeNotifier {
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then(
-          (value) {
+      (value) {
         if (value.docs.isNotEmpty) {
           supplierModelList.clear();
           for (var element in value.docs) {
@@ -1075,11 +1140,11 @@ class AdminProvider with ChangeNotifier {
   ///deletesuppliers
   void deleteSupplierForAdmin(BuildContext context, String supplierId) async {
     DocumentSnapshot value =
-    await db.collection("SUPPLIERS").doc(supplierId).get();
+        await db.collection("SUPPLIERS").doc(supplierId).get();
 
     if (value.exists) {
       Map<String, dynamic> delRegions =
-      Map<String, dynamic>.from(value.data() as Map);
+          Map<String, dynamic>.from(value.data() as Map);
       delRegions["DELETED_BY"] = "";
       delRegions["DELETED_TIME"] = DateTime.now();
       await db.collection("DELETED_SUPPLIERS").doc(supplierId).set(delRegions);
@@ -1088,7 +1153,7 @@ class AdminProvider with ChangeNotifier {
         selectedSupplierId = null;
       }
       supplierModelList.removeWhere(
-            (item) => item.supplierId == supplierId,
+        (item) => item.supplierId == supplierId,
       );
       await getSupplierForAdmin();
       notifyListeners();
@@ -1111,7 +1176,7 @@ class AdminProvider with ChangeNotifier {
   String? editingSupplierId; //editing an existing region or adding a new one.
   void editSupplierForAdmin(BuildContext context, String supplierId) {
     db.collection("SUPPLIERS").doc(supplierId).get().then(
-          (value) {
+      (value) {
         Map<dynamic, dynamic> supplier = value.data() as Map;
         if (value.exists) {
           supplierNameController.text = supplier["SUPPLIER_NAME"].toString();
@@ -1204,14 +1269,12 @@ class AdminProvider with ChangeNotifier {
 
   List<String> getRoutesByRegionsss(BuildContext context, String region) {
     print('xzzxzRegion: "$region"');
-    print('Route Details Sample: ${routeDetailsList.take(2).map((r) =>
-    {
-      'routeNo': r.routeNo,
-      'region': r.region
-    }).toList()}');
+    print('Route Details Sample: ${routeDetailsList.take(2).map((r) => {
+          'routeNo': r.routeNo,
+          'region': r.region
+        }).toList()}');
     print(
-        'Route Regions: ${routeDetailsList.map((route) => route.region)
-            .toSet()}');
+        'Route Regions: ${routeDetailsList.map((route) => route.region).toSet()}');
 
     if (region == 'All') {
       final allRoutes = routeDetailsList.map((route) => route.routeNo).toList();
@@ -1226,8 +1289,8 @@ class AdminProvider with ChangeNotifier {
     final normalizedRegion = region == 'Sharjah' ? 'Sharja' : region;
     final routes = routeDetailsList
         .where((route) =>
-    route.region.trim().toLowerCase() ==
-        normalizedRegion.trim().toLowerCase())
+            route.region.trim().toLowerCase() ==
+            normalizedRegion.trim().toLowerCase())
         .map((route) => route.routeNo)
         .toList();
     // notifyListeners();
@@ -1287,16 +1350,13 @@ class AdminProvider with ChangeNotifier {
 
   TextEditingController locationNameController = TextEditingController();
 
-  void addLocationsForAdmin(BuildContext context, String from, String oldId,
-      String addedBy) {
+  void addLocationsForAdmin(
+      BuildContext context, String from, String oldId, String addedBy) {
     String id = oldId;
     HashMap<String, Object> addLoc = HashMap();
 
     if (from == "NEW") {
-      id = DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString();
+      id = DateTime.now().microsecondsSinceEpoch.toString();
       addLoc["LOCATION_ID"] = "L" + id;
       addLoc["ADDED_DATE"] = DateTime.now();
     }
@@ -1442,8 +1502,7 @@ class AdminProvider with ChangeNotifier {
   //
   void resetSelection() {
     print(
-        "Before reset: $_selectedRegions, $selectedRoute, ${filteredRoutes
-            .length}");
+        "Before reset: $_selectedRegions, $selectedRoute, ${filteredRoutes.length}");
 
     selectedRoute = ""; // Reset selected route to empty
     filteredRoutes = [];
@@ -1455,8 +1514,7 @@ class AdminProvider with ChangeNotifier {
 
     notifyListeners();
     print(
-        "After reset: $_selectedRegions, $selectedRoute, ${filteredRoutes
-            .length}");
+        "After reset: $_selectedRegions, $selectedRoute, ${filteredRoutes.length}");
   }
 
 // Fix the method name to match what's called in the UI
@@ -1527,7 +1585,7 @@ class AdminProvider with ChangeNotifier {
 
     if (value.exists) {
       Map<String, dynamic> delLoc =
-      Map<String, dynamic>.from(value.data() as Map);
+          Map<String, dynamic>.from(value.data() as Map);
       delLoc["DELETED_BY"] = "";
       delLoc["DELETED_TIME"] = DateTime.now();
 
@@ -1549,7 +1607,7 @@ class AdminProvider with ChangeNotifier {
 
   void editLocationForAdmin(String locId) {
     db.collection("LOCATIONS").doc(locId).get().then(
-          (value) {
+      (value) {
         Map<dynamic, dynamic> loc = value.data() as Map;
         if (value.exists) {
           locationNameController.text = loc["LOCATION_NAME"].toString();
@@ -1565,11 +1623,13 @@ class AdminProvider with ChangeNotifier {
   TextEditingController zoneNameController = TextEditingController();
   TextEditingController searchControllerZones = TextEditingController();
   String _selectedRegion = 'All'; // Default to 'All'
+  String _selectedRegionToFilter = 'All'; // Default to 'All'
   List<ZonesModel> zoneModelList = [];
   List<ZonesModel> _filteredZonesModelList = [];
 
   // Getter for selected region
   String get selectedRegion => _selectedRegion;
+  String get selectedRegionToFilter => _selectedRegionToFilter;
 
   // Getter for filtered list
   List<ZonesModel> get filteredZoneModelList => _filteredZonesModelList;
@@ -1578,6 +1638,12 @@ class AdminProvider with ChangeNotifier {
   void setSelectedZonesRegions(String region, BuildContext context) {
     print('Setting selected region: $region');
     _selectedRegion = region;
+    ZoneSearch(searchControllerZones.text); // Re-apply search with new region
+    notifyListeners();
+  }
+  void setSelectedZonesRegionsToFilter(String region, BuildContext context) {
+    print('Setting selected region: $region');
+    _selectedRegionToFilter = region;
     ZoneSearch(searchControllerZones.text); // Re-apply search with new region
     notifyListeners();
   }
@@ -1600,12 +1666,15 @@ class AdminProvider with ChangeNotifier {
       final matchesQuery = query.isEmpty ||
           zoneName.contains(queryLower) ||
           regionName.contains(queryLower);
-      final matchesRegion =
-          _selectedRegion == 'All' || zone.regionName == _selectedRegion;
-      final result = matchesQuery && matchesRegion;
+      // final matchesRegion =
+      //     _selectedRegion == 'All' || zone.regionName == _selectedRegion;
+
+      final matchesRegionToFilter =
+          _selectedRegionToFilter == 'All' || zone.regionName == _selectedRegionToFilter;
+
+      final result = matchesQuery && matchesRegionToFilter;
       print(
-          'Zone ${zone
-              .zoneName} matches: $result (query: $matchesQuery, region: $matchesRegion)');
+          'Zone ${zone.zoneName} matches: $result (query: $matchesQuery, region: $matchesRegionToFilter)');
       return result;
     }).toList();
 
@@ -1617,6 +1686,7 @@ class AdminProvider with ChangeNotifier {
   void resetSelectionZones() {
     print('Resetting selection');
     _selectedRegion = 'All';
+    _selectedRegionToFilter = 'All';
     searchControllerZones.clear();
     _filteredZonesModelList = List.from(zoneModelList); // Show all zones
     notifyListeners();
@@ -1631,22 +1701,25 @@ class AdminProvider with ChangeNotifier {
     return countMap;
   }
 
+  bool fetchZoneLoader =false;
+
   // Fetch zones from Firestore
   Future<void> getZonesForAdmin() async {
+    fetchZoneLoader = true;
+    // notifyListeners();
     try {
-      print('Fetching zones from Firestore...');
       var value = await db
           .collection("ZONES")
           .orderBy("ADDED_DATE", descending: true)
           .get();
 
       zoneModelList.clear();
-      print('Firestore docs retrieved: ${value.docs.length}');
+      // debugPrint('Firestore docs retrieved: ${value.docs.length}');
 
       if (value.docs.isNotEmpty) {
         for (var element in value.docs) {
           Map<String, dynamic> zones = element.data();
-          print('Adding zone: ${zones["ZONE_NAME"]}, ${zones["ZONE_REGION"]}');
+          debugPrint('Adding zone: ${zones["ZONE_NAME"]}, ${zones["ZONE_REGION"]}');
           zoneModelList.add(ZonesModel(
             element.id,
             zones["ZONE_NAME"]?.toString() ?? '',
@@ -1654,31 +1727,33 @@ class AdminProvider with ChangeNotifier {
           ));
         }
       } else {
-        print('No zones found in Firestore');
+        debugPrint('No zones found in Firestore');
       }
 
       // Initialize filtered list based on current search and region
       ZoneSearch(searchControllerZones.text);
+      fetchZoneLoader = false;
       notifyListeners();
     } catch (e) {
-      print('Error fetching zones: $e');
+      debugPrint('Error fetching zones: $e');
       zoneModelList.clear();
       _filteredZonesModelList.clear();
+      fetchZoneLoader = false;
       notifyListeners();
     }
   }
 
+  bool addZoneLoader =false;
   // Add or edit zone
-  Future<void> addZoneForAdmin(BuildContext context, String from, String oldId,
-      String addedBy) async {
+  Future<void> addZoneForAdmin(
+      BuildContext context, String from, String oldId, String addedBy) async {
+    addZoneLoader = true;
+    // notifyListeners();
     String id = oldId;
     HashMap<String, Object> addLoc = HashMap();
 
     if (from == "NEW") {
-      id = DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString();
+      id = DateTime.now().microsecondsSinceEpoch.toString();
       addLoc["ZONE_ID"] = "Z$id";
       addLoc["ADDED_DATE"] = DateTime.now();
     }
@@ -1688,10 +1763,17 @@ class AdminProvider with ChangeNotifier {
     addLoc["ADDED_BY"] = addedBy;
 
     try {
-      print('Saving zone to Firestore: $addLoc');
       await db.collection("ZONES").doc(id).set(addLoc, SetOptions(merge: true));
 
       if (from == "NEW") {
+        zoneModelList.insert(
+          0,
+          ZonesModel(
+            id,
+            addLoc["ZONE_NAME"].toString(),
+            addLoc["ZONE_REGION"].toString(),
+          ),
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Successfully Added"),
@@ -1709,6 +1791,15 @@ class AdminProvider with ChangeNotifier {
             .doc(id)
             .set(logMap, SetOptions(merge: true));
 
+        int index = zoneModelList.indexWhere((z) => z.zoneId == oldId);
+        if (index != -1) {
+          zoneModelList[index] = ZonesModel(
+            oldId,
+            addLoc["ZONE_NAME"].toString(),
+            addLoc["ZONE_REGION"].toString(),
+          );
+        }
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Edited successfully"),
@@ -1718,10 +1809,11 @@ class AdminProvider with ChangeNotifier {
       }
 
       // Refresh data
-      await getZonesForAdmin();
+      // await getZonesForAdmin();
       Navigator.pop(context);
+      clearZonesForAdmin();
     } catch (e) {
-      print('Error adding/editing zone: $e');
+      debugPrint('Error adding/editing zone: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error: $e"),
@@ -1729,23 +1821,26 @@ class AdminProvider with ChangeNotifier {
         ),
       );
     }
+    addZoneLoader = false;
+    notifyListeners();
   }
 
   // Clear form fields
   void clearZonesForAdmin() {
     zoneNameController.clear();
     _selectedRegion = 'All';
+    _selectedRegionToFilter = 'All';
     notifyListeners();
   }
 
   // Delete zone
-  void deleteZoneForAdmin(BuildContext context, String locId,
-      String delBy) async {
+  void deleteZoneForAdmin(
+      BuildContext context, String locId, String delBy) async {
     DocumentSnapshot value = await db.collection("ZONES").doc(locId).get();
 
     if (value.exists) {
       Map<String, dynamic> delzone =
-      Map<String, dynamic>.from(value.data() as Map);
+          Map<String, dynamic>.from(value.data() as Map);
       delzone["DELETED_BY"] = delBy;
       delzone["DELETED_TIME"] = DateTime.now();
 
@@ -1770,7 +1865,7 @@ class AdminProvider with ChangeNotifier {
       if (value.exists) {
         // Cast the document data to Map<String, dynamic>
         Map<String, dynamic> zones =
-        (value.data() as Map).cast<String, dynamic>();
+            (value.data() as Map).cast<String, dynamic>();
         zoneNameController.text = zones["ZONE_NAME"]?.toString() ?? '';
         _selectedRegion = zones["ZONE_REGION"]?.toString() ?? 'All';
         notifyListeners();
@@ -1820,10 +1915,7 @@ class AdminProvider with ChangeNotifier {
       return;
     }
 
-    String buildingId = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
+    String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
     Map<String, dynamic> addBuildings = {
       "BUILDING_ID": buildingId,
       "REGION": _selectedBuildingRegion,
@@ -1832,7 +1924,7 @@ class AdminProvider with ChangeNotifier {
       "LOCATION": _selectedBuildingLocation,
       "BUILDING_NAME": buildingNameController.text,
       "BUILDING_NAME":
-      capitalizeFirstLetter(buildingNameController.text.trim()),
+          capitalizeFirstLetter(buildingNameController.text.trim()),
       "LATITUDE": double.tryParse(buildingLatitudeController.text) ?? 0.0,
       "LONGITUDE": double.tryParse(buildingLongitudeController.text) ?? 0.0,
       "STREET_NAME": buildingStreetNameController.text,
@@ -1868,17 +1960,14 @@ class AdminProvider with ChangeNotifier {
   }
 
   void addBuildingsFromRoute(String regionId, regionName, routeName) {
-    String buildingId = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
+    String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
     Map<String, dynamic> addBuildings = {
       "BUILDING_ID": buildingId,
       "REGION": regionName,
       "REGION_ID": regionId,
       "ROUTE_NUMBER": routeName,
       "BUILDING_NAME":
-      capitalizeFirstLetter(buildingNameController.text.trim()),
+          capitalizeFirstLetter(buildingNameController.text.trim()),
       "BUILDING_NUMBER": buildingNumberController.text,
       "STREET_NAME": buildingStreetNameController.text,
       "ADDED_BY": "Admin",
@@ -2008,8 +2097,7 @@ class AdminProvider with ChangeNotifier {
 
   void resetBuildingSelection() {
     print(
-        "Before reset: $_selectedRegions, $selectedBuildRoute, ${filteredRoutes
-            .length}");
+        "Before reset: $_selectedRegions, $selectedBuildRoute, ${filteredRoutes.length}");
 
     selectedBuildRoute = ""; // Reset selected route to empty
     filteredRoutes = [];
@@ -2021,8 +2109,7 @@ class AdminProvider with ChangeNotifier {
 
     notifyListeners();
     print(
-        "After reset: $_selectedRegions, $selectedBuildRoute, ${filteredRoutes
-            .length}");
+        "After reset: $_selectedRegions, $selectedBuildRoute, ${filteredRoutes.length}");
   }
 
 // Initialize the filtered list with all locations
@@ -2108,7 +2195,7 @@ class AdminProvider with ChangeNotifier {
 
       // Get region ID
       final region = regionModelList.firstWhere(
-            (region) => region.regionName == _selectedBuildingRegion,
+        (region) => region.regionName == _selectedBuildingRegion,
         orElse: () => throw Exception('Region not found'),
       );
 
@@ -2135,7 +2222,7 @@ class AdminProvider with ChangeNotifier {
 
       // Update local list after successful Firestore update
       final index =
-      buldingDetailsList.indexWhere((b) => b.buildingId == buildingId);
+          buldingDetailsList.indexWhere((b) => b.buildingId == buildingId);
       if (index != -1) {
         buldingDetailsList[index] = BuildingsDetails(
             buildingId,
@@ -2152,10 +2239,7 @@ class AdminProvider with ChangeNotifier {
       }
 
       // Add edit log
-      String logId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String logId = DateTime.now().millisecondsSinceEpoch.toString();
       await db
           .collection("BUILDINGS")
           .doc(buildingId)
@@ -2190,7 +2274,7 @@ class AdminProvider with ChangeNotifier {
 
       // delete function
       int index =
-      buldingDetailsList.indexWhere((b) => b.buildingId == buildingId);
+          buldingDetailsList.indexWhere((b) => b.buildingId == buildingId);
       if (index != -1) {
         buldingDetailsList.removeAt(index);
         notifyListeners();
@@ -2224,24 +2308,20 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addStaffDetailsFromRoute(BuildContext context,
-      String regionId,
-      String addedByname,
-      String addedbyid,
-      String addedphone,) async {
+  Future<void> addStaffDetailsFromRoute(
+    BuildContext context,
+    String regionId,
+    String addedByname,
+    String addedbyid,
+    String addedphone,
+  ) async {
     try {
       isStaffLoading = true;
       notifyListeners();
       // Upload image first
       staffImageUrl = await uploadStaffImageToFirebase();
-      String staffId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
-      String stockId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String staffId = DateTime.now().millisecondsSinceEpoch.toString();
+      String stockId = DateTime.now().millisecondsSinceEpoch.toString();
 
       // Get region ID
 
@@ -2272,7 +2352,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION": _selectedRegion,
         "STAFF_REGION_UPPERCASE":
-        _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+            _selectedRegion.toUpperCase().replaceAll(' ', '_'),
         "STAFF_NAME": staffNameController.text,
         "STAFF_PASSWORD": staffPasswordController.text,
         "STAFF_NAME_LOWERCASE": staffNameController.text.toLowerCase(),
@@ -2282,7 +2362,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
         "STAFF_ROUTE": _selectedRoutes,
         "STAFF_ROUTE_LOWERCASE":
-        _selectedRoutes.map((route) => route.toLowerCase()).toList(),
+            _selectedRoutes.map((route) => route.toLowerCase()).toList(),
         "STAFF_ROUTE_ID": selectedRouteIds,
         "CREDIT_LIMIT": 1000,
         "ACTIVE_CUSTOMER": "YES",
@@ -2296,7 +2376,7 @@ class AdminProvider with ChangeNotifier {
       String filledBottleId = "";
       String emptyBottleId = "";
       final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
-      await db.collection("PRODUCTS").get();
+          await db.collection("PRODUCTS").get();
 
       for (var doc in productsSnapshot.docs) {
         final productMap = doc.data();
@@ -2331,7 +2411,7 @@ class AdminProvider with ChangeNotifier {
           .set(staffDetails, SetOptions(merge: true));
 
       final QuerySnapshot<Map<String, dynamic>> snapshot =
-      await db.collection("PRODUCTS").get();
+          await db.collection("PRODUCTS").get();
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
           final productMap = element.data();
@@ -2381,14 +2461,8 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
       // Upload image first
       staffImageUrl = await uploadStaffImageToFirebase();
-      String staffId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
-      String stockId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String staffId = DateTime.now().millisecondsSinceEpoch.toString();
+      String stockId = DateTime.now().millisecondsSinceEpoch.toString();
 
       // Get region ID
       String regionId = '';
@@ -2426,7 +2500,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION": _selectedRegion,
         "STAFF_REGION_UPPERCASE":
-        _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+            _selectedRegion.toUpperCase().replaceAll(' ', '_'),
         "STAFF_NAME": staffNameController.text,
         "STAFF_PASSWORD": staffPasswordController.text,
         "STAFF_NAME_LOWERCASE": staffNameController.text.toLowerCase(),
@@ -2436,7 +2510,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
         "STAFF_ROUTE": _selectedRoutes,
         "STAFF_ROUTE_LOWERCASE":
-        _selectedRoutes.map((route) => route.toLowerCase()).toList(),
+            _selectedRoutes.map((route) => route.toLowerCase()).toList(),
         "STAFF_ROUTE_ID": selectedRouteIds,
         "CREDIT_LIMIT": 1000,
         "ACTIVE_CUSTOMER": "YES",
@@ -2450,7 +2524,7 @@ class AdminProvider with ChangeNotifier {
       String filledBottleId = "";
       String emptyBottleId = "";
       final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
-      await db.collection("PRODUCTS").get();
+          await db.collection("PRODUCTS").get();
 
       for (var doc in productsSnapshot.docs) {
         final productMap = doc.data();
@@ -2485,7 +2559,7 @@ class AdminProvider with ChangeNotifier {
           .set(staffDetails, SetOptions(merge: true));
 
       final QuerySnapshot<Map<String, dynamic>> snapshot =
-      await db.collection("PRODUCTS").get();
+          await db.collection("PRODUCTS").get();
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
           final productMap = element.data();
@@ -2576,7 +2650,7 @@ class AdminProvider with ChangeNotifier {
 
         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
           Uint8List originalBytes =
-          Uint8List.fromList(result.files.first.bytes!);
+              Uint8List.fromList(result.files.first.bytes!);
 
           // ✅ Decode the image using 'image' package
           img.Image? image = img.decodeImage(originalBytes);
@@ -2614,8 +2688,7 @@ class AdminProvider with ChangeNotifier {
             // ✅ Convert to Base64 for storage
             base64CompressedStaffImage = base64Encode(selectedStaffImage!);
             print(
-                'Base64 encoded: ${base64CompressedStaffImage.substring(
-                    0, 50)}...');
+                'Base64 encoded: ${base64CompressedStaffImage.substring(0, 50)}...');
 
             log('$base64CompressedStaffImage MFKRMFKRFM');
           }
@@ -2664,7 +2737,8 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<Uint8List> _resizeWithUiCodec(Uint8List inputBytes, {
+  Future<Uint8List> _resizeWithUiCodec(
+    Uint8List inputBytes, {
     int? targetWidth,
     int? targetHeight,
     bool paintWhiteBgIfTransparent = false,
@@ -2687,17 +2761,16 @@ class AdminProvider with ChangeNotifier {
 
       // white background
       final rect =
-      Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
-      canvas.drawRect(rect, Paint()
-        ..color = const ui.Color(0xFFFFFFFF));
+          Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
+      canvas.drawRect(rect, Paint()..color = const ui.Color(0xFFFFFFFF));
       // draw the image on top
       canvas.drawImage(img, Offset.zero, paint);
 
       final ui.Image noAlphaImage =
-      await recorder.endRecording().toImage(img.width, img.height);
+          await recorder.endRecording().toImage(img.width, img.height);
 
       final byteData =
-      await noAlphaImage.toByteData(format: ui.ImageByteFormat.png);
+          await noAlphaImage.toByteData(format: ui.ImageByteFormat.png);
       return byteData!.buffer.asUint8List();
     }
 
@@ -2713,13 +2786,10 @@ class AdminProvider with ChangeNotifier {
         throw Exception("No staff image selected");
       }
 
-      String fileName = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
       SettableMetadata metadata = SettableMetadata(contentType: 'image/jpeg');
       Reference ref =
-      FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
+          FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
 
       UploadTask uploadTask = ref.putData(selectedStaffImage!, metadata);
       TaskSnapshot taskSnapshot = await uploadTask;
@@ -2780,7 +2850,7 @@ class AdminProvider with ChangeNotifier {
     try {
       // Get existing staff document first
       DocumentSnapshot staffDoc =
-      await db.collection("STAFF_DETAILS").doc(staffId).get();
+          await db.collection("STAFF_DETAILS").doc(staffId).get();
 
       if (!staffDoc.exists) {
         print("Staff document not found");
@@ -2812,12 +2882,9 @@ class AdminProvider with ChangeNotifier {
       print("Uploading new image...");
 
       // Upload new image
-      String fileName = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
       Reference ref =
-      FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
+          FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
 
       UploadTask uploadTask = ref.putData(
           selectedStaffImage!, SettableMetadata(contentType: 'image/jpeg'));
@@ -2845,7 +2912,7 @@ class AdminProvider with ChangeNotifier {
   Future<void> loadExistingStaffImage(String staffId) async {
     try {
       DocumentSnapshot staffDoc =
-      await db.collection("STAFF_DETAILS").doc(staffId).get();
+          await db.collection("STAFF_DETAILS").doc(staffId).get();
 
       if (staffDoc.exists) {
         staffImageUrl = staffDoc["STAFF_IMAGE"];
@@ -3123,7 +3190,7 @@ class AdminProvider with ChangeNotifier {
   String getRegionNameById(String regionId) {
     try {
       final region = regionModelList.firstWhere(
-            (region) => region.regionId == regionId,
+        (region) => region.regionId == regionId,
       );
       return region.regionName;
     } catch (e) {
@@ -3147,8 +3214,8 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchStaffDetailsByroute(String routename,
-      String staffRole) async {
+  Future<void> fetchStaffDetailsByroute(
+      String routename, String staffRole) async {
     print("routename: $routename, staffRole: $staffRole");
     _isLoading = true;
     isStaffLoading = true;
@@ -3484,8 +3551,7 @@ class AdminProvider with ChangeNotifier {
             .format((map['ADDED_TIME'] as Timestamp).toDate());
       }
 
-      String vacationFrom = '',
-          vacationTo = '';
+      String vacationFrom = '', vacationTo = '';
       if (map['VACATION_FROM'] is Timestamp) {
         vacationFrom = DateFormat('dd-MM-yyyy')
             .format((map['VACATION_FROM'] as Timestamp).toDate());
@@ -3541,16 +3607,12 @@ class AdminProvider with ChangeNotifier {
     print("filteredStaffList length: ${filteredStaffList.length}");
 
     // Title
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value =
-    'Staff Details Report';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+        'Staff Details Report';
 
     // Date Generated
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value =
-    'Generated on: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value =
+        'Generated on: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}';
 
     // Header Row
     final headers = [
@@ -4140,7 +4202,7 @@ class AdminProvider with ChangeNotifier {
     if (region == null) return;
 
     final dashProvider =
-    Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+        Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     final selectedRole = dashProvider.selectedEmployee;
 
     if (region == 'All') {
@@ -4162,8 +4224,8 @@ class AdminProvider with ChangeNotifier {
       if (selectedRole != null && selectedRole != 'All') {
         filteredStaffList = addStaffDetailsList
             .where((staff) =>
-        staff.staffRegion == region &&
-            staff.staffJobRole == selectedRole)
+                staff.staffRegion == region &&
+                staff.staffJobRole == selectedRole)
             .toList();
       } else {
         filteredStaffList = addStaffDetailsList
@@ -4179,7 +4241,7 @@ class AdminProvider with ChangeNotifier {
     if (region != null && region.isNotEmpty && region != 'All') {
       filteredStaffList = addStaffDetailsList
           .where((staff) =>
-      staff.staffJobRole == role && staff.staffRegion == region)
+              staff.staffJobRole == role && staff.staffRegion == region)
           .toList();
     } else {
       filteredStaffList = addStaffDetailsList
@@ -4191,7 +4253,7 @@ class AdminProvider with ChangeNotifier {
 
   List<DsrClearanceRequestsModelForAdmin> dsrClearanceRequestsListAdmin = [];
   List<DsrClearanceRequestsModelForAdmin> filterDsrClearanceRequestsListAdmin =
-  [];
+      [];
   int selectedStatusIndex = 0;
 
   void setSelectedIndexs(int index) {
@@ -4339,8 +4401,7 @@ class AdminProvider with ChangeNotifier {
 
     if (dsrClearanceRequestsListAdmin.isNotEmpty) {
       print(
-          "Data length changed: ${dsrClearanceRequestsListAdmin
-              .length} length");
+          "Data length changed: ${dsrClearanceRequestsListAdmin.length} length");
       notifyListeners();
     } else {
       print("No data found for status: $status");
@@ -4411,8 +4472,7 @@ class AdminProvider with ChangeNotifier {
       // Check if the data has changed before notifying listeners
       if (dsrClearanceRequestsListAdmin.isNotEmpty) {
         print(
-            "Data length changed: ${dsrClearanceRequestsListAdmin
-                .length} length");
+            "Data length changed: ${dsrClearanceRequestsListAdmin.length} length");
         notifyListeners(); // Only notify if new data has been added
       }
     } else {
@@ -4420,13 +4480,15 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  sendDsrClearanceRequestFromAdmin(BuildContext context,
-      String docId,) async {
+  sendDsrClearanceRequestFromAdmin(
+    BuildContext context,
+    String docId,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     String forwardedById = prefs.getString('adminDocId') ?? 'Unknown';
     String forwardedByName = prefs.getString('adminName') ?? 'Unknown';
     dsrClearanceRequestsListAdmin[
-    dsrClearanceRequestsListAdmin.indexWhere((e) => e.docId == docId)]
+            dsrClearanceRequestsListAdmin.indexWhere((e) => e.docId == docId)]
         .status = "REQUESTED";
     db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({
       "STATUS": "DSR_CLEARED",
@@ -4435,7 +4497,7 @@ class AdminProvider with ChangeNotifier {
       "DSR_CLEAREDDATE": DateTime.now()
     }, SetOptions(merge: true));
     dsrClearanceRequestsListAdmin.removeWhere(
-          (element) => element.docId == docId,
+      (element) => element.docId == docId,
     );
     notifyListeners();
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -4448,23 +4510,21 @@ class AdminProvider with ChangeNotifier {
   DateTime? _lastFilterTime;
 
   List<StaffDetailsClass> getFilteredStaffList(
-      List<StaffDetailsClass> staffList,
-      bool activeCustomer,
-      int selectedIndex,) {
+    List<StaffDetailsClass> staffList,
+    bool activeCustomer,
+    int selectedIndex,
+  ) {
     // Debounce: skip if called within 300ms
     final now = DateTime.now();
     if (_lastFilterTime != null &&
-        now
-            .difference(_lastFilterTime!)
-            .inMilliseconds < 300) {
+        now.difference(_lastFilterTime!).inMilliseconds < 300) {
       print('Debouncing filter call for index=$selectedIndex, timestamp=$now');
       return filteredStaffList;
     }
     _lastFilterTime = now;
     filteredStaffList.clear();
     print('getFilteredStaffList called: selectedIndex=$selectedIndex, '
-        'activeCustomer=$activeCustomer, timestamp=$now, inputListCount=${staffList
-        .length}');
+        'activeCustomer=$activeCustomer, timestamp=$now, inputListCount=${staffList.length}');
 
     final newFilteredList = staffList.where((staff) {
       // Handle null values and convert to lowercase for consistent comparison
@@ -4476,8 +4536,8 @@ class AdminProvider with ChangeNotifier {
       bool statusMatch = selectedIndex == 0
           ? activeCustomerValue == "yes" // Active filter
           : selectedIndex == 1
-          ? vacationCustomerValue == "on vacation" // Vacation filter
-          : false; // Default case for unexpected selectedIndex
+              ? vacationCustomerValue == "on vacation" // Vacation filter
+              : false; // Default case for unexpected selectedIndex
 
       // Ensure activeCustomerMatch respects activeCustomer parameter
       bool activeCustomerMatch = activeCustomer
@@ -4486,20 +4546,16 @@ class AdminProvider with ChangeNotifier {
 
       // Debugging log
       print(
-          'Checking: ${staff.staffName}, isDeactivated: ${staff
-              .isDeactivated}, '
-              'activeCustomerMatch: $activeCustomerMatch, statusMatch: $statusMatch, '
-              'activeCustomerValue: $activeCustomerValue, vacationCustomerValue: $vacationCustomerValue');
+          'Checking: ${staff.staffName}, isDeactivated: ${staff.isDeactivated}, '
+          'activeCustomerMatch: $activeCustomerMatch, statusMatch: $statusMatch, '
+          'activeCustomerValue: $activeCustomerValue, vacationCustomerValue: $vacationCustomerValue');
 
       return statusMatch && activeCustomerMatch;
     }).toList();
 
     // Compare lists by content (staff IDs or names for simplicity)
     bool listsDiffer = filteredStaffList.length != newFilteredList.length ||
-        filteredStaffList
-            .asMap()
-            .entries
-            .any((entry) {
+        filteredStaffList.asMap().entries.any((entry) {
           int i = entry.key;
           if (i >= newFilteredList.length) return true;
           return filteredStaffList[i].staffName != newFilteredList[i].staffName;
@@ -4511,8 +4567,7 @@ class AdminProvider with ChangeNotifier {
       print('Filtered staff count: ${filteredStaffList.length}');
       print('Filtered staff count: ${filteredStaffList.length}');
       print(
-          'Filtered staff: ${filteredStaffList.map((s) => s.staffName)
-              .toList()}');
+          'Filtered staff: ${filteredStaffList.map((s) => s.staffName).toList()}');
       WidgetsBinding.instance.addPostFrameCallback((_) {
         print(
             'Notifying listeners for filtered list update, selectedIndex=$selectedIndex');
@@ -4543,7 +4598,7 @@ class AdminProvider with ChangeNotifier {
       } else {
         return addStaffDetailsList
             .where((staff) =>
-        staff.staffRegion == region && staff.staffJobRole == jobRole)
+                staff.staffRegion == region && staff.staffJobRole == jobRole)
             .length;
       }
     }
@@ -4640,7 +4695,7 @@ class AdminProvider with ChangeNotifier {
       } else {
         // No new image selected - get existing image URL from database
         DocumentSnapshot staffDoc =
-        await db.collection("STAFF_DETAILS").doc(staffId).get();
+            await db.collection("STAFF_DETAILS").doc(staffId).get();
         if (staffDoc.exists) {
           finalImageUrl = staffDoc["STAFF_IMAGE"];
         }
@@ -4675,10 +4730,7 @@ class AdminProvider with ChangeNotifier {
           .set(editStaff, SetOptions(merge: true));
 
       // Log Collection
-      String logId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String logId = DateTime.now().millisecondsSinceEpoch.toString();
       await db
           .collection("STAFF_DETAILS")
           .doc(staffId)
@@ -4708,7 +4760,7 @@ class AdminProvider with ChangeNotifier {
   Future<void> loadStaffForEditing(String staffId) async {
     try {
       DocumentSnapshot staffDoc =
-      await db.collection("STAFF_DETAILS").doc(staffId).get();
+          await db.collection("STAFF_DETAILS").doc(staffId).get();
 
       if (staffDoc.exists) {
         Map<String, dynamic> data = staffDoc.data() as Map<String, dynamic>;
@@ -4786,11 +4838,11 @@ class AdminProvider with ChangeNotifier {
   Future<void> updateDeactivationStatus(String staffId) async {
     try {
       var staffIndex =
-      addStaffDetailsList.indexWhere((staff) => staff.staffId == staffId);
+          addStaffDetailsList.indexWhere((staff) => staff.staffId == staffId);
       if (staffIndex != -1) {
         addStaffDetailsList[staffIndex].isDeactivated = _tempDeactivationStatus;
         addStaffDetailsList[staffIndex].activeCustomer =
-        _tempDeactivationStatus ? "NO" : "YES";
+            _tempDeactivationStatus ? "NO" : "YES";
 
         // Update Firebase
         await db.collection("STAFF_DETAILS").doc(staffId).update(
@@ -4837,7 +4889,7 @@ class AdminProvider with ChangeNotifier {
   void handleAddNewStaff(BuildContext context) {
     Future.microtask(() {
       List<String> savedRoutes =
-      List.from(_selectedRoutes); // Creates a new list....copy
+          List.from(_selectedRoutes); // Creates a new list....copy
       clearStaffField(); // Clearing copy not  affect original routes....
       _selectedRoutes = savedRoutes; // restore the list ...
       notifyListeners();
@@ -4867,10 +4919,7 @@ class AdminProvider with ChangeNotifier {
   //  Add Product Category Map............
 
   void addProductCategory() {
-    String categoryId = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
+    String categoryId = DateTime.now().millisecondsSinceEpoch.toString();
 
     //  category mapping.........
     Map<String, String> categoryKeys = {
@@ -5238,8 +5287,8 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addProduct(BuildContext context, String addedBy,
-      String addedById) async {
+  Future<void> addProduct(
+      BuildContext context, String addedBy, String addedById) async {
     try {
       isAddProductLoading = true;
       notifyListeners();
@@ -5251,10 +5300,7 @@ class AdminProvider with ChangeNotifier {
       await getProductCategories();
 
       // Generate product ID
-      final productId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      final productId = DateTime.now().millisecondsSinceEpoch.toString();
 
       // Find selected category ID
       String selectedCategoryId = '';
@@ -5457,7 +5503,7 @@ class AdminProvider with ChangeNotifier {
 
     for (var subCat in subCategories) {
       final docRef =
-      db.collection("SUB_CATEGORY").doc(subCat["SUB_CATEGORY_ID"]);
+          db.collection("SUB_CATEGORY").doc(subCat["SUB_CATEGORY_ID"]);
       batch.set(docRef, subCat, SetOptions(merge: true));
     }
 
@@ -5526,8 +5572,7 @@ class AdminProvider with ChangeNotifier {
             // ✅ Convert to Base64
             base64CompressedProductImage = base64Encode(compressedBytes);
             print(
-                'Base64 encoded: ${base64CompressedProductImage.substring(
-                    0, 50)}...');
+                'Base64 encoded: ${base64CompressedProductImage.substring(0, 50)}...');
 
             // Fix: Changed variable name from base64CompressedStaffImage to base64CompressedProductImage
             log(base64CompressedProductImage.toString() + ' MFKRMFKRFM ');
@@ -5551,10 +5596,7 @@ class AdminProvider with ChangeNotifier {
         throw Exception("No product image selected");
       }
 
-      String fileName = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
 
       SettableMetadata metadata = SettableMetadata(
         contentType: 'image/jpeg',
@@ -5562,7 +5604,7 @@ class AdminProvider with ChangeNotifier {
 
       // Create a reference with the file name
       Reference ref =
-      FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+          FirebaseStorage.instance.ref().child("products/$fileName.jpg");
 
       // Upload with metadata
       UploadTask uploadTask = ref.putData(selectedProductImage!, metadata);
@@ -5589,7 +5631,7 @@ class AdminProvider with ChangeNotifier {
 
       // Delete old image from Firebase Storage
       DocumentSnapshot productDoc =
-      await db.collection("PRODUCTS").doc(productId).get();
+          await db.collection("PRODUCTS").doc(productId).get();
       if (productDoc.exists) {
         String? oldImageUrl = productDoc["PRODUCT_IMAGE"];
         if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
@@ -5603,12 +5645,9 @@ class AdminProvider with ChangeNotifier {
       }
 
       // Upload new processed image
-      String fileName = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
       Reference ref =
-      FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+          FirebaseStorage.instance.ref().child("products/$fileName.jpg");
 
       UploadTask uploadTask = ref.putData(
           selectedProductImage!, SettableMetadata(contentType: 'image/jpeg'));
@@ -5699,7 +5738,7 @@ class AdminProvider with ChangeNotifier {
 
   // Controllers for each region
   final Map<String, Map<String, TextEditingController>> _regionalControllers =
-  {};
+      {};
 
   // Get region data from Firebase
   Future<void> getRegion() async {
@@ -5744,36 +5783,33 @@ class AdminProvider with ChangeNotifier {
     print(regionId + "ffffffffffff");
     _regionalControllers.putIfAbsent(
         regionId,
-            () =>
-        {
-          'price': TextEditingController(),
-          'discount': TextEditingController(),
-          'offerPrice': TextEditingController(),
-        });
+        () => {
+              'price': TextEditingController(),
+              'discount': TextEditingController(),
+              'offerPrice': TextEditingController(),
+            });
     return _regionalControllers[regionId]!['price']!;
   }
 
   TextEditingController getDiscountController(String regionId) {
     _regionalControllers.putIfAbsent(
         regionId,
-            () =>
-        {
-          'price': TextEditingController(),
-          'discount': TextEditingController(),
-          'offerPrice': TextEditingController(),
-        });
+        () => {
+              'price': TextEditingController(),
+              'discount': TextEditingController(),
+              'offerPrice': TextEditingController(),
+            });
     return _regionalControllers[regionId]!['discount']!;
   }
 
   TextEditingController getOfferPriceController(String regionId) {
     _regionalControllers.putIfAbsent(
         regionId,
-            () =>
-        {
-          'price': TextEditingController(),
-          'discount': TextEditingController(),
-          'offerPrice': TextEditingController(),
-        });
+        () => {
+              'price': TextEditingController(),
+              'discount': TextEditingController(),
+              'offerPrice': TextEditingController(),
+            });
     return _regionalControllers[regionId]!['offerPrice']!;
   }
 
@@ -5790,7 +5826,7 @@ class AdminProvider with ChangeNotifier {
     try {
       final price = double.parse(priceText.replaceAll(RegExp(r'[^0-9.]'), ''));
       final discount =
-      double.parse(discountText.replaceAll(RegExp(r'[^0-9.]'), ''));
+          double.parse(discountText.replaceAll(RegExp(r'[^0-9.]'), ''));
       final offerPrice = price - (price * discount / 100);
       getOfferPriceController(regionId).text = offerPrice.toStringAsFixed(2);
     } catch (e) {
@@ -5824,8 +5860,8 @@ class AdminProvider with ChangeNotifier {
   bool get isUpdating => _isUpdating;
 
   // edit products........
-  Future<void> editProductDetails(String productId,
-      BuildContext context) async {
+  Future<void> editProductDetails(
+      String productId, BuildContext context) async {
     if (_isUpdating) return; // Prevent multiple calls
     _isUpdating = true;
     notifyListeners();
@@ -5841,13 +5877,13 @@ class AdminProvider with ChangeNotifier {
 
       // Step 2: Get existing image if new one isn't selected
       DocumentSnapshot productSnapshot =
-      await db.collection("PRODUCTS").doc(productId).get();
+          await db.collection("PRODUCTS").doc(productId).get();
       String existingImageUrl = productSnapshot.get("PRODUCT_IMAGE") ?? '';
 
       String updatedImageUrl =
-      (productImageUrl != null && productImageUrl!.isNotEmpty)
-          ? productImageUrl!
-          : existingImageUrl;
+          (productImageUrl != null && productImageUrl!.isNotEmpty)
+              ? productImageUrl!
+              : existingImageUrl;
 
       // Step 3: Regional price map
       Map<String, dynamic> productPrices = {};
@@ -5954,10 +5990,10 @@ class AdminProvider with ChangeNotifier {
           LocationPrice getPriceForLocation(String location) {
             var locationData = priceData[location] ?? {};
             String offPrice =
-            (locationData['OFF_PRICE'] ?? 0.0).toStringAsFixed(2);
+                (locationData['OFF_PRICE'] ?? 0.0).toStringAsFixed(2);
             String price = (locationData['PRICE'] ?? 0.0).toStringAsFixed(2);
             String offerPrice =
-            (locationData['OFFER_PRICE'] ?? 0.0).toStringAsFixed(2);
+                (locationData['OFFER_PRICE'] ?? 0.0).toStringAsFixed(2);
             return LocationPrice(offPrice, price, offerPrice);
           }
 
@@ -6185,7 +6221,7 @@ class AdminProvider with ChangeNotifier {
     if (item != '') {
       filteredStaffList = addStaffDetailsList
           .where((element) =>
-          element.staffName.toLowerCase().contains(item.toLowerCase()))
+              element.staffName.toLowerCase().contains(item.toLowerCase()))
           .toList();
       notifyListeners();
     } else {
@@ -6211,39 +6247,39 @@ class AdminProvider with ChangeNotifier {
 
 // Dubai-specific Controllers
   TextEditingController productOffPriceDubaiController =
-  TextEditingController();
+      TextEditingController();
   TextEditingController productPriceDubaiController = TextEditingController();
   TextEditingController productOfferPriceDubaiController =
-  TextEditingController();
+      TextEditingController();
 
 // Abu Dhabi-specific Controllers
   TextEditingController productOffPriceAbuDhabiController =
-  TextEditingController();
+      TextEditingController();
   TextEditingController productPriceAbuDhabiController =
-  TextEditingController();
+      TextEditingController();
   TextEditingController productOfferPriceAbuDhabiController =
-  TextEditingController();
+      TextEditingController();
 
 // Al Ain-specific Controllers
   TextEditingController productOffPriceAlAinController =
-  TextEditingController();
+      TextEditingController();
   TextEditingController productPriceAlAinController = TextEditingController();
   TextEditingController productOfferPriceAlAinController =
-  TextEditingController();
+      TextEditingController();
 
 // Sharjah-specific Controllers
   TextEditingController productOffPriceSharjahController =
-  TextEditingController();
+      TextEditingController();
   TextEditingController productPriceSharjaController = TextEditingController();
   TextEditingController productOfferPriceSharjahController =
-  TextEditingController();
+      TextEditingController();
 
 // Ajman-specific Controllers
   TextEditingController productOffPriceAjmanController =
-  TextEditingController();
+      TextEditingController();
   TextEditingController productPriceAjmanController = TextEditingController();
   TextEditingController productOfferPriceAjmanController =
-  TextEditingController();
+      TextEditingController();
 
   ///-----------ADD COMPLAINT CATEGORY--------------------------------------------------
 
@@ -6253,10 +6289,7 @@ class AdminProvider with ChangeNotifier {
     String id = oldId;
     HashMap<String, Object> complaint = HashMap();
     if (from == "NEW") {
-      id = DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString();
+      id = DateTime.now().microsecondsSinceEpoch.toString();
       complaint["COMPLAINT_ID"] = "C" + id;
       complaint["ADDED_DATE"] = DateTime.now();
     }
@@ -6301,7 +6334,7 @@ class AdminProvider with ChangeNotifier {
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then(
-          (value) {
+      (value) {
         if (value.docs.isNotEmpty) {
           complaintCategoryList.clear();
           for (var element in value.docs) {
@@ -6322,15 +6355,15 @@ class AdminProvider with ChangeNotifier {
 
   ///delete complaint category type
 
-  Future<void> deleteComplaintCategory(BuildContext context,
-      String complaintId) async {
+  Future<void> deleteComplaintCategory(
+      BuildContext context, String complaintId) async {
     try {
       DocumentSnapshot value =
-      await db.collection("COMPLAINT_CATEGORY").doc(complaintId).get();
+          await db.collection("COMPLAINT_CATEGORY").doc(complaintId).get();
 
       if (value.exists) {
         Map<String, dynamic> delRegions =
-        Map<String, dynamic>.from(value.data() as Map);
+            Map<String, dynamic>.from(value.data() as Map);
         delRegions["DELETED_BY"] = "";
         delRegions["DELETED_TIME"] = DateTime.now();
 
@@ -6374,7 +6407,7 @@ class AdminProvider with ChangeNotifier {
   String? editingComplaintId; //editing an existing region or adding a new one.
   void editComplaintCategory(BuildContext context, String complaintId) {
     db.collection("COMPLAINT_CATEGORY").doc(complaintId).get().then(
-          (value) {
+      (value) {
         Map<dynamic, dynamic> complaint = value.data() as Map;
         if (value.exists) {
           complaintNameController.text = complaint["COMPLAINT"].toString();
@@ -6522,10 +6555,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
 
       String id = from == "NEW"
-          ? DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString()
+          ? DateTime.now().microsecondsSinceEpoch.toString()
           : oldId;
       HashMap<String, dynamic> offerMap = HashMap();
       offerMap["OFFER_ID"] = id;
@@ -6545,12 +6575,9 @@ class AdminProvider with ChangeNotifier {
         // New image selected
         try {
           Uint8List compressedImage = await compressImage(offerImage!);
-          String time = DateTime
-              .now()
-              .millisecondsSinceEpoch
-              .toString();
+          String time = DateTime.now().millisecondsSinceEpoch.toString();
           Reference reference =
-          FirebaseStorage.instance.ref().child('Images/offers/$time');
+              FirebaseStorage.instance.ref().child('Images/offers/$time');
 
           await reference.putData(
             compressedImage,
@@ -6702,7 +6729,7 @@ class AdminProvider with ChangeNotifier {
 
       if (value.exists) {
         Map<String, dynamic> delRegions =
-        Map<String, dynamic>.from(value.data() as Map);
+            Map<String, dynamic>.from(value.data() as Map);
         delRegions["DELETED_BY"] = "";
         delRegions["DELETED_TIME"] = DateTime.now();
 
@@ -6726,7 +6753,7 @@ class AdminProvider with ChangeNotifier {
     try {
       // Find the offer in the current list
       final offerToEdit = offerModelList.firstWhere(
-            (offer) => offer.offerId == offerId,
+        (offer) => offer.offerId == offerId,
         orElse: () => throw Exception("Offer not found"),
       );
 
@@ -6898,13 +6925,10 @@ class AdminProvider with ChangeNotifier {
 
   TextEditingController notificationTitleController = TextEditingController();
   TextEditingController notificationDescriptionController =
-  TextEditingController();
+      TextEditingController();
 
   void addNotification(BuildContext context) {
-    String notificationId = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
+    String notificationId = DateTime.now().millisecondsSinceEpoch.toString();
 
     List<String> selectedRegionIdsForNotification = [];
     for (String regionName in _selectedNotificationRegions) {
@@ -6933,7 +6957,7 @@ class AdminProvider with ChangeNotifier {
       "NOTIFICATION_ID": notificationId,
       "NOTIFICATION_ROUTES_ID": selectedRouteIdForNotification,
       "NOTIFICATION_REGION_ID":
-      selectedRegionIdsForNotification, // Changed to list
+          selectedRegionIdsForNotification, // Changed to list
       "NOTIFICATION_REGION": _selectedNotificationRegions,
       "NOTIFICATION_JOB_ROLE": _selectedJobRoleNotification,
       "NOTIFICATION_ROUTES": _selectedNotificationRoutes,
@@ -6975,7 +6999,7 @@ class AdminProvider with ChangeNotifier {
         // Extract NOTIFICATION_ROUTES
         if (map["NOTIFICATION_ROUTES"] is List) {
           routesNameForNotification =
-          List<String>.from(map["NOTIFICATION_ROUTES"]);
+              List<String>.from(map["NOTIFICATION_ROUTES"]);
         } else if (map["NOTIFICATION_ROUTES"] != null) {
           routesNameForNotification = [map["NOTIFICATION_ROUTES"].toString()];
         }
@@ -6983,7 +7007,7 @@ class AdminProvider with ChangeNotifier {
         // Extract NOTIFICATION_ROUTES_ID
         if (map["NOTIFICATION_ROUTES_ID"] is List) {
           routeIdsForNotification =
-          List<String>.from(map["NOTIFICATION_ROUTES_ID"]);
+              List<String>.from(map["NOTIFICATION_ROUTES_ID"]);
         } else if (map["NOTIFICATION_ROUTES_ID"] != null) {
           routeIdsForNotification = [map["NOTIFICATION_ROUTES_ID"].toString()];
         }
@@ -6991,7 +7015,7 @@ class AdminProvider with ChangeNotifier {
         // Extract NOTIFICATION_REGION
         if (map["NOTIFICATION_REGION"] is List) {
           regionNameForNotification =
-          List<String>.from(map["NOTIFICATION_REGION"]);
+              List<String>.from(map["NOTIFICATION_REGION"]);
         } else if (map["NOTIFICATION_REGION"] != null) {
           regionNameForNotification = [map["NOTIFICATION_REGION"].toString()];
         }
@@ -6999,7 +7023,7 @@ class AdminProvider with ChangeNotifier {
         // Extract NOTIFICATION_REGION_ID
         if (map["NOTIFICATION_REGION_ID"] is List) {
           regionIdsForNotification =
-          List<String>.from(map["NOTIFICATION_REGION_ID"]);
+              List<String>.from(map["NOTIFICATION_REGION_ID"]);
         } else if (map["NOTIFICATION_REGION_ID"] != null) {
           regionIdsForNotification = [map["NOTIFICATION_REGION_ID"].toString()];
         }
@@ -7043,7 +7067,7 @@ class AdminProvider with ChangeNotifier {
     _showAllNotification = false;
     _selectedNotificationRegion = '';
     final dashProvider =
-    Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+        Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     final selectedRole = dashProvider.selectedEmployee;
 
     // Update region selection state
@@ -7113,8 +7137,8 @@ class AdminProvider with ChangeNotifier {
 
   // get count for region tab..........
 
-  int getCountForRegionForNotificationRegion(String regionName,
-      String? jobRole) {
+  int getCountForRegionForNotificationRegion(
+      String regionName, String? jobRole) {
     try {
       if (regionName == 'All') {
         if (jobRole == null || jobRole == 'All') {
@@ -7191,7 +7215,7 @@ class AdminProvider with ChangeNotifier {
       "NOTIFICATION_ID": notificationId,
       "NOTIFICATION_ROUTES_ID": selectedRouteIdForNotification,
       "NOTIFICATION_REGION_ID":
-      selectedRegionIdsForNotification, // Changed to list
+          selectedRegionIdsForNotification, // Changed to list
       "NOTIFICATION_REGION": _selectedNotificationRegions,
       "NOTIFICATION_JOB_ROLE": _selectedJobRoleNotification,
       "NOTIFICATION_ROUTES": _selectedNotificationRoutes,
@@ -7206,10 +7230,7 @@ class AdminProvider with ChangeNotifier {
     });
 
     // Log Collection,
-    String logId = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
+    String logId = DateTime.now().millisecondsSinceEpoch.toString();
     db
         .collection("NOTIFICATIONS")
         .doc(logId)
@@ -7223,10 +7244,10 @@ class AdminProvider with ChangeNotifier {
     getNotification();
   }
 
-  Future<void> deletedNotifications(String notificationId,
-      BuildContext context) async {
+  Future<void> deletedNotifications(
+      String notificationId, BuildContext context) async {
     var notificationData =
-    await db.collection("NOTIFICATIONS").doc(notificationId).get();
+        await db.collection("NOTIFICATIONS").doc(notificationId).get();
 
     if (notificationData.exists) {
       Map<String, dynamic> notificatios = notificationData.data()!;
@@ -7267,52 +7288,52 @@ class AdminProvider with ChangeNotifier {
 
   //TextEditingControllersFor Add Customer
   final TextEditingController streetNameControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController currentWeeklyConsumptionControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController customerNameControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController mainRoadControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController weeklyConsumptionControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController bottlePrizeControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController mobileNumberControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController landMarkControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController numberOfDispenserControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController whatsappNumberControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
 
   final TextEditingController emailControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController buildingNumberControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController floorControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController roomNumberControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController remarkControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController locatrionControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController buildingLocationControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
 
   final TextEditingController addNewRouteController = TextEditingController();
   final TextEditingController addNewRouteDescriptionController =
-  TextEditingController();
+      TextEditingController();
   TextEditingController jobRollNameController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
   final TextEditingController currentSupplierController =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController buildingNameControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
   final TextEditingController searchControllerForAddCustomer =
-  TextEditingController();
+      TextEditingController();
 
   int? customersCount;
 
@@ -7418,8 +7439,8 @@ class AdminProvider with ChangeNotifier {
 
     return _locationsList
         .where((location) =>
-    location.regionName == _selectedRegionForAddRoute &&
-        location.routeNo == _selectedRoute)
+            location.regionName == _selectedRegionForAddRoute &&
+            location.routeNo == _selectedRoute)
         .map((location) => location.locationName)
         .toList();
   }
@@ -7445,7 +7466,7 @@ class AdminProvider with ChangeNotifier {
 
   void getRegionsForAddRoute() {
     db.collection("REGIONS").get().then(
-          (value) {
+      (value) {
         if (value.docs.isNotEmpty) {
           regionList.clear();
           for (var element in value.docs) {
@@ -7461,7 +7482,7 @@ class AdminProvider with ChangeNotifier {
 
   String _getRegionId(String regionName) {
     final region = regionList.firstWhere(
-          (r) => r.regionName == regionName,
+      (r) => r.regionName == regionName,
       orElse: () => RegionModel('', '', false),
     );
     return region.regionId;
@@ -7493,12 +7514,12 @@ class AdminProvider with ChangeNotifier {
 
     return _buildingsList
         .where((building) =>
-    building.buldingRegion.trim().toLowerCase() ==
-        selectedRegionForAddRoute.trim().toLowerCase() &&
-        building.route.trim().toLowerCase() ==
-            selectedRouteForAddCustomer.trim().toLowerCase() &&
-        building.location.trim().toLowerCase() ==
-            selectedLocation.trim().toLowerCase())
+            building.buldingRegion.trim().toLowerCase() ==
+                selectedRegionForAddRoute.trim().toLowerCase() &&
+            building.route.trim().toLowerCase() ==
+                selectedRouteForAddCustomer.trim().toLowerCase() &&
+            building.location.trim().toLowerCase() ==
+                selectedLocation.trim().toLowerCase())
         .map((building) => building.buildingName)
         .toList();
   }
@@ -7506,7 +7527,7 @@ class AdminProvider with ChangeNotifier {
   Future<void> getCustomerTypes() async {
     try {
       final QuerySnapshot snapshot =
-      await db.collection("CUSTOMER_TYPES").get();
+          await db.collection("CUSTOMER_TYPES").get();
 
       if (snapshot.docs.isNotEmpty) {
         _customerTypes.clear();
@@ -7584,14 +7605,8 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> addRoute(String addedBy) async {
     String routeNumber = addNewRouteController.text.trim();
-    String routeId = 'Route${DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString()}';
-    String stockId = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
+    String routeId = 'Route${DateTime.now().millisecondsSinceEpoch.toString()}';
+    String stockId = DateTime.now().millisecondsSinceEpoch.toString();
     String regionId = '';
     for (RegionModel region in regionList) {
       if (region.regionName == _selectedRegionForAddRoute) {
@@ -7613,7 +7628,7 @@ class AdminProvider with ChangeNotifier {
     String filledBottleId = "";
     String emptyBottleId = "";
     final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
-    await db.collection("PRODUCTS").get();
+        await db.collection("PRODUCTS").get();
 
     for (var doc in productsSnapshot.docs) {
       final productMap = doc.data();
@@ -7641,7 +7656,7 @@ class AdminProvider with ChangeNotifier {
     await db.collection("STOCKS").doc(routeId).set(stockData);
     try {
       final QuerySnapshot<Map<String, dynamic>> snapshot =
-      await db.collection("PRODUCTS").get();
+          await db.collection("PRODUCTS").get();
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
           final productMap = element.data();
@@ -7722,8 +7737,7 @@ class AdminProvider with ChangeNotifier {
           .toList();
     }
     print(
-        'Filtered ${_filteredRoutes
-            .length} routes for region $_selectedRegionForAddCustomer');
+        'Filtered ${_filteredRoutes.length} routes for region $_selectedRegionForAddCustomer');
   }
 
   void updateRouteForAddCustomer(String newRoute) {
@@ -7776,8 +7790,7 @@ class AdminProvider with ChangeNotifier {
     }).toList();
 
     print(
-        'Filtered locations: ${_filteredLocations
-            .length} for region: $_selectedRegionForAddCustomer and route: $_selectedRoute');
+        'Filtered locations: ${_filteredLocations.length} for region: $_selectedRegionForAddCustomer and route: $_selectedRoute');
   }
 
   void _filterBuildings() {
@@ -7855,8 +7868,7 @@ class AdminProvider with ChangeNotifier {
 
     _filteredCustomers = filtered;
     print(
-        'Filtered ${_filteredCustomers
-            .length} customers for region: $_selectedRegionForAddCustomer, route: $_selectedRoute, enquiry by: $_selectedEnquiryBy');
+        'Filtered ${_filteredCustomers.length} customers for region: $_selectedRegionForAddCustomer, route: $_selectedRoute, enquiry by: $_selectedEnquiryBy');
   }
 
   void updateEnquiryBy(String value) {
@@ -7911,14 +7923,14 @@ class AdminProvider with ChangeNotifier {
             mobileNumbers: (data['CUSTOMER_PHONE_NUMBERS'] is List)
                 ? List<String>.from(data['CUSTOMER_PHONE_NUMBERS'])
                 : (data['CUSTOMER_PHONE_NUMBERS'] != null)
-                ? [data['CUSTOMER_PHONE_NUMBERS'].toString()]
-                : [],
+                    ? [data['CUSTOMER_PHONE_NUMBERS'].toString()]
+                    : [],
 
             whatsappNumber: (data['WHATSAPP_NUMBER'] is List)
                 ? List<String>.from(data['WHATSAPP_NUMBER'])
                 : (data['WHATSAPP_NUMBER'] != null)
-                ? [data['WHATSAPP_NUMBER'].toString()]
-                : [],
+                    ? [data['WHATSAPP_NUMBER'].toString()]
+                    : [],
 
             buildingName: data['BUILDING_NAME']?.toString() ?? '',
             buildingNumber: data['BUILDING_NUMBER']?.toString() ?? '',
@@ -7928,26 +7940,26 @@ class AdminProvider with ChangeNotifier {
             currentSupplier: data['CURRENT_SUPPLIER']?.toString() ?? '',
 
             weeklyConsumption:
-            int.tryParse(data['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
+                int.tryParse(data['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
             currentWeeklyConsumption: int.tryParse(
-                data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ??
+                    data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ??
                 0,
             bottlePrice:
-            double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
+                double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
             numberOfDispensers:
-            int.tryParse(data['NUMBER_OF_DISPENSER']?.toString() ?? '0') ??
-                0,
+                int.tryParse(data['NUMBER_OF_DISPENSER']?.toString() ?? '0') ??
+                    0,
 
             landMark: data['LAND_MARK']?.toString() ?? '',
             remark: data['REMARKS']?.toString() ?? '',
 
             isBachelor: data['BACHELOR']?.toString().toUpperCase() == 'YES',
             isExistingCustomer:
-            data['EXISTING_CUSTOMER']?.toString().toUpperCase() == 'YES',
+                data['EXISTING_CUSTOMER']?.toString().toUpperCase() == 'YES',
             doNotDisturb: data['DND_STATUS']?.toString().toUpperCase() == 'YES',
 
             addedDate:
-            (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+                (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
 
             buildingLocation: data['BUILDING_LOCATION']?.toString() ?? '',
             customerType: data['CUSTOMER_CATEGORY']?.toString() ?? '',
@@ -8116,9 +8128,7 @@ class AdminProvider with ChangeNotifier {
         throw Exception('Please select region and route first');
       }
 
-      final String customerId = 'CUST${DateTime
-          .now()
-          .millisecondsSinceEpoch}';
+      final String customerId = 'CUST${DateTime.now().millisecondsSinceEpoch}';
       final DateTime now = DateTime.now();
 
       final Map<String, dynamic> customerData = {
@@ -8236,9 +8246,7 @@ class AdminProvider with ChangeNotifier {
         return; // ❌ Stop here if duplicate
       }
 
-      final String customerId = 'CUST${DateTime
-          .now()
-          .millisecondsSinceEpoch}';
+      final String customerId = 'CUST${DateTime.now().millisecondsSinceEpoch}';
       final DateTime now = DateTime.now();
 
       final Map<String, dynamic> customerData = {
@@ -8360,7 +8368,7 @@ class AdminProvider with ChangeNotifier {
 
       // Update in local list
       final index =
-      _customersList.indexWhere((c) => c.customerId == customerId);
+          _customersList.indexWhere((c) => c.customerId == customerId);
       if (index != -1) {
         final oldCustomer = _customersList[index];
         _customersList[index] = CustomerDetails(
@@ -8472,7 +8480,7 @@ class AdminProvider with ChangeNotifier {
   List<String> getSupplierNames() {
     return _suppliersList
         .map((supplier) =>
-        supplier.SupplierName.trim()) // remove leading/trailing spaces
+            supplier.SupplierName.trim()) // remove leading/trailing spaces
         .where((name) => name.isNotEmpty) // filter out empty names
         .toList();
   }
@@ -8500,7 +8508,7 @@ class AdminProvider with ChangeNotifier {
 
   void editJobRollForAdmin(BuildContext context, String jobRollId) {
     db.collection("JOBROLLS").doc(jobRollId).get().then(
-          (value) {
+      (value) {
         Map<dynamic, dynamic> region = value.data() as Map;
         if (value.exists) {
           jobRollNameController.text = region["JOBROLL_TITLE"].toString();
@@ -8512,7 +8520,7 @@ class AdminProvider with ChangeNotifier {
 
   void getJobRollForAdmin() {
     db.collection("JOBROLLS").get().then(
-          (value) {
+      (value) {
         if (value.docs.isNotEmpty) {
           jobRollModelList.clear();
           // print("Fetched Job Roles from Firebase");
@@ -8559,10 +8567,7 @@ class AdminProvider with ChangeNotifier {
     HashMap<String, Object> addJobRoll = HashMap();
 
     if (from == "NEW") {
-      id = 'JOBROLL${DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString()}';
+      id = 'JOBROLL${DateTime.now().microsecondsSinceEpoch.toString()}';
       addJobRoll["JOBROLL_ID"] = "R" + id;
       addJobRoll["ADDED_DATE"] = DateTime.now();
     }
@@ -8574,7 +8579,7 @@ class AdminProvider with ChangeNotifier {
         .doc(id)
         .set(addJobRoll, SetOptions(merge: true))
         .then(
-          (value) {
+      (value) {
         if (from == "NEW") {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text("Successfully Added New Job Role"),
@@ -8612,10 +8617,7 @@ class AdminProvider with ChangeNotifier {
       }
 
       String locationId =
-          'LOC${DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString()}';
+          'LOC${DateTime.now().millisecondsSinceEpoch.toString()}';
 
       Map<String, dynamic> locationData = {
         "LOCATION_ID": locationId,
@@ -8682,7 +8684,7 @@ class AdminProvider with ChangeNotifier {
       currentSupplierList.clear();
 
       final QuerySnapshot querySnapshot =
-      await db.collection("SUPPLIERS").get();
+          await db.collection("SUPPLIERS").get();
       if (querySnapshot.docs.isNotEmpty) {
         currentSupplierList = querySnapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
@@ -8694,10 +8696,7 @@ class AdminProvider with ChangeNotifier {
 
         // filter out empty or whitespace-only names
         filteredCurrentSupplierList = currentSupplierList
-            .where((supplier) =>
-        supplier.SupplierName
-            .trim()
-            .isNotEmpty)
+            .where((supplier) => supplier.SupplierName.trim().isNotEmpty)
             .toList();
         print("iufhibhfdibhif" + filteredCurrentSupplierList.length.toString());
 
@@ -8775,7 +8774,8 @@ class AdminProvider with ChangeNotifier {
   }
 
   ///addCustomer Complaint
-  Future<void> addCustomerComplaint(String userId,
+  Future<void> addCustomerComplaint(
+      String userId,
       String userName,
       List<String> selectedComplaints,
       String bottleType,
@@ -8783,10 +8783,7 @@ class AdminProvider with ChangeNotifier {
       String complaintDetails,
       {Map<String, dynamic>? additionalData}) async {
     String complaintId =
-        'Complaint${DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString()}';
+        'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
 
     // Create the complaint data map
     Map<String, dynamic> complaintData = {
@@ -8832,12 +8829,12 @@ class AdminProvider with ChangeNotifier {
     }
 
     DocumentSnapshot customerDoc =
-    await db.collection("CUSTOMERS").doc(userId).get();
+        await db.collection("CUSTOMERS").doc(userId).get();
 
     if (!customerDoc.exists) {}
 
     Map<String, dynamic> customerData =
-    customerDoc.data() as Map<String, dynamic>;
+        customerDoc.data() as Map<String, dynamic>;
 
     // Retrieve forwarded user details from SharedPreferences
     final prefs = await SharedPreferences.getInstance();
@@ -8878,10 +8875,7 @@ class AdminProvider with ChangeNotifier {
       'CUSTOMER_STATUS': "PENDING",
       'ADDED_ADMIN_TYPE': type,
     };
-    String key = DateTime
-        .now()
-        .microsecondsSinceEpoch
-        .toString();
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
     db
         .collection("CUSTOMER_LOGS")
         .doc(key)
@@ -8915,7 +8909,7 @@ class AdminProvider with ChangeNotifier {
         String customerId = map["CUSTOMER_ID"] ?? "-";
         String customerName = map["CUSTOMER_NAME"] ?? "-";
         List<String> complaintTypes =
-        List<String>.from(map["COMPLAINT_TYPES"] ?? []);
+            List<String>.from(map["COMPLAINT_TYPES"] ?? []);
         String bottleType = map["BOTTLE_TYPE"] ?? "-";
         int bottleCount = map["BOTTLE_COUNT"] ?? 0;
         String complaintDetails = map["COMPLAINT_DETAILS"] ?? "-";
@@ -8935,29 +8929,29 @@ class AdminProvider with ChangeNotifier {
         if (bottleType == 'Water Quality' &&
             map.containsKey('WATER_QUALITY_ISSUES')) {
           waterQualityIssues =
-          List<String>.from(map["WATER_QUALITY_ISSUES"] ?? []);
+              List<String>.from(map["WATER_QUALITY_ISSUES"] ?? []);
         } else if (bottleType == 'Bottle Quality' &&
             map.containsKey('BOTTLE_QUALITY_ISSUES')) {
           bottleQualityIssues =
-          List<String>.from(map["BOTTLE_QUALITY_ISSUES"] ?? []);
+              List<String>.from(map["BOTTLE_QUALITY_ISSUES"] ?? []);
         } else if (bottleType == 'Delivery Problems' &&
             map.containsKey('DELIVERY_PROBLEMS')) {
           deliveryProblems = List<String>.from(map["DELIVERY_PROBLEMS"] ?? []);
         } else if (bottleType == 'Salesman Behavior' &&
             map.containsKey('SALESMAN_BEHAVIOR_ISSUES')) {
           salesmanBehavior =
-          List<String>.from(map["SALESMAN_BEHAVIOR_ISSUES"] ?? []);
+              List<String>.from(map["SALESMAN_BEHAVIOR_ISSUES"] ?? []);
         } else if (bottleType == 'Subscription Issues' &&
             map.containsKey('SUBSCRIPTION_ISSUES')) {
           subscriptionIssues =
-          List<String>.from(map["SUBSCRIPTION_ISSUES"] ?? []);
+              List<String>.from(map["SUBSCRIPTION_ISSUES"] ?? []);
         } else if (bottleType == 'Cooler Problems' &&
             map.containsKey('COOLER_PROBLEMS')) {
           coolerProblems = List<String>.from(map["COOLER_PROBLEMS"] ?? []);
         } else if (bottleType == 'Bottle Dispenser Issues' &&
             map.containsKey('BOTTLE_DISPENSER_ISSUES')) {
           bottleDispenserIssues =
-          List<String>.from(map["BOTTLE_DISPENSER_ISSUES"] ?? []);
+              List<String>.from(map["BOTTLE_DISPENSER_ISSUES"] ?? []);
         }
 
         CustomerComplaintModel complaintModel = CustomerComplaintModel(
@@ -9075,7 +9069,7 @@ class AdminProvider with ChangeNotifier {
 
       // Fetch staff data
       DocumentSnapshot staffDoc =
-      await db.collection("STAFF_DETAILS").doc(staffId).get();
+          await db.collection("STAFF_DETAILS").doc(staffId).get();
       if (!staffDoc.exists) {
         debugPrint('Staff $staffId not found');
         return false;
@@ -9107,10 +9101,7 @@ class AdminProvider with ChangeNotifier {
       };
 
       // Use timestamp as unique document ID if not already set
-      String key = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String key = DateTime.now().millisecondsSinceEpoch.toString();
 
       // Write ticket data to both collections
 
@@ -9168,7 +9159,7 @@ class AdminProvider with ChangeNotifier {
 
         // Inclusive range check: orderDate >= fromDate AND orderDate <= toDate
         dateMatch = (orderDate.isAtSameMomentAs(fromDate) ||
-            orderDate.isAfter(fromDate)) &&
+                orderDate.isAfter(fromDate)) &&
             (orderDate.isAtSameMomentAs(toDate) || orderDate.isBefore(toDate));
       } else if (fromPhoneOrderDate != null) {
         // Only from date is set
@@ -9190,14 +9181,10 @@ class AdminProvider with ChangeNotifier {
 
       print('Order: ${order.customerName} - ${order.dateTime}');
       print('Matches: '
-          'Status=$statusMatch (selected: $selectedStatus, order: ${order
-          .phoneOrderStatus}), '
-          'Region=$regionMatch (selected: $selectedCitys, order: ${order
-          .region}), '
-          'Route=$routeMatch (selected: "$_selectedRouteNoPhoneOrder", route: "${order
-          .route}"), '
-          'Date=$dateMatch (order date: ${DateTime(
-          order.dateTime.year, order.dateTime.month, order.dateTime.day)}, '
+          'Status=$statusMatch (selected: $selectedStatus, order: ${order.phoneOrderStatus}), '
+          'Region=$regionMatch (selected: $selectedCitys, order: ${order.region}), '
+          'Route=$routeMatch (selected: "$_selectedRouteNoPhoneOrder", route: "${order.route}"), '
+          'Date=$dateMatch (order date: ${DateTime(order.dateTime.year, order.dateTime.month, order.dateTime.day)}, '
           'from: $fromPhoneOrderDate, to: $toPhoneOrderDate)');
 
       return statusMatch && regionMatch && dateMatch && routeMatch;
@@ -9295,10 +9282,9 @@ class AdminProvider with ChangeNotifier {
     if (query.isEmpty) {
       // If search query is empty, restore the original list
       filterAdminPhoneOrdersList =
-      List<PhoneOrderModelAdmin>.from(adminPhoneOrdersList);
+          List<PhoneOrderModelAdmin>.from(adminPhoneOrdersList);
       print(
-          'Restored original list with ${filterAdminPhoneOrdersList
-              .length} items');
+          'Restored original list with ${filterAdminPhoneOrdersList.length} items');
     } else {
       // Filter the list based on the query
       filterAdminPhoneOrdersList = adminPhoneOrdersList.where((enquiry) {
@@ -9313,8 +9299,7 @@ class AdminProvider with ChangeNotifier {
             buildingName.contains(queryLower);
       }).toList();
       print(
-          'Filtered list to ${filterAdminPhoneOrdersList
-              .length} items for query: $query');
+          'Filtered list to ${filterAdminPhoneOrdersList.length} items for query: $query');
     }
     notifyListeners(); // Update the UI
   }
@@ -9346,10 +9331,7 @@ class AdminProvider with ChangeNotifier {
     isRefreshingPhoneOrders = true;
     print("Region list length: ${regionList.length}");
     print(
-        "Unique region count: ${regionList
-            .map((r) => r.regionName)
-            .toSet()
-            .length}");
+        "Unique region count: ${regionList.map((r) => r.regionName).toSet().length}");
 
     setSelectedCityIndex(0, 'Pending');
     _selectedRouteNoPhoneOrder = '';
@@ -9365,8 +9347,8 @@ class AdminProvider with ChangeNotifier {
     });
   }
 
-  Future<void> fetchAndExportAllFilteredStaff(String selectedRegion,
-      String selectedRole) async {
+  Future<void> fetchAndExportAllFilteredStaff(
+      String selectedRegion, String selectedRole) async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
@@ -9381,7 +9363,7 @@ class AdminProvider with ChangeNotifier {
 
       final List<StaffDetailsClass> allStaff = snapshot.docs
           .map((doc) =>
-          StaffDetailsClass.fromMap(doc.data() as Map<String, dynamic>))
+              StaffDetailsClass.fromMap(doc.data() as Map<String, dynamic>))
           .toList();
 
       exportStaffExcel(allStaff);
@@ -9517,11 +9499,9 @@ class AdminProvider with ChangeNotifier {
 
     // Date filter row
     customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value =
-    'Date Range: ${fromPhoneOrderDate != null ? '${DateFormat('dd/MM/yyyy')
-        .format(fromPhoneOrderDate!)} - ${DateFormat('dd/MM/yyyy').format(
-        toPhoneOrderDate!)}' : 'All Dates'}';
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+            .value =
+        'Date Range: ${fromPhoneOrderDate != null ? '${DateFormat('dd/MM/yyyy').format(fromPhoneOrderDate!)} - ${DateFormat('dd/MM/yyyy').format(toPhoneOrderDate!)}' : 'All Dates'}';
 
     // Header row
     final headers = [
@@ -9632,11 +9612,9 @@ class AdminProvider with ChangeNotifier {
 
       // Date filter row
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-          .value =
-      'Date Range: ${fromPhoneOrderDate != null ? '${DateFormat('dd/MM/yyyy')
-          .format(fromPhoneOrderDate!)} - ${DateFormat('dd/MM/yyyy').format(
-          toPhoneOrderDate!)}' : 'All Dates'}';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+              .value =
+          'Date Range: ${fromPhoneOrderDate != null ? '${DateFormat('dd/MM/yyyy').format(fromPhoneOrderDate!)} - ${DateFormat('dd/MM/yyyy').format(toPhoneOrderDate!)}' : 'All Dates'}';
 
       // Header row
       final headers = [
@@ -9717,9 +9695,7 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> _downloadForWeb(List<int> bytes) async {
     // Generate unique filename to avoid caching issues
-    final timestamp = DateTime
-        .now()
-        .millisecondsSinceEpoch;
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
     final fileName = 'phoneorder_report_$timestamp.xlsx';
 
     // Create blob
@@ -9778,7 +9754,7 @@ class AdminProvider with ChangeNotifier {
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       final querySnapshot;
@@ -9786,11 +9762,11 @@ class AdminProvider with ChangeNotifier {
 
       querySnapshot = await db
           .collection("PHONE_ORDERS")
-      // .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
-      // .where(dateField, isGreaterThanOrEqualTo: firstDate)
+          // .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
+          // .where(dateField, isGreaterThanOrEqualTo: firstDate)
           .orderBy("ADDED_DATE", descending: true)
-      // .where(dateField, isLessThanOrEqualTo: endDate)
-      // .orderBy(dateField, descending: true)
+          // .where(dateField, isLessThanOrEqualTo: endDate)
+          // .orderBy(dateField, descending: true)
           .get();
 
       print("Fetched ${querySnapshot.docs.length} orders");
@@ -9914,12 +9890,9 @@ class AdminProvider with ChangeNotifier {
           order.route == _selectedRouteNoPhoneOrder;
       print('Order: ${order.toString()}');
       print('Matches: '
-          'Status=$statusMatch (selected: $selectedStatus, order: ${order
-          .phoneOrderStatus}), '
-          'Region=$regionMatch (selected: $selectedCitys, order: ${order
-          .region}), '
-          'Region=$routeMatch (selected: $selectedCitys, route: ${order
-          .route}), '
+          'Status=$statusMatch (selected: $selectedStatus, order: ${order.phoneOrderStatus}), '
+          'Region=$regionMatch (selected: $selectedCitys, order: ${order.region}), '
+          'Region=$routeMatch (selected: $selectedCitys, route: ${order.route}), '
           'Date=$dateMatch (order: ${order.dateTime})');
 
       return statusMatch && regionMatch && dateMatch && routeMatch;
@@ -9927,8 +9900,7 @@ class AdminProvider with ChangeNotifier {
 
     print('Filtered orders count: ${filterAdminPhoneOrdersList.length}');
     print(
-        'Filtered orders: ${filterAdminPhoneOrdersList.map((o) => o.toString())
-            .toList()}');
+        'Filtered orders: ${filterAdminPhoneOrdersList.map((o) => o.toString()).toList()}');
     notifyListeners();
   }
 
@@ -9968,8 +9940,8 @@ class AdminProvider with ChangeNotifier {
 
     filterAdminPhoneOrdersList = adminPhoneOrdersList
         .where((order) =>
-    order.phoneOrderStatus.toString().toUpperCase() ==
-        status.toUpperCase())
+            order.phoneOrderStatus.toString().toUpperCase() ==
+            status.toUpperCase())
         .toList();
     print(filterAdminPhoneOrdersList.length.toString() + "tefdfdgdg");
     notifyListeners();
@@ -10005,7 +9977,7 @@ class AdminProvider with ChangeNotifier {
     if (selectedCity != "All") {
       filteredList = filteredList
           .where((order) =>
-      order.region.toLowerCase() == selectedCity.toLowerCase())
+              order.region.toLowerCase() == selectedCity.toLowerCase())
           .toList();
     }
 
@@ -10013,8 +9985,8 @@ class AdminProvider with ChangeNotifier {
     if (selectedStatus != "All") {
       filteredList = filteredList
           .where((order) =>
-      order.phoneOrderStatus.toLowerCase() ==
-          selectedStatus.toLowerCase())
+              order.phoneOrderStatus.toLowerCase() ==
+              selectedStatus.toLowerCase())
           .toList();
     }
 
@@ -10042,7 +10014,7 @@ class AdminProvider with ChangeNotifier {
         Map<dynamic, dynamic> map = ee.data() as Map;
         // if (ee.id == '1742612216242') {
         String? base64 =
-        await convertImageToBase64New(map['STAFF_IMAGE'].toString());
+            await convertImageToBase64New(map['STAFF_IMAGE'].toString());
         HashMap<String, Object> mapppppp = HashMap();
         log((base64 ?? 'null') + ' FRELKMFERLF');
         mapppppp['STAFF_IMAGE_BASE64'] = base64.toString();
@@ -10119,10 +10091,9 @@ class AdminProvider with ChangeNotifier {
     if (query.isEmpty) {
       // If search query is empty, restore the original list
       filteradminViewRoutesList =
-      List<AdminViewRoutesModel>.from(adminViewRoutesList);
+          List<AdminViewRoutesModel>.from(adminViewRoutesList);
       print(
-          'Restored original list with ${filteradminViewRoutesList
-              .length} items');
+          'Restored original list with ${filteradminViewRoutesList.length} items');
     } else {
       // Filter the list based on the query
       filteradminViewRoutesList = adminViewRoutesList.where((route) {
@@ -10137,8 +10108,7 @@ class AdminProvider with ChangeNotifier {
             buildingName.contains(queryLower);
       }).toList();
       print(
-          'Filtered list to ${filteradminViewRoutesList
-              .length} items for query: $query');
+          'Filtered list to ${filteradminViewRoutesList.length} items for query: $query');
     }
     notifyListeners(); // Update the UI
   }
@@ -10157,7 +10127,7 @@ class AdminProvider with ChangeNotifier {
       int fetchLimit = isInitial ? 5 : 10;
 
       Query query =
-      db.collection('ROUTES').orderBy('ADDED_DATE', descending: true);
+          db.collection('ROUTES').orderBy('ADDED_DATE', descending: true);
 
       if (regionId != null && regionId.isNotEmpty) {
         query = query.where('REGION_ID', isEqualTo: regionId);
@@ -10180,7 +10150,7 @@ class AdminProvider with ChangeNotifier {
 
         await Future.wait(routeSnapshot.docs.map((routeDoc) async {
           Map<String, dynamic> routeData =
-          routeDoc.data() as Map<String, dynamic>;
+              routeDoc.data() as Map<String, dynamic>;
           String regionIdFromDoc = routeData['REGION_ID'];
           String routeno = routeData['ROUTE_NO'];
 
@@ -10257,8 +10227,7 @@ class AdminProvider with ChangeNotifier {
     }).toList();
 
     print(
-        'Searched in ${filteradminViewRoutesList
-            .length} items, found ${filteradminViewRoutesList.length} results');
+        'Searched in ${filteradminViewRoutesList.length} items, found ${filteradminViewRoutesList.length} results');
 
     notifyListeners();
   }
@@ -10284,7 +10253,7 @@ class AdminProvider with ChangeNotifier {
       routeLastDocument = null;
 
       Query baseQuery =
-      db.collection('ROUTES').orderBy('ADDED_DATE', descending: true);
+          db.collection('ROUTES').orderBy('ADDED_DATE', descending: true);
 
       // Create count query first (without limit)
       Query countQuery = baseQuery;
@@ -10451,8 +10420,7 @@ class AdminProvider with ChangeNotifier {
     filteradminViewRoutesList = [...adminViewRoutesList];
     print("Final adminViewRoutesList length: ${adminViewRoutesList.length}");
     print(
-        "Final filteradminViewRoutesList length: ${filteradminViewRoutesList
-            .length}");
+        "Final filteradminViewRoutesList length: ${filteradminViewRoutesList.length}");
 
     notifyListeners();
   }
@@ -10460,9 +10428,9 @@ class AdminProvider with ChangeNotifier {
   void searchRouteList(String query) {
     filteradminViewRoutesList = adminViewRoutesList
         .where((route) =>
-    route.routeName.toLowerCase().contains(query.toLowerCase()) ||
-        route.routeNo.toLowerCase().contains(query.toLowerCase()) ||
-        route.regionName.toLowerCase().contains(query.toLowerCase()))
+            route.routeName.toLowerCase().contains(query.toLowerCase()) ||
+            route.routeNo.toLowerCase().contains(query.toLowerCase()) ||
+            route.regionName.toLowerCase().contains(query.toLowerCase()))
         .toList();
 
     // Reset page for filtered list
@@ -10573,13 +10541,13 @@ class AdminProvider with ChangeNotifier {
   Future<void> fetchStaffData(String regionId, String routeNo) async {
     drivers = await getStaffNamesByRole('', "Driver", routeNo);
     SalesExecutive =
-    await getStaffNamesByRole(regionId, "Sales Executive", routeNo);
+        await getStaffNamesByRole(regionId, "Sales Executive", routeNo);
     Salesman = await getStaffNamesByRole(regionId, "Salesman", routeNo);
     notifyListeners();
   }
 
-  Future<List<dynamic>> getStaffNamesByRole(String regionId, String role,
-      String routeno) async {
+  Future<List<dynamic>> getStaffNamesByRole(
+      String regionId, String role, String routeno) async {
     final staffSnapshot = await db
         .collection('STAFF_DETAILS')
         .where('STAFF_REGION_ID', isEqualTo: regionId)
@@ -10608,6 +10576,16 @@ class AdminProvider with ChangeNotifier {
     }).toList();
   }
 
+  List<String> buildingList = [];
+  Future<void> fetchBuildingList(String region, String route) async {
+    final result = await getbuildingList(region, route);
+
+    // Safely cast the result to List<String>
+    buildingList = result.map((e) => e.toString()).toList();
+
+    notifyListeners();
+  }
+
   Future<List<dynamic>> getbuildingList(String regionId, String routeno) async {
     final buildingSnapshot = await db
         .collection('BUILDINGS')
@@ -10625,8 +10603,8 @@ class AdminProvider with ChangeNotifier {
     }).toList();
   }
 
-  Future<List<dynamic>> getCustomersList(String regionId,
-      String routeno) async {
+  Future<List<dynamic>> getCustomersList(
+      String regionId, String routeno) async {
     final buildingSnapshot = await db
         .collection('CUSTOMERS')
         .where('REGION_ID', isEqualTo: regionId)
@@ -10646,8 +10624,8 @@ class AdminProvider with ChangeNotifier {
   List<CustomerModel> buildingNames = [];
   Map<String, List<CustomerModel>> floorsByBuilding = {};
 
-  Future<List<CustomerModel>> getbuildingsnames(String routeno,
-      String regionId) async {
+  Future<List<CustomerModel>> getbuildingsnames(
+      String routeno, String regionId) async {
     print('Fetching buildings for routeNo: $routeno, regionId: $regionId');
     try {
       // Clear previous data
@@ -10678,8 +10656,7 @@ class AdminProvider with ChangeNotifier {
           // Double-check routeNo to ensure data consistency
           if (customer.routeNumber != routeno) {
             print(
-                'Skipping customer with mismatched routeNo: ${customer
-                    .routeNumber}');
+                'Skipping customer with mismatched routeNo: ${customer.routeNumber}');
             continue;
           }
 
@@ -10706,9 +10683,7 @@ class AdminProvider with ChangeNotifier {
         print('Building Names List:');
         buildingNames.forEach((customer) {
           print(
-              'Building ID: ${customer.buildingId ??
-                  'N/A'}, Building Name: ${customer.buildingName ??
-                  'N/A'}, Route: ${customer.routeNumber ?? 'N/A'}');
+              'Building ID: ${customer.buildingId ?? 'N/A'}, Building Name: ${customer.buildingName ?? 'N/A'}, Route: ${customer.routeNumber ?? 'N/A'}');
         });
       } else {
         print('No building names found for routeNo: $routeno');
@@ -10773,7 +10748,7 @@ class AdminProvider with ChangeNotifier {
     print("Filtering with routeNo: $routeNo");
 
     final RouteDetails? selectedRoute = routeDetailsList.firstWhere(
-          (e) => e.routeNo.trim() == routeNo.trim(),
+      (e) => e.routeNo.trim() == routeNo.trim(),
       orElse: () => null as RouteDetails,
     );
 
@@ -10825,8 +10800,7 @@ class AdminProvider with ChangeNotifier {
     ];
 
     print(
-        "Filtered result with full details: ${filteradminViewRoutesList
-            .length}");
+        "Filtered result with full details: ${filteradminViewRoutesList.length}");
     notifyListeners();
   }
 
@@ -10838,11 +10812,13 @@ class AdminProvider with ChangeNotifier {
   List<ServiceAgreementModelForAdmin> serviceAgreementsByAdmin = [];
   List<ServiceAgreementModelForAdmin> filterserviceAgreementsByAdmin = [];
 
-  Future<void> fetchServiceAgreementsForAdmin(String addedByRegion,
-      String addedRoute,
-      String agreementType,
-      DateTime startDate,
-      DateTime endDate,) async {
+  Future<void> fetchServiceAgreementsForAdmin(
+    String addedByRegion,
+    String addedRoute,
+    String agreementType,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
     print("serviceagreemnet function called");
     try {
       // Clear existing data
@@ -10851,9 +10827,9 @@ class AdminProvider with ChangeNotifier {
 
       // Normalize dates to start and end of the day (July 23, 2025)
       DateTime normalizedStartDate =
-      DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+          DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
       DateTime normalizedEndDate =
-      DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
+          DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
 
       print(
           "Fetching for date range: $normalizedStartDate to $normalizedEndDate");
@@ -10921,8 +10897,7 @@ class AdminProvider with ChangeNotifier {
             roomNumber: map["ROOM_NUMBER"] ?? '',
             route: map["ROUTE_NUMBER"] ?? '',
             floor: map["FLOOR"] ?? '',
-            addedDate: (map["ADDED_BY_DATE"] as Timestamp)
-                .toDate(),
+            addedDate: (map["ADDED_BY_DATE"] as Timestamp).toDate(),
             // Ensure Timestamp
             fiveGallonBottle: fiveGallonBottle,
             products: products,
@@ -10964,7 +10939,7 @@ class AdminProvider with ChangeNotifier {
               "Processing REGION_ID: ${detailsMap['REGION_ID']}, REGION_NAME: ${detailsMap['REGION_NAME']}");
 
           String noOfRoutes =
-          await regionWiseTotalRoutes(detailsMap['REGION_ID']);
+              await regionWiseTotalRoutes(detailsMap['REGION_ID']);
           print("Routes for REGION_ID ${detailsMap['REGION_ID']}: $noOfRoutes");
 
           if (!allRegionsList
@@ -10978,16 +10953,14 @@ class AdminProvider with ChangeNotifier {
               ),
             );
             print(
-                "Added REGION_ID ${detailsMap['REGION_ID']} to allRegionsList. Current length: ${allRegionsList
-                    .length}");
+                "Added REGION_ID ${detailsMap['REGION_ID']} to allRegionsList. Current length: ${allRegionsList.length}");
           } else {
             print(
                 "REGION_ID ${detailsMap['REGION_ID']} already exists in allRegionsList, skipping.");
           }
         }
         print(
-            "All regions processed. Final list length: ${allRegionsList
-                .length}");
+            "All regions processed. Final list length: ${allRegionsList.length}");
         notifyListeners(); // ✅ Add this after the loop
       } else {
         print("No regions found in Firestore.");
@@ -11071,7 +11044,7 @@ class AdminProvider with ChangeNotifier {
 
   void filterFOCByDate({required bool isPending}) {
     final list =
-    isPending ? adminPendingFocDetailsList : adminApprovedFocDetailsList;
+        isPending ? adminPendingFocDetailsList : adminApprovedFocDetailsList;
 
     if (fromFOCDate == null || toFOCDate == null) {
       // If no date is selected, show all
@@ -11084,22 +11057,16 @@ class AdminProvider with ChangeNotifier {
 
     // Normalize from (start of day) and to (end of day)
     final start =
-    DateTime(fromFOCDate!.year, fromFOCDate!.month, fromFOCDate!.day);
+        DateTime(fromFOCDate!.year, fromFOCDate!.month, fromFOCDate!.day);
     final end = DateTime(
-        toFOCDate!.year,
-        toFOCDate!.month,
-        toFOCDate!.day,
-        23,
-        59,
-        59,
-        999);
+        toFOCDate!.year, toFOCDate!.month, toFOCDate!.day, 23, 59, 59, 999);
 
     final filtered = list.where((item) {
       final requestDate =
-      DateTime.fromMillisecondsSinceEpoch(item.requestDateMilli!);
+          DateTime.fromMillisecondsSinceEpoch(item.requestDateMilli!);
 
       return requestDate
-          .isAfter(start.subtract(const Duration(milliseconds: 1))) &&
+              .isAfter(start.subtract(const Duration(milliseconds: 1))) &&
           requestDate.isBefore(end.add(const Duration(milliseconds: 1)));
     }).toList();
 
@@ -11126,13 +11093,13 @@ class AdminProvider with ChangeNotifier {
     if (selectedCategoryfordate == 'Pending') {
       filteradminPendingFocDetailsList =
           adminPendingFocDetailsList.where((item) {
-            return _focSearchMatch(item, lowerQuery);
-          }).toList();
+        return _focSearchMatch(item, lowerQuery);
+      }).toList();
     } else {
       filteradminApprovedFocDetailsList =
           adminApprovedFocDetailsList.where((item) {
-            return _focSearchMatch(item, lowerQuery);
-          }).toList();
+        return _focSearchMatch(item, lowerQuery);
+      }).toList();
     }
 
     notifyListeners();
@@ -11170,12 +11137,9 @@ class AdminProvider with ChangeNotifier {
 
     // Date filter row
     customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value =
-    'Date Range: ${fromFOCDate != null
-        ? '${DateFormat('dd/MM/yyyy').format(fromFOCDate!)} - ${DateFormat(
-        'dd/MM/yyyy').format(toFOCDate!)}'
-        : 'All Dates'}';
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+            .value =
+        'Date Range: ${fromFOCDate != null ? '${DateFormat('dd/MM/yyyy').format(fromFOCDate!)} - ${DateFormat('dd/MM/yyyy').format(toFOCDate!)}' : 'All Dates'}';
 
     // Header row
     final headers = [
@@ -11265,12 +11229,9 @@ class AdminProvider with ChangeNotifier {
 
     // Date filter row
     customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value =
-    'Date Range: ${fromFOCDate != null
-        ? '${DateFormat('dd/MM/yyyy').format(fromFOCDate!)} - ${DateFormat(
-        'dd/MM/yyyy').format(toFOCDate!)}'
-        : 'All Dates'}';
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+            .value =
+        'Date Range: ${fromFOCDate != null ? '${DateFormat('dd/MM/yyyy').format(fromFOCDate!)} - ${DateFormat('dd/MM/yyyy').format(toFOCDate!)}' : 'All Dates'}';
 
     // Header row
     final headers = [
@@ -11359,7 +11320,7 @@ class AdminProvider with ChangeNotifier {
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       // Query FOC_REQUESTS collection with date filter
@@ -11367,8 +11328,8 @@ class AdminProvider with ChangeNotifier {
           .collection("FOC_REQUESTS")
           .where('STATUS', isEqualTo: 'PENDING')
           .orderBy('REQUEST_DATE', descending: true)
-      // .where('REQUEST_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(firstDate))
-      // .where('REQUEST_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          // .where('REQUEST_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(firstDate))
+          // .where('REQUEST_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
 
       print("Fetched ${querySnapshot.docs.length} FOC requests");
@@ -11419,7 +11380,7 @@ class AdminProvider with ChangeNotifier {
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       // Query FOC_REQUESTS collection with date filter
@@ -11427,8 +11388,8 @@ class AdminProvider with ChangeNotifier {
           .collection("FOC_REQUESTS")
           .where('STATUS', isEqualTo: 'APPROVED')
           .orderBy('APPROVED_TIME', descending: true)
-      // .where('REQUEST_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(firstDate))
-      // .where('REQUEST_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          // .where('REQUEST_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(firstDate))
+          // .where('REQUEST_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
 
       print("Fetched ${querySnapshot.docs.length} FOC requests");
@@ -11470,13 +11431,14 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> changeApproveOfFocRequestAdmin(String id,
-      String addedById,
-      String addedByName,
-      String addedByPhone,
-      BuildContext context, {
-        int bottleCount = 0, // Optional parameter with default value
-      }) async {
+  Future<void> changeApproveOfFocRequestAdmin(
+    String id,
+    String addedById,
+    String addedByName,
+    String addedByPhone,
+    BuildContext context, {
+    int bottleCount = 0, // Optional parameter with default value
+  }) async {
     try {
       print("Updating FOC request with ID: $id");
       await FirebaseFirestore.instance
@@ -11510,7 +11472,6 @@ class AdminProvider with ChangeNotifier {
   int customersDocCount = 0;
   bool isUsingAlgolia = false;
 
-
   bool hasActiveFilters({
     String? queryText,
     String? regionQuery,
@@ -11534,13 +11495,8 @@ class AdminProvider with ChangeNotifier {
       dsrBottlesQuery,
       fromDate,
       toDate,
-    ].any((e) =>
-    e != null && e
-        .toString()
-        .trim()
-        .isNotEmpty);
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
-
 
   void _processFetchedDataForCustomers(List<CustomerReportModel> results) {
     customersReportList = results;
@@ -11607,8 +11563,8 @@ class AdminProvider with ChangeNotifier {
           toDate: toDate,
           page: 0,
         );
-        assignSerialNumbers(
-            results, start: customersCurrentPageIndex * customersPageSize + 1);
+        assignSerialNumbers(results,
+            start: customersCurrentPageIndex * customersPageSize + 1);
         _processFetchedDataForCustomers(results);
       }
     } catch (e, st) {
@@ -11619,17 +11575,19 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-
-  Future<void> fetchCustomersReportAtPage(int pageIndex, {
+  Future<void> fetchCustomersReportAtPage(
+    int pageIndex, {
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
     String? customerTypeQuery,
     String? serviceDayQuery,
     String? statusQuery,
-    String? routeNumber, String? dsrBottlesQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
     DateTime? fromDate,
-    DateTime? toDate,}) async {
+    DateTime? toDate,
+  }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
 
@@ -11650,7 +11608,9 @@ class AdminProvider with ChangeNotifier {
         fromDate: fromDate,
         toDate: toDate,
       );
-      assignSerialNumbers(results, start: pageIndex * customersPageSize + 1,
+      assignSerialNumbers(
+        results,
+        start: pageIndex * customersPageSize + 1,
       );
       customersCurrentPageIndex = pageIndex;
 
@@ -11675,8 +11635,6 @@ class AdminProvider with ChangeNotifier {
     apiKey: 'd0a20899f1be38ea6ce4d1e6fb5b2d2a',
   );
 
-
-
   Future<List<CustomerReportModel>> searchAllCustomers({
     String? queryText,
     String? regionQuery,
@@ -11686,6 +11644,9 @@ class AdminProvider with ChangeNotifier {
     String? statusQuery,
     String? routeNumber,
     String? dsrBottlesQuery,
+    String? building,
+    String? location,
+    String? salesManQuery,
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
@@ -11693,22 +11654,46 @@ class AdminProvider with ChangeNotifier {
     try {
       //  Step 1: Build filters
       final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
-        'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == "Sales Executive") ? null : salesExecutiveQuery,
-        'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
-        'DELIVERY_DAY': (serviceDayQuery == null || serviceDayQuery == "Service Day") ? null : serviceDayQuery,
-        'CUSTOMER_STATUS': (statusQuery == null || statusQuery == "Status") ? null : statusQuery,
-        'DSR_BOTTLES': (dsrBottlesQuery?.isEmpty ?? true) ? null : dsrBottlesQuery,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
+            ? null
+            : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
+        'ADDED_BY_NAME': (() {
+          if (salesExecutiveQuery != null &&
+              salesExecutiveQuery != "Sales Executive" &&
+              salesExecutiveQuery.trim().isNotEmpty) {
+            return salesExecutiveQuery;
+          } else if (salesManQuery != null &&
+              salesManQuery != "Sales Man" &&
+              salesManQuery.trim().isNotEmpty) {
+            return salesManQuery;
+          } else {
+            return null;
+          }
+        })(),
+        // 'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == "Sales Executive") ? null : salesExecutiveQuery,
+        // 'ADDED_BY_NAME': (salesManQuery == null || salesManQuery == "Sales Man") ? null : salesManQuery,
+        'CUSTOMER_CATEGORY':
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
+        'DELIVERY_DAY':
+            (serviceDayQuery == null || serviceDayQuery == "Service Day")
+                ? null
+                : serviceDayQuery,
+        'CUSTOMER_STATUS': (statusQuery == null || statusQuery == "Status")
+            ? null
+            : statusQuery,
+        'DSR_BOTTLES':
+            (dsrBottlesQuery?.isEmpty ?? true) ? null : dsrBottlesQuery,
       };
 
       List<String> filtersList = [];
 
       filterableFields.forEach((key, value) {
-        if (value != null && value
-            .toString()
-            .trim()
-            .isNotEmpty) {
+        if (value != null && value.toString().trim().isNotEmpty) {
           if (key == 'DSR_BOTTLES') {
             filtersList.add('$key = $value'); // numeric filter
           } else {
@@ -11720,16 +11705,12 @@ class AdminProvider with ChangeNotifier {
       //  Step 2: Date filter
       if (fromDate != null && toDate != null) {
         filtersList.add(
-          'ADDED_DATE >= ${fromDate
-              .millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate
-              .millisecondsSinceEpoch}',
+          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-      if (filters == null && (queryText == null || queryText
-          .trim()
-          .isEmpty)) {
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
         print("⚠️ No filters and no queryText — skipping Algolia request.");
         return [];
       }
@@ -11758,9 +11739,10 @@ class AdminProvider with ChangeNotifier {
       customersCurrentPageIndex = result['page'] ?? 0;
 
       //  Step 5: Map results safely
-      return hits.map((hit) =>
-          CustomerReportModel.fromMap(Map<String, dynamic>.from(hit as Map))
-      ).toList();
+      return hits
+          .map((hit) => CustomerReportModel.fromMap(
+              Map<String, dynamic>.from(hit as Map)))
+          .toList();
     } catch (e, st) {
       print("Algolia search error: $e\n$st");
       return [];
@@ -11800,11 +11782,7 @@ class AdminProvider with ChangeNotifier {
       routeNumber,
       fromDate,
       toDate,
-    ].any((e) =>
-    e != null && e
-        .toString()
-        .trim()
-        .isNotEmpty);
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
   void _processFetchedDataForNewEnquiry(List<NewEnquiryReportModel> results) {
@@ -11876,14 +11854,16 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchNewEnquiryReportAtPage(int pageIndex, {
+  Future<void> fetchNewEnquiryReportAtPage(
+    int pageIndex, {
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
     String? customerTypeQuery,
     String? routeNumber,
     DateTime? fromDate,
-    DateTime? toDate,}) async {
+    DateTime? toDate,
+  }) async {
     if (!isUsingNewEnquiryAlgolia) return;
     if (pageIndex < 0 || pageIndex >= newEnquiryTotalPages) return;
 
@@ -11902,7 +11882,9 @@ class AdminProvider with ChangeNotifier {
         toDate: toDate,
       );
       assignNewEnquirySerialNumbers(
-        results, start: pageIndex * newEnquiryPageSize + 1,);
+        results,
+        start: pageIndex * newEnquiryPageSize + 1,
+      );
       newEnquiryCurrentPageIndex = pageIndex;
       _processFetchedDataForNewEnquiry(results);
     } catch (e) {
@@ -11927,22 +11909,28 @@ class AdminProvider with ChangeNotifier {
     try {
       //  Step 1: Build filters
       final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
-        'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name') ? null : salesExecutiveQuery,
-        'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
+            ? null
+            : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
+        'ADDED_BY_NAME':
+            (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name')
+                ? null
+                : salesExecutiveQuery,
+        'CUSTOMER_CATEGORY':
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
       };
 
       List<String> filtersList = [];
       filterableFields.forEach((key, value) {
-        if (value != null && value
-            .toString()
-            .trim()
-            .isNotEmpty) {
+        if (value != null && value.toString().trim().isNotEmpty) {
           filtersList.add('$key:"$value"');
         }
       });
-
 
       if (fromDate != null && toDate != null) {
         final from = fromDate.millisecondsSinceEpoch;
@@ -11950,9 +11938,7 @@ class AdminProvider with ChangeNotifier {
         filtersList.add('ENQUIRY_DATE >= $from AND ENQUIRY_DATE <= $to');
       }
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-      if (filters == null && (queryText == null || queryText
-          .trim()
-          .isEmpty)) {
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
         print(
             "⚠️ No filters and no queryText — skipping Enquiry Algolia request.");
         return [];
@@ -11975,16 +11961,18 @@ class AdminProvider with ChangeNotifier {
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-print(hits);
-print("sssssssssssssssssssssss");
+      print(hits);
+      print("sssssssssssssssssssssss");
       //  Step 4: Pagination meta
       newEnquiryDocCount = result['nbHits'] ?? hits.length;
       newEnquiryTotalPages = result['nbPages'] ?? 1;
       newEnquiryCurrentPageIndex = result['page'] ?? 0;
 
       //  Step 5: Map results safely
-      return hits.map((hit) =>
-          NewEnquiryReportModel.fromMap(Map<String, dynamic>.from(hit as Map))).toList();
+      return hits
+          .map((hit) => NewEnquiryReportModel.fromMap(
+              Map<String, dynamic>.from(hit as Map)))
+          .toList();
     } catch (e, st) {
       print("Algolia Enquiry search error: $e\n$st");
       return [];
@@ -11992,10 +11980,10 @@ print("sssssssssssssssssssssss");
   }
 
   void refreshNewEnquiryReport() {
-    selectedRegionForCustomerReport='';
-    _selectedRouteNoForReport='';
-    selectedValueforreport='';
-    selectedCustomerTypeForReport='';
+    selectedRegionForCustomerReport = '';
+    _selectedRouteNoForReport = '';
+    selectedValueforreport = '';
+    selectedCustomerTypeForReport = '';
     fromEnquiryReportDate = null;
     toEnquiryReportDate = null;
     enquirySearchController.clear();
@@ -12009,9 +11997,10 @@ print("sssssssssssssssssssssss");
   }
 
   Future<void> downloadFilteredNewEnquiryAsExcelWeb(
-      List<NewEnquiryReportModel> enquiryList,
-      DateTime? fromEnquiryReportDate,
-      DateTime? toEnquiryReportDate,) async {
+    List<NewEnquiryReportModel> enquiryList,
+    DateTime? fromEnquiryReportDate,
+    DateTime? toEnquiryReportDate,
+  ) async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
 
@@ -12022,13 +12011,9 @@ print("sssssssssssssssssssssss");
 
     // Date Range
     customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value =
-    'Date Range: ${fromEnquiryReportDate != null && toEnquiryReportDate != null
-        ? '${DateFormat('dd/MM/yyyy').format(
-        fromEnquiryReportDate)} - ${DateFormat('dd/MM/yyyy').format(
-        toEnquiryReportDate)}'
-        : '-'}';
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+            .value =
+        'Date Range: ${fromEnquiryReportDate != null && toEnquiryReportDate != null ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryReportDate)} - ${DateFormat('dd/MM/yyyy').format(toEnquiryReportDate)}' : '-'}';
 
     // Headers
     final headers = [
@@ -12078,10 +12063,11 @@ print("sssssssssssssssssssssss");
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
           .value = enquiry.route ?? '-';
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value =
-      enquiry.dateTime != null ? DateFormat('dd/MM/yyyy hh:mm a').format(
-          enquiry.dateTime!) : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+              .value =
+          enquiry.dateTime != null
+              ? DateFormat('dd/MM/yyyy hh:mm a').format(enquiry.dateTime!)
+              : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
           .value = enquiry.staff ?? '-';
@@ -12128,8 +12114,7 @@ print("sssssssssssssssssssssss");
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
         final fileName =
-            "new_enquiry_report_${DateFormat('ddMMyyyy_HHmm').format(
-            DateTime.now())}.xlsx";
+            "new_enquiry_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
 
         final blob = html.Blob(
           [bytes],
@@ -12147,7 +12132,8 @@ print("sssssssssssssssssssssss");
   }
 
   ///shifted customers report
-  TextEditingController shiftedCustomerSearchController = TextEditingController();
+  TextEditingController shiftedCustomerSearchController =
+      TextEditingController();
   List<ShiftedCustomerReportModel> shiftedCustomerReportList = [];
   List<ShiftedCustomerReportModel> filterShiftedCustomerReportList = [];
   int shiftedCustomerPageSize = 10;
@@ -12179,21 +12165,19 @@ print("sssssssssssssssssssssss");
       routeNumber,
       fromDate,
       toDate,
-    ].any((e) =>
-    e != null && e
-        .toString()
-        .trim()
-        .isNotEmpty);
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
-  void _processFetchedDataForShiftedCustomer(List<ShiftedCustomerReportModel> results) {
+  void _processFetchedDataForShiftedCustomer(
+      List<ShiftedCustomerReportModel> results) {
     shiftedCustomerReportList = results;
     filterShiftedCustomerReportList =
-    List<ShiftedCustomerReportModel>.from(results);
+        List<ShiftedCustomerReportModel>.from(results);
     notifyListeners();
   }
 
-  void assignShiftedCustomerSerialNumbers(List<ShiftedCustomerReportModel> list, {int start = 1}) {
+  void assignShiftedCustomerSerialNumbers(List<ShiftedCustomerReportModel> list,
+      {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
       list[i].serialNo = start + i;
     }
@@ -12205,7 +12189,8 @@ print("sssssssssssssssssssssss");
     String? customerTypeQuery,
     String? routeNumber,
     DateTime? fromDate,
-    DateTime? toDate,}) async {
+    DateTime? toDate,
+  }) async {
     isLoadingShiftedCustomer = true;
     notifyListeners();
 
@@ -12244,8 +12229,8 @@ print("sssssssssssssssssssssss");
         print(results);
         print("results");
         assignShiftedCustomerSerialNumbers(results,
-            start: shiftedCustomerCurrentPageIndex * shiftedCustomerPageSize +
-                1);
+            start:
+                shiftedCustomerCurrentPageIndex * shiftedCustomerPageSize + 1);
         _processFetchedDataForShiftedCustomer(results);
       }
     } finally {
@@ -12254,7 +12239,8 @@ print("sssssssssssssssssssssss");
     }
   }
 
-  Future<void> fetchShiftedCustomerReportAtPage(int pageIndex, {
+  Future<void> fetchShiftedCustomerReportAtPage(
+    int pageIndex, {
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -12303,20 +12289,27 @@ print("sssssssssssssssssssssss");
     try {
       // Build a map of filters with non-null values
       final filterableFields = <String, dynamic?>{
-        'CALL_TYPE': callType !,
-        'CALLED_STATUS':"Completed",
-        'REGION': (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
-        'CUSTOMER_CATEGORY': (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
-        'ROUTE': (routeNumber != null && routeNumber.trim().isNotEmpty&&routeNumber != "Route") ? routeNumber : null,
+        'CALL_TYPE': callType!,
+        'CALLED_STATUS': "Completed",
+        'REGION': (regionQuery != null && regionQuery != "Region")
+            ? regionQuery
+            : null,
+        'CUSTOMER_CATEGORY':
+            (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+                ? customerTypeQuery
+                : null,
+        'ROUTE': (routeNumber != null &&
+                routeNumber.trim().isNotEmpty &&
+                routeNumber != "Route")
+            ? routeNumber
+            : null,
       };
 
       // Convert filters map to a list of strings
       List<String> filtersList = [];
       filterableFields.forEach((key, value) {
         if (value != null && value.trim().isNotEmpty) {
-
-        filtersList.add('$key:"$value"');
-
+          filtersList.add('$key:"$value"');
         }
       });
 
@@ -12327,9 +12320,7 @@ print("sssssssssssssssssssssss");
       }
       final filters = filtersList.join(' AND ');
 
-      if (filters.isEmpty && (queryText == null || queryText
-          .trim()
-          .isEmpty)) {
+      if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
         print(
             "⚠️ No filters and no queryText — skipping Algolia shifted customers request.");
         return [];
@@ -12360,7 +12351,8 @@ print("sssssssssssssssssssssss");
 
       // Map hits to models
       return hits
-          .map((hit) => ShiftedCustomerReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+          .map((hit) => ShiftedCustomerReportModel.fromMap(
+              Map<String, dynamic>.from(hit as Map)))
           .toList();
     } catch (e, st) {
       print("❌ Algolia ShiftedCustomer search error: $e\n$st");
@@ -12369,10 +12361,10 @@ print("sssssssssssssssssssssss");
   }
 
   Future<void> downloadFilteredShiftedCustomerAsExcel(
-      List<ShiftedCustomerReportModel> shiftedList,
-      DateTime? fromDate,
-      DateTime? toDate,
-      ) async {
+    List<ShiftedCustomerReportModel> shiftedList,
+    DateTime? fromDate,
+    DateTime? toDate,
+  ) async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
 
@@ -12383,11 +12375,9 @@ print("sssssssssssssssssssssss");
 
     // Date Range
     customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value =
-    'Date Range: ${fromDate != null && toDate != null
-        ? '${DateFormat('dd/MM/yyyy').format(fromDate)} - ${DateFormat('dd/MM/yyyy').format(toDate)}'
-        : '-'}';
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+            .value =
+        'Date Range: ${fromDate != null && toDate != null ? '${DateFormat('dd/MM/yyyy').format(fromDate)} - ${DateFormat('dd/MM/yyyy').format(toDate)}' : '-'}';
 
     // Headers
     final headers = [
@@ -12416,7 +12406,8 @@ print("sssssssssssssssssssssss");
 
     // Header Styling
     for (var i = 0; i < headers.length; i++) {
-      final cell = customSheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3));
+      final cell = customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3));
       cell.value = headers[i];
       cell.cellStyle = CellStyle(
         bold: true,
@@ -12515,10 +12506,11 @@ print("sssssssssssssssssssssss");
       print('❌ Error generating Excel: $e');
     }
   }
+
   void refreshShiftedCustomerReport() {
-    selectedRegionForCustomerReport='';
-    _selectedRouteNoForReport='';
-    selectedCustomerTypeForReport='';
+    selectedRegionForCustomerReport = '';
+    _selectedRouteNoForReport = '';
+    selectedCustomerTypeForReport = '';
     fromEnquiryReportDate = null;
     toEnquiryReportDate = null;
     shiftedCustomerSearchController.clear();
@@ -12535,18 +12527,19 @@ print("sssssssssssssssssssssss");
 
   Future<RegionDeliverySummary> fetchRegionDeliveriesCount(
       String regionId, String regionName, DateTime selectedDate) async {
-
     int totalPhoneOrders = 0;
     int completedBottles = 0;
     int cancelledBottles = 0;
 
     try {
-      DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
-      DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
+      DateTime startOfDay = DateTime(
+          selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+      DateTime endOfDay = DateTime(
+          selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59);
       final results = await Future.wait([
-
         // Completed bottles
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
             .where("STATUS", isEqualTo: "COMPLETED")
@@ -12555,7 +12548,8 @@ print("sssssssssssssssssssssss");
             .get(),
 
         // Cancelled bottles
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
             .where("STATUS", isEqualTo: "CANCELLED")
@@ -12564,7 +12558,8 @@ print("sssssssssssssssssssssss");
             .get(),
 
         // All phone orders
-        db.collection("PHONE_ORDERS")
+        db
+            .collection("PHONE_ORDERS")
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
             .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
             .where("REGION_ID", isEqualTo: regionId)
@@ -12577,11 +12572,16 @@ print("sssssssssssssssssssssss");
       final cancelledBottleQuery = results[1] as AggregateQuerySnapshot;
       final phoneOrderQuery = results[2] as AggregateQuerySnapshot;
 
-      completedBottles = ((completedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0) as num).toInt();
-      cancelledBottles = ((cancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0) as num).toInt();
+      completedBottles =
+          ((completedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0)
+                  as num)
+              .toInt();
+      cancelledBottles =
+          ((cancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0) as num).toInt();
       totalPhoneOrders = phoneOrderQuery.count ?? 0;
 
-      print(" $regionName -> CompletedBottles=$completedBottles, CancelledBottles=$cancelledBottles, PhoneOrders=$totalPhoneOrders");
+      print(
+          " $regionName -> CompletedBottles=$completedBottles, CancelledBottles=$cancelledBottles, PhoneOrders=$totalPhoneOrders");
     } catch (e, st) {
       print(" Error fetching region deliveries for $regionName: $e");
       print(st);
@@ -12608,11 +12608,13 @@ print("sssssssssssssssssssssss");
       QuerySnapshot regionSnapshot = await db.collection("REGIONS").get();
 
       for (var regionDoc in regionSnapshot.docs) {
-        Map<String, dynamic> regionData = regionDoc.data() as Map<String, dynamic>;
+        Map<String, dynamic> regionData =
+            regionDoc.data() as Map<String, dynamic>;
         String regionId = regionDoc.id;
         String regionName = regionData["REGION_NAME"] ?? "Unknown";
 
-        final summary = await fetchRegionDeliveriesCount(regionId, regionName, selectedDate);
+        final summary = await fetchRegionDeliveriesCount(
+            regionId, regionName, selectedDate);
         allRegionDeliverySummaries.add(summary);
       }
 
@@ -12627,7 +12629,8 @@ print("sssssssssssssssssssssss");
 
   DateTime selectDailySalesReportDate = DateTime.now();
   DateTime get selectedDailySalesReportDate => selectDailySalesReportDate;
-  Future<void> selectDailySalesReportDateWiseFilter(BuildContext context) async {
+  Future<void> selectDailySalesReportDateWiseFilter(
+      BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: selectDailySalesReportDate,
@@ -12640,29 +12643,41 @@ print("sssssssssssssssssssssss");
       await fetchAllRegionsDeliveriesCount(selectDailySalesReportDate);
     }
   }
-  Future<void> downloadFilteredDailySalesReportAsExcel(List<RegionDeliverySummary> enquiryList, DateTime? selectedDate,) async {
+
+  Future<void> downloadFilteredDailySalesReportAsExcel(
+    List<RegionDeliverySummary> enquiryList,
+    DateTime? selectedDate,
+  ) async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
 
     // Report Title
-    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Daily Sales Report';
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Daily Sales Report';
 
     // Date Range
-    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value = 'Date Range: ${selectedDate != null ? DateFormat('dd/MM/yyyy').format(selectedDate) : '-'}';
+    customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+            .value =
+        'Date Range: ${selectedDate != null ? DateFormat('dd/MM/yyyy').format(selectedDate) : '-'}';
 
     // Headers
     final headers = [
       'Region',
       "Sold Bottles",
-     'Cancelled Bottles',
+      'Cancelled Bottles',
       'Phone Orders',
-
     ];
 
     for (var i = 0; i < headers.length; i++) {
-      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value = headers[i];
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .value = headers[i];
       // Style headers
-      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).cellStyle = CellStyle(
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .cellStyle = CellStyle(
         bold: true,
         horizontalAlign: HorizontalAlign.Center,
         backgroundColorHex: "#D9D9D9",
@@ -12675,10 +12690,18 @@ print("sssssssssssssssssssssss");
     // Fill Data
     var row = 4;
     for (var enquiry in enquiryList) {
-      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = enquiry.regionName ?? '-';
-      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = enquiry.completedBottles ?? '-';
-      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = enquiry.cancelledBottles ?? '-';
-      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = enquiry.totalPhoneOrders ?? '-';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = enquiry.regionName ?? '-';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = enquiry.completedBottles ?? '-';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = enquiry.cancelledBottles ?? '-';
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = enquiry.totalPhoneOrders ?? '-';
 
       row++;
     }
@@ -12687,8 +12710,7 @@ print("sssssssssssssssssssssss");
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
         final fileName =
-            "daily_sales_report${DateFormat('ddMMyyyy_HHmm').format(
-            DateTime.now())}.xlsx";
+            "daily_sales_report${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
 
         final blob = html.Blob(
           [bytes],
@@ -12704,101 +12726,49 @@ print("sssssssssssssssssssssss");
       print('❌ Error generating Excel: $e');
     }
   }
+
   ///bulk change section
-  List<BulkChangeItem> _allItems = [];
-  List<BulkChangeItem> _filteredItems = [];
-
-
-  List<BulkChangeItem> get items => _filteredItems;
-
-  void _initializeDummyData() {
-    _allItems = [
-      BulkChangeItem(
-        fromRegion: 'Dubai',
-        toRegion: 'Dubai',
-        route: '107',
-        toRoute: '107',
-        location: 'Airport Road',
-        salesExecutive: 'Rashid',
-        salesman: 'Rashid',
-        building: 'Royal',
-        serviceDayFrom: 'Monday, Tuesday',
-        serviceDayTo: 'Wednesday',
-        date: '20/05/2025',
-      ),
-      BulkChangeItem(
-        fromRegion: 'Abu Dhabi',
-        toRegion: 'Abu Dhabi',
-        route: '108',
-        toRoute: '109',
-        location: 'Airport Road',
-        salesExecutive: 'Rashid',
-        salesman: 'Rashid',
-        building: 'Royal',
-        serviceDayFrom: 'Monday, Tuesday',
-        serviceDayTo: 'Wednesday',
-        date: '20/05/2025',
-      ),
-      BulkChangeItem(
-        fromRegion: 'Sharjah',
-        toRegion: 'Sharjah',
-        route: '107',
-        toRoute: '107',
-        location: 'Airport Road',
-        salesExecutive: 'Salman',
-        salesman: 'Salman',
-        building: 'Royal',
-        serviceDayFrom: 'Monday, Tuesday',
-        serviceDayTo: 'Wednesday',
-        date: '20/05/2025',
-      ),
-    ];
-    _filteredItems = List.from(_allItems);
-  }
 
   void selectRegion(String region) {
     _selectedRegion = region;
-    _applyFilters();
     notifyListeners();
   }
 
   void updateSearch(String query) {
     _searchQuery = query.toLowerCase();
-    _applyFilters();
   }
 
-  void _applyFilters() {
-    _filteredItems = _allItems.where((item) {
-      final matchesRegion =
-          _selectedRegion == 'All' || item.fromRegion == _selectedRegion;
-      final matchesSearch = _searchQuery.isEmpty ||
-          item!.fromRegion.toLowerCase().contains(_searchQuery) ||
-          item.route.toLowerCase().contains(_searchQuery);
-      return matchesRegion && matchesSearch;
-    }).toList();
-    notifyListeners();
-  }
+  // void _applyFilters() {
+  //   _filteredItems = _allItems.where((item) {
+  //     final matchesRegion =
+  //         _selectedRegion == 'All' || item.fromRegion == _selectedRegion;
+  //     final matchesSearch = _searchQuery.isEmpty ||
+  //         item!.fromRegion.toLowerCase().contains(_searchQuery) ||
+  //         item.route.toLowerCase().contains(_searchQuery);
+  //     return matchesRegion && matchesSearch;
+  //   }).toList();
+  //   notifyListeners();
+  // }
 
-  void performBulkChange() {
-    // Mock function for "Change" button
-    debugPrint('Bulk Change triggered for ${_filteredItems.length} items.');
-  }
+  // void performBulkChange() {
+  //   // Mock function for "Change" button
+  //   debugPrint('Bulk Change triggered for ${_filteredItems.length} items.');
+  // }
   // Dropdown selected values
-  String selectedRegionFrom = 'Dubai';
+  String selectedRegionFrom = '107';
   String selectedRouteFrom = '107';
-  String selectedLocationFrom = 'Airport Road';
+  String selectedLocationFrom = '';
   String selectedSalesmanFrom = 'Rashid';
-  String selectedBuildingFrom = 'Royal';
+  String selectedBuildingFrom = '';
   String selectedServiceDayFrom = 'Monday';
 
-  String selectedRegionTo = 'Dubai';
+  String selectedRegionTo = '';
   String selectedRouteTo = '107';
   String selectedLocationTo = 'Airport Road';
   String selectedSalesmanTo = 'Rashid';
   String selectedBuildingTo = 'Royal';
   String selectedServiceDayTo = 'Thursday';
 
-  // Dummy data for dropdowns
   List<String> serviceDays = [
     'Monday',
     'Tuesday',
@@ -12808,28 +12778,28 @@ print("sssssssssssssssssssssss");
     'Sunday'
   ];
 
-  // For Search, Refresh, Change button functionality placeholders
-  void search() {
-    debugPrint("Search triggered ✅");
-  }
-
-
-
-  void change() {
-    debugPrint("Change triggered ⚙️");
-  }
-
   // Update dropdown selections
   void selectValue(String field, String value) {
     switch (field) {
       case 'regionFrom':
-        selectedRegionFrom = value;
+        selectedRegionForCustomerReport = value;
         break;
       case 'routeFrom':
-        selectedRouteFrom = value;
+        _selectedRouteNoForReport = value;
+        fetchBuildingList(
+            selectedRegionForCustomerReport, _selectedRouteNoForReport);
+        loadLocationsForRoute(_selectedRouteNoForReport);
+
         break;
       case 'serviceDayFrom':
         selectedServiceDayFrom = value;
+        break;
+
+      case 'buildingFrom':
+        selectedBuildingFrom = value;
+        break;
+      case 'locationFrom':
+        selectedLocationFrom = value;
         break;
       case 'regionTo':
         selectedRegionTo = value;
@@ -12843,15 +12813,312 @@ print("sssssssssssssssssssssss");
     }
     notifyListeners();
   }
+
+  //bulk change function
+  Future<void> changeCustomers({
+    String? fromRegion,
+    String? fromRoute,
+    String? fromLocation,
+    String? fromBuilding,
+    String? fromServiceDay,
+    String? fromSalesExecutive,
+    String? fromSalesMan,
+    String? toRegion,
+    String? toRoute,
+    String? toLocation,
+    String? toBuilding,
+    String? toServiceDay,
+    String? toSalesExecutive,
+    String? toSalesMan,
+    required String addedByName,
+    required String addedByPhone,
+  }) async {
+    try {
+      if (filterCustomersReportList.isEmpty) {
+        print("⚠️ No customers to change.");
+        return;
+      }
+
+      //  Validation — if Region selected, Route is required
+      if ((toRegion != null && toRegion.isNotEmpty) &&
+          (toRoute == null || toRoute.isEmpty)) {
+        throw Exception("Please select Route along with Region.");
+      }
+
+      print(
+          "🟡 Bulk changing ${filterCustomersReportList.length} customers...");
+
+      final batch = db.batch();
+      final now = DateTime.now();
+      final bulkChangeId = db.collection('BULK_CHANGE').doc().id;
+
+      // Prepare bulk change summary
+      final Map<String, dynamic> bulkChangeSummary = {
+        'BULK_CHANGE_ID': bulkChangeId,
+        'ADDED_BY_NAME': addedByName,
+        'ADDED_TIME': now.millisecondsSinceEpoch,
+
+        // FROM
+        'from': {
+          'REGION': fromRegion ?? '',
+          'ROUTE': fromRoute ?? '',
+          'LOCATION': fromLocation ?? '',
+          'BUILDING': fromBuilding ?? '',
+          'DELIVERY_DAY': fromServiceDay ?? '',
+          'SALES_EXECUTIVE': fromSalesExecutive ?? '',
+          'SALES_MAN': fromSalesExecutive ?? '',
+        },
+
+        // TO
+        'to': {
+          'REGION': toRegion ?? '',
+          'ROUTE': toRoute ?? '',
+          'LOCATION': toLocation ?? '',
+          'BUILDING': toBuilding ?? '',
+          'DELIVERY_DAY': toServiceDay ?? '',
+          'SALES_EXECUTIVE': toSalesExecutive ?? '',
+          'SALES_MAN': toSalesExecutive ?? '',
+        },
+
+        'CHANGED_CUSTOMERS': filterCustomersReportList.length,
+        'CHANGED_DATE': now.millisecondsSinceEpoch,
+      };
+
+      // Loop through each selected customer
+      for (var customer in filterCustomersReportList) {
+        final docRef = db.collection('CUSTOMERS').doc(customer.customerId);
+        final updateData = <String, dynamic>{};
+        if (toRegion?.isNotEmpty ?? false) updateData['REGION'] = toRegion;
+        if (toRoute?.isNotEmpty ?? false) updateData['ROUTE_NUMBER'] = toRoute;
+        if (toLocation?.isNotEmpty ?? false)
+          updateData['LOCATION'] = toLocation;
+        if (toBuilding?.isNotEmpty ?? false)
+          updateData['BUILDING_NAME'] = toBuilding;
+        if (toServiceDay?.isNotEmpty ?? false)
+          updateData['DELIVERY_DAY'] = toServiceDay;
+        if (toSalesExecutive?.isNotEmpty ?? false)
+          updateData['ADDED_BY_NAME'] = toSalesExecutive;
+        if (toSalesExecutive?.isNotEmpty ?? false)
+          updateData['ADDED_BY_NAME'] = toSalesExecutive;
+
+        if (updateData.isEmpty) continue;
+        updateData['UPDATED_DATE'] = now.millisecondsSinceEpoch;
+        batch.set(docRef, updateData, SetOptions(merge: true));
+
+        final subRef = docRef.collection('CHANGE_HISTORY').doc();
+        batch.set(subRef, {
+          'CHANGE_ID': subRef.id,
+          'BULK_CHANGE_ID': bulkChangeId,
+          'ADDED_BY_NAME': addedByName,
+          'ADDED_TIME': now.millisecondsSinceEpoch,
+          "FROM": "BULK_CHANGE",
+          // 'from': {
+          //   'REGION': fromRegion ?? '-',
+          //   'ROUTE': fromRoute ?? '-',
+          //   'LOCATION': fromLocation ?? '-',
+          //   'building': fromBuilding ??'-',
+          //   'serviceDay': fromServiceDay ??'-',
+          //   'salesExecutive': fromSalesExecutive ??'-',
+          // },
+          // 'to': {
+          //   'region': toRegion ?? '',
+          //   'route': toRoute ?? '',
+          //   'location': toLocation ?? '',
+          //   'building': toBuilding ?? '',
+          //   'serviceDay': toServiceDay ?? '',
+          //   'salesExecutive': toSalesExecutive ?? '',
+          // },
+        });
+      }
+
+      batch.set(
+          db.collection('BULK_CHANGE').doc(bulkChangeId), bulkChangeSummary);
+
+      await batch.commit();
+      print("✅ Bulk change completed & recorded successfully.");
+
+      await fetchInitialCustomersReport(
+          // regionQuery: toRegion,
+          // routeNumber: toRoute,
+          // serviceDayQuery: toServiceDay,
+          );
+    } catch (e, st) {
+      print("❌ Error while changing customers: $e\n$st");
+    }
+  }
+
+  ///fetch change customers
+
+  bool hasChangeCustomerFilters({
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? salesManQuery,
+    String? serviceDayQuery,
+    String? routeNumber,
+    String? building,
+    String? location,
+  }) {
+    return [
+      regionQuery,
+      salesExecutiveQuery,
+      salesManQuery,
+      serviceDayQuery,
+      routeNumber,
+      building,
+      location,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
+
+  void assignChangeCustomerSerialNumbers(List<CustomerReportModel> list,
+      {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNo = start + i;
+    }
+  }
+
+  Future<void> fetchInitialChangedCustomersReport({
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? salesManQuery,
+    String? serviceDayQuery,
+    String? routeNumber,
+    String? building,
+    String? location,
+  }) async {
+    isLoadingCustomers = true;
+    notifyListeners();
+
+    try {
+      final hasFilters = hasChangeCustomerFilters(
+          regionQuery: regionQuery,
+          salesExecutiveQuery: salesExecutiveQuery,
+          serviceDayQuery: serviceDayQuery,
+          routeNumber: routeNumber,
+          building: building,
+          location: location,
+          salesManQuery: salesManQuery);
+
+      if (!hasFilters) {
+        isUsingAlgolia = false;
+        customersReportList.clear();
+        filterCustomersReportList.clear();
+        customersCurrentPageIndex = 0;
+        customersTotalPages = 0;
+        customersDocCount = 0;
+      } else {
+        isUsingAlgolia = true;
+        customersCurrentPageIndex = 0;
+
+        final results = await searchAllCustomers(
+          regionQuery: regionQuery,
+          salesExecutiveQuery: salesExecutiveQuery,
+          serviceDayQuery: serviceDayQuery,
+          routeNumber: routeNumber,
+          building: building,
+          location: location,
+          salesManQuery: salesManQuery,
+          page: 0,
+        );
+        assignChangeCustomerSerialNumbers(results,
+            start: customersCurrentPageIndex * customersPageSize + 1);
+        _processFetchedDataForCustomers(results);
+      }
+    } catch (e, st) {
+      print("Error in fetchInitialChangeCustomersReport: $e\n$st");
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchChangeCustomersReportAtPage(
+    int pageIndex, {
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? salesManQuery,
+    String? serviceDayQuery,
+    String? routeNumber,
+    String? building,
+    String? location,
+  }) async {
+    if (!isUsingAlgolia) return;
+    if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
+
+    isLoadingCustomers = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllCustomers(
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        serviceDayQuery: serviceDayQuery,
+        routeNumber: routeNumber,
+        building: building,
+        location: location,
+        salesManQuery: salesManQuery,
+        page: 0,
+      );
+      assignChangeCustomerSerialNumbers(
+        results,
+        start: pageIndex * customersPageSize + 1,
+      );
+      customersCurrentPageIndex = pageIndex;
+
+      _processFetchedDataForCustomers(results);
+    } catch (e) {
+      print("Error fetching change Algolia page $pageIndex: $e");
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+  ///fetch bulk change
+  Future<List<BulkChangeModel>> fetchBulkChanges(
+      {required String region}) async {
+    try {
+      Query query = FirebaseFirestore.instance.collection('BULK_CHANGE');
+
+      // ✅ Region filter — only if not "All"
+      if (region != 'All') {
+        query = query.where('REGION', isEqualTo: region);
+      }
+
+      // Sort latest first
+      query = query.orderBy('CHANGED_DATE', descending: true);
+
+      final snapshot = await query.get();
+
+      List<BulkChangeModel> list = snapshot.docs
+          .map((doc) =>
+              BulkChangeModel.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      debugPrint(
+          "✅ Fetched ${list.length} bulk change records for region: $region");
+      return list;
+    } catch (e, st) {
+      debugPrint("❌ Error fetching bulk changes: $e\n$st");
+      return [];
+    }
+  }
+
+  List<BulkChangeModel> bulkChangeList = [];
+
+  Future<void> fetchBulkChangeReport(String selectedRegion) async {
+    bulkChangeList = await fetchBulkChanges(region: selectedRegion);
+    notifyListeners();
+  }
+
   ///
 
   ///date filter
   DateTime? fromEnquiryReportDate;
   DateTime? toEnquiryReportDate;
 
-
   /// Helper to show a date picker
-  Future<DateTime?> pickDate(BuildContext context, {
+  Future<DateTime?> pickDate(
+    BuildContext context, {
     required DateTime initialDate,
     DateTime? firstDate,
     DateTime? lastDate,
@@ -12873,8 +13140,8 @@ print("sssssssssssssssssssssss");
 
     if (picked == null) return;
 
-    final normalizedFrom = DateTime(
-        picked.year, picked.month, picked.day, 0, 0, 0);
+    final normalizedFrom =
+        DateTime(picked.year, picked.month, picked.day, 0, 0, 0);
 
     if (toEnquiryReportDate != null &&
         normalizedFrom.isAfter(toEnquiryReportDate!)) {
@@ -12894,14 +13161,8 @@ print("sssssssssssssssssssssss");
     );
     if (picked == null) return;
 
-    final normalizedTo = DateTime(
-        picked.year,
-        picked.month,
-        picked.day,
-        23,
-        59,
-        59,
-        999);
+    final normalizedTo =
+        DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
 
     if (fromEnquiryReportDate != null &&
         normalizedTo.isBefore(fromEnquiryReportDate!)) {
@@ -12920,7 +13181,6 @@ print("sssssssssssssssssssssss");
     );
   }
 
-
   bool isLoadingCustomersReport = false;
 
   loadingCustomersOn() {
@@ -12934,7 +13194,7 @@ print("sssssssssssssssssssssss");
   }
 
   TextEditingController searchControllerforCustomerReport =
-  TextEditingController();
+      TextEditingController();
 
   void searchCustomerReport(String query) {
     if (query.isEmpty) {
@@ -13010,8 +13270,8 @@ print("sssssssssssssssssssssss");
               if (value is List)
                 return value.isNotEmpty
                     ? (isPhone
-                    ? value[0].toString().replaceAll(RegExp(r'[^0-9]'), '')
-                    : value[0].toString())
+                        ? value[0].toString().replaceAll(RegExp(r'[^0-9]'), '')
+                        : value[0].toString())
                     : '';
               return isPhone
                   ? value?.toString().replaceAll(RegExp(r'[^0-9]'), '') ?? ''
@@ -13069,7 +13329,7 @@ print("sssssssssssssssssssssss");
         }
 
         filterCustomersReportList =
-        List<CustomerReportModel>.from(customersReportList);
+            List<CustomerReportModel>.from(customersReportList);
         print("${filterCustomersReportList.length} customers fetched.");
       } else {
         print("No customer documents found.");
@@ -13092,7 +13352,7 @@ print("sssssssssssssssssssssss");
     for (var billMap in bills) {
       if (billMap['PRODUCTS'] != null) {
         Map<String, dynamic> productsMap =
-        Map<String, dynamic>.from(billMap['PRODUCTS']);
+            Map<String, dynamic>.from(billMap['PRODUCTS']);
 
         productsMap.forEach((key, value) {
           if (value is Map<String, dynamic>) {
@@ -13108,7 +13368,7 @@ print("sssssssssssssssssssssss");
 
       if (billMap["FIVE_GALLON_BOTTLE"] != null) {
         Map<String, dynamic> bottleMap =
-        Map<String, dynamic>.from(billMap["FIVE_GALLON_BOTTLE"]);
+            Map<String, dynamic>.from(billMap["FIVE_GALLON_BOTTLE"]);
 
         depositCount += (bottleMap["DEPOSIT"] as num?)?.toInt() ?? 0;
         facilityCount += (bottleMap["FACILITY"] as num?)?.toInt() ?? 0;
@@ -13128,7 +13388,7 @@ print("sssssssssssssssssssssss");
 
   Future<void> fetchRegionsFromFirestore() async {
     final snapshot =
-    await FirebaseFirestore.instance.collection('REGIONS').get();
+        await FirebaseFirestore.instance.collection('REGIONS').get();
 
     // Start with a default option
     regionListForRepost = ['Region'];
@@ -13147,6 +13407,7 @@ print("sssssssssssssssssssssss");
   void onRegionChanged(String region) {
     selectedRegionForCustomerReport = region;
     fetchAndAddSalesExecutiveNames();
+    fetchAndAddSalesManNames();
     notifyListeners(); // ✅ This tells all listeners to rebuild
     print('$selectedRegionForCustomerReport regionnnn');
   }
@@ -13201,6 +13462,7 @@ print("sssssssssssssssssssssss");
     selectedServiceDayForReport = type;
     notifyListeners();
   }
+
   String selectedCustomerStatus = '';
 
   void setSelectedCustomerStatus(String type) {
@@ -13247,6 +13509,13 @@ print("sssssssssssssssssssssss");
     notifyListeners();
   }
 
+  List<Map<String, String>> salesExecutives = [];
+  Map<String, String>? selectedSalesExecutive;
+  void setSelectedSalesExecutive(String id, String name) {
+    selectedSalesExecutive = {'id': id, 'name': name};
+    notifyListeners();
+  }
+
   Future<void> fetchAndAddSalesExecutiveNames() async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -13260,7 +13529,16 @@ print("sssssssssssssssssssssss");
       query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
 
       final querySnapshot = await query.get();
-
+      salesExecutives = querySnapshot.docs
+          .map((doc) {
+            final id = doc['STAFF_EMP_ID']?.toString() ?? '';
+            final name = doc['STAFF_NAME']?.toString() ?? '';
+            return {'id': id, 'name': name};
+          })
+          .where((e) => e['id']!.isNotEmpty && e['name']!.isNotEmpty)
+          .toList();
+      print(salesExecutives);
+      print("salesExecutives");
       salesExecutiveNames = [
         'Sales Executive',
         ...querySnapshot.docs
@@ -13285,8 +13563,8 @@ print("sssssssssssssssssssssss");
             isEqualTo: selectedRegionForCustomerReport);
       }
 
-      query = query.where(
-          'STAFF_JOB_ROLE', whereIn: [ 'Sales Executive', "Salesman"]);
+      query = query
+          .where('STAFF_JOB_ROLE', whereIn: ['Sales Executive', "Salesman"]);
 
       final querySnapshot = await query.get();
 
@@ -13304,6 +13582,14 @@ print("sssssssssssssssssssssss");
     }
   }
 
+  List<Map<String, String>> salesMan = [];
+  Map<String, String>? selectedSalesMans;
+  void setSelectedSalesMan(Map<String, String> value) {
+    selectedSalesMans = value;
+    notifyListeners();
+    print('Selected Sales Executive: ${value['name']} (${value['id']})');
+  }
+
   Future<void> fetchAndAddSalesManNames() async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -13317,7 +13603,15 @@ print("sssssssssssssssssssssss");
       // query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
 
       final querySnapshot = await query.get();
-
+      salesMan = querySnapshot.docs
+          .map((doc) {
+            return {
+              'id': doc['STAFF_EMPLOYEE_ID']?.toString() ?? '',
+              'name': doc['STAFF_NAME']?.toString() ?? '',
+            };
+          })
+          .where((item) => item['name']!.isNotEmpty)
+          .toList();
       salesManNames = [
         'Salesman',
         ...querySnapshot.docs
@@ -13344,14 +13638,7 @@ print("sssssssssssssssssssssss");
     );
     if (picked != null) {
       // Set time to start of the day
-      picked = DateTime(
-          picked.year,
-          picked.month,
-          picked.day,
-          0,
-          0,
-          0,
-          0);
+      picked = DateTime(picked.year, picked.month, picked.day, 0, 0, 0, 0);
 
       if (toCustomerReportDate != null &&
           picked.isAfter(toCustomerReportDate!)) {
@@ -13375,14 +13662,7 @@ print("sssssssssssssssssssssss");
     );
     if (picked != null) {
       // Set time to end of the day
-      picked = DateTime(
-          picked.year,
-          picked.month,
-          picked.day,
-          23,
-          59,
-          59,
-          999);
+      picked = DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
 
       if (fromCustomerReportDate != null &&
           picked.isBefore(fromCustomerReportDate!)) {
@@ -13397,7 +13677,6 @@ print("sssssssssssssssssssssss");
       notifyListeners();
     }
   }
-
 
   void filterDate() {
     filterCustomersReportList = customersReportList.where((order) {
@@ -13432,7 +13711,7 @@ print("sssssssssssssssssssssss");
       final salesExecutivematch = selectedValueforreport == "Sales Executive" ||
           ((order.salesman != null && order.salesman!.trim().isNotEmpty)
               ? order.salesman!.trim().toLowerCase() ==
-              selectedValueforreport.toLowerCase()
+                  selectedValueforreport.toLowerCase()
               : false);
 
       return salesExecutivematch;
@@ -13452,9 +13731,7 @@ print("sssssssssssssssssssssss");
               selectedRegionForCustomerReport.toLowerCase();
 
       final dsrBottleMatch = dsrbottlecontroller == null ||
-          dsrbottlecontroller.text
-              .trim()
-              .isEmpty ||
+          dsrbottlecontroller.text.trim().isEmpty ||
           order.dsrBottles?.toString().trim() ==
               dsrbottlecontroller.text.trim();
 
@@ -13463,9 +13740,7 @@ print("sssssssssssssssssssssss");
               selectedServiceDayForReport.trim().toLowerCase();
 
       final routeMatch = _selectedRouteNoForReport == null ||
-          _selectedRouteNoForReport
-              .trim()
-              .isEmpty ||
+          _selectedRouteNoForReport.trim().isEmpty ||
           (order.route?.trim().toLowerCase() ?? '') ==
               _selectedRouteNoForReport.trim().toLowerCase();
 
@@ -13494,9 +13769,9 @@ print("sssssssssssssssssssssss");
   void refreshCustomerReport() {
     _selectedRouteNoForReport = '';
     selectedRegionForCustomerReport = '';
-    selectedCustomerStatus='';
+    selectedCustomerStatus = '';
     selectedCustomerTypeForReport = '';
-    selectedValueforreport='';
+    selectedValueforreport = '';
     selectedServiceDayForReport = '';
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
@@ -13520,11 +13795,9 @@ print("sssssssssssssssssssssss");
         .value = 'All Customers Report';
 
     customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value =
-    'Date Range: ${fromCustomerReportDate != null ? '${DateFormat('dd/MM/yyyy')
-        .format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(
-        toCustomerReportDate!)}' : 'All Dates'}';
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+            .value =
+        'Date Range: ${fromCustomerReportDate != null ? '${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}' : 'All Dates'}';
 
     final headers = [
       'Date',
@@ -13547,11 +13820,11 @@ print("sssssssssssssssssssssss");
     var row = 4;
     for (var settlement in filterCustomersReportList) {
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value =
-      settlement.followUpDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.followUpDate!)
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+              .value =
+          settlement.followUpDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.followUpDate!)
+              : '';
 
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
@@ -13625,10 +13898,12 @@ print("sssssssssssssssssssssss");
   int adminnewEnquiryCount = 0;
   int adminmissingexceessCount = 0;
 
-  Future<void> fetchAllReportsCount(String routeno,
-      String regionId,
-      DateTime firstDate,
-      DateTime endDate,) async {
+  Future<void> fetchAllReportsCount(
+    String routeno,
+    String regionId,
+    DateTime firstDate,
+    DateTime endDate,
+  ) async {
     admintaskCount = 0;
     adminnewEnquiryCount = 0;
     adminserviceAgreementCount = 0;
@@ -13638,12 +13913,10 @@ print("sssssssssssssssssssssss");
     final todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
     final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
-    Query<T> applyDateRange<T>(Query<T> q, String dateField) =>
-        q
-            .where(dateField,
+    Query<T> applyDateRange<T>(Query<T> q, String dateField) => q
+        .where(dateField,
             isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
-            .where(
-            dateField, isLessThanOrEqualTo: Timestamp.fromDate(todayEnd));
+        .where(dateField, isLessThanOrEqualTo: Timestamp.fromDate(todayEnd));
 
     try {
       print('Fetching counts for regionId: $regionId, routeno: $routeno');
@@ -13680,7 +13953,7 @@ print("sssssssssssssssssssssss");
       ).count().get().then((r) => r.count ?? 0);
 
       final (enquiry, sa, missing) =
-      await (enquiryFuture, saFuture, shortageFuture).wait;
+          await (enquiryFuture, saFuture, shortageFuture).wait;
 
       adminnewEnquiryCount = enquiry;
       adminserviceAgreementCount = sa;
@@ -13720,11 +13993,12 @@ print("sssssssssssssssssssssss");
   List<ProductDetail> productReportAccessoriesForAdmin = [];
   bool productReportIsLoadingForAdmin = false;
 
-  Future<void> fetchProductSalesReportForAdmin({required String regionId,
-    required String regionName,
-    required DateTime startDate,
-    required DateTime endDate,
-    required String routeName}) async {
+  Future<void> fetchProductSalesReportForAdmin(
+      {required String regionId,
+      required String regionName,
+      required DateTime startDate,
+      required DateTime endDate,
+      required String routeName}) async {
     try {
       // print("Starting fetchProductSalesReportForSm...");
       // print("Region: $regionName (ID: $regionId)");
@@ -13760,7 +14034,7 @@ print("sssssssssssssssssssssss");
         if (productPriceMap != null &&
             productPriceMap.containsKey(regionName)) {
           final regionPriceData =
-          productPriceMap[regionName] as Map<String, dynamic>?;
+              productPriceMap[regionName] as Map<String, dynamic>?;
           if (regionPriceData != null) {
             regionPrice = (regionPriceData['PRICE'] ?? 0.0).toDouble();
           }
@@ -13796,12 +14070,12 @@ print("sssssssssssssssssssssss");
       if (fiveGallonBottleSnapshot.docs.isNotEmpty) {
         final fiveGallonDoc = fiveGallonBottleSnapshot.docs.first;
         final fiveGallonPriceMap =
-        fiveGallonDoc['PRODUCT_PRICE'] as Map<String, dynamic>?;
+            fiveGallonDoc['PRODUCT_PRICE'] as Map<String, dynamic>?;
 
         if (fiveGallonPriceMap != null &&
             fiveGallonPriceMap.containsKey(regionName)) {
           final regionPriceData =
-          fiveGallonPriceMap[regionName] as Map<String, dynamic>?;
+              fiveGallonPriceMap[regionName] as Map<String, dynamic>?;
           if (regionPriceData != null) {
             fiveGallonPrice = (regionPriceData['PRICE'] ?? 0.0).toDouble();
           }
@@ -13937,7 +14211,7 @@ print("sssssssssssssssssssssss");
         if (productPriceMap != null &&
             productPriceMap.containsKey(regionName)) {
           final regionPriceData =
-          productPriceMap[regionName] as Map<String, dynamic>?;
+              productPriceMap[regionName] as Map<String, dynamic>?;
           if (regionPriceData != null) {
             productPricesMap[id] = (regionPriceData['PRICE'] ?? 0.0).toDouble();
           }
@@ -14020,8 +14294,10 @@ print("sssssssssssssssssssssss");
   ///change routes staff
   bool changeRoute = false;
 
-  Future<void> updateRouteForStaff(BuildContext context,
-      String staffId,) async {
+  Future<void> updateRouteForStaff(
+    BuildContext context,
+    String staffId,
+  ) async {
     changeRoute = true;
     try {
       String regionId = '';
@@ -14047,12 +14323,12 @@ print("sssssssssssssssssssssss");
       await docRef.set({
         "STAFF_ROUTE": _selectedRoutes,
         "STAFF_ROUTE_LOWERCASE":
-        _selectedRoutes.map((route) => route.toLowerCase()).toList(),
+            _selectedRoutes.map((route) => route.toLowerCase()).toList(),
         "STAFF_ROUTE_ID": selectedRouteIds,
         "STAFF_REGION": _selectedRegion,
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION_UPPERCASE":
-        _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+            _selectedRegion.toUpperCase().replaceAll(' ', '_'),
       }, SetOptions(merge: true));
 
       changeRoute = false;
@@ -14066,11 +14342,12 @@ print("sssssssssssssssssssssss");
     }
   }
 
-  Future<void> replaceStaffRoute(BuildContext context,
-      String staffId,
-      String fromRouteNo, // route you came from (to remove)
-      String toRouteNo, // newly selected route (to add)
-      ) async {
+  Future<void> replaceStaffRoute(
+    BuildContext context,
+    String staffId,
+    String fromRouteNo, // route you came from (to remove)
+    String toRouteNo, // newly selected route (to add)
+  ) async {
     changeRoute = true;
     try {
       final docRef = db.collection("STAFF_DETAILS").doc(staffId);
@@ -14112,9 +14389,9 @@ print("sssssssssssssssssssssss");
       final selectedRouteIds = <String>[];
       for (final routeNo in currentRoutes) {
         final route = routeDetailsList.firstWhere(
-              (r) => r.routeNo == routeNo,
+          (r) => r.routeNo == routeNo,
           orElse: () =>
-          throw Exception('Route $routeNo not found in routeDetailsList'),
+              throw Exception('Route $routeNo not found in routeDetailsList'),
         );
         selectedRouteIds.add(route.routeId);
       }
@@ -14122,7 +14399,7 @@ print("sssssssssssssssssssssss");
       await docRef.set({
         "STAFF_ROUTE": currentRoutes,
         "STAFF_ROUTE_LOWERCASE":
-        currentRoutes.map((r) => r.toLowerCase()).toList(),
+            currentRoutes.map((r) => r.toLowerCase()).toList(),
         "STAFF_ROUTE_ID": selectedRouteIds,
         "STAFF_REGION": regionName,
         "STAFF_REGION_ID": regionId,
@@ -14143,8 +14420,10 @@ print("sssssssssssssssssssssss");
     }
   }
 
-  Future<void> updateRouteForBuilding(BuildContext context,
-      String buidingId,) async {
+  Future<void> updateRouteForBuilding(
+    BuildContext context,
+    String buidingId,
+  ) async {
     changeRoute = true;
     try {
       String regionId = '';
@@ -14245,8 +14524,10 @@ print("sssssssssssssssssssssss");
         }
       }
 
-      Future<void> updateRouteDetails(BuildContext context,
-          String routeId,) async {
+      Future<void> updateRouteDetails(
+        BuildContext context,
+        String routeId,
+      ) async {
         try {
           String routeNumber = addNewRouteController.text.trim();
           String description = addNewRouteDescriptionController.text.trim();
@@ -14451,7 +14732,7 @@ print("sssssssssssssssssssssss");
   String sectionASalesmanNameByAdmin = '';
   String sectionBSalesmanNameByAdmin = '';
   Map<String, String> buildingToSectionMap =
-  {}; // buildingNumber -> Section A/B
+      {}; // buildingNumber -> Section A/B
 
   setLoadingForBuildingSettingsAdmin(bool value) {
     isLoadingForBuildingSettingsAdmin = value;
@@ -14496,8 +14777,8 @@ print("sssssssssssssssssssssss");
     }
   }
 
-  Future<void> getBuildingSettingsAdmin(String routeNumber,
-      String regionId) async {
+  Future<void> getBuildingSettingsAdmin(
+      String routeNumber, String regionId) async {
     setLoadingForBuildingSettingsAdmin(true);
     try {
       if (regionId.isEmpty) {
@@ -14515,7 +14796,7 @@ print("sssssssssssssssssssssss");
       Map<String, List<CustomerModel>> buildingGroupMap = {};
       for (var doc in buildingsSnapshot.docs) {
         CustomerModel customer =
-        CustomerModel.fromJson(doc.data() as Map<String, dynamic>);
+            CustomerModel.fromJson(doc.data() as Map<String, dynamic>);
 
         if (customer.buildingNumber.isNotEmpty) {
           buildingGroupMap.putIfAbsent(customer.buildingNumber, () => []);
@@ -14535,7 +14816,7 @@ print("sssssssssssssssssssssss");
 
       buildingSettingsListAdmin = buildingGroupMap.entries.map((entry) {
         int totalBuildingBottles =
-        entry.value.fold(0, (sum, customer) => sum + customer.dsrBottles);
+            entry.value.fold(0, (sum, customer) => sum + customer.dsrBottles);
         CustomerModel firstCustomer = entry.value.first;
         return CustomerModel(
             addedAdminType: firstCustomer.addedAdminType,
@@ -14618,8 +14899,8 @@ print("sssssssssssssssssssssss");
 
   final Map<String, Map<String, String>> pendingChanges = {};
 
-  void addPendingChange(String buildingId, String newSection, String route,
-      String region) {
+  void addPendingChange(
+      String buildingId, String newSection, String route, String region) {
     pendingChanges[buildingId] = {
       'section': newSection,
       'route': route,
@@ -14649,8 +14930,8 @@ print("sssssssssssssssssssssss");
     }
   }
 
-  Future<void> refreshBuildingSettings(String routeNumber,
-      String regionId) async {
+  Future<void> refreshBuildingSettings(
+      String routeNumber, String regionId) async {
     // Clear previous data
     sectionASalesmanNameByAdmin = '';
     sectionBSalesmanNameByAdmin = '';
@@ -14687,8 +14968,10 @@ print("sssssssssssssssssssssss");
     }
   }
 
-  Future<void> updateRouteDetails(BuildContext context,
-      String routeId,) async {
+  Future<void> updateRouteDetails(
+    BuildContext context,
+    String routeId,
+  ) async {
     try {
       String routeNumber = addNewRouteController.text.trim();
       String description = addNewRouteDescriptionController.text.trim();
@@ -14726,9 +15009,7 @@ print("sssssssssssssssssssssss");
   }
 
   int _toInt(dynamic val) {
-    if (val == null || val
-        .toString()
-        .isEmpty) return 0;
+    if (val == null || val.toString().isEmpty) return 0;
     return int.tryParse(val.toString()) ?? 0;
   }
 
@@ -14746,10 +15027,7 @@ print("sssssssssssssssssssssss");
 
       final productImageUrl = await uploadProductImageToFirebase();
 
-      final couponId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      final couponId = DateTime.now().millisecondsSinceEpoch.toString();
 
       final Map<String, dynamic> productPrices = {};
       for (var region in _regionsList) {
@@ -14844,12 +15122,12 @@ print("sssssssssssssssssssssss");
   }
 
   ValueNotifier<String?> selectedPendingTaskRegion =
-  ValueNotifier<String?>(null);
+      ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedPendingTaskRoute =
-  ValueNotifier<String?>(null);
+      ValueNotifier<String?>(null);
 
   ValueNotifier<String?> selectedActivityComplaint =
-  ValueNotifier<String?>(null);
+      ValueNotifier<String?>(null);
 
   String? selectedActivityRegionn;
   String? selectedActivityRoutee;
@@ -14875,7 +15153,6 @@ print("sssssssssssssssssssssss");
     // fetchInitialServiceAgreements();
     notifyListeners();
   }
-
 
   // fetchInitialPendingTasks(
   //     String type, BuildContext context) async {
@@ -15498,7 +15775,6 @@ print("sssssssssssssssssssssss");
   //   }
   // }
 
-
   // -------------------- Service Agreement Pagination --------------------
 
   int serviceAgreementPageSize = 10;
@@ -15513,7 +15789,7 @@ print("sssssssssssssssssssssss");
       List<ServiceAgreementModel> results) {
     serviceAgreementReportList = results;
     filterServiceAgreementReportList =
-    List<ServiceAgreementModel>.from(results);
+        List<ServiceAgreementModel>.from(results);
     notifyListeners();
   }
 
@@ -15523,7 +15799,6 @@ print("sssssssssssssssssssssss");
       list[i].serialNumber = start + i;
     }
   }
-
 
   bool hasActiveAgreementFilters({
     String? queryText,
@@ -15550,11 +15825,7 @@ print("sssssssssssssssssssssss");
       productName,
       staffType,
       serviceAgreementType,
-    ].any((e) =>
-    e != null && e
-        .toString()
-        .trim()
-        .isNotEmpty);
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
   Future<void> fetchInitialServiceAgreements({
@@ -15568,7 +15839,7 @@ print("sssssssssssssssssssssss");
     String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
-    String?serviceAgreementType,
+    String? serviceAgreementType,
   }) async {
     isLoadingServiceAgreements = true;
     notifyListeners();
@@ -15625,7 +15896,8 @@ print("sssssssssssssssssssssss");
     }
   }
 
-  Future<void> fetchServiceAgreementsAtPage(int pageIndex, {
+  Future<void> fetchServiceAgreementsAtPage(
+    int pageIndex, {
     String? queryText,
     String? regionQuery,
     String? salesManQuery,
@@ -15636,7 +15908,7 @@ print("sssssssssssssssssssssss");
     String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
-    String?serviceAgreementType,
+    String? serviceAgreementType,
   }) async {
     if (!isUsingAlgoliaForAgreements) return;
     if (pageIndex < 0 || pageIndex >= serviceAgreementTotalPages) return;
@@ -15686,13 +15958,15 @@ print("sssssssssssssssssssssss");
     String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
-    String?serviceAgreementType,
+    String? serviceAgreementType,
     int page = 0,
   }) async {
     try {
       final filterableFields = {
-        'AGREEMENT_TYPE': (serviceAgreementType == null ||
-            serviceAgreementType == "") ? null : serviceAgreementType,
+        'AGREEMENT_TYPE':
+            (serviceAgreementType == null || serviceAgreementType == "")
+                ? null
+                : serviceAgreementType,
         'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
             ? null
             : routeNumber,
@@ -15702,13 +15976,16 @@ print("sssssssssssssssssssssss");
         'ADDED_BY_NAME': (salesManQuery == null || salesManQuery == "Salesman")
             ? null
             : salesManQuery,
-        'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
-            customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
-        'DELIVERY_DAY': (serviceDayQuery == null ||
-            serviceDayQuery == "Service Day") ? null : serviceDayQuery,
-        'ADDED_ADMIN_TYPE': (staffType == null || staffType == "Staff Type")
-            ? null
-            : staffType,
+        'CUSTOMER_CATEGORY':
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
+        'DELIVERY_DAY':
+            (serviceDayQuery == null || serviceDayQuery == "Service Day")
+                ? null
+                : serviceDayQuery,
+        'ADDED_ADMIN_TYPE':
+            (staffType == null || staffType == "Staff Type") ? null : staffType,
         'PRODUCT_IDS': (productName == null || productName == "Products")
             ? null
             : productName,
@@ -15716,28 +15993,19 @@ print("sssssssssssssssssssssss");
 
       List<String> filtersList = [];
       filterableFields.forEach((key, value) {
-        if (value != null && value
-            .toString()
-            .trim()
-            .isNotEmpty) {
+        if (value != null && value.toString().trim().isNotEmpty) {
           filtersList.add('$key:"$value"');
         }
       });
 
       if (fromDate != null && toDate != null) {
         filtersList.add(
-          'ADDED_BY_DATE >= ${fromDate
-              .millisecondsSinceEpoch} AND ADDED_BY_DATE <= ${toDate
-              .millisecondsSinceEpoch}',
+          'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-      if (
-      filters == null &&
-          (queryText == null || queryText
-              .trim()
-              .isEmpty)) {
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
         print("⚠️ No filters and no queryText — skipping Algolia request.");
         return [];
       }
@@ -15766,10 +16034,7 @@ print("sssssssssssssssssssssss");
       print(hits.first);
       print("xjkbhbfg");
       // Map safely
-      return hits
-          .asMap()
-          .entries
-          .map((entry) {
+      return hits.asMap().entries.map((entry) {
         final index = entry.key;
         final hit = entry.value as Map;
         return ServiceAgreementModel.fromMap(
@@ -15800,8 +16065,8 @@ print("sssssssssssssssssssssss");
 
     /// Five Gallon (Deposit / Facility / Sales)
     if ((model.fiveGallonBottle?['DEPOSIT'] ?? 0) > 0) {
-      productLines.add(
-          "Five Gallon - Deposit : ${model.fiveGallonBottle?['DEPOSIT']}");
+      productLines
+          .add("Five Gallon - Deposit : ${model.fiveGallonBottle?['DEPOSIT']}");
     }
     if ((model.fiveGallonBottle?['FACILITY'] ?? 0) > 0) {
       productLines.add(
@@ -15836,7 +16101,6 @@ print("sssssssssssssssssssssss");
 
     return productLines.join(", ");
   }
-
 
   Future<void> downloadFilteredServiceAgreementReportAsExcelForNew() async {
     final excel = Excel.createExcel();
@@ -15883,12 +16147,13 @@ print("sssssssssssssssssssssss");
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
           .value = settlement.route;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value =
-      settlement.addedByDateMillis != null
-          ? DateFormat('dd/MM/yyyy hh:mm a').format(
-          DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis!))
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+              .value =
+          settlement.addedByDateMillis != null
+              ? DateFormat('dd/MM/yyyy hh:mm a').format(
+                  DateTime.fromMillisecondsSinceEpoch(
+                      settlement.addedByDateMillis!))
+              : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
           .value = settlement.addedByName;
@@ -16005,16 +16270,17 @@ print("sssssssssssssssssssssss");
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
           .value = settlement.route;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value =
+              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+              .value =
           (settlement.extraDeposit + settlement.extraFacility).toString();
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.addedByDateMillis != null
-          ? DateFormat('dd/MM/yyyy hh:mm a')
-          .format(
-          DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis!))
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+              .value =
+          settlement.addedByDateMillis != null
+              ? DateFormat('dd/MM/yyyy hh:mm a').format(
+                  DateTime.fromMillisecondsSinceEpoch(
+                      settlement.addedByDateMillis!))
+              : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
           .value = settlement.customerType;
@@ -16132,12 +16398,13 @@ print("sssssssssssssssssssssss");
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
           .value = settlement.route;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = settlement.addedByDateMillis != null
-          ? DateFormat('dd/MM/yyyy hh:mm a')
-          .format(
-          DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis!))
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+              .value =
+          settlement.addedByDateMillis != null
+              ? DateFormat('dd/MM/yyyy hh:mm a').format(
+                  DateTime.fromMillisecondsSinceEpoch(
+                      settlement.addedByDateMillis!))
+              : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
           .value = settlement.requiredBottle;
@@ -16218,7 +16485,6 @@ print("sssssssssssssssssssssss");
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
         .value = 'Agreement Type: Lost';
 
-
     final headers = [
       'Region',
       'Route',
@@ -16262,12 +16528,13 @@ print("sssssssssssssssssssssss");
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
           .value = settlement.route;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = settlement.addedByDateMillis != null
-          ? DateFormat('dd/MM/yyyy hh:mm a')
-          .format(
-          DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis!))
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+              .value =
+          settlement.addedByDateMillis != null
+              ? DateFormat('dd/MM/yyyy hh:mm a').format(
+                  DateTime.fromMillisecondsSinceEpoch(
+                      settlement.addedByDateMillis!))
+              : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
           .value = settlement.requiredBottle;
@@ -16337,8 +16604,8 @@ print("sssssssssssssssssssssss");
     }
   }
 
-  Future<
-      void> downloadFilteredServiceAgreementReportAsExcelForCancelled() async {
+  Future<void>
+      downloadFilteredServiceAgreementReportAsExcelForCancelled() async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
 
@@ -16348,7 +16615,6 @@ print("sssssssssssssssssssssss");
     customSheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
         .value = 'Agreement Type: Cancelled';
-
 
     final headers = [
       'Region',
@@ -16386,12 +16652,13 @@ print("sssssssssssssssssssssss");
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
           .value = settlement.route;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = settlement.addedByDateMillis != null
-          ? DateFormat('dd/MM/yyyy hh:mm a')
-          .format(
-          DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis!))
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+              .value =
+          settlement.addedByDateMillis != null
+              ? DateFormat('dd/MM/yyyy hh:mm a').format(
+                  DateTime.fromMillisecondsSinceEpoch(
+                      settlement.addedByDateMillis!))
+              : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
           .value = settlement.requiredBottle;
@@ -16461,7 +16728,6 @@ print("sssssssssssssssssssssss");
     }
   }
 
-
   Future<void> getDownLoadExcelForFilter(String filter, BuildContext context) {
     switch (filter) {
       case 'NEW':
@@ -16492,7 +16758,6 @@ print("sssssssssssssssssssssss");
   List<ServiceRequestModel> serviceRequestReportList = [];
   List<ServiceRequestModel> filterServiceRequestReportList = [];
 
-
   void assignSerialNumbersRequests(List<ServiceRequestModel> list,
       {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
@@ -16500,15 +16765,12 @@ print("sssssssssssssssssssssss");
     }
   }
 
-
   void _processFetchedDataForServiceRequests(
       List<ServiceRequestModel> results) {
     serviceRequestReportList = results;
-    filterServiceRequestReportList =
-    List<ServiceRequestModel>.from(results);
+    filterServiceRequestReportList = List<ServiceRequestModel>.from(results);
     notifyListeners();
   }
-
 
   bool hasActiveServiceRequestFilters({
     String? queryText,
@@ -16527,11 +16789,7 @@ print("sssssssssssssssssssssss");
       complaintType,
       fromDate,
       toDate,
-    ].any((e) =>
-    e != null && e
-        .toString()
-        .trim()
-        .isNotEmpty);
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
   Future<void> fetchInitialServiceRequests({
@@ -16552,7 +16810,7 @@ print("sssssssssssssssssssssss");
         regionQuery: regionQuery,
         routeQuery: routeQuery,
         customerTypeQuery: customerTypeQuery,
-        complaintType:complaintType,
+        complaintType: complaintType,
         fromDate: fromDate,
         toDate: toDate,
       );
@@ -16575,7 +16833,7 @@ print("sssssssssssssssssssssss");
           customerTypeQuery: customerTypeQuery,
           fromDate: fromDate,
           toDate: toDate,
-          complaintType:complaintType,
+          complaintType: complaintType,
           page: 0,
         );
 
@@ -16591,14 +16849,14 @@ print("sssssssssssssssssssssss");
   }
 
   Future<void> fetchServiceRequestsAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? routeQuery,
-        String? customerTypeQuery,
-        String? complaintType,
-        DateTime? fromDate,
-        DateTime? toDate,
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? complaintType,
+    DateTime? fromDate,
+    DateTime? toDate,
   }) async {
     if (!isUsingAlgoliaForRequest) return;
     if (pageIndex < 0 || pageIndex >= serviceRequestTotalPages) return;
@@ -16649,42 +16907,35 @@ print("sssssssssssssssssssssss");
   }) async {
     try {
       final filterableFields = {
-        'MAIN_ISSUE': (complaintType == null ||
-            complaintType == "") ? null : complaintType,
-        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route")
+        'MAIN_ISSUE': (complaintType == null || complaintType == "")
             ? null
-            : routeQuery,
+            : complaintType,
+        'ROUTE_NUMBER':
+            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
         'REGION': (regionQuery == null || regionQuery == "Region")
             ? null
             : regionQuery,
-        'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
-            customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
+        'CUSTOMER_CATEGORY':
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
       };
 
       List<String> filtersList = [];
       filterableFields.forEach((key, value) {
-        if (value != null && value
-            .toString()
-            .trim()
-            .isNotEmpty) {
+        if (value != null && value.toString().trim().isNotEmpty) {
           filtersList.add('$key:"$value"');
         }
       });
 
       if (fromDate != null && toDate != null) {
         filtersList.add(
-          'CREATED_AT >= ${fromDate
-              .millisecondsSinceEpoch} AND CREATED_AT <= ${toDate
-              .millisecondsSinceEpoch}',
+          'CREATED_AT >= ${fromDate.millisecondsSinceEpoch} AND CREATED_AT <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-      if (
-      filters == null &&
-          (queryText == null || queryText
-              .trim()
-              .isEmpty)) {
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
         print("⚠️ No filters and no queryText — skipping Algolia request.");
         return [];
       }
@@ -16711,9 +16962,10 @@ print("sssssssssssssssssssssss");
       serviceRequestCurrentPageIndex = result['page'] ?? 0;
       print(hits.first);
       print("xjkbhbfg");
-      return hits.map((hit) =>
-          ServiceRequestModel.fromMap(Map<String, dynamic>.from(hit as Map))
-      ).toList();
+      return hits
+          .map((hit) => ServiceRequestModel.fromMap(
+              Map<String, dynamic>.from(hit as Map)))
+          .toList();
     } catch (e, st) {
       debugPrint("Algolia search error for ServiceRequest: $e\n$st");
       return [];
@@ -16753,7 +17005,7 @@ print("sssssssssssssssssssssss");
     for (var settlement in filterServiceRequestReportList) {
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = settlement.products['PRODUCT_NAME']??"";
+          .value = settlement.products['PRODUCT_NAME'] ?? "";
 
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
@@ -16780,34 +17032,39 @@ print("sssssssssssssssssssssss");
           .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
           .value = settlement.salesMan;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = settlement.pickupDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.pickupDate!)
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+              .value =
+          settlement.pickupDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.pickupDate!)
+              : '';
 
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value = settlement.pendingDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.pendingDate!)
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+              .value =
+          settlement.pendingDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.pendingDate!)
+              : '';
 
-          customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value = settlement.postponedDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.postponedDate!)
-          : '';
+      customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+              .value =
+          settlement.postponedDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.postponedDate!)
+              : '';
 
-          customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-          .value = settlement.returnedDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.returnedDate!)
-          : '';
+      customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+              .value =
+          settlement.returnedDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.returnedDate!)
+              : '';
 
-          customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-          .value = settlement.servicedDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.servicedDate!)
-          : '';
+      customSheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+              .value =
+          settlement.servicedDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.servicedDate!)
+              : '';
       row++;
     }
 
@@ -16833,7 +17090,8 @@ print("sssssssssssssssssssssss");
   Future<void> fetchComplaintTypes() async {
     complaintTypesList.clear();
     try {
-      final docSnapshot = await db.collection('DEFAULTS').doc('COMPLAINTS').get();
+      final docSnapshot =
+          await db.collection('DEFAULTS').doc('COMPLAINTS').get();
 
       if (docSnapshot.exists) {
         final data = docSnapshot.data();
@@ -16860,7 +17118,6 @@ print("sssssssssssssssssssssss");
     notifyListeners();
   }
 
-
   int complaintReportPageSize = 10;
   int complaintReportCurrentPageIndex = 0;
   int complaintReportTotalPages = 0;
@@ -16874,7 +17131,6 @@ print("sssssssssssssssssssssss");
   List<ComplaintsReportModel> complaintReportList = [];
   List<ComplaintsReportModel> filterComplaintReportList = [];
 
-
   void assignSerialNumbersComplaintReport(List<ComplaintsReportModel> list,
       {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
@@ -16882,15 +17138,12 @@ print("sssssssssssssssssssssss");
     }
   }
 
-
   void _processFetchedDataForComplaintReport(
       List<ComplaintsReportModel> results) {
     complaintReportList = results;
-    filterComplaintReportList =
-    List<ComplaintsReportModel>.from(results);
+    filterComplaintReportList = List<ComplaintsReportModel>.from(results);
     notifyListeners();
   }
-
 
   bool hasActiveComplaintReportFilters({
     String? queryText,
@@ -16909,11 +17162,7 @@ print("sssssssssssssssssssssss");
       complaintType,
       fromDate,
       toDate,
-    ].any((e) =>
-    e != null && e
-        .toString()
-        .trim()
-        .isNotEmpty);
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
   Future<void> fetchInitialComplaintReport({
@@ -16934,7 +17183,7 @@ print("sssssssssssssssssssssss");
         regionQuery: regionQuery,
         routeQuery: routeQuery,
         customerTypeQuery: customerTypeQuery,
-        complaintType:complaintType,
+        complaintType: complaintType,
         fromDate: fromDate,
         toDate: toDate,
       );
@@ -16957,7 +17206,7 @@ print("sssssssssssssssssssssss");
           customerTypeQuery: customerTypeQuery,
           fromDate: fromDate,
           toDate: toDate,
-          complaintType:complaintType,
+          complaintType: complaintType,
           page: 0,
         );
 
@@ -16973,15 +17222,15 @@ print("sssssssssssssssssssssss");
   }
 
   Future<void> fetchComplaintReportAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? routeQuery,
-        String? customerTypeQuery,
-        String? complaintType,
-        DateTime? fromDate,
-        DateTime? toDate,
-      }) async {
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? complaintType,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     if (!isUsingAlgoliaForComplaintReport) return;
     if (pageIndex < 0 || pageIndex >= complaintReportTotalPages) return;
 
@@ -17031,47 +17280,40 @@ print("sssssssssssssssssssssss");
   }) async {
     try {
       final filterableFields = {
-        'MAIN_ISSUE': (complaintType == null ||
-            complaintType == "") ? null : complaintType,
-        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route")
+        'MAIN_ISSUE': (complaintType == null || complaintType == "")
             ? null
-            : routeQuery,
+            : complaintType,
+        'ROUTE_NUMBER':
+            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
         'REGION': (regionQuery == null || regionQuery == "Region")
             ? null
             : regionQuery,
-        'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
-            customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
-
+        'CUSTOMER_CATEGORY':
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
       };
 
       List<String> filtersList = [];
       filterableFields.forEach((key, value) {
-        if (value != null && value
-            .toString()
-            .trim()
-            .isNotEmpty) {
+        if (value != null && value.toString().trim().isNotEmpty) {
           filtersList.add('$key:"$value"');
         }
       });
 
       if (fromDate != null && toDate != null) {
         filtersList.add(
-          'CREATED_AT >= ${fromDate
-              .millisecondsSinceEpoch} AND CREATED_AT <= ${toDate
-              .millisecondsSinceEpoch}',
+          'CREATED_AT >= ${fromDate.millisecondsSinceEpoch} AND CREATED_AT <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
-      if (filtersList.isNotEmpty || (queryText != null && queryText.trim().isNotEmpty)) {
+      if (filtersList.isNotEmpty ||
+          (queryText != null && queryText.trim().isNotEmpty)) {
         filtersList.insert(0, 'CALL_TYPE:"TICKET"');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-      if (
-      filters == null &&
-          (queryText == null || queryText
-              .trim()
-              .isEmpty)) {
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
         print("⚠️ No filters and no queryText — skipping Algolia request.");
         return [];
       }
@@ -17095,8 +17337,10 @@ print("sssssssssssssssssssssss");
       complaintReportDocCount = result['nbHits'] ?? hits.length;
       complaintReportTotalPages = result['nbPages'] ?? 1;
       complaintReportCurrentPageIndex = result['page'] ?? 0;
-      return hits.map((hit) => ComplaintsReportModel.fromMap(Map<String, dynamic>.from(hit as Map))
-      ).toList();
+      return hits
+          .map((hit) => ComplaintsReportModel.fromMap(
+              Map<String, dynamic>.from(hit as Map)))
+          .toList();
     } catch (e, st) {
       debugPrint("Algolia search error for complaintReport: $e\n$st");
       return [];
@@ -17164,10 +17408,11 @@ print("sssssssssssssssssssssss");
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
           .value = settlement.customerPhone;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = settlement.ticketRaisedDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.ticketRaisedDate!)
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+              .value =
+          settlement.ticketRaisedDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.ticketRaisedDate!)
+              : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
           .value = settlement.complaintCategory;
