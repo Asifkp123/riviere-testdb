@@ -15,6 +15,7 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Provider/StoreOperator_provider.dart';
+import '../DashBoard/dashBoardScreen.dart';
 import '../Inventory/inventoryStoreOperator.dart';
 import '../routeHomeScreen/routeHomeScreen_storeOperator.dart';
 import '../stockTransferScreen/stockTranscferWithContinue2_ForStoreOperator.dart';
@@ -49,9 +50,10 @@ class NavBar_storeOparator extends StatelessWidget {
         addedById: addedById,
         addedByName: addedByName,
       ),
-
-      const StockTransferScreen_StoreOprator(),
+      StockTransferScreen_StoreOprator(),
+      dashBoardScreen(),
       InventoryStoreOperator(),
+
     ];
     final storePro = Provider.of<StoreOperator_provider>(context);
     var height = MediaQuery.of(context).size.height;
@@ -221,8 +223,10 @@ class NavBar_storeOparator extends StatelessWidget {
                     listen: false);
                 // dbProvider.getPendingData();
 
-                if (index == 1) {
-                  print("Stock Transfer tab selected, fetching region data");
+                if (index == 3) {
+                  dbProvider.fetchDashboardData();
+                  dbProvider.fetchCurrentStockStatus();
+
                 }
               },
               backgroundColor: whiteFFFF,
@@ -289,9 +293,25 @@ class NavBar_storeOparator extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12)),
                     child: Image.asset(
                       alignment: Alignment.center,
+                      scale: 4.4,
+                      'assets/analyticsImage.png',
+                      color: storePro.selectedIndex == 3 ? whiteFFFF : black0000,
+                    ),
+                  ),
+                  label: 'Dashboard',
+                ),
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 32,
+                    width: 32,
+                    decoration: BoxDecoration(
+                        color: storePro.selectedIndex == 4 ? blue3F9D : null,
+                        borderRadius: BorderRadius.circular(12)),
+                    child: Image.asset(
+                      alignment: Alignment.center,
                       scale: 4,
                       'assets/icons/inventoryIcon.png',
-                      color: storePro.selectedIndex == 3 ? whiteFFFF : black0000,
+                      color: storePro.selectedIndex == 4 ? whiteFFFF : black0000,
                     ),
                   ),
                   label: 'Transfer\n  Report',

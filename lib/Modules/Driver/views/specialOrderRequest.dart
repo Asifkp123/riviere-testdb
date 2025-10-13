@@ -1982,7 +1982,7 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
                                   return AlertDialog(
                                     title: Text("Confirm Submit"),
                                     content: Text(
-                                        "Are you sure you want to submit the damage report?"),
+                                        "Are you sure you want to submit the damage item?"),
                                     actions: [
                                       TextButton(
                                         onPressed: () =>
