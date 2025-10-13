@@ -391,97 +391,97 @@ class Bottlestatus_Web extends StatelessWidget {
   }
 }
 
-Widget _buildItemContainer(double width, double height, Map<String, dynamic> item) {
-  return Container(
-    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-    margin: const EdgeInsets.symmetric(vertical: 5),
-    width: width,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(15),
-      color: whiteFFFF,
-    ),
-    child: Row(
-      children: [
-        Container(
-          height: height / 19,
-          width: 50,
-          margin: const EdgeInsets.only(right: 10),
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: const [
-              BoxShadow(
-                color: grey0D0D,
-                blurRadius: 1,
-                spreadRadius: 1,
-              ),
-            ],
-            color: whiteFFFF,
-          ),
-          child: _buildProductImage(item['imageUrl']),
-        ),
-        Text_Widget(
-          text: item['productName'],
-          fontSize: font14,
-        ),
-        const Spacer(),
-        Text_Widget(
-          text: item['quantity'].toString(),
-          fontSize: font16,
-          fontweight: wt600,
-        ),
-      ],
-    ),
-  );
-}
-
-Widget _buildProductImage(String? imageUrl) {
-
-  if (imageUrl != null && imageUrl.isNotEmpty) {
-    String corsProxyUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageUrl';
-
+  Widget _buildItemContainer(double width, double height, Map<String, dynamic> item) {
     return Container(
-      width: 50,
-      height: double.infinity,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Image.network(
-          corsProxyUrl,
-        scale: 10,
-          loadingBuilder: (context, child, loadingProgress) {
-            if (loadingProgress == null) {
-              return child;
-            }
-            return Container(
-              color: Colors.grey[200],
-              child: const Center(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
-                  ),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      width: width,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: whiteFFFF,
+      ),
+      child: Row(
+        children: [
+          Container(
+            height: height / 19,
+            width: 50,
+            margin: const EdgeInsets.only(right: 10),
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              boxShadow: const [
+                BoxShadow(
+                  color: grey0D0D,
+                  blurRadius: 1,
+                  spreadRadius: 1,
                 ),
-              ),
-            );
-          },
-          errorBuilder: (context, error, stackTrace) {
-            return Container(
-              color: Colors.grey[100],
-              child: Image.asset(
-                'assets/bottle_Img.png',
-                fit: BoxFit.contain,
-              ),
-            );
-          },
-        ),
+              ],
+              color: whiteFFFF,
+            ),
+            child: _buildProductImage(item['imageUrl']),
+          ),
+          Text_Widget(
+            text: item['productName'],
+            fontSize: font14,
+          ),
+          const Spacer(),
+          Text_Widget(
+            text: item['quantity'].toString(),
+            fontSize: font16,
+            fontweight: wt600,
+          ),
+        ],
       ),
     );
-  } else {
-    return Image.asset(
-      'assets/bottle_Img.png',
-      fit: BoxFit.contain,
-    );
   }
-}
+
+  Widget _buildProductImage(String? imageUrl) {
+
+    if (imageUrl != null && imageUrl.isNotEmpty) {
+      String corsProxyUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageUrl';
+
+      return Container(
+        width: 50,
+        height: double.infinity,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Image.network(
+            corsProxyUrl,
+          scale: 10,
+            loadingBuilder: (context, child, loadingProgress) {
+              if (loadingProgress == null) {
+                return child;
+              }
+              return Container(
+                color: Colors.grey[200],
+                child: const Center(
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                    ),
+                  ),
+                ),
+              );
+            },
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                color: Colors.grey[100],
+                child: Image.asset(
+                  'assets/bottle_Img.png',
+                  fit: BoxFit.contain,
+                ),
+              );
+            },
+          ),
+        ),
+      );
+    } else {
+      return Image.asset(
+        'assets/bottle_Img.png',
+        fit: BoxFit.contain,
+      );
+    }
+  }

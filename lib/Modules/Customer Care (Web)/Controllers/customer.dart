@@ -45,29 +45,40 @@ class Customer {
 
   factory Customer.fromMap(Map<String, dynamic> map) {
     return Customer(
-      id: map['CUSTOMER_ID'] ?? '',
-      customerName: map['CUSTOMER_NAME'] ?? '',
-      customerPhone: map['CUSTOMER_PHONE'] ?? '',
-      email: map['EMAIL_ID'] ?? '',
-      streetName: map['STREET_NAME'] ?? '',
-      mainRoad: map['MAIN_ROAD'] ?? '',
-      landMark: map['LAND_MARK'] ?? '',
-      buildingName: map['BUILDING_NAME'] ?? '',
-      floor: map['FLOOR'] ?? '',
-      roomNumber: map['ROOM_NUMBER'] ?? '',
-      location: map['LOCATION'] ?? '',
-      region: map['REGION'] ?? '',
-      customer_category: map['CUSTOMER_CATEGORY'] ?? '',
-      customer_status: map['CUSTOMER_STATUS'] ?? '',
-      route_number: map['ROUTE_NUMBER'] ?? '',
-      weekly_consumption: map['WEEKLY_CONSUMPTION'] ?? '',
-      custWhatsppNumber: map['WHATSAPP_NUMBER'] ?? '',
-      deliveryDay: map['DELIVERY_DAY'] ?? '',
-      building_numbert: map['BUILDING_NUMBER'] ?? '',
+      id: _safeString(map['CUSTOMER_ID']),
+      customerName: _safeString(map['CUSTOMER_NAME']),
+      customerPhone: _safeString(map['CUSTOMER_PHONE']),
+      email: _safeString(map['EMAIL_ID']),
+      streetName: _safeString(map['STREET_NAME']),
+      mainRoad: _safeString(map['MAIN_ROAD']),
+      landMark: _safeString(map['LAND_MARK']),
+      buildingName: _safeString(map['BUILDING_NAME']),
+      floor: _safeString(map['FLOOR']),
+      roomNumber: _safeString(map['ROOM_NUMBER']),
+      location: _safeString(map['LOCATION']),
+      region: _safeString(map['REGION']),
+      customer_category: _safeString(map['CUSTOMER_CATEGORY']),
+      customer_status: _safeString(map['CUSTOMER_STATUS']),
+      route_number: _safeString(map['ROUTE_NUMBER']),
+      weekly_consumption: _safeString(map['WEEKLY_CONSUMPTION']),
+      custWhatsppNumber: _safeString(map['WHATSAPP_NUMBER']),
+      deliveryDay: _safeString(map['DELIVERY_DAY']),
+      building_numbert: _safeString(map['BUILDING_NUMBER']),
       customer_price: map['CUSTOMER_PRICE'] is String
           ? double.tryParse(map['CUSTOMER_PRICE']) ?? 0.0
           : (map['CUSTOMER_PRICE'] as double?) ?? 0.0,
     );
+  }
+
+  /// Safely converts dynamic value to String, handling List<dynamic> and other types
+  static String _safeString(dynamic value) {
+    if (value == null) return '';
+    if (value is String) return value;
+    if (value is List) {
+      // If it's a list, join the elements or return empty string
+      return value.map((e) => e.toString()).join(', ');
+    }
+    return value.toString();
   }
 
   Map<String, dynamic> toMap() {

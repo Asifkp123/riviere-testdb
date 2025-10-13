@@ -1337,7 +1337,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<List<BuildingModel>> getBuldingNameByLocationCCForNew(
       String region, String route, String location) async {
     try {
-      print("jjjjjjjjjjddj region $region    route $route    location $location");
+      // print("jjjjjjjjjjddj region $region    route $route    location $location");
       filteredBuildingsList.clear();
       buildingsList.clear();
       final QuerySnapshot querySnapshot = await db
@@ -3934,6 +3934,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   // Initialize Algolia client
 
+  /// Refactored searchCustomers method with improved modularity and performance
+  /// 
+  /// This method performs complex multi-field search using Algolia with:
+  /// - Modular field mapping and normalization
+  /// - Structured logging instead of scattered prints
+  /// - Optimized pagination logic
+  /// - Cleaner fallback filtering
   Future<List<Customer>> searchCustomers({
     String? nameQuery,
     String? emailQuery,
@@ -3954,14 +3961,178 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String? mainRoadQuery,
     String? buildingNoQuery,
   }) async {
-    // Map of field names to their query parameters
-    final fieldQueries = {
+    // Build field queries map
+    final fieldQueries = _buildFieldQueriesMap(
+      nameQuery: nameQuery,
+      emailQuery: emailQuery,
+      placeQuery: placeQuery,
+      phoneQuery: phoneQuery,
+      streetQuery: streetQuery,
+      buildingQuery: buildingQuery,
+      whatsappQuery: whatsappQuery,
+      emiratesQuery: emiratesQuery,
+      routeQuery: routeQuery,
+      floorQuery: floorQuery,
+      roomQuery: roomQuery,
+      landmarkQuery: landmarkQuery,
+      serviceDayQuery: serviceDayQuery,
+      locationNameQuery: locationNameQuery,
+      customerCategoryQuery: customerCategoryQuery,
+      customerIdQuery: customerIdQuery,
+      mainRoadQuery: mainRoadQuery,
+      buildingNoQuery: buildingNoQuery,
+    );
+
+    // Filter out empty fields
+    final nonEmptyFields = fieldQueries.entries
+        .where((entry) => entry.value != null && entry.value!.isNotEmpty)
+        .toList();
+
+    if (nonEmptyFields.isEmpty) {
+      _logSearch('No search criteria provided', 'INFO');
+      return [];
+    }
+
+    try {
+      searchLoader = true;
+      notifyListeners();
+
+      _logSearch('Starting search', 'INFO', {
+        'fields': nonEmptyFields.map((f) => f.key).toList(),
+        'page': searchCurrentPage,
+        'pageSize': pageSize,
+      });
+
+      // Build search parameters
+      final searchParams = _buildSearchParameters(nonEmptyFields);
+      
+      // Execute primary search with filters
+      final response = await _executeAlgoliaSearch(searchParams);
+      final hits = response.results.first['hits'] as List<dynamic>;
+      
+      _logSearch('Primary search completed', 'INFO', {
+        'hitsCount': hits.length,
+        'hasFilters': true,
+      });
+
+      List<Customer> results = [];
+      bool usedFallback = false;
+
+      if (hits.isNotEmpty) {
+        // Process direct results
+        results = hits.map((hit) => Customer.fromMap(hit as Map<String, dynamic>)).toList();
+        _logSearch('Using direct results', 'INFO', {'count': results.length});
+        
+        // Debug: Log first hit to see actual field names
+        if (hits.isNotEmpty) {
+          final firstHit = hits.first as Map<String, dynamic>;
+          _logSearch('First hit field names', 'DEBUG', {
+            'availableFields': firstHit.keys.toList(),
+            'floorValue': firstHit['FLOOR'] ?? 'N/A',
+            'roomValue': firstHit['ROOM_NUMBER'] ?? 'N/A',
+          });
+        }
+      } else {
+        // Try fallback search without filters
+        usedFallback = true;
+        final fallbackResponse = await _executeFallbackSearch(searchParams);
+        final fallbackHits = fallbackResponse.results.first['hits'] as List<dynamic>;
+        
+        _logSearch('Fallback search completed', 'INFO', {
+          'hitsCount': fallbackHits.length,
+        });
+        
+        // Debug: Log all fallback hits to see actual field names and values
+        if (fallbackHits.isNotEmpty) {
+          _logSearch('All fallback hits', 'DEBUG', {
+            'totalHits': fallbackHits.length,
+            'hits': fallbackHits.map((hit) {
+              final hitMap = hit as Map<String, dynamic>;
+              return {
+                'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
+                'floorValue': hitMap['FLOOR'] ?? 'N/A',
+                'roomValue': hitMap['ROOM_NUMBER'] ?? 'N/A',
+                'allFloorVariations': {
+                  'FLOOR': hitMap['FLOOR'] ?? 'N/A',
+                  'floor': hitMap['floor'] ?? 'N/A',
+                },
+                'allRoomVariations': {
+                  'ROOM_NUMBER': hitMap['ROOM_NUMBER'] ?? 'N/A',
+                  'roomNumber': hitMap['roomNumber'] ?? 'N/A',
+                  'room_number': hitMap['room_number'] ?? 'N/A',
+                },
+                'completeRecord': hitMap, // Log the complete record for analysis
+              };
+            }).toList(),
+          });
+        }
+
+        if (fallbackHits.isNotEmpty) {
+          // Apply manual filtering
+          results = _applyManualFiltering(fallbackHits, nonEmptyFields);
+          _logSearch('Manual filtering completed', 'INFO', {
+            'originalCount': fallbackHits.length,
+            'filteredCount': results.length,
+          });
+          
+          // Sort results by relevance - prioritize exact field matches
+          results = _sortResultsByRelevance(results, nonEmptyFields);
+          _logSearch('Results sorted by relevance', 'INFO', {
+            'sortedCount': results.length,
+          });
+        }
+      }
+
+      // Update search results with pagination
+      _updateSearchResults(results);
+
+      // Update pagination state - Fixed logic here
+      final currentPageHitsCount = usedFallback ? results.length : hits.length;
+      hasMoreResults = currentPageHitsCount == pageSize;
+      
+      _logSearch('Search completed', 'INFO', {
+        'totalResults': searchResults.length,
+        'currentPageHits': currentPageHitsCount,
+        'hasMoreResults': hasMoreResults,
+        'usedFallback': usedFallback,
+      });
+
+      return searchResults;
+    } catch (e) {
+      _logSearch('Search error', 'ERROR', {'error': e.toString()});
+      return [];
+    } finally {
+      searchLoader = false;
+      notifyListeners();
+    }
+  }
+
+  /// Builds the field queries map from search parameters
+  Map<String, String?> _buildFieldQueriesMap({
+    String? nameQuery,
+    String? emailQuery,
+    String? placeQuery,
+    String? phoneQuery,
+    String? streetQuery,
+    String? buildingQuery,
+    String? whatsappQuery,
+    String? emiratesQuery,
+    String? routeQuery,
+    String? floorQuery,
+    String? roomQuery,
+    String? landmarkQuery,
+    String? serviceDayQuery,
+    String? locationNameQuery,
+    String? customerCategoryQuery,
+    String? customerIdQuery,
+    String? mainRoadQuery,
+    String? buildingNoQuery,
+  }) {
+    return {
       'CUSTOMER_NAME': nameQuery,
       'EMAIL_ID_LOWERCASE': emailQuery,
-      // 'BUILDING_LOCATION_LOWERCASE': placeQuery,
       'CUSTOMER_PHONE': phoneQuery,
-      'STREET_NAME':
-          streetQuery, // Changed from STREET_NAME_LOWERCASE to STREET_NAME
+      'STREET_NAME': streetQuery,
       'BUILDING_NAME': buildingQuery,
       'WHATSAPP_NUMBER': whatsappQuery,
       'REGION': emiratesQuery,
@@ -3976,580 +4147,498 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'MAIN_ROAD': mainRoadQuery,
       'BUILDING_NUMBER': buildingNoQuery,
     };
+  }
 
-    // Find all non-empty fields for combined search
-    final nonEmptyFields = fieldQueries.entries
-        .where((entry) => entry.value != null && entry.value!.isNotEmpty)
-        .toList();
+  /// Builds search parameters for Algolia
+  SearchForHits _buildSearchParameters(List<MapEntry<String, String?>> nonEmptyFields) {
+    final fieldFilters = <String>[];
+    final searchQueries = <String>[];
 
-    if (nonEmptyFields.isEmpty) return [];
+    for (final field in nonEmptyFields) {
+      final normalizedValue = _normalizeFieldValue(field.key, field.value!.trim());
+      final fieldVariations = _getFieldVariations(field.key);
+      
+      // Build filters based on field type
+      final filters = _buildFieldFilters(field.key, fieldVariations, normalizedValue);
+      fieldFilters.addAll(filters);
+      searchQueries.add(normalizedValue);
+    }
 
-    try {
-      searchLoader = true;
-      notifyListeners();
+    // Group filters by logical field
+    final groupedFilters = _groupFiltersByLogicalField(fieldFilters, nonEmptyFields);
+    final combinedFilter = groupedFilters.join(' AND ');
+    final combinedQuery = searchQueries.join(' ');
 
-      // Build combined search with multiple field filters
-      List<String> fieldFilters = [];
-      List<String> searchQueries = [];
+    _logSearch('Search parameters built', 'DEBUG', {
+      'filter': combinedFilter,
+      'query': combinedQuery,
+      'fieldCount': nonEmptyFields.length,
+      'individualFilters': fieldFilters,
+      'groupedFilters': groupedFilters,
+    });
 
-      // Process each non-empty field
-      for (var field in nonEmptyFields) {
-        // Normalize the search value based on field type
-        String normalizedValue = field.value!.trim();
-        if (field.key.contains('LOWERCASE') ||
-            field.key == 'CUSTOMER_NAME' ||
-            field.key == 'BUILDING_NAME' ||
-            field.key == 'LANDMARK' ||
-            field.key == 'DELIVERY_DAY' ||
-            field.key == 'REGION' ||
-            field.key == 'LOCATION' ||
-            field.key == 'STREET_NAME') {
-          // Added STREET_NAME to lowercase normalization
-          normalizedValue = normalizedValue.toLowerCase();
-        }
-
-        // Try different field name variations for better compatibility
-        String fieldName = field.key;
-
-        // Map database field names to possible Algolia index field names
-        Map<String, List<String>> fieldNameVariations = {
-          'CUSTOMER_NAME': [
-            'CUSTOMER_NAME',
-            'customerName',
-            'customer_name',
-            'CUSTOMER_NAME_LOWERCASE'
-          ],
-          'CUSTOMER_PHONE': [
-            'CUSTOMER_PHONE',
-            'customerPhone',
-            'customer_phone'
-          ],
-          'ROOM_NUMBER': ['ROOM_NUMBER', 'roomNumber', 'room_number'],
-          'WHATSAPP_NUMBER': [
-            'WHATSAPP_NUMBER',
-            'whatsappNumber',
-            'whatsapp_number'
-          ],
-          'BUILDING_NAME': [
-            'BUILDING_NAME',
-            'buildingName',
-            'building_name',
-            'BUILDING_NAME_LOWERCASE'
-          ],
-          'FLOOR': ['FLOOR', 'floor'],
-          'CUSTOMER_ID': ['CUSTOMER_ID', 'customerId', 'customer_id'],
-          'ROUTE_NUMBER': ['ROUTE_NUMBER', 'routeNumber', 'route_number'],
-          'REGION': ['REGION', 'region'],
-          'DELIVERY_DAY': ['DELIVERY_DAY', 'deliveryDay', 'delivery_day'],
-          'LANDMARK': ['LANDMARK', 'landmark', 'LANDMARK_LOWERCASE'],
-          'STREET_NAME': [
-            'STREET_NAME',
-            'streetName',
-            'street_name',
-            'STREET_NAME_LOWERCASE'
-          ],
-          'MAIN_ROAD': [
-            'MAIN_ROAD',
-            'mainRoad',
-            'main_road',
-            'MAIN_ROAD_LOWERCASE'
-          ],
-          'BUILDING_NUMBER': [
-            'BUILDING_NUMBER',
-            'buildingNumber',
-            'building_number',
-            'BUILDING_NO',
-            'building_no',
-            'BUILDING_NO_LOWERCASE',
-            'BUILDING_NUMBER_LOWERCASE'
-          ],
-          'EMAIL_ID': ['EMAIL_ID', 'emailId', 'email_id'],
-          'LOCATION': ['LOCATION', 'location'],
-          'CUSTOMER_CATEGORY': [
-            'CUSTOMER_CATEGORY',
-            'customerCategory',
-            'customer_category'
-          ],
-        };
-
-        // Get possible field name variations
-        List<String> possibleFieldNames =
-            fieldNameVariations[fieldName] ?? [fieldName];
-
-        // Try the first variation (most likely to work)
-        String primaryFieldName = possibleFieldNames.first;
-
-        // Define field types for different matching strategies
-        const List<String> exactSearchFields = [
-          'REGION',
-          'ROUTE_NUMBER',
-          'FLOOR',
-          'ROOM_NUMBER',
-          'DELIVERY_DAY',
-          'CUSTOMER_ID',
-          'CUSTOMER_CATEGORY',
-          'EMAIL_ID',
-          'LOCATION',
-          'MAIN_ROAD',
-          'LANDMARK',
-          'BUILDING_NUMBER'
-        ];
-
-        const List<String> containsSearchFields = [
-          'CUSTOMER_NAME',
-          'BUILDING_NAME',
-          'STREET_NAME' // Added STREET_NAME to contains search for partial matching
-        ];
-
-        // Add field filter based on field type
-        // For fields with multiple variations, try all variations for better matching
-        if (exactSearchFields.contains(fieldName)) {
-          // EXACT MATCH FIELDS - No wildcards, strict exact matching
-          // Try all field variations to improve matching
-          for (String fieldVariation in possibleFieldNames) {
-            fieldFilters.add('${fieldVariation}:"${normalizedValue}"');
-          }
-        } else if (containsSearchFields.contains(fieldName)) {
-          // CONTAINS SEARCH FIELDS - Use wildcards for partial matching
-          // For STREET_NAME, use a more flexible approach since not all records have this field
-          if (fieldName == 'STREET_NAME') {
-            // Don't add field filters for STREET_NAME, let the query search handle it
-            print(
-                'DEBUG: STREET_NAME search - using query-only approach for better compatibility');
-          } else {
-            // Try all field variations to improve matching
-            for (String fieldVariation in possibleFieldNames) {
-              fieldFilters.add('${fieldVariation}:*${normalizedValue}*');
-              print(
-                  'DEBUG: Added contains filter for $fieldName: ${fieldVariation}:*${normalizedValue}*');
-            }
-          }
-        } else {
-          // Default exact matching for other fields
-          // Try all field variations to improve matching
-          for (String fieldVariation in possibleFieldNames) {
-            fieldFilters.add('${fieldVariation}:"${normalizedValue}"');
-          }
-        }
-        searchQueries.add(normalizedValue);
-
-        String filterString = fieldName == 'LOCATION'
-            ? '${primaryFieldName}:"*${normalizedValue}*"'
-            : '${primaryFieldName}:"${normalizedValue}"';
-      }
-
-      // Build combined filter and search query
-      // For numeric fields, we need to use OR logic for multiple filter attempts
-      List<String> fieldGroups = [];
-      List<String> currentFieldFilters = [];
-      String? currentFieldName;
-
-      // Define field name variations (same as used earlier in the method)
-      Map<String, List<String>> fieldNameVariationsGrouping = {
-        'CUSTOMER_NAME': [
-          'CUSTOMER_NAME',
-          'customerName',
-          'customer_name',
-          'CUSTOMER_NAME_LOWERCASE'
-        ],
-        'CUSTOMER_PHONE': ['CUSTOMER_PHONE', 'customerPhone', 'customer_phone'],
-        'ROOM_NUMBER': ['ROOM_NUMBER', 'roomNumber', 'room_number'],
-        'WHATSAPP_NUMBER': [
-          'WHATSAPP_NUMBER',
-          'whatsappNumber',
-          'whatsapp_number'
-        ],
-        'BUILDING_NUMBER': [
-          'BUILDING_NUMBER',
-          'buildingNumber',
-          'building_number',
-          'BUILDING_NO',
-          'building_no',
-          'BUILDING_NO_LOWERCASE',
-          'BUILDING_NUMBER_LOWERCASE'
-        ],
-        'MAIN_ROAD': [
-          'MAIN_ROAD',
-          'mainRoad',
-          'main_road',
-          'MAIN_ROAD_LOWERCASE'
-        ],
-        'CUSTOMER_ID': ['CUSTOMER_ID', 'customerId', 'customer_id'],
-        'CUSTOMER_CATEGORY': [
-          'CUSTOMER_CATEGORY',
-          'customerCategory',
-          'customer_category'
-        ],
-        'EMAIL_ID': ['EMAIL_ID', 'emailId', 'email_id'],
-        'LOCATION': ['LOCATION', 'location'],
-        'STREET_NAME': [
-          'STREET_NAME',
-          'streetName',
-          'street_name',
-          'STREET_NAME_LOWERCASE'
-        ],
-        'LANDMARK': ['LANDMARK', 'landmark'],
-        'DELIVERY_DAY': ['DELIVERY_DAY', 'deliveryDay', 'delivery_day'],
-        'REGION': ['REGION', 'region'],
-        'ROUTE_NUMBER': ['ROUTE_NUMBER', 'routeNumber', 'route_number'],
-        'FLOOR': ['FLOOR', 'floor'],
-        'BUILDING_NAME': [
-          'BUILDING_NAME',
-          'buildingName',
-          'building_name',
-          'BUILDING_NAME_LOWERCASE'
-        ],
-      };
-
-      // Map to track which logical field each actual field belongs to
-      Map<String, String> fieldToLogicalField = {};
-      for (MapEntry<String, String?> entry in nonEmptyFields) {
-        String fieldName = entry.key;
-        List<String> variations =
-            fieldNameVariationsGrouping[fieldName] ?? [fieldName];
-        for (String variation in variations) {
-          fieldToLogicalField[variation] = fieldName;
-        }
-      }
-
-      for (String filter in fieldFilters) {
-        String actualFieldName = filter.split(':')[0];
-        String logicalFieldName =
-            fieldToLogicalField[actualFieldName] ?? actualFieldName;
-
-        if (currentFieldName != null && currentFieldName != logicalFieldName) {
-          // New logical field, process the previous field group
-          if (currentFieldFilters.length == 1) {
-            fieldGroups.add(currentFieldFilters.first);
-          } else {
-            fieldGroups.add('(${currentFieldFilters.join(' OR ')})');
-          }
-          currentFieldFilters.clear();
-        }
-        currentFieldName = logicalFieldName;
-        currentFieldFilters.add(filter);
-      }
-
-      // Process the last field group
-      if (currentFieldFilters.isNotEmpty) {
-        if (currentFieldFilters.length == 1) {
-          fieldGroups.add(currentFieldFilters.first);
-        } else {
-          fieldGroups.add('(${currentFieldFilters.join(' OR ')})');
-        }
-      }
-
-      String combinedFilter = fieldGroups.join(' AND ');
-      String combinedQuery = searchQueries.join(' ');
-
-      print('DEBUG: Combined filter: $combinedFilter');
-      print('DEBUG: Combined query: $combinedQuery');
-      print('DEBUG: Number of fields: ${nonEmptyFields.length}');
-
-      SearchForHits searchParams = SearchForHits(
+    return SearchForHits(
         indexName: 'customer care advanced search',
         query: combinedQuery,
         hitsPerPage: pageSize,
         page: searchCurrentPage,
         filters: combinedFilter,
       );
+  }
 
-      final response = await _client.search(
-        searchMethodParams: SearchMethodParams(
-          requests: [searchParams],
-        ),
-      );
+  /// Executes Algolia search with the given parameters
+  Future<dynamic> _executeAlgoliaSearch(SearchForHits searchParams) async {
+    return await _client.search(
+      searchMethodParams: SearchMethodParams(
+        requests: [searchParams],
+      ),
+    );
+  }
 
-      final hits = response.results.first['hits'] as List;
-      print('DEBUG: Raw hits count: ${hits.length}');
+  /// Executes fallback search without filters
+  Future<dynamic> _executeFallbackSearch(SearchForHits originalParams) async {
+    final fallbackParams = SearchForHits(
+      indexName: originalParams.indexName,
+      query: originalParams.query,
+      hitsPerPage: originalParams.hitsPerPage,
+      page: originalParams.page,
+      // No filters for fallback
+    );
 
-      List fallbackHits = []; // Declare fallbackHits at function scope
+    return await _client.search(
+      searchMethodParams: SearchMethodParams(
+        requests: [fallbackParams],
+      ),
+    );
+  }
 
-      // If no results with filters, try without filters as fallback
-      if (hits.isEmpty) {
-        final fallbackSearchParams = SearchForHits(
-          indexName: 'customer care advanced search',
-          query: combinedQuery,
-          hitsPerPage: pageSize,
-          page: searchCurrentPage,
-        );
+  /// Applies manual filtering to fallback results
+  List<Customer> _applyManualFiltering(
+    List<dynamic> hits, 
+    List<MapEntry<String, String?>> nonEmptyFields
+  ) {
+    final filteredHits = <Map<String, dynamic>>[];
 
-        final fallbackResponse = await _client.search(
-          searchMethodParams: SearchMethodParams(
-            requests: [fallbackSearchParams],
-          ),
-        );
+    for (final hit in hits) {
+      final hitMap = hit as Map<String, dynamic>;
+      
+      _logSearch('Checking hit for filtering', 'DEBUG', {
+        'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
+        'floor': hitMap['FLOOR'] ?? 'N/A',
+        'roomNumber': hitMap['ROOM_NUMBER'] ?? 'N/A',
+      });
+      
+      if (_allFieldsMatch(hitMap, nonEmptyFields)) {
+        _logSearch('Hit passed filtering', 'DEBUG', {
+          'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
+        });
+        filteredHits.add(hitMap);
+      } else {
+        _logSearch('Hit rejected by filtering', 'DEBUG', {
+          'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
+        });
+      }
+    }
 
-        fallbackHits = fallbackResponse.results.first['hits'] as List;
-        print('DEBUG: Fallback hits count: ${fallbackHits.length}');
+    return filteredHits.map((hit) => Customer.fromMap(hit)).toList();
+  }
 
-        // Debug: Show sample data structure and count records with STREET_NAME
-        if (fallbackHits.isNotEmpty) {
-          Map<String, dynamic> sampleHit =
-              fallbackHits.first as Map<String, dynamic>;
-          print('DEBUG: Sample hit fields: ${sampleHit.keys.toList()}');
-          print('DEBUG: STREET_NAME field value: ${sampleHit['STREET_NAME']}');
-          print(
-              'DEBUG: STREET_NAME_LOWERCASE field value: ${sampleHit['STREET_NAME_LOWERCASE']}');
-
-          // Count how many records have STREET_NAME field and check for "abu" matches
-          int recordsWithStreetName = 0;
-          int recordsWithAbuInStreet = 0;
-          for (var hit in fallbackHits) {
-            Map<String, dynamic> hitMap = hit as Map<String, dynamic>;
-            if (hitMap.containsKey('STREET_NAME') &&
-                hitMap['STREET_NAME'] != null &&
-                hitMap['STREET_NAME'].toString().isNotEmpty) {
-              recordsWithStreetName++;
-              String streetName =
-                  hitMap['STREET_NAME'].toString().toLowerCase();
-              if (streetName.contains('abu')) {
-                recordsWithAbuInStreet++;
-                print(
-                    'DEBUG: Found STREET_NAME with "abu": ${hitMap['STREET_NAME']}');
-              }
-            }
-          }
-          print(
-              'DEBUG: Records with STREET_NAME field: $recordsWithStreetName out of ${fallbackHits.length}');
-          print(
-              'DEBUG: Records with "abu" in STREET_NAME: $recordsWithAbuInStreet');
+  /// Checks if all search fields match in a hit
+  bool _allFieldsMatch(Map<String, dynamic> hitMap, List<MapEntry<String, String?>> nonEmptyFields) {
+    _logSearch('Starting field matching', 'DEBUG', {
+      'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
+      'nonEmptyFields': nonEmptyFields.map((f) => f.key).toList(),
+    });
+    
+    for (final field in nonEmptyFields) {
+      final fieldName = field.key;
+      final searchValue = _normalizeFieldValue(fieldName, field.value!.trim());
+      
+      final fieldValue = _findFieldValue(hitMap, fieldName);
+      
+      _logSearch('Checking field', 'DEBUG', {
+        'fieldName': fieldName,
+        'searchValue': searchValue,
+        'fieldValue': fieldValue ?? 'NULL',
+        'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
+      });
+      
+      if (fieldValue == null) {
+        // If any required field is missing, reject this record
+        // Only STREET_NAME is optional due to data inconsistency
+        if (fieldName != 'STREET_NAME') {
+          _logSearch('Field not found in record', 'DEBUG', {
+            'fieldName': fieldName,
+            'searchValue': searchValue,
+            'availableFields': hitMap.keys.toList(),
+            'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
+          });
+          return false;
         }
+        continue;
+      }
 
-        // Filter results manually to ensure field specificity for all searched fields
-        List<Map<String, dynamic>> filteredHits = [];
-        for (var hit in fallbackHits) {
-          Map<String, dynamic> hitMap = hit as Map<String, dynamic>;
-          bool allFieldsMatch = true;
+      final matches = _fieldMatches(fieldName, fieldValue, searchValue);
+      _logSearch('Field match result', 'DEBUG', {
+        'fieldName': fieldName,
+        'searchValue': searchValue,
+        'fieldValue': fieldValue,
+        'matches': matches,
+        'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
+      });
+      
+      if (!matches) {
+        _logSearch('Field does not match - REJECTING', 'DEBUG', {
+          'fieldName': fieldName,
+          'searchValue': searchValue,
+          'fieldValue': fieldValue,
+          'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
+        });
+        return false;
+      }
+    }
+    
+    _logSearch('All fields matched - ACCEPTING', 'DEBUG', {
+      'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
+    });
+    return true;
+  }
 
-          // Check each searched field
-          for (var field in nonEmptyFields) {
-            String fieldName = field.key;
-            String searchValue = field.value!.trim();
+  /// Updates search results with pagination
+  void _updateSearchResults(List<Customer> newResults) {
+    if (searchCurrentPage == 0) {
+      searchResults = newResults;
+    } else {
+      searchResults.addAll(newResults);
+    }
+  }
 
-            // Normalize search value
-            if (fieldName.contains('LOWERCASE') ||
-                fieldName == 'CUSTOMER_NAME' ||
-                fieldName == 'BUILDING_NAME' ||
-                fieldName == 'LANDMARK' ||
-                fieldName == 'DELIVERY_DAY' ||
-                fieldName == 'REGION' ||
-                fieldName == 'LOCATION' ||
-                fieldName == 'STREET_NAME') {
-              searchValue = searchValue.toLowerCase();
-            }
+  /// Normalizes field value based on field type
+  String _normalizeFieldValue(String fieldName, String value) {
+    final lowercaseFields = {
+      'CUSTOMER_NAME', 'BUILDING_NAME', 'LANDMARK', 'DELIVERY_DAY',
+      'REGION', 'LOCATION', 'STREET_NAME', 'MAIN_ROAD'
+    };
+    
+    final lowercaseSuffixFields = ['LOWERCASE'];
+    
+    if (lowercaseFields.contains(fieldName) || 
+        lowercaseSuffixFields.any((suffix) => fieldName.contains(suffix))) {
+      return value.toLowerCase();
+    }
+    
+    return value;
+  }
 
-            // Map database field names to possible Algolia index field names
-            Map<String, List<String>> fieldNameVariations = {
-              'CUSTOMER_NAME': [
-                'CUSTOMER_NAME',
-                'customerName',
-                'customer_name',
-                'CUSTOMER_NAME_LOWERCASE'
-              ],
-              'CUSTOMER_PHONE': [
-                'CUSTOMER_PHONE',
-                'customerPhone',
-                'customer_phone'
-              ],
+  /// Gets field name variations for Algolia compatibility
+  List<String> _getFieldVariations(String fieldName) {
+    const fieldVariations = {
+      'CUSTOMER_NAME': ['CUSTOMER_NAME', 'customerName', 'customer_name', 'CUSTOMER_NAME_LOWERCASE'],
+      'CUSTOMER_PHONE': ['CUSTOMER_PHONE', 'customerPhone', 'customer_phone'],
               'ROOM_NUMBER': ['ROOM_NUMBER', 'roomNumber', 'room_number'],
-              'WHATSAPP_NUMBER': [
-                'WHATSAPP_NUMBER',
-                'whatsappNumber',
-                'whatsapp_number'
-              ],
-              'BUILDING_NAME': [
-                'BUILDING_NAME',
-                'buildingName',
-                'building_name',
-                'BUILDING_NAME_LOWERCASE'
-              ],
+      'WHATSAPP_NUMBER': ['WHATSAPP_NUMBER', 'whatsappNumber', 'whatsapp_number'],
+      'BUILDING_NAME': ['BUILDING_NAME', 'buildingName', 'building_name', 'BUILDING_NAME_LOWERCASE'],
               'FLOOR': ['FLOOR', 'floor'],
               'CUSTOMER_ID': ['CUSTOMER_ID', 'customerId', 'customer_id'],
               'ROUTE_NUMBER': ['ROUTE_NUMBER', 'routeNumber', 'route_number'],
               'REGION': ['REGION', 'region'],
               'DELIVERY_DAY': ['DELIVERY_DAY', 'deliveryDay', 'delivery_day'],
               'LANDMARK': ['LANDMARK', 'landmark', 'LANDMARK_LOWERCASE'],
-              'STREET_NAME': [
-                'STREET_NAME',
-                'streetName',
-                'street_name',
-                'STREET_NAME_LOWERCASE'
-              ],
-              'MAIN_ROAD': [
-                'MAIN_ROAD',
-                'mainRoad',
-                'main_road',
-                'MAIN_ROAD_LOWERCASE'
-              ],
-              'BUILDING_NUMBER': [
-                'BUILDING_NUMBER',
-                'buildingNumber',
-                'building_number',
-                'BUILDING_NO',
-                'building_no',
-                'BUILDING_NO_LOWERCASE',
-                'BUILDING_NUMBER_LOWERCASE'
-              ],
+      'STREET_NAME': ['STREET_NAME', 'streetName', 'street_name', 'STREET_NAME_LOWERCASE'],
+      'MAIN_ROAD': ['MAIN_ROAD', 'mainRoad', 'main_road', 'MAIN_ROAD_LOWERCASE'],
+      'BUILDING_NUMBER': ['BUILDING_NUMBER', 'buildingNumber', 'building_number', 'BUILDING_NO', 'building_no', 'BUILDING_NO_LOWERCASE', 'BUILDING_NUMBER_LOWERCASE'],
               'EMAIL_ID': ['EMAIL_ID', 'emailId', 'email_id'],
               'LOCATION': ['LOCATION', 'location'],
-              'CUSTOMER_CATEGORY': [
-                'CUSTOMER_CATEGORY',
-                'customerCategory',
-                'customer_category'
-              ],
-            };
+      'CUSTOMER_CATEGORY': ['CUSTOMER_CATEGORY', 'customerCategory', 'customer_category'],
+    };
+    
+    return fieldVariations[fieldName] ?? [fieldName];
+  }
 
-            List<String> possibleFieldNames =
-                fieldNameVariations[fieldName] ?? [fieldName];
-
-            // Find the actual field value in the hit
-            String? fieldValue;
-            for (String possibleFieldName in possibleFieldNames) {
-              if (hitMap.containsKey(possibleFieldName) &&
-                  hitMap[possibleFieldName] != null) {
-                fieldValue = hitMap[possibleFieldName]?.toString();
-                break;
-              }
-            }
-
-            if (fieldValue == null) {
-              print(
-                  'DEBUG: Field $fieldName not found in hit. Available fields: ${hitMap.keys.toList()}');
-              // For STREET_NAME field, if it doesn't exist, skip this record
-              if (fieldName == 'STREET_NAME') {
-                allFieldsMatch = false;
-                break;
-              }
-              // For other fields, continue with the search
-              continue;
-            }
-
-            // Define field types for different matching strategies
-            const List<String> exactSearchFields = [
-              'REGION',
-              'ROUTE_NUMBER',
-              'FLOOR',
-              'ROOM_NUMBER',
-              'DELIVERY_DAY',
-              'CUSTOMER_ID',
-              'CUSTOMER_CATEGORY',
-              'EMAIL_ID',
-              'LOCATION',
-              'MAIN_ROAD',
-              'LANDMARK',
-              'BUILDING_NUMBER'
-            ];
-
-            const List<String> containsSearchFields = [
-              'CUSTOMER_NAME',
-              'BUILDING_NAME',
-              'STREET_NAME'
-            ];
-
-            // Check if this field matches based on its type
-            bool fieldMatches = false;
-
-            if (exactSearchFields.contains(fieldName)) {
-              // EXACT MATCH FIELDS - Strict exact matching only
-              String cleanFieldValue = fieldValue.trim();
-              String cleanSearchValue = searchValue.trim();
-
-              // Case-insensitive exact string match
-              fieldMatches = cleanFieldValue.toLowerCase() ==
-                  cleanSearchValue.toLowerCase();
-
-              // For numeric fields, also try numeric exact match
-              if (!fieldMatches &&
-                  (fieldName == 'FLOOR' ||
-                      fieldName == 'ROOM_NUMBER' ||
-                      fieldName == 'ROUTE_NUMBER' ||
-                      fieldName == 'BUILDING_NUMBER')) {
-                String numericFieldValue =
-                    cleanFieldValue.replaceAll(RegExp(r'[^0-9]'), '');
-                String numericSearchValue =
-                    cleanSearchValue.replaceAll(RegExp(r'[^0-9]'), '');
-
-                fieldMatches = numericFieldValue == numericSearchValue;
-              }
-            } else if (containsSearchFields.contains(fieldName)) {
-              // CONTAINS SEARCH FIELDS - Partial matching with contains
-              String lowerFieldValue = fieldValue.toLowerCase();
-              String lowerSearchValue = searchValue.toLowerCase();
-
-              fieldMatches = lowerFieldValue.contains(lowerSearchValue);
-            } else if (fieldName == 'CUSTOMER_PHONE' ||
-                fieldName == 'WHATSAPP_NUMBER') {
-              // Phone numbers: allow contains matching for partial numbers
-              String cleanFieldValue =
-                  fieldValue.replaceAll(RegExp(r'[\s\-\(\)]'), '');
-              String cleanSearchValue =
-                  searchValue.replaceAll(RegExp(r'[\s\-\(\)]'), '');
-
-              fieldMatches = cleanFieldValue.contains(cleanSearchValue);
-            } else {
-              // Default exact matching for other fields not specified
-              String cleanFieldValue = fieldValue.trim();
-              String cleanSearchValue = searchValue.trim();
-
-              fieldMatches = cleanFieldValue.toLowerCase() ==
-                  cleanSearchValue.toLowerCase();
-            }
-
-            if (!fieldMatches) {
-              print(
-                  'DEBUG: Field $fieldName did not match - Search: "$searchValue", Field: "$fieldValue"');
-              allFieldsMatch = false;
-              break;
-            } else {
-              print(
-                  'DEBUG: Field $fieldName matched - Search: "$searchValue", Field: "$fieldValue"');
-            }
-          }
-
-          if (allFieldsMatch) {
-            filteredHits.add(hitMap);
-          }
-        }
-
-        List<Customer> newResults =
-            filteredHits.map((hit) => Customer.fromMap(hit)).toList();
-        if (searchCurrentPage == 0) {
-          searchResults = newResults;
-        } else {
-          searchResults.addAll(newResults);
-        }
-        print('DEBUG: Final filtered results count: ${searchResults.length}');
-      } else {
-        List<Customer> newResults = hits
-            .map((hit) => Customer.fromMap(hit as Map<String, dynamic>))
-            .toList();
-        if (searchCurrentPage == 0) {
-          searchResults = newResults;
-        } else {
-          searchResults.addAll(newResults);
-        }
-        print('DEBUG: Final direct results count: ${searchResults.length}');
+  /// Builds field filters based on field type
+  List<String> _buildFieldFilters(String fieldName, List<String> fieldVariations, String normalizedValue) {
+    const exactSearchFields = {
+      'REGION', 'ROUTE_NUMBER', 'FLOOR', 'ROOM_NUMBER', 'DELIVERY_DAY',
+      'CUSTOMER_ID', 'CUSTOMER_CATEGORY', 'EMAIL_ID', 'LOCATION',
+      'MAIN_ROAD', 'LANDMARK', 'BUILDING_NUMBER'
+    };
+    
+    const containsSearchFields = {'CUSTOMER_NAME', 'BUILDING_NAME', 'STREET_NAME'};
+    
+    final filters = <String>[];
+    
+    if (exactSearchFields.contains(fieldName)) {
+      // Exact match fields
+      for (final variation in fieldVariations) {
+        filters.add('$variation:"$normalizedValue"');
       }
-
-      // Check if we have more results to load
-      // If we got exactly pageSize results, there might be more
-      // If we got fewer than pageSize, we've reached the end
-      List hitsToCheck =
-          hits.isEmpty && fallbackHits.isNotEmpty ? fallbackHits : hits;
-      // hasMoreResults = hitsToCheck.length == pageSize;
-      hasMoreResults = searchResults.length > pageSize;
-      print(
-          'DEBUG: Has more results: $hasMoreResults, Hits returned: ${hitsToCheck.length}, Page size: $pageSize, Using fallback: ${hits.isEmpty && fallbackHits.isNotEmpty}');
-      print('DEBUG: Total accumulated results: ${searchResults.length}');
-
-      return searchResults;
-    } catch (e) {
-      return [];
-    } finally {
-      searchLoader = false;
-      notifyListeners();
+    } else if (containsSearchFields.contains(fieldName)) {
+      // Contains search fields (except STREET_NAME which uses query-only approach)
+      if (fieldName != 'STREET_NAME') {
+        for (final variation in fieldVariations) {
+          filters.add('$variation:*$normalizedValue*');
+        }
+      }
+    } else {
+      // Default exact matching
+      for (final variation in fieldVariations) {
+        filters.add('$variation:"$normalizedValue"');
+      }
     }
+    
+    return filters;
+  }
+
+  /// Groups filters by logical field for OR logic
+  List<String> _groupFiltersByLogicalField(
+    List<String> fieldFilters, 
+    List<MapEntry<String, String?>> nonEmptyFields
+  ) {
+    // Build field to logical field mapping
+    final fieldToLogicalField = <String, String>{};
+    for (final entry in nonEmptyFields) {
+      final fieldName = entry.key;
+      final variations = _getFieldVariations(fieldName);
+      for (final variation in variations) {
+        fieldToLogicalField[variation] = fieldName;
+      }
+    }
+    
+    // Group filters by logical field
+    final fieldGroups = <String, List<String>>{};
+    for (final filter in fieldFilters) {
+      final actualFieldName = filter.split(':')[0];
+      final logicalFieldName = fieldToLogicalField[actualFieldName] ?? actualFieldName;
+      
+      fieldGroups.putIfAbsent(logicalFieldName, () => []).add(filter);
+    }
+    
+    // Build grouped filter strings
+    final groupedFilters = <String>[];
+    for (final group in fieldGroups.values) {
+      if (group.length == 1) {
+        groupedFilters.add(group.first);
+      } else {
+        groupedFilters.add('(${group.join(' OR ')})');
+      }
+    }
+    
+    return groupedFilters;
+  }
+
+  /// Finds field value in hit map using field variations
+  String? _findFieldValue(Map<String, dynamic> hitMap, String fieldName) {
+    final variations = _getFieldVariations(fieldName);
+    
+    _logSearch('Looking for field value', 'DEBUG', {
+      'fieldName': fieldName,
+      'variations': variations,
+      'availableFields': hitMap.keys.toList(),
+      'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
+    });
+    
+    for (final variation in variations) {
+      if (hitMap.containsKey(variation) && hitMap[variation] != null) {
+        final value = hitMap[variation]?.toString();
+        _logSearch('Found field value', 'DEBUG', {
+          'fieldName': fieldName,
+          'variation': variation,
+          'value': value,
+          'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
+        });
+        return value;
+      }
+    }
+    
+    _logSearch('Field value not found', 'DEBUG', {
+      'fieldName': fieldName,
+      'variations': variations,
+      'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
+    });
+    return null;
+  }
+
+  /// Checks if a field matches the search value based on field type
+  bool _fieldMatches(String fieldName, String fieldValue, String searchValue) {
+    const exactSearchFields = {
+      'REGION', 'ROUTE_NUMBER', 'FLOOR', 'ROOM_NUMBER', 'DELIVERY_DAY',
+      'CUSTOMER_ID', 'CUSTOMER_CATEGORY', 'EMAIL_ID', 'LOCATION',
+      'MAIN_ROAD', 'LANDMARK', 'BUILDING_NUMBER'
+    };
+    
+    const containsSearchFields = {'CUSTOMER_NAME', 'BUILDING_NAME', 'STREET_NAME'};
+    
+    if (exactSearchFields.contains(fieldName)) {
+      return _isExactMatch(fieldName, fieldValue, searchValue);
+    } else if (containsSearchFields.contains(fieldName)) {
+      return _isContainsMatch(fieldValue, searchValue);
+    } else if (fieldName == 'CUSTOMER_PHONE' || fieldName == 'WHATSAPP_NUMBER') {
+      return _isPhoneMatch(fieldValue, searchValue);
+            } else {
+      return _isExactMatch(fieldName, fieldValue, searchValue);
+    }
+  }
+
+  /// Checks for exact match
+  bool _isExactMatch(String fieldName, String fieldValue, String searchValue) {
+    final cleanFieldValue = fieldValue.trim();
+    final cleanSearchValue = searchValue.trim();
+    
+    // Case-insensitive exact string match
+    bool matches = cleanFieldValue.toLowerCase() == cleanSearchValue.toLowerCase();
+    
+    _logSearch('Exact match check', 'DEBUG', {
+      'fieldName': fieldName,
+      'originalFieldValue': fieldValue,
+      'originalSearchValue': searchValue,
+      'cleanFieldValue': cleanFieldValue,
+      'cleanSearchValue': cleanSearchValue,
+      'lowerFieldValue': cleanFieldValue.toLowerCase(),
+      'lowerSearchValue': cleanSearchValue.toLowerCase(),
+      'exactMatch': matches,
+    });
+    
+    // For numeric fields, also try numeric exact match
+    if (!matches && _isNumericField(fieldName)) {
+      final numericFieldValue = cleanFieldValue.replaceAll(RegExp(r'[^0-9]'), '');
+      final numericSearchValue = cleanSearchValue.replaceAll(RegExp(r'[^0-9]'), '');
+      matches = numericFieldValue == numericSearchValue;
+      
+      _logSearch('Numeric match check', 'DEBUG', {
+        'fieldName': fieldName,
+        'numericFieldValue': numericFieldValue,
+        'numericSearchValue': numericSearchValue,
+        'numericMatch': matches,
+      });
+    }
+    
+    return matches;
+  }
+
+  /// Checks for contains match
+  bool _isContainsMatch(String fieldValue, String searchValue) {
+    return fieldValue.toLowerCase().contains(searchValue.toLowerCase());
+  }
+
+  /// Checks for phone number match
+  bool _isPhoneMatch(String fieldValue, String searchValue) {
+    final cleanFieldValue = fieldValue.replaceAll(RegExp(r'[\s\-\(\)]'), '');
+    final cleanSearchValue = searchValue.replaceAll(RegExp(r'[\s\-\(\)]'), '');
+    return cleanFieldValue.contains(cleanSearchValue);
+  }
+
+  /// Checks if field is numeric
+  bool _isNumericField(String fieldName) {
+    // Only include fields that are truly numeric (contain only digits)
+    // FLOOR and ROOM_NUMBER can contain letters (like "TZ", "GZ"), so they're not purely numeric
+    const numericFields = {'ROUTE_NUMBER', 'BUILDING_NUMBER'};
+    return numericFields.contains(fieldName);
+  }
+
+  /// Sorts results by relevance - prioritizing exact field matches
+  List<Customer> _sortResultsByRelevance(List<Customer> results, List<MapEntry<String, String?>> nonEmptyFields) {
+    // Create a scoring system for relevance
+    final scoredResults = results.map((customer) {
+      int score = 0;
+      
+      for (final field in nonEmptyFields) {
+        final fieldName = field.key;
+        final searchValue = field.value!.trim().toLowerCase();
+        
+        // Get customer field value
+        String? customerValue;
+        switch (fieldName) {
+          case 'FLOOR':
+            customerValue = customer.floor?.toLowerCase();
+            break;
+          case 'ROOM_NUMBER':
+            customerValue = customer.roomNumber?.toLowerCase();
+            break;
+          case 'CUSTOMER_NAME':
+            customerValue = customer.customerName?.toLowerCase();
+            break;
+          case 'CUSTOMER_PHONE':
+            customerValue = customer.customerPhone?.toLowerCase();
+            break;
+          case 'WHATSAPP_NUMBER':
+            customerValue = customer.custWhatsppNumber?.toLowerCase();
+            break;
+          case 'BUILDING_NAME':
+            customerValue = customer.buildingName?.toLowerCase();
+            break;
+          case 'STREET_NAME':
+            customerValue = customer.streetName?.toLowerCase();
+            break;
+          case 'MAIN_ROAD':
+            customerValue = customer.mainRoad?.toLowerCase();
+            break;
+          case 'BUILDING_NUMBER':
+            customerValue = customer.building_numbert?.toLowerCase();
+            break;
+          case 'REGION':
+            customerValue = customer.region?.toLowerCase();
+            break;
+          case 'ROUTE_NUMBER':
+            customerValue = customer.route_number?.toLowerCase();
+            break;
+          case 'LANDMARK':
+            customerValue = customer.landMark?.toLowerCase();
+            break;
+          case 'DELIVERY_DAY':
+            customerValue = customer.deliveryDay?.toLowerCase();
+            break;
+          case 'LOCATION':
+            customerValue = customer.location?.toLowerCase();
+            break;
+          case 'CUSTOMER_CATEGORY_LOWERCASE':
+            customerValue = customer.customer_category?.toLowerCase();
+            break;
+          case 'CUSTOMER_ID':
+            customerValue = customer.id.toLowerCase();
+            break;
+          case 'EMAIL_ID_LOWERCASE':
+            customerValue = customer.email?.toLowerCase();
+            break;
+        }
+        
+        if (customerValue != null) {
+          // Exact match gets highest score
+          if (customerValue == searchValue) {
+            score += 100;
+          }
+          // Contains match gets medium score
+          else if (customerValue.contains(searchValue)) {
+            score += 50;
+          }
+          // Starts with gets lower score
+          else if (customerValue.startsWith(searchValue)) {
+            score += 25;
+          }
+        }
+      }
+      
+      return MapEntry(customer, score);
+    }).toList();
+    
+    // Sort by score (highest first), then by customer name for ties
+    scoredResults.sort((a, b) {
+      final scoreComparison = b.value.compareTo(a.value);
+      if (scoreComparison != 0) return scoreComparison;
+      
+      // If scores are equal, sort by customer name alphabetically
+      final nameA = a.key.customerName?.toLowerCase() ?? '';
+      final nameB = b.key.customerName?.toLowerCase() ?? '';
+      return nameA.compareTo(nameB);
+    });
+    
+    return scoredResults.map((entry) => entry.key).toList();
+  }
+
+  /// Structured logging for search operations
+  void _logSearch(String message, String level, [Map<String, dynamic>? context]) {
+    final timestamp = DateTime.now().toIso8601String();
+    final contextStr = context != null ? ' | Context: $context' : '';
+    print('[$timestamp] SEARCH_$level: $message$contextStr');
   }
 
 // Helper method to build filters - DEPRECATED: Now using field-specific exact matching
