@@ -18,7 +18,6 @@ class TotalSalesAmountForCashier extends StatelessWidget {
   TotalSalesAmountForCashier({super.key,required this.fromWhere});
   @override
   Widget build(BuildContext context) {
-    print("frome where "+fromWhere);
     return LayoutBuilder(
         builder: (context,BoxConstraints constraints) {
           return Scaffold(
@@ -42,6 +41,8 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                                     hcDPro.backInfoScreen();
                                   }else if(fromWhere=="FINANCE"){
                                     dashPro.backSale();
+                                  }else if(fromWhere=="BM"){
+                                    back(context);
                                   }
                                   else{
                                     hcDPro.backToPreviousScreen();
@@ -221,7 +222,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                 color: blue3F9D,
               );
             },
-          ): fromWhere == "FINANCE"
+          ): fromWhere == "FINANCE"||fromWhere == "BM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context, hcProvider, child) {
               print("total amount"+hcProvider.totalSalesAmount.toString());
@@ -232,7 +233,8 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                 color: blue3F9D,
               );
             },
-          )  : fromWhere == "HC"
+          )
+              : fromWhere == "HC"
               ? Consumer<HeadCashierMainProvider>(
             builder: (context, hcProvider, child) {
               print("total dffamount"+hcProvider.totalSaleAmount.toString());
@@ -255,6 +257,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
               );
             },
           ),
+
           const SizedBox(height: 8),
           Text_Widget(
             text: "Total Sales Amount",
@@ -286,7 +289,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
-        fromWhere == "FINANCE"?
+        fromWhere == "FINANCE"||fromWhere == "BM"?
         Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
               builder: (context34,cashierPro,child) {

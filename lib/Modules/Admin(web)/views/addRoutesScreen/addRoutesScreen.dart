@@ -192,7 +192,7 @@ class AddRoutesScreen extends StatelessWidget {
             ),
             sizedBoxHT300,
             Consumer<AdminProvider>(
-                builder: (context, categoryProvider, child) {
+                builder: (context1, categoryProvider, child) {
                 return Row(
                   children: [
                     Expanded(
@@ -202,7 +202,12 @@ class AddRoutesScreen extends StatelessWidget {
                             })),
                     sizedBoxWT15,
                     Expanded(
-                        child: PrimaryButton_Widget(text: from =="edit"?"Save":'Add', onPressed: () {
+                        child: provider.isAddingRoute
+                            ? const Center(child: SizedBox(
+                          height: 24,
+                            width:24,
+                            child: CircularProgressIndicator(color: blueDBF3FF,)))
+                            : PrimaryButton_Widget(text: from =="edit"?"Save":'Add', onPressed:  provider.isAddingRoute?null:() {
                           if(categoryProvider.addNewRouteController.text.isEmpty){
                             ScaffoldMessenger.of(
                                 context)
@@ -253,25 +258,12 @@ class AddRoutesScreen extends StatelessWidget {
                             }
                             else
                               {
-                                provider.addRoute(addedBy);
+                                provider.addRoute(addedBy,context);
                                 // provider.clearRouteControllers();
-                                ScaffoldMessenger.of(
-                                    context)
-                                    .showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                          'Route added successfully!'),
-                                      duration: Duration(
-                                          seconds: 2),
-                                      behavior:
-                                      SnackBarBehavior
-                                          .floating,
-                                      backgroundColor:
-                                      Colors.green,
-                                    ));
+
                               }
 
-                          provider.clearRouteControllers();}}))
+                          }}))
                   ],
                 );
               }

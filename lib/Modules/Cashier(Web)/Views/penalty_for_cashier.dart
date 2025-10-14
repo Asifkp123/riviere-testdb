@@ -41,6 +41,8 @@ class BottleLossForCashier extends StatelessWidget {
                                   hcDPro.showSalesByCashScreenHCBck();
                                 }else if(fromWhere=="FINANCE"){
                                   dashPro.backSale();
+                                }else if(fromWhere=="BM"){
+                                  back(context);
                                 }
                                 else{
                                   hcDPro.showBackHeadCashierInfo();
@@ -138,6 +140,8 @@ class BottleLossForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
+          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" ?
+          SizedBox():
           fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
               builder: (context32,cashierPro,child) {
@@ -265,7 +269,7 @@ class BottleLossForCashier extends StatelessWidget {
                 ],
               );
             },
-          ):  fromWhere=="FINANCE"
+          ):  fromWhere=="FINANCE"||fromWhere=="BM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context, hcProvider, child) {
               return Row(
@@ -368,7 +372,7 @@ class BottleLossForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
-        fromWhere=="FINANCE"?
+        fromWhere=="FINANCE" || fromWhere=="BM"?
         Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
               builder: (context34,cashierPro,child) {
@@ -566,6 +570,8 @@ class shortageExcess extends StatelessWidget {
                                     back(context);
                                   }else if(fromWhere=="FINANCE"){
                                     dashPro.backSale();
+                                  }else if(fromWhere=="BM"){
+                                    back(context);
                                   }
                                   else {
                                     hcDPro.showBackHeadCashierInfo();
@@ -668,6 +674,8 @@ class shortageExcess extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
+          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" ?
+          SizedBox():
           fromWhere == "HC"
               ? Consumer<HeadCashierMainProvider>(
               builder: (context32, cashierPro, child) {
@@ -782,7 +790,7 @@ class shortageExcess extends StatelessWidget {
             ),
           ),
           sizedBoxHT15,
-          fromWhere == "FINANCE"?
+          fromWhere == "FINANCE"||fromWhere == "BM"?
           Consumer<FinanaceManagerMainProvider>(
               builder: (context21, cashierPro, child) {
                 int count;
@@ -917,7 +925,7 @@ class shortageExcess extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
-        fromWhere == "FINANCE"?
+        fromWhere == "FINANCE"||fromWhere == "BM"?
         Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
               builder: (context34, cashierPro, child) {

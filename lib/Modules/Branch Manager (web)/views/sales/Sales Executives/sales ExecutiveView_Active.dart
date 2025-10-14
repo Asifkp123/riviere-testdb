@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
@@ -132,252 +133,236 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                           children: [
                             // view container...............
                             sizedBoxHT16,
-                            SizedBox(
-                              height: 180,
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Left Profile Container
-                                  Expanded(
-                                    flex: 2,
-                                    child: Container(
-                                      width: 650,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                          color: CupertinoColors.inactiveGray
-                                              .withOpacity(0.34),
-                                        ),
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(15),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            // Profile Info Row
-                                            Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
+                            Consumer<BranchManagerSalesProvider>(
+                              builder: (context,data,child) {
+                                return SizedBox(
+                                  height: 180,
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      // Left Profile Container
+                                      Expanded(
+                                        flex: 2,
+                                        child: Container(
+                                          width: 650,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(10),
+                                            border: Border.all(
+                                              color: CupertinoColors.inactiveGray
+                                                  .withOpacity(0.34),
+                                            ),
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(15),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                // Profile Image
-                                                Container(
-                                                  height: 85,
-                                                  width: 85,
-                                                  decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            20),
-                                                    image: DecorationImage(
-                                                      image: AssetImage(
-                                                          "assets/images/personimg.png"),
-                                                      fit: BoxFit.cover,
+                                                // Profile Info Row
+                                                Row(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    // Profile Image
+                                                    Container(
+                                                      height: 85,
+                                                      width: 85,
+                                                      decoration: BoxDecoration(
+                                                        borderRadius: BorderRadius.circular(20),
+                                                        image: DecorationImage(
+                                                          image: data.bmSalesExcecutiveData.salesManPhoto != null
+                                                              ? data.bmSalesExcecutiveData.salesManPhoto! // ✅ MemoryImage from base64
+                                                              : const AssetImage("assets/images/personimg.png")
+                                                          as ImageProvider, // ✅ fallback to asset image
+                                                          fit: BoxFit.cover,
+                                                        ),
+                                                      ),
                                                     ),
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 15),
-                                                // Profile Details
-                                                Expanded(
-                                                  child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
+                                                    const SizedBox(width: 15),
+                                                    // Profile Details
+                                                    Expanded(
+                                                      child: Column(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
                                                         children: [
-                                                          Text(
-                                                            "Ahsan Abdullah",
-                                                            style: TextStyle(
-                                                              fontSize: 14,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                              color:
-                                                                  Colors.black,
+                                                          Row(
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .spaceBetween,
+                                                            children: [
+                                                              Text(
+                                                                "${data.bmSalesExcecutiveData.name}",
+                                                                style: TextStyle(
+                                                                  fontSize: 14,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                  color:
+                                                                      Colors.black,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                          const SizedBox(height: 8),
+                                                          RichText(
+                                                            text: TextSpan(
+                                                              children: [
+                                                                TextSpan(
+                                                                  text: "EMP ID ",
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    fontSize: 10,
+                                                                    color:
+                                                                        Colors.grey,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                  ),
+                                                                ),
+                                                                TextSpan(
+                                                                  text: "${data.bmSalesExcecutiveData.empID}",
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    fontSize: 12,
+                                                                    color:
+                                                                        Colors.blue,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w600,
+                                                                  ),
+                                                                ),
+                                                              ],
                                                             ),
                                                           ),
-                                                          InkWell(
-                                                            onTap: () {},
-                                                            child: Image.asset(
-                                                              "assets/images/edits.png",
-                                                              height: 24,
+                                                          const SizedBox(height: 4),
+                                                          Text(
+                                                            "${data.bmSalesExcecutiveData.phoneNumber}",
+                                                            style: TextStyle(
+                                                              fontSize: 10,
+                                                              fontWeight:
+                                                                  FontWeight.w400,
+                                                              color: Colors.grey,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(height: 4),
+                                                          Text(
+                                                            "EID ${data.bmSalesExcecutiveData.empID}",
+                                                            style: TextStyle(
+                                                              fontSize: 10,
+                                                              fontWeight:
+                                                                  FontWeight.w400,
+                                                              color: Colors.grey,
                                                             ),
                                                           ),
                                                         ],
                                                       ),
-                                                      const SizedBox(height: 8),
-                                                      RichText(
-                                                        text: TextSpan(
-                                                          children: [
-                                                            TextSpan(
-                                                              text: "EMP ID ",
-                                                              style: GoogleFonts
-                                                                  .poppins(
-                                                                fontSize: 10,
-                                                                color:
-                                                                    Colors.grey,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w400,
-                                                              ),
-                                                            ),
-                                                            TextSpan(
-                                                              text: "1030",
-                                                              style: GoogleFonts
-                                                                  .poppins(
-                                                                fontSize: 12,
-                                                                color:
-                                                                    Colors.blue,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                      const SizedBox(height: 4),
-                                                      Text(
-                                                        "055 7483347",
-                                                        style: TextStyle(
-                                                          fontSize: 10,
-                                                          fontWeight:
-                                                              FontWeight.w400,
-                                                          color: Colors.grey,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(height: 4),
-                                                      Text(
-                                                        "EID 784 9876 12345671",
-                                                        style: TextStyle(
-                                                          fontSize: 10,
-                                                          fontWeight:
-                                                              FontWeight.w400,
-                                                          color: Colors.grey,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            const SizedBox(height: 15),
-                                            // Route Info Row
-                                            Row(
-                                              children: [
-                                                // In charge Route Container
-                                                Container(
-                                                  padding: EdgeInsets.symmetric(
-                                                      horizontal: 15,
-                                                      vertical: 6),
-                                                  decoration: BoxDecoration(
-                                                    color: Color(0xFFDBF3FF),
-                                                    borderRadius:
-                                                        BorderRadius.only(
-                                                      topRight:
-                                                          Radius.circular(26),
-                                                      bottomRight:
-                                                          Radius.circular(26),
                                                     ),
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      Text(
-                                                        "In charge Route",
-                                                        style: TextStyle(
-                                                          fontSize: 10,
-                                                          color:
-                                                              Color(0xFF2C3F7E),
-                                                          fontWeight:
-                                                              FontWeight.w400,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(width: 5),
-                                                      Container(
-                                                        padding: EdgeInsets
-                                                            .symmetric(
-                                                                horizontal: 10,
-                                                                vertical: 4),
-                                                        decoration:
-                                                            BoxDecoration(
-                                                          color: Colors.white,
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(18),
-                                                        ),
-                                                        child: Text(
-                                                          "102",
-                                                          style: TextStyle(
-                                                            fontSize: 12,
-                                                            fontWeight:
-                                                                FontWeight.w400,
-                                                            color: Colors.black,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
+                                                  ],
                                                 ),
-                                                const Spacer(),
-                                                // Communication Buttons
+                                                const SizedBox(height: 15),
+                                                // Route Info Row
                                                 Row(
                                                   children: [
-                                                    Image.asset(
-                                                      'assets/whatsAppButton.png',
-                                                      height: 32,
+                                                    // In charge Route Container
+                                                    Container(
+                                                      padding: EdgeInsets.symmetric(
+                                                          horizontal: 15,
+                                                          vertical: 6),
+                                                      decoration: BoxDecoration(
+                                                        color: Color(0xFFDBF3FF),
+                                                        borderRadius:
+                                                            BorderRadius.only(
+                                                          topRight:
+                                                              Radius.circular(26),
+                                                          bottomRight:
+                                                              Radius.circular(26),
+                                                        ),
+                                                      ),
+                                                      child: Row(
+                                                        children: [
+                                                          Text(
+                                                            "In charge Route",
+                                                            style: TextStyle(
+                                                              fontSize: 10,
+                                                              color:
+                                                                  Color(0xFF2C3F7E),
+                                                              fontWeight:
+                                                                  FontWeight.w400,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(width: 5),
+                                                          Container(
+                                                            padding: EdgeInsets
+                                                                .symmetric(
+                                                                    horizontal: 10,
+                                                                    vertical: 4),
+                                                            decoration:
+                                                                BoxDecoration(
+                                                              color: Colors.white,
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(18),
+                                                            ),
+                                                            child: Text(
+                                                              "${data.bmSalesExcecutiveData.routeNo}",
+                                                              style: TextStyle(
+                                                                fontSize: 12,
+                                                                fontWeight:
+                                                                    FontWeight.w400,
+                                                                color: Colors.black,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
                                                     ),
-                                                    const SizedBox(width: 8),
-                                                    Image.asset(
-                                                      'assets/callButton.png',
-                                                      height: 32,
-                                                    ),
+                                                    const Spacer(),
+                                                    // Communication Buttons
                                                   ],
                                                 ),
                                               ],
                                             ),
-                                          ],
+                                          ),
                                         ),
                                       ),
-                                    ),
+                                      const SizedBox(width: 40),
+                                      // Right Side Containers
+                                      Expanded(
+                                          flex: 1,
+                                          child: GridView(
+                                            shrinkWrap: true,
+                                            gridDelegate:
+                                                SliverGridDelegateWithFixedCrossAxisCount(
+                                                    crossAxisCount: 2,
+                                                    mainAxisExtent: 80,
+                                                    crossAxisSpacing: 10,
+                                                    mainAxisSpacing: 10),
+                                            children: [
+                                              buildColumn(
+                                                  "Sales Report",
+                                                  "assets/icons/report.png",
+                                                  double.infinity,
+                                                  context,
+                                                  () {}),
+                                              buildColumn(
+                                                  "Customers",
+                                                  "assets/icons/report.png",
+                                                  double.infinity,
+                                                  context,
+                                                  () {}),
+                                              buildColumn(
+                                                  "Phone Orders",
+                                                  "assets/icons/phoneorder.png",
+                                                  double.infinity,
+                                                  context,
+                                                  () {}),
+                                            ],
+                                          )),
+                                    ],
                                   ),
-                                  const SizedBox(width: 40),
-                                  // Right Side Containers
-                                  Expanded(
-                                      flex: 1,
-                                      child: GridView(
-                                        shrinkWrap: true,
-                                        gridDelegate:
-                                            SliverGridDelegateWithFixedCrossAxisCount(
-                                                crossAxisCount: 2,
-                                                mainAxisExtent: 80,
-                                                crossAxisSpacing: 10,
-                                                mainAxisSpacing: 10),
-                                        children: [
-                                          buildColumn(
-                                              "Sales Report",
-                                              "assets/icons/report.png",
-                                              double.infinity,
-                                              context,
-                                              () {}),
-                                          buildColumn(
-                                              "Customers",
-                                              "assets/icons/report.png",
-                                              double.infinity,
-                                              context,
-                                              () {}),
-                                          buildColumn(
-                                              "Phone Orders",
-                                              "assets/icons/phoneorder.png",
-                                              double.infinity,
-                                              context,
-                                              () {}),
-                                        ],
-                                      )),
-                                ],
-                              ),
+                                );
+                              }
                             ),
                             Row(
                               children: [

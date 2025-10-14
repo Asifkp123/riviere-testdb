@@ -442,7 +442,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       Expanded(
                         child: sidebarProvider.showSalesByCard == true &&
                                 sidebarProvider.selectedIndex == 0
-                            ? BottleLossForCashier(fromWhere: 'FINANCE')/// corporateCutomer
+                            ? BottleLossForCashier(fromWhere: 'FINANCE')/// bottle lose
                             : sidebarProvider.showSalesByCash == true &&
                                     sidebarProvider.selectedIndex == 0
                                 ? SalesByCashForCashier(fromWhere: "FINANCE",)/// salesBy cash
@@ -456,7 +456,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                         : sidebarProvider.showCompanyAdjustmentDetailScreen ==
                                                     true &&
                                                 sidebarProvider.selectedIndex == 0
-                                            ? CouponBookSaleForCashier(fromWhere: 'FINANCE',) /// coupon sale
+                            ? CouponBookSaleForCashier(fromWhere: 'FINANCE',) /// coupon sale
                                             : sidebarProvider.showPenaltyDetailScreen ==
                                                         true &&
                                                     sidebarProvider.selectedIndex ==
@@ -491,27 +491,27 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                                                 ? CorporateCustomer2DetailScreenFinanace(
                           customer: sidebarProvider.customer!,staffId: sidebarProvider.selectedStaffId!,staffJobRole: sidebarProvider.selectedJobRole!,)
                                                                                 : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                    ? TotalSalesAmountForHeadCashiers()
+                                                                                    ? TotalSalesAmountForCashier(fromWhere: 'FINANCE',) /// total sale amount
                                                                                     : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                        ? TotalRecievedAmountAll()
+                                                                                      ? TotalReceivedAmountForCashier(fromWhere:"FINANCE",)
                                                                                         : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
-                                                                                            ? SalesByCardDetailScreenHC()
+                                                                                         ? SalesByCardForCashier(fromWhere: "FINANCE",)
                                                                                             : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                ? SalesByCashDetailScreenHC()
-                                                                                                : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                    ? SalesByCreditDetailScreenHC()
+                                                                                            ? SalesByCashForCashier(fromWhere: "FINANCE",)
+                                                                                                 : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                     ? SalesByCreditCutomersForCashier(fromWhere: 'FINANCE')/// credit sale
                                                                                                     : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                        ? SalesByOnlineDetailScreenHC()
+                                                                                                       ? CouponBookSaleForCashier(fromWhere: 'FINANCE',)
                                                                                                         : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                            ? CompanyAdjustmentDetailScreenHC()
+                                                                                                            ? CorporateCustomersForCashier(fromWhere: 'FINANCE')
                                                                                                             : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                ? PenaltyDetailScreenHC()
+                                                                                                                  ? BottleLossForCashier(fromWhere: 'FINANCE')
                                                                                                                 : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                    ? SalesByOfflineDetailScreenHC()
+                                                                                                                    ? DepositReturn(fromWhere: 'FINANCE')
                                                                                                                     : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                                         ? CorporateCustomerDetailScreenHC()
                                                                                                                         : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                            ? MaintenanceChargeDetailScreenHC()
+                                                                                                                           ? shortageExcess(fromWhere: 'FINANCE', dataType: 'Shortage')
                                                                                                                             : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                                                 ? CouponBookSaleDetailScreenHC()
                                                                                                                                 : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1

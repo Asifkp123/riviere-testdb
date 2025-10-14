@@ -7700,91 +7700,129 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  bool isAddingRoute = false;
 
-  Future<void> addRoute(String addedBy) async {
-    String routeNumber = addNewRouteController.text.trim();
-    String routeId = 'Route${DateTime.now().millisecondsSinceEpoch.toString()}';
-    String stockId = DateTime.now().millisecondsSinceEpoch.toString();
-    String regionId = '';
-    for (RegionModel region in regionList) {
-      if (region.regionName == _selectedRegionForAddRoute) {
-        regionId = region.regionId;
-        break;
-      }
-    }
-    Map<String, dynamic> RouteData = {
-      "ROUTE_ID": routeId,
-      "ROUTE_NO": routeNumber,
-      "REGION_NAME": _selectedRegionForAddRoute,
-      "REGION_ID": regionId,
-      "ROUTE_DESCRIPTION": addNewRouteDescriptionController.text.trim(),
-      "ADDED_BY": addedBy,
-      "ADDED_DATE": DateTime.now()
-      //"Region_Name": _selectedRegionForAddCustomer,
-    };
-
-    String filledBottleId = "";
-    String emptyBottleId = "";
-    final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
-        await db.collection("PRODUCTS").get();
-
-    for (var doc in productsSnapshot.docs) {
-      final productMap = doc.data();
-      if (productMap["PRODUCT_NAME"] == "Filled Five Gallon Bottle") {
-        filledBottleId = productMap["PRODUCT_ID"];
-      }
-      if (productMap["PRODUCT_NAME"] == "Empty Five Gallon Bottle") {
-        emptyBottleId = productMap["PRODUCT_ID"];
-      }
-    }
-
-    Map<String, dynamic> stockData = {
-      "TYPE": "Route",
-      "REGION_NAME": _selectedRegionForAddRoute,
-      "REGION_ID": regionId,
-      "TYPE_NAME": routeNumber,
-      "TYPE_ID": routeId,
-      "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
-      "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
-      "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
-      "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
-      "TOTAL_FILLED_STOCK": 0,
-    };
-
-    await db.collection("STOCKS").doc(routeId).set(stockData);
+  Future<void> addRoute(String addedBy,BuildContext context) async {
     try {
-      final QuerySnapshot<Map<String, dynamic>> snapshot =
-          await db.collection("PRODUCTS").get();
-      if (snapshot.docs.isNotEmpty) {
-        for (var element in snapshot.docs) {
-          final productMap = element.data();
-          await db
-              .collection("STOCKS")
-              .doc(routeId)
-              .collection("PRODUCTS")
-              .doc(productMap["PRODUCT_ID"])
-              .set({
-            "PRODUCT_ID": productMap["PRODUCT_ID"],
-            "LAST_UPDATE": DateTime.now(),
-            "NAME": productMap["PRODUCT_NAME"],
-            "PRODUCT_CATEGORY_ID": productMap["PRODUCT_CATEGORY_ID"],
-            "PRODUCT_CATEGORY_NAME": productMap["PRODUCT_CATEGORY_NAME"],
-            "PRODUCT_IMAGE_BASE64": productMap["PRODUCT_IMAGE_BASE64"],
-            "PRODUCT_IMAGE": productMap["PRODUCT_IMAGE"],
-            "STOCK": 0,
-            "MINIMUM_STOCK": 0,
-            "TOTAL_STOCK": 0,
-          }, SetOptions(merge: true));
+      isAddingRoute = true;
+      notifyListeners();
+
+      String routeNumber = addNewRouteController.text.trim();
+      String routeId = 'Route${DateTime.now().millisecondsSinceEpoch}';
+
+      // ✅ Get selected region safely before anything else
+      final RegionModel selectedRegion = regionModelList.firstWhere(
+            (region) => region.regionName == _selectedRegionForAddRoute,
+        orElse: () => RegionModel('', '', false),
+      );
+
+      if (selectedRegion!.regionId.isEmpty) {
+        print("⚠️ No matching region found for $_selectedRegionForAddRoute");
+        return;
+      }
+
+      // ✅ Prepare route data
+      Map<String, dynamic> routeData = {
+        "ROUTE_ID": routeId,
+        "ROUTE_NO": routeNumber,
+        "REGION_NAME": _selectedRegionForAddRoute,
+        "REGION_ID": selectedRegion.regionId,
+        "ROUTE_DESCRIPTION": addNewRouteDescriptionController.text.trim(),
+        "ADDED_BY": addedBy,
+        "ADDED_DATE": DateTime.now(),
+      };
+
+      // ✅ Fetch all products
+      final productsSnapshot = await db.collection("PRODUCTS").get();
+      if (productsSnapshot.docs.isEmpty) {
+        print("⚠️ No products found, cannot create stock entries.");
+        return;
+      }
+
+      String filledBottleId = "";
+      String emptyBottleId = "";
+
+      for (var doc in productsSnapshot.docs) {
+        final product = doc.data();
+        if (product["PRODUCT_NAME"] == "Filled Five Gallon Bottle") {
+          filledBottleId = product["PRODUCT_ID"];
+        } else if (product["PRODUCT_NAME"] == "Empty Five Gallon Bottle") {
+          emptyBottleId = product["PRODUCT_ID"];
         }
       }
+
+      // ✅ Prepare stock data
+      Map<String, dynamic> stockData = {
+        "TYPE": "Route",
+        "REGION_NAME": _selectedRegionForAddRoute,
+        "REGION_ID": selectedRegion.regionId,
+        "TYPE_NAME": routeNumber,
+        "TYPE_ID": routeId,
+        "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
+        "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+        "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
+        "TOTAL_FILLED_STOCK": 0,
+      };
+
+      await db.collection("STOCKS").doc(routeId).set(stockData, SetOptions(merge: true));
+
+      // ✅ Batch all product subcollections together, then commit once
+      final WriteBatch batch = db.batch();
+      for (var element in productsSnapshot.docs) {
+        final product = element.data();
+        final productRef = db
+            .collection("STOCKS")
+            .doc(routeId)
+            .collection("PRODUCTS")
+            .doc(product["PRODUCT_ID"]);
+        batch.set(productRef, {
+          "PRODUCT_ID": product["PRODUCT_ID"],
+          "LAST_UPDATE": DateTime.now(),
+          "NAME": product["PRODUCT_NAME"],
+          "PRODUCT_CATEGORY_ID": product["PRODUCT_CATEGORY_ID"],
+          "PRODUCT_CATEGORY_NAME": product["PRODUCT_CATEGORY_NAME"],
+          "PRODUCT_IMAGE_BASE64": product["PRODUCT_IMAGE_BASE64"],
+          "PRODUCT_IMAGE": product["PRODUCT_IMAGE"],
+          "STOCK": 0,
+          "MINIMUM_STOCK": 0,
+          "TOTAL_STOCK": 0,
+        }, SetOptions(merge: true));
+      }
+      await batch.commit();
+
+      // ✅ Add route last
+      await db.collection("ROUTES").doc(routeId).set(routeData, SetOptions(merge: true));
+
+      // ✅ Now safely refresh UI
+      await getRouteDetails();
+
+      clearRouteControllers();
+      ScaffoldMessenger.of(
+          context)
+          .showSnackBar(
+          SnackBar(
+            content: Text(
+                'Route added successfully!'),
+            duration: Duration(
+                seconds: 2),
+            behavior:
+            SnackBarBehavior
+                .floating,
+            backgroundColor:
+            Colors.green,
+          ));
+      notifyListeners();
+
+      print("✅ Route added successfully: $routeNumber");
     } catch (e) {
-      print("Error adding products to stock: $e");
+      print("❌ Error adding route: $e");
+    }finally {
+      isAddingRoute = false;
+      notifyListeners();
     }
-    await db.collection("ROUTES").doc(routeId).set(RouteData);
-    getRouteDetails();
-    clearRouteControllers();
-    notifyListeners();
   }
+
 
   void clearRouteControllers() {
     addNewRouteDescriptionController.clear();
@@ -10300,33 +10338,38 @@ class AdminProvider with ChangeNotifier {
   }
 
   void searchRoutes(String query) {
-    print('Searching for: $query');
+    print('🔍 Searching for: "$query"');
 
-    final queryLower = query.toLowerCase().trim();
+    final trimmedQuery = query.trim().toLowerCase();
 
-    filteradminViewRoutesList = filteradminViewRoutesList.where((routes) {
-      final routename = routes.routeNo?.toLowerCase().trim() ?? '';
-      final routeName = routes.routeName?.toLowerCase().trim() ?? '';
-      final driverslist = routes.driversList?.join(' ')?.toLowerCase() ?? '';
-      final salesexecutivelist =
-          routes.salesExecutiveList?.join(' ')?.toLowerCase() ?? '';
-      final salesManList = routes.salesmanList?.join(' ')?.toLowerCase() ?? '';
-      final buildingsList =
-          routes.buildingslist?.join(' ')?.toLowerCase() ?? '';
-      final regionName = routes.regionName?.toLowerCase() ?? '';
+    // If query is empty — restore the full list instead of clearing it
+    if (trimmedQuery.isEmpty) {
+      filteradminViewRoutesList = List.from(adminViewRoutesList);
+      print('Query cleared → showing all routes (${filteradminViewRoutesList.length})');
+      notifyListeners();
+      return;
+    }
 
-      return routename.contains(queryLower) ||
-          routeName.contains(queryLower) ||
-          driverslist.contains(queryLower) ||
-          salesManList.contains(queryLower) ||
-          salesexecutivelist.contains(queryLower) ||
-          buildingsList.contains(queryLower) ||
-          regionName.contains(queryLower);
+    // Filter efficiently
+    filteradminViewRoutesList = adminViewRoutesList.where((route) {
+      final routeNo = route.routeNo?.toLowerCase().trim() ?? '';
+      final routeName = route.routeName?.toLowerCase().trim() ?? '';
+      final drivers = (route.driversList ?? []).join(' ').toLowerCase();
+      final salesExecutives = (route.salesExecutiveList ?? []).join(' ').toLowerCase();
+      final salesMen = (route.salesmanList ?? []).join(' ').toLowerCase();
+      final buildings = (route.buildingslist ?? []).join(' ').toLowerCase();
+      final region = route.regionName?.toLowerCase() ?? '';
+
+      return routeNo.contains(trimmedQuery) ||
+          routeName.contains(trimmedQuery) ||
+          drivers.contains(trimmedQuery) ||
+          salesExecutives.contains(trimmedQuery) ||
+          salesMen.contains(trimmedQuery) ||
+          buildings.contains(trimmedQuery) ||
+          region.contains(trimmedQuery);
     }).toList();
 
-    print(
-        'Searched in ${filteradminViewRoutesList.length} items, found ${filteradminViewRoutesList.length} results');
-
+    print('Found ${filteradminViewRoutesList.length} matching routes');
     notifyListeners();
   }
 
@@ -11023,51 +11066,93 @@ class AdminProvider with ChangeNotifier {
 
   List<RegionModelNew> allRegionsList = [];
 
-  void fetchAllRegions() {
-    allRegionsList.clear();
-    print("fetchAllRegions() called - cleared allRegionsList");
+  Future<void> fetchAllRegions() async {
+    try {
+      print("🔄 Fetching all regions...");
+      allRegionsList.clear();
 
-    db.collection('REGIONS').get().then((value) async {
-      print("Firestore query completed. Docs found: ${value.docs.length}");
+      final querySnapshot = await db.collection('REGIONS').get();
+      print("✅ Regions fetched: ${querySnapshot.docs.length}");
 
-      if (value.docs.isNotEmpty) {
-        for (var ee in value.docs) {
-          Map<dynamic, dynamic> detailsMap = ee.data() as Map;
-          print(
-              "Processing REGION_ID: ${detailsMap['REGION_ID']}, REGION_NAME: ${detailsMap['REGION_NAME']}");
-
-          String noOfRoutes =
-              await regionWiseTotalRoutes(detailsMap['REGION_ID']);
-          print("Routes for REGION_ID ${detailsMap['REGION_ID']}: $noOfRoutes");
-
-          if (!allRegionsList
-              .map((e) => e.regionID)
-              .contains(detailsMap['REGION_ID'])) {
-            allRegionsList.add(
-              RegionModelNew(
-                detailsMap['REGION_ID'],
-                detailsMap['REGION_NAME'],
-                noOfRoutes,
-              ),
-            );
-            print(
-                "Added REGION_ID ${detailsMap['REGION_ID']} to allRegionsList. Current length: ${allRegionsList.length}");
-          } else {
-            print(
-                "REGION_ID ${detailsMap['REGION_ID']} already exists in allRegionsList, skipping.");
-          }
-        }
-        print(
-            "All regions processed. Final list length: ${allRegionsList.length}");
-        notifyListeners(); // ✅ Add this after the loop
-      } else {
-        print("No regions found in Firestore.");
+      if (querySnapshot.docs.isEmpty) {
+        print("⚠️ No regions found in Firestore.");
+        notifyListeners();
+        return;
       }
-    }).catchError((error) {
-      print("Error fetching regions: $error");
-    });
+
+      // Convert each region doc into a model asynchronously
+      final futures = querySnapshot.docs.map((doc) async {
+        final data = doc.data() as Map<String, dynamic>;
+        final regionId = data['REGION_ID'] ?? '';
+        final regionName = data['REGION_NAME'] ?? '';
+
+        // Fetch routes in parallel
+        final noOfRoutes = await regionWiseTotalRoutes(regionId);
+
+        return RegionModelNew(regionId, regionName, noOfRoutes);
+      }).toList();
+
+      // Wait for all route counts to complete in parallel
+      final regions = await Future.wait(futures);
+
+      // Avoid duplicates
+      final uniqueRegions = {
+        for (var region in regions) region.regionID: region
+      }.values.toList();
+
+      allRegionsList.addAll(uniqueRegions);
+
+      print(" All regions processed. Total: ${allRegionsList.length}");
+      notifyListeners();
+    } catch (e, st) {
+      print("❌ Error fetching regions: $e\n$st");
+    }
   }
 
+  // void fetchAllRegions() {
+  //   allRegionsList.clear();
+  //   print("fetchAllRegions() called - cleared allRegionsList");
+  //
+  //   db.collection('REGIONS').get().then((value) async {
+  //     print("Firestore query completed. Docs found: ${value.docs.length}");
+  //
+  //     if (value.docs.isNotEmpty) {
+  //       for (var ee in value.docs) {
+  //         Map<dynamic, dynamic> detailsMap = ee.data() as Map;
+  //         print(
+  //             "Processing REGION_ID: ${detailsMap['REGION_ID']}, REGION_NAME: ${detailsMap['REGION_NAME']}");
+  //
+  //         String noOfRoutes =
+  //         await regionWiseTotalRoutes(detailsMap['REGION_ID']);
+  //         print("Routes for REGION_ID ${detailsMap['REGION_ID']}: $noOfRoutes");
+  //
+  //         if (!allRegionsList
+  //             .map((e) => e.regionID)
+  //             .contains(detailsMap['REGION_ID'])) {
+  //           allRegionsList.add(
+  //             RegionModelNew(
+  //               detailsMap['REGION_ID'],
+  //               detailsMap['REGION_NAME'],
+  //               noOfRoutes,
+  //             ),
+  //           );
+  //           print(
+  //               "Added REGION_ID ${detailsMap['REGION_ID']} to allRegionsList. Current length: ${allRegionsList.length}");
+  //         } else {
+  //           print(
+  //               "REGION_ID ${detailsMap['REGION_ID']} already exists in allRegionsList, skipping.");
+  //         }
+  //       }
+  //       print(
+  //           "All regions processed. Final list length: ${allRegionsList.length}");
+  //       notifyListeners(); // ✅ Add this after the loop
+  //     } else {
+  //       print("No regions found in Firestore.");
+  //     }
+  //   }).catchError((error) {
+  //     print("Error fetching regions: $error");
+  //   });
+  // }
   Future<String> regionWiseTotalRoutes(String regionID) async {
     String totalRountCount = '0';
     try {

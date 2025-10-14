@@ -9,6 +9,7 @@ import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../Branch Controller/branchProvider.dart';
+import '../Provider/branchManager_sales_provider.dart';
 import 'Widgets/salesExecutiveActiveLists.dart';
 import 'Widgets/salesExecutiveVacationList.dart';
 
@@ -19,7 +20,8 @@ class SalesExecutiveToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
+    BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
+        context, listen: false);
     return Scaffold(
       backgroundColor: Colors.white,
       body: SingleChildScrollView(
@@ -77,15 +79,15 @@ class SalesExecutiveToggle extends StatelessWidget {
                                           count: 50,
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: _buildToggleButton(
-                                          context,
-                                          2,
-                                          'Leave',
-                                          count: 50,
-                                        ),
-                                      ),
+                                      // const SizedBox(width: 8),
+                                      // Expanded(
+                                      //   child: _buildToggleButton(
+                                      //     context,
+                                      //     2,
+                                      //     'Leave',
+                                      //     count: 50,
+                                      //   ),
+                                      // ),
                                     ],
                                   ),
                                 ),
@@ -103,6 +105,11 @@ class SalesExecutiveToggle extends StatelessWidget {
                                   ),
                                 ),
                                 child: TextField(
+                                  onChanged: (text){
+
+
+                                    bmSalesProvider.searchBranchWiseExecutives(text);
+                                  },
                                   decoration: InputDecoration(
                                     prefixIcon: Icon(Icons.search,
                                         color: grey9B9B, size: 20),
@@ -139,10 +146,12 @@ class SalesExecutiveToggle extends StatelessWidget {
                             if (selectedIndex == 0) {
                               return salesExecutiveBuildActiveGrid(context);
                             } else if (selectedIndex == 1) {
-                              return salesExecutiveBuildVacationGrid(context);
-                            } else if (selectedIndex == 2) {
-                              return salesExecutiveBuildLeaveGrid(context);
+                              return salesExecutiveBuildActiveGrid(context);
+                              // return salesExecutiveBuildVacationGrid(context);
                             }
+                            // else if (selectedIndex == 2) {
+                            //   return salesExecutiveBuildLeaveGrid(context);
+                            // }
                             return const SizedBox();
                           },
                         ),
@@ -161,11 +170,15 @@ class SalesExecutiveToggle extends StatelessWidget {
   Widget _buildToggleButton(BuildContext context, int index, String text,
       {int? count}) {
     final branchController = Provider.of<BranchProvider>(context);
+    BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
+        context, listen: false);
+
     final isSelected = branchController.selectedSalesIndex == index;
 
     return GestureDetector(
       onTap: () {
         branchController.updateSelectedSalesIndex(index);
+        bmSalesProvider.getRegionWiseExcecutives(_getStatusFromText(text));
       },
       child: Container(
         height: 37,
@@ -185,31 +198,44 @@ class SalesExecutiveToggle extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                   fontSize: 14),
             ),
-            if (count != null) ...[
+
               const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? Colors.white.withOpacity(0.2)
-                      : Colors.grey[300],
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  count.toString(),
-                  style: TextStyle(
-                    color: isSelected ? Colors.white : Colors.black,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+              Consumer<BranchManagerSalesProvider>(
+                builder: (context2,value,child) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? Colors.white.withOpacity(0.2)
+                          : Colors.grey[300],
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      value.salesExecutiveCountBranchWiseMap[_getStatusFromText(text)].toString(),
+                      style: TextStyle(
+                        color: isSelected ? Colors.white : Colors.black,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  );
+                }
               ),
-            ],
           ],
         ),
       ),
     );
+  }
+}
+String _getStatusFromText(String text) {
+  switch (text) {
+    case 'Active':
+      return 'ACTIVE';
+    case 'Vacation':
+      return 'VACATION';
+    default:
+      return 'ACTIVE';
   }
 }

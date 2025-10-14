@@ -157,7 +157,7 @@ class DashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void showOfflineCouponScreenHC() {
+  void showDepositReturn() {
     showSalesByOfflineCouponDetailScreenHC = true;
     notifyListeners();
   }
@@ -167,7 +167,7 @@ class DashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void showCompanyAdjustmentScreenHC() {
+  void showCorporateCutomer() {
     showCompanyAdjustmentDetailScreen = true;
     notifyListeners();
   }
@@ -182,7 +182,7 @@ class DashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void showMaintenanceChargeScreenHC() {
+  void showShortage() {
     showMaintenanceChargeDetailScreenHC = true;
     notifyListeners();
   }
@@ -269,6 +269,14 @@ class DashboardScreenProvider with ChangeNotifier {
     showCompanyAdjustmentDetailScreen = false;
     showCorporateCustomersDetailScreen = false;
     showSalesByCreditDetailScreen = false;
+    showHeadCashierTotalSalesScreen = false;
+    showHeadCashierTotalReceivedScreen = false;
+    showSalesByCardHC = false;
+    showPenaltyDetailScreenHC = false;
+    showMaintenanceChargeDetailScreenHC = false;
+    showSalesByOnlineCouponDetailScreenHC = false;
+    showSalesByCreditDetailScreenHC = false;
+    showSalesByOfflineCouponDetailScreenHC = false;
     notifyListeners();
   }
 
