@@ -43,6 +43,8 @@ class CouponBookSaleForCashier extends StatelessWidget {
                                 back(context);
                               }else if(fromWhere=="FINANCE"){
                                 dashPro.backSale();
+                              }else if(fromWhere=="BM"){
+                                back(context);
                               }
                               else{
                                 // hcDPro.backToPreviousScreen();
@@ -141,6 +143,8 @@ class CouponBookSaleForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
+          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" ?
+          SizedBox():
           fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
               builder: (context32,cashierPro,child) {
@@ -270,7 +274,7 @@ class CouponBookSaleForCashier extends StatelessWidget {
                 ],
               );
             },
-          ):  fromWhere == "FINANCE"
+          ):  fromWhere == "FINANCE"||fromWhere == "BM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context21, cashierPro, child) {
               print("count......."+cashierPro.totalSalesCouponCount.toString());
@@ -377,7 +381,7 @@ class CouponBookSaleForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
-        fromWhere=="FINANCE"?
+        fromWhere=="FINANCE" ||fromWhere=="BM"?
         Expanded(
           child:Consumer<FinanaceManagerMainProvider>(
               builder: (context34,cashierPro,child) {

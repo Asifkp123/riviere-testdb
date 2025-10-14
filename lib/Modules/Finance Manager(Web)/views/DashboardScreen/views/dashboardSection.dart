@@ -392,8 +392,7 @@ class Dashboardsection extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 16),
-
+            const SizedBox(height: 16),
             Consumer<FinanaceManagerMainProvider>(
               builder: (context, value1, child) {
                 if (value1.isRegionsLoading) {
@@ -436,9 +435,7 @@ class Dashboardsection extends StatelessWidget {
                 );
               },
             ),
-
-            SizedBox(height: 16),
-
+            const SizedBox(height: 16),
             Consumer<DashboardScreenProvider>(
                 builder: (context2, value23, child) {
                   return Consumer<FinanaceManagerMainProvider>(
@@ -482,9 +479,9 @@ class Dashboardsection extends StatelessWidget {
                   );
                 }
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             StatsGrid(fromWhere: 'FM',selectedDate: dateProvider.selectedDate,),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
           ],
         ),
       ),

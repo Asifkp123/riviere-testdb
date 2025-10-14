@@ -222,7 +222,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                 color: blue3F9D,
               );
             },
-          ): fromWhere == "FINANCE"
+          ): fromWhere == "FINANCE"||fromWhere == "BM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context, hcProvider, child) {
               print("total amount"+hcProvider.totalSalesAmount.toString());
@@ -289,7 +289,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
-        fromWhere == "FINANCE"?
+        fromWhere == "FINANCE"||fromWhere == "BM"?
         Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
               builder: (context34,cashierPro,child) {
