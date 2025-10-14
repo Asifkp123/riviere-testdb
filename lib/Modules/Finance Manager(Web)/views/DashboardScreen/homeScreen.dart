@@ -499,7 +499,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                                                             : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
                                                                                             ? SalesByCashForCashier(fromWhere: "FINANCE",)
                                                                                                  : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                 ? SalesByCreditCutomersForCashier(fromWhere: 'FINANCE')
+                                                                                                     ? SalesByCreditCutomersForCashier(fromWhere: 'FINANCE')/// credit sale
                                                                                                     : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                        ? CouponBookSaleForCashier(fromWhere: 'FINANCE',)
                                                                                                         : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
