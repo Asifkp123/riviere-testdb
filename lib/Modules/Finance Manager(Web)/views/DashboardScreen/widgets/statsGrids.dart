@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/wid
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/totalAmountCard.dart';
 
 import '../../../../../Constants/my_functions.dart';
+import '../../../../Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import '../../../../Head Cashier/views/DashboardScreen/widgets/statCard.dart';
 import '../../../../Head Cashier/views/DashboardScreen/widgets/totalAmountCard.dart';
 import '../../../Controllers/financeManagerMainProvider.dart';
@@ -31,22 +32,24 @@ class StatsGrid extends StatelessWidget {
                   crossAxisSpacing: 16,
                   mainAxisExtent: 120),
               children: [
-
                 InkWell(
                   onTap: () {
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
                     provider.fetchTotalProductsFromTotalSalesForHC(firstDate,endDate);
-                    value2.showTotalSalesAmountScreen();
+                    if(fromWhere=="BM"){
+                      callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
+                    }else{
+                      value2.showTotalSalesAmountScreen();
+                    }
+
                   },
                   child: TotalAmountCardForHeadCashier(
                       title: "Total Sales Amount",
                       amount: amountFormat(provider.totalSalesAmount),
                       amountColor: blue3F9D),
                 ),
-
                 InkWell(
                   onTap: () {
                     DateTime day = DateTime.now();
@@ -54,7 +57,12 @@ class StatsGrid extends StatelessWidget {
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
                     provider.fetchCustomersByCashReceivedForHC(firstDate,endDate);
-                    value2.showTotalReceivedScreen();
+                    if(fromWhere=="BM"){
+                      callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
+                    }else{
+
+                      value2.showTotalReceivedScreen();
+                    }
                   },
                   child: TotalAmountCardForHeadCashier(
                       title: "Total Received Amount",
