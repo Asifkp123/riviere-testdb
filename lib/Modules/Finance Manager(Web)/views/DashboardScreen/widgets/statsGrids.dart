@@ -60,11 +60,12 @@ class StatsGrid extends StatelessWidget {
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    provider.fetchCustomersByCashReceivedForHC(firstDate,endDate);
+
                     if(fromWhere=="BM"){
+                      provider.fetchCustomersByCashReceivedForBM(firstDate,endDate);
                       callNext(TotalReceivedAmountForCashier(fromWhere: 'BM',), context);
                     }else{
-
+                      provider.fetchCustomersByCashReceivedForHC(firstDate,endDate);
                       value2.showTotalReceivedScreen();
                     }
                   },

@@ -4975,6 +4975,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       return indexA.compareTo(indexB);
     });
+    print("offfffffffffffffff  ${totalSalesProductsHistory.length}");
     notifyListeners();
   }
 
@@ -4985,7 +4986,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     final billsSnapshot= await db.collection('BILLS')
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .where("CUSTOMER_CATEGORY", whereIn: ["Residence Customer", "Watchman", "Corporate Customer", "Shop"])
         .get();
 
     customersByCashReceivedList.clear();
@@ -5004,6 +5004,33 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+  Future<void> fetchCustomersByCashReceivedForBM(DateTime firstDate, DateTime endDate) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    customersByCashReceivedList.clear();
+    final billsSnapshot= await db.collection('BILLS')
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    customersByCashReceivedList.clear();
+
+    for (var doc in billsSnapshot.docs) {
+      final data = doc.data();
+      customersByCashReceivedList.add({
+        'customer name': data["CUSTOMER_NAME"]??"",
+        'customer phone': data["CUSTOMER_PHONE"]??"",
+        'customer id': data["CUSTOMER_ID"]??"",
+        'by cash': data["CASH"]??0,
+        'by card': data["CARD"]??0,
+        'totalAmount': data["GRAND_TOTAL"]??0,
+        'time': data["ADDED_BY_DATE"].toDate(),
+      });
+    }
+    notifyListeners();
+  }
+
   Future<void> fetchCustomersByCashReceivedForHCStaff(DateTime firstDate, DateTime endDate,String staffId) async {
     print("clikedddddddddddddd"+staffId);
     customersByCashReceivedList.clear();
