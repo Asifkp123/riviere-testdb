@@ -8,6 +8,7 @@ class CancelDeliveryModel {
   String customerName;
   String customerPhone;
   String customerId;
+  String customerStatus;
   String route;
   String buildingNumber;
   String buildingLocation;
@@ -19,8 +20,8 @@ class CancelDeliveryModel {
   String serviceDay;
   String email;
   String location;
-  String street;
-  String road;
+  String streetName;
+  String mainRoad;
   String region;
   String landmark;
   String addedBy;
@@ -33,6 +34,7 @@ class CancelDeliveryModel {
       this.customerName,
       this.customerPhone,
       this.customerId,
+      this.customerStatus,
       this.route,
       this.buildingNumber,
       this.buildingLocation,
@@ -44,8 +46,8 @@ class CancelDeliveryModel {
       this.serviceDay,
       this.email,
       this.location,
-      this.street,
-      this.road,
+      this.streetName,
+      this.mainRoad,
       this.region,
       this.landmark,
       this.addedBy,
@@ -62,6 +64,7 @@ class CancelDeliveryModel {
         _parseString(map["CUSTOMER_NAME"]),
         _parseString(map["CUSTOMER_PHONE"]),
         _parseString(map["CUSTOMER_ID"]),
+        _parseString(map["CUSTOMER_STATUS"]),
         _parseString(map["ROUTE_NUMBER"]),
         _parseString(map["BUILDING_NUMBER"]),
         _parseString(map["BUILDING_LOCATION"]),
@@ -86,7 +89,7 @@ class CancelDeliveryModel {
 
       // Return an empty/default instance
       return CancelDeliveryModel(
-        '', '', '', '', '', '', '', '', '', '', '', 0, 0.0, '', '', '', '', '', '', '', '', '', '',
+        '', '', '', '', '', '', '', '', '', '', '', '',0, 0.0, '', '', '', '', '', '', '', '', '', '',
       );
     }
   }

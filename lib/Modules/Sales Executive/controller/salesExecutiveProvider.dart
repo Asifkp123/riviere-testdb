@@ -2522,6 +2522,7 @@ if(fromWhere == "NEW"){
       "CUSTOMER_PHONE": customerData.customerPhone,
       "CUSTOMER_NAME": customerData.customerName,
       "CUSTOMER_CATEGORY": customerData.classification,
+      "CUSTOMER_STATUS": customerData.customerStatus,
       "CREDIT_CUSTOMER": customerData.isCreditCustomer,
       "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
       "ROUTE_NUMBER": customerData.route,
@@ -16152,7 +16153,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", whereIn:routeNumber)
-          // .where("DELIVER_STATUS", isEqualTo: 'PENDING')
+          .where("DELIVERY_STATUS", isEqualTo: 'PENDING')
           .where("STATUS", isEqualTo: 'CANCELLED')
           .get();
 

@@ -38,8 +38,10 @@ class CancelledDeliveriesScreen extends StatelessWidget {
                   itemBuilder: (BuildContext context,int index){
                     var items=salesExPro.cancelledDeliveriesList[index];
                     return   InkWell(
-                      onTap: (){
-                        callNext(CancelledDeliveryDetailsScreen(), context);
+                      onTap: () async {
+                        print("lxmvdfmvoidmobmdofbm ");
+                       await  salesExPro.weeklyAverageConsumption(items.customerId);
+                        callNext(CancelledDeliveryDetailsScreen(customerData: items,), context);
                       },
                       child: Padding(
                         padding: const EdgeInsets.only(bottom: 10),
