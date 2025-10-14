@@ -379,7 +379,8 @@ class SalesManProvider extends ChangeNotifier{
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-      fetchSaleBuildings('pending',firstDate,endDate,routeId,route!,regionId!,section!);
+      // fetchSaleBuildings('pending',firstDate,endDate,routeId,route!,regionId!,section!);
+      removeCustomerFromFilter(customerData.customerId);
     }
 
 
@@ -3153,8 +3154,9 @@ notifyAgreementPdf(bool value){
         String routeIdString = userData["routeId"]?? "";
         String loginUserId = userData["userId"] ?? "";
         print("route id   : $routeIdString");
+       removeCustomerFromFilter(customerData.customerId);
        // await processStockOperations("${customerData.route}_$key", routeIdString, userData["regionId"] ?? "", customerData.route);
-       fetchSaleBuildings("pending",firstDate,endDate,routeIdString,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
+       // fetchSaleBuildings("pending",firstDate,endDate,routeIdString,userData["route"] ?? "",userData["regionId"] ?? "",userData["section"] ?? "",);
        if(userData["job_role"]=="Sales Executive"){
          await db.collection("STOCKS").doc(loginUserId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
          await salesExecutiveProvider.updateFiveGallonStock(loginUserId: loginUserId, billId:"${customerData.route}_$key");
@@ -3177,7 +3179,54 @@ notifyAgreementPdf(bool value){
    }
 
 
-   Future<void> populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
+  void removeCustomerFromFilter(String customerId) {
+    if (filterSalesBuildingsData == null) return;
+
+    final currentData = filterSalesBuildingsData!;
+    bool found = false;
+
+    final updatedBuildings = Map<String, Building>.from(currentData.buildings);
+
+    for (final entry in currentData.buildings.entries) {
+      final building = entry.value;
+      final updatedFloors = Map<String, Floor>.from(building.floors);
+
+      for (final floorEntry in building.floors.entries) {
+        final floor = floorEntry.value;
+
+        final newEnquiries =
+        floor.enquiries.where((e) => e.customerId != customerId).toList();
+
+        if (newEnquiries.length != floor.enquiries.length) {
+          found = true;
+          if (newEnquiries.isEmpty) {
+            updatedFloors.remove(floorEntry.key);
+          } else {
+            updatedFloors[floorEntry.key] =
+                floor.copyWith(enquiries: newEnquiries);
+          }
+        }
+      }
+
+      if (updatedFloors.isEmpty) {
+        updatedBuildings.remove(entry.key);
+      } else {
+        updatedBuildings[entry.key] = building.copyWith(floors: updatedFloors);
+      }
+
+      if (found) break; // Stop after finding one match
+    }
+
+    if (found) {
+      filterSalesBuildingsData =
+          currentData.copyWith(buildings: updatedBuildings);
+      notifyListeners();
+    }
+  }
+
+
+
+  Future<void> populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
        CustomerDetailsModel customerData, String key) async {
 
      double grandTotalAmount = salesDetailsGrandTotal;
@@ -3214,6 +3263,7 @@ notifyAgreementPdf(bool value){
        "CUSTOMER_PHONE": customerData.customerPhone,
        "CUSTOMER_NAME": customerData.customerName,
        "CUSTOMER_CATEGORY": customerData.classification,
+       "CUSTOMER_STATUS": customerData.customerStatus,
        "ROUTE_NUMBER": customerData.route,
        "BUILDING_NAME": customerData.buildingName,
        "BUILDING_NUMBER": customerData.buildingNumber,

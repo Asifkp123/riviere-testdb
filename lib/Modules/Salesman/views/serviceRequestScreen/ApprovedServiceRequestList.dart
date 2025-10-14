@@ -16,6 +16,7 @@ import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/Serv
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/my_functions.dart';
+import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../homeScreen/views/phoneOrderScreen/replace_screen.dart';
 
 class Approvedservicerequestlist extends StatelessWidget {
@@ -62,13 +63,14 @@ class IssueListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    SalesExecutiveProvider salesExe= Provider.of<SalesExecutiveProvider>(context, listen: false);
     return Consumer<Servicerequestcontrollers>(
       builder: (context, controller, child) {
         if (controller.isLoading) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        if (controller.approvedserviceRequests.isEmpty) {
+        if (salesExe.hasNoApprovedServiceRequests(controller)) {
           return const Center(child: Padding(
             padding: EdgeInsets.only(top: 20),
             child: Text('No Approved Service Requests'),
