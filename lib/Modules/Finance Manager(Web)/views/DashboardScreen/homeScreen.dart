@@ -491,7 +491,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                                                 ? CorporateCustomer2DetailScreenFinanace(
                           customer: sidebarProvider.customer!,staffId: sidebarProvider.selectedStaffId!,staffJobRole: sidebarProvider.selectedJobRole!,)
                                                                                 : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                    ? TotalSalesAmountForHeadCashiers()
+                                                                                    ? TotalSalesAmountForCashier(fromWhere: 'FINANCE',) /// total sale amount
                                                                                     : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
                                                                                       ? TotalReceivedAmountForCashier(fromWhere:"FINANCE",)
                                                                                         : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
