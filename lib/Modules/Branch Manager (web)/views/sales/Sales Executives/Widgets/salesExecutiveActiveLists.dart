@@ -24,7 +24,10 @@ Widget salesExecutiveBuildActiveGrid(BuildContext context) {
           itemBuilder: (context, index) {
             var items = value.filterBranchWiseExcecutivesList[index];
             return InkWell(
-              onTap: () => provider.showSalesExecutiveActiveDetailScreen(),
+              onTap: (){
+                provider.showSalesExecutiveActiveDetailScreen();
+                value.setBMSelectedExcecutiveData(items);
+              },
               child: Container(
                 decoration: BoxDecoration(
                   color: Colors.white,

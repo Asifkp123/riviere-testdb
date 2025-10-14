@@ -721,6 +721,12 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     notifyListeners(); // only if this is inside a ChangeNotifier
   }
 
+  late BranchWiseExcecutiveModel bmSalesExcecutiveData;
+
+  void setBMSelectedExcecutiveData(BranchWiseExcecutiveModel data){
+    bmSalesExcecutiveData=data;
+    notifyListeners();
+  }
 
 
 }
