@@ -87,7 +87,7 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
                       builder: (context1, admin, child) {
                         return Consumer<SalesManagerMainProvider>(
                           builder: (context, provider, child) {
-                            var filteredList = admin.buldingDetailsList
+                            var filteredList = admin.buildingDetailsList
                                 .where((building) => building.buildingName
                                     .toLowerCase()
                                     .contains(
