@@ -221,33 +221,42 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     try {
       final prefs = await SharedPreferences.getInstance();
       String regionID = prefs.getString('regionId') ?? '';
-
+      print(regionID+' FRKFMRFR ');
       Query baseQuery = db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionID)
           .where('RECENTLY_ADDED', isEqualTo: 'YES');
 
+      // ✅ Apply route filter if selected
+      if (selectedActivityRoutee != null &&
+          selectedActivityRoutee!.isNotEmpty) {
+        baseQuery =
+            baseQuery.where('ROUTE_NUMBER', isEqualTo: selectedActivityRoutee);
+        print("🛣 Filtering by route: ${selectedActivityRoutee}");
+      }
+
       // ✅ Apply date filter
       if (_selectedFromDate != null && _selectedToDate == null) {
-        // Fetch customers added on that exact date
-        DateTime fromStart = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
-        DateTime fromEnd = fromStart.add(const Duration(hours: 23,minutes: 59,seconds: 59));
+        DateTime fromStart =
+        DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+        DateTime fromEnd = fromStart.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
         baseQuery = baseQuery
             .where('ADDED_DATE', isGreaterThanOrEqualTo: fromStart)
             .where('ADDED_DATE', isLessThanOrEqualTo: fromEnd);
 
-        print("📅 Filtering customers for date: $fromStart"+' '+fromEnd.toString());
+        print("📅 Filtering customers for date: $fromStart → $fromEnd");
       } else if (_selectedFromDate != null && _selectedToDate != null) {
-        // Fetch between fromDate and toDate
-        DateTime fromStart = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
-        DateTime toEnd = DateTime(_selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59, 999);
+        DateTime fromStart =
+        DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+        DateTime toEnd = DateTime(
+            _selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59, 999);
 
         baseQuery = baseQuery
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
             .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toEnd));
 
-        print("📅 Filtering customers from $fromStart to $toEnd");
+        print("📅 Filtering customers from $fromStart → $toEnd");
       } else {
         print("📅 No date filters applied (fetching all new customers)");
       }
@@ -382,6 +391,14 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           .where('REGION_ID', isEqualTo: regionID)
           .where('RECENTLY_ADDED', isEqualTo: 'YES');
 
+      // ✅ Apply route filter if selected
+      if (selectedActivityRoutee != null &&
+          selectedActivityRoutee!.isNotEmpty) {
+        baseQuery =
+            baseQuery.where('ROUTE_NUMBER', isEqualTo: selectedActivityRoutee);
+        print("🛣 PAGINATION Filter by route: ${selectedActivityRoutee}");
+      }
+
       // ✅ Reapply the same date filter logic as in getBranchAllNewCustomers
       if (_selectedFromDate != null && _selectedToDate == null) {
         DateTime fromStart = DateTime(
@@ -453,10 +470,45 @@ class BranchManagerSalesProvider extends ChangeNotifier{
   }
 
   clearFilterNewCustomers(){
+    selectedActivityRoutee=null;
+    selectedActivityRoute.value=null;
     _selectedToDate=null;
     _selectedFromDate=null;
     getBranchAllNewCustomers();
     notifyListeners();
+  }
+
+  String? selectedActivityRoutee;
+  String? selectedCategory;
+  List<String> routeList = [];
+  ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
+
+  Future<void> fetchRoutesByRegion() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionName = prefs.getString('region').toString();
+    if (regionName.isEmpty) {
+      print("No region selected, no routes to display");
+      return;
+    }
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
+
+      routeList.clear();
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc.data()["ROUTE_NO"];
+        routeList.add(routeNo);
+      }
+
+      print("Routes for region $regionName: $routeList");
+      // Reset the selected route to avoid inconsistencies
+      selectedActivityRoute.value = null;
+      notifyListeners(); // Update the UI
+    } catch (e) {
+      print("Error fetching routes for region $regionName: $e");
+    }
   }
 
 

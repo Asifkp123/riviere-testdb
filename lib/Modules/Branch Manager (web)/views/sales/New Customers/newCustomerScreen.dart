@@ -8,6 +8,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../Branch Controller/salesProvider.dart';
 import '../Sales Men/models/NewCustomerModel.dart';
@@ -452,131 +453,127 @@ class NewCustomerScreen extends StatelessWidget {
                         children: [
                           Expanded(
                             flex: 14,
-                            child: Row(
-                              children: [
-                                SizedBox(
-                                  width: 300, // Fixed width for Route 109
-                                  child: CustomAutocomplete(
-                                    showTitle: false,
-                                    title: "",
-                                    hintText: "Route 109",
-                                    hintTextWeight: FontWeight.w600,
-                                    hintTextSize: 16,
-                                    hintTextColor: black5454,
-                                    options: const [
-                                      '101',
-                                      '102',
-                                      '103',
-                                      '104',
-                                      '105',
-                                      '106',
-                                      '109',
-                                    ],
-                                    onSelected: (String selection) {},
-                                    borderRadius: 12,
-                                    borderColor: grey,
-                                  ),
-                                ),
-                                SizedBox(width: 16.0),
-                                SizedBox(
-                                  width: 300, // Fixed width for FromDate
-                                  child: InkWell(
-                                    onTap: () {
-                                      salesPro.selectFromDate(context);
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 12),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(12),
-                                        color: Colors.white,
-                                        border: Border.all(color: Colors.grey),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.calendar_month,
-                                            color: black5454,
-                                            size: 24,
-                                          ),
-                                          SizedBox(width: 5),
-                                          Text(
-                                           salesPro.formattedSelectedFromDate,
-                                            // inventoryPro.formattedSelectedToDate,
-                                            style: TextStyle(
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.w600,
-                                                color: black5454),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 16.0),
-                                SizedBox(
-                                  width: 300, // Fixed width for ToDate
-                                  child: InkWell(
-                                    onTap: () {
-                                      salesPro.selectToDate(context);
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 12),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(12),
-                                        color: Colors.white,
-                                        border: Border.all(color: Colors.grey),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.calendar_month,
-                                            color: black5454,
-                                            size: 24,
-                                          ),
-                                          SizedBox(width: 5),
-                                          Text(
-                                            salesPro.formattedSelectedToDate,
-                                            // inventoryPro.formattedSelectedToDate,
-                                            style: TextStyle(
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.w600,
-                                                color: black5454),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 16.0),
-                                Flexible(
-                                  flex:
-                                      2, // Larger width for Filled 5 Gallon Bottle
-                                  fit: FlexFit.tight,
-                                  child: CustomAutocomplete(
-                                    showTitle: false,
-                                    title: "",
-                                    hintText: "Filled 5 Gallon Bottle",
-                                    hintTextWeight: FontWeight.w600,
-                                    hintTextSize: 16,
-                                    hintTextColor: black5454,
-                                    options: const [
-                                      'All',
-                                    ],
-                                    onSelected: (String selection) {},
-                                    borderRadius: 12,
-                                    borderColor: grey,
-                                  ),
-                                ),
+                            child: Consumer<BranchManagerSalesProvider>(
+                              builder: (context,bmPro,child) {
+                                return Row(
+                                  children: [
+                                    Expanded(
+                                      child:  buildDropdownField(
+                                        ' Route',
+                                        bmPro.routeList,
+                                        bmPro.selectedActivityRoute,
+                                            (value) {
+                                          bmPro.selectedActivityRoutee = value;
 
-                              ],
+                                        },
+                                        100,
+                                        height / 17,
+                                        width / 125,
+                                        16,
+                                      ),
+                                    ),
+                                    SizedBox(width: 16.0),
+                                    SizedBox(
+                                      width: 300, // Fixed width for FromDate
+                                      child: InkWell(
+                                        onTap: () {
+                                          salesPro.selectFromDate(context);
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 12),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(12),
+                                            color: Colors.white,
+                                            border: Border.all(color: Colors.grey),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Icon(
+                                                Icons.calendar_month,
+                                                color: black5454,
+                                                size: 24,
+                                              ),
+                                              SizedBox(width: 5),
+                                              Text(
+                                               salesPro.formattedSelectedFromDate,
+                                                // inventoryPro.formattedSelectedToDate,
+                                                style: TextStyle(
+                                                    fontSize: 15,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: black5454),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: 16.0),
+                                    SizedBox(
+                                      width: 300, // Fixed width for ToDate
+                                      child: InkWell(
+                                        onTap: () {
+                                          salesPro.selectToDate(context);
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 12),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(12),
+                                            color: Colors.white,
+                                            border: Border.all(color: Colors.grey),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Icon(
+                                                Icons.calendar_month,
+                                                color: black5454,
+                                                size: 24,
+                                              ),
+                                              SizedBox(width: 5),
+                                              Text(
+                                                salesPro.formattedSelectedToDate,
+                                                // inventoryPro.formattedSelectedToDate,
+                                                style: TextStyle(
+                                                    fontSize: 15,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: black5454),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: 16.0),
+                                    Flexible(
+                                      flex:
+                                          2, // Larger width for Filled 5 Gallon Bottle
+                                      fit: FlexFit.tight,
+                                      child: CustomAutocomplete(
+                                        showTitle: false,
+                                        title: "",
+                                        hintText: "Filled 5 Gallon Bottle",
+                                        hintTextWeight: FontWeight.w600,
+                                        hintTextSize: 16,
+                                        hintTextColor: black5454,
+                                        options: const [
+                                          'All',
+                                        ],
+                                        onSelected: (String selection) {},
+                                        borderRadius: 12,
+                                        borderColor: grey,
+                                      ),
+                                    ),
+
+                                  ],
+                                );
+                              }
                             ),
                           ),
                           SizedBox(width: 10,),
@@ -589,7 +586,7 @@ class NewCustomerScreen extends StatelessWidget {
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                                 ),
                                 onPressed: () {
-                                  if (valuee.selectedFromDate != null || valuee.selectedToDate != null) {
+                                  if (valuee.selectedFromDate != null || valuee.selectedToDate != null || valuee.selectedActivityRoutee!=null) {
                                     valuee.getBranchAllNewCustomers();
                                   }else{
                                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
