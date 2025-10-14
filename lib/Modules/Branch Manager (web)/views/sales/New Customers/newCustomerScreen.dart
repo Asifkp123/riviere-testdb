@@ -371,83 +371,83 @@ class NewCustomerScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       sizedBoxHT10,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: width / 4.3,
-                            padding: EdgeInsets.all(width / 91.42),
-                            decoration: BoxDecoration(
-                                color: blueDAEE,
-                                borderRadius:
-                                    BorderRadius.circular(width / 128)),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                sizedBoxWT10,
-                                Flexible(
-                                  // Added Flexible
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: "Opening Balance",
-                                        fontSize: 14,
-                                        color: black1111,
-                                        fontweight: FontWeight.w600,
-                                      ),
-                                      Text_Widget(
-                                        text: "2152",
-                                        fontSize: 14,
-                                        color: black1111,
-                                        fontweight: FontWeight.w600,
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                          sizedBoxWT10,
-                          Container(
-                            width: width / 4.3,
-                            padding: EdgeInsets.all(width / 91.42),
-                            decoration: BoxDecoration(
-                                color: blueDAEE,
-                                borderRadius:
-                                    BorderRadius.circular(width / 128)),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                sizedBoxWT10,
-                                Flexible(
-                                  // Added Flexible
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: "Closing Balance",
-                                        fontSize: 14,
-                                        color: black1111,
-                                        fontweight: FontWeight.w600,
-                                      ),
-                                      Text_Widget(
-                                        text: "2152",
-                                        fontSize: 14,
-                                        color: black1111,
-                                        fontweight: FontWeight.w600,
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      sizedBoxHT10,
+                      // Row(
+                      //   mainAxisAlignment: MainAxisAlignment.start,
+                      //   children: [
+                      //     Container(
+                      //       width: width / 4.3,
+                      //       padding: EdgeInsets.all(width / 91.42),
+                      //       decoration: BoxDecoration(
+                      //           color: blueDAEE,
+                      //           borderRadius:
+                      //               BorderRadius.circular(width / 128)),
+                      //       child: Row(
+                      //         crossAxisAlignment: CrossAxisAlignment.center,
+                      //         children: [
+                      //           sizedBoxWT10,
+                      //           Flexible(
+                      //             // Added Flexible
+                      //             child: Column(
+                      //               crossAxisAlignment:
+                      //                   CrossAxisAlignment.start,
+                      //               children: [
+                      //                 Text_Widget(
+                      //                   text: "Opening Balance",
+                      //                   fontSize: 14,
+                      //                   color: black1111,
+                      //                   fontweight: FontWeight.w600,
+                      //                 ),
+                      //                 Text_Widget(
+                      //                   text: "2152",
+                      //                   fontSize: 14,
+                      //                   color: black1111,
+                      //                   fontweight: FontWeight.w600,
+                      //                 ),
+                      //               ],
+                      //             ),
+                      //           )
+                      //         ],
+                      //       ),
+                      //     ),
+                      //     sizedBoxWT10,
+                      //     Container(
+                      //       width: width / 4.3,
+                      //       padding: EdgeInsets.all(width / 91.42),
+                      //       decoration: BoxDecoration(
+                      //           color: blueDAEE,
+                      //           borderRadius:
+                      //               BorderRadius.circular(width / 128)),
+                      //       child: Row(
+                      //         crossAxisAlignment: CrossAxisAlignment.center,
+                      //         children: [
+                      //           sizedBoxWT10,
+                      //           Flexible(
+                      //             // Added Flexible
+                      //             child: Column(
+                      //               crossAxisAlignment:
+                      //                   CrossAxisAlignment.start,
+                      //               children: [
+                      //                 Text_Widget(
+                      //                   text: "Closing Balance",
+                      //                   fontSize: 14,
+                      //                   color: black1111,
+                      //                   fontweight: FontWeight.w600,
+                      //                 ),
+                      //                 Text_Widget(
+                      //                   text: "2152",
+                      //                   fontSize: 14,
+                      //                   color: black1111,
+                      //                   fontweight: FontWeight.w600,
+                      //                 ),
+                      //               ],
+                      //             ),
+                      //           )
+                      //         ],
+                      //       ),
+                      //     ),
+                      //   ],
+                      // ),
+                      // sizedBoxHT10,
 
                       Row(
                         children: [
@@ -551,23 +551,18 @@ class NewCustomerScreen extends StatelessWidget {
                                       ),
                                     ),
                                     SizedBox(width: 16.0),
-                                    Flexible(
-                                      flex:
-                                          2, // Larger width for Filled 5 Gallon Bottle
-                                      fit: FlexFit.tight,
-                                      child: CustomAutocomplete(
-                                        showTitle: false,
-                                        title: "",
-                                        hintText: "Filled 5 Gallon Bottle",
-                                        hintTextWeight: FontWeight.w600,
-                                        hintTextSize: 16,
-                                        hintTextColor: black5454,
-                                        options: const [
-                                          'All',
-                                        ],
-                                        onSelected: (String selection) {},
-                                        borderRadius: 12,
-                                        borderColor: grey,
+                                    Expanded(
+                                      child:  buildDropdownField(
+                                        'Select Added Type',
+                                        ['Salesman','Sales Executive'],
+                                        bmPro.selectedAddedType,
+                                            (value) {
+                                          bmPro.filterSelectedCategory = value;
+                                        },
+                                        100,
+                                        height / 17,
+                                        width / 125,
+                                        16,
                                       ),
                                     ),
 
@@ -586,7 +581,8 @@ class NewCustomerScreen extends StatelessWidget {
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                                 ),
                                 onPressed: () {
-                                  if (valuee.selectedFromDate != null || valuee.selectedToDate != null || valuee.selectedActivityRoutee!=null) {
+                                  if (valuee.selectedFromDate != null || valuee.selectedToDate != null || valuee.selectedActivityRoutee!=null ||
+                                      valuee.filterSelectedCategory!=null) {
                                     valuee.getBranchAllNewCustomers();
                                   }else{
                                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(

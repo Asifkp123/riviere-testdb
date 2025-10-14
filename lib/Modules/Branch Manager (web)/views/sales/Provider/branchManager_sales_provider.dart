@@ -221,7 +221,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     try {
       final prefs = await SharedPreferences.getInstance();
       String regionID = prefs.getString('regionId') ?? '';
-      print(regionID+' FRKFMRFR ');
+
       Query baseQuery = db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionID)
@@ -230,9 +230,17 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       // ✅ Apply route filter if selected
       if (selectedActivityRoutee != null &&
           selectedActivityRoutee!.isNotEmpty) {
-        baseQuery =
-            baseQuery.where('ROUTE_NUMBER', isEqualTo: selectedActivityRoutee);
+        baseQuery = baseQuery.where(
+            'ROUTE_NUMBER', isEqualTo: selectedActivityRoutee);
         print("🛣 Filtering by route: ${selectedActivityRoutee}");
+      }
+
+      // ✅ Apply Added Type filter if selected
+      if (filterSelectedCategory != null &&
+          filterSelectedCategory!.isNotEmpty) {
+        baseQuery = baseQuery.where(
+            'ADDED_ADMIN_TYPE', isEqualTo: filterSelectedCategory);
+        print("🧑‍💼 Filtering by Added Type: ${filterSelectedCategory}");
       }
 
       // ✅ Apply date filter
@@ -375,7 +383,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
 
 
   Future<void> fetchPage(int pageIndex) async {
-    if (loaderBool) return; // prevent double fetch
+    if (loaderBool) return;
     loaderBool = true;
     notifyListeners();
 
@@ -383,7 +391,6 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       final prefs = await SharedPreferences.getInstance();
       String regionID = prefs.getString('regionId') ?? '';
 
-      // Skip if out of bounds
       if (pageIndex < 1 || pageIndex > totalPages) return;
 
       Query baseQuery = db
@@ -391,47 +398,43 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           .where('REGION_ID', isEqualTo: regionID)
           .where('RECENTLY_ADDED', isEqualTo: 'YES');
 
-      // ✅ Apply route filter if selected
+      // ✅ Route filter
       if (selectedActivityRoutee != null &&
           selectedActivityRoutee!.isNotEmpty) {
         baseQuery =
             baseQuery.where('ROUTE_NUMBER', isEqualTo: selectedActivityRoutee);
-        print("🛣 PAGINATION Filter by route: ${selectedActivityRoutee}");
       }
 
-      // ✅ Reapply the same date filter logic as in getBranchAllNewCustomers
+      // ✅ Added Type filter
+      if (filterSelectedCategory != null &&
+          filterSelectedCategory!.isNotEmpty) {
+        baseQuery = baseQuery.where(
+            'ADDED_ADMIN_TYPE', isEqualTo: filterSelectedCategory);
+      }
+
+      // ✅ Date filter
       if (_selectedFromDate != null && _selectedToDate == null) {
         DateTime fromStart = DateTime(
             _selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
         DateTime fromEnd = fromStart.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
         baseQuery = baseQuery
             .where('ADDED_DATE', isGreaterThanOrEqualTo: fromStart)
             .where('ADDED_DATE', isLessThanOrEqualTo: fromEnd);
-
-        print("📅 PAGINATION Filter (single day): $fromStart → $fromEnd");
       } else if (_selectedFromDate != null && _selectedToDate != null) {
         DateTime fromStart = DateTime(
             _selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
         DateTime toEnd = DateTime(
             _selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59, 999);
-
         baseQuery = baseQuery
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
             .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toEnd));
-
-        print("📅 PAGINATION Filter (range): $fromStart → $toEnd");
-      } else {
-        print("📅 PAGINATION: No date filters");
       }
 
-      // ✅ Always order and limit AFTER applying filters
+      // Order and limit
       baseQuery = baseQuery.orderBy('ADDED_DATE', descending: true).limit(limit);
 
       QuerySnapshot snapshot;
-
       if (pageIndex > currentPage) {
-        // Next page
         if (lastDocument != null) {
           snapshot = await baseQuery.startAfterDocument(lastDocument!).get();
           if (snapshot.docs.isNotEmpty) {
@@ -446,7 +449,6 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           }
         }
       } else if (pageIndex < currentPage) {
-        // Previous page
         int prevIndex = pageIndex - 1;
         if (prevIndex >= 0 && prevIndex < firstDocsOfEachPage.length) {
           DocumentSnapshot startDoc = firstDocsOfEachPage[prevIndex];
@@ -470,6 +472,8 @@ class BranchManagerSalesProvider extends ChangeNotifier{
   }
 
   clearFilterNewCustomers(){
+    filterSelectedCategory=null;
+    selectedAddedType.value=null;
     selectedActivityRoutee=null;
     selectedActivityRoute.value=null;
     _selectedToDate=null;
@@ -482,6 +486,9 @@ class BranchManagerSalesProvider extends ChangeNotifier{
   String? selectedCategory;
   List<String> routeList = [];
   ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
+
+  ValueNotifier<String?> selectedAddedType = ValueNotifier<String?>(null);
+  String? filterSelectedCategory ;
 
   Future<void> fetchRoutesByRegion() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
