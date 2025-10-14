@@ -17,7 +17,8 @@ import '../../../Controllers/financeManagerMainProvider.dart';
 
 class StatsGrid extends StatelessWidget {
   String fromWhere;
-   StatsGrid({super.key,required this.fromWhere});
+  DateTime selectedDate;
+  StatsGrid({super.key,required this.fromWhere, required this.selectedDate,});
 
 
   @override
@@ -38,9 +39,8 @@ class StatsGrid extends StatelessWidget {
               children: [
                 InkWell(
                   onTap: () {
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                     if(fromWhere=="BM"){
                       provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate);
                       callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);

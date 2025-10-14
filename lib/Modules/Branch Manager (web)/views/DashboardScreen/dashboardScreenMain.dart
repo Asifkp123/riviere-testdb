@@ -227,7 +227,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       existingcustomersBM(), //pending
       PendingTaskScreenCRMBM(),
       AgentScreen(),
-      StatsGrid(fromWhere: "BM",),
+      StatsGrid(fromWhere: "BM",selectedDate: DateTime.now(),),
       // DashboardScreenForAccInBM(),
       HeadCashierScreenBM(),
       SettlementreportBranch(),/// settlement report
