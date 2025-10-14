@@ -1101,6 +1101,16 @@ print("hrer reachedddddd calltype= $type");
         isPendingTskFilterActive = true;
       }
 
+      if(selectedChannelFilter != null && selectedChannelFilter != "Channel" ){
+        print(selectedChannelFilter);
+        print("selectedChannelFilter");
+        baseQuery = baseQuery.where("SELECTED_CHANNEL", isEqualTo: selectedChannelFilter);
+        isPendingTskFilterActive = true;
+      }
+
+
+
+
       // Count total documents
       final countSnap = await baseQuery.count().get();
       pendingTaskDocCount = countSnap.count ?? 0;

@@ -782,13 +782,14 @@ class TopHeader extends StatelessWidget {
 
 
 
-                            Consumer3<PendingTasksProvider,CustomerCareWebMainProvider,MainProvider>(
-                                builder: (context,care2,val4,mProvider,child) {
-                                  print( mProvider.selectedCategoryNotifier.value);
-                                  print(" mProvider.selectedCategoryNotifier.value");
+                            Consumer4<PendingTasksProvider,CustomerCareWebMainProvider,MainProvider,PendingTaskProviderNew>(
+                                builder: (context,care2,val4,mProvider,provider,child) {
+                                  print( mProvider.selectedCategory );
+                                  print(" mProvider.selectedCategory 11111111111");
                                   return
-                                    mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" &&
-                                        mProvider.selectedSecondNotifier.value == "Phone Orders" ?
+                                    // mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" &&
+                                        // mProvider.selectedSecondNotifier.value == "Phone Orders" ?
+                                    provider.selectedCategory == "Phone Orders" ?
                                     Row(
                                       children: [
                                         const SizedBox(width: 10),
@@ -927,28 +928,30 @@ class StatusSummaryBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Completed Container
-              Container(
-                height: height/16.5,
-                width: width/5,
-                decoration: BoxDecoration(
-                  color: blueF3FF,
-                  borderRadius: BorderRadius.circular(8)
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Center(child: Text_Widget(text: "Completed", fontSize: width/100, fontweight: FontWeight.w500)),
-                      sizedBoxWT30,
-                      Text_Widget(text: completedCount.toString(), fontSize: width/98, fontweight: FontWeight.w700, color: blue3F9D),
-                    ],
+              // Only show Completed container if not Phone Orders
+              if (selectedCategory != 'Phone Orders') ...[
+                Container(
+                  height: height/16.5,
+                  width: width/5,
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(child: Text_Widget(text: "Completed", fontSize: width/100, fontweight: FontWeight.w500)),
+                        sizedBoxWT30,
+                        Text_Widget(text: completedCount.toString(), fontSize: width/98, fontweight: FontWeight.w700, color: blue3F9D),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              sizedBoxWT5,
+                sizedBoxWT5,
+              ],
               
               // Attending Container
               Container(
@@ -1058,7 +1061,7 @@ class StatusSummaryBar extends StatelessWidget {
         
       case 'Phone Orders':
         return {
-          'completed': provider.phoneOrders_DeliveredCount,
+          'completed': 0, // No completed status for Phone Orders
           'attending': provider.phoneOrders_AttendingCount,
           'pending': provider.phoneOrders_PendingCount,
         };
@@ -1121,7 +1124,7 @@ class StatusSummaryBar extends StatelessWidget {
         };
         
       case 'All':
-        // For 'All', show totals across all call types
+        // For 'All', show totals across all call types (excluding Phone Orders completed)
         return {
           'completed': provider.ticketRaised_ResolvedCount + 
                        provider.callBack_ResolvedCount + 
@@ -1430,7 +1433,7 @@ String _getChannelIcon(String channel) {
   switch (channel.toLowerCase()) {
     case 'call':
       return 'assets/icons/laptop-phone-sync.png';
-    case 'whatsapp':
+    case 'wati':
       return 'assets/icons/wati.png';
     case 'mail':
       return 'assets/icons/mail.png';
