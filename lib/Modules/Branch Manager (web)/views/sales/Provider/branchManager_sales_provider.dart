@@ -245,20 +245,17 @@ class BranchManagerSalesProvider extends ChangeNotifier{
 
       // ✅ Apply date filter
       if (_selectedFromDate != null && _selectedToDate == null) {
-        DateTime fromStart =
-        DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+        DateTime fromStart = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
         DateTime fromEnd = fromStart.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
         baseQuery = baseQuery
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: fromStart)
-            .where('ADDED_DATE', isLessThanOrEqualTo: fromEnd);
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(fromEnd));
 
         print("📅 Filtering customers for date: $fromStart → $fromEnd");
       } else if (_selectedFromDate != null && _selectedToDate != null) {
-        DateTime fromStart =
-        DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
-        DateTime toEnd = DateTime(
-            _selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59, 999);
+        DateTime fromStart = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+        DateTime toEnd = DateTime(_selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59, 999);
 
         baseQuery = baseQuery
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
@@ -325,60 +322,86 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     DateTime secondLastWeekStart = lastWeekStart.subtract(Duration(days: 7));
     DateTime secondLastWeekEnd = weekSaturday(secondLastWeekStart);
 
-    // Function to get sum of bottles for a customer in a given week
-    Future<int> getBottleSum(DateTime start, DateTime end, String customerId) async {
-      try {
-        final querySnap = await db
-            .collection('BILLS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start.toUtc()))
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end.toUtc()))
-            .get();
+    try {
+      // Extract all customer IDs
+      List<String> customerIds = docs
+          .map((doc) => (doc.data() as Map<String, dynamic>)['CUSTOMER_ID'] as String? ?? '')
+          .where((id) => id.isNotEmpty)
+          .cast<String>()
+          .toList();
 
-        int sum = 0;
-        for (var bill in querySnap.docs) {
-          final billData = bill.data() as Map<String, dynamic>;
-          sum += (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        }
-
-        return sum;
-      } catch (e, s) {
-        print("Error in getBottleSum: $e");
-        print(s);
-        return 0;
+      if (customerIds.isEmpty) {
+        branchWiseNewCustomersList.clear();
+        filterBranchWiseNewCustomersList.clear();
+        loaderBool = false;
+        notifyListeners();
+        return;
       }
+
+      // 🚀 Fetch ALL bills for all customers in ONE query (with date range)
+      final allBillsSnap = await db
+          .collection('BILLS')
+          .where('CUSTOMER_ID', whereIn: customerIds)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(secondLastWeekStart.toUtc()))
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(thisWeekEnd.toUtc()))
+          .get();
+
+      // 🗂️ Group bills by customer ID and week
+      final billsByCustomer = <String, Map<String, int>>{};
+
+      for (var doc in allBillsSnap.docs) {
+        final billData = doc.data() as Map<String, dynamic>;
+        final customerId = billData['CUSTOMER_ID'] ?? '';
+        final addedDate = (billData['ADDED_BY_DATE'] as Timestamp).toDate();
+        final bottles = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+
+        if (customerId.isNotEmpty) {
+          billsByCustomer.putIfAbsent(customerId, () => {'week1': 0, 'week2': 0, 'week3': 0});
+
+          // Categorize by week
+          if (addedDate.isAfter(thisWeekStart) && addedDate.isBefore(thisWeekEnd)) {
+            billsByCustomer[customerId]!['week1'] = (billsByCustomer[customerId]!['week1'] ?? 0) + bottles;
+          } else if (addedDate.isAfter(lastWeekStart) && addedDate.isBefore(lastWeekEnd)) {
+            billsByCustomer[customerId]!['week2'] = (billsByCustomer[customerId]!['week2'] ?? 0) + bottles;
+          } else if (addedDate.isAfter(secondLastWeekStart) && addedDate.isBefore(secondLastWeekEnd)) {
+            billsByCustomer[customerId]!['week3'] = (billsByCustomer[customerId]!['week3'] ?? 0) + bottles;
+          }
+        }
+      }
+
+      // ✅ Process customers with pre-calculated data
+      for (var doc in docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final customerId = data['CUSTOMER_ID'] ?? '';
+        final weekData = billsByCustomer[customerId] ?? {'week1': 0, 'week2': 0, 'week3': 0};
+
+        branchWiseNewCustomersList.add(
+          NewCustomerModel(
+            customerId,
+            data['CUSTOMER_NAME'] ?? '',
+            data['ROUTE_NUMBER'] ?? '',
+            (data['ADDED_DATE'] != null) ? (data['ADDED_DATE'] as Timestamp).toDate() : DateTime.now(),
+            data['ADDED_BY_NAME'] ?? '',
+            (data['FIVE_GALLON_BOTTLE'] != null ? (data['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0) : 0).toInt(),
+            (data['DSR_BOTTLES'] ?? 0).toInt(),
+            weekData['week1'].toString(),
+            weekData['week2'].toString(),
+            weekData['week3'].toString(),
+          ),
+        );
+      }
+
+      filterBranchWiseNewCustomersList = List.from(branchWiseNewCustomersList);
+      loaderBool = false;
+      notifyListeners();
+      print("✅ Processed ${branchWiseNewCustomersList.length} customers with data");
+
+    } catch (e, s) {
+      print("🔥 Error in _processCustomers: $e");
+      print(s);
+      loaderBool = false;
+      notifyListeners();
     }
-
-    // Process each customer
-    for (var doc in docs) {
-      final data = doc.data() as Map<String, dynamic>;
-      final customerId = data['CUSTOMER_ID'] ?? '';
-
-      // Fetch sums for the three weeks
-      int thisWeekSum = await getBottleSum(thisWeekStart, thisWeekEnd, customerId);
-      int lastWeekSum = await getBottleSum(lastWeekStart, lastWeekEnd, customerId);
-      int secondLastWeekSum = await getBottleSum(secondLastWeekStart, secondLastWeekEnd, customerId);
-
-      // Add customer to the list once
-      branchWiseNewCustomersList.add(
-        NewCustomerModel(
-          customerId,
-          data['CUSTOMER_NAME'] ?? '',
-          data['ROUTE_NUMBER'] ?? '',
-          (data['ADDED_DATE'] != null) ? (data['ADDED_DATE'] as Timestamp).toDate() : DateTime.now(),
-          data['ADDED_BY_NAME'] ?? '',
-          (data['FIVE_GALLON_BOTTLE'] != null ? (data['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0) : 0).toInt(),
-          (data['DSR_BOTTLES'] ?? 0).toInt(),
-          thisWeekSum.toString(),
-          lastWeekSum.toString(),
-          secondLastWeekSum.toString(),
-        ),
-      );
-    }
-
-    filterBranchWiseNewCustomersList = List.from(branchWiseNewCustomersList);
-    loaderBool = false;
-    notifyListeners();
   }
 
 
