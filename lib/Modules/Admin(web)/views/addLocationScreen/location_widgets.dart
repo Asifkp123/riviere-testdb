@@ -24,7 +24,7 @@ Container buildLocationRegionDropdown(BuildContext context, AdminProvider adminP
           "Select Region",
           style: GoogleFonts.poppins(
             color: const Color(0xFF545454),
-            fontSize: 14,
+            fontSize: 12,
             fontWeight: FontWeight.w400,
           ),
         ),
@@ -39,7 +39,6 @@ Container buildLocationRegionDropdown(BuildContext context, AdminProvider adminP
                 fontWeight: FontWeight.w500,
               ),
             ),
-            // 👇 Attach the regionId for later use
             onTap: () {
               adminPro.updateLocRegion(region.regionName, region.regionId);
             },
@@ -72,11 +71,10 @@ Container buildLocationRouteDropdown(BuildContext context, AdminProvider adminPr
             filteredRoutes.contains(adminPro.selectedLocRoute)
             ? adminPro.selectedLocRoute
             : null,
-        hint: const Text(
+        hint:  Text(
           "Select Route",
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 14,
+          style: GoogleFonts.poppins(
+            fontSize: 12,
             color: Colors.grey,
             fontWeight: FontWeight.w400,
           ),

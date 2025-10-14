@@ -83,127 +83,69 @@ class AddLocationScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width:800,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Consumer<AdminProvider>(
-                        builder: (context,value,child) {
-                          return FilterButtonsForAdmin(
-                            unSelectedColor: whiteFFFF,
-                            borderColor: grey9B9B,
-                            unSelectedTextColor: grey5454,
-                            items:
-                                [
-                                  ///  "All" Button: Displays Total Count
-                                  FilterItem(name:"All", count: value.locationsModelList.length),
-                                  ///  Region Buttons: Shows Actual Count per Region
-                                  ...  value.regionCounts.entries.map((entry) {
-                                    return FilterItem(
-                                        name: entry.key,
-                                        count: entry.value);
-                                  },).toList(),
-                                ],
-
-                            // items: [
-                            //   FilterItem(name: 'All',
-                            //       count: value.locationsModelList.length
-                            //           ),
-                            //   FilterItem(name: 'Abu Dhabi',
-                            //       count: value.locationsModelList.length),
-                            //   FilterItem(name: 'Dubai',
-                            //       count: value.locationsModelList.length),
-                            //   FilterItem(name: 'Ajman',
-                            //       count: value.locationsModelList.length),
-                            //   FilterItem(name: 'Al Ain',
-                            //       count: value.locationsModelList.length),
-                            // ],
-                            onItemSelected: (item) {
-                              print('Selected Region: ${item.name}');
-                              values.setSelectedLocRegions(item.name,context);
-                              values.searchLocations();// Re-filter after updating selected regions
-                            },
-                          );
-                        }
-                      ),
+                    width: 800,
+                    child: Consumer<AdminProvider>(
+                      builder: (context, provider, _) {
+                        return FilterButtonsForAdmin(
+                          unSelectedColor: whiteFFFF,
+                          borderColor: grey9B9B,
+                          unSelectedTextColor: grey5454,
+                          items: [
+                            FilterItem(
+                                name: "All", count: provider.locationsList.length),
+                            ...provider.regionModelList.map(
+                                  (region) => FilterItem(
+                                name: region.regionName,
+                                count: provider.locationsList.where((loc) => loc.regionName == region.regionName).length,
+                              ),
+                            ),
+                          ],
+                          onItemSelected: (item) {
+                            print("Selected Region: ${item.name}");
+                            print("Selected Region: ${item.count}");
+                            provider.setSelectedLocationRegions(item.name, context);
+                          },
+                        );
+                      },
                     ),
                   ),
-                  sizedBoxWT5,
+
+                  const SizedBox(width: 10),
+
+                  /// ROUTE DROPDOWN
                   SizedBox(
                     width: 200,
-                    child:
-                    Consumer<AdminProvider>(
-                      builder: (context1,rValue,child) {
-                        return
-                          SizedBox(
-                            width: 200,
-                            child: Consumer<AdminProvider>(
-                              builder: (context1, rValue, child) {
-                                final routes=rValue.getRouteNumbers(context1, rValue.selectedRegions).toSet().toList();
-                                return
-                                  CustomDropdown(
-                                  title: "",
-                                  hintText: "Select Routes",
-                                  options: routes,
-                                  onSelected: (String? selection) {
-                                    if (selection != null) {
-                                      print("Selected Route: $selection");
-                                      rValue.setSelectedLocRoutes(selection);
-                                    }
-                                  },
-                                  borderRadius: 30,
-                                  borderColor: grey9B9B,
-                                  showShadow: true,
-                                  showTitle: false,
-                                  value: rValue.selectedRoute.isEmpty ? null : rValue.selectedRoute, // Set to null if no route is selected
+                    child: Consumer<AdminProvider>(
+                      builder: (context, provider, _) {
+                        final routes =
+                        provider.getLocationRouteNumbers(context, provider.selectedRegion);
 
-                                  );
-
-                                },
-
-                            ),
-
-                          );
-
-                      }
+                        return CustomDropdown(
+                          title: "",
+                          hintText: "Select Route",
+                          options: routes,
+                          value: provider.selectedRoute.isEmpty
+                              ? null
+                              : provider.selectedRoute,
+                          onSelected: (String? selection) {
+                            if (selection != null) {
+                              print("Selected Route: $selection");
+                              provider.setSelectedLocationRoutes(selection);
+                            }
+                          },
+                          borderRadius: 30,
+                          borderColor: grey9B9B,
+                          showShadow: true,
+                          showTitle: false,
+                        );
+                      },
                     ),
                   ),
 
 
 
                   Spacer(),
-                  //serach buttton
-                  GestureDetector(
-                    onTap: () {
-                      print("Tapped on the search button ");
-                      values.searchLocations();
-                    },
-                    child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 18),
-                      height: 45,
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          color: blue3F9D),
-                      child: Center(
-                          child: Row(
-                        children: [
-                          Icon(
-                            Icons.search,
-                            color: whiteFFFF,
-                            size: 18,
-                          ),
-                          sizedBoxWT10,
-                          Text_Widget(
-                            text: 'Search',
-                            fontSize: 14,
-                            fontweight: wt500,
-                            color: whiteFFFF,
-                          ),
-                        ],
-                      )),
-                    ),
-                  ),
-                  sizedBoxWT10,
-                  // Reset Button
+
                   GestureDetector(
                     onTap: () {
                       print("Tapped on the reset button ");
@@ -234,13 +176,14 @@ class AddLocationScreen extends StatelessWidget {
                 child: Consumer<AdminProvider>(
                     builder: (context1, value1, child) {
 
-                      bool hasLocations = value1.selectedRoute.isEmpty ||
-                          value1.locationsModelList.any((loc) =>
-                          loc.routeNo == value1.selectedRoute &&
-                              (value1.selectedRegions.contains(loc.regionName) ||
-                                  value1.selectedRegions.contains("All")));
+                      // bool hasLocations = value1.selectedRoute.isEmpty ||
+                      //     value1.locationsModelList.any((loc) =>
+                      //     loc.routeNo == value1.selectedRoute &&
+                      //         (value1.selectedRegions.contains(loc.regionName) ||
+                      //             value1.selectedRegions.contains("All")));
 
-                      if (!hasLocations && value1.selectedRoute.isNotEmpty) {
+                      // if (!hasLocations && value1.selectedRoute.isNotEmpty) {
+                      if ( value1.filterLocationsList.isEmpty) {
                         // Show no locations message in a container that looks like a list item
                         return Container(
                           padding: EdgeInsets.all(16),
@@ -289,12 +232,12 @@ class AddLocationScreen extends StatelessWidget {
                         );
                       }
                       final paginationProvider = Provider.of<PaginationProvider>(context);
-                      final paginatedEnquiries = paginationProvider.getPaginatedLocation(value1.filteredLocationsModelList);
+                      // final paginatedEnquiries = paginationProvider.getPaginatedLocation(value1.filterLocationsList);
                   return ListView.separated(
-                    itemCount: paginatedEnquiries.length,
+                    itemCount: value1.filterLocationsList.length,
                     shrinkWrap: true,
-                    itemBuilder: (context, index) {
-                      var loc = paginatedEnquiries[index];
+                    itemBuilder: (context3, index) {
+                      var loc = value1.filterLocationsList[index];
                       return Container(
                         padding: EdgeInsets.all(16),
                         decoration: BoxDecoration(
@@ -519,9 +462,9 @@ Widget _buildPagination(BuildContext context) {
       final int totalPages = (totalItems / itemsPerPage).ceil();
       final int currentPage = paginationProvider.currentPage;
 
-      if (kDebugMode) {
-        print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPage');
-      }
+      // if (kDebugMode) {
+      //   print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPage');
+      // }
 
       return Container(
         constraints: BoxConstraints(
@@ -628,8 +571,8 @@ class CreateLocationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: whiteFFFF,
-      body: Consumer<AdminProvider>(
-        builder: (context34,adminPro,child) {
+      body: Consumer2<AdminProvider,PaginationProvider>(
+        builder: (context34,adminPro,paginationPro,child) {
           return Center(
             child: Container(
               width: 450,
@@ -734,9 +677,9 @@ class CreateLocationScreen extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(8)),
                                   hintText: 'Location Name',
                                   hintStyle: GoogleFonts.poppins(
-                                    fontSize: 14,
+                                    fontSize: 12,
                                     color: Colors.grey,
-                                    fontWeight: FontWeight.w500,
+                                    fontWeight: FontWeight.w400,
                                   ),
 
                                 ),
@@ -770,6 +713,7 @@ class CreateLocationScreen extends StatelessWidget {
 
                             if(from=="NEW"){
                               adminPro.addLocationsForAdmin(context, from, "",addedBy);
+                              // paginationPro.currentPage=1;
                             }
                             else{
                               adminPro.addLocationsForAdmin(context,from,oldId,addedBy);
@@ -799,3 +743,99 @@ class CreateLocationScreen extends StatelessWidget {
 
 
 
+class FilterButtonsForAdmin extends StatefulWidget {
+  final List<FilterItem> items;
+  final Color unSelectedColor;
+  final Color borderColor;
+  final Color unSelectedTextColor;
+  final Function(FilterItem) onItemSelected;
+
+  const FilterButtonsForAdmin({
+    super.key,
+    required this.items,
+    required this.unSelectedColor,
+    required this.borderColor,
+    required this.unSelectedTextColor,
+    required this.onItemSelected,
+  });
+
+  @override
+  State<FilterButtonsForAdmin> createState() => _FilterButtonsForAdminState();
+}
+
+class _FilterButtonsForAdminState extends State<FilterButtonsForAdmin> {
+  String selectedName = "All"; // default selection
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: widget.items.map((item) {
+        final bool isSelected = selectedName == item.name;
+
+        return InkWell(
+          borderRadius: BorderRadius.circular(25),
+          onTap: () {
+            setState(() {
+              selectedName = item.name;
+            });
+            widget.onItemSelected(item);
+          },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            decoration: BoxDecoration(
+              color: isSelected ? Colors.blue.shade50 : widget.unSelectedColor,
+              border: Border.all(
+                color: isSelected ? Colors.blue : widget.borderColor,
+                width: isSelected ? 2 : 1,
+              ),
+              borderRadius: BorderRadius.circular(25),
+              boxShadow: isSelected
+                  ? [
+                BoxShadow(
+                  color: Colors.blue.withOpacity(0.2),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+                  : [],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  item.name,
+                  style: TextStyle(
+                    color: isSelected ? Colors.blue.shade800 : widget.unSelectedTextColor,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: isSelected ? Colors.blue.shade100 : Colors.grey.shade200,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    item.count.toString(),
+                    style: TextStyle(
+                      color: isSelected ? Colors.blue.shade700 : Colors.grey.shade600,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
