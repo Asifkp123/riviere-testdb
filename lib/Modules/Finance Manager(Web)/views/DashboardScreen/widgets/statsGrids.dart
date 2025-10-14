@@ -11,6 +11,10 @@ import '../../../../Head Cashier/views/DashboardScreen/widgets/totalAmountCard.d
 import '../../../Controllers/financeManagerMainProvider.dart';
 
 class StatsGrid extends StatelessWidget {
+  String fromWhere;
+   StatsGrid({super.key,required this.fromWhere});
+
+
   @override
   Widget build(BuildContext context) {
     return Consumer<DashboardScreenProvider>(
@@ -21,7 +25,7 @@ class StatsGrid extends StatelessWidget {
                 provider.shortageAmount) - provider.depositReturnedAmount.abs();
             return GridView(
               shrinkWrap: true,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
                   mainAxisSpacing: 16,
                   crossAxisSpacing: 16,
