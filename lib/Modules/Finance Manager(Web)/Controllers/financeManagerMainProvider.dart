@@ -758,7 +758,29 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> selectCusFromDateForCash(BuildContext context,regionId) async {
+  // Future<void> selectCusFromDateForCash(BuildContext context,regionId) async {
+  //   final DateTime? picked = await showDatePicker(
+  //     context: context,
+  //     initialDate: _selectedDate ?? DateTime.now(),
+  //     firstDate: DateTime(2020),
+  //     lastDate: DateTime.now(),
+  //   );
+  //
+  //   if (picked != null) {
+  //     _selectedDate = picked;
+  //     selectedDateForCashier=picked;
+  //     displayDate = "${picked.day}/${picked.month}/${picked.year}";
+  //     fromDateString = displayDate;
+  //
+  //     notifyListeners();
+  //       await getSettlementDataForHeadCash(
+  //           regionId!,
+  //           pickedDate: picked
+  //       );
+  // }
+  // }
+
+  Future<void> selectCusFromDateForCash(BuildContext context, regionId) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: _selectedDate ?? DateTime.now(),
@@ -768,16 +790,16 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
     if (picked != null) {
       _selectedDate = picked;
-      selectedDateForCashier=picked;
+      selectedDateForCashier = picked;
       displayDate = "${picked.day}/${picked.month}/${picked.year}";
       fromDateString = displayDate;
 
+      DateTime endOfDay = picked.add(Duration(days: 1)).subtract(Duration(seconds: 1));
+      print("✅ Selected Date (from date picker): $selectedDateForCashier");
       notifyListeners();
-        await getSettlementDataForHeadCash(
-            regionId!,
-            pickedDate: picked
-        );
-  }
+
+      await fetchAllSalesCountAndAmounts(picked, endOfDay);
+    }
   }
 
   /// pdf and word.........
