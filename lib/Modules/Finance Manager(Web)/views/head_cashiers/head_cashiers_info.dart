@@ -297,6 +297,7 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
 
                             String regionId = staff.staffRegionId ?? '';
                             String? selectedStaffId = value.staffDetailsMap[newValue];
+                            value.selectedStaffId = selectedStaffId;
                             await value.fetchAllSalesCountAndAmountsForStaff(
                                 firstDate,
                                 endDate,
@@ -439,7 +440,7 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
               sizedBoxHT25,
 
               /// GRID.....................
-
+              value.selectedStaffName.isEmpty ?Center(child: Text("select staff to view details")):
           Consumer2<DashboardScreenProvider,FinanaceManagerMainProvider>(
               builder: (context2,value2,provider,child) {
                 double totalReceivedAmount = (provider.totalSalesByCashAmount + provider.totalSalesByCardAmount +
@@ -458,9 +459,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                      provider.fetchTotalProductsFromTotalSalesForHC(firstDate,endDate);
-                      value2.showTotalSalesAmountScreen();
+                      String? staffId = provider.selectedStaffId;
+                      provider.fetchTotalProductsFromTotalSalesForHCStaff(firstDate,endDate,staffId??'');
+                      value2.showHeadCashierTotalSales();
                     },
                     child: TotalAmountCardForHeadCashier(
                         title: "Total Sales Amount",
@@ -473,9 +474,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                      provider.fetchCustomersByCashReceivedForHC(firstDate,endDate);
-                      value2.showTotalReceivedScreen();
+                      String? staffId = provider.selectedStaffId;
+                      provider.fetchCustomersByCashReceivedForHCStaff(firstDate,endDate,staffId??'');
+                      value2.showHeadCashierTotalReceived();
                     },
                     child: TotalAmountCardForHeadCashier(
                         title: "Total Received Amount",
@@ -487,9 +488,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                      provider.fetchCustomersByPaymentType(firstDate,endDate,'CASH');
-                      value2.showSalesByCashScreen();
+                      String? staffId = provider.selectedStaffId;
+                      provider.fetchCustomersByPaymentTypeStaff(firstDate,endDate,'CASH',staffId??'');
+                      value2.showSalesByCashScreenHC();
                     },
                     child:  StatCardForHeadCashier(
                       color: Color(0xFFFFF7F1),
@@ -505,9 +506,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                      provider.fetchCustomersByPaymentType(firstDate,endDate,'CARD');
-                      value2.showCardScreen();
+                      String? staffId = provider.selectedStaffId;
+                      provider.fetchCustomersByPaymentTypeStaff(firstDate,endDate,'CARD',staffId??'');
+                      value2.showSalesByCardScreenHC();
                     },
                     child: StatCardForHeadCashier(
                       color: Color(0xFFE6FAFF),
@@ -523,9 +524,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                      provider.fetchCustomersByPaymentType(firstDate,endDate,'CREDIT');
-                      value2.showCorporateCutomerScreen();
+                      String? staffId = provider.selectedStaffId;
+                      provider.fetchCustomersByPaymentTypeStaff(firstDate,endDate,'CREDIT',staffId??'');
+                      value2.showCorporateCutomer();
                     },
                     child: StatCardForHeadCashier(
                         color: Color(0xFFF0FCFF),
@@ -541,9 +542,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                      provider.fetchCustomersByPaymentType(firstDate,endDate,'LOST');
-                      value2.showBottleLoseScreen();
+                      String? staffId = provider.selectedStaffId;
+                      provider.fetchCustomersByPaymentTypeStaff(firstDate,endDate,'LOST',staffId??'');
+                      value2.showPenaltyScreenHC();
                     },
                     child: StatCardForHeadCashier(
                         icon: "assets/finantialManager/penalty.png",
@@ -558,9 +559,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                      provider.fetchShortageOrExcess(firstDate,endDate,'Shortage');
-                      value2.showShortageScreen();
+                      String? staffId = provider.selectedStaffId;
+                      provider.fetchShortageOrExcessStaff(firstDate,endDate,'Shortage',staffId??'');
+                      value2.showShortage();
                     },
                     child: StatCardForHeadCashier(
                         icon: "assets/finantialManager/penalty.png",
@@ -575,8 +576,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                      provider.fetchCouponSales(firstDate,endDate,);
-                      value2.showCouponSale();
+                      String? staffId = provider.selectedStaffId;
+                      provider.fetchCouponSalesStaff(firstDate,endDate,staffId??'');
+                      value2.showOnlineCouponScreenHC();
                     },
                     child: StatCardForHeadCashier(
                       color: Color(0xFFF5F0FF),
@@ -592,8 +594,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                      provider.fetchCustomersCredit(firstDate,endDate,);
-                      value2.showSalesByCreditScreen();
+                      String? staffId = provider.selectedStaffId;
+                      provider.fetchCustomersCreditStaff(firstDate,endDate,staffId??'');
+                      value2.showSalesByCreditScreenHC();
                     },
                     child:  StatCardForHeadCashier(
                       icon: "assets/images/company-enterprise-icon 1.png",
@@ -609,8 +612,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                      provider.fetchDepositReturns('',firstDate,endDate);
-                      value2.showDepositReturnScreen();
+                      String? staffId = provider.selectedStaffId;
+                      provider.fetchDepositReturnsStaff('',firstDate,endDate,staffId??'');
+                      value2.showDepositReturn();
                     },
                     child: StatCardForHeadCashier(
                       icon: "assets/images/company-enterprise-icon 1.png",
