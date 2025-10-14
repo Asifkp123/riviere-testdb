@@ -157,7 +157,7 @@ class DashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void showOfflineCouponScreenHC() {
+  void showDepositReturn() {
     showSalesByOfflineCouponDetailScreenHC = true;
     notifyListeners();
   }
@@ -275,6 +275,8 @@ class DashboardScreenProvider with ChangeNotifier {
     showPenaltyDetailScreenHC = false;
     showMaintenanceChargeDetailScreenHC = false;
     showSalesByOnlineCouponDetailScreenHC = false;
+    showSalesByCreditDetailScreenHC = false;
+    showSalesByOfflineCouponDetailScreenHC = false;
     notifyListeners();
   }
 

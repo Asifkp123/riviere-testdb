@@ -440,7 +440,7 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
               sizedBoxHT25,
 
               /// GRID.....................
-
+              value.selectedStaffName.isEmpty ?Center(child: Text("select staff to view details")):
           Consumer2<DashboardScreenProvider,FinanaceManagerMainProvider>(
               builder: (context2,value2,provider,child) {
                 double totalReceivedAmount = (provider.totalSalesByCashAmount + provider.totalSalesByCardAmount +
@@ -595,8 +595,8 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                       String? staffId = provider.selectedStaffId;
-                      provider.fetchCustomersCredit(firstDate,endDate,);
-                      value2.showSalesByCreditScreen();
+                      provider.fetchCustomersCreditStaff(firstDate,endDate,staffId??'');
+                      value2.showSalesByCreditScreenHC();
                     },
                     child:  StatCardForHeadCashier(
                       icon: "assets/images/company-enterprise-icon 1.png",
@@ -612,8 +612,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                      provider.fetchDepositReturns('',firstDate,endDate);
-                      value2.showDepositReturnScreen();
+                      String? staffId = provider.selectedStaffId;
+                      provider.fetchDepositReturnsStaff('',firstDate,endDate,staffId??'');
+                      value2.showDepositReturn();
                     },
                     child: StatCardForHeadCashier(
                       icon: "assets/images/company-enterprise-icon 1.png",

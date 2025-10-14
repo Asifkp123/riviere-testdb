@@ -4,6 +4,7 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScre
 
 import '../../../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/sideBarItem.dart'
     show SidebarItem;
+import '../../../Controllers/financeManagerMainProvider.dart';
 
 class Sidebar extends StatelessWidget {
   @override
@@ -24,45 +25,125 @@ class Sidebar extends StatelessWidget {
       ),
       child: Column(
         mainAxisSize: MainAxisSize.max,
+        // children: [
+        //   SidebarItem(
+        //     icon: "assets/finantialManager/dashboard.png",
+        //     label: 'Dashboard',
+        //     selected: sidebarProvider.selectedIndex == 0,
+        //     onTap: () => sidebarProvider.setSelectedIndex(0,context),
+        //   ),
+        //   SidebarItem(
+        //     icon: "assets/finantialManager/headcashier.png",
+        //     label: 'Head Cashiers',
+        //     selected: sidebarProvider.selectedIndex == 1,
+        //     onTap: () => sidebarProvider.setSelectedIndex(1,context),
+        //   ),
+        //   // SidebarItem(
+        //   //   icon: "assets/finantialManager/routs.png",
+        //   //   label: 'Routs',
+        //   //   selected: sidebarProvider.selectedIndex == 2,
+        //   //   onTap: () => sidebarProvider.setSelectedIndex(2,context),
+        //   // ),
+        //   SidebarItem(
+        //     icon: "assets/finantialManager/settlementreport.png",
+        //     label: 'Settlement Report',
+        //     selected: sidebarProvider.selectedIndex == 3,
+        //     onTap: () => sidebarProvider.setSelectedIndex(3,context),
+        //   ),
+        //   SidebarItem(
+        //     icon: "assets/finantialManager/creditsettlement.png",
+        //     label: 'Credit Settlement',
+        //     selected: sidebarProvider.selectedIndex == 4,
+        //     onTap: () => sidebarProvider.setSelectedIndex(4,context),
+        //   ),
+        //   SidebarItem(
+        //     icon: "assets/finantialManager/corporatecustomermain.png",
+        //     label: 'Corporate Customers',
+        //     selected: sidebarProvider.selectedIndex == 5,
+        //     onTap: () => sidebarProvider.setSelectedIndex(5,context),
+        //   ),
+        // ],
         children: [
           SidebarItem(
             icon: "assets/finantialManager/dashboard.png",
             label: 'Dashboard',
             selected: sidebarProvider.selectedIndex == 0,
-            onTap: () => sidebarProvider.setSelectedIndex(0,context),
+            onTap: () => _handleSidebarTap(context, 0, sidebarProvider),
           ),
           SidebarItem(
             icon: "assets/finantialManager/headcashier.png",
             label: 'Head Cashiers',
             selected: sidebarProvider.selectedIndex == 1,
-            onTap: () => sidebarProvider.setSelectedIndex(1,context),
+            onTap: () => _handleSidebarTap(context, 1, sidebarProvider),
           ),
-          // SidebarItem(
-          //   icon: "assets/finantialManager/routs.png",
-          //   label: 'Routs',
-          //   selected: sidebarProvider.selectedIndex == 2,
-          //   onTap: () => sidebarProvider.setSelectedIndex(2,context),
-          // ),
           SidebarItem(
             icon: "assets/finantialManager/settlementreport.png",
             label: 'Settlement Report',
             selected: sidebarProvider.selectedIndex == 3,
-            onTap: () => sidebarProvider.setSelectedIndex(3,context),
+            onTap: () => _handleSidebarTap(context, 3, sidebarProvider),
           ),
           SidebarItem(
             icon: "assets/finantialManager/creditsettlement.png",
             label: 'Credit Settlement',
             selected: sidebarProvider.selectedIndex == 4,
-            onTap: () => sidebarProvider.setSelectedIndex(4,context),
+            onTap: () => _handleSidebarTap(context, 4, sidebarProvider),
           ),
           SidebarItem(
             icon: "assets/finantialManager/corporatecustomermain.png",
             label: 'Corporate Customers',
             selected: sidebarProvider.selectedIndex == 5,
-            onTap: () => sidebarProvider.setSelectedIndex(5,context),
+            onTap: () => _handleSidebarTap(context, 5, sidebarProvider),
           ),
         ],
       ),
     );
+  }
+}
+void _handleSidebarTap(
+    BuildContext context,
+    int index,
+    DashboardScreenProvider sidebarProvider,
+    ) async {
+  sidebarProvider.setSelectedIndex(index, context);
+  final financeProvider = Provider.of<FinanaceManagerMainProvider>(
+      context,
+      listen: false
+  );
+  switch (index) {
+    case 0:
+      financeProvider.setSelectedRegion("All", "All");
+      break;
+
+    case 1: // Head Cashiers
+
+    // Example:
+    // final cashierProvider = Provider.of<HeadCashierProvider>(context, listen: false);
+    // await cashierProvider.fetchHeadCashiers();
+      debugPrint('Head Cashiers selected - Fetch head cashiers data');
+      break;
+
+    case 3: // Settlement Report
+    // Example:
+    // final settlementProvider = Provider.of<SettlementProvider>(context, listen: false);
+    // await settlementProvider.fetchSettlementReport();
+      debugPrint('Settlement Report selected - Fetch settlement data');
+      break;
+
+    case 4: // Credit Settlement
+    // Example:
+    // final creditProvider = Provider.of<CreditSettlementProvider>(context, listen: false);
+    // await creditProvider.fetchCreditSettlement();
+      debugPrint('Credit Settlement selected - Fetch credit settlement data');
+      break;
+
+    case 5: // Corporate Customers
+    // Example:
+    // final corporateProvider = Provider.of<CorporateCustomerProvider>(context, listen: false);
+    // await corporateProvider.fetchCorporateCustomers();
+      debugPrint('Corporate Customers selected - Fetch corporate customers data');
+      break;
+
+    default:
+      debugPrint('Unknown index selected');
   }
 }

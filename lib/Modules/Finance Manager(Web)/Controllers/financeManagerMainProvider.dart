@@ -389,6 +389,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void clearingRegion(){
+    selectedRegionId = "All";
+    selectedRegionName = "All";
+  }
+
   void updateDate(DateTime newDate) {
     _selectedDate = newDate;
     notifyListeners();
@@ -3790,13 +3795,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             .count()
             .get(),
         db
-            .collection("BILLS")
+            .collection("SERVICE_AGREEMENTS")
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('LOST_AMOUNT'))
+            .aggregate(sum('TOTAL_PRICE'))
             .get(),
-        db.collection("BILLS")
+        db.collection("SERVICE_AGREEMENTS")
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -3907,7 +3912,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       totalSalesByCorporateCustomersCount = results[4].count ?? 0;
       totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
       totalSalesByCashAmountCount = results[6].count ?? 0;
-      totalPenalty = results[7].getSum('LOST_AMOUNT') ?? 0;
+      totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[8].count ?? 0;
       totalStaffCount = results[9].count ?? 0;
       totalCompletedStaffCount = results[10].count ?? 0;
@@ -4046,14 +4051,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             .count()
             .get(),
         db
-            .collection("BILLS")
+            .collection("SERVICE_AGREEMENTS")
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("ADDED_BY_ID", isEqualTo: staffId)
-            .aggregate(sum('LOST_AMOUNT'))
+            .aggregate(sum('TOTAL_PRICE'))
             .get(),
-        db.collection("BILLS")
+        db.collection("SERVICE_AGREEMENTS")
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -4173,7 +4178,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       totalSalesByCorporateCustomersCount = results[4].count ?? 0;
       totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
       totalSalesByCashAmountCount = results[6].count ?? 0;
-      totalPenalty = results[7].getSum('LOST_AMOUNT') ?? 0;
+      totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[8].count ?? 0;
       totalStaffCount = results[9].count ?? 0;
       totalCompletedStaffCount = results[10].count ?? 0;
@@ -4898,6 +4903,42 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       debugPrint("Error fetching deposit returns: $e");
     }
   }
+  Future<void> fetchDepositReturnsStaff(String fromWhere,DateTime firstDate, DateTime endDate,String staffId) async {
+
+    depositReturnList.clear();
+
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot = await db
+          .collection("SERVICE_AGREEMENTS")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+          .where("RETURN_AMOUNT", isLessThan: 0)
+          .get();
+
+      totalDepositReturnAmount = 0;
+      totalDepositReturnCount = snapshot.docs.length;
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+        totalDepositReturnAmount += amount;
+        depositReturnList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'totalAmount': amount,
+          'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
+          'payment_type': data["PAYMENT_TYPE"] ?? [],
+        });
+      }
+      notifyListeners();
+      debugPrint("Listeners notified, function completed");
+    } catch (e) {
+      debugPrint("Error fetching deposit returns: $e");
+    }
+  }
 
   double totalSalesByCreditAmount = 0;
   int totalCreditCount = 0;
@@ -4906,13 +4947,67 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Future<void> fetchCustomersCredit(DateTime startDate, DateTime endDate) async {
     customersCreditList.clear();
-    totalSalesByCreditAmount = 0; // Reset before fetch
+    totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
 
 
     final countSnapshot = await db
         .collection("BILLS")
         .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .count()
+        .get();
+
+    totalCreditCount = countSnapshot.count ?? 0;
+
+    final billsSnapshot = await db
+        .collection("BILLS")
+        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_BY_DATE', descending: true)
+        .get();
+
+    for (var doc in billsSnapshot.docs) {
+      final data = doc.data();
+
+      final grandTotal = data["GRAND_TOTAL"];
+      double grandTotalAmount = 0;
+      if (grandTotal is int) {
+        grandTotalAmount = grandTotal.toDouble();
+      } else if (grandTotal is double) {
+        grandTotalAmount = grandTotal;
+      } else if (grandTotal is String) {
+        grandTotalAmount = double.tryParse(grandTotal) ?? 0.0;
+      }
+
+      totalSalesByCreditAmount += grandTotalAmount;
+
+      customersCreditList.add({
+        'customer name': data["CUSTOMER_NAME"] ?? "",
+        'customer phone': data["CUSTOMER_PHONE"] ?? "",
+        'customer id': data["CUSTOMER_ID"] ?? "",
+        'by cash': data["CASH"] ?? 0,
+        'by card': data["CARD"] ?? 0,
+        'totalAmount': grandTotalAmount,
+        'time': data["ADDED_BY_DATE"].toDate(),
+      });
+    }
+
+    notifyListeners();
+    print("Total credit sales: $totalSalesByCreditAmount");
+  }
+  Future<void> fetchCustomersCreditStaff(DateTime startDate, DateTime endDate,String staffId) async {
+    customersCreditList.clear();
+    totalSalesByCreditAmount = 0;
+    totalCreditCount = 0;
+
+
+    final countSnapshot = await db
+        .collection("BILLS")
+        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        .where("ADDED_BY_ID", isEqualTo: staffId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
         .count()

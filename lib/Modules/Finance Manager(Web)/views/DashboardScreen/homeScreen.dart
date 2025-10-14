@@ -456,7 +456,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                         : sidebarProvider.showCompanyAdjustmentDetailScreen ==
                                                     true &&
                                                 sidebarProvider.selectedIndex == 0
-                            ? CorporateCustomersForCashier(fromWhere: 'FINANCE')
+                            ? CouponBookSaleForCashier(fromWhere: 'FINANCE',) /// coupon sale
                                             : sidebarProvider.showPenaltyDetailScreen ==
                                                         true &&
                                                     sidebarProvider.selectedIndex ==
@@ -498,16 +498,16 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                                                          ? SalesByCardForCashier(fromWhere: "FINANCE",)
                                                                                             : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
                                                                                             ? SalesByCashForCashier(fromWhere: "FINANCE",)
-                                                                                                : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                    ? SalesByCreditDetailScreenHC()
+                                                                                                 : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                 ? SalesByCreditCutomersForCashier(fromWhere: 'FINANCE')
                                                                                                     : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                        ? SalesByOnlineDetailScreenHC()
+                                                                                                       ? CouponBookSaleForCashier(fromWhere: 'FINANCE',)
                                                                                                         : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                             ? CorporateCustomersForCashier(fromWhere: 'FINANCE')
                                                                                                             : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                                   ? BottleLossForCashier(fromWhere: 'FINANCE')
                                                                                                                 : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                    ? SalesByOfflineDetailScreenHC()
+                                                                                                                    ? DepositReturn(fromWhere: 'FINANCE')
                                                                                                                     : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                                         ? CorporateCustomerDetailScreenHC()
                                                                                                                         : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1

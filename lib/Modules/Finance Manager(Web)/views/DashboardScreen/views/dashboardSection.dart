@@ -423,10 +423,11 @@ class Dashboardsection extends StatelessWidget {
 
                     final dashboardProvider = Provider.of<DashboardScreenProvider>(context, listen: false);
                     value.setSelectedRegion(regionId, selectedRegion);
-
-                    await value1.getAllRegionSettlementData(
-                        regionId,
-                        pickedDate: dashboardProvider.selectedDate
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    await value1.fetchAllSalesCountAndAmounts(
+                        firstDate,endDate
                     );
 
                     print("Selected Region: $selectedRegion, ID: $regionId");
