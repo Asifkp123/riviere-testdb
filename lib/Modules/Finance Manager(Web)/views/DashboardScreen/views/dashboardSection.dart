@@ -410,6 +410,7 @@ class Dashboardsection extends StatelessWidget {
                   tabs: value1.regionsListForFM.isEmpty
                       ? ['All']
                       : ['All', ...value1.regionsListForFM.map((region) => region.regionName).toList()],
+                  selectedTab: value1.selectedTabRegion,
                   onTabChanged: (String selectedRegion) async {
                     String regionId = "All";
 
@@ -495,6 +496,7 @@ class Dashboardsection extends StatelessWidget {
 
 Widget buildCustomTabBarWithVacationFilter({
   required List<String> tabs,
+  required String selectedTab,
   required Function(String) onTabChanged,
   required bool isVacationActive,
   required VoidCallback onVacationToggle,
@@ -504,6 +506,7 @@ Widget buildCustomTabBarWithVacationFilter({
       Expanded(
         child: CustomTabBarForFM(
           tabs: tabs,
+          selectedTab: selectedTab,
           onTabChanged: onTabChanged,
         ),
       ),
@@ -516,12 +519,14 @@ class CustomTabBarForFM extends StatelessWidget {
   final List<String> tabs;
   final Function(String) onTabChanged;
   final String initialTab;
+  final String selectedTab;
 
   const CustomTabBarForFM({
     super.key,
     required this.tabs,
     required this.onTabChanged,
     this.initialTab = 'All',
+    required this.selectedTab
   });
 
   BoxDecoration _buildContainerDecoration({
@@ -552,7 +557,7 @@ class CustomTabBarForFM extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: tabs.map((tab) {
-              bool isSelected = tabProvider.selectedTab == tab;
+              bool isSelected = selectedTab == tab;
               return GestureDetector(
                 onTap: () {
                   tabProvider.selectTab(tab);
