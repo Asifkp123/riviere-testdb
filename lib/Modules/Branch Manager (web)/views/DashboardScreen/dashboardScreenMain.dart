@@ -132,6 +132,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         break;
       case 2:
         break;
+      case 3:
+        branchController.updateSelectedSalesIndex(0);
+        bmSalesProvider.getSalesExcecutiveCount();
+        bmSalesProvider.getRegionWiseExcecutives('ACTIVE');
+        break;
       case 4:
         bmSalesProvider.getSalesManCount();
         branchController.updateSelectedSalesmenBmIndex(0);

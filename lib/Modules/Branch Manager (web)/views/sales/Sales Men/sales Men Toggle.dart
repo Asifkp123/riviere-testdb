@@ -199,7 +199,7 @@ class SalesMenToggle extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                   fontSize: 14),
             ),
-            if (count != null) ...[
+
               const SizedBox(width: 8),
               Consumer<BranchManagerSalesProvider>(
                 builder: (context,value,child) {
@@ -224,7 +224,6 @@ class SalesMenToggle extends StatelessWidget {
                   );
                 }
               ),
-            ],
           ],
         ),
       ),
@@ -238,6 +237,6 @@ String _getStatusFromText(String text) {
     case 'Vacation':
       return 'VACATION';
     default:
-      return 'LEAVE';
+      return 'ACTIVE';
   }
 }
