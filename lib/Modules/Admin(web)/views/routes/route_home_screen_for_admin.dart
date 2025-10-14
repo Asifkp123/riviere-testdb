@@ -20,27 +20,14 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
   String addedBy;
   RouteHomeScreenForAdmin({required this.addedBy,super.key});
 
-  List<String> generateRoutes() {
-    return List.generate(
-      55,
-      (index) => 'Route-${101 + index}',
-    );
-  }
-
-  List<String> enquiryBy = [
-    'Sales Executive',
-    'Call Center',
-    'Sales Man',
-  ];
 
   @override
   Widget build(BuildContext context) {
     final adminProvider = Provider.of<AdminProvider>(context, listen: false);
 
-    // Fetch route details when the screen is built
-    adminProvider.getRouteDetails();
+    // adminProvider.getRouteDetails();
     final width = MediaQuery.of(context).size.width;
-    final selectedCategory = Provider.of<AdminProvider>(context);
+    final selectedCategory = Provider.of<AdminProvider>(context, listen: false);
 
     return Scaffold(
       backgroundColor: whiteFFFF,
