@@ -122,7 +122,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                         final prefs = await SharedPreferences.getInstance();
                         List<String> routeList = prefs.getStringList('routeString')??[];
                         salesEx.fetchCancelledDeliveries(regionId,routeList);
-                        callNext(CancelledDeliveriesScreen(), context);
+                        callNext(const CancelledDeliveriesScreen(), context);
                       },
                       child: Container(
                         margin: const EdgeInsets.symmetric(horizontal: 10),
