@@ -348,12 +348,11 @@ class Dashboardsection extends StatelessWidget {
                     );
                     if (pickedDate != null) {
                       dateProvider.updateDate(pickedDate);
-
                       final financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
-                      await financeProvider.getAllRegionSettlementData(
-                          value.selectedRegionId ?? "All",
-                          pickedDate: pickedDate
-                      );
+
+                      DateTime endOfDay = pickedDate.add(Duration(days: 1)).subtract(Duration(seconds: 1));
+                      await financeProvider.fetchAllSalesCountAndAmounts(pickedDate, endOfDay);
+
                     }
                   },
                   child: Container(
@@ -484,7 +483,7 @@ class Dashboardsection extends StatelessWidget {
                 }
             ),
             SizedBox(height: 16),
-            StatsGrid(fromWhere: 'FM',),
+            StatsGrid(fromWhere: 'FM',selectedDate: dateProvider.selectedDate,),
             SizedBox(height: 16),
           ],
         ),

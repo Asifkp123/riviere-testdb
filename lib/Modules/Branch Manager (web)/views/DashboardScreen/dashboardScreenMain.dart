@@ -122,6 +122,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
     BranchProvider branchController = Provider.of<BranchProvider>(context,listen: false);
+    final mainProvider = Provider.of<MainProvider>(context, listen: false);
+    final fmPro=  Provider.of<FinanaceManagerMainProvider>(context, listen: false);
     // final branchController = Provider.of<BranchProvider>(context);
     int index = sidebarProvider.selectedIndex;
     print(sidebarProvider.selectedIndex.toString()+' FRKFJRF ');
@@ -172,7 +174,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         break;
       case 14:
         print("entered to 14 index");
-        final mainProvider = Provider.of<MainProvider>(context, listen: false);
+
         branchProvider.refreshVacationCustomerReport(mainProvider);
         break;
       case 13:
@@ -182,11 +184,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         branchProvider.fetchBranchInitalActivities('NEW CUSTOMER');
         break;
       case 20:
-        final fmPro = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
         DateTime day = DateTime.now();
         DateTime firstDate = DateTime(day.year, day.month, day.day);
         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-         fmPro.fetchSalesCountAndAmountsByRegion(firstDate,endDate,widget.regionId);
+        print('jdddddddddddddddddddd ${widget.regionId} ');
+        fmPro.fetchSalesCountAndAmountsByRegion(firstDate,endDate,widget.regionId);
         break;
       case 22:
         branchProvider.resetAndFetchPendingTaskProvider();
@@ -230,7 +232,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       existingcustomersBM(), //pending
       PendingTaskScreenCRMBM(),
       AgentScreen(),
-      StatsGrid(fromWhere: "BM",),
+      StatsGrid(fromWhere: "BM",selectedDate: DateTime.now(),),
       // DashboardScreenForAccInBM(),
       HeadCashierScreenBM(),
       SettlementreportBranch(),/// settlement report

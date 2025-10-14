@@ -456,9 +456,16 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
 
                   InkWell(
                     onTap: () {
-                      DateTime day = DateTime.now();
+                      print("🟡 Clicked!");
+                      print("👉 selectedDateForCashier = ${provider.selectedDateForCashier}");
+
+                      DateTime day = provider.selectedDateForCashier ?? DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+                      print("🕒 Using First Date: $firstDate");
+                      print("🕒 Using End Date: $endDate");
+
                       String? staffId = provider.selectedStaffId;
                       provider.fetchTotalProductsFromTotalSalesForHCStaff(firstDate,endDate,staffId??'');
                       value2.showHeadCashierTotalSales();

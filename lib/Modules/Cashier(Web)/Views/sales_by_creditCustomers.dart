@@ -356,6 +356,27 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
+        fromWhere=="FINANCE"?
+        Expanded(
+          child: Consumer<FinanaceManagerMainProvider>(
+              builder: (context34,cashierPro,child) {
+                return  cashierPro.customersCreditList.isNotEmpty? ListView.separated(
+                  itemCount: cashierPro.customersCreditList.length,
+                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersCreditList[index],index),
+                ):Container(
+                  height: height/2,
+                  alignment:Alignment.center,
+                  child:  Text_Widget(
+                    text: "No Data found",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
+                );
+              }
+          ),
+        ):
         Expanded(
           child: Consumer<CashierProvider>(
               builder: (context34,cashierPro,child) {
