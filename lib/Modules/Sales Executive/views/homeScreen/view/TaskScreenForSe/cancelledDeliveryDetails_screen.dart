@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
@@ -9,6 +10,7 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 import '../../../../models/cancelDeliveriesModel.dart';
@@ -19,6 +21,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
     return  Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -455,6 +458,78 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                   ),
                 );
               }),
+               sizedBoxHT20,
+              Container(
+                width: width,
+                alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text_Widget(
+                      text: 'Delivery cancellation reason',
+                      fontSize: font12,
+                      fontweight: wt400,
+                      color: black5454,
+                    ),
+                    sizedBoxH1,
+                    Text_Widget(
+                      text: customerData.cancelledReason,
+                      fontSize: font14,
+                      fontweight: wt400,
+                      color: redF0303,
+                    ),
+                    sizedBoxHT15,
+                    InkWell(
+                      onTap: (){
+                        showUpdateCustomerResponseDialog(context,customerData.billId);
+                      },
+                      child: Visibility(
+                        visible: customerData.responseStatus=="PENDING",
+                        child: PrimaryButtonWithIcon_Widget(
+                            text: 'Update Response',
+                            backgroundColor: violet3F9D,
+                            fontSize: font13,
+                            fontweight: wt500,
+                            width: width ,
+                            height: 37,
+                            iconColor: violet3F9D,
+                            onPressed: () {
+
+                            }),
+                      ),
+                    ),
+
+                  Visibility(
+                    visible: customerData.responseStatus=="COMPLETED",
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: 'Follow up response',
+                          fontSize: font12,
+                          fontweight: wt400,
+                          color: black5454,
+                        ),
+                        sizedBoxH1,
+                        Text_Widget(
+                          text: customerData.customerResponse,
+                          fontSize: font14,
+                          fontweight: wt400,
+                          color: Colors.black,
+                        ),
+                        sizedBoxHT5,
+                      ],
+                    ),
+                  ),
+                    sizedBoxHT5,
+                  ],
+                ),
+              )
             ],
           ),
         ),
@@ -462,4 +537,109 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
 
     );
   }
+
+  void showUpdateCustomerResponseDialog(BuildContext context,String billId) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return Dialog(
+          backgroundColor: whiteFFFF,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(14.0),
+            child: Consumer<SalesExecutiveProvider>(
+              builder: (context32,salesExPro,child) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                     Text(
+                      'Update Customer Response',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: salesExPro.cancelledResponseCt,
+                      maxLines: 3,
+                      decoration: InputDecoration(
+                        hintText: 'Enter customer response',
+                        hintStyle:GoogleFonts.poppins(color: Colors.grey,fontSize: 14,fontWeight: FontWeight.w400),
+                        enabledBorder:  OutlineInputBorder(
+                          borderSide: const BorderSide(color: cl9B9B9B),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        border:  OutlineInputBorder(
+                          borderSide: const BorderSide(color: cl9B9B9B),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        contentPadding: const EdgeInsets.all(12),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Colors.black12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text(
+                              'Cancel',
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: blue3F9D,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            onPressed: () {
+                              String response = salesExPro.cancelledResponseCt.text.trim();
+                              if (response.isNotEmpty) {
+                                Navigator.pop(context);
+                                salesExPro.updateCancelledResponse(billId);
+                                Navigator.pop(context);
+
+                              }else{
+                                showSnackbar(context, 'Please enter the customer response');
+                              }
+                            },
+                            child:  Text_Widget(
+                              text: 'Submit',
+                              fontSize: 14,color: Colors.white,
+                              fontweight: wt600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              }
+            ),
+          ),
+        );
+      },
+    );
+  }
+
 }
