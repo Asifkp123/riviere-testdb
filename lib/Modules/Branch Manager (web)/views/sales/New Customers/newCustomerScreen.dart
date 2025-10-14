@@ -6,6 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../Branch Controller/salesProvider.dart';
@@ -232,32 +233,39 @@ class NewCustomerScreen extends StatelessWidget {
     // Always show first page
     pageButtons.add(_pageButton(1, currentPage, provider));
 
-    // Show left dots if currentPage > 3
-    if (currentPage > 3) {
-      pageButtons.add(const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 4.0),
-        child: Text("...", style: TextStyle(color: Colors.grey)),
-      ));
+    if (totalPages <= 5) {
+      // ✅ For small totals, show all pages directly
+      for (int i = 2; i <= totalPages; i++) {
+        pageButtons.add(_pageButton(i, currentPage, provider));
+      }
+    } else {
+      // ✅ Show left dots if currentPage > 3
+      if (currentPage > 3) {
+        pageButtons.add(const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4.0),
+          child: Text("...", style: TextStyle(color: Colors.grey)),
+        ));
+      }
+
+      // ✅ Dynamic range around current page
+      int startPage = (currentPage - 1).clamp(2, totalPages - 2);
+      int endPage = (currentPage + 1).clamp(2, totalPages - 1);
+
+      for (int i = startPage; i <= endPage; i++) {
+        pageButtons.add(_pageButton(i, currentPage, provider));
+      }
+
+      // ✅ Show right dots if currentPage < totalPages - 2
+      if (currentPage < totalPages - 2) {
+        pageButtons.add(const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4.0),
+          child: Text("...", style: TextStyle(color: Colors.grey)),
+        ));
+      }
+
+      // ✅ Always show last page
+      pageButtons.add(_pageButton(totalPages, currentPage, provider));
     }
-
-    // Show pages around current page
-    int startPage = (currentPage - 1).clamp(2, totalPages - 2);
-    int endPage = (currentPage + 1).clamp(2, totalPages - 1);
-
-    for (int i = startPage; i <= endPage; i++) {
-      pageButtons.add(_pageButton(i, currentPage, provider));
-    }
-
-    // Show right dots if currentPage < totalPages - 2
-    if (currentPage < totalPages - 2) {
-      pageButtons.add(const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 4.0),
-        child: Text("...", style: TextStyle(color: Colors.grey)),
-      ));
-    }
-
-    // Always show last page
-    if (totalPages > 1) pageButtons.add(_pageButton(totalPages, currentPage, provider));
 
     return Container(
       decoration: const BoxDecoration(
@@ -354,7 +362,7 @@ class NewCustomerScreen extends StatelessWidget {
                 topRight: Radius.circular(12),
               ),
             ),
-            child: Consumer<SalesProvider>(
+            child: Consumer<BranchManagerSalesProvider>(
               builder: (context1, salesPro, child) {
                 return Padding(
                   padding: const EdgeInsets.all(15),
@@ -495,7 +503,7 @@ class NewCustomerScreen extends StatelessWidget {
                                           ),
                                           SizedBox(width: 5),
                                           Text(
-                                            "From Date",
+                                           salesPro.formattedSelectedFromDate,
                                             // inventoryPro.formattedSelectedToDate,
                                             style: TextStyle(
                                                 fontSize: 15,
@@ -534,7 +542,7 @@ class NewCustomerScreen extends StatelessWidget {
                                           ),
                                           SizedBox(width: 5),
                                           Text(
-                                            "To Date",
+                                            salesPro.formattedSelectedToDate,
                                             // inventoryPro.formattedSelectedToDate,
                                             style: TextStyle(
                                                 fontSize: 15,
@@ -567,9 +575,70 @@ class NewCustomerScreen extends StatelessWidget {
                                     borderColor: grey,
                                   ),
                                 ),
+
                               ],
                             ),
                           ),
+                          SizedBox(width: 10,),
+                          Consumer<BranchManagerSalesProvider>(
+                            builder: (context,valuee,child) {
+                              return ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  elevation: 0,
+                                  padding: EdgeInsets.zero,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                                ),
+                                onPressed: () {
+                                  if (valuee.selectedFromDate != null || valuee.selectedToDate != null) {
+                                    valuee.getBranchAllNewCustomers();
+                                  }else{
+                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                      content: Center(child: Text('Please select Filter Options')),
+                                      backgroundColor: Colors.black,
+                                    ));
+                                  }
+                                },
+                                child: Container(
+                                  width: 80,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: blue3F9D,
+                                    borderRadius: BorderRadius.circular(28),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      // const Icon(Icons.search, color: whiteFFFF,size: 15, ),
+                                      // sizedBoxWT5,
+                                      Text_Widget(text: "Apply", fontSize: width / 118, fontweight: wt500, color: Colors.white),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }
+                          ),
+                          SizedBox(width: 10,),
+                          InkWell(
+                            onTap: (){
+                              BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
+                              bmSalesProvider.clearFilterNewCustomers();
+                            },
+                            child: Container(
+                              // margin: EdgeInsets.only(top: 10),
+                              width: 35,
+                              height: 35,
+                              // padding: EdgeInsets.all(5),
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: blue3F9D,
+                              ),
+                              alignment: Alignment.center,
+                              child: const Icon(
+                                Icons.refresh,
+                                color: Colors.white,
+                              ),
+                            ),
+                          )
                         ],
                       ),
                       sizedBoxHT10,

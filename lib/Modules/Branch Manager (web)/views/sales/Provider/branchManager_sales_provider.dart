@@ -1,5 +1,6 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../Sales Men/models/BranchSalesManModel.dart';
@@ -150,6 +151,46 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     notifyListeners();
   }
 
+  DateTime? _selectedFromDate;
+  DateTime? _selectedToDate;
+  DateTime? get selectedFromDate => _selectedFromDate;
+  DateTime? get selectedToDate => _selectedToDate;
+
+  String get formattedSelectedFromDate => _selectedFromDate != null
+      ? "${_selectedFromDate!.day}/${_selectedFromDate!.month}/${_selectedFromDate!.year}"
+      : "From Date";
+
+  String get formattedSelectedToDate => _selectedToDate != null
+      ? "${_selectedToDate!.day}/${_selectedToDate!.month}/${_selectedToDate!.year}"
+      : "To Date";
+
+  Future<void> selectFromDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedFromDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedToDate = pickedDate;
+      notifyListeners();
+    }
+  }
 
   List<NewCustomerModel> branchWiseNewCustomersList = [];
   List<NewCustomerModel> filterBranchWiseNewCustomersList = [];
@@ -181,23 +222,44 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       final prefs = await SharedPreferences.getInstance();
       String regionID = prefs.getString('regionId') ?? '';
 
-      // Fetch total count
-      final totalSnap = await db
+      Query baseQuery = db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionID)
-          .where('RECENTLY_ADDED', isEqualTo: 'YES')
-          .count()
-          .get();
+          .where('RECENTLY_ADDED', isEqualTo: 'YES');
 
+      // ✅ Apply date filter
+      if (_selectedFromDate != null && _selectedToDate == null) {
+        // Fetch customers added on that exact date
+        DateTime fromStart = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+        DateTime fromEnd = fromStart.add(const Duration(hours: 23,minutes: 59,seconds: 59));
+
+        baseQuery = baseQuery
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: fromStart)
+            .where('ADDED_DATE', isLessThanOrEqualTo: fromEnd);
+
+        print("📅 Filtering customers for date: $fromStart"+' '+fromEnd.toString());
+      } else if (_selectedFromDate != null && _selectedToDate != null) {
+        // Fetch between fromDate and toDate
+        DateTime fromStart = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+        DateTime toEnd = DateTime(_selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59, 999);
+
+        baseQuery = baseQuery
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toEnd));
+
+        print("📅 Filtering customers from $fromStart to $toEnd");
+      } else {
+        print("📅 No date filters applied (fetching all new customers)");
+      }
+
+      // ✅ Fetch total count
+      final totalSnap = await baseQuery.count().get();
       int totalCount = totalSnap.count ?? 0;
       totalPages = (totalCount / limit).ceil();
-      print(totalPages.toString()+' LFKRMFKRLFRF ');
-      // Fetch first page
-      QuerySnapshot snapshot = await db
-          .collection('CUSTOMERS')
-          // .where('CUSTOMER_ID', isEqualTo: 'CT1759576254580')
-          .where('REGION_ID', isEqualTo: regionID)
-          .where('RECENTLY_ADDED', isEqualTo: 'YES')
+      print("$totalPages total pages found");
+
+      // ✅ Fetch first page
+      QuerySnapshot snapshot = await baseQuery
           .orderBy('ADDED_DATE', descending: true)
           .limit(limit)
           .get();
@@ -208,18 +270,18 @@ class BranchManagerSalesProvider extends ChangeNotifier{
         firstDocsOfEachPage = [snapshot.docs.first];
         currentPage = 1;
         isNextPageAvailable = snapshot.docs.length == limit;
-        _processCustomers(snapshot.docs);
+        await _processCustomers(snapshot.docs);
       } else {
         branchWiseNewCustomersList.clear();
         filterBranchWiseNewCustomersList.clear();
         totalPages = 1;
+        loaderBool = false;
+        notifyListeners();
       }
     } catch (e) {
       loaderBool = false;
       notifyListeners();
       print("🔥 Error fetching first page: $e");
-    } finally {
-
     }
   }
 
@@ -318,9 +380,36 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       Query baseQuery = db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionID)
-          .where('RECENTLY_ADDED', isEqualTo: 'YES')
-          .orderBy('ADDED_DATE', descending: true)
-          .limit(limit);
+          .where('RECENTLY_ADDED', isEqualTo: 'YES');
+
+      // ✅ Reapply the same date filter logic as in getBranchAllNewCustomers
+      if (_selectedFromDate != null && _selectedToDate == null) {
+        DateTime fromStart = DateTime(
+            _selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+        DateTime fromEnd = fromStart.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+        baseQuery = baseQuery
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: fromStart)
+            .where('ADDED_DATE', isLessThanOrEqualTo: fromEnd);
+
+        print("📅 PAGINATION Filter (single day): $fromStart → $fromEnd");
+      } else if (_selectedFromDate != null && _selectedToDate != null) {
+        DateTime fromStart = DateTime(
+            _selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+        DateTime toEnd = DateTime(
+            _selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59, 999);
+
+        baseQuery = baseQuery
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toEnd));
+
+        print("📅 PAGINATION Filter (range): $fromStart → $toEnd");
+      } else {
+        print("📅 PAGINATION: No date filters");
+      }
+
+      // ✅ Always order and limit AFTER applying filters
+      baseQuery = baseQuery.orderBy('ADDED_DATE', descending: true).limit(limit);
 
       QuerySnapshot snapshot;
 
@@ -333,7 +422,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
             firstDocsOfEachPage.add(snapshot.docs.first);
             firstDocument = snapshot.docs.first;
             lastDocument = snapshot.docs.last;
-            await _processCustomers(snapshot.docs); // ✅ await here
+            await _processCustomers(snapshot.docs);
             isNextPageAvailable = snapshot.docs.length == limit;
           } else {
             isNextPageAvailable = false;
@@ -349,7 +438,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
             currentPage = pageIndex;
             firstDocument = snapshot.docs.first;
             lastDocument = snapshot.docs.last;
-            await _processCustomers(snapshot.docs); // ✅ await here
+            await _processCustomers(snapshot.docs);
             isNextPageAvailable = (pageIndex < totalPages);
           }
         }
@@ -361,6 +450,13 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       loaderBool = false;
       notifyListeners();
     }
+  }
+
+  clearFilterNewCustomers(){
+    _selectedToDate=null;
+    _selectedFromDate=null;
+    getBranchAllNewCustomers();
+    notifyListeners();
   }
 
 
