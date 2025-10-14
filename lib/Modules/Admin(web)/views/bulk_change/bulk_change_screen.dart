@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -155,7 +156,14 @@ class BulkChangeScreen extends StatelessWidget {
                     ],
                   ),
                   selected: isSelected,
-                  onSelected: (_) => provider.selectRegion(region),
+                  onSelected: (_) async {
+                    provider.selectRegion(region);
+                    if(region=="All"){
+                      await provider.fetchBulkChangeReport('All');
+                    }else{
+                      await provider.fetchBulkChangeReport(region);
+                    }
+                  },
                   selectedColor: const Color(0xff2C3F9D),
                   backgroundColor: clFFFFFF,
                   elevation: 4,
@@ -226,7 +234,7 @@ class BulkChangeScreen extends StatelessWidget {
   }
 
   Widget buildList(AdminProvider provider) {
-    if (provider.items.isEmpty) {
+    if (provider.bulkChangeList.isEmpty) {
       return Center(
         child: Text(
           "No results found!",
@@ -236,10 +244,10 @@ class BulkChangeScreen extends StatelessWidget {
     }
 
     return ListView.separated(
-      itemCount: provider.items.length,
+      itemCount: provider.bulkChangeList.length,
       separatorBuilder: (_, __) => const SizedBox(height: 16),
       itemBuilder: (context, index) {
-        final item = provider.items[index];
+        final item = provider.bulkChangeList[index];
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
           decoration: BoxDecoration(
@@ -250,13 +258,13 @@ class BulkChangeScreen extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: buildColumn("From", item.fromRegion, item.route,
-                  item.location, item.salesExecutive, item.salesman, item.building, item.serviceDayFrom)),
+              Expanded(child: buildColumn("From", item.fromRegion, item.fromRoute,
+                  item.fromLocation, item.fromSalesExecutive, item.fromSalesMan, item.fromBuilding, item.fromServiceDay)),
               sizedBoxWT20,
               Expanded(child: buildColumn("To", item.toRegion, item.toRoute,
-                  item.location, item.salesExecutive, item.salesman, item.building, item.serviceDayTo)),
+                  item.toLocation, item.toSalesExecutive, item.toSalesMan, item.toBuilding, item.toServiceDay)),
               Text(
-                item.date,
+               DateFormat("dd-MM-yyyy").format( item.addedTime!),
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,

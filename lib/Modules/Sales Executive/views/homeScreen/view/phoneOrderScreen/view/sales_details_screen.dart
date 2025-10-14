@@ -603,13 +603,17 @@ class SalesDetailsScreen extends StatelessWidget {
                                     const SizedBox(width: 8),
                                     InkWell(
                                       onTap: () {
-                                       if(customerData.dsrBottles>=0){
-                                       showSnackbar(context, "Please create an Extra agreement before making a sale");
-                                       }else{
-                                         salesManPro.incrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
-                                         salesManPro.salesDetailsGrandTotalSum(customerData);
-                                       }
+                                        salesManPro.incrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
+                                        salesManPro.salesDetailsGrandTotalSum(customerData);
                                       },
+                                      // onTap: () {
+                                      //  if(customerData.dsrBottles>=0){
+                                      //  showSnackbar(context, "Please create an Extra agreement before making a sale");
+                                      //  }else{
+                                      //    salesManPro.incrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
+                                      //    salesManPro.salesDetailsGrandTotalSum(customerData);
+                                      //  }
+                                      // },
                                       borderRadius: BorderRadius.circular(15),
                                       child: const CircleAvatar(
                                         radius: 15,

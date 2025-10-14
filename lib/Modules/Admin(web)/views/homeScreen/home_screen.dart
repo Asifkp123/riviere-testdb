@@ -189,6 +189,16 @@ adminProvider.getRegionsForAddRoute();
 
       });
     }
+    // if (sidebarProvider.selectedIndex == 21) {
+    //   WidgetsBinding.instance.addPostFrameCallback((_) {
+    //     print("Navigated to");
+    //
+    //     adminProvider.clearZonesForAdmin();
+    //     adminProvider.getZonesForAdmin();
+    //     adminProvider.getRegionsForAdmin();
+    //
+    //   });
+    // }
     if (sidebarProvider.selectedIndex == 3) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         print("Navigated to RouteHomeScreenForAdmin");

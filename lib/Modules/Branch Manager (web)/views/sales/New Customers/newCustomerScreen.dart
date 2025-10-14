@@ -3,11 +3,13 @@ import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/myColors.dart';
 import '../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../Branch Controller/salesProvider.dart';
+import '../Sales Men/models/NewCustomerModel.dart';
 
 class NewCustomerScreen extends StatelessWidget {
   NewCustomerScreen({super.key});
@@ -86,7 +88,7 @@ class NewCustomerScreen extends StatelessWidget {
   ];
 
   Widget _buildDataTable(
-      List<String> columns, List<List<String>> rows, BuildContext context) {
+      List<String> columns, List<NewCustomerModel> customerList, BuildContext context) {
     final double tableWidth = MediaQuery.of(context).size.width - 32;
 
     return SizedBox(
@@ -129,7 +131,6 @@ class NewCustomerScreen extends StatelessWidget {
                     ),
                   );
 
-                  // Check if we need to add the sort icon
                   if ([
                     'Joined Date',
                     'Initial Bottles',
@@ -142,30 +143,41 @@ class NewCustomerScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         label,
-                        sizedBoxWT10, // Add spacing between text and icon
+                        sizedBoxWT10,
                         Image.asset(
                           'assets/icons/sortIcon.png',
-                          height: 16, // Adjust icon size as needed
+                          height: 16,
                           width: 16,
                         ),
                       ],
                     );
                   }
 
-                  return DataColumn(
-                    label: label,
-                  );
+                  return DataColumn(label: label);
                 }),
               ],
               rows: List.generate(
-                rows.length,
-                (index) {
+                customerList.length,
+                    (index) {
+                  final customer = customerList[index];
+                  final List<String> rowData = [
+                    customer.rountNo,
+                    customer.name,
+                    _formatDate(customer.joinDate),
+                    customer.addedExcecutive,
+                    customer.intialBottles.toString(),
+                    customer.dsrBottles.toString(),
+                    customer.thisWeek,
+                    customer.lastWeek,
+                    customer.secondLastWeek,
+                  ];
+
                   return DataRow(
                     color: MaterialStateProperty.all(
                       index.isEven ? Colors.white : whiteF5F5,
                     ),
                     cells: [
-                      ...rows[index].asMap().entries.map((entry) {
+                      ...rowData.asMap().entries.map((entry) {
                         final cell = entry.value;
                         final columnIndex = entry.key;
                         return DataCell(
@@ -193,6 +205,7 @@ class NewCustomerScreen extends StatelessWidget {
     );
   }
 
+
   bool _isAlignedRight(int columnIndex, List<String> columns) {
     // Define the columns to align to the right
     final alignedColumns = [
@@ -208,7 +221,44 @@ class NewCustomerScreen extends StatelessWidget {
     return false;
   }
 
-  Widget _buildPagination() {
+  Widget _buildPagination(BuildContext context, BranchManagerSalesProvider provider) {
+    if (provider.totalPages <= 1) return const SizedBox.shrink();
+
+    int totalPages = provider.totalPages;
+    int currentPage = provider.currentPage;
+
+    List<Widget> pageButtons = [];
+
+    // Always show first page
+    pageButtons.add(_pageButton(1, currentPage, provider));
+
+    // Show left dots if currentPage > 3
+    if (currentPage > 3) {
+      pageButtons.add(const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 4.0),
+        child: Text("...", style: TextStyle(color: Colors.grey)),
+      ));
+    }
+
+    // Show pages around current page
+    int startPage = (currentPage - 1).clamp(2, totalPages - 2);
+    int endPage = (currentPage + 1).clamp(2, totalPages - 1);
+
+    for (int i = startPage; i <= endPage; i++) {
+      pageButtons.add(_pageButton(i, currentPage, provider));
+    }
+
+    // Show right dots if currentPage < totalPages - 2
+    if (currentPage < totalPages - 2) {
+      pageButtons.add(const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 4.0),
+        child: Text("...", style: TextStyle(color: Colors.grey)),
+      ));
+    }
+
+    // Always show last page
+    if (totalPages > 1) pageButtons.add(_pageButton(totalPages, currentPage, provider));
+
     return Container(
       decoration: const BoxDecoration(
         color: whiteFFFF,
@@ -220,47 +270,77 @@ class NewCustomerScreen extends StatelessWidget {
           ),
         ],
       ),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          // ◀ Previous
           IconButton(
-            icon: const Icon(Icons.chevron_left),
-            onPressed: () {},
-            color: Colors.grey,
+            icon: const Icon(Icons.arrow_back_ios_rounded, size: 16),
+            color: currentPage > 1 ? Colors.black : Colors.grey,
+            onPressed: (currentPage > 1 && !provider.loaderBool)
+                ? () async => await provider.fetchPage(currentPage - 1)
+                : null,
           ),
-          for (int i = 1; i <= 5; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: TextButton(
-                onPressed: () {},
-                child: Text(
-                  '$i',
-                  style: TextStyle(
-                    color: i == 1 ? const Color(0xFF3F9DE0) : Colors.grey,
-                  ),
-                ),
+
+          const SizedBox(width: 8),
+          ...pageButtons,
+          const SizedBox(width: 8),
+
+          // ▶ Next
+          IconButton(
+            icon: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+            color: (currentPage < totalPages) ? Colors.black : Colors.grey,
+            onPressed: (currentPage < totalPages && !provider.loaderBool)
+                ? () async => await provider.fetchPage(currentPage + 1)
+                : null,
+          ),
+
+          // Loader
+          if (provider.loaderBool)
+            const Padding(
+              padding: EdgeInsets.only(left: 10),
+              child: SizedBox(
+                height: 18,
+                width: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
               ),
             ),
-          const Text('...', style: TextStyle(color: Colors.grey)),
-          TextButton(
-            onPressed: () {},
-            child: const Text('35', style: TextStyle(color: Colors.grey)),
-          ),
-          IconButton(
-            icon: const Icon(Icons.chevron_right),
-            onPressed: () {},
-            color: Colors.grey,
-          ),
         ],
       ),
     );
   }
 
+  Widget _pageButton(int pageNum, int currentPage, BranchManagerSalesProvider provider) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: TextButton(
+        onPressed: provider.loaderBool
+            ? null
+            : () async {
+          if (pageNum != currentPage) await provider.fetchPage(pageNum);
+        },
+        child: Text(
+          '$pageNum',
+          style: TextStyle(
+            color: pageNum == currentPage ? const Color(0xFF3F9DE0) : Colors.grey,
+            fontWeight: pageNum == currentPage ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
+      ),
+    );
+  }
+
+
+
+
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
+    BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
+        context, listen: false);
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       body: Padding(
@@ -275,7 +355,7 @@ class NewCustomerScreen extends StatelessWidget {
               ),
             ),
             child: Consumer<SalesProvider>(
-              builder: (context, salesPro, child) {
+              builder: (context1, salesPro, child) {
                 return Padding(
                   padding: const EdgeInsets.all(15),
                   child: Column(
@@ -494,11 +574,22 @@ class NewCustomerScreen extends StatelessWidget {
                       ),
                       sizedBoxHT10,
                       // Data Table
-                      _buildDataTable(allColumns, allRows, context),
+                      Consumer<BranchManagerSalesProvider>(
+                        builder: (context,value,child) {
+                          return
+                            value.loaderBool?
+                            Center(child: CircularProgressIndicator()):
+                            _buildDataTable(allColumns,value.filterBranchWiseNewCustomersList, context);
+                        }
+                      ),
                       // Pagination
                       Padding(
                         padding: const EdgeInsets.all(16),
-                        child: _buildPagination(),
+                        child:  Consumer<BranchManagerSalesProvider>(
+                            builder: (contextww,value,child) {
+                            return _buildPagination(context,value);
+                          }
+                        ),
                       ),
                     ],
                   ),
@@ -510,4 +601,9 @@ class NewCustomerScreen extends StatelessWidget {
       ),
     );
   }
+}
+String _formatDate(DateTime date) {
+return '${date.day.toString().padLeft(2, '0')}/'
+'${date.month.toString().padLeft(2, '0')}/'
+'${date.year}';
 }
