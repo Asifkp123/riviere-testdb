@@ -605,7 +605,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                       onTap: () {
                                        if(customerData.dsrBottles>=0){
                                        showSnackbar(context, "Please create an Extra agreement before making a sale");
-                                       }else{
+                                       }
+                                       else{
                                          salesManPro.incrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
                                          salesManPro.salesDetailsGrandTotalSum(customerData);
                                        }

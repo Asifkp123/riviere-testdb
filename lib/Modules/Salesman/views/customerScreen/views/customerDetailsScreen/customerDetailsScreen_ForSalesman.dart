@@ -103,6 +103,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
+
             Consumer<MainProvider>(builder: (context565, value, _) {
               return AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
