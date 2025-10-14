@@ -6,6 +6,10 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/wid
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/totalAmountCard.dart';
 
 import '../../../../../Constants/my_functions.dart';
+import '../../../../Cashier(Web)/Views/sales_by_card_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/sales_by_creditCustomers.dart';
+import '../../../../Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
 import '../../../../Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import '../../../../Head Cashier/views/DashboardScreen/widgets/statCard.dart';
 import '../../../../Head Cashier/views/DashboardScreen/widgets/totalAmountCard.dart';
@@ -37,10 +41,11 @@ class StatsGrid extends StatelessWidget {
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    provider.fetchTotalProductsFromTotalSalesForHC(firstDate,endDate);
                     if(fromWhere=="BM"){
+                      provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate);
                       callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
                     }else{
+                      provider.fetchTotalProductsFromTotalSalesForHC(firstDate,endDate);
                       value2.showTotalSalesAmountScreen();
                     }
 
@@ -55,10 +60,9 @@ class StatsGrid extends StatelessWidget {
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
                     provider.fetchCustomersByCashReceivedForHC(firstDate,endDate);
                     if(fromWhere=="BM"){
-                      callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
+                      callNext(TotalReceivedAmountForCashier(fromWhere: 'BM',), context);
                     }else{
 
                       value2.showTotalReceivedScreen();
@@ -74,9 +78,12 @@ class StatsGrid extends StatelessWidget {
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
                     provider.fetchCustomersByPaymentType(firstDate,endDate,'CASH');
-                    value2.showSalesByCashScreen();
+                    if(fromWhere=="BM"){
+                      callNext(SalesByCashForCashier(fromWhere: 'BM',), context);
+                    }else{
+                      value2.showSalesByCashScreen();
+                    }
                   },
                   child:  StatCardForHeadCashier(
                     color: Color(0xFFFFF7F1),
@@ -92,9 +99,13 @@ class StatsGrid extends StatelessWidget {
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
                     provider.fetchCustomersByPaymentType(firstDate,endDate,'CARD');
-                    value2.showCardScreen();
+                    if(fromWhere=="BM"){
+                      callNext(SalesByCardForCashier(fromWhere: 'BM',), context);
+                    }else{
+                      value2.showCardScreen();
+                    }
+
                   },
                   child: StatCardForHeadCashier(
                     color: Color(0xFFE6FAFF),
@@ -110,9 +121,13 @@ class StatsGrid extends StatelessWidget {
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
                     provider.fetchCustomersByPaymentType(firstDate,endDate,'CREDIT');
-                    value2.showCorporateCutomerScreen();
+                    if(fromWhere=="BM"){
+                      callNext(SalesByCreditCutomersForCashier(fromWhere: 'BM',), context);
+                    }else{
+                      value2.showCorporateCutomerScreen();
+                    }
+
                   },
                   child: StatCardForHeadCashier(
                       color: Color(0xFFF0FCFF),
