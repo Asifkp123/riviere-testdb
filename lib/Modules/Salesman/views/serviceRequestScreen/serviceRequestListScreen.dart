@@ -75,8 +75,16 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                           controller.setCategory(value);
                           if(value=="Pending"){
                             Provider.of<Servicerequestcontrollers>(context, listen: false).fetchPendingServiceRequests(addedRoute,regionId,);
+                            if(fromWhere=="SE"){
+                             SalesExecutiveProvider salesExPro= Provider.of<SalesExecutiveProvider>(context, listen: false);
+                             salesExPro.fetchDeliveriesCount(regionId,'PENDING');
+                            }
                           }else{
                             Provider.of<Servicerequestcontrollers>(context, listen: false).fetchApprovedServiceRequests(addedRoute,regionId);
+                            if(fromWhere=="SE"){
+                              SalesExecutiveProvider salesExPro= Provider.of<SalesExecutiveProvider>(context, listen: false);
+                              salesExPro.fetchDeliveriesCount(regionId,'COMPLETED');
+                            }
                           }
                         },
                       );
@@ -102,10 +110,12 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
   Widget getContentForSelectedCategory(String category,BuildContext context) {
     var width = MediaQuery.of(context).size.width;
+    SalesExecutiveProvider salesExe= Provider.of<SalesExecutiveProvider>(context, listen: false);
+    SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context, listen: false);
     switch (category) {
       case "Pending":
-        return Consumer2<SalesManProvider,Servicerequestcontrollers>(
-          builder: (context34,salesmanPro,servicePro,child) {
+        return Consumer<Servicerequestcontrollers>(
+          builder: (context34,servicePro,child) {
             // if (servicePro.pendingserviceRequests.isEmpty&&salesmanPro.ticketPendingTasks.isEmpty) {
             //   return const Center(child: Padding(
             //     padding: EdgeInsets.only(top: 20),
@@ -115,59 +125,55 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
             return Column(
               children: [
                 if(fromWhere=="SE")
-                Consumer<SalesExecutiveProvider>(
-                  builder: (context3,salesEx,child) {
-                    return InkWell(
-                      onTap: () async {
-                        final prefs = await SharedPreferences.getInstance();
-                        List<String> routeList = prefs.getStringList('routeString')??[];
-                        salesEx.fetchCancelledDeliveries(regionId,routeList);
-                        callNext(const CancelledDeliveriesScreen(), context);
-                      },
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 10),
-                        padding: const EdgeInsets.symmetric(vertical: 8,horizontal: 9),
-                        width: width,
-                        decoration: BoxDecoration(
-                          color: clFFFFFF,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
+                InkWell(
+                  onTap: () async {
+                    final prefs = await SharedPreferences.getInstance();
+                    List<String> routeList = prefs.getStringList('routeString')??[];
+                    salesExe.fetchCancelledDeliveries(regionId,routeList,"PENDING");
+                    callNext(const CancelledDeliveriesScreen(), context);
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 10),
+                    padding: const EdgeInsets.symmetric(vertical: 8,horizontal: 9),
+                    width: width,
+                    decoration: BoxDecoration(
+                      color: clFFFFFF,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
 
-                        child: Row(
-                          children: [
-                            const Icon(Icons.cancel_outlined,color: red3B30,size: 30,),
-                            sizedBoxWT8,
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Text(
-                                     "${salesEx.cancelledDeliveriesCount}",
-                                    style: GoogleFonts.inter(
-                                      fontSize: 18,
-                                      color:red3B30,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  Text(
-                                     "Cancelled deliveries ",
-                                    style: GoogleFonts.inter(
-                                      fontSize: 14,
-                                      color:black5454,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
+                    child: Row(
+                      children: [
+                        const Icon(Icons.cancel_outlined,color: red3B30,size: 30,),
+                        sizedBoxWT8,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Text(
+                                 "${salesExe.cancelledDeliveriesCount}",
+                                style: GoogleFonts.inter(
+                                  fontSize: 18,
+                                  color:red3B30,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
-                            const Icon(Icons.chevron_right,color: Colors.black,size: 25,),
-
-                          ],
+                              Text(
+                                 "Cancelled deliveries ",
+                                style: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  color:black5454,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  }
+                        const Icon(Icons.chevron_right,color: Colors.black,size: 25,),
+
+                      ],
+                    ),
+                  ),
                 ),
 
                 Padding(
@@ -304,11 +310,66 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
           }
         );
       case "Completed":
-        return Approvedservicerequestlist(
-          addedByName: addedbyName,
-          addedByPhone: addedbyPhone,
-          addedById: addedById,
-          addedRoute: addedRoute, regionId: regionId,
+        return Column(
+          children: [
+            if(fromWhere=="SE")
+              InkWell(
+                onTap: () async {
+                  final prefs = await SharedPreferences.getInstance();
+                  List<String> routeList = prefs.getStringList('routeString')??[];
+                  salesExe.fetchCancelledDeliveries(regionId,routeList,"COMPLETED");
+                  callNext(const CancelledDeliveriesScreen(), context);
+                },
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.symmetric(vertical: 8,horizontal: 9),
+                  width: width,
+                  decoration: BoxDecoration(
+                    color: clFFFFFF,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+
+                  child: Row(
+                    children: [
+                      const Icon(Icons.cancel_outlined,color: red3B30,size: 30,),
+                      sizedBoxWT8,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text(
+                              "${salesExe.cancelledDeliveriesCount}",
+                              style: GoogleFonts.inter(
+                                fontSize: 18,
+                                color:red3B30,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              "Cancelled deliveries ",
+                              style: GoogleFonts.inter(
+                                fontSize: 14,
+                                color:black5454,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right,color: Colors.black,size: 25,),
+
+                    ],
+                  ),
+                ),
+              ),
+            Approvedservicerequestlist(
+              addedByName: addedbyName,
+              addedByPhone: addedbyPhone,
+              addedById: addedById,
+              addedRoute: addedRoute, regionId: regionId,
+            ),
+          ],
         );
       default:
         return const Center(child: Text("No Orders Available"));

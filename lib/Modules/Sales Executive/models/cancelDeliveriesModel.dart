@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 
 class CancelDeliveryModel {
+  String billId;
   String customerCategory;
   String buildingName;
   String buildingId;
@@ -26,8 +27,12 @@ class CancelDeliveryModel {
   String landmark;
   String addedBy;
   String section;
+  String cancelledReason;
+  String responseStatus;
+  String customerResponse;
 
   CancelDeliveryModel(
+      this.billId,
       this.customerCategory,
       this.buildingName,
       this.buildingId,
@@ -52,12 +57,16 @@ class CancelDeliveryModel {
       this.landmark,
       this.addedBy,
       this.section,
+      this.cancelledReason,
+      this.responseStatus,
+      this.customerResponse,
       );
 
 
   factory CancelDeliveryModel.fromMap(Map<String, dynamic> map) {
     try {
       return CancelDeliveryModel(
+        _parseString(map["BILL_ID"]),
         _parseString(map["CUSTOMER_CATEGORY"]),
         _parseString(map["BUILDING_NAME"]),
         _parseString(map["BUILDING_ID"]),
@@ -82,6 +91,9 @@ class CancelDeliveryModel {
         _parseString(map["LAND_MARK"]),
         _parseString(map["ADDED_BY_NAME"]),
         _parseString(map["SECTION"]),
+        _parseString(map["REASON"]),
+        _parseString(map["RESPONSE_STATUS"]),
+        _parseString(map["CUSTOMER_RESPONSE"]),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -89,7 +101,7 @@ class CancelDeliveryModel {
 
       // Return an empty/default instance
       return CancelDeliveryModel(
-        '', '', '', '', '', '', '', '', '', '', '', '',0, 0.0, '', '', '', '', '', '', '', '', '', '',
+        '',   '', '', '', '', '', '', '', '', '', '', '', '',0, 0.0, '', '', '', '', '', '', '', '', '', '','', '','',
       );
     }
   }

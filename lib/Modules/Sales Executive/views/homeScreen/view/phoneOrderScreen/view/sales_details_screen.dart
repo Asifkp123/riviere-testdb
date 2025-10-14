@@ -169,7 +169,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                 width: width ,
                                 height: 40,
                                 iconColor: blue8ED0,
-                                onPressed: () {}),
+                                onPressed: () {
+                                }),
                           );
                         }
                       ),
