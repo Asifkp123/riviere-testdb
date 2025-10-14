@@ -10240,33 +10240,38 @@ class AdminProvider with ChangeNotifier {
   }
 
   void searchRoutes(String query) {
-    print('Searching for: $query');
+    print('🔍 Searching for: "$query"');
 
-    final queryLower = query.toLowerCase().trim();
+    final trimmedQuery = query.trim().toLowerCase();
 
-    filteradminViewRoutesList = filteradminViewRoutesList.where((routes) {
-      final routename = routes.routeNo?.toLowerCase().trim() ?? '';
-      final routeName = routes.routeName?.toLowerCase().trim() ?? '';
-      final driverslist = routes.driversList?.join(' ')?.toLowerCase() ?? '';
-      final salesexecutivelist =
-          routes.salesExecutiveList?.join(' ')?.toLowerCase() ?? '';
-      final salesManList = routes.salesmanList?.join(' ')?.toLowerCase() ?? '';
-      final buildingsList =
-          routes.buildingslist?.join(' ')?.toLowerCase() ?? '';
-      final regionName = routes.regionName?.toLowerCase() ?? '';
+    // If query is empty — restore the full list instead of clearing it
+    if (trimmedQuery.isEmpty) {
+      filteradminViewRoutesList = List.from(adminViewRoutesList);
+      print('Query cleared → showing all routes (${filteradminViewRoutesList.length})');
+      notifyListeners();
+      return;
+    }
 
-      return routename.contains(queryLower) ||
-          routeName.contains(queryLower) ||
-          driverslist.contains(queryLower) ||
-          salesManList.contains(queryLower) ||
-          salesexecutivelist.contains(queryLower) ||
-          buildingsList.contains(queryLower) ||
-          regionName.contains(queryLower);
+    // Filter efficiently
+    filteradminViewRoutesList = adminViewRoutesList.where((route) {
+      final routeNo = route.routeNo?.toLowerCase().trim() ?? '';
+      final routeName = route.routeName?.toLowerCase().trim() ?? '';
+      final drivers = (route.driversList ?? []).join(' ').toLowerCase();
+      final salesExecutives = (route.salesExecutiveList ?? []).join(' ').toLowerCase();
+      final salesMen = (route.salesmanList ?? []).join(' ').toLowerCase();
+      final buildings = (route.buildingslist ?? []).join(' ').toLowerCase();
+      final region = route.regionName?.toLowerCase() ?? '';
+
+      return routeNo.contains(trimmedQuery) ||
+          routeName.contains(trimmedQuery) ||
+          drivers.contains(trimmedQuery) ||
+          salesExecutives.contains(trimmedQuery) ||
+          salesMen.contains(trimmedQuery) ||
+          buildings.contains(trimmedQuery) ||
+          region.contains(trimmedQuery);
     }).toList();
 
-    print(
-        'Searched in ${filteradminViewRoutesList.length} items, found ${filteradminViewRoutesList.length} results');
-
+    print('Found ${filteradminViewRoutesList.length} matching routes');
     notifyListeners();
   }
 
