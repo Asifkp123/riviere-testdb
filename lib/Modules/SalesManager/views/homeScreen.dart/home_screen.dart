@@ -799,119 +799,119 @@ class SalesManagerHomeScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Consumer2<MainProvider,SalesManagerMainProvider>(
-                        builder: (context,value,salesManagerProvider,child) {
-                          return Consumer<SalesManagerHomeScreenProvider>(
-                            builder: (context2,sPro,child) {
-                              return InkWell(
-                                onTap: () async{
-                                  print("cdmejfbrhgv $addedById");
-                                  value. setRouteForAssignedToMeCategory("Pending");
-                                  sPro.fetchCustomerTask(addedById);
-            
-                                  callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,
-                                    addedByPhone: addedByPhone, addedRegion: addedRegion, regionId: regionId,), context);
-            
-                                  // salesManagerProvider.fetchShiftLocationRequests();
-                                },
-                                child: Container(
-                                  width: width / 2.25,
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 12),
-                                  decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(10)),
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [
-                                      Image.asset(
-                                        "assets/images/notePad.png",
-                                        scale: 3.6,
-                                      ),
-                                      const SizedBox(
-                                        width: 7,
-                                      ),
-                                      Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                          builder: (context,value,salesManagerProvider,child) {
+                            return Consumer<SalesManagerHomeScreenProvider>(
+                                builder: (context2,sPro,child) {
+                                  return InkWell(
+                                    onTap: () async{
+                                      print("cdmejfbrhgv $addedById");
+                                      value. setRouteForAssignedToMeCategory("Pending");
+                                      sPro.fetchCustomerTask(addedById);
+
+                                      callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,
+                                        addedByPhone: addedByPhone, addedRegion: addedRegion, regionId: regionId,), context);
+
+                                      // salesManagerProvider.fetchShiftLocationRequests();
+                                    },
+                                    child: Container(
+                                      width: width / 2.25,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 12),
+                                      decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(10)),
+                                      child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
                                         children: [
-                                          Text(sPro.taskCount.toString(),
-                                              style: GoogleFonts.inter(
-                                                color: black1111,
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: 16,
-                                              )),
-                                          Text("Tasks",
-                                              style: GoogleFonts.inter(
-                                                color: grey5454,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: 10,
-                                              )),
+                                          Image.asset(
+                                            "assets/images/notePad.png",
+                                            scale: 3.6,
+                                          ),
+                                          const SizedBox(
+                                            width: 7,
+                                          ),
+                                          Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(sPro.taskCount.toString(),
+                                                  style: GoogleFonts.inter(
+                                                    color: black1111,
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 16,
+                                                  )),
+                                              Text("Tasks",
+                                                  style: GoogleFonts.inter(
+                                                    color: grey5454,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 10,
+                                                  )),
+                                            ],
+                                          ),
                                         ],
                                       ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }
-                          );
-                        }
+                                    ),
+                                  );
+                                }
+                            );
+                          }
                       ),
                     ),
                     sizedBoxWT15,
                     Expanded(
                       child: Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
-                        builder: (context32,salesManagerPro,smPro,child) {
-                          return InkWell(
-                            onTap: () {
-                              print("rfff$regionId");
-                              salesManagerPro.selectedRoute='All';
-                              salesManagerPro.salesReportFromDate='';
-                              salesManagerPro.salesReportToDate='';
-                              DateTime day = DateTime.now();
-                              DateTime firstDate = DateTime(day.year, day.month, day.day);
-                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                              salesManagerPro.fetchCancelledDsr(firstDate,endDate,regionId);
-            
-                              callNext( Cancelleddsrscreen(regionId: regionId,), context);
-                            },
-                            child: Container(
-                              width: width / 2.25,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 13),
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(10)),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    "assets/icons/canceldsricon.png",
-                                    scale: 3.6,
-                                  ),
-                                  const SizedBox(
-                                    width: 7,
-                                  ),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(smPro.cancelledDRSCount.toString(),
-                                          style: GoogleFonts.inter(
-                                            color: black1111,
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 16,
-                                          )),
-                                      Text("Cancelled DSR",
-                                          style: GoogleFonts.inter(
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: 9,
-                                          )),
-                                    ],
-                                  ),
-                                ],
+                          builder: (context32,salesManagerPro,smPro,child) {
+                            return InkWell(
+                              onTap: () {
+                                print("rfff$regionId");
+                                salesManagerPro.selectedRoute='All';
+                                salesManagerPro.salesReportFromDate='';
+                                salesManagerPro.salesReportToDate='';
+                                DateTime day = DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                salesManagerPro.fetchCancelledDsr(firstDate,endDate,regionId);
+
+                                callNext( Cancelleddsrscreen(regionId: regionId,), context);
+                              },
+                              child: Container(
+                                width: width / 2.25,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 13),
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(10)),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Image.asset(
+                                      "assets/icons/canceldsricon.png",
+                                      scale: 3.6,
+                                    ),
+                                    const SizedBox(
+                                      width: 7,
+                                    ),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(smPro.cancelledDRSCount.toString(),
+                                            style: GoogleFonts.inter(
+                                              color: black1111,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 16,
+                                            )),
+                                        Text("Cancelled DSR",
+                                            style: GoogleFonts.inter(
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 9,
+                                            )),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          );
-                        }
+                            );
+                          }
                       ),
                     ),
                   ],

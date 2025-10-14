@@ -15,7 +15,7 @@ void showDeleteConfirmationDialog(
     builder: (context) {
       return AlertDialog(
         backgroundColor: whiteFFFF,
-        title: Text_Widget(text: "Are you sure you want to delete?",fontSize: 20,color: black1111, fontweight: FontWeight.w500,),
+        title: const Text_Widget(text: "Are you sure you want to delete?",fontSize: 20,color: black1111, fontweight: FontWeight.w500,),
         actions: [
           SecondaryButton_Widget(
             text: "Cancel",
@@ -23,14 +23,27 @@ void showDeleteConfirmationDialog(
               Navigator.of(context).pop(); // Close the dialog
             },
           ),
+          from == "deleteRegion"? Consumer<AdminProvider>(builder: (context1, value, child) {
+            return value.isDeletingRegion
+                ? const SizedBox(
+              height: 24,
+                width: 24,
+                child:  CircularProgressIndicator(
+                  color: blue3F9D,
+                ))
+                : PrimaryButton_Widget(
+              text: "Submit",
+              onPressed: value.isDeletingRegion?null: () {
+                  value.deleteRegionForAdmin(context, id);
+
+                  },
+            );
+          }):
           Consumer<AdminProvider>(builder: (context, value, child) {
             return PrimaryButton_Widget(
               text: "Submit",
               onPressed: () {
-                if (from == "deleteRegion") {
-                  value.deleteRegionForAdmin(context, id);
-                  back(context);
-                } else if (from == "deleteCustomer") {
+                if (from == "deleteCustomer") {
                   value.deleteCustomerType(context, id);
                   back(context);
                 } else if (from == "deleteSupplier") {

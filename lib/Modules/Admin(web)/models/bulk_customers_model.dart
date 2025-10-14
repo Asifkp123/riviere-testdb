@@ -1,0 +1,97 @@
+import 'package:flutter/foundation.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class BulkChangeModel {
+  final String bulkChangeId;
+  final String addedByName;
+  final String addedByPhone;
+  final DateTime addedTime;
+  final int changedCustomers;
+  final DateTime changedDate;
+
+  // FROM
+  final String fromRegion;
+  final String fromRoute;
+  final String fromLocation;
+  final String fromBuilding;
+  final String fromServiceDay;
+  final String fromSalesExecutive;
+  final String fromSalesMan;
+
+  // TO
+  final String toRegion;
+  final String toRoute;
+  final String toLocation;
+  final String toBuilding;
+  final String toServiceDay;
+  final String toSalesExecutive;
+  final String toSalesMan;
+
+  BulkChangeModel({
+    required this.bulkChangeId,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.addedTime,
+    required this.changedCustomers,
+    required this.changedDate,
+    required this.fromRegion,
+    required this.fromRoute,
+    required this.fromLocation,
+    required this.fromBuilding,
+    required this.fromServiceDay,
+    required this.fromSalesExecutive,
+    required this.fromSalesMan,
+    required this.toRegion,
+    required this.toRoute,
+    required this.toLocation,
+    required this.toBuilding,
+    required this.toServiceDay,
+    required this.toSalesExecutive,
+    required this.toSalesMan,
+  });
+
+  /// Factory to create from Firestore map
+  factory BulkChangeModel.fromMap(Map<String, dynamic> map) {
+    return BulkChangeModel(
+      bulkChangeId: _s(map['BULK_CHANGE_ID']),
+      addedByName: _s(map['ADDED_BY_NAME']),
+      addedByPhone: _s(map['ADDED_BY_PHONE']),
+      addedTime: _d(map['ADDED_TIME']),
+      changedCustomers: _i(map['CHANGED_CUSTOMERS']),
+      changedDate: _d(map['CHANGED_DATE']),
+
+      fromRegion: _s(map['from']?['REGION']),
+      fromRoute: _s(map['from']?['ROUTE']),
+      fromLocation: _s(map['from']?['LOCATION']),
+      fromBuilding: _s(map['from']?['BUILDING']),
+      fromServiceDay: _s(map['from']?['DELIVERY_DAY']),
+      fromSalesExecutive: _s(map['from']?['SALES_EXECUTIVE']),
+      fromSalesMan: _s(map['from']?['SALES_MAN']),
+
+      toRegion: _s(map['to']?['REGION']),
+      toRoute: _s(map['to']?['ROUTE']),
+      toLocation: _s(map['to']?['LOCATION']),
+      toBuilding: _s(map['to']?['BUILDING']),
+      toServiceDay: _s(map['to']?['DELIVERY_DAY']),
+      toSalesExecutive: _s(map['to']?['SALES_EXECUTIVE']),
+      toSalesMan: _s(map['to']?['SALES_MAN']),
+    );
+  }
+
+  static String _s(dynamic v) => v?.toString() ?? '';
+  static int _i(dynamic v) {
+    if (v == null) return 0;
+    if (v is int) return v;
+    if (v is double) return v.toInt();
+    if (v is String) return int.tryParse(v) ?? 0;
+    return 0;
+  }
+
+  static DateTime _d(dynamic v) {
+    if (v == null) return DateTime.now();
+    if (v is Timestamp) return v.toDate();
+    if (v is int) return DateTime.fromMillisecondsSinceEpoch(v);
+    if (v is String) return DateTime.tryParse(v) ?? DateTime.now();
+    return DateTime.now();
+  }
+}

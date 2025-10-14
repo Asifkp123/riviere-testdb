@@ -2041,7 +2041,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           Row(
             children: [
               Expanded(child: _buildDetailItem('Complaint Brief', activity.complaintBrief)),
-              Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+              // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
           ),
           const SizedBox(height: 12),
@@ -2199,7 +2199,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           Row(
             children: [
               Expanded(child: _buildDetailItem('Issue', activity.issue)),
-              Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+              // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
           ),
           const SizedBox(height: 12),
@@ -2237,7 +2237,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           Row(
             children: [
               Expanded(child: _buildDetailItem('Call Type', getActivityType(activity.callType))),
-              Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+              // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
           ),
           const SizedBox(height: 12),

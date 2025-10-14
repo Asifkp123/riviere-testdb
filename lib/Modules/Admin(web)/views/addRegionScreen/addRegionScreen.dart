@@ -232,19 +232,19 @@ import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 class AddRegionScreen extends StatelessWidget {
   final String addedBy;
 
-  AddRegionScreen({super.key, required this.addedBy});
+  const AddRegionScreen({super.key, required this.addedBy});
 
   @override
   Widget build(BuildContext context) {
     return Consumer<AdminProvider>(
-      builder: (context, provider, child) {
+      builder: (context1, provider, child) {
         return Scaffold(
           body: Container(
             color: whiteFFFF,
             child: Column(
               children: [
                 Container(
-                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     boxShadow: [
@@ -289,7 +289,10 @@ class AddRegionScreen extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: provider.regionModelList.isEmpty
-                        ? Container(
+                        ? (provider.isLoadingRegions?  const Center(child: SizedBox(
+                      height: 24,
+                        width: 24,
+                        child: CircularProgressIndicator(color: blueDBF3FF,))):Container(
                       padding: EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(15),
@@ -318,14 +321,14 @@ class AddRegionScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                    )
+                    ))
                         : ListView.separated(
                       itemCount: provider.regionModelList.length,
                       shrinkWrap: true,
-                      itemBuilder: (context, index) {
+                      itemBuilder: (context1, index) {
                         var loc = provider.regionModelList[index];
                         return Container(
-                          padding: EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(15),
                             color: whiteFFFF,
@@ -365,6 +368,8 @@ class AddRegionScreen extends StatelessWidget {
                                   ),
                                   InkWell(
                                     onTap: () {
+                                      provider.isAddingRegion = false;
+
                                       provider.editRegionForAdmin(context,loc.regionId);
                                       callNext(
                                         CreateRegionScreen(
@@ -395,6 +400,7 @@ class AddRegionScreen extends StatelessWidget {
                                   SizedBox(width: 10),
                                   InkWell(
                                     onTap: () {
+                                      provider.isDeletingRegion=false;
                                       showDeleteConfirmationDialog(
                                         context,
                                         loc.regionId,
@@ -452,7 +458,7 @@ class CreateRegionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<AdminProvider>(
-      builder: (context, provider, child) {
+      builder: (context1, provider, child) {
         return Scaffold(
           backgroundColor: whiteFFFF,
           body: Center(
@@ -486,7 +492,7 @@ class CreateRegionScreen extends StatelessWidget {
                       Expanded(
                         child: Column(
                           children: [
-                            Align(
+                            const Align(
                               alignment: Alignment.centerLeft,
                               child: Row(
                                 children: [
@@ -525,12 +531,17 @@ class CreateRegionScreen extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: PrimaryButton_Widget(
+                        child: provider.isAddingRegion
+                            ? SizedBox(
+                          height: 24,
+                            width: 24,
+                            child: const Center(child: CircularProgressIndicator(color: blueDBF3FF,)))
+                            :  PrimaryButton_Widget(
                           text: 'Save',
-                          onPressed: () {
+                          onPressed: provider.isAddingRegion?null: () {
                             if (provider.regionNameController.text.trim().isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
+                                const SnackBar(
                                   content: Text_Widget(
                                     text: "Please enter region name",
                                     fontSize: 14,
@@ -544,7 +555,7 @@ class CreateRegionScreen extends StatelessWidget {
                             }
                             if (provider.isRegionNameExists(provider.regionNameController.text, provider.editingRegionId)) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
+                                const SnackBar(
                                   content: Text_Widget(
                                     text: "Region name already exists",
                                     fontSize: 14,

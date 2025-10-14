@@ -35,8 +35,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
   final _customerMessageController = TextEditingController();
   final _customerMessageFocus = FocusNode();
   final formFocusNode = FocusNode();
-  List<Customer> searchResults = [];
-  int displayedResultsCount = 10;
+  // Removed local searchResults and displayedResultsCount - using provider's state instead
 
   @override
   void dispose() {
@@ -160,11 +159,12 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
   void _clearFormFields() {
     _customerFormData.clearAll();
     _customerMessageController.clear();
-    print("asdasdasdaewd");
     clearProValues(context);
+    // Clear search results through provider
+    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    provider.clearSearchResults();
     setState(() {
-      searchResults.clear();
-      displayedResultsCount = 10; // Reset pagination
+      // No local state to clear - using provider's state
     });
   }
 
@@ -363,10 +363,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         mainRoadQuery: mainRoadQuery.isNotEmpty ? mainRoadQuery : null,
       );
 
-      setState(() {
-        searchResults = results;
-        displayedResultsCount = 10; // Reset pagination on new search
-      });
+      // Results are now managed by the provider, no need for local setState
+      // The provider handles pagination and hasMoreResults logic internally
 
       if (results.isEmpty) {
         provider.setAdvanceSearchLoadMore(false);
@@ -381,9 +379,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
           ),
         );
       }
-      else if(results.length >provider.pageSize){
-        provider.setAdvanceSearchLoadMore(true);
-      }
+      // Note: hasMoreResults is now handled internally by the provider's searchCustomers method
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

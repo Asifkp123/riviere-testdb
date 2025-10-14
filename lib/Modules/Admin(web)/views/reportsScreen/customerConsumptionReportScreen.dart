@@ -169,7 +169,6 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
-    final homeProvider = Provider.of<AdminProviderTwo>(context);
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
@@ -502,6 +501,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                     serviceDay: adPro.selectedServiceDayForReport,
                                     fromDate: adPro.fromCustomerReportDate,
                                     toDate: adPro.toCustomerReportDate,
+                                    consumptionStatus: adPro.showConsumptionStatus
                                   );
                                 },
                                 child: Container(
@@ -667,7 +667,6 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       if (selection != null) {
                                         adminPro.setSelecteedCustomerTypeForCustomerReport(
                                             selection);
-                                        print('Selected type: $selection');
                                       }}
                                 ),
                               );
@@ -732,9 +731,14 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                 ),
 
                 Center(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: 10),
-                    child: paginationWidget(),
+                  child: Consumer<AdminProvider>(
+                    builder: (context,adPro,_) {
+                      return adPro.filterCustomerConsumptionReportList.isNotEmpty?
+                        Padding(
+                        padding: EdgeInsets.only(top: 10),
+                        child: paginationWidget(),
+                      ):SizedBox();
+                    }
                   ),
                 ),
 
@@ -752,7 +756,6 @@ class paginationWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Replace YourProvider with your actual provider name
     return Consumer<AdminProvider>(
       builder: (context, provider, child) {
         return FirestorePaginationWidget(
@@ -773,6 +776,7 @@ class paginationWidget extends StatelessWidget {
               // productName: cust.selectedProductName.value?.productId,
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,
+              consumptionStatus: provider.showConsumptionStatus
               // serviceAgreementType:provider.selectedServiceAgreementFilter,
             );
           },
@@ -788,6 +792,7 @@ class paginationWidget extends StatelessWidget {
               // productName: cust.selectedProductName.value?.productId,
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,
+              consumptionStatus: provider.showConsumptionStatus
               // serviceAgreementType:provider.selectedServiceAgreementFilter,
             );
           },
@@ -803,6 +808,7 @@ class paginationWidget extends StatelessWidget {
               // productName: cust.selectedProductName.value?.productId,
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,
+              consumptionStatus: provider.showConsumptionStatus
               // serviceAgreementType:provider.selectedServiceAgreementFilter,
             );
           },
