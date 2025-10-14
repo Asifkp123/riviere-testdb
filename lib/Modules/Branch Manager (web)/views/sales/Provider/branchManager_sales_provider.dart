@@ -94,12 +94,14 @@ class BranchManagerSalesProvider extends ChangeNotifier{
         final name = salesman.staffName.toLowerCase();
         final id = salesman.staffId.toLowerCase();
         final phone = salesman.staffPhone.toLowerCase();
+        final empID = salesman.empID.toLowerCase();
         final routes = salesman.routeNumber.map((r) => r.toLowerCase()).join(" ");
 
         // Return true if query matches name, id, phone, or route numbers
         return name.contains(query) ||
             id.contains(query) ||
             phone.contains(query) ||
+            empID.contains(query) ||
             routes.contains(query);
       }).toList();
     }
