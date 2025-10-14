@@ -131,7 +131,9 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 2:
         break;
       case 4:
-        bmSalesProvider.fetchBranchWiseSalesMan();
+        bmSalesProvider.getSalesManCount();
+        branchController.updateSelectedSalesmenBmIndex(0);
+        bmSalesProvider.fetchBranchWiseSalesMan('ACTIVE');
         break;
       case 6:
         CustomerCareWebMainProvider provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);

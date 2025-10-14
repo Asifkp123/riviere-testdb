@@ -13,23 +13,26 @@ class BranchManagerSalesProvider extends ChangeNotifier{
   List<BranchSalesManModel> filterBranchWiseSalesManList=[];
 
   bool loaderBool=false;
-  Future<void> fetchBranchWiseSalesMan() async {
+  Future<void> fetchBranchWiseSalesMan(String status) async {
     branchWiseSalesManList.clear();
     filterBranchWiseSalesManList.clear();
     loaderBool=true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionID = prefs.getString('regionId').toString();
+    String region = prefs.getString('region').toString();
 
-    print(regionID+' JRRKRF ');
     final querySnapshot = await db
         .collection('STAFF_DETAILS')
         .where("STAFF_REGION_ID", isEqualTo: regionID)
         .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
+        .where("STATUS", isEqualTo: status)
         .get();
 
     if (querySnapshot.docs.isNotEmpty) {
       for (var element in querySnapshot.docs) {
+        print(element.id+' JRRKRF ');
+
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
         List<String> routes = [];
@@ -74,7 +77,71 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       loaderBool=false;
       print("✅ Salesmen fetched: ${branchWiseSalesManList.length}");
       notifyListeners();
+    }else{
+      loaderBool=false;
+      notifyListeners();
     }
+  }
+
+  void searchBranchSalesMan(String query) {
+    query = query.toLowerCase().trim();
+    print(' JRFR '+' KERFRMF '+query);
+    if (query.isEmpty) {
+      // If search is empty, show full list
+      filterBranchWiseSalesManList = List.from(branchWiseSalesManList);
+    } else {
+      filterBranchWiseSalesManList = branchWiseSalesManList.where((salesman) {
+        final name = salesman.staffName.toLowerCase();
+        final id = salesman.staffId.toLowerCase();
+        final phone = salesman.staffPhone.toLowerCase();
+        final routes = salesman.routeNumber.map((r) => r.toLowerCase()).join(" ");
+
+        // Return true if query matches name, id, phone, or route numbers
+        return name.contains(query) ||
+            id.contains(query) ||
+            phone.contains(query) ||
+            routes.contains(query);
+      }).toList();
+    }
+    notifyListeners();
+  }
+
+
+  Map<String, int> countMap = {
+    'ACTIVE': 0,
+    'VACATION': 0,
+    'LEAVE': 0,
+  };
+
+
+  Future<void> getSalesManCount() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('regionId') ?? '';
+
+
+    // Active Salesmen count
+    final activeQuery = await db
+        .collection('STAFF_DETAILS')
+        .where("STAFF_REGION_ID", isEqualTo: regionID)
+        .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
+        .where("STATUS", isEqualTo: 'ACTIVE')
+        .count()
+        .get();
+    countMap['ACTIVE'] = activeQuery.count??0;
+
+    // Vacation Salesmen count
+    final vacationQuery = await db
+        .collection('STAFF_DETAILS')
+        .where("STAFF_REGION_ID", isEqualTo: regionID)
+        .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
+        .where("STATUS", isEqualTo: 'VACATION')
+        .count()
+        .get();
+    countMap['VACATION'] = vacationQuery.count??0;
+
+    notifyListeners();
+
+    print(countMap); // For debugging
   }
 
 
