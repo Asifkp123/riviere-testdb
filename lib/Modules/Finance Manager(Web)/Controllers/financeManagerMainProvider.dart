@@ -5215,7 +5215,87 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+  Future<void> fetchCustomersByPaymentTypeForBM(DateTime firstDate, DateTime endDate,String fromWhere) async {
 
+    customersByPaymentTypeList.clear();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    QuerySnapshot<Map<String, dynamic>>?  billsSnapshot;
+    switch(fromWhere){
+      case "CASH":
+        billsSnapshot= await db.collection('BILLS')
+            .where("CASH", isGreaterThan: 0)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+        break;
+      case "CARD":
+        billsSnapshot= await db.collection('BILLS')
+            .where("CARD", isGreaterThan: 0)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+        break;
+      case "CREDIT":
+      // billsSnapshot = await db.collection('BILLS')
+      //     .where("ADDED_BY_ID", isEqualTo: staffId)
+      //     .where("CREDIT", isGreaterThan: 0)
+      //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+      //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+      //     .get();
+
+        billsSnapshot = await db.collection('BILLS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+        break;
+      case "LOST":
+        billsSnapshot=await db.collection("SERVICE_AGREEMENTS")
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
+        break;
+      default:
+        break;
+    }
+    customersByPaymentTypeList.clear();
+    if(billsSnapshot!=null){
+      for (var doc in billsSnapshot.docs) {
+        final data = doc.data();
+        double totalAmount=0;
+        // if(fromWhere=="LOST" || fromWhere=="CREDIT"){
+        //   totalAmount=data["GRAND_TOTAL"]??0;
+        // }else{
+        //   totalAmount=data[fromWhere]??0;
+        // }
+        if(fromWhere=="LOST"){
+          totalAmount=data["TOTAL_PRICE"]??0;
+        }else if(fromWhere=="CREDIT"){
+          totalAmount=data["GRAND_TOTAL"]??0;
+        }else{
+          totalAmount=data[fromWhere]??0;
+        }
+        // if(fromWhere=="LOST"){
+        //   totalAmount=data["GRAND_TOTAL"]??0;
+        // }else{
+        //   totalAmount=data[fromWhere]??0;
+        // }
+        customersByPaymentTypeList.add({
+          'customer name': data["CUSTOMER_NAME"]??"",
+          'customer phone': data["CUSTOMER_PHONE"]??"",
+          'customer id': data["CUSTOMER_ID"]??"",
+          'totalAmount': totalAmount,
+          'time': data["ADDED_BY_DATE"].toDate(),
+        });
+      }
+    }
+    notifyListeners();
+  }
   Future<void> fetchShortageOrExcess( DateTime firstDate, DateTime endDate,String type) async {
     print("clikedddddddddddddd");
     customersByPaymentTypeList.clear();
@@ -5272,6 +5352,54 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       QuerySnapshot<Map<String, dynamic>> snapshot = await db.collection('SHORTAGE_OR_EXCESS')
           .where("TYPE", isEqualTo: type)
           .where("ADDED_BY", isEqualTo: staffId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      print("Total docs fetched: ${snapshot.docs.length}");
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        print("Processing docId: ${doc.id}, data: $data");
+
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+        String routeNumbers = (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
+
+        print("Route numbers: $routeNumbers, otherProducts count: ${otherProducts.length}");
+
+        for (var product in otherProducts) {
+          int quantity = product["quantity"] ?? 0;
+          double price = (product["PRICE"] ?? 0.0).toDouble();
+
+          print("  ➝ Product: ${product["productName"]}, Qty: $quantity, Price: $price");
+
+          customersByPaymentTypeList.add({
+            'route': routeNumbers,
+            'product_name': product["productName"] ?? "",
+            'quantity': quantity,
+            'price': price,
+          });
+        }
+      }
+    } catch (e, st) {
+      print("Error fetching $type data: $e");
+      print("Stacktrace: $st");
+    }
+
+    print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
+    notifyListeners();
+  }
+  Future<void> fetchShortageOrExcessForBM( DateTime firstDate, DateTime endDate,String type) async {
+    customersByPaymentTypeList.clear();
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot = await db.collection('SHORTAGE_OR_EXCESS')
+          .where("TYPE", isEqualTo: type)
+          .where("REGION_ID", isEqualTo: regionId)
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
