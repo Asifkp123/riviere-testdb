@@ -179,7 +179,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         DateTime day = DateTime.now();
         DateTime firstDate = DateTime(day.year, day.month, day.day);
         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-         fmPro.fetchAllSalesCountAndAmounts(firstDate,endDate);
+         fmPro.fetchSalesCountAndAmountsByRegion(firstDate,endDate,widget.regionId);
         break;
       case 22:
         branchProvider.resetAndFetchPendingTaskProvider();
@@ -223,7 +223,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       existingcustomersBM(), //pending
       PendingTaskScreenCRMBM(),
       AgentScreen(),
-      StatsGrid(),
+      StatsGrid(fromWhere: "BM",),
       // DashboardScreenForAccInBM(),
       HeadCashierScreenBM(),
       SettlementreportBranch(),/// settlement report
