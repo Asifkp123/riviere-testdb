@@ -1191,21 +1191,27 @@ class AdminProvider with ChangeNotifier {
   /// ---------------------------------------------ADD LOCATIONS----------------------------------
 
   String _selectedLocRegion = '';
+   String _selectedLocationRegionId = '';
 
   String get selectedLocRegion => _selectedLocRegion;
+  String get selectedLocRegionId => _selectedLocationRegionId;
 
-  void updateLocRegion(String newRegion) {
+  void updateLocRegion(String newRegion, String regionId) {
     _selectedLocRegion = newRegion;
-    _selectedLocRoute = ''; // Clear the selected route when region changes
+    _selectedLocationRegionId = regionId;
+
+    _selectedLocRoute = '';
     notifyListeners();
   }
 
   String _selectedLocRoute = '';
-
+  String _selectedLocationRouteId = '';
   String get selectedLocRoute => _selectedLocRoute;
+  String get selectedLocationRouteId => _selectedLocationRouteId;
 
-  void updateLocRoute(String newRoute) {
+  void updateLocRoute(String newRoute,String routeId,) {
     _selectedLocRoute = newRoute;
+    _selectedLocationRouteId = routeId;
     notifyListeners();
   }
 
@@ -1267,36 +1273,8 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  List<String> getRoutesByRegionsss(BuildContext context, String region) {
-    print('xzzxzRegion: "$region"');
-    print('Route Details Sample: ${routeDetailsList.take(2).map((r) => {
-          'routeNo': r.routeNo,
-          'region': r.region
-        }).toList()}');
-    print(
-        'Route Regions: ${routeDetailsList.map((route) => route.region).toSet()}');
 
-    if (region == 'All') {
-      final allRoutes = routeDetailsList.map((route) => route.routeNo).toList();
-      print('All Routes: $allRoutes');
-      return allRoutes;
-    }
-    if (region.isEmpty) {
-      print('Empty Region, Returning: []');
-      return [];
-    }
 
-    final normalizedRegion = region == 'Sharjah' ? 'Sharja' : region;
-    final routes = routeDetailsList
-        .where((route) =>
-            route.region.trim().toLowerCase() ==
-            normalizedRegion.trim().toLowerCase())
-        .map((route) => route.routeNo)
-        .toList();
-    // notifyListeners();
-    print('Filtered Routes: $routes');
-    return routes;
-  }
 
   List<String> getLocationByRoute(BuildContext context, String route) {
     // Print for debugging
@@ -1337,6 +1315,8 @@ class AdminProvider with ChangeNotifier {
           element.id,
           loc["LOCATION_NAME"].toString(),
           loc["LOCATION_REGION"].toString(),
+          loc["LOCATION_REGION_ID"].toString(),
+          loc["LOCATION_ROUTE_ID"].toString(),
           loc["LOCATION_ROUTE"].toString(),
         ));
       }
@@ -1349,85 +1329,117 @@ class AdminProvider with ChangeNotifier {
   }
 
   TextEditingController locationNameController = TextEditingController();
+  bool isLoadingAddLocation = false;
+  Future<void> addLocationsForAdmin(
+        BuildContext context,
+        String from,
+        String oldId,
+        String addedBy
+        ) async {
+      try {
+        isLoadingAddLocation = true;
+        notifyListeners();
 
-  void addLocationsForAdmin(
-      BuildContext context, String from, String oldId, String addedBy) {
-    String id = oldId;
-    HashMap<String, Object> addLoc = HashMap();
+        String id = oldId;
+        HashMap<String, Object> addLoc = HashMap();
+        final locationName = locationNameController.text.trim();
+        final newLocationNormalized = locationName.toLowerCase().replaceAll(' ', '');
 
-    if (from == "NEW") {
-      id = DateTime.now().microsecondsSinceEpoch.toString();
-      addLoc["LOCATION_ID"] = "L" + id;
-      addLoc["ADDED_DATE"] = DateTime.now();
-    }
-
-    addLoc["LOCATION_NAME"] = locationNameController.text;
-    addLoc["LOCATION_REGION"] = _selectedLocRegion;
-    addLoc["LOCATION_ROUTE"] = _selectedLocRoute;
-    addLoc["ADDED_BY"] = addedBy;
-
-    // Use async/await to ensure proper synchronization
-    db
-        .collection("LOCATIONS")
-        .doc(id)
-        .set(addLoc, SetOptions(merge: true))
-        .then((_) async {
-      if (from == "NEW") {
-        // Add the new location to the lists immediately
-        LocationsModel newLocation = LocationsModel(
-          id,
-          locationNameController.text,
-          _selectedLocRegion,
-          _selectedLocRoute,
+// Check for duplicates in the same region AND same route
+        final duplicateExists = locationsModelList.any((loc) =>
+        loc.locationName.toLowerCase().replaceAll(' ', '') == newLocationNormalized &&
+            loc.regionId == _selectedLocationRegionId &&
+            loc.routeId == _selectedLocationRouteId &&
+            (from == "NEW" || loc.locationId != oldId)
         );
 
-        // Update main list
-        locationsModelList.insert(0, newLocation);
-
-        // Update filtered list based on current region selection
-        if (_selectedRegions == "All" ||
-            _selectedRegions == _selectedLocRegion) {
-          _filteredLocationsModelList.insert(0, newLocation);
+        if (duplicateExists) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("This location already exists in the selected region and route"),
+              backgroundColor: Colors.red,
+            ),
+          );
+          return; // stop adding duplicate
         }
 
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text("Successfully Added"),
-          backgroundColor: Colors.green,
-        ));
+        if (from == "NEW") {
+          id = DateTime
+              .now()
+              .microsecondsSinceEpoch
+              .toString();
+          addLoc["LOCATION_ID"] = "L$id";
+          addLoc["ADDED_DATE"] = DateTime.now();
+        }
 
-        // Refresh the data from Firebase to ensure consistency
-        await getLocationsForAdmin();
+        addLoc["LOCATION_NAME"] = locationName;
+        addLoc["LOCATION_NAME_LOWER_CASE"] = locationName.toLowerCase();
+        addLoc["LOCATION_REGION"] = _selectedLocRegion;
+        addLoc["LOCATION_REGION_ID"] = _selectedLocationRegionId;
+        addLoc["LOCATION_ROUTE"] = _selectedLocRoute;
+        addLoc["LOCATION_ROUTE_ID"] = _selectedLocationRouteId;
+        addLoc["ADDED_BY"] = addedBy;
 
-        // Update filtered list after refresh
+        // Use async/await to ensure proper synchronization
+        await db.collection("LOCATIONS").doc(id).set(
+            addLoc, SetOptions(merge: true));
+        final newLocation = LocationsModel(
+          id,
+          locationNameController.text.trim(),
+          _selectedLocRegion,
+    _selectedLocationRegionId,
+    _selectedLocationRouteId,
+          _selectedLocRoute,
+        );
+        if (from == "NEW") {
+          // locationsModelList.insert(0, newLocation);
+          // Only insert in filtered list if it matches current region filter
+          if (_selectedRegions == "All" ||
+              _selectedRegions == _selectedLocRegion) {
+            _filteredLocationsModelList.insert(0, newLocation);
+          }
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text("Location added successfully",),
+            backgroundColor: Colors.green,
+          ));
+        } else {
+          await db
+              .collection("LOCATIONS")
+              .doc(oldId)
+              .collection("LOGS")
+              .doc(DateTime
+              .now()
+              .microsecondsSinceEpoch
+              .toString())
+              .set({
+            "EDITED_BY": addedBy,
+            "EDITED_TIME": DateTime.now(),
+          }, SetOptions(merge: true));
+
+          // Update local list instead of fetching entire collection
+          final index = locationsModelList.indexWhere((e) =>
+          e.locationId == oldId);
+          if (index != -1) {
+            locationsModelList[index] = newLocation;
+          }
+
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text("Location edited successfully"),
+            backgroundColor: Colors.green,
+          ));
+        }
         searchLocations();
-
         back(context);
-      } else {
-        // Handle edit case
-        HashMap<String, Object> logmap = HashMap();
-        logmap["EDITED_BY"] = addedBy;
-        logmap["EDITED_TIME"] = DateTime.now();
-        await db
-            .collection("LOCATIONS")
-            .doc(oldId)
-            .collection("LOGS")
-            .doc(id)
-            .set(logmap, SetOptions(merge: true));
 
-        // Refresh data and update UI
-        await getLocationsForAdmin();
-        searchLocations();
-
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text("Edited successfully"),
-          backgroundColor: Colors.green,
-        ));
-        back(context);
+        notifyListeners();
       }
-
-      notifyListeners();
-    });
-  }
+      catch (e) {
+        print("❌ Error in addLocationsForAdmin: $e");
+      }finally {
+        isLoadingAddLocation = false;
+        notifyListeners();
+      }
+    }
 
 // Update getLocationsForAdmin to return Future
   Future<void> getLocationsForAdmin() async {
@@ -1446,6 +1458,8 @@ class AdminProvider with ChangeNotifier {
             element.id,
             loc["LOCATION_NAME"].toString(),
             loc["LOCATION_REGION"].toString(),
+            loc["LOCATION_REGION_ID"].toString(),
+            loc["LOCATION_ROUTE_ID"].toString(),
             loc["LOCATION_ROUTE"].toString(),
           ));
         }
@@ -1577,6 +1591,7 @@ class AdminProvider with ChangeNotifier {
     locationNameController.clear();
     _selectedLocRoute = "";
     _selectedLocRegion = "";
+    isLoadingAddLocation=false;
     notifyListeners();
   }
 
@@ -8066,6 +8081,8 @@ class AdminProvider with ChangeNotifier {
             doc.id,
             data['LOCATION_NAME'] ?? '',
             data['LOCATION_REGION'] ?? '',
+            data["LOCATION_REGION_ID"].toString(),
+            data["LOCATION_ROUTE_ID"].toString(),
             data['LOCATION_ROUTE'] ?? '',
           ));
         }
@@ -8648,41 +8665,7 @@ class AdminProvider with ChangeNotifier {
     jobRollNameController.clear();
   }
 
-  Future<void> addNewLocation(String locationName) async {
-    try {
-      if (_selectedRegionForAddCustomer.isEmpty || _selectedRoute.isEmpty) {
-        throw Exception('Please select region and route first');
-      }
 
-      String locationId =
-          'LOC${DateTime.now().millisecondsSinceEpoch.toString()}';
-
-      Map<String, dynamic> locationData = {
-        "LOCATION_ID": locationId,
-        "LOCATION_NAME": locationName,
-        "REGION_NAME": _selectedRegionForAddCustomer,
-        "ROUTE_NO": _selectedRoute,
-        "ADDED_DATE": DateTime.now(),
-      };
-
-      await db.collection("LOCATIONS").doc(locationId).set(locationData);
-
-      // Add to local list
-      _locationsList.add(LocationsModel(
-        locationId,
-        locationName,
-        _selectedRegionForAddCustomer,
-        _selectedRoute,
-      ));
-
-      // Update filtered locations
-      _filterLocations();
-      notifyListeners();
-    } catch (e) {
-      print('Error adding new location: $e');
-      rethrow; // Rethrow to handle in UI
-    }
-  }
 
   Future<void> getSuppliers() async {
     try {

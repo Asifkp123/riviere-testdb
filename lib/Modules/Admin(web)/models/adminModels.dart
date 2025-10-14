@@ -360,10 +360,18 @@ class LocationsModel {
   String locationId;
   String locationName;
   String regionName;
+  String regionId;
+  String routeId;
 
   String routeNo;
   LocationsModel(
-      this.locationId, this.locationName, this.regionName, this.routeNo);
+      this.locationId,
+      this.locationName,
+      this.regionName,
+      this.regionId,
+      this.routeId,
+      this.routeNo
+      );
 }
 
 class ComplaintModel {

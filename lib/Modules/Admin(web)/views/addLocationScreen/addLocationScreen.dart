@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -11,8 +13,8 @@ import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../../controllers/pagination_provider.dart';
+import 'location_widgets.dart';
 
 
 class AddLocationScreen extends StatelessWidget {
@@ -28,15 +30,15 @@ class AddLocationScreen extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
               decoration: BoxDecoration(
                 color: whiteFFFF,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.grey.withOpacity(0.1),
+                    color: Colors.grey.withValues(alpha: 0.1),
                     spreadRadius: 1,
                     blurRadius: 2,
-                    offset: const Offset(0, 4), // changes position of shadow
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
@@ -48,13 +50,14 @@ class AddLocationScreen extends StatelessWidget {
                     fontweight: wt500,
                     color: black1111,
                   ),
-                  Spacer(),
+                  const Spacer(),
                   Consumer<AdminProvider>(builder: (context1, value1, child) {
                     return PrimaryButton_Widget(
                       text: 'Add Location',
                       fontSize: 19,
                       fontweight: wt500,
                       onPressed: () {
+                        value1.clearLocationsForAdmin();
                         callNext(CreateLocationScreen(from: 'NEW', oldId: '',addedBy: addedBy,), context);
                       },
                       height: 50,
@@ -246,7 +249,7 @@ class AddLocationScreen extends StatelessWidget {
                             color: whiteFFFF,
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.grey.withOpacity(0.1),
+                                color: Colors.grey.withValues(alpha: 0.1),
                                 spreadRadius: 2,
                                 blurRadius: 2,
                                 offset: const Offset(0, 1),
@@ -299,7 +302,7 @@ class AddLocationScreen extends StatelessWidget {
                           color: whiteFFFF,
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.grey.withOpacity(0.1),
+                              color: Colors.grey.withValues(alpha: 0.1),
                               spreadRadius: 2,
                               blurRadius: 2,
                               offset: const Offset(
@@ -381,6 +384,7 @@ class AddLocationScreen extends StatelessWidget {
                                                 Spacer(),
                                                 InkWell(
                                                   onTap: () {
+                                                    eValue.isLoadingAddLocation=false;
 
                                                     eValue.editLocationForAdmin(loc.locationId);
                                                     callNext(CreateLocationScreen(from: "EDIT", oldId: loc.locationId,addedBy: addedBy,), context);
@@ -511,11 +515,13 @@ Widget _buildPagination(BuildContext context) {
     builder: (context, paginationProvider, child) {
       final adminController = Provider.of<AdminProvider>(context);
       final int totalItems = adminController.filteredLocationsModelList.length;
-      final int itemsPerPage = 10;
+      const int itemsPerPage = 10;
       final int totalPages = (totalItems / itemsPerPage).ceil();
       final int currentPage = paginationProvider.currentPage;
 
-      print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPage');
+      if (kDebugMode) {
+        print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPage');
+      }
 
       return Container(
         constraints: BoxConstraints(
@@ -530,7 +536,9 @@ Widget _buildPagination(BuildContext context) {
                 icon: Icons.chevron_left,
                 onPressed: currentPage > 1
                     ? () {
-                  print('Previous button pressed, currentPage: $currentPage');
+                  if (kDebugMode) {
+                    print('Previous button pressed, currentPage: $currentPage');
+                  }
                   paginationProvider.previousPage(totalItems: totalItems);
                 }
                     : null,
@@ -545,7 +553,9 @@ Widget _buildPagination(BuildContext context) {
                     text: pageNumber.toString(),
                     isSelected: pageNumber == currentPage,
                     onPressed: () {
-                      print('Selecting page: $pageNumber');
+                      if (kDebugMode) {
+                        print('Selecting page: $pageNumber');
+                      }
                       paginationProvider.setPage(pageNumber, totalItems: totalItems);
                     },
                   );
@@ -555,7 +565,9 @@ Widget _buildPagination(BuildContext context) {
                 icon: Icons.chevron_right,
                 onPressed: currentPage < totalPages
                     ? () {
-                  print('Next button pressed, currentPage: $currentPage, totalPages: $totalPages');
+                  if (kDebugMode) {
+                    print('Next button pressed, currentPage: $currentPage, totalPages: $totalPages');
+                  }
                   paginationProvider.nextPage(totalItems);
                 }
                     : null,
@@ -574,7 +586,7 @@ Widget _buildPageButton({
   bool isSelected = false,
   VoidCallback? onPressed,
 }) {
-  print('Building page button: text=$text, isSelected=$isSelected');
+  // print('Building page button: text=$text, isSelected=$isSelected');
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 4.0),
     child: GestureDetector(
@@ -605,187 +617,46 @@ Widget _buildPageButton({
     ),
   );
 }
-// Add buildings
+
+// Add location section
+
 class CreateLocationScreen extends StatelessWidget {
   String  from,oldId,addedBy;
   CreateLocationScreen({super.key,required this.from,required this.oldId,required this.addedBy});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AdminProvider>(builder: (context2, addBuilding, child) {
-      return Scaffold(
-        backgroundColor: whiteFFFF,
-        body: Center(
-          child: Container(
-            width: 450,
-            height: 420,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(15),
-              color: whiteFFFF,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1), // Shadow color
-                  spreadRadius: 2, // Spread radius
-                  blurRadius: 5, // Blur radius
-                  offset: Offset(0, 1), // Changes the position of the shadow
-                ),
-              ],
-            ),
-            padding: EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Appbar_Widget(
-                  title: 'Add Location',
-                  fontSize: 22,
-                  fontWeight: wt600,
-                ),
-                sizedBoxHT5,
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Row(
-                              children: [
-                                Text_Widget(
-                                  text: '   Region',
-                                  fontSize: 12,
-                                  fontweight: wt400,
-                                  color: grey5454,
-                                ),
-                                Text(
-                                  ' *',
-                                  style: TextStyle(color: Colors.red),
-                                )
-                              ],
-                            ),
-                          ),
-                          sizedBoxHT5,
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            decoration: BoxDecoration(
-                                color: greyEBEB,
-                                borderRadius: BorderRadius.circular(10)),
-                            height: 50,
-                            width: 420,
-                            child: Consumer<AdminProvider>(
-                              builder: (context, categoryProvider, child) {
-                                return DropdownButtonHideUnderline(
-                                  child: DropdownButton<String>(
-                                    value: categoryProvider.selectedLocRegion.isNotEmpty
-                                        ? categoryProvider.selectedLocRegion
-                                        : null,
-                                    hint: Text_Widget(
-                                        text: "Select Region",
-                                        color: grey5454,
-                                        fontSize: 12,
-                                        fontweight: FontWeight.w400),
-                                    items: categoryProvider.regionModelList.map((region) {
-                                      return DropdownMenuItem<String>(
-                                        value: region.regionName,
-                                        child: Text(
-                                          region.regionName,
-                                          style: TextStyle(fontSize: 16, color: Colors.black),
-                                        ),
-                                      );
-                                    }).toList(),
-                                    onChanged: (value) {
-                                      categoryProvider.updateLocRegion(value!);
-                                    },
-                                    icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                sizedBoxHT10,
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Row(
-                              children: [
-                                Text_Widget(
-                                  text: '   Route'
-                                    ,color: grey5454,fontSize: 12,fontweight: FontWeight.w400
-                                ),
-                                Text(
-                                  ' *',
-                                  style: TextStyle(color: Colors.red),
-                                )
-                              ],
-                            ),
-                          ),
-                          sizedBoxHT5,
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            decoration: BoxDecoration(
-                                color: greyEBEB,
-                                borderRadius: BorderRadius.circular(10)
-                            ),
-                            height: 50,
-                            width: 420,
-                            child: Consumer<AdminProvider>(
-                              builder: (context, categoryProvider, child) {
-                                // Get filtered routes for the selected region
-                                List<String> filteredRoutes = categoryProvider.selectedLocRegion.isNotEmpty
-                                    ? categoryProvider.getRoutesByRegion(context, categoryProvider.selectedLocRegion)
-                                    : [];
-
-                                return DropdownButtonHideUnderline(
-                                  child: DropdownButton<String>(
-                                    value: categoryProvider.selectedLocRoute.isNotEmpty &&
-                                        filteredRoutes.contains(categoryProvider.selectedLocRoute)
-                                        ? categoryProvider.selectedLocRoute
-                                        : null,
-                                    hint: Text("Select Route"),
-                                    // Use the filtered routes instead of all routes
-                                    items: filteredRoutes.map((routeNo) {
-                                      return DropdownMenuItem<String>(
-                                        value: routeNo,
-                                        child: Text(
-                                            routeNo,
-                                            style: TextStyle(fontSize: 16, color: Colors.black)
-                                        ),
-                                      );
-                                    }).toList(),
-                                    onChanged: filteredRoutes.isEmpty
-                                        ? null  // Disable dropdown if no routes available
-                                        : (value) {
-                                      categoryProvider.updateLocRoute(value!);
-                                    },
-                                    icon: Icon(
-                                        Icons.keyboard_arrow_down_outlined,
-                                        color: Colors.black
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                sizedBoxHT10,
-                Consumer<AdminProvider>(
-                    builder: (context, lValue, child) {
-                  return Row(
-                    children: [
-                      Expanded(
+    return Scaffold(
+      backgroundColor: whiteFFFF,
+      body: Consumer<AdminProvider>(
+        builder: (context34,adminPro,child) {
+          return Center(
+            child: Container(
+              width: 450,
+              height: 420,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                color: whiteFFFF,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    spreadRadius: 2,
+                    blurRadius: 5,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Appbar_Widget(
+                    title: 'Add Location',
+                    fontSize: 22,
+                    fontWeight: wt600,
+                  ),
+                  sizedBoxHT5,
+                  Expanded(
                         child: Column(
                           children: [
                             Align(
@@ -793,7 +664,34 @@ class CreateLocationScreen extends StatelessWidget {
                               child: Row(
                                 children: [
                                   Text_Widget(
-                                    text: '   Location',color: grey5454,fontSize: 12,fontweight: FontWeight.w400
+                                    text: '   Region',
+                                    fontSize: 12,
+                                    fontweight: wt400,
+                                    color: grey5454,
+                                  ),
+                                  const Text(
+                                    ' *',
+                                    style: TextStyle(color: Colors.red),
+                                  )
+                                ],
+                              ),
+                            ),
+                            sizedBoxHT5,
+                            buildLocationRegionDropdown(context,adminPro),
+                          ],
+                        ),
+                      ),
+                  sizedBoxHT10,
+                  Expanded(
+                        child: Column(
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: '   Route'
+                                      ,color: grey5454,fontSize: 12,fontweight: FontWeight.w400
                                   ),
                                   Text(
                                     ' *',
@@ -803,9 +701,31 @@ class CreateLocationScreen extends StatelessWidget {
                               ),
                             ),
                             sizedBoxHT5,
-                            Container(
-                              child: TextField(
-                                controller: lValue.locationNameController,
+                            buildLocationRouteDropdown(context,adminPro)
+                          ],
+                        ),
+                      ),
+                  sizedBoxHT10,
+                  Expanded(
+                          child: Column(
+                            children: [
+                              const Align(
+                                alignment: Alignment.centerLeft,
+                                child: Row(
+                                  children: [
+                                    Text_Widget(text: '   Location',color: grey5454,fontSize: 12,fontweight: FontWeight.w400),
+                                    Text(' *', style: TextStyle(color: Colors.red),)
+                                  ],
+                                ),
+                              ),
+                              sizedBoxHT5,
+                              TextField(
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                controller: adminPro.locationNameController,
                                 decoration: InputDecoration(
                                   filled: true,
                                   fillColor: greyEBEB,
@@ -813,28 +733,34 @@ class CreateLocationScreen extends StatelessWidget {
                                       borderSide: BorderSide.none,
                                       borderRadius: BorderRadius.circular(8)),
                                   hintText: 'Location Name',
+                                  hintStyle: GoogleFonts.poppins(
+                                    fontSize: 14,
+                                    color: Colors.grey,
+                                    fontWeight: FontWeight.w500,
+                                  ),
 
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  );
-                }),
-                sizedBoxHT20,
-                Consumer<AdminProvider>(
-                    builder: (context, aValue, child) {
-                  return Row(
+
+                  sizedBoxHT20,
+                  Row(
                     children: [
                       Expanded(
-                        child: PrimaryButton_Widget(
+                        child:adminPro.isLoadingAddLocation
+                            ? const Center(
+                          child: SizedBox(
+                            height: 24,width: 24,
+                              child: CircularProgressIndicator(color: blue3F9D)),
+                        )
+                            :  PrimaryButton_Widget(
                           text: 'Save',
                           onPressed: () {
-                            if (aValue.selectedLocRegion.isEmpty || aValue.selectedLocRoute.isEmpty || aValue.locationNameController.text.trim().isEmpty) {
+                            if (adminPro.selectedLocRegion.isEmpty || adminPro.selectedLocRoute.isEmpty || adminPro.locationNameController.text.trim().isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
+                                const SnackBar(
                                   content: Text_Widget(text: "All fields are required!",fontSize: 14,color: whiteFFFF,fontweight: FontWeight.w400,),
                                   backgroundColor: Colors.red,
                                 ),
@@ -843,28 +769,26 @@ class CreateLocationScreen extends StatelessWidget {
                             }
 
                             if(from=="NEW"){
-                              aValue.addLocationsForAdmin(context, from, "",addedBy);
+                              adminPro.addLocationsForAdmin(context, from, "",addedBy);
                             }
                             else{
-                              aValue.addLocationsForAdmin(context,from,oldId,addedBy);
+                              adminPro.addLocationsForAdmin(context,from,oldId,addedBy);
                             }
 
-                            aValue.clearLocationsForAdmin();
-                            aValue.getLocationsForAdmin();
 
                           },
 
                         ),
                       )
                     ],
-                  );
-                })
-              ],
+                  )
+                ],
+              ),
             ),
-          ),
-        ),
-      );
-    });
+          );
+        }
+      ),
+    );
   }
 }
 
