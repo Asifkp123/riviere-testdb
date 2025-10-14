@@ -546,8 +546,8 @@ class TopHeader extends StatelessWidget {
 
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
-    return Consumer3<PendingTasksProvider,CustomerCareWebMainProvider,MainProvider>(
-      builder: (context,care2,val4,mProvider,child) {
+    return Consumer4<PendingTasksProvider,CustomerCareWebMainProvider,MainProvider,PendingTaskProviderNew>(
+      builder: (context,care2,val4,mProvider,proNew,child) {
         return Container(
           padding: const EdgeInsets.all(16),
           color: Colors.white,
@@ -569,7 +569,7 @@ class TopHeader extends StatelessWidget {
                     // ],
                   ),
                   child: TextFormField(
-                    // controller: provider.pendingSearchController,
+                    controller: care2.pendingSearchController,
                     decoration: InputDecoration(
                       prefixIcon: Icon(Icons.search, color: Colors.grey, size: width / 70),
                       hintText: "Search Customer Name, ID",
@@ -738,7 +738,7 @@ class TopHeader extends StatelessWidget {
 
                                 return buildDropdownFieldService(
                                   label: 'Channel',
-                                  items: const ['Channel', 'Call', 'Wati', 'Mail', 'App', 'Other'],
+                                  items: const ['Channel', 'Call', 'WhatsApp', 'Mail', 'App', 'Other'],
                                   selectedValueNotifier: selectedValueNotifier,
                                   onChanged: (String? value) {
                                     selectedValueNotifier.value = value!;
@@ -761,7 +761,7 @@ class TopHeader extends StatelessWidget {
                                 );
 
                                 // Create dynamic items list from fetched agents
-                                final List<String> agentItems = ['Agent'] + 
+                                final List<String> agentItems = ['Agent'] +
                                   careProvider.agentsList.map((agent) => agent.agentName).toList();
 
                                 return buildDropdownFieldService(
@@ -830,7 +830,7 @@ class TopHeader extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                     ),
                     onPressed: () {
-                      care2.fetchInitalPendingTasks( care2.selectedCallTypeNotifier.value! ,context);
+                      care2.fetchInitalPendingTasks( proNew.selectedCategory ,context);
                     },
                     child: Container(
                       width: 100,
@@ -863,7 +863,7 @@ class TopHeader extends StatelessWidget {
                     ),
                     onPressed: () {
                       try {
-                        care2.resetAndFetchPendingTaskProvider( care2.selectedCallTypeNotifier.value!,context);
+                        care2.resetAndFetchPendingTaskProvider(proNew.selectedCategory,context);
                       } catch (e, stack) {
                         print('Error in resetPendingFilters: $e\n$stack');
                       }
@@ -921,6 +921,8 @@ class StatusSummaryBar extends StatelessWidget {
         int completedCount = statusCounts['completed'] ?? 0;
         int attendingCount = statusCounts['attending'] ?? 0;
         int pendingCount = statusCounts['pending'] ?? 0;
+        int totalCount = statusCounts['total'] ?? 0;
+
 
         return Container(
           padding: const EdgeInsets.all(16),
@@ -999,11 +1001,36 @@ class StatusSummaryBar extends StatelessWidget {
               ),
               sizedBoxWT5,
               
+              // Total Container (only for Phone Orders)
+              if (selectedCategory == 'Phone Orders') ...[
+                Container(
+                  height: height/16.5,
+                  width: width/6,
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(child: Text_Widget(text: "Total", fontSize: width/100, fontweight: FontWeight.w500)),
+                        sizedBoxWT30,
+                        Text_Widget(text: totalCount.toString(), fontSize: width/98, fontweight: FontWeight.w700, color: blue3F9D),
+                      ],
+                    ),
+                  ),
+                ),
+                sizedBoxWT5,
+              ],
+              
               // Download button
               InkWell(
                 onTap: () {
                   print("dowmloadddd..");
-                  // val.exportActivityReportToExcel("TICKET",context);
+                  pendingProvider.exportActivityReportToExcel(selectedCategory,context);
                 },
                 child: Container(
                   height: height/16.5,
@@ -1064,6 +1091,7 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': 0, // No completed status for Phone Orders
           'attending': provider.phoneOrders_AttendingCount,
           'pending': provider.phoneOrders_PendingCount,
+          'total': provider.phoneOrders_AttendingCount + provider.phoneOrders_PendingCount,
         };
         
       case 'Location Shifted':
@@ -1430,10 +1458,12 @@ class TasksListPanel extends StatelessWidget {
 
 // Helper function to get channel icon asset
 String _getChannelIcon(String channel) {
+  print(channel);
+  print("channelchannel");
   switch (channel.toLowerCase()) {
     case 'call':
       return 'assets/icons/laptop-phone-sync.png';
-    case 'wati':
+    case 'whatsApp':
       return 'assets/icons/wati.png';
     case 'mail':
       return 'assets/icons/mail.png';

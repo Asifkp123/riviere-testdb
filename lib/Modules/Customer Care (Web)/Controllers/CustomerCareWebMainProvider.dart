@@ -6683,6 +6683,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void setAgentFilter(String? agent) {
+    selectedAgentFilter = agent;
+    notifyListeners();
+  }
 
   void fetchActivityRegions() {
     db.collection("REGIONS").get().then((snapshot) {
@@ -6988,7 +6992,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         isActivityFilterActive = true;
       }
 
-
+      if(selectedAgentFilter != null && selectedAgentFilter != "Agent" ){
+        print(selectedAgentFilter);
+        print("selectedAgentFilter");
+        baseQuery = baseQuery.where("ADDED_BY_NAME", isEqualTo: selectedAgentFilter);
+        isActivityFilterActive = true;
+      }
 
 
       if (selectedActivityRoute.value != null &&
@@ -7082,6 +7091,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // Clear search text
     activitySearchController.clear();
     selectedActivityComplaint.value = null;
+    
+    // Reset additional filters
+    selectedChannelFilter = null;
+    selectedAgentFilter = null;
 
     // Reset pagination
     activityLastDocument = null;
