@@ -16146,7 +16146,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
 
   Future<void> fetchCancelledDeliveries(String regionId, List<String> routeNumber) async {
     cancelledDeliveriesList.clear();
-print("kmkfdmvmodmvo $regionId");
+
     try {
       final cancelQuery = await db
           .collection("BILLS")
