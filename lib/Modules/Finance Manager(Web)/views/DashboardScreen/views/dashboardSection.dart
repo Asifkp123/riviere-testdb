@@ -485,7 +485,7 @@ class Dashboardsection extends StatelessWidget {
                 }
             ),
             SizedBox(height: 16),
-            StatsGrid(),
+            StatsGrid(fromWhere: 'FM',),
             SizedBox(height: 16),
           ],
         ),
