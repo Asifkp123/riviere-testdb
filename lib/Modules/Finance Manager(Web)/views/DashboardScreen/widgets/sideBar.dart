@@ -110,10 +110,30 @@ void _handleSidebarTap(
       listen: false
   );
   switch (index) {
-    case 0:
+    case 0: // Dashboard
+      print('🔵 Step 1: Clearing region');
+      financeProvider.clearingRegion();
       financeProvider.setSelectedRegion("All", "All");
-      break;
 
+      print('🔵 Step 2: Before fetch - selectedRegionName: ${financeProvider.selectedRegionName}');
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, seconds: 59, minutes: 59)
+      );
+
+      // ✅ Pass "All" explicitly to function
+      await financeProvider.fetchAllSalesCountAndAmounts(
+        firstDate,
+        endDate,
+      );
+
+      // ✅ CRITICAL: Reset again AFTER fetch (in case fetch modified it)
+      financeProvider.setSelectedRegion("All", "All");
+      print('🔵 Step 3: After fetch - selectedRegionName: ${financeProvider.selectedRegionName}');
+
+      break;
     case 1: // Head Cashiers
 
     // Example:

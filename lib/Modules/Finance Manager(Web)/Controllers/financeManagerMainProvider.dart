@@ -389,9 +389,24 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void clearingRegion(){
+
+  String _selectedTabRegion = "All";
+
+  String get selectedTabRegion => _selectedTabRegion;
+
+  void setSelectedTabRegion(String regionName) {
+    _selectedTabRegion = regionName;
+    print('🔷 Tab selection updated to: $_selectedTabRegion');
+    notifyListeners();
+  }
+
+  void clearingRegion() {
+    print('🔴 CLEARING:');
     selectedRegionId = "All";
     selectedRegionName = "All";
+    _selectedTabRegion = "All";
+    print('🟢 CLEARED to All');
+    notifyListeners();
   }
 
   void updateDate(DateTime newDate) {
