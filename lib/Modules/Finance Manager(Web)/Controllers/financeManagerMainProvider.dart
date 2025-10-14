@@ -795,10 +795,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       fromDateString = displayDate;
 
       DateTime endOfDay = picked.add(Duration(days: 1)).subtract(Duration(seconds: 1));
-      print("✅ Selected Date (from date picker): $selectedDateForCashier");
       notifyListeners();
 
-      await fetchAllSalesCountAndAmounts(picked, endOfDay);
+      await fetchAllSalesCountAndAmountsForStaff(picked, endOfDay, selectedStaffId ?? '');
     }
   }
 
@@ -4719,6 +4718,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
   Future<void> fetchTotalProductsFromTotalSalesForHCStaff(DateTime firstDate, DateTime endDate,String staffId) async {
+    print("Fetching data for date: $firstDate to $endDate");
     final Map<String, Map<String, dynamic>> productMap = {};
     double totalDeposit = 0.0;
     double totalDepositPrice = 0.0;
@@ -4728,8 +4728,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     double actualGrandTotal = 0.0; // Added this line
     totalSalesProductsHistory.clear();
     QuerySnapshot<Map<String, dynamic>>  billsSnapshot= await db.collection('BILLS')
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         .where("ADDED_BY_ID", isEqualTo: staffId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
 
     totalSalesProductsHistory.clear();

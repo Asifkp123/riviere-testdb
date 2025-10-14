@@ -456,15 +456,10 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
 
                   InkWell(
                     onTap: () {
-                      print("🟡 Clicked!");
-                      print("👉 selectedDateForCashier = ${provider.selectedDateForCashier}");
-
                       DateTime day = provider.selectedDateForCashier ?? DateTime.now();
+
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
-                      print("🕒 Using First Date: $firstDate");
-                      print("🕒 Using End Date: $endDate");
 
                       String? staffId = provider.selectedStaffId;
                       provider.fetchTotalProductsFromTotalSalesForHCStaff(firstDate,endDate,staffId??'');
@@ -478,9 +473,10 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
 
                   InkWell(
                     onTap: () {
-                      DateTime day = DateTime.now();
+                      DateTime day = provider.selectedDateForCashier ?? DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
                       String? staffId = provider.selectedStaffId;
                       provider.fetchCustomersByCashReceivedForHCStaff(firstDate,endDate,staffId??'');
                       value2.showHeadCashierTotalReceived();
@@ -492,9 +488,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () {
-                      DateTime day = DateTime.now();
+                      DateTime day = provider.selectedDateForCashier ?? DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                       String? staffId = provider.selectedStaffId;
                       provider.fetchCustomersByPaymentTypeStaff(firstDate,endDate,'CASH',staffId??'');
                       value2.showSalesByCashScreenHC();
@@ -510,9 +506,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () {
-                      DateTime day = DateTime.now();
+                      DateTime day = provider.selectedDateForCashier ?? DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                       String? staffId = provider.selectedStaffId;
                       provider.fetchCustomersByPaymentTypeStaff(firstDate,endDate,'CARD',staffId??'');
                       value2.showSalesByCardScreenHC();
@@ -528,9 +524,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () {
-                      DateTime day = DateTime.now();
+                      DateTime day = provider.selectedDateForCashier ?? DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                       String? staffId = provider.selectedStaffId;
                       provider.fetchCustomersByPaymentTypeStaff(firstDate,endDate,'CREDIT',staffId??'');
                       value2.showCorporateCutomer();
@@ -546,9 +542,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () {
-                      DateTime day = DateTime.now();
+                      DateTime day = provider.selectedDateForCashier ?? DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                       String? staffId = provider.selectedStaffId;
                       provider.fetchCustomersByPaymentTypeStaff(firstDate,endDate,'LOST',staffId??'');
                       value2.showPenaltyScreenHC();
@@ -563,9 +559,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () {
-                      DateTime day = DateTime.now();
+                      DateTime day = provider.selectedDateForCashier ?? DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                       String? staffId = provider.selectedStaffId;
                       provider.fetchShortageOrExcessStaff(firstDate,endDate,'Shortage',staffId??'');
                       value2.showShortage();
@@ -580,9 +576,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () {
-                      DateTime day = DateTime.now();
+                      DateTime day = provider.selectedDateForCashier ?? DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                       String? staffId = provider.selectedStaffId;
                       provider.fetchCouponSalesStaff(firstDate,endDate,staffId??'');
                       value2.showOnlineCouponScreenHC();
@@ -598,9 +594,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () {
-                      DateTime day = DateTime.now();
+                      DateTime day = provider.selectedDateForCashier ?? DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                       String? staffId = provider.selectedStaffId;
                       provider.fetchCustomersCreditStaff(firstDate,endDate,staffId??'');
                       value2.showSalesByCreditScreenHC();
@@ -616,9 +612,9 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () {
-                      DateTime day = DateTime.now();
+                      DateTime day = provider.selectedDateForCashier ?? DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                       String? staffId = provider.selectedStaffId;
                       provider.fetchDepositReturnsStaff('',firstDate,endDate,staffId??'');
                       value2.showDepositReturn();
