@@ -483,7 +483,7 @@ class Dashboardsection extends StatelessWidget {
                 }
             ),
             SizedBox(height: 16),
-            StatsGrid(fromWhere: 'FM',),
+            StatsGrid(fromWhere: 'FM',selectedDate: dateProvider.selectedDate,),
             SizedBox(height: 16),
           ],
         ),
