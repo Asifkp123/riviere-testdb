@@ -43,7 +43,10 @@ class SalesByCashForCashier extends StatelessWidget {
                                   hcDPro.showSalesByCashScreenHCBck();
                                 }else if(fromWhere=="FINANCE"){
                                   dashPro.backSale();
-                                }else{
+                                }else if(fromWhere=="BM"){
+                                  back(context);
+                                }
+                                else{
                                   hcDPro.backToPreviousScreen();
                                 }
 
@@ -138,6 +141,8 @@ class SalesByCashForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
+          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" ?
+          SizedBox():
           fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
               builder: (context32,cashierPro,child) {
@@ -258,7 +263,7 @@ class SalesByCashForCashier extends StatelessWidget {
                 ],
               );
             },
-          ): fromWhere == "FINANCE"
+          ): fromWhere == "FINANCE"||fromWhere == "BM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context, hcProvider, child) {
                return Row(
@@ -353,7 +358,7 @@ class SalesByCashForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
-        fromWhere == "FINANCE"?
+        fromWhere == "FINANCE" ||fromWhere == "BM"?
         Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
               builder: (context34,cashierPro,child) {
@@ -547,6 +552,8 @@ class DepositReturn extends StatelessWidget {
                                     back(context);
                                   }else if(fromWhere=="FINANCE"){
                                     dashPro.backSale();
+                                  }else if(fromWhere=="BM"){
+                                    back(context);
                                   }
                                   else{
                                     hcDPro.backToPreviousScreen();
@@ -644,6 +651,8 @@ class DepositReturn extends StatelessWidget {
           _buildSalesByCardHeader(),
           sizedBoxHT10,
 
+          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" ?
+          const SizedBox():
           fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
               builder: (context32,cashierPro,child) {
@@ -768,7 +777,7 @@ class DepositReturn extends StatelessWidget {
                 ],
               );
             },
-          ):  fromWhere=="FINANCE"
+          ):  fromWhere=="FINANCE"||fromWhere=="BM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context21, cashierPro, child) {
               return Row(
@@ -864,7 +873,7 @@ class DepositReturn extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
-        fromWhere=="FINANCE"?
+        fromWhere=="FINANCE"||fromWhere=="BM"?
         Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
             builder: (context34, cashierPro, child) {

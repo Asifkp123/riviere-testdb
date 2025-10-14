@@ -19,7 +19,6 @@ Widget SalesMenBuildActiveGrid(BuildContext context) {
   var width = MediaQuery.of(context).size.width;
   return Consumer<BranchManagerSalesProvider>(
     builder: (context,value,child) {
-      print(value.filterBranchWiseSalesManList.length.toString()+' FKRFMRKFNRF ');
       return
         value.loaderBool?
       Center(

@@ -348,12 +348,11 @@ class Dashboardsection extends StatelessWidget {
                     );
                     if (pickedDate != null) {
                       dateProvider.updateDate(pickedDate);
-
                       final financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
-                      await financeProvider.getAllRegionSettlementData(
-                          value.selectedRegionId ?? "All",
-                          pickedDate: pickedDate
-                      );
+
+                      DateTime endOfDay = pickedDate.add(Duration(days: 1)).subtract(Duration(seconds: 1));
+                      await financeProvider.fetchAllSalesCountAndAmounts(pickedDate, endOfDay);
+
                     }
                   },
                   child: Container(
@@ -393,8 +392,7 @@ class Dashboardsection extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 16),
-
+            const SizedBox(height: 16),
             Consumer<FinanaceManagerMainProvider>(
               builder: (context, value1, child) {
                 if (value1.isRegionsLoading) {
@@ -423,10 +421,11 @@ class Dashboardsection extends StatelessWidget {
 
                     final dashboardProvider = Provider.of<DashboardScreenProvider>(context, listen: false);
                     value.setSelectedRegion(regionId, selectedRegion);
-
-                    await value1.getAllRegionSettlementData(
-                        regionId,
-                        pickedDate: dashboardProvider.selectedDate
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    await value1.fetchAllSalesCountAndAmounts(
+                        firstDate,endDate
                     );
 
                     print("Selected Region: $selectedRegion, ID: $regionId");
@@ -436,9 +435,7 @@ class Dashboardsection extends StatelessWidget {
                 );
               },
             ),
-
-            SizedBox(height: 16),
-
+            const SizedBox(height: 16),
             Consumer<DashboardScreenProvider>(
                 builder: (context2, value23, child) {
                   return Consumer<FinanaceManagerMainProvider>(
@@ -482,9 +479,9 @@ class Dashboardsection extends StatelessWidget {
                   );
                 }
             ),
-            SizedBox(height: 16),
-            StatsGrid(),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
+            StatsGrid(fromWhere: 'FM',selectedDate: dateProvider.selectedDate,),
+            const SizedBox(height: 16),
           ],
         ),
       ),

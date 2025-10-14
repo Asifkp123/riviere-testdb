@@ -76,8 +76,6 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/pendingTaskNewSctr
 import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
 import 'FORTESTING/loopScreen.dart';
-import 'FORTESTING/loopScreen.dart';
-import 'Modules/Admin(web)/views/splashforAdmin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
 import 'Modules/Branch Manager (web)/views/DashboardScreen/dashboardScreenMain.dart';

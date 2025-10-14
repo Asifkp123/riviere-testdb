@@ -41,6 +41,8 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                                     back(context);
                                   }else if(fromWhere=="FINANCE"){
                                     dashPro.backSale();
+                                  }else if(fromWhere=="BM"){
+                                    back(context);
                                   }
                                   else{
                                     hcDPro.backToPreviousScreen();
@@ -137,6 +139,8 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
+          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" ?
+          SizedBox():
           fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
               builder: (context32,cashierPro,child) {
@@ -261,7 +265,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                 ],
               );
             },
-          ): fromWhere=="FINANCE"
+          ): fromWhere=="FINANCE"|| fromWhere=="BM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context, hcProvider, child) {
               return Row(
@@ -356,6 +360,27 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
+        fromWhere=="FINANCE"||fromWhere=="BM"?
+        Expanded(
+          child: Consumer<FinanaceManagerMainProvider>(
+              builder: (context34,cashierPro,child) {
+                return  cashierPro.customersCreditList.isNotEmpty? ListView.separated(
+                  itemCount: cashierPro.customersCreditList.length,
+                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersCreditList[index],index),
+                ):Container(
+                  height: height/2,
+                  alignment:Alignment.center,
+                  child:  Text_Widget(
+                    text: "No Data found",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
+                );
+              }
+          ),
+        ):
         Expanded(
           child: Consumer<CashierProvider>(
               builder: (context34,cashierPro,child) {
