@@ -473,11 +473,9 @@ class Dashboardsection extends StatelessWidget {
                         },
                       ) :
 
-                      Container(
-                        child: AmountCard(
-                          title: value.selectedRegionName!,
-                          amount: 'AED ${provider.totalSaleAmount?.toStringAsFixed(2) ?? "0.00"}',
-                        ),
+                      AmountCard(
+                        title: value.selectedRegionName!,
+                        amount: 'AED ${provider.totalSaleAmount?.toStringAsFixed(2) ?? "0.00"}',
                       );
                     },
                   );
