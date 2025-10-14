@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../Sales Executives/models/BranchExecutiveModel.dart';
 import '../Sales Men/models/BranchSalesManModel.dart';
 import '../Sales Men/models/NewCustomerModel.dart';
 
@@ -610,6 +611,122 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
   }
 
+  List<BranchWiseExcecutiveModel> branchWiseExcecutivesList=[];
+  List<BranchWiseExcecutiveModel> filterBranchWiseExcecutivesList=[];
+
+  bool excecutiveLoader = false;
+  Future<void> getRegionWiseExcecutives(String status) async {
+    branchWiseExcecutivesList.clear();
+    filterBranchWiseExcecutivesList.clear();
+    excecutiveLoader = true;
+    notifyListeners();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('regionId').toString();
+    try {
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_REGION_ID', isEqualTo: regionID)
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .where('STATUS', isEqualTo: status) // ✅ Only active executives
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        String routeNo = '';
+        if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'].isNotEmpty) {
+          routeNo = (data['STAFF_ROUTE'] as List).join(', ');
+        }
+
+        print(doc.id+' RFNRKFJRF ');
+        branchWiseExcecutivesList.add(
+          BranchWiseExcecutiveModel(
+            doc.id,
+            data['STAFF_NAME'] ?? '',
+            data['STAFF_EMPLOYEE_ID'] ?? '',
+            data['STAFF_PHONE_NUMBER'] ?? '',
+            routeNo,
+            data['STAFF_EMIRATES_ID'] ?? '',
+            base64Image: data['STAFF_IMAGE_BASE64'] ?? '', // ✅ added this
+          ),
+        );
+
+      }
+
+      // Set the filtered list to full initially
+      filterBranchWiseExcecutivesList = List.from(branchWiseExcecutivesList);
+      excecutiveLoader = false;
+      notifyListeners();
+    } catch (e) {
+      excecutiveLoader = false;
+      notifyListeners();
+      print("Error fetching executives: $e");
+    }
+  }
+
+
+  Map<String, int> salesExecutiveCountBranchWiseMap = {
+    'ACTIVE': 0,
+    'VACATION': 0,
+  };
+
+
+  Future<void> getSalesExcecutiveCount() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('regionId') ?? '';
+
+
+    // Active Salesmen count
+    final activeQuery = await db
+        .collection('STAFF_DETAILS')
+        .where('STAFF_REGION_ID', isEqualTo: regionID)
+        .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+        .where("STATUS", isEqualTo: 'ACTIVE')
+        .count()
+        .get();
+    salesExecutiveCountBranchWiseMap['ACTIVE'] = activeQuery.count??0;
+
+    // Vacation Salesmen count
+    final vacationQuery = await db
+        .collection('STAFF_DETAILS')
+        .where('STAFF_REGION_ID', isEqualTo: regionID)
+        .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+        .where("STATUS", isEqualTo: 'VACATION')
+        .count()
+        .get();
+    salesExecutiveCountBranchWiseMap['VACATION'] = vacationQuery.count??0;
+
+    notifyListeners();
+
+    print(salesExecutiveCountBranchWiseMap); // For debugging
+  }
+
+  void searchBranchWiseExecutives(String query) {
+    if (query.isEmpty) {
+      filterBranchWiseExcecutivesList = List.from(branchWiseExcecutivesList);
+    } else {
+      final lowerQuery = query.toLowerCase();
+
+      filterBranchWiseExcecutivesList = branchWiseExcecutivesList.where((exec) {
+        final nameMatch = exec.name.toLowerCase().contains(lowerQuery);
+        final empIDMatch = exec.empID.toLowerCase().contains(lowerQuery);
+        final phoneMatch = exec.phoneNumber.toLowerCase().contains(lowerQuery);
+        final routeMatch = exec.routeNo.toLowerCase().contains(lowerQuery);
+        final emiratesMatch = exec.emiratesID.toLowerCase().contains(lowerQuery);
+
+        return nameMatch || empIDMatch || phoneMatch || routeMatch || emiratesMatch;
+      }).toList();
+    }
+
+    notifyListeners(); // only if this is inside a ChangeNotifier
+  }
+
+  late BranchWiseExcecutiveModel bmSalesExcecutiveData;
+
+  void setBMSelectedExcecutiveData(BranchWiseExcecutiveModel data){
+    bmSalesExcecutiveData=data;
+    notifyListeners();
+  }
 
 
 }
