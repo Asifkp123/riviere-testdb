@@ -89,6 +89,8 @@ import '../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../Cashier(Web)/Views/credit_settlement_screen.dart';
 import '../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
+import '../../../Finance Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
 import '../../Branch Controller/branchProvider.dart';
 import '../../Providers/branch_manager_provider.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
@@ -172,6 +174,13 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         branchProvider.fetchAllActivitiesNewCustomerCount();
         branchProvider.fetchBranchInitalActivities('NEW CUSTOMER');
         break;
+      case 20:
+        final fmPro = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+         fmPro.fetchAllSalesCountAndAmounts(firstDate,endDate);
+        break;
       case 22:
         branchProvider.resetAndFetchPendingTaskProvider();
         break;
@@ -214,7 +223,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       existingcustomersBM(), //pending
       PendingTaskScreenCRMBM(),
       AgentScreen(),
-      DashboardScreenForAccInBM(),
+      StatsGrid(),
+      // DashboardScreenForAccInBM(),
       HeadCashierScreenBM(),
       SettlementreportBranch(),/// settlement report
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
