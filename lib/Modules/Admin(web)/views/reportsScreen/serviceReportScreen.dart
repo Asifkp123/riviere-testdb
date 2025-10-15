@@ -124,7 +124,7 @@ class ServiceReportScreen extends StatelessWidget {
                                     decoration: const InputDecoration(
                                       fillColor: whiteFFFF,
                                       filled: true,
-                                      hintText: 'Search Name,ID,Building Name',
+                                      hintText: 'Search Name,ID,Phone',
                                       prefixIcon: Padding(
                                         padding: EdgeInsets.only(left: 10.0),
                                         child: Icon(Icons.search),
@@ -534,7 +534,7 @@ class ServiceReportScreen extends StatelessWidget {
                 Consumer<AdminProvider>(
                     builder: (context,adPro,_) {
                       return
-                        adPro.serviceRequestReportList.isNotEmpty?
+                        // adPro.serviceRequestReportList.isNotEmpty?
                         Container(
                    width: width,
                    color: clFFFFFF,
@@ -542,7 +542,8 @@ class ServiceReportScreen extends StatelessWidget {
                        padding: EdgeInsets.only(top: 10.0),
                       child: Center(child: paginationWidget()),
                     ),
-                          ):const SizedBox();
+                          );
+                      // :const SizedBox();
                 }
               ),
               ],

@@ -732,7 +732,6 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 adminPro.clearServiceRequestReports();
                 sidebarProvider.setSelectedReportIndex(9);
                 adminPro.fetchComplaintTypes();
-                adminPro.fetchInitialServiceRequests();
               },
             ),
             ReportSidebarItemForAdmin(
