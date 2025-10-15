@@ -2222,7 +2222,8 @@ class SalesDetailsScreen extends StatelessWidget {
 
                                 handleSale(context);
 
-                              }));
+                              }
+                              ));
                         }
                       ),
                     ],
