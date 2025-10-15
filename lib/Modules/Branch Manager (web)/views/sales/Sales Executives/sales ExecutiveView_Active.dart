@@ -581,17 +581,13 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
         return GestureDetector(
           onTap: () {
             generalController.updateToggleIndex(index);
-            if(index==0 || index==1){
-              DateTime day = DateTime.now();
-              DateTime firstDate = DateTime(day.year, day.month, day.day);
-              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+            DateTime day = DateTime.now();
+            DateTime firstDate = DateTime(day.year, day.month, day.day);
+            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+            print(value.bmSalesExcecutiveData.routeNo+' RNFRFRF ');
               salesExecutiveProvider.fetchEnquiries(value.bmSalesExcecutiveData.id,getType(index),
                   value.bmSalesExcecutiveData.regionID,value.bmSalesExcecutiveData.routeNo,
                   firstDate,endDate);
-            }else{
-
-            }
-
           },
           child: Container(
             height: 45,
@@ -642,8 +638,10 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
 String getType(int index){
   if(index==0){
     return 'SAVED';
-  }else{
+  }else if(index==1){
     return 'SALES';
+  }else{
+    return 'FOLLOW_UP';
   }
 
 }
