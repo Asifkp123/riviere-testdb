@@ -26,6 +26,7 @@ import '../../../Models/productModel.dart';
 import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../main.dart';
+import '../../Branch Manager (web)/views/sales/Sales Executives/models/BranchExecutiveModel.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../SalesManager/views/Routes/homeScreen/statistics_view_screen.dart';
 import '../../Salesman/models/ticketPendingModel.dart';
@@ -16190,6 +16191,108 @@ List<AllProductDetailsModel>allProductDetailsList=[];
   bool hasNoApprovedServiceRequests(controller) {
     return controller.approvedserviceRequests.isEmpty &&
         cancelledDeliveriesCount ==0;
+  }
+
+  TextEditingController fromDateControllerForSalesExecutiveBM =
+  TextEditingController();
+  TextEditingController toDateControllerForSalesExecutiveBM =
+  TextEditingController();
+
+  DateTime? selectedFromDateSalesExecutiveBM;
+  DateTime? selectedToDateSalesExecutiveBM;
+
+  Future<void> fromDatePickerSalesExecutiveBM(
+      BuildContext context,
+      BranchWiseExcecutiveModel bmSalesExcecutiveData,
+      String currentTab,
+      ) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesExecutiveBM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateSalesExecutiveBM) {
+      selectedFromDateSalesExecutiveBM = picked;
+
+      final DateTime firstDate = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+      );
+
+      final DateTime endDate = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        23, 59, 59, 999,
+      );
+
+      await fetchEnquiries(
+        bmSalesExcecutiveData.id,
+        currentTab,
+        bmSalesExcecutiveData.regionID,
+        bmSalesExcecutiveData.routeNo,
+        firstDate,
+        endDate,
+      );
+
+      notifyListeners();
+    }
+  }
+
+  Future<void> toDatePickerSalesExecutiveBM(
+      BuildContext context,
+      BranchWiseExcecutiveModel bmSalesExcecutiveData,
+      String currentTab,
+      ) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesExecutiveBM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateSalesExecutiveBM) {
+      selectedToDateSalesExecutiveBM = picked;
+
+      // ✅ Use the previously selected FROM date as start
+      final DateTime fromDate = DateTime(
+        selectedFromDateSalesExecutiveBM?.year ?? picked.year,
+        selectedFromDateSalesExecutiveBM?.month ?? picked.month,
+        selectedFromDateSalesExecutiveBM?.day ?? picked.day,
+      );
+
+      // ✅ End date = picked to date (full day)
+      final DateTime toDate = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        23, 59, 59, 999,
+      );
+
+      // ✅ Ensure fromDate <= toDate before fetching
+      if (fromDate.isAfter(toDate)) {
+        // Optional: show a warning to the user
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('To date cannot be before From date')),
+        );
+        return;
+      }
+
+      // ✅ Fetch data for the full range
+      await fetchEnquiries(
+        bmSalesExcecutiveData.id,
+        currentTab,
+        bmSalesExcecutiveData.regionID,
+        bmSalesExcecutiveData.routeNo,
+        fromDate,
+        toDate,
+      );
+
+      notifyListeners();
+    }
   }
 
 

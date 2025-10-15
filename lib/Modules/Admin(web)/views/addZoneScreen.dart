@@ -56,8 +56,8 @@ class AddZoneScreen extends StatelessWidget {
                             fontSize: 19,
                             fontweight: wt500,
                             onPressed: () {
-                              value1.clearZonesForAdmin();
                               callNext(CreateZoneScreen(from: 'NEW', oldId: '',addedBy: addedBy,), context);
+                              value1.clearZonesForAdmin();
                             },
                             height: 50,
                           );
@@ -196,6 +196,14 @@ class AddZoneScreen extends StatelessWidget {
                       child: Consumer<AdminProvider>(
                         builder: (context1, value1, child) {
                           // Check if filteredZoneModelList is empty after applying filters
+                          if(value1.fetchZoneLoader){
+                            return const Padding(
+                              padding: EdgeInsets.all(12.0),
+                              child: Center(
+                                child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+                              ),
+                            );
+                          }
                           return  value1.filteredZoneModelList.isNotEmpty?
                           ListView.separated(
                             itemCount: value1.filteredZoneModelList.length,

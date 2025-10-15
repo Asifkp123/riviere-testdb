@@ -1500,6 +1500,7 @@ clearCancelCt(){
     phoneOrderMap["CANCELLED_DATE"]=DateTime.now();
     // phoneOrderMap["CALL_TYPE"]="CANCELLED_ORDER";
     phoneOrderMap["CANCELLATION_REASON"]=cancellationReasonCt.text;
+    phoneOrderMap["REASON"]=cancellationReasonCt.text;
     phoneOrderMap["CUSTOMER_MESSAGE"]=customerMessageCt.text;
     phoneOrderMap["CANCELLED_DATE"]=FieldValue.serverTimestamp();
     phoneOrderMap["CANCELLED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
@@ -1532,6 +1533,7 @@ notifyListeners();
     phoneOrderMap["CUSTOMER_STATUS"]="ACTIVE";
     // phoneOrderMap["CALL_TYPE"]="CANCELLED_ORDER";
     phoneOrderMap["CANCELLATION_REASON"]=cancellationReasonCt.text;
+    phoneOrderMap["REASON"]=cancellationReasonCt.text;
     // phoneOrderMap["CUSTOMER_MESSAGE"]=customerMessageCt.text;
     phoneOrderMap["CANCELLED_DATE"]=FieldValue.serverTimestamp();
     phoneOrderMap["CANCELLED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;

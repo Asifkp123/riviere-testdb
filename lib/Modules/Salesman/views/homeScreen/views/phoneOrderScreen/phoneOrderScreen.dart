@@ -379,15 +379,17 @@ class PhoneOrderScreen extends StatelessWidget {
       SalesManProvider salesmanPro,
       SalesmenHomescreenProvider salesHomePro,
       ) {
-    return Column(
+    return Row(
       children: [
-        SearchBar_Widget(
-          label: "Search",
-          onChanged: (text) {
-            salesmanPro.searchPhoneOrdersList(text);
-          },
+        Expanded(
+          child: SearchBar_Widget(
+            label: "Search",
+            onChanged: (text) {
+              salesmanPro.searchPhoneOrdersList(text);
+            },
+          ),
         ),
-        const SizedBox(height: 10),
+    sizedBoxWT5,
         _buildDateFilter(context, salesmanPro, salesHomePro),
       ],
     );

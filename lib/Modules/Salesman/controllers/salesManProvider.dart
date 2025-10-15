@@ -48,6 +48,9 @@ class SalesManProvider extends ChangeNotifier{
     notifyListeners();
   }
 
+notifyOnPress(){
+  notifyListeners();
+}
    Future<Map<String, String?>> getUserData() async {
      final prefs = await SharedPreferences.getInstance();
 
@@ -80,6 +83,7 @@ class SalesManProvider extends ChangeNotifier{
   BuildingsData? salesBuildingsData;
   BuildingsData? filterSalesBuildingsData;
   String selectedCategory = "Customers";
+
   categorySelection(String category){
     selectedCategory=category;
     notifyListeners();

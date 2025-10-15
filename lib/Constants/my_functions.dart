@@ -74,8 +74,8 @@ void showSuccessSnackbar(BuildContext context, String message) {
   );
 
 }
-bool isBusy = false;
 
+bool isBusy = false;
 Future<void> runOnce(Function() action) async {
   if (isBusy) return;
   isBusy = true;
