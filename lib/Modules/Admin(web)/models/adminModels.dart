@@ -355,16 +355,63 @@ class JobRollModel {
   String jobRollTitle;
   JobRollModel(this.jobRollId, this.jobRollTitle);
 }
-
 class LocationsModel {
-  String locationId;
-  String locationName;
-  String regionName;
+   String locationId;
+    String locationName;
+    String regionName;
+   String regionId;
+   String routeId;
+   String routeNo;
+   DateTime? createdDate;
 
-  String routeNo;
   LocationsModel(
-      this.locationId, this.locationName, this.regionName, this.routeNo);
+     this.locationId,
+     this.locationName,
+     this.regionName,
+     this.regionId,
+     this.routeId,
+     this.routeNo,
+    this.createdDate,
+  );
+
+  factory LocationsModel.fromMap(Map<String, dynamic> map, int serialNumber) {
+    DateTime? createdDate;
+    if (map["ADDED_DATE"] is Timestamp) {
+      createdDate = (map["ADDED_DATE"] as Timestamp).toDate();
+    } else if (map["ADDED_DATE"] is String) {
+      createdDate = DateTime.tryParse(map["ADDED_DATE"]);
+    }
+
+    return LocationsModel(
+    map["LOCATION_ID"] ?? "",
+      map["LOCATION_NAME"] ?? "",
+    map["LOCATION_REGION"] ?? "",
+      map["LOCATION_REGION_ID"] ?? "",
+      map["LOCATION_ROUTE_ID"] ?? "",
+     map["LOCATION_ROUTE"] ?? "",
+
+createdDate,
+    );
+  }
 }
+
+// class LocationsModel {
+//   String locationId;
+//   String locationName;
+//   String regionName;
+//   String regionId;
+//   String routeId;
+//
+//   String routeNo;
+//   LocationsModel(
+//       this.locationId,
+//       this.locationName,
+//       this.regionName,
+//       this.regionId,
+//       this.routeId,
+//       this.routeNo
+//       );
+// }
 
 class ComplaintModel {
   String complaintId;
