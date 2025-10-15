@@ -6,11 +6,24 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/wid
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/totalAmountCard.dart';
 
 import '../../../../../Constants/my_functions.dart';
+import '../../../../Cashier(Web)/Views/corporate_ customers_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/coupon_book_sale_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/penalty_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/sales_by_card_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/sales_by_creditCustomers.dart';
+import '../../../../Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import '../../../../Head Cashier/views/DashboardScreen/widgets/statCard.dart';
 import '../../../../Head Cashier/views/DashboardScreen/widgets/totalAmountCard.dart';
 import '../../../Controllers/financeManagerMainProvider.dart';
 
 class StatsGrid extends StatelessWidget {
+  String fromWhere;
+  DateTime selectedDate;
+  StatsGrid({super.key,required this.fromWhere, required this.selectedDate,});
+
+
   @override
   Widget build(BuildContext context) {
     return Consumer<DashboardScreenProvider>(
@@ -21,36 +34,42 @@ class StatsGrid extends StatelessWidget {
                 provider.shortageAmount) - provider.depositReturnedAmount.abs();
             return GridView(
               shrinkWrap: true,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
                   mainAxisSpacing: 16,
                   crossAxisSpacing: 16,
                   mainAxisExtent: 120),
               children: [
-
                 InkWell(
                   onTap: () {
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                    if(fromWhere=="BM"){
+                      provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate);
+                      callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
+                    }else{
+                      provider.fetchTotalProductsFromTotalSalesForHC(firstDate,endDate);
+                      value2.showTotalSalesAmountScreen();
+                    }
 
-                    provider.fetchTotalProductsFromTotalSalesForHC(firstDate,endDate);
-                    value2.showTotalSalesAmountScreen();
                   },
                   child: TotalAmountCardForHeadCashier(
                       title: "Total Sales Amount",
                       amount: amountFormat(provider.totalSalesAmount),
                       amountColor: blue3F9D),
                 ),
-
                 InkWell(
                   onTap: () {
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-                    provider.fetchCustomersByCashReceivedForHC(firstDate,endDate);
-                    value2.showTotalReceivedScreen();
+                    if(fromWhere=="BM"){
+                      provider.fetchCustomersByCashReceivedForBM(firstDate,endDate);
+                      callNext(TotalReceivedAmountForCashier(fromWhere: 'BM',), context);
+                    }else{
+                      provider.fetchCustomersByCashReceivedForHC(firstDate,endDate);
+                      value2.showTotalReceivedScreen();
+                    }
                   },
                   child: TotalAmountCardForHeadCashier(
                       title: "Total Received Amount",
@@ -59,12 +78,15 @@ class StatsGrid extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: () {
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                    provider.fetchCustomersByPaymentType(firstDate,endDate,'CASH');
-                    value2.showSalesByCashScreen();
+                  DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                    if(fromWhere=="BM"){
+                      provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CASH');
+                      callNext(SalesByCashForCashier(fromWhere: 'BM',), context);
+                    }else{
+                      provider.fetchCustomersByPaymentType(firstDate,endDate,'CASH');
+                      value2.showSalesByCashScreen();
+                    }
                   },
                   child:  StatCardForHeadCashier(
                     color: Color(0xFFFFF7F1),
@@ -77,12 +99,16 @@ class StatsGrid extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: () {
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                    if(fromWhere=="BM"){
+                      provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CARD');
+                      callNext(SalesByCardForCashier(fromWhere: 'BM',), context);
+                    }else{
+                      provider.fetchCustomersByPaymentType(firstDate,endDate,'CARD');
+                      value2.showCardScreen();
+                    }
 
-                    provider.fetchCustomersByPaymentType(firstDate,endDate,'CARD');
-                    value2.showCardScreen();
                   },
                   child: StatCardForHeadCashier(
                     color: Color(0xFFE6FAFF),
@@ -95,12 +121,16 @@ class StatsGrid extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: () {
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                    if(fromWhere=="BM"){
+                      provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CREDIT');
+                      callNext(CorporateCustomersForCashier(fromWhere: 'BM',), context);
+                    }else{
+                      provider.fetchCustomersByPaymentType(firstDate,endDate,'CREDIT');
+                      value2.showCorporateCutomerScreen();
+                    }
 
-                    provider.fetchCustomersByPaymentType(firstDate,endDate,'CREDIT');
-                    value2.showCorporateCutomerScreen();
                   },
                   child: StatCardForHeadCashier(
                       color: Color(0xFFF0FCFF),
@@ -113,12 +143,16 @@ class StatsGrid extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: () {
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                    if(fromWhere=="BM"){
+                      provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'LOST');
+                      callNext(BottleLossForCashier(fromWhere: 'BM',), context);
+                    }else{
+                      provider.fetchCustomersByPaymentType(firstDate,endDate,'LOST');
+                      value2.showBottleLoseScreen();
+                    }
 
-                    provider.fetchCustomersByPaymentType(firstDate,endDate,'LOST');
-                    value2.showBottleLoseScreen();
                   },
                   child: StatCardForHeadCashier(
                       icon: "assets/finantialManager/penalty.png",
@@ -130,12 +164,16 @@ class StatsGrid extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: () {
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                    if(fromWhere=="BM"){
+                      provider.fetchShortageOrExcessForBM(firstDate,endDate,'Shortage');
+                      callNext(shortageExcess(fromWhere: 'BM',dataType: 'Shortage',), context);
+                    }else{
+                      provider.fetchShortageOrExcess(firstDate,endDate,'Shortage');
+                      value2.showShortageScreen();
+                    }
 
-                    provider.fetchShortageOrExcess(firstDate,endDate,'Shortage');
-                    value2.showShortageScreen();
                   },
                   child: StatCardForHeadCashier(
                       icon: "assets/finantialManager/penalty.png",
@@ -147,11 +185,16 @@ class StatsGrid extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: () {
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                  if(fromWhere=="BM"){
+                    provider.fetchCouponSalesForBM(firstDate,endDate,);
+                    callNext(CouponBookSaleForCashier(fromWhere: 'BM',), context);
+                  }else{
                     provider.fetchCouponSales(firstDate,endDate,);
                     value2.showCouponSale();
+                  }
+
                   },
                   child: StatCardForHeadCashier(
                     color: Color(0xFFF5F0FF),
@@ -164,11 +207,17 @@ class StatsGrid extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: () {
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                  if(fromWhere=="BM"){
+                    provider.fetchCustomersCreditForBM(firstDate,endDate,);
+                    callNext( SalesByCreditCutomersForCashier(fromWhere: 'BM'), context);
+                  }else{
                     provider.fetchCustomersCredit(firstDate,endDate,);
                     value2.showSalesByCreditScreen();
+                  }
+
+
                   },
                   child:  StatCardForHeadCashier(
                     icon: "assets/images/company-enterprise-icon 1.png",
@@ -181,11 +230,16 @@ class StatsGrid extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: () {
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                  if(fromWhere=="BM"){
+                    provider.fetchDepositReturnsForBM(firstDate,endDate);
+                    callNext( DepositReturn(fromWhere: 'BM'), context);
+                  }else{
                     provider.fetchDepositReturns('',firstDate,endDate);
                     value2.showDepositReturnScreen();
+                  }
+
                   },
                   child: StatCardForHeadCashier(
                     icon: "assets/images/company-enterprise-icon 1.png",

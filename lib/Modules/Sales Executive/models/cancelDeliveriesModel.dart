@@ -2,12 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 
 class CancelDeliveryModel {
+  String billId;
   String customerCategory;
   String buildingName;
   String buildingId;
   String customerName;
   String customerPhone;
   String customerId;
+  String customerStatus;
   String route;
   String buildingNumber;
   String buildingLocation;
@@ -19,20 +21,25 @@ class CancelDeliveryModel {
   String serviceDay;
   String email;
   String location;
-  String street;
-  String road;
+  String streetName;
+  String mainRoad;
   String region;
   String landmark;
   String addedBy;
   String section;
+  String cancelledReason;
+  String responseStatus;
+  String customerResponse;
 
   CancelDeliveryModel(
+      this.billId,
       this.customerCategory,
       this.buildingName,
       this.buildingId,
       this.customerName,
       this.customerPhone,
       this.customerId,
+      this.customerStatus,
       this.route,
       this.buildingNumber,
       this.buildingLocation,
@@ -44,24 +51,29 @@ class CancelDeliveryModel {
       this.serviceDay,
       this.email,
       this.location,
-      this.street,
-      this.road,
+      this.streetName,
+      this.mainRoad,
       this.region,
       this.landmark,
       this.addedBy,
       this.section,
+      this.cancelledReason,
+      this.responseStatus,
+      this.customerResponse,
       );
 
 
   factory CancelDeliveryModel.fromMap(Map<String, dynamic> map) {
     try {
       return CancelDeliveryModel(
+        _parseString(map["BILL_ID"]),
         _parseString(map["CUSTOMER_CATEGORY"]),
         _parseString(map["BUILDING_NAME"]),
         _parseString(map["BUILDING_ID"]),
         _parseString(map["CUSTOMER_NAME"]),
         _parseString(map["CUSTOMER_PHONE"]),
         _parseString(map["CUSTOMER_ID"]),
+        _parseString(map["CUSTOMER_STATUS"]),
         _parseString(map["ROUTE_NUMBER"]),
         _parseString(map["BUILDING_NUMBER"]),
         _parseString(map["BUILDING_LOCATION"]),
@@ -79,6 +91,9 @@ class CancelDeliveryModel {
         _parseString(map["LAND_MARK"]),
         _parseString(map["ADDED_BY_NAME"]),
         _parseString(map["SECTION"]),
+        _parseString(map["REASON"]),
+        _parseString(map["RESPONSE_STATUS"]),
+        _parseString(map["CUSTOMER_RESPONSE"]),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -86,7 +101,7 @@ class CancelDeliveryModel {
 
       // Return an empty/default instance
       return CancelDeliveryModel(
-        '', '', '', '', '', '', '', '', '', '', '', 0, 0.0, '', '', '', '', '', '', '', '', '', '',
+        '',   '', '', '', '', '', '', '', '', '', '', '', '',0, 0.0, '', '', '', '', '', '', '', '', '', '','', '','',
       );
     }
   }

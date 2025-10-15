@@ -2522,6 +2522,7 @@ if(fromWhere == "NEW"){
       "CUSTOMER_PHONE": customerData.customerPhone,
       "CUSTOMER_NAME": customerData.customerName,
       "CUSTOMER_CATEGORY": customerData.classification,
+      "CUSTOMER_STATUS": customerData.customerStatus,
       "CREDIT_CUSTOMER": customerData.isCreditCustomer,
       "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
       "ROUTE_NUMBER": customerData.route,
@@ -4390,67 +4391,53 @@ homeListLoaderOn(){
   double customerAverageConsumption = 0.0;
 
   Future<double> weeklyAverageConsumption(String customerId) async {
-    print(customerId);
-    print("customerIdcustomerId11111111111111");
-    // Reset
+    print('Fetching weekly average consumption for: $customerId');
     customerAverageConsumption = 0.0;
-
-    // 1. Get total bottles sum
-    try{
-      // final aggSnap = await db
-      //     .collection('BILLS')
-      //     .where('CUSTOMER_ID', isEqualTo: customerId)
-      //     .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-      //     .get();
-      //
-      // final totalBottles = aggSnap.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toDouble() ?? 0.0;
-
-      final querySnap = await db
+    try {
+      // 1️⃣ Sum up all FILLED_FIVE_GALLON_BOTTLE values for this customer
+      final totalAggSnap = await db
           .collection('BILLS')
           .where('CUSTOMER_ID', isEqualTo: customerId)
+          .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
           .get();
 
-      double totalBottles = 0.0;
+      final totalBottles =
+          totalAggSnap.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toDouble() ?? 0.0;
 
-      for (var doc in querySnap.docs) {
-        final value = doc['FILLED_FIVE_GALLON_BOTTLE'];
-
-        print("ghgghghghghgkjh $value");
-
-        if (value is int || value is double) {
-          totalBottles += value.toDouble();
-        } else if (value is String) {
-          totalBottles += double.tryParse(value) ?? 0.0;
-        }
+      print("Total bottles filled: $totalBottles");
+      if (totalBottles == 0.0) {
+        print("No bottles found for this customer.");
+        return 0.0;
       }
-      print("fffffffffffffffffffff totalBottles $totalBottles");
-      if (totalBottles == 0.0) return 0.0;
 
-      // 2. Get delivery count (only when DSR_BOTTLES > 0)
-      final countAgg = await db
+      // 2️⃣ Count how many bills had FILLED_FIVE_GALLON_BOTTLE > 0
+      final countAggSnap = await db
           .collection('BILLS')
           .where('CUSTOMER_ID', isEqualTo: customerId)
           .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0)
           .aggregate(count())
           .get();
 
-      final deliveryCount = countAgg.count ?? 0;
-      print("ggggggggggggggggggggxzsd deliveryCount $deliveryCount");
-      if (deliveryCount == 0) return 0.0;
+      final deliveryCount = countAggSnap.count ?? 0;
+      print("Delivery count (non-zero bottles): $deliveryCount");
+      if (deliveryCount == 0) {
+        print("No valid deliveries found for this customer.");
+        return 0.0;
+      }
 
-      // 3. Calculate average
+      // 3️⃣ Calculate average
       customerAverageConsumption = totalBottles / deliveryCount;
-    }
-    catch(e){
-      print("kjkjkuyuyyyyyyyyyyyy $e");
+
+      print("Average consumption per delivery: $customerAverageConsumption");
+    } catch (e, st) {
+      print("Error in weeklyAverageConsumption: $e");
+      print(st);
     }
 
-
-    print(customerAverageConsumption);
-    print("customerAverageConsumption");
     notifyListeners();
     return customerAverageConsumption;
   }
+
 
 
   /// fetch foc request status
@@ -16124,28 +16111,24 @@ List<AllProductDetailsModel>allProductDetailsList=[];
 /// cancelled deliveries
   List<CancelDeliveryModel>cancelledDeliveriesList=[];
   int cancelledDeliveriesCount=0;
-  fetchDeliveriesCount(String regionId, List<String> routeNumber) async {
-    DateTime now = DateTime.now();
-    DateTime startOfToday = DateTime(now.year, now.month, now.day);
-    DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
-
-    Timestamp startDate = Timestamp.fromDate(startOfToday);
-    Timestamp endDate = Timestamp.fromDate(startOfTomorrow);
+  fetchDeliveriesCount(String regionId,String status) async {
+    final prefs = await SharedPreferences.getInstance();
+    List<String> routeNumber = prefs.getStringList('routeString')??[];
     cancelledDeliveriesCount=0;
     final cancelQueryCount = await db
         .collection("BILLS")
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", whereIn: routeNumber)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where("RESPONSE_STATUS", isEqualTo: status)
         .where("STATUS", isEqualTo: 'CANCELLED')
         .aggregate(count())
         .get();
     cancelledDeliveriesCount = cancelQueryCount.count ?? 0;
+    print("cancelledDeliveriesCount $cancelledDeliveriesCount");
  notifyListeners();
   }
 
-  Future<void> fetchCancelledDeliveries(String regionId, List<String> routeNumber) async {
+  Future<void> fetchCancelledDeliveries(String regionId, List<String> routeNumber,String status) async {
     cancelledDeliveriesList.clear();
 
     try {
@@ -16153,7 +16136,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", whereIn:routeNumber)
-          // .where("DELIVER_STATUS", isEqualTo: 'PENDING')
+          .where("RESPONSE_STATUS", isEqualTo: status)
           .where("STATUS", isEqualTo: 'CANCELLED')
           .get();
 
@@ -16178,6 +16161,37 @@ List<AllProductDetailsModel>allProductDetailsList=[];
       debugPrint("Error fetching cancelled deliveries: $e");
     }
   }
+
+  TextEditingController cancelledResponseCt = TextEditingController();
+  clearResponseController(){
+    cancelledResponseCt.clear();
+    notifyListeners();
+  }
+
+  updateCancelledResponse(String billId) async {
+    final prefs = await SharedPreferences.getInstance();
+    String loginUserId = prefs.getString('userId')??"";
+    String loginUserName = prefs.getString('userName')??"";
+    String loginPhoneNumber = prefs.getString('phoneNumber')??"";
+    db.collection("BILLS").doc(billId).set({
+      "RESPONSE_STATUS":"COMPLETED",
+      "CUSTOMER_RESPONSE":cancelledResponseCt.text,
+      "CUSTOMER_RESPONSE_UPDATE_BY":loginUserName,
+      "CUSTOMER_RESPONSE_UPDATE_PHONE":loginPhoneNumber,
+      "CUSTOMER_RESPONSE_UPDATE_ID":loginUserId,
+      "CUSTOMER_RESPONSE_UPDATE_DATE":FieldValue.serverTimestamp(),
+    },SetOptions(merge: true));
+    cancelledDeliveriesList.removeWhere((e) => e.billId == billId);
+    cancelledDeliveriesCount--;
+     notifyListeners();
+
+  }
+
+  bool hasNoApprovedServiceRequests(controller) {
+    return controller.approvedserviceRequests.isEmpty &&
+        cancelledDeliveriesCount ==0;
+  }
+
 
 }
 

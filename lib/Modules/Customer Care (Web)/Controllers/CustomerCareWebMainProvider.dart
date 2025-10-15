@@ -4189,10 +4189,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   /// Executes Algolia search with the given parameters
   Future<dynamic> _executeAlgoliaSearch(SearchForHits searchParams) async {
     return await _client.search(
-      searchMethodParams: SearchMethodParams(
-        requests: [searchParams],
-      ),
-    );
+        searchMethodParams: SearchMethodParams(
+          requests: [searchParams],
+        ),
+      );
   }
 
   /// Executes fallback search without filters
@@ -4206,7 +4206,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     );
 
     return await _client.search(
-      searchMethodParams: SearchMethodParams(
+          searchMethodParams: SearchMethodParams(
         requests: [fallbackParams],
       ),
     );
@@ -4373,12 +4373,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         filters.add('$variation:"$normalizedValue"');
       }
     } else if (containsSearchFields.contains(fieldName)) {
-      // Contains search fields (except STREET_NAME which uses query-only approach)
-      if (fieldName != 'STREET_NAME') {
-        for (final variation in fieldVariations) {
-          filters.add('$variation:*$normalizedValue*');
-        }
-      }
+      // Contains search fields - use query-only approach to avoid wildcard issues with spaces
+      // Don't add filters for contains search fields, let Algolia handle them through the query
+      // This prevents syntax errors with spaces in wildcard patterns like "*burj khaleefa*"
     } else {
       // Default exact matching
       for (final variation in fieldVariations) {
@@ -4467,8 +4464,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     };
     
     const containsSearchFields = {'CUSTOMER_NAME', 'BUILDING_NAME', 'STREET_NAME'};
-    
-    if (exactSearchFields.contains(fieldName)) {
+
+            if (exactSearchFields.contains(fieldName)) {
       return _isExactMatch(fieldName, fieldValue, searchValue);
     } else if (containsSearchFields.contains(fieldName)) {
       return _isContainsMatch(fieldValue, searchValue);
@@ -4483,8 +4480,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool _isExactMatch(String fieldName, String fieldValue, String searchValue) {
     final cleanFieldValue = fieldValue.trim();
     final cleanSearchValue = searchValue.trim();
-    
-    // Case-insensitive exact string match
+
+              // Case-insensitive exact string match
     bool matches = cleanFieldValue.toLowerCase() == cleanSearchValue.toLowerCase();
     
     _logSearch('Exact match check', 'DEBUG', {
@@ -4497,8 +4494,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'lowerSearchValue': cleanSearchValue.toLowerCase(),
       'exactMatch': matches,
     });
-    
-    // For numeric fields, also try numeric exact match
+
+              // For numeric fields, also try numeric exact match
     if (!matches && _isNumericField(fieldName)) {
       final numericFieldValue = cleanFieldValue.replaceAll(RegExp(r'[^0-9]'), '');
       final numericSearchValue = cleanSearchValue.replaceAll(RegExp(r'[^0-9]'), '');
@@ -4550,7 +4547,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         switch (fieldName) {
           case 'FLOOR':
             customerValue = customer.floor?.toLowerCase();
-            break;
+              break;
           case 'ROOM_NUMBER':
             customerValue = customer.roomNumber?.toLowerCase();
             break;
@@ -6675,6 +6672,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? selectedActivityRoutee;
   String? selectedActivityComplaintt;
 
+
+  // Additional filter variables
+  String? selectedChannelFilter;
+  String? selectedAgentFilter;
+
+  // Methods to set additional filter values
+  void setChannelFilter(String? channel) {
+    selectedChannelFilter = channel;
+    notifyListeners();
+  }
+
+  void setAgentFilter(String? agent) {
+    selectedAgentFilter = agent;
+    notifyListeners();
+  }
+
   void fetchActivityRegions() {
     db.collection("REGIONS").get().then((snapshot) {
       if (snapshot.docs.isNotEmpty) {
@@ -6972,6 +6985,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         isActivityFilterActive = true;
       }
 
+
+      if(selectedChannelFilter != null && selectedChannelFilter != "Channel" ){
+
+        baseQuery = baseQuery.where("SELECTED_CHANNEL", isEqualTo: selectedChannelFilter);
+        isActivityFilterActive = true;
+      }
+
+      if(selectedAgentFilter != null && selectedAgentFilter != "Agent" ){
+        print(selectedAgentFilter);
+        print("selectedAgentFilter");
+        baseQuery = baseQuery.where("ADDED_BY_NAME", isEqualTo: selectedAgentFilter);
+        isActivityFilterActive = true;
+      }
+
+
       if (selectedActivityRoute.value != null &&
           selectedActivityRoute.value!.isNotEmpty &&
           selectedActivityRoute.value != "Select Route") {
@@ -7063,6 +7091,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // Clear search text
     activitySearchController.clear();
     selectedActivityComplaint.value = null;
+    
+    // Reset additional filters
+    selectedChannelFilter = null;
+    selectedAgentFilter = null;
 
     // Reset pagination
     activityLastDocument = null;

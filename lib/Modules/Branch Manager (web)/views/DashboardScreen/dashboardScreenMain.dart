@@ -89,6 +89,8 @@ import '../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../Cashier(Web)/Views/credit_settlement_screen.dart';
 import '../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
+import '../../../Finance Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
 import '../../Branch Controller/branchProvider.dart';
 import '../../Providers/branch_manager_provider.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
@@ -120,6 +122,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
     BranchProvider branchController = Provider.of<BranchProvider>(context,listen: false);
+    final mainProvider = Provider.of<MainProvider>(context, listen: false);
+    final fmPro=  Provider.of<FinanaceManagerMainProvider>(context, listen: false);
     // final branchController = Provider.of<BranchProvider>(context);
     int index = sidebarProvider.selectedIndex;
     print(sidebarProvider.selectedIndex.toString()+' FRKFJRF ');
@@ -130,8 +134,15 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         break;
       case 2:
         break;
+      case 3:
+        branchController.updateSelectedSalesIndex(0);
+        bmSalesProvider.getSalesExcecutiveCount();
+        bmSalesProvider.getRegionWiseExcecutives('ACTIVE');
+        break;
       case 4:
-        bmSalesProvider.fetchBranchWiseSalesMan();
+        bmSalesProvider.getSalesManCount();
+        branchController.updateSelectedSalesmenBmIndex(0);
+        bmSalesProvider.fetchBranchWiseSalesMan('ACTIVE');
         break;
       case 6:
         CustomerCareWebMainProvider provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
@@ -141,6 +152,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         provider.refreshBmViewCustomers('ACTIVE');
         break;
         case 7:
+          bmSalesProvider.fetchRoutesByRegion();
         bmSalesProvider.getBranchAllNewCustomers();
         branchController.updateSelectedDriverBmIndex(0);
         branchProvider.getDriversForBm(widget.regionId, statusType: "ACTIVE");
@@ -162,7 +174,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         break;
       case 14:
         print("entered to 14 index");
-        final mainProvider = Provider.of<MainProvider>(context, listen: false);
+
         branchProvider.refreshVacationCustomerReport(mainProvider);
         break;
       case 13:
@@ -170,6 +182,13 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         branchProvider.clearDate('NEW CUSTOMER');
         branchProvider.fetchAllActivitiesNewCustomerCount();
         branchProvider.fetchBranchInitalActivities('NEW CUSTOMER');
+        break;
+      case 20:
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+        print('jdddddddddddddddddddd ${widget.regionId} ');
+        fmPro.fetchSalesCountAndAmountsByRegion(firstDate,endDate,widget.regionId);
         break;
       case 22:
         branchProvider.resetAndFetchPendingTaskProvider();
@@ -213,7 +232,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       existingcustomersBM(), //pending
       PendingTaskScreenCRMBM(),
       AgentScreen(),
-      DashboardScreenForAccInBM(),
+      StatsGrid(fromWhere: "BM",selectedDate: DateTime.now(),),
+      // DashboardScreenForAccInBM(),
       HeadCashierScreenBM(),
       SettlementreportBranch(),/// settlement report
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),

@@ -1,7 +1,9 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../Sales Executives/models/BranchExecutiveModel.dart';
 import '../Sales Men/models/BranchSalesManModel.dart';
 import '../Sales Men/models/NewCustomerModel.dart';
 
@@ -12,23 +14,26 @@ class BranchManagerSalesProvider extends ChangeNotifier{
   List<BranchSalesManModel> filterBranchWiseSalesManList=[];
 
   bool loaderBool=false;
-  Future<void> fetchBranchWiseSalesMan() async {
+  Future<void> fetchBranchWiseSalesMan(String status) async {
     branchWiseSalesManList.clear();
     filterBranchWiseSalesManList.clear();
     loaderBool=true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionID = prefs.getString('regionId').toString();
+    String region = prefs.getString('region').toString();
 
-    print(regionID+' JRRKRF ');
     final querySnapshot = await db
         .collection('STAFF_DETAILS')
         .where("STAFF_REGION_ID", isEqualTo: regionID)
         .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
+        .where("STATUS", isEqualTo: status)
         .get();
 
     if (querySnapshot.docs.isNotEmpty) {
       for (var element in querySnapshot.docs) {
+        print(element.id+' JRRKRF ');
+
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
         List<String> routes = [];
@@ -73,7 +78,73 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       loaderBool=false;
       print("✅ Salesmen fetched: ${branchWiseSalesManList.length}");
       notifyListeners();
+    }else{
+      loaderBool=false;
+      notifyListeners();
     }
+  }
+
+  void searchBranchSalesMan(String query) {
+    query = query.toLowerCase().trim();
+    print(' JRFR '+' KERFRMF '+query);
+    if (query.isEmpty) {
+      // If search is empty, show full list
+      filterBranchWiseSalesManList = List.from(branchWiseSalesManList);
+    } else {
+      filterBranchWiseSalesManList = branchWiseSalesManList.where((salesman) {
+        final name = salesman.staffName.toLowerCase();
+        final id = salesman.staffId.toLowerCase();
+        final phone = salesman.staffPhone.toLowerCase();
+        final empID = salesman.empID.toLowerCase();
+        final routes = salesman.routeNumber.map((r) => r.toLowerCase()).join(" ");
+
+        // Return true if query matches name, id, phone, or route numbers
+        return name.contains(query) ||
+            id.contains(query) ||
+            phone.contains(query) ||
+            empID.contains(query) ||
+            routes.contains(query);
+      }).toList();
+    }
+    notifyListeners();
+  }
+
+
+  Map<String, int> countMap = {
+    'ACTIVE': 0,
+    'VACATION': 0,
+    'LEAVE': 0,
+  };
+
+
+  Future<void> getSalesManCount() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('regionId') ?? '';
+
+
+    // Active Salesmen count
+    final activeQuery = await db
+        .collection('STAFF_DETAILS')
+        .where("STAFF_REGION_ID", isEqualTo: regionID)
+        .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
+        .where("STATUS", isEqualTo: 'ACTIVE')
+        .count()
+        .get();
+    countMap['ACTIVE'] = activeQuery.count??0;
+
+    // Vacation Salesmen count
+    final vacationQuery = await db
+        .collection('STAFF_DETAILS')
+        .where("STAFF_REGION_ID", isEqualTo: regionID)
+        .where("STAFF_JOB_ROLE", isEqualTo: 'Salesman')
+        .where("STATUS", isEqualTo: 'VACATION')
+        .count()
+        .get();
+    countMap['VACATION'] = vacationQuery.count??0;
+
+    notifyListeners();
+
+    print(countMap); // For debugging
   }
 
 
@@ -150,6 +221,46 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     notifyListeners();
   }
 
+  DateTime? _selectedFromDate;
+  DateTime? _selectedToDate;
+  DateTime? get selectedFromDate => _selectedFromDate;
+  DateTime? get selectedToDate => _selectedToDate;
+
+  String get formattedSelectedFromDate => _selectedFromDate != null
+      ? "${_selectedFromDate!.day}/${_selectedFromDate!.month}/${_selectedFromDate!.year}"
+      : "From Date";
+
+  String get formattedSelectedToDate => _selectedToDate != null
+      ? "${_selectedToDate!.day}/${_selectedToDate!.month}/${_selectedToDate!.year}"
+      : "To Date";
+
+  Future<void> selectFromDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedFromDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedToDate = pickedDate;
+      notifyListeners();
+    }
+  }
 
   List<NewCustomerModel> branchWiseNewCustomersList = [];
   List<NewCustomerModel> filterBranchWiseNewCustomersList = [];
@@ -181,23 +292,58 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       final prefs = await SharedPreferences.getInstance();
       String regionID = prefs.getString('regionId') ?? '';
 
-      // Fetch total count
-      final totalSnap = await db
+      Query baseQuery = db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionID)
-          .where('RECENTLY_ADDED', isEqualTo: 'YES')
-          .count()
-          .get();
+          .where('RECENTLY_ADDED', isEqualTo: 'YES');
 
+      // ✅ Apply route filter if selected
+      if (selectedActivityRoutee != null &&
+          selectedActivityRoutee!.isNotEmpty) {
+        baseQuery = baseQuery.where(
+            'ROUTE_NUMBER', isEqualTo: selectedActivityRoutee);
+        print("🛣 Filtering by route: ${selectedActivityRoutee}");
+      }
+
+      // ✅ Apply Added Type filter if selected
+      if (filterSelectedCategory != null &&
+          filterSelectedCategory!.isNotEmpty) {
+        baseQuery = baseQuery.where(
+            'ADDED_ADMIN_TYPE', isEqualTo: filterSelectedCategory);
+        print("🧑‍💼 Filtering by Added Type: ${filterSelectedCategory}");
+      }
+
+      // ✅ Apply date filter
+      if (_selectedFromDate != null && _selectedToDate == null) {
+        DateTime fromStart = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+        DateTime fromEnd = fromStart.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+        baseQuery = baseQuery
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(fromEnd));
+
+        print("📅 Filtering customers for date: $fromStart → $fromEnd");
+      } else if (_selectedFromDate != null && _selectedToDate != null) {
+        DateTime fromStart = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+        DateTime toEnd = DateTime(_selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59, 999);
+
+        baseQuery = baseQuery
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toEnd));
+
+        print("📅 Filtering customers from $fromStart → $toEnd");
+      } else {
+        print("📅 No date filters applied (fetching all new customers)");
+      }
+
+      // ✅ Fetch total count
+      final totalSnap = await baseQuery.count().get();
       int totalCount = totalSnap.count ?? 0;
       totalPages = (totalCount / limit).ceil();
-      print(totalPages.toString()+' LFKRMFKRLFRF ');
-      // Fetch first page
-      QuerySnapshot snapshot = await db
-          .collection('CUSTOMERS')
-          // .where('CUSTOMER_ID', isEqualTo: 'CT1759576254580')
-          .where('REGION_ID', isEqualTo: regionID)
-          .where('RECENTLY_ADDED', isEqualTo: 'YES')
+      print("$totalPages total pages found");
+
+      // ✅ Fetch first page
+      QuerySnapshot snapshot = await baseQuery
           .orderBy('ADDED_DATE', descending: true)
           .limit(limit)
           .get();
@@ -208,18 +354,18 @@ class BranchManagerSalesProvider extends ChangeNotifier{
         firstDocsOfEachPage = [snapshot.docs.first];
         currentPage = 1;
         isNextPageAvailable = snapshot.docs.length == limit;
-        _processCustomers(snapshot.docs);
+        await _processCustomers(snapshot.docs);
       } else {
         branchWiseNewCustomersList.clear();
         filterBranchWiseNewCustomersList.clear();
         totalPages = 1;
+        loaderBool = false;
+        notifyListeners();
       }
     } catch (e) {
       loaderBool = false;
       notifyListeners();
       print("🔥 Error fetching first page: $e");
-    } finally {
-
     }
   }
 
@@ -246,65 +392,91 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     DateTime secondLastWeekStart = lastWeekStart.subtract(Duration(days: 7));
     DateTime secondLastWeekEnd = weekSaturday(secondLastWeekStart);
 
-    // Function to get sum of bottles for a customer in a given week
-    Future<int> getBottleSum(DateTime start, DateTime end, String customerId) async {
-      try {
-        final querySnap = await db
-            .collection('BILLS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start.toUtc()))
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end.toUtc()))
-            .get();
+    try {
+      // Extract all customer IDs
+      List<String> customerIds = docs
+          .map((doc) => (doc.data() as Map<String, dynamic>)['CUSTOMER_ID'] as String? ?? '')
+          .where((id) => id.isNotEmpty)
+          .cast<String>()
+          .toList();
 
-        int sum = 0;
-        for (var bill in querySnap.docs) {
-          final billData = bill.data() as Map<String, dynamic>;
-          sum += (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        }
-
-        return sum;
-      } catch (e, s) {
-        print("Error in getBottleSum: $e");
-        print(s);
-        return 0;
+      if (customerIds.isEmpty) {
+        branchWiseNewCustomersList.clear();
+        filterBranchWiseNewCustomersList.clear();
+        loaderBool = false;
+        notifyListeners();
+        return;
       }
+
+      // 🚀 Fetch ALL bills for all customers in ONE query (with date range)
+      final allBillsSnap = await db
+          .collection('BILLS')
+          .where('CUSTOMER_ID', whereIn: customerIds)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(secondLastWeekStart.toUtc()))
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(thisWeekEnd.toUtc()))
+          .get();
+
+      // 🗂️ Group bills by customer ID and week
+      final billsByCustomer = <String, Map<String, int>>{};
+
+      for (var doc in allBillsSnap.docs) {
+        final billData = doc.data() as Map<String, dynamic>;
+        final customerId = billData['CUSTOMER_ID'] ?? '';
+        final addedDate = (billData['ADDED_BY_DATE'] as Timestamp).toDate();
+        final bottles = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+
+        if (customerId.isNotEmpty) {
+          billsByCustomer.putIfAbsent(customerId, () => {'week1': 0, 'week2': 0, 'week3': 0});
+
+          // Categorize by week
+          if (addedDate.isAfter(thisWeekStart) && addedDate.isBefore(thisWeekEnd)) {
+            billsByCustomer[customerId]!['week1'] = (billsByCustomer[customerId]!['week1'] ?? 0) + bottles;
+          } else if (addedDate.isAfter(lastWeekStart) && addedDate.isBefore(lastWeekEnd)) {
+            billsByCustomer[customerId]!['week2'] = (billsByCustomer[customerId]!['week2'] ?? 0) + bottles;
+          } else if (addedDate.isAfter(secondLastWeekStart) && addedDate.isBefore(secondLastWeekEnd)) {
+            billsByCustomer[customerId]!['week3'] = (billsByCustomer[customerId]!['week3'] ?? 0) + bottles;
+          }
+        }
+      }
+
+      // ✅ Process customers with pre-calculated data
+      for (var doc in docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final customerId = data['CUSTOMER_ID'] ?? '';
+        final weekData = billsByCustomer[customerId] ?? {'week1': 0, 'week2': 0, 'week3': 0};
+
+        branchWiseNewCustomersList.add(
+          NewCustomerModel(
+            customerId,
+            data['CUSTOMER_NAME'] ?? '',
+            data['ROUTE_NUMBER'] ?? '',
+            (data['ADDED_DATE'] != null) ? (data['ADDED_DATE'] as Timestamp).toDate() : DateTime.now(),
+            data['ADDED_BY_NAME'] ?? '',
+            (data['FIVE_GALLON_BOTTLE'] != null ? (data['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0) : 0).toInt(),
+            (data['DSR_BOTTLES'] ?? 0).toInt(),
+            weekData['week1'].toString(),
+            weekData['week2'].toString(),
+            weekData['week3'].toString(),
+          ),
+        );
+      }
+
+      filterBranchWiseNewCustomersList = List.from(branchWiseNewCustomersList);
+      loaderBool = false;
+      notifyListeners();
+      print("✅ Processed ${branchWiseNewCustomersList.length} customers with data");
+
+    } catch (e, s) {
+      print("🔥 Error in _processCustomers: $e");
+      print(s);
+      loaderBool = false;
+      notifyListeners();
     }
-
-    // Process each customer
-    for (var doc in docs) {
-      final data = doc.data() as Map<String, dynamic>;
-      final customerId = data['CUSTOMER_ID'] ?? '';
-
-      // Fetch sums for the three weeks
-      int thisWeekSum = await getBottleSum(thisWeekStart, thisWeekEnd, customerId);
-      int lastWeekSum = await getBottleSum(lastWeekStart, lastWeekEnd, customerId);
-      int secondLastWeekSum = await getBottleSum(secondLastWeekStart, secondLastWeekEnd, customerId);
-
-      // Add customer to the list once
-      branchWiseNewCustomersList.add(
-        NewCustomerModel(
-          customerId,
-          data['CUSTOMER_NAME'] ?? '',
-          data['ROUTE_NUMBER'] ?? '',
-          (data['ADDED_DATE'] != null) ? (data['ADDED_DATE'] as Timestamp).toDate() : DateTime.now(),
-          data['ADDED_BY_NAME'] ?? '',
-          (data['FIVE_GALLON_BOTTLE'] != null ? (data['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0) : 0).toInt(),
-          (data['DSR_BOTTLES'] ?? 0).toInt(),
-          thisWeekSum.toString(),
-          lastWeekSum.toString(),
-          secondLastWeekSum.toString(),
-        ),
-      );
-    }
-
-    filterBranchWiseNewCustomersList = List.from(branchWiseNewCustomersList);
-    loaderBool = false;
-    notifyListeners();
   }
 
 
   Future<void> fetchPage(int pageIndex) async {
-    if (loaderBool) return; // prevent double fetch
+    if (loaderBool) return;
     loaderBool = true;
     notifyListeners();
 
@@ -312,20 +484,50 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       final prefs = await SharedPreferences.getInstance();
       String regionID = prefs.getString('regionId') ?? '';
 
-      // Skip if out of bounds
       if (pageIndex < 1 || pageIndex > totalPages) return;
 
       Query baseQuery = db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionID)
-          .where('RECENTLY_ADDED', isEqualTo: 'YES')
-          .orderBy('ADDED_DATE', descending: true)
-          .limit(limit);
+          .where('RECENTLY_ADDED', isEqualTo: 'YES');
+
+      // ✅ Route filter
+      if (selectedActivityRoutee != null &&
+          selectedActivityRoutee!.isNotEmpty) {
+        baseQuery =
+            baseQuery.where('ROUTE_NUMBER', isEqualTo: selectedActivityRoutee);
+      }
+
+      // ✅ Added Type filter
+      if (filterSelectedCategory != null &&
+          filterSelectedCategory!.isNotEmpty) {
+        baseQuery = baseQuery.where(
+            'ADDED_ADMIN_TYPE', isEqualTo: filterSelectedCategory);
+      }
+
+      // ✅ Date filter
+      if (_selectedFromDate != null && _selectedToDate == null) {
+        DateTime fromStart = DateTime(
+            _selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+        DateTime fromEnd = fromStart.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        baseQuery = baseQuery
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: fromStart)
+            .where('ADDED_DATE', isLessThanOrEqualTo: fromEnd);
+      } else if (_selectedFromDate != null && _selectedToDate != null) {
+        DateTime fromStart = DateTime(
+            _selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day);
+        DateTime toEnd = DateTime(
+            _selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59, 999);
+        baseQuery = baseQuery
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromStart))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toEnd));
+      }
+
+      // Order and limit
+      baseQuery = baseQuery.orderBy('ADDED_DATE', descending: true).limit(limit);
 
       QuerySnapshot snapshot;
-
       if (pageIndex > currentPage) {
-        // Next page
         if (lastDocument != null) {
           snapshot = await baseQuery.startAfterDocument(lastDocument!).get();
           if (snapshot.docs.isNotEmpty) {
@@ -333,14 +535,13 @@ class BranchManagerSalesProvider extends ChangeNotifier{
             firstDocsOfEachPage.add(snapshot.docs.first);
             firstDocument = snapshot.docs.first;
             lastDocument = snapshot.docs.last;
-            await _processCustomers(snapshot.docs); // ✅ await here
+            await _processCustomers(snapshot.docs);
             isNextPageAvailable = snapshot.docs.length == limit;
           } else {
             isNextPageAvailable = false;
           }
         }
       } else if (pageIndex < currentPage) {
-        // Previous page
         int prevIndex = pageIndex - 1;
         if (prevIndex >= 0 && prevIndex < firstDocsOfEachPage.length) {
           DocumentSnapshot startDoc = firstDocsOfEachPage[prevIndex];
@@ -349,7 +550,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
             currentPage = pageIndex;
             firstDocument = snapshot.docs.first;
             lastDocument = snapshot.docs.last;
-            await _processCustomers(snapshot.docs); // ✅ await here
+            await _processCustomers(snapshot.docs);
             isNextPageAvailable = (pageIndex < totalPages);
           }
         }
@@ -363,6 +564,169 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
   }
 
+  clearFilterNewCustomers(){
+    filterSelectedCategory=null;
+    selectedAddedType.value=null;
+    selectedActivityRoutee=null;
+    selectedActivityRoute.value=null;
+    _selectedToDate=null;
+    _selectedFromDate=null;
+    getBranchAllNewCustomers();
+    notifyListeners();
+  }
+
+  String? selectedActivityRoutee;
+  String? selectedCategory;
+  List<String> routeList = [];
+  ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
+
+  ValueNotifier<String?> selectedAddedType = ValueNotifier<String?>(null);
+  String? filterSelectedCategory ;
+
+  Future<void> fetchRoutesByRegion() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionName = prefs.getString('region').toString();
+    if (regionName.isEmpty) {
+      print("No region selected, no routes to display");
+      return;
+    }
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
+
+      routeList.clear();
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc.data()["ROUTE_NO"];
+        routeList.add(routeNo);
+      }
+
+      print("Routes for region $regionName: $routeList");
+      // Reset the selected route to avoid inconsistencies
+      selectedActivityRoute.value = null;
+      notifyListeners(); // Update the UI
+    } catch (e) {
+      print("Error fetching routes for region $regionName: $e");
+    }
+  }
+
+  List<BranchWiseExcecutiveModel> branchWiseExcecutivesList=[];
+  List<BranchWiseExcecutiveModel> filterBranchWiseExcecutivesList=[];
+
+  bool excecutiveLoader = false;
+  Future<void> getRegionWiseExcecutives(String status) async {
+    branchWiseExcecutivesList.clear();
+    filterBranchWiseExcecutivesList.clear();
+    excecutiveLoader = true;
+    notifyListeners();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('regionId').toString();
+    try {
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_REGION_ID', isEqualTo: regionID)
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .where('STATUS', isEqualTo: status) // ✅ Only active executives
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        String routeNo = '';
+        if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'].isNotEmpty) {
+          routeNo = (data['STAFF_ROUTE'] as List).join(', ');
+        }
+
+        print(doc.id+' RFNRKFJRF ');
+        branchWiseExcecutivesList.add(
+          BranchWiseExcecutiveModel(
+            doc.id,
+            data['STAFF_NAME'] ?? '',
+            data['STAFF_EMPLOYEE_ID'] ?? '',
+            data['STAFF_PHONE_NUMBER'] ?? '',
+            routeNo,
+            data['STAFF_EMIRATES_ID'] ?? '',
+            base64Image: data['STAFF_IMAGE_BASE64'] ?? '', // ✅ added this
+          ),
+        );
+
+      }
+
+      // Set the filtered list to full initially
+      filterBranchWiseExcecutivesList = List.from(branchWiseExcecutivesList);
+      excecutiveLoader = false;
+      notifyListeners();
+    } catch (e) {
+      excecutiveLoader = false;
+      notifyListeners();
+      print("Error fetching executives: $e");
+    }
+  }
+
+
+  Map<String, int> salesExecutiveCountBranchWiseMap = {
+    'ACTIVE': 0,
+    'VACATION': 0,
+  };
+
+
+  Future<void> getSalesExcecutiveCount() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('regionId') ?? '';
+
+
+    // Active Salesmen count
+    final activeQuery = await db
+        .collection('STAFF_DETAILS')
+        .where('STAFF_REGION_ID', isEqualTo: regionID)
+        .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+        .where("STATUS", isEqualTo: 'ACTIVE')
+        .count()
+        .get();
+    salesExecutiveCountBranchWiseMap['ACTIVE'] = activeQuery.count??0;
+
+    // Vacation Salesmen count
+    final vacationQuery = await db
+        .collection('STAFF_DETAILS')
+        .where('STAFF_REGION_ID', isEqualTo: regionID)
+        .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+        .where("STATUS", isEqualTo: 'VACATION')
+        .count()
+        .get();
+    salesExecutiveCountBranchWiseMap['VACATION'] = vacationQuery.count??0;
+
+    notifyListeners();
+
+    print(salesExecutiveCountBranchWiseMap); // For debugging
+  }
+
+  void searchBranchWiseExecutives(String query) {
+    if (query.isEmpty) {
+      filterBranchWiseExcecutivesList = List.from(branchWiseExcecutivesList);
+    } else {
+      final lowerQuery = query.toLowerCase();
+
+      filterBranchWiseExcecutivesList = branchWiseExcecutivesList.where((exec) {
+        final nameMatch = exec.name.toLowerCase().contains(lowerQuery);
+        final empIDMatch = exec.empID.toLowerCase().contains(lowerQuery);
+        final phoneMatch = exec.phoneNumber.toLowerCase().contains(lowerQuery);
+        final routeMatch = exec.routeNo.toLowerCase().contains(lowerQuery);
+        final emiratesMatch = exec.emiratesID.toLowerCase().contains(lowerQuery);
+
+        return nameMatch || empIDMatch || phoneMatch || routeMatch || emiratesMatch;
+      }).toList();
+    }
+
+    notifyListeners(); // only if this is inside a ChangeNotifier
+  }
+
+  late BranchWiseExcecutiveModel bmSalesExcecutiveData;
+
+  void setBMSelectedExcecutiveData(BranchWiseExcecutiveModel data){
+    bmSalesExcecutiveData=data;
+    notifyListeners();
+  }
 
 
 }

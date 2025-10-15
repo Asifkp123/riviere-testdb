@@ -8,6 +8,7 @@ import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../Branch Controller/branchProvider.dart';
+import '../Provider/branchManager_sales_provider.dart';
 import 'Widgets/salesManActiveList.dart';
 import 'Widgets/salesManLeaveList.dart';
 import 'Widgets/salesManVacationList.dart';
@@ -79,15 +80,15 @@ class SalesMenToggle extends StatelessWidget {
                                           count: 50,
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: _buildToggleButton(
-                                          context,
-                                          2,
-                                          'Leave',
-                                          count: 50,
-                                        ),
-                                      ),
+                                      // const SizedBox(width: 8),
+                                      // Expanded(
+                                      //   child: _buildToggleButton(
+                                      //     context,
+                                      //     2,
+                                      //     'Leave',
+                                      //     count: 50,
+                                      //   ),
+                                      // ),
                                     ],
                                   ),
                                 ),
@@ -95,31 +96,38 @@ class SalesMenToggle extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: Container(
-                                height: height / 15,
-                                decoration: BoxDecoration(
-                                  color: Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: Color(0xFF9B9B9B).withOpacity(0.20),
-                                  ),
-                                ),
-                                child: TextField(
-                                  decoration: InputDecoration(
-                                    prefixIcon: Icon(Icons.search,
-                                        color: grey9B9B, size: 20),
-                                    hintText: "Search Name, EMP ID",
-                                    hintStyle: TextStyle(
-                                        color: grey9B9B, fontSize: 14),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        vertical: 0, horizontal: 16),
-                                    alignLabelWithHint: true,
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(30),
-                                      borderSide: BorderSide.none,
+                              child: Consumer<BranchManagerSalesProvider>(
+                                builder: (context,value,child) {
+                                  return Container(
+                                    height: height / 15,
+                                    decoration: BoxDecoration(
+                                      color: Colors.transparent,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: Color(0xFF9B9B9B).withOpacity(0.20),
+                                      ),
                                     ),
-                                  ),
-                                ),
+                                    child: TextField(
+                                      onChanged: (txt){
+                                        value.searchBranchSalesMan(txt);
+                                      },
+                                      decoration: InputDecoration(
+                                        prefixIcon: Icon(Icons.search,
+                                            color: grey9B9B, size: 20),
+                                        hintText: "Search Name, EMP ID",
+                                        hintStyle: TextStyle(
+                                            color: grey9B9B, fontSize: 14),
+                                        contentPadding: const EdgeInsets.symmetric(
+                                            vertical: 0, horizontal: 16),
+                                        alignLabelWithHint: true,
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(30),
+                                          borderSide: BorderSide.none,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }
                               ),
                             ),
                           ],
@@ -141,9 +149,10 @@ class SalesMenToggle extends StatelessWidget {
                           if (selectedIndex == 0) {
                             return SalesMenBuildActiveGrid(context);
                           } else if (selectedIndex == 1) {
-                            return SalesMenbuildVacationGrid(context);
+                            return SalesMenBuildActiveGrid(context);
+                            // return SalesMenbuildVacationGrid(context);
                           } else if (selectedIndex == 2) {
-                            return SalesMenbuildLeaveGrid(context);
+                            // return SalesMenbuildLeaveGrid(context);
                           }
                           return const SizedBox();
                         }),
@@ -163,10 +172,14 @@ class SalesMenToggle extends StatelessWidget {
       {int? count}) {
     final branchController = Provider.of<BranchProvider>(context);
     final isSelected = branchController.selectedSalesmenBmIndex == index;
-
+    BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
+        context, listen: false);
     return GestureDetector(
       onTap: () {
         branchController.updateSelectedSalesmenBmIndex(index);
+        String status=_getStatusFromText(text);
+        bmSalesProvider.fetchBranchWiseSalesMan(status);
+
       },
       child: Container(
         height: 37,
@@ -186,31 +199,44 @@ class SalesMenToggle extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                   fontSize: 14),
             ),
-            if (count != null) ...[
+
               const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? Colors.white.withOpacity(0.2)
-                      : Colors.grey[300],
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  count.toString(),
-                  style: TextStyle(
-                    color: isSelected ? Colors.white : Colors.black,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+              Consumer<BranchManagerSalesProvider>(
+                builder: (context,value,child) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? Colors.white.withOpacity(0.2)
+                          : Colors.grey[300],
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      value.countMap[_getStatusFromText(text)].toString(),
+                      style: TextStyle(
+                        color: isSelected ? Colors.white : Colors.black,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  );
+                }
               ),
-            ],
           ],
         ),
       ),
     );
+  }
+}
+String _getStatusFromText(String text) {
+  switch (text) {
+    case 'Active':
+      return 'ACTIVE';
+    case 'Vacation':
+      return 'VACATION';
+    default:
+      return 'ACTIVE';
   }
 }

@@ -9,6 +9,7 @@ import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
+import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/customerCardWidget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -38,8 +39,12 @@ class CancelledDeliveriesScreen extends StatelessWidget {
                   itemBuilder: (BuildContext context,int index){
                     var items=salesExPro.cancelledDeliveriesList[index];
                     return   InkWell(
-                      onTap: (){
-                        callNext(CancelledDeliveryDetailsScreen(), context);
+                      onTap: () async {
+                        final mainProvider = Provider.of<MainProvider>(context, listen: false);
+                        mainProvider.toggleDismiss();
+                       await  salesExPro.weeklyAverageConsumption(items.customerId);
+                         salesExPro.clearResponseController();
+                        callNext(CancelledDeliveryDetailsScreen(customerData: items,), context);
                       },
                       child: Padding(
                         padding: const EdgeInsets.only(bottom: 10),

@@ -2154,68 +2154,96 @@ class AdminProvider with ChangeNotifier {
     return text[0].toUpperCase() + text.substring(1);
   }
 
-  void addBuildings() {
-    // get RegionId............
-    String regionId = '';
-    for (RegionModel region in regionModelList) {
-      if (region.regionName == _selectedBuildingRegion) {
-        // Updated to use _selectedBuildingRegion
-        regionId = region.regionId;
-        break;
-      }
-    }
+  bool addBuildingLoader = false;
 
-    // Validate required fields..
-
-    if (_selectedBuildingRegion.isEmpty ||
-        _selectedBuildingRoute.isEmpty ||
-        _selectedBuildingLocation.isEmpty) {
-      print("Region, route and location are required");
-      return;
-    }
-
-    String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
-    Map<String, dynamic> addBuildings = {
-      "BUILDING_ID": buildingId,
-      "REGION": _selectedBuildingRegion,
-      "REGION_ID": regionId,
-      "ROUTE_NUMBER": _selectedBuildingRoute,
-      "LOCATION": _selectedBuildingLocation,
-      "BUILDING_NAME": buildingNameController.text,
-      "BUILDING_NAME":
-          capitalizeFirstLetter(buildingNameController.text.trim()),
-      "LATITUDE": double.tryParse(buildingLatitudeController.text) ?? 0.0,
-      "LONGITUDE": double.tryParse(buildingLongitudeController.text) ?? 0.0,
-      "STREET_NAME": buildingStreetNameController.text,
-      "ADDED_BY": "Admin",
-      "ADDED_DATE": DateTime.now(),
-      "SECTION": selectedSection
-    };
-
-    // Add to local list first for immediate UI update
-    buldingDetailsList.insert(
-      0,
-      BuildingsDetails(
-          buildingId,
-          _selectedBuildingRegion,
-          regionId,
-          buildingNameController.text,
-          buildingNumberController.text,
-          double.tryParse(buildingLatitudeController.text) ?? 0.0,
-          double.tryParse(buildingLongitudeController.text) ?? 0.0,
-          buildingStreetNameController.text,
-          _selectedBuildingRoute,
-          _selectedBuildingLocation,
-          ""),
-    );
-
-    // Then save to Firebase
-    db
-        .collection("BUILDINGS")
-        .doc(buildingId)
-        .set(addBuildings, SetOptions(merge: true));
-
+  void addBuildings(BuildContext context) {
+    addBuildingLoader = true;
     notifyListeners();
+    try {
+      // get RegionId............
+      String regionId = '';
+      for (RegionModel region in regionModelList) {
+        if (region.regionName == _selectedBuildingRegion) {
+          // Updated to use _selectedBuildingRegion
+          regionId = region.regionId;
+          break;
+        }
+      }
+
+      // Validate required fields..
+
+      if (_selectedBuildingRegion.isEmpty ||
+          _selectedBuildingRoute.isEmpty ||
+          _selectedBuildingLocation.isEmpty) {
+        print("Region, route and location are required");
+        return;
+      }
+
+      String buildingId = DateTime
+          .now()
+          .millisecondsSinceEpoch
+          .toString();
+      Map<String, dynamic> addBuildings = {
+        "BUILDING_ID": buildingId,
+        "REGION": _selectedBuildingRegion,
+        "REGION_ID": regionId,
+        "ROUTE_NUMBER": _selectedBuildingRoute,
+        "LOCATION": _selectedBuildingLocation,
+        "BUILDING_NUMBER": buildingNumberController.text,
+        "BUILDING_NAME":
+        capitalizeFirstLetter(buildingNameController.text.trim()),
+        "LATITUDE": double.tryParse(buildingLatitudeController.text) ?? 0.0,
+        "LONGITUDE": double.tryParse(buildingLongitudeController.text) ?? 0.0,
+        "STREET_NAME": buildingStreetNameController.text,
+        "ADDED_BY": "Admin",
+        "ADDED_DATE": DateTime.now(),
+        "SECTION": selectedSection
+      };
+
+      // Add to local list first for immediate UI update
+      filteredBuildingDetailsList.insert(
+        0,
+        BuildingsDetails(
+            buildingId,
+            _selectedBuildingRegion,
+            regionId,
+            buildingNameController.text,
+            buildingNumberController.text,
+            double.tryParse(buildingLatitudeController.text) ?? 0.0,
+            double.tryParse(buildingLongitudeController.text) ?? 0.0,
+            buildingStreetNameController.text,
+            _selectedBuildingRoute,
+            _selectedBuildingLocation,
+            ""),
+      );
+
+      // Then save to Firebase
+      db
+          .collection("BUILDINGS")
+          .doc(buildingId)
+          .set(addBuildings, SetOptions(merge: true));
+
+      clearBuildingValues();
+      back(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Building successfully added'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      addBuildingLoader = false;
+      notifyListeners();
+    }
+    catch(e){
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('failed To Add Building'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      addBuildingLoader = false;
+      notifyListeners();
+    }
   }
 
   void addBuildingsFromRoute(String regionId, regionName, routeName) {
@@ -2235,7 +2263,7 @@ class AdminProvider with ChangeNotifier {
     };
 
     // Add to local list first for immediate UI update
-    buldingDetailsList.insert(
+    buildingDetailsList.insert(
       0,
       BuildingsDetails(
           buildingId,
@@ -2262,22 +2290,23 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> getBuildingDetailsRoutes(String routeno) async {
     print("sdhfsjdhfjshdnj" + routeno);
-    buldingDetailsList.clear();
+    buildingDetailsList.clear();
 
     var datas = await db
         .collection("BUILDINGS")
         .where("ROUTE_NUMBER", isEqualTo: routeno)
+        .orderBy("ADDED_DATE", descending: true)
         .get();
 
     if (datas.docs.isNotEmpty) {
-      buldingDetailsList.clear();
+      buildingDetailsList.clear();
 
       for (var element in datas.docs) {
         Map<String, dynamic> map = element.data();
 
         buildingId = map["BUILDING_ID"];
 
-        buldingDetailsList.add(BuildingsDetails(
+        buildingDetailsList.add(BuildingsDetails(
           map["BUILDING_ID"] ?? '',
           map["REGION"] ?? '',
           map["REGION_ID"] ?? '',
@@ -2291,7 +2320,7 @@ class AdminProvider with ChangeNotifier {
           map["SECTION"] ?? '',
         ));
       }
-      print("8743hkghkjhgskhkshkjhsk" + buldingDetailsList.length.toString());
+      print("8743hkghkjhgskhkshkjhsk" + buildingDetailsList.length.toString());
       notifyListeners();
     }
   }
@@ -2301,6 +2330,7 @@ class AdminProvider with ChangeNotifier {
     _selectedBuildingRegion = '';
     _selectedBuildingRoute = '';
     _selectedBuildingLocation = '';
+    selectedSection = '';
     buildingNameController.clear();
     buildingNumberController.clear();
     buildingLatitudeController.clear();
@@ -2312,15 +2342,15 @@ class AdminProvider with ChangeNotifier {
   // Get Building Details........
 
   String? buildingId;
-  List<BuildingsDetails> buldingDetailsList = [];
-  List<BuildingsDetails> _filteredbuldingDetailsList = [];
+  List<BuildingsDetails> buildingDetailsList = [];
+  List<BuildingsDetails> filteredBuildingDetailsList = [];
 
   void setSelectedBuildingRegions(String region, BuildContext context) {
     _selectedRegions = region;
     filteredRoutes = getRouteNumbers(context, region);
     selectedBuildRoute = ""; // Reset selected route when region changes
     print(_selectedRegions + "region name");
-    print(filteredbuldingDetailsList.length.toString() + "countddd name");
+    print(filteredBuildingDetailsList.length.toString() + "countddd name");
     notifyListeners();
   }
 
@@ -2331,8 +2361,8 @@ class AdminProvider with ChangeNotifier {
 
   void setSelectedBuildRoute(String route) {
     selectedBuildRoute = route;
+    searchBuilding();
     notifyListeners();
-    print("Selected Route Updated: $selectedBuildRoute");
   }
 
   void setSelectedBuildRoutes(String route) {
@@ -2341,14 +2371,13 @@ class AdminProvider with ChangeNotifier {
 
   // Update searchLocations to maintain proper filtering
   void searchBuilding() {
-    _filteredbuldingDetailsList = buldingDetailsList.where((building) {
-      bool matchesRegion = _selectedRegions == "All" ||
-          building.buldingRegion == _selectedRegions;
+    filteredBuildingDetailsList = buildingDetailsList.where((building) {
+      bool matchesRegion = _selectedRegions == "All" || building.buldingRegion == _selectedRegions;
       bool matchesRoute =
           selectedBuildRoute.isEmpty || building.route == selectedBuildRoute;
       return matchesRegion && matchesRoute;
     }).toList();
-
+    updateRegionCounts();
     notifyListeners();
   }
 
@@ -2362,63 +2391,85 @@ class AdminProvider with ChangeNotifier {
     filteredRoutes = [];
 
     // Filter locations based on the selected region
-    _filteredbuldingDetailsList = buldingDetailsList
+    filteredBuildingDetailsList = buildingDetailsList
         .where((building) => building.buldingRegion == _selectedRegions)
         .toList();
 
     notifyListeners();
+    getBuildingDetails();
     print(
         "After reset: $_selectedRegions, $selectedBuildRoute, ${filteredRoutes.length}");
   }
 
-// Initialize the filtered list with all locations
-  void initializeBuildingFilteredList() {
-    if (_filteredbuldingDetailsList.isEmpty) {
-      _filteredbuldingDetailsList = List.from(buldingDetailsList);
+  void updateRegionCounts() {
+    buildingRegionCounts.clear();
+
+    for (var building in filteredBuildingDetailsList) {
+      final region = building.buldingRegion;
+      if (region.isNotEmpty) {
+        buildingRegionCounts[region] = (buildingRegionCounts[region] ?? 0) + 1;
+      }
     }
+
+    notifyListeners();
   }
+
+
+// Initialize the filtered list with all locations
+//   void initializeBuildingFilteredList() {
+//     if (_filteredbuldingDetailsList.isEmpty) {
+//       _filteredbuldingDetailsList = List.from(buldingDetailsList);
+//     }
+//   }
 
 // Getter for the filtered list
-  List<BuildingsDetails> get filteredbuldingDetailsList {
-    // Initialize if empty
-    if (_filteredbuldingDetailsList.isEmpty) {
-      initializeBuildingFilteredList();
-    }
-    return _filteredbuldingDetailsList;
-  }
+//   List<BuildingsDetails> get filteredbuldingDetailsList {
+//     // Initialize if empty
+//     if (_filteredbuldingDetailsList.isEmpty) {
+//       initializeBuildingFilteredList();
+//     }
+//     return _filteredbuldingDetailsList;
+//   }
 
-  int get selectedBuildigRegionCount {
-    if (_selectedRegions == "All") {
-      return buldingDetailsList.length;
-    }
-    return regionCounts[_selectedRegions] ?? 0;
-  }
+  // int get selectedBuildigRegionCount {
+  //   if (_selectedRegions == "All") {
+  //     return buldingDetailsList.length;
+  //   }
+  //   return regionCounts[_selectedRegions] ?? 0;
+  // }
 
   ///-----Get Count for Each Region
-  Map<String, int> get buildingregionCounts {
-    Map<String, int> countMap = {};
-    for (var building in buldingDetailsList) {
-      countMap[building.buldingRegion] =
-          (countMap[building.buldingRegion] ?? 0) + 1;
-    }
-    return countMap;
-  }
+  // Map<String, int> get buildingregionCounts {
+  //   Map<String, int> countMap = {};
+  //   for (var building in buldingDetailsList) {
+  //     countMap[building.buldingRegion] =
+  //         (countMap[building.buldingRegion] ?? 0) + 1;
+  //   }
+  //   return countMap;
+  // }
 
+
+  Map<String, int> buildingRegionCounts = {};
+
+  bool listBuildingDetailsLoader = false;
   Future<void> getBuildingDetails() async {
+    listBuildingDetailsLoader = true;
+    notifyListeners();
+    try{
     var datas = await db
         .collection("BUILDINGS")
         .orderBy("ADDED_DATE", descending: true)
         .get();
 
     if (datas.docs.isNotEmpty) {
-      buldingDetailsList.clear();
+      buildingDetailsList.clear();
 
       for (var element in datas.docs) {
         Map<String, dynamic> map = element.data();
 
         buildingId = map["BUILDING_ID"];
 
-        buldingDetailsList.add(BuildingsDetails(
+        buildingDetailsList.add(BuildingsDetails(
           map["BUILDING_ID"] ?? '',
           map["REGION"] ?? '',
           map["REGION_ID"] ?? '',
@@ -2432,13 +2483,24 @@ class AdminProvider with ChangeNotifier {
           map["SECTION"] ?? '',
         ));
       }
+      filteredBuildingDetailsList = List.from(buildingDetailsList);
+      updateRegionCounts();
+      listBuildingDetailsLoader = false;
+      notifyListeners();
+    }
+    }
+    catch(e){
+      listBuildingDetailsLoader = false;
       notifyListeners();
     }
   }
 
+
 // Edit Buildign Details..................
 
   Future<void> editBuilding(String buildingId) async {
+    addBuildingLoader = true;
+    notifyListeners();
     try {
       // Basic validation
       if (buildingNameController.text.isEmpty ||
@@ -2481,9 +2543,9 @@ class AdminProvider with ChangeNotifier {
 
       // Update local list after successful Firestore update
       final index =
-          buldingDetailsList.indexWhere((b) => b.buildingId == buildingId);
+      filteredBuildingDetailsList.indexWhere((b) => b.buildingId == buildingId);
       if (index != -1) {
-        buldingDetailsList[index] = BuildingsDetails(
+        filteredBuildingDetailsList[index] = BuildingsDetails(
             buildingId,
             _selectedBuildingRegion,
             region.regionId,
@@ -2509,42 +2571,78 @@ class AdminProvider with ChangeNotifier {
         "EDITED_TIME": DateTime.now(),
       });
 
-      notifyListeners();
+      // notifyListeners();
     } catch (error) {
       print("Error updating building: $error");
       rethrow;
     }
+    addBuildingLoader = false;
+    notifyListeners();
   }
+
+  bool deleteBuildingsLoader = false;
+
+  Future<void> deletedBuildings(String buildingId, BuildContext context) async {
+    deleteBuildingsLoader = true;
+    notifyListeners();
+    final buildingDoc = await db.collection("BUILDINGS").doc(buildingId).get();
+
+    if (!buildingDoc.exists) return;
+
+    final buildingData = buildingDoc.data()!;
+
+    await db.collection("DELETED_BUILDINGS").doc(buildingId).set({
+      ...buildingData,
+      "DELETED_BY": "",
+      "DELETED_TIME": DateTime.now(),
+    });
+
+    await db.collection("BUILDINGS").doc(buildingId).delete();
+
+    filteredBuildingDetailsList.removeWhere((b) => b.buildingId == buildingId);
+    deleteBuildingsLoader = false;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("Deleted Successfully"),
+        backgroundColor: Colors.red,
+      ),
+    );
+    notifyListeners();
+    back(context);
+
+  }
+
 
 // DeletedBuildings Collection.........
 
-  Future<void> deletedBuildings(String buildingId, BuildContext context) async {
-    var buildingDoc = await db.collection("BUILDINGS").doc(buildingId).get();
-
-    if (buildingDoc.exists) {
-      Map<String, dynamic> buildingData = buildingDoc.data()!;
-      Future.microtask(() {
-        db.collection("DELETED_BUILDINGS").doc(buildingId).set({
-          ...buildingData,
-          "DELETED_BY": "",
-          "DELETED_TIME": DateTime.now(),
-        });
-      });
-
-      // delete function
-      int index =
-          buldingDetailsList.indexWhere((b) => b.buildingId == buildingId);
-      if (index != -1) {
-        buldingDetailsList.removeAt(index);
-        notifyListeners();
-      }
-      Future.microtask(() {
-        db.collection("BUILDINGS").doc(buildingId).delete();
-      });
-    }
-  }
+  // Future<void> deletedBuildings(String buildingId, BuildContext context) async {
+  //   var buildingDoc = await db.collection("BUILDINGS").doc(buildingId).get();
+  //
+  //   if (buildingDoc.exists) {
+  //     Map<String, dynamic> buildingData = buildingDoc.data()!;
+  //     Future.microtask(() {
+  //       db.collection("DELETED_BUILDINGS").doc(buildingId).set({
+  //         ...buildingData,
+  //         "DELETED_BY": "",
+  //         "DELETED_TIME": DateTime.now(),
+  //       });
+  //     });
+  //
+  //     // delete function
+  //     int index =
+  //         buildingDetailsList.indexWhere((b) => b.buildingId == buildingId);
+  //     if (index != -1) {
+  //       buildingDetailsList.removeAt(index);
+  //       notifyListeners();
+  //     }
+  //     Future.microtask(() {
+  //       db.collection("BUILDINGS").doc(buildingId).delete();
+  //     });
+  //   }
+  // }
 
 // Add Staf Details ..................
+
 
   TextEditingController staffEmployeeIdController = TextEditingController();
   TextEditingController staffRoteController = TextEditingController();

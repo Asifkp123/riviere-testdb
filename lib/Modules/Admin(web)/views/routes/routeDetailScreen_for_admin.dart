@@ -2586,15 +2586,15 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                     sizedBoxHT18,
                     Consumer<AdminProvider>(
                       builder: (context,provider,child) {
-                        if (provider.buldingDetailsList.isEmpty) {
+                        if (provider.buildingDetailsList.isEmpty) {
                           return const Center(child: Text("No buildings found"));
                         }
                         return ListView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          itemCount:provider.buldingDetailsList.length,
+                          itemCount:provider.buildingDetailsList.length,
                           itemBuilder: (context, i) {
-                            final building = provider.buldingDetailsList[i];
+                            final building = provider.buildingDetailsList[i];
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 20.0),
                               child: PendingDetailsCardWidget(
