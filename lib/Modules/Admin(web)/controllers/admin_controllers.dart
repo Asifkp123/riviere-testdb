@@ -1506,6 +1506,8 @@ class AdminProvider with ChangeNotifier {
   int locationAllDocCount = 0;
   int locationPageSize = 20;
   String selectedRoute = '';
+
+
   void locationRefresh() {
     _selectedRegion = '';
     selectedRoute = '';
@@ -1516,17 +1518,21 @@ class AdminProvider with ChangeNotifier {
   }
   void setSelectedLocationRegions(String region, BuildContext context) {
     _selectedRegion = region;
-    selectedRoute = "";
+
+    availableRoutes = getLocationRouteNumbers(context, region);
+
     notifyListeners();
     fetchInitialLocations(region: region);
   }
 
-  void setSelectedLocationRoutes(String route) {
+  void setSelectedLocationRoutes(String route,region) {
     selectedRoute = route;
-    notifyListeners();
-    fetchInitialLocations(region: selectedRegion, route: route);
-  }
 
+    // ✅ refetch locations for selected region + route
+    fetchInitialLocations(region: region, route: route);
+
+    notifyListeners();
+  }
   // 🧭 Dynamically get route numbers for selected region
   List<String> getLocationRouteNumbers(BuildContext context, String regionName) {
     if (regionName == "All") {
@@ -1550,34 +1556,35 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      // Default to provider values if parameters not passed
-      final regionName = region ?? '-';
-      final routeNo = route ?? '-';
+      final regionName = region ?? '';
+      final routeNo = route ?? '';
+      selectedRoute = "";
 
       dynamic countQuery = db.collection("LOCATIONS");
-      dynamic query = db
-          .collection("LOCATIONS")
-          // .orderBy("ADDED_DATE", descending: true)
-          .limit(locationPageSize);
+      dynamic query = db.collection("LOCATIONS").limit(locationPageSize);
 
       // ✅ REGION FILTER
       if (regionName.isNotEmpty && regionName != "All") {
-        query = query.where("LOCATION_REGION", isEqualTo: regionName);
-        countQuery = countQuery.where("LOCATION_REGION", isEqualTo: regionName);
+        query = query.where("LOCATION_REGION", isEqualTo: regionName.trim());
+        countQuery = countQuery.where("LOCATION_REGION", isEqualTo: regionName.trim());
       }
 
-      // ✅ ROUTE FILTER (only when region selected)
-      if (routeNo.isNotEmpty) {
-        query = query.where("LOCATION_ROUTE", isEqualTo: routeNo);
-        countQuery = countQuery.where("LOCATION_ROUTE", isEqualTo: routeNo);
+      // ✅ ROUTE FILTER (only apply if user actually selected one)
+      if (routeNo.isNotEmpty && routeNo != "All") {
+        query = query.where("LOCATION_ROUTE", isEqualTo: routeNo.trim());
+        countQuery = countQuery.where("LOCATION_ROUTE", isEqualTo: routeNo.trim());
       }
 
-      // ✅ Count total matching documents
+      print("🔍 Fetching LOCATIONS for region=$regionName, route=$routeNo");
+
       final countSnapshot = await countQuery.count().get();
       locationDocCount = countSnapshot.count ?? 0;
 
-      // ✅ Fetch actual docs
+      final queryCountSnapshot = await query.count().get();
+      locationAllDocCount = queryCountSnapshot.count ?? 0;
+
       final querySnapshot = await query.get();
+
       if (querySnapshot.docs.isNotEmpty) {
         locationPages = [querySnapshot.docs];
         locationLastDocument = querySnapshot.docs.last;
@@ -1588,14 +1595,14 @@ class AdminProvider with ChangeNotifier {
         filterLocationsList.clear();
         locationDocCount = 0;
       }
-      notifyListeners();
     } catch (e) {
-      print("Error fetching initial locations: $e");
+      print("❌ Error fetching initial locations: $e");
     } finally {
       isLoadingLocations = false;
-      ();
+      notifyListeners();
     }
   }
+
   Future<void> fetchLocationPage(int pageIndex) async {
     if (pageIndex < 0 ||
         pageIndex >= (locationDocCount / locationPageSize).ceil()) return;
@@ -1710,7 +1717,7 @@ class AdminProvider with ChangeNotifier {
 
   // Update searchLocations to maintain proper filtering
   void searchLocations() {
-    _filteredLocationsModelList = locationsModelList.where((loc) {
+    filterLocationsList = locationsList.where((loc) {
       bool matchesRegion =
           _selectedRegions == "All" || loc.regionName == _selectedRegions;
       bool matchesRoute = selectedRoute.isEmpty || loc.routeNo == selectedRoute;

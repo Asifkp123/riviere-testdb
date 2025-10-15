@@ -92,20 +92,31 @@ class AddLocationScreen extends StatelessWidget {
                           unSelectedTextColor: grey5454,
                           items: [
                             FilterItem(
-                                name: "All", count: provider.locationsList.length),
+                                name: "All", count: provider.locationDocCount),
                             ...provider.regionModelList.map(
                                   (region) => FilterItem(
                                 name: region.regionName,
-                                count: provider.locationsList.where((loc) => loc.regionName == region.regionName).length,
+                                count: provider.locationAllDocCount,
                               ),
                             ),
                           ],
                           onItemSelected: (item) {
-                            print("Selected Region: ${item.name}");
-                            print("Selected Region: ${item.count}");
-                            provider.fetchInitialLocations(region: item.name,);
-                            provider.setSelectedLocationRegions(item.name, context);
-                          },
+                            if(provider.selectedRegions=="All"){
+                              provider.selectedRoute='';
+                              provider.fetchInitialLocations();
+                            }else{
+                              provider.selectedRoute='';
+                              provider.fetchInitialLocations(region: item.name);
+
+                            }
+
+                            // provider.fetchAllLocations();
+                          }
+                            // print("Selected Region: ${item.name}");
+                            // print("Selected Region: ${item.count}");
+                            // // provider.fetchInitialLocations(region: item.name,);
+                            // // provider.searchLocations();
+                            // print("Selected Rdrfgtegion: ${item.name}");
                         );
                       },
                     ),
@@ -131,7 +142,7 @@ class AddLocationScreen extends StatelessWidget {
                           onSelected: (String? selection) {
                             if (selection != null) {
                               print("Selected Route: $selection");
-                              provider.setSelectedLocationRoutes(selection);
+                              provider.setSelectedLocationRoutes(selection,provider.selectedRegion);
                             }
                           },
                           borderRadius: 30,
@@ -744,99 +755,3 @@ class CreateLocationScreen extends StatelessWidget {
 
 
 
-class FilterButtonsForAdmin extends StatefulWidget {
-  final List<FilterItem> items;
-  final Color unSelectedColor;
-  final Color borderColor;
-  final Color unSelectedTextColor;
-  final Function(FilterItem) onItemSelected;
-
-  const FilterButtonsForAdmin({
-    super.key,
-    required this.items,
-    required this.unSelectedColor,
-    required this.borderColor,
-    required this.unSelectedTextColor,
-    required this.onItemSelected,
-  });
-
-  @override
-  State<FilterButtonsForAdmin> createState() => _FilterButtonsForAdminState();
-}
-
-class _FilterButtonsForAdminState extends State<FilterButtonsForAdmin> {
-  String selectedName = "All"; // default selection
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: widget.items.map((item) {
-        final bool isSelected = selectedName == item.name;
-
-        return InkWell(
-          borderRadius: BorderRadius.circular(25),
-          onTap: () {
-            setState(() {
-              selectedName = item.name;
-            });
-            widget.onItemSelected(item);
-          },
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-            decoration: BoxDecoration(
-              color: isSelected ? Colors.blue.shade50 : widget.unSelectedColor,
-              border: Border.all(
-                color: isSelected ? Colors.blue : widget.borderColor,
-                width: isSelected ? 2 : 1,
-              ),
-              borderRadius: BorderRadius.circular(25),
-              boxShadow: isSelected
-                  ? [
-                BoxShadow(
-                  color: Colors.blue.withOpacity(0.2),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-                  : [],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  item.name,
-                  style: TextStyle(
-                    color: isSelected ? Colors.blue.shade800 : widget.unSelectedTextColor,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                    fontSize: 15,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Container(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: isSelected ? Colors.blue.shade100 : Colors.grey.shade200,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    item.count.toString(),
-                    style: TextStyle(
-                      color: isSelected ? Colors.blue.shade700 : Colors.grey.shade600,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
