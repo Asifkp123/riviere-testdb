@@ -21,7 +21,8 @@ import '../../../Controllers/financeManagerMainProvider.dart';
 class StatsGrid extends StatelessWidget {
   String fromWhere;
   DateTime selectedDate;
-  StatsGrid({super.key,required this.fromWhere, required this.selectedDate,});
+  String selectedRegionId;
+  StatsGrid({super.key,required this.fromWhere, required this.selectedDate,required this.selectedRegionId,});
 
 
   @override
@@ -45,10 +46,15 @@ class StatsGrid extends StatelessWidget {
                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                     if(fromWhere=="BM"){
-                      provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate);
+                      provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate,selectedRegionId);
                       callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
                     }else{
-                      provider.fetchTotalProductsFromTotalSalesForHC(firstDate,endDate);
+                      if (selectedRegionId == "All") {
+                        provider.fetchTotalProductsFromTotalSalesForHC(firstDate,endDate);
+                      }else{
+                        provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate,selectedRegionId);
+                      }
+
                       value2.showTotalSalesAmountScreen();
                     }
 
@@ -60,14 +66,20 @@ class StatsGrid extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: () {
+                    print("selectedRegionId $selectedRegionId");
                   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
                     if(fromWhere=="BM"){
-                      provider.fetchCustomersByCashReceivedForBM(firstDate,endDate);
+                      provider.fetchCustomersByCashReceivedForBM(firstDate,endDate,selectedRegionId);
                       callNext(TotalReceivedAmountForCashier(fromWhere: 'BM',), context);
                     }else{
-                      provider.fetchCustomersByCashReceivedForHC(firstDate,endDate);
+                      if (selectedRegionId == "All") {
+                        provider.fetchCustomersByCashReceivedForHC(firstDate,endDate);
+                      }else{
+                        provider.fetchCustomersByCashReceivedForBM(firstDate,endDate,selectedRegionId);
+                      }
+
                       value2.showTotalReceivedScreen();
                     }
                   },
@@ -81,10 +93,15 @@ class StatsGrid extends StatelessWidget {
                   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                     if(fromWhere=="BM"){
-                      provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CASH');
+                      provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CASH',selectedRegionId);
                       callNext(SalesByCashForCashier(fromWhere: 'BM',), context);
                     }else{
-                      provider.fetchCustomersByPaymentType(firstDate,endDate,'CASH');
+                      if (selectedRegionId == "All") {
+                        provider.fetchCustomersByPaymentType(firstDate,endDate,'CASH');
+                      }else{
+                        provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CASH',selectedRegionId);
+                      }
+
                       value2.showSalesByCashScreen();
                     }
                   },
@@ -102,10 +119,15 @@ class StatsGrid extends StatelessWidget {
                   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                     if(fromWhere=="BM"){
-                      provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CARD');
+                      provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CARD',selectedRegionId);
                       callNext(SalesByCardForCashier(fromWhere: 'BM',), context);
                     }else{
-                      provider.fetchCustomersByPaymentType(firstDate,endDate,'CARD');
+                      if (selectedRegionId == "All") {
+                        provider.fetchCustomersByPaymentType(firstDate,endDate,'CARD');
+                      }else{
+                        provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CARD',selectedRegionId);
+                      }
+
                       value2.showCardScreen();
                     }
 
@@ -124,10 +146,15 @@ class StatsGrid extends StatelessWidget {
                   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                     if(fromWhere=="BM"){
-                      provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CREDIT');
+                      provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CREDIT',selectedRegionId);
                       callNext(CorporateCustomersForCashier(fromWhere: 'BM',), context);
                     }else{
-                      provider.fetchCustomersByPaymentType(firstDate,endDate,'CREDIT');
+                      if (selectedRegionId == "All") {
+                        provider.fetchCustomersByPaymentType(firstDate,endDate,'CREDIT');
+                      }else{
+                        provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'CREDIT',selectedRegionId);
+                      }
+
                       value2.showCorporateCutomerScreen();
                     }
 
@@ -146,10 +173,15 @@ class StatsGrid extends StatelessWidget {
                   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                     if(fromWhere=="BM"){
-                      provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'LOST');
+                      provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'LOST',selectedRegionId);
                       callNext(BottleLossForCashier(fromWhere: 'BM',), context);
                     }else{
-                      provider.fetchCustomersByPaymentType(firstDate,endDate,'LOST');
+                      if (selectedRegionId == "All") {
+                        provider.fetchCustomersByPaymentType(firstDate,endDate,'LOST');
+                      }else{
+                        provider.fetchCustomersByPaymentTypeForBM(firstDate,endDate,'LOST',selectedRegionId);
+                      }
+
                       value2.showBottleLoseScreen();
                     }
 
@@ -167,10 +199,15 @@ class StatsGrid extends StatelessWidget {
                   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                     if(fromWhere=="BM"){
-                      provider.fetchShortageOrExcessForBM(firstDate,endDate,'Shortage');
+                      provider.fetchShortageOrExcessForBM(firstDate,endDate,'Shortage',selectedRegionId);
                       callNext(shortageExcess(fromWhere: 'BM',dataType: 'Shortage',), context);
                     }else{
-                      provider.fetchShortageOrExcess(firstDate,endDate,'Shortage');
+                      if (selectedRegionId == "All") {
+                        provider.fetchShortageOrExcess(firstDate,endDate,'Shortage');
+                      }else{
+                        provider.fetchShortageOrExcessForBM(firstDate,endDate,'Shortage',selectedRegionId);
+                      }
+
                       value2.showShortageScreen();
                     }
 
@@ -188,10 +225,15 @@ class StatsGrid extends StatelessWidget {
                   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                   if(fromWhere=="BM"){
-                    provider.fetchCouponSalesForBM(firstDate,endDate,);
+                    provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
                     callNext(CouponBookSaleForCashier(fromWhere: 'BM',), context);
                   }else{
-                    provider.fetchCouponSales(firstDate,endDate,);
+                    if (selectedRegionId == "All") {
+                      provider.fetchCouponSales(firstDate,endDate,);
+                    }else{
+                      provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
+                    }
+
                     value2.showCouponSale();
                   }
 
@@ -210,10 +252,16 @@ class StatsGrid extends StatelessWidget {
                   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                   if(fromWhere=="BM"){
-                    provider.fetchCustomersCreditForBM(firstDate,endDate,);
+                    provider.fetchCustomersCreditForBM(firstDate,endDate,selectedRegionId);
                     callNext( SalesByCreditCutomersForCashier(fromWhere: 'BM'), context);
                   }else{
-                    provider.fetchCustomersCredit(firstDate,endDate,);
+                    if (selectedRegionId == "All") {
+                      provider.fetchCustomersCredit(firstDate,endDate,);
+                    }else{
+                      provider.fetchCustomersCreditForBM(firstDate,endDate,selectedRegionId);
+                    }
+
+
                     value2.showSalesByCreditScreen();
                   }
 
@@ -233,10 +281,15 @@ class StatsGrid extends StatelessWidget {
                   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                   if(fromWhere=="BM"){
-                    provider.fetchDepositReturnsForBM(firstDate,endDate);
+                    provider.fetchDepositReturnsForBM(firstDate,endDate,selectedRegionId);
                     callNext( DepositReturn(fromWhere: 'BM'), context);
                   }else{
-                    provider.fetchDepositReturns('',firstDate,endDate);
+                    if (selectedRegionId == "All"){
+                      provider.fetchDepositReturns('',firstDate,endDate);
+                    }else{
+                      provider.fetchDepositReturnsForBM(firstDate,endDate,selectedRegionId);
+                    }
+
                     value2.showDepositReturnScreen();
                   }
 
