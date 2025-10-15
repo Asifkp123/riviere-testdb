@@ -9,6 +9,8 @@ class BranchWiseExcecutiveModel {
   String phoneNumber;
   String routeNo;
   String emiratesID;
+  String regionID;
+  String regionName;
   MemoryImage? salesManPhoto;
 
   BranchWiseExcecutiveModel(
@@ -17,7 +19,10 @@ class BranchWiseExcecutiveModel {
       this.empID,
       this.phoneNumber,
       this.routeNo,
-      this.emiratesID, {
+      this.emiratesID,
+      this.regionID,
+      this.regionName,
+      {
         String? base64Image,
       }) {
     if (base64Image != null && base64Image.isNotEmpty) {

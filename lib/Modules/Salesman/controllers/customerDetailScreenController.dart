@@ -682,7 +682,10 @@ class CustomerDetailsProvider with ChangeNotifier {
             final price = (productData["PRICE"] ?? 0).toDouble();
 
             if (category == "Accessories" && productName != "Tissue (5pcs)") {
-              results['products'].putIfAbsent(productId, () => {
+              // Use product name as the unique key instead of productId to group same products
+              final uniqueKey = productName;
+              
+              results['products'].putIfAbsent(uniqueKey, () => {
                 'name': productName,
                 'image': imageUrl,
                 'price': price,
@@ -692,7 +695,7 @@ class CustomerDetailsProvider with ChangeNotifier {
                 'totalCount': 0.0
               });
 
-              final product = results['products'][productId];
+              final product = results['products'][uniqueKey];
 
               if (existingCustomer == "YES" && agreementType.isEmpty) {
                 if (planType == "Facility") {
@@ -749,8 +752,7 @@ class CustomerDetailsProvider with ChangeNotifier {
     double totalProductsCount = 0.0;
 
     results['products'].forEach((_, product) {
-      product['facility']['net'] =
-          (product['facility']['issued'] ?? 0.0) - (product['facility']['return'] ?? 0.0);
+      product['facility']['net'] = (product['facility']['issued'] ?? 0.0) - (product['facility']['return'] ?? 0.0);
       product['sale']['net'] =
           (product['sale']['issued'] ?? 0.0) - (product['sale']['return'] ?? 0.0);
 
