@@ -43,7 +43,7 @@ class ServiceReportScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     boxShadow: [
@@ -79,8 +79,8 @@ class ServiceReportScreen extends StatelessWidget {
                                     )),
                               ),
                             )
-                          : SizedBox(),
-                      SizedBox(width: 16),
+                          : const SizedBox(),
+                      const SizedBox(width: 16),
                       Text_Widget(
                         text: "Service Report",
                         fontSize: 22,
@@ -121,7 +121,7 @@ class ServiceReportScreen extends StatelessWidget {
                                   ),
                                   child:  TextField(
                                     controller: adPro.serviceRequestSearchQuery,
-                                    decoration: InputDecoration(
+                                    decoration: const InputDecoration(
                                       fillColor: whiteFFFF,
                                       filled: true,
                                       hintText: 'Search Name,ID,Building Name',
@@ -194,13 +194,13 @@ class ServiceReportScreen extends StatelessWidget {
                                                   adPro.fromCustomerReportDate != null
                                                       ? DateFormat('dd-MM-yyyy').format(adPro.fromCustomerReportDate!)
                                                       : 'Select Date',
-                                                  style: TextStyle(
+                                                  style: const TextStyle(
                                                     fontSize: 15,
                                                   ),
                                                   overflow: TextOverflow.ellipsis,
                                                 ),
-                                                SizedBox(width: 5),
-                                                Icon(
+                                                const SizedBox(width: 5),
+                                                const Icon(
                                                   Icons.calendar_month,
                                                   color: grey5454,
                                                   size: 24,
@@ -210,7 +210,7 @@ class ServiceReportScreen extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      SizedBox(width: 16.0),
+                                      const SizedBox(width: 16.0),
                                       Expanded(
                                         flex: 1,
                                         child: InkWell(
@@ -243,13 +243,13 @@ class ServiceReportScreen extends StatelessWidget {
                                                   adPro.toCustomerReportDate != null
                                                       ? DateFormat('dd-MM-yyyy').format(adPro.toCustomerReportDate!)
                                                       : 'Select Date',
-                                                  style: TextStyle(
+                                                  style: const TextStyle(
                                                     fontSize: 15,
                                                   ),
                                                   overflow: TextOverflow.ellipsis,
                                                 ),
-                                                SizedBox(width: 5),
-                                                Icon(
+                                                const SizedBox(width: 5),
+                                                const Icon(
                                                   Icons.calendar_month,
                                                   color: grey5454,
                                                   size: 24,
@@ -259,7 +259,7 @@ class ServiceReportScreen extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      SizedBox(width: 16.0),
+                                      const SizedBox(width: 16.0),
                                       Consumer<AdminProvider>(
                                           builder: (context,adminPro,_) {
                                           return Expanded(
@@ -284,7 +284,7 @@ class ServiceReportScreen extends StatelessWidget {
                                               ));
                                         }
                                       ),
-                                      SizedBox(width: 16.0),
+                                      const SizedBox(width: 16.0),
                                       Consumer<AdminProvider>(
                                         builder: (context,adminPro,_) {
                                           return Expanded(
@@ -330,7 +330,7 @@ class ServiceReportScreen extends StatelessWidget {
                                                   borderRadius: 30,
                                                   borderColor: grey9B9B,
                                                   showShadow: true,
-                                                  titleStyle: TextStyle(
+                                                  titleStyle: const TextStyle(
                                                       color: black1111,
                                                       fontWeight: FontWeight.w500,
                                                       fontSize: 14
@@ -345,7 +345,7 @@ class ServiceReportScreen extends StatelessWidget {
                               }
                             ),
 
-                            SizedBox(width: 10.0),
+                            const SizedBox(width: 10.0),
                             // Expanded(flex: 2, child: SizedBox()),
                             Row(
                               children: [
@@ -354,17 +354,17 @@ class ServiceReportScreen extends StatelessWidget {
                                     return InkWell(
                                       onTap: (){
                                         adPro.fetchInitialServiceRequests(
-                                          queryText: adPro.serviceRequestSearchQuery.text.trim(),
-                                          fromDate: adPro.fromCustomerReportDate,
-                                          toDate: adPro.toCustomerReportDate,
-                                          regionQuery: adPro.selectedRegionForCustomerReport,
-                                          routeQuery: adPro.selectedRouteNoForReport,
-                                          customerTypeQuery:adPro.selectedCustomerTypeForReport,
-                                          complaintType: adPro.selectedComplaintTypeForReport,
+                                          // queryText: adPro.serviceRequestSearchQuery.text.trim(),
+                                          // fromDate: adPro.fromCustomerReportDate,
+                                          // toDate: adPro.toCustomerReportDate,
+                                          // regionQuery: adPro.selectedRegionForCustomerReport,
+                                          // routeQuery: adPro.selectedRouteNoForReport,
+                                          // customerTypeQuery:adPro.selectedCustomerTypeForReport,
+                                          // complaintType: adPro.selectedComplaintTypeForReport,
                                         );
                                       },
                                       child: Container(
-                                        padding: EdgeInsets.symmetric(
+                                        padding: const EdgeInsets.symmetric(
                                             vertical: 12, horizontal: 15),
                                         decoration: BoxDecoration(
                                             color: blue3F9D,
@@ -372,12 +372,12 @@ class ServiceReportScreen extends StatelessWidget {
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
-                                            Icon(
+                                            const Icon(
                                               Icons.search,
                                               color: whiteFFFF,
                                             ),
                                             sizedBoxWT5,
-                                            Text_Widget(
+                                            const Text_Widget(
                                               text: 'Search',
                                               fontSize: 15,
                                               fontweight: FontWeight.w500,
@@ -399,12 +399,12 @@ class ServiceReportScreen extends StatelessWidget {
                                       child: Container(
                                           height: 50,
                                           width: 50,
-                                          padding: EdgeInsets.all(10),
+                                          padding: const EdgeInsets.all(10),
                                           decoration: BoxDecoration(
                                             border: Border.all(color: grey),
                                             shape: BoxShape.circle,
                                           ),
-                                          child: Center(
+                                          child: const Center(
                                             child: Icon(
                                               Icons.replay,
                                               size: 30,
@@ -424,7 +424,7 @@ class ServiceReportScreen extends StatelessWidget {
                                     adPro.downloadFilteredServiceReportAsExcel();
                                   },
                                   child: Container(
-                                    padding: EdgeInsets.symmetric(
+                                    padding: const EdgeInsets.symmetric(
                                         vertical: 12, horizontal: 12),
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
@@ -524,7 +524,7 @@ class ServiceReportScreen extends StatelessWidget {
                     child: Container(
                       child: Consumer<AdminProvider>(
                         builder: (context,adPro,_) {
-                          return ServiceRequestReportTable();
+                          return const ServiceRequestReportTable();
                         }
                       ),
                     ),
@@ -534,7 +534,7 @@ class ServiceReportScreen extends StatelessWidget {
                 Consumer<AdminProvider>(
                     builder: (context,adPro,_) {
                       return
-                        adPro.filterServiceRequestReportList.isNotEmpty?
+                        adPro.serviceRequestReportList.isNotEmpty?
                         Container(
                    width: width,
                    color: clFFFFFF,
@@ -542,7 +542,7 @@ class ServiceReportScreen extends StatelessWidget {
                        padding: EdgeInsets.only(top: 10.0),
                       child: Center(child: paginationWidget()),
                     ),
-                          ):SizedBox();
+                          ):const SizedBox();
                 }
               ),
               ],
@@ -561,7 +561,6 @@ class ServiceRequestReportTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final serviceProvider = Provider.of<AdminProvider>(context);
-    final paginationProvider = Provider.of<PaginationProvider>(context);
     final DateFormat fmt = DateFormat('dd/MM/yyyy');
 
     if (serviceProvider.isLoadingServiceRequest) {
@@ -573,7 +572,7 @@ class ServiceRequestReportTable extends StatelessWidget {
       );
     }
 
-    if (serviceProvider.filterServiceRequestReportList.isEmpty) {
+    if (serviceProvider.serviceRequestReportList.isEmpty) {
       return const Padding(
         padding: EdgeInsets.all(32.0),
         child: Center(child: Text('No data available')),
@@ -608,8 +607,8 @@ class ServiceRequestReportTable extends StatelessWidget {
                 DataColumn(label: Text('Returned Date', style: _headerStyle)),
                 DataColumn(label: Text('Serviced Date', style: _headerStyle)),
               ],
-              rows: List.generate(adPro.filterServiceRequestReportList.length, (index) {
-                final req = adPro.filterServiceRequestReportList[index];
+              rows: List.generate(adPro.serviceRequestReportList.length, (index) {
+                final req = adPro.serviceRequestReportList[index];
                 print(req.complaint);
                 print("kjdnjdfkjndjfnjd");
                 return DataRow(
@@ -674,38 +673,14 @@ class paginationWidget extends StatelessWidget {
           onPageSelected: (pageIndex, callType) {
             provider.fetchServiceRequestsAtPage(
               pageIndex,
-              queryText: provider.serviceRequestSearchQuery.text,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              routeQuery: provider.selectedRouteNoForReport,
-              customerTypeQuery: provider.selectedCustomerTypeForReport,
-              complaintType: provider.selectedComplaintTypeForReport,
             );
           },
           onPreviousPage: () {
             provider.fetchServiceRequestsAtPage(
-              provider.serviceRequestCurrentPageIndex - 1,
-              queryText: provider.serviceRequestSearchQuery.text,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              routeQuery: provider.selectedRouteNoForReport,
-              customerTypeQuery: provider.selectedCustomerTypeForReport,
-              complaintType: provider.selectedComplaintTypeForReport,
-            );
+              provider.serviceRequestCurrentPageIndex - 1,);
           },
           onNextPage: (callType) {
-            provider.fetchServiceRequestsAtPage(
-              provider.serviceRequestCurrentPageIndex + 1,
-              queryText: provider.serviceRequestSearchQuery.text,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              routeQuery: provider.selectedRouteNoForReport,
-              customerTypeQuery: provider.selectedCustomerTypeForReport,
-              complaintType: provider.selectedComplaintTypeForReport,
-            );
+            provider.fetchServiceRequestsAtPage(provider.serviceRequestCurrentPageIndex + 1,);
           },
           // Optional: Customize colors
           selectedColor: const Color(0xFF3F9DFF),
