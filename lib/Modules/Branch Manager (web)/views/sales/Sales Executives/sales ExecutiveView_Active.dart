@@ -517,6 +517,40 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                                     SizedBox(
                                       width: 20,
                                     ),
+                                    Consumer<BranchManagerSalesProvider>(
+                                      builder: (context,value,child) {
+                                        return InkWell(
+                                          onTap: (){
+                                            salesPro.clearBranchWiseSalesDateFilters();
+                                            DateTime day = DateTime.now();
+                                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                            salesPro.fetchEnquiries(value.bmSalesExcecutiveData.id
+                                                ,"SAVED",value.bmSalesExcecutiveData.regionID,
+                                                value.bmSalesExcecutiveData.routeNo,firstDate,endDate);
+                                            provider.showSalesExecutiveActiveDetailScreen();
+                                          },
+                                          child: Container(
+                                            // margin: EdgeInsets.only(top: 10),
+                                            width: 35,
+                                            height: 35,
+                                            // padding: EdgeInsets.all(5),
+                                            decoration: const BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: blue3F9D,
+                                            ),
+                                            alignment: Alignment.center,
+                                            child: const Icon(
+                                              Icons.refresh,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    ),
+                            SizedBox(
+                                      width: 20,
+                                    ),
                                     Container(
                                       height: 37,
                                       child: ListView.builder(
@@ -589,6 +623,7 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
       builder: (context,value,chilld) {
         return GestureDetector(
           onTap: () {
+            salesExecutiveProvider.clearBranchWiseSalesDateFilters();
             generalController.updateToggleIndex(index);
             DateTime day = DateTime.now();
             DateTime firstDate = DateTime(day.year, day.month, day.day);

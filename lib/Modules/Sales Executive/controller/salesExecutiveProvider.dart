@@ -16281,6 +16281,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
         return;
       }
 
+      print(currentTab+' KFRKFRKJFRJF ');
       // ✅ Fetch data for the full range
       await fetchEnquiries(
         bmSalesExcecutiveData.id,
@@ -16294,6 +16295,17 @@ List<AllProductDetailsModel>allProductDetailsList=[];
       notifyListeners();
     }
   }
+  DateTime selectedDate = DateTime.now();
+  DateTime currentMonth = DateTime(DateTime.now().year, DateTime.now().month);
+
+  void clearBranchWiseSalesDateFilters(){
+    selectedFromDateSalesExecutiveBM=null;
+    selectedToDateSalesExecutiveBM=null;
+    selectedDate = DateTime.now();
+    currentMonth = DateTime(DateTime.now().year, DateTime.now().month);
+    notifyListeners();
+  }
+
 
 
 }
