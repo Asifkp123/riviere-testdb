@@ -204,7 +204,8 @@ class ExtraServiceAgreementScreenNew extends StatelessWidget {
                       // Serial Number continues across pages
                       final serialNumber =
                       (newProvider.extraStartIndex + index + 1).toString();
-                      final slno = "${(servicePro.pendingTaskCurrentPageIndex - 1) * servicePro.pendingTaskPageSize + index + 1}";
+                      // final slno = "${(servicePro.pendingTaskCurrentPageIndex - 1) * servicePro.pendingTaskPageSize + index + 1}";
+                      final slno = "${servicePro.pendingTaskCurrentPageIndex * servicePro.pendingTaskPageSize + index + 1}";
 
                       final rowData = [
                         // serialNumber,

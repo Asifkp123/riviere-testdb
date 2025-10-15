@@ -702,20 +702,118 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // void calculateAndUpdateRemainingStock() {
+  //   if (stockTransferData == null) return;
+  //
+  //   // Extract loaded and unloaded products
+  //   List<Map<String, dynamic>> loadedPetBottles = [];
+  //   List<Map<String, dynamic>> loadedAccessories = [];
+  //   List<Map<String, dynamic>> unloadedPetBottles = [];
+  //   List<Map<String, dynamic>> unloadedAccessories = [];
+  //
+  //   if (stockTransferData?.otherProducts != null) {
+  //     Map<String, dynamic> otherProducts =
+  //     stockTransferData!.otherProducts as Map<String, dynamic>;
+  //
+  //     // Extract LOADED products
+  //     if (otherProducts.containsKey('LOADED')) {
+  //       List<dynamic> loadedProducts = otherProducts['LOADED'] as List<dynamic>;
+  //       for (var product in loadedProducts) {
+  //         if (product is Map) {
+  //           String category = product['productCategory']?.toString() ?? '';
+  //           if (category == 'Pet Bottles') {
+  //             loadedPetBottles.add(Map<String, dynamic>.from(product));
+  //           } else if (category == 'Accessories') {
+  //             loadedAccessories.add(Map<String, dynamic>.from(product));
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     // Extract UNLOADED products
+  //     if (otherProducts.containsKey('UNLOADED')) {
+  //       List<dynamic> unloadedProducts = otherProducts['UNLOADED'] as List<
+  //           dynamic>;
+  //       for (var product in unloadedProducts) {
+  //         if (product is Map) {
+  //           String category = product['productCategory']?.toString() ?? '';
+  //           if (category == 'Pet Bottles') {
+  //             unloadedPetBottles.add(Map<String, dynamic>.from(product));
+  //           } else if (category == 'Accessories') {
+  //             unloadedAccessories.add(Map<String, dynamic>.from(product));
+  //           }
+  //         }
+  //       }
+  //     }
+  //   }
+  //
+  //   // Retain the full lists but reset their quantities
+  //   for (var item in loadingList) {
+  //     item.controller.text = '0';
+  //   }
+  //
+  //   for (var item in unloadedList) {
+  //     item.controller.text = '0';
+  //   }
+  //
+  //   // Update quantities for previously loaded products
+  //   for (var bottle in loadedPetBottles) {
+  //     var matchingItem = loadingList.firstWhere(
+  //           (item) =>
+  //       item.productName == bottle['productName'] &&
+  //           item.productCategory == 'Pet Bottles',
+  //       orElse: () => loadingList.first,
+  //     );
+  //     matchingItem.controller.text = (bottle['quantity'] ?? 0).toString();
+  //   }
+  //
+  //   for (var accessory in loadedAccessories) {
+  //     var matchingItem = loadingList.firstWhere(
+  //           (item) =>
+  //       item.productName == accessory['productName'] &&
+  //           item.productCategory == 'Accessories',
+  //       orElse: () => loadingList.first,
+  //     );
+  //     matchingItem.controller.text = (accessory['quantity'] ?? 0).toString();
+  //   }
+  //
+  //   // Update quantities for previously unloaded products
+  //   for (var bottle in unloadedPetBottles) {
+  //     var matchingItem = unloadedList.firstWhere(
+  //           (item) =>
+  //       item.productName == bottle['productName'] &&
+  //           item.productCategory == 'Pet Bottles',
+  //       orElse: () => unloadedList.first,
+  //     );
+  //     matchingItem.controller.text = (bottle['quantity'] ?? 0).toString();
+  //   }
+  //
+  //   for (var accessory in unloadedAccessories) {
+  //     var matchingItem = unloadedList.firstWhere(
+  //           (item) =>
+  //       item.productName == accessory['productName'] &&
+  //           item.productCategory == 'Accessories',
+  //       orElse: () => unloadedList.first,
+  //     );
+  //     matchingItem.controller.text = (accessory['quantity'] ?? 0).toString();
+  //   }
+  //
+  //   notifyListeners();
+  // }
   void calculateAndUpdateRemainingStock() {
     if (stockTransferData == null) return;
-
-    // Extract loaded and unloaded products
     List<Map<String, dynamic>> loadedPetBottles = [];
     List<Map<String, dynamic>> loadedAccessories = [];
+    List<Map<String, dynamic>> loadedOthers = [];
     List<Map<String, dynamic>> unloadedPetBottles = [];
     List<Map<String, dynamic>> unloadedAccessories = [];
+    List<Map<String, dynamic>> unloadedOthers = [];
 
     if (stockTransferData?.otherProducts != null) {
       Map<String, dynamic> otherProducts =
       stockTransferData!.otherProducts as Map<String, dynamic>;
 
-      // Extract LOADED products
+
       if (otherProducts.containsKey('LOADED')) {
         List<dynamic> loadedProducts = otherProducts['LOADED'] as List<dynamic>;
         for (var product in loadedProducts) {
@@ -725,15 +823,16 @@ class StoreManagerWebProvider with ChangeNotifier {
               loadedPetBottles.add(Map<String, dynamic>.from(product));
             } else if (category == 'Accessories') {
               loadedAccessories.add(Map<String, dynamic>.from(product));
+            } else if (category == 'Others') {
+              loadedOthers.add(Map<String, dynamic>.from(product));
             }
           }
         }
       }
 
-      // Extract UNLOADED products
+
       if (otherProducts.containsKey('UNLOADED')) {
-        List<dynamic> unloadedProducts = otherProducts['UNLOADED'] as List<
-            dynamic>;
+        List<dynamic> unloadedProducts = otherProducts['UNLOADED'] as List<dynamic>;
         for (var product in unloadedProducts) {
           if (product is Map) {
             String category = product['productCategory']?.toString() ?? '';
@@ -741,13 +840,15 @@ class StoreManagerWebProvider with ChangeNotifier {
               unloadedPetBottles.add(Map<String, dynamic>.from(product));
             } else if (category == 'Accessories') {
               unloadedAccessories.add(Map<String, dynamic>.from(product));
+            } else if (category == 'Others') {
+              unloadedOthers.add(Map<String, dynamic>.from(product));
             }
           }
         }
       }
     }
 
-    // Retain the full lists but reset their quantities
+
     for (var item in loadingList) {
       item.controller.text = '0';
     }
@@ -756,7 +857,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       item.controller.text = '0';
     }
 
-    // Update quantities for previously loaded products
+
     for (var bottle in loadedPetBottles) {
       var matchingItem = loadingList.firstWhere(
             (item) =>
@@ -777,7 +878,18 @@ class StoreManagerWebProvider with ChangeNotifier {
       matchingItem.controller.text = (accessory['quantity'] ?? 0).toString();
     }
 
-    // Update quantities for previously unloaded products
+
+    for (var other in loadedOthers) {
+      var matchingItem = loadingList.firstWhere(
+            (item) =>
+        item.productName == other['productName'] &&
+            item.productCategory == 'Others',
+        orElse: () => loadingList.first,
+      );
+      matchingItem.controller.text = (other['quantity'] ?? 0).toString();
+    }
+
+
     for (var bottle in unloadedPetBottles) {
       var matchingItem = unloadedList.firstWhere(
             (item) =>
@@ -798,9 +910,19 @@ class StoreManagerWebProvider with ChangeNotifier {
       matchingItem.controller.text = (accessory['quantity'] ?? 0).toString();
     }
 
+
+    for (var other in unloadedOthers) {
+      var matchingItem = unloadedList.firstWhere(
+            (item) =>
+        item.productName == other['productName'] &&
+            item.productCategory == 'Others',
+        orElse: () => unloadedList.first,
+      );
+      matchingItem.controller.text = (other['quantity'] ?? 0).toString();
+    }
+
     notifyListeners();
   }
-
   /// for StockTransfer.........................................
   ///
   ///   // get Routes.............
@@ -1045,7 +1167,19 @@ class StoreManagerWebProvider with ChangeNotifier {
     clearRouteSelectionStock();
     notifyListeners();
   }
-
+  void clearStockTransferData() {
+    _stockTransferData = StockTransferClassForStoreManager(
+      fiveGallonBottle: 0,
+      emptyFiveGallonBottle: 0,
+      unloadedFiveGallonBottle: 0,
+      unloadedEmptyFiveGallonBottle: 0,
+      otherProducts: {
+        'LOADED': [],
+        'UNLOADED': [],
+      },
+    );
+    notifyListeners();
+  }
   void clearExe() {
     selectedExecutive = '';
     selectedExecutiveId = '';
@@ -8040,27 +8174,27 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      if (hasUnloadedItems) {
-        for (var product in unloadedProductsWithQuantity) {
-          var productData = {
-            'productName': product.productName,
-            'productCategory': product.productCategory,
-            'productId': product.productId,
-            'quantity': int.parse(product.controller.text),
-            'transferType': 'UNLOADED',
-            'transferId': transferId,
-          };
-
-          if (product.productName == 'Others' &&
-              product.additionalController != null &&
-              product.additionalController!.text.isNotEmpty) {
-            productData['remark'] = product.additionalController!.text;
-          }
-          unloadedProducts.add(productData);
-        }
-
-
-      }
+      // if (hasUnloadedItems) {
+      //   for (var product in unloadedProductsWithQuantity) {
+      //     var productData = {
+      //       'productName': product.productName,
+      //       'productCategory': product.productCategory,
+      //       'productId': product.productId,
+      //       'quantity': int.parse(product.controller.text),
+      //       'transferType': 'UNLOADED',
+      //       'transferId': transferId,
+      //     };
+      //
+      //     if (product.productName == 'Others' &&
+      //         product.additionalController != null &&
+      //         product.additionalController!.text.isNotEmpty) {
+      //       productData['remark'] = product.additionalController!.text;
+      //     }
+      //     unloadedProducts.add(productData);
+      //   }
+      //
+      //
+      // }
 
       if (hasUnloadedItems) {
         for (var product in unloadedProductsWithQuantity) {
@@ -8269,6 +8403,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
 
   /// incremet and decrement....... Driver
   bool isApprovingDriverStoreManager = false;

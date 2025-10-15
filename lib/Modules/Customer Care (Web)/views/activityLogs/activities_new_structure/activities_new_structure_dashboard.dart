@@ -14,6 +14,7 @@ import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../../Controllers/CustomerCareWebMainProvider.dart';
+import '../../../Controllers/pendingTaskProviderNew.dart';
 import '../../../Controllers/pendingTasksProvider.dart';
 import '../../../Widgets/appbarWidget/navigation_row_widget.dart';
 import '../../../Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
@@ -416,8 +417,8 @@ class TopHeader extends StatelessWidget {
 
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
-    return Consumer3<PendingTasksProvider,CustomerCareWebMainProvider,MainProvider>(
-      builder: (context,care2,carePro,mProvider,child) {
+    return Consumer4<PendingTasksProvider,CustomerCareWebMainProvider,MainProvider,PendingTaskProviderNew>(
+      builder: (context,care2,carePro,mProvider,provider,child) {
         return Container(
           padding: const EdgeInsets.all(16),
           color: Colors.white,
@@ -518,171 +519,171 @@ class TopHeader extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               // Region Dropdown
-              Container(
-                width: 142,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: Colors.grey.shade400,width: 1),
-                  // boxShadow: [
-                  //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                  //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                  // ],
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Center(
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton2<dynamic>(
-                        iconStyleData: const IconStyleData(
-                          icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
-                        ),
-                        isExpanded: true,
-                        items: carePro.dateRanges.map((item) {
-                          return DropdownMenuItem(
-                            value: item,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
-                                const Divider(color: clF2F2F2, thickness: 1),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                        value: carePro.selectedWeek,
-                        onChanged: (value) {
-                          carePro.selectCusWeekDate(value);
-                          carePro.weekClear();
-                        },
-                        buttonStyleData: ButtonStyleData(width: width / 8),
-                        dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                        menuItemStyleData: MenuItemStyleData(height: height / 12),
-                        selectedItemBuilder: (BuildContext context) {
-                          return carePro.dateRanges.map((item) {
-                            return Container(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                item,
-                                style: GoogleFonts.poppins(
-                                  color: carePro.selectedWeek == "Select Week" ? const Color(0xFF545454) : Colors.black,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: width / 125,
-                                ),
-                              ),
-                            );
-                          }).toList();
-                        },
-                        onMenuStateChange: (isOpen) {
-                          if (!isOpen) {}
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              sizedBoxWT10,
-              Container(
-                width: width / 9.3,
-                height:40,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: Colors.grey.shade400,width: 1),
-                  // boxShadow: [
-                  //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                  //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                  // ],
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Center(
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton2<dynamic>(
-                        iconStyleData: const IconStyleData(
-                          icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
-                        ),
-                        isExpanded: true,
-                        items: [
-                          "Select Month",
-                          "January",
-                          "February",
-                          "March",
-                          "April",
-                          "May",
-                          "June",
-                          "July",
-                          "August",
-                          "September",
-                          "October",
-                          "November",
-                          "December"
-                        ].map((item) {
-                          return DropdownMenuItem(
-                            value: item,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(item, style: TextStyle(fontSize: width / 125,
-                                    color:  Colors.black
-                                )),
-                                const Divider(color: clF2F2F2, thickness: 1),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                        value: carePro.selectedActivityMonth,
-                        style: GoogleFonts.poppins(
-                            color: carePro.selectedActivityMonth =="Select Month" ? const Color(0xFF545454):Colors.black
-                        ),
-                        onChanged: (value) {
-                          carePro.selectMonth(value);
-                          carePro.monthClear();
-                        },
-                        buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
-                        dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                        menuItemStyleData: const MenuItemStyleData(),
-                        selectedItemBuilder: (BuildContext context) {
-                          return [
-                            "Select Month",
-                            "January",
-                            "February",
-                            "March",
-                            "April",
-                            "May",
-                            "June",
-                            "July",
-                            "August",
-                            "September",
-                            "October",
-                            "November",
-                            "December"
-                          ].map((item) {
-                            return Container(
-                              height: height / 18,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                item,
-                                style: GoogleFonts.poppins(
-                                  color: carePro.selectedActivityMonth == "Select Month" ? const Color(0xFF545454) : Colors.black,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: width / 125,
-                                ),
-                              ),
-                            );
-                          }).toList();
-                        },
-                        onMenuStateChange: (isOpen) {
-                          if (!isOpen) {}
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              // Container(
+              //   width: 142,
+              //   height: 40,
+              //   decoration: BoxDecoration(
+              //     color: Colors.white,
+              //     borderRadius: BorderRadius.circular(30),
+              //     border: Border.all(color: Colors.grey.shade400,width: 1),
+              //     // boxShadow: [
+              //     //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+              //     //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+              //     // ],
+              //   ),
+              //   child: Padding(
+              //     padding: const EdgeInsets.symmetric(horizontal: 10),
+              //     child: Center(
+              //       child: DropdownButtonHideUnderline(
+              //         child: DropdownButton2<dynamic>(
+              //           iconStyleData: const IconStyleData(
+              //             icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
+              //           ),
+              //           isExpanded: true,
+              //           items: carePro.dateRanges.map((item) {
+              //             return DropdownMenuItem(
+              //               value: item,
+              //               child: Column(
+              //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //                 crossAxisAlignment: CrossAxisAlignment.start,
+              //                 children: [
+              //                   Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
+              //                   const Divider(color: clF2F2F2, thickness: 1),
+              //                 ],
+              //               ),
+              //             );
+              //           }).toList(),
+              //           value: carePro.selectedWeek,
+              //           onChanged: (value) {
+              //             carePro.selectCusWeekDate(value);
+              //             carePro.weekClear();
+              //           },
+              //           buttonStyleData: ButtonStyleData(width: width / 8),
+              //           dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+              //           menuItemStyleData: MenuItemStyleData(height: height / 12),
+              //           selectedItemBuilder: (BuildContext context) {
+              //             return carePro.dateRanges.map((item) {
+              //               return Container(
+              //                 alignment: Alignment.centerLeft,
+              //                 child: Text(
+              //                   item,
+              //                   style: GoogleFonts.poppins(
+              //                     color: carePro.selectedWeek == "Select Week" ? const Color(0xFF545454) : Colors.black,
+              //                     fontWeight: FontWeight.w500,
+              //                     fontSize: width / 125,
+              //                   ),
+              //                 ),
+              //               );
+              //             }).toList();
+              //           },
+              //           onMenuStateChange: (isOpen) {
+              //             if (!isOpen) {}
+              //           },
+              //         ),
+              //       ),
+              //     ),
+              //   ),
+              // ),
+              // sizedBoxWT10,
+              // Container(
+              //   width: width / 9.3,
+              //   height:40,
+              //   decoration: BoxDecoration(
+              //     color: Colors.white,
+              //     borderRadius: BorderRadius.circular(30),
+              //     border: Border.all(color: Colors.grey.shade400,width: 1),
+              //     // boxShadow: [
+              //     //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+              //     //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+              //     // ],
+              //   ),
+              //   child: Padding(
+              //     padding: const EdgeInsets.symmetric(horizontal: 10),
+              //     child: Center(
+              //       child: DropdownButtonHideUnderline(
+              //         child: DropdownButton2<dynamic>(
+              //           iconStyleData: const IconStyleData(
+              //             icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
+              //           ),
+              //           isExpanded: true,
+              //           items: [
+              //             "Select Month",
+              //             "January",
+              //             "February",
+              //             "March",
+              //             "April",
+              //             "May",
+              //             "June",
+              //             "July",
+              //             "August",
+              //             "September",
+              //             "October",
+              //             "November",
+              //             "December"
+              //           ].map((item) {
+              //             return DropdownMenuItem(
+              //               value: item,
+              //               child: Column(
+              //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //                 crossAxisAlignment: CrossAxisAlignment.start,
+              //                 children: [
+              //                   Text(item, style: TextStyle(fontSize: width / 125,
+              //                       color:  Colors.black
+              //                   )),
+              //                   const Divider(color: clF2F2F2, thickness: 1),
+              //                 ],
+              //               ),
+              //             );
+              //           }).toList(),
+              //           value: carePro.selectedActivityMonth,
+              //           style: GoogleFonts.poppins(
+              //               color: carePro.selectedActivityMonth =="Select Month" ? const Color(0xFF545454):Colors.black
+              //           ),
+              //           onChanged: (value) {
+              //             carePro.selectMonth(value);
+              //             carePro.monthClear();
+              //           },
+              //           buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
+              //           dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+              //           menuItemStyleData: const MenuItemStyleData(),
+              //           selectedItemBuilder: (BuildContext context) {
+              //             return [
+              //               "Select Month",
+              //               "January",
+              //               "February",
+              //               "March",
+              //               "April",
+              //               "May",
+              //               "June",
+              //               "July",
+              //               "August",
+              //               "September",
+              //               "October",
+              //               "November",
+              //               "December"
+              //             ].map((item) {
+              //               return Container(
+              //                 height: height / 18,
+              //                 alignment: Alignment.centerLeft,
+              //                 child: Text(
+              //                   item,
+              //                   style: GoogleFonts.poppins(
+              //                     color: carePro.selectedActivityMonth == "Select Month" ? const Color(0xFF545454) : Colors.black,
+              //                     fontWeight: FontWeight.w500,
+              //                     fontSize: width / 125,
+              //                   ),
+              //                 ),
+              //               );
+              //             }).toList();
+              //           },
+              //           onMenuStateChange: (isOpen) {
+              //             if (!isOpen) {}
+              //           },
+              //         ),
+              //       ),
+              //     ),
+              //   ),
+              // ),
               const SizedBox(width: 10),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -726,7 +727,8 @@ class TopHeader extends StatelessWidget {
 
                       const SizedBox(width: 10),
 
-                      carePro. tabOptions[ carePro. selectedTabIndex]['label']=="Phone Orders"?
+                      // carePro. tabOptions[ carePro. selectedTabIndex]['label']=="Phone Orders"?
+                      carePro.selectedCategory == "Phone Orders" ?
                       buildProductDropdownField(
                         'Products',
                         carePro.allProductNames, // List of categories
@@ -740,7 +742,8 @@ class TopHeader extends StatelessWidget {
                         16, // Icon size
                       ):const SizedBox(),
 
-                      carePro.tabOptions[ carePro. selectedTabIndex]['label']=="Tickets Raised"?
+                      // carePro.tabOptions[ carePro. selectedTabIndex]['label']=="Tickets Raised"?
+          carePro.selectedCategory =="Tickets Raised"?
                       // Call the widget
                       buildComplaintTypeDropdownField(
                         'Complaint',
@@ -754,6 +757,42 @@ class TopHeader extends StatelessWidget {
                         width / 125,
                         16, // Icon size
                       ):const SizedBox(),
+                      
+                      const SizedBox(width: 10),
+                      
+                      // Channel Filter
+                      buildDropdownFieldService(
+                        label: 'Channel',
+                        items: const ['Channel', 'Call', 'WhatsApp', 'Mail', 'App', 'Other'],
+                        selectedValueNotifier: ValueNotifier<String>(
+                          carePro.selectedChannelFilter ?? 'Channel',
+                        ),
+                        onChanged: (String? value) {
+                          carePro.setChannelFilter(value == 'Channel' ? null : value);
+                        },
+                        width: 120,
+                        height: 40,
+                        fontSize: width / 125,
+                        iconSize: 16,
+                      ),
+                      
+                      const SizedBox(width: 10),
+                      
+                      // Agent Filter
+                      buildDropdownFieldService(
+                        label: 'Agent',
+                        items: ['Agent'] + carePro.agentsList.map((agent) => agent.agentName).toList(),
+                        selectedValueNotifier: ValueNotifier<String>(
+                          carePro.selectedAgentFilter ?? 'Agent',
+                        ),
+                        onChanged: (String? value) {
+                          carePro.setAgentFilter(value == 'Agent' ? null : value);
+                        },
+                        width: 140,
+                        height: 40,
+                        fontSize: width / 125,
+                        iconSize: 16,
+                      ),
                     ],
                   ),
                   Row(
@@ -978,13 +1017,84 @@ class StatusSummaryBar extends StatelessWidget {
               ),
               sizedBoxWT5,
 
+              // Cancelled Container (if applicable for Phone Orders)
+              if (counts['showCancelled'] == true)
+                Container(
+                  height: height/16.5,
+                  width: width/6,
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(
+                          child: Text_Widget(
+                            text: "Cancelled",
+                            fontSize: width/100,
+                            fontweight: FontWeight.w500,
+                          )
+                        ),
+                        sizedBoxWT30,
+                        Text_Widget(
+                          text: counts['cancelled'].toString(),
+                          fontSize: width/98,
+                          fontweight: FontWeight.w700,
+                          color: blue3F9D,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (counts['showCancelled'] == true) sizedBoxWT5,
+
+              // Rescheduled Container (if applicable for Phone Orders)
+              if (counts['showRescheduled'] == true)
+                Container(
+                  height: height/16.5,
+                  width: width/6,
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(
+                          child: Text_Widget(
+                            text: "Rescheduled",
+                            fontSize: width/100,
+                            fontweight: FontWeight.w500,
+                          )
+                        ),
+                        sizedBoxWT30,
+                        Text_Widget(
+                          text: counts['rescheduled'].toString(),
+                          fontSize: width/98,
+                          fontweight: FontWeight.w700,
+                          color: blue3F9D,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (counts['showRescheduled'] == true) sizedBoxWT5,
+
               // Download Button
-              InkWell(
-                onTap: () {
-                  print("Downloading...");
-                  // TODO: Implement export functionality
-                  // provider.exportActivityReportToExcel(selectedCategory, context);
-                },
+              Consumer<PendingTasksProvider>(
+                builder: (context, pendingProvider, child) {
+                  return InkWell(
+                    onTap: () {
+                      print("Downloading...");
+                      pendingProvider.exportActivityReportToExcelForActivities(provider.selectedCategory, context);
+                    },
                 child: Container(
                   height: height/16.5,
                   width: width/10,
@@ -1023,6 +1133,8 @@ class StatusSummaryBar extends StatelessWidget {
                     ],
                   ),
                 ),
+                  );
+                },
               ),
             ],
           ),
@@ -1050,6 +1162,10 @@ class StatusSummaryBar extends StatelessWidget {
           'attending': 0,
           'showAttending': false,
           'pending': provider.phoneOrders_PendingCount,
+          'cancelled': provider.phoneOrders_CancelledCount,
+          'rescheduled': provider.phoneOrders_RecheduledCount,
+          'showCancelled': true,
+          'showRescheduled': true,
         };
 
       case 'Location Shifted':
@@ -1139,6 +1255,50 @@ class TasksListPanel extends StatelessWidget {
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, provider, child) {
         final tasks = provider.filterActivityList;
+
+
+
+        // Show loading state
+        if (provider.isLoadingFetchActivity) {
+          return const Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(height: 16),
+                Text(
+                  'Loading Activities...',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.grey,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        // Show empty state
+        if (provider.filterActivityList.isEmpty) {
+          return const Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.inbox_outlined, size: 64, color: Colors.grey),
+                SizedBox(height: 16),
+                Text(
+                  'No Activities available',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.grey,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
 
         return Column(
           children: [

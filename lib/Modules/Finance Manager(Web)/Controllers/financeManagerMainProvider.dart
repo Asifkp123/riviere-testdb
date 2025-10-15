@@ -795,10 +795,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       fromDateString = displayDate;
 
       DateTime endOfDay = picked.add(Duration(days: 1)).subtract(Duration(seconds: 1));
-      print("✅ Selected Date (from date picker): $selectedDateForCashier");
       notifyListeners();
 
-      await fetchAllSalesCountAndAmounts(picked, endOfDay);
+      await fetchAllSalesCountAndAmountsForStaff(picked, endOfDay, selectedStaffId ?? '');
     }
   }
 
@@ -4719,6 +4718,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
   Future<void> fetchTotalProductsFromTotalSalesForHCStaff(DateTime firstDate, DateTime endDate,String staffId) async {
+    print("Fetching data for date: $firstDate to $endDate");
     final Map<String, Map<String, dynamic>> productMap = {};
     double totalDeposit = 0.0;
     double totalDepositPrice = 0.0;
@@ -4728,8 +4728,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     double actualGrandTotal = 0.0; // Added this line
     totalSalesProductsHistory.clear();
     QuerySnapshot<Map<String, dynamic>>  billsSnapshot= await db.collection('BILLS')
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         .where("ADDED_BY_ID", isEqualTo: staffId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
 
     totalSalesProductsHistory.clear();
@@ -4997,6 +4997,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       return indexA.compareTo(indexB);
     });
+    print("offfffffffffffffff  ${totalSalesProductsHistory.length}");
     notifyListeners();
   }
 
@@ -5007,7 +5008,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     final billsSnapshot= await db.collection('BILLS')
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .where("CUSTOMER_CATEGORY", whereIn: ["Residence Customer", "Watchman", "Corporate Customer", "Shop"])
         .get();
 
     customersByCashReceivedList.clear();
@@ -5026,6 +5026,33 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+  Future<void> fetchCustomersByCashReceivedForBM(DateTime firstDate, DateTime endDate) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    customersByCashReceivedList.clear();
+    final billsSnapshot= await db.collection('BILLS')
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    customersByCashReceivedList.clear();
+
+    for (var doc in billsSnapshot.docs) {
+      final data = doc.data();
+      customersByCashReceivedList.add({
+        'customer name': data["CUSTOMER_NAME"]??"",
+        'customer phone': data["CUSTOMER_PHONE"]??"",
+        'customer id': data["CUSTOMER_ID"]??"",
+        'by cash': data["CASH"]??0,
+        'by card': data["CARD"]??0,
+        'totalAmount': data["GRAND_TOTAL"]??0,
+        'time': data["ADDED_BY_DATE"].toDate(),
+      });
+    }
+    notifyListeners();
+  }
+
   Future<void> fetchCustomersByCashReceivedForHCStaff(DateTime firstDate, DateTime endDate,String staffId) async {
     print("clikedddddddddddddd"+staffId);
     customersByCashReceivedList.clear();
@@ -5210,7 +5237,87 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+  Future<void> fetchCustomersByPaymentTypeForBM(DateTime firstDate, DateTime endDate,String fromWhere) async {
 
+    customersByPaymentTypeList.clear();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    QuerySnapshot<Map<String, dynamic>>?  billsSnapshot;
+    switch(fromWhere){
+      case "CASH":
+        billsSnapshot= await db.collection('BILLS')
+            .where("CASH", isGreaterThan: 0)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+        break;
+      case "CARD":
+        billsSnapshot= await db.collection('BILLS')
+            .where("CARD", isGreaterThan: 0)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+        break;
+      case "CREDIT":
+      // billsSnapshot = await db.collection('BILLS')
+      //     .where("ADDED_BY_ID", isEqualTo: staffId)
+      //     .where("CREDIT", isGreaterThan: 0)
+      //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+      //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+      //     .get();
+
+        billsSnapshot = await db.collection('BILLS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get();
+        break;
+      case "LOST":
+        billsSnapshot=await db.collection("SERVICE_AGREEMENTS")
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
+        break;
+      default:
+        break;
+    }
+    customersByPaymentTypeList.clear();
+    if(billsSnapshot!=null){
+      for (var doc in billsSnapshot.docs) {
+        final data = doc.data();
+        double totalAmount=0;
+        // if(fromWhere=="LOST" || fromWhere=="CREDIT"){
+        //   totalAmount=data["GRAND_TOTAL"]??0;
+        // }else{
+        //   totalAmount=data[fromWhere]??0;
+        // }
+        if(fromWhere=="LOST"){
+          totalAmount=data["TOTAL_PRICE"]??0;
+        }else if(fromWhere=="CREDIT"){
+          totalAmount=data["GRAND_TOTAL"]??0;
+        }else{
+          totalAmount=data[fromWhere]??0;
+        }
+        // if(fromWhere=="LOST"){
+        //   totalAmount=data["GRAND_TOTAL"]??0;
+        // }else{
+        //   totalAmount=data[fromWhere]??0;
+        // }
+        customersByPaymentTypeList.add({
+          'customer name': data["CUSTOMER_NAME"]??"",
+          'customer phone': data["CUSTOMER_PHONE"]??"",
+          'customer id': data["CUSTOMER_ID"]??"",
+          'totalAmount': totalAmount,
+          'time': data["ADDED_BY_DATE"].toDate(),
+        });
+      }
+    }
+    notifyListeners();
+  }
   Future<void> fetchShortageOrExcess( DateTime firstDate, DateTime endDate,String type) async {
     print("clikedddddddddddddd");
     customersByPaymentTypeList.clear();
@@ -5304,6 +5411,54 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
     notifyListeners();
   }
+  Future<void> fetchShortageOrExcessForBM( DateTime firstDate, DateTime endDate,String type) async {
+    customersByPaymentTypeList.clear();
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot = await db.collection('SHORTAGE_OR_EXCESS')
+          .where("TYPE", isEqualTo: type)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      print("Total docs fetched: ${snapshot.docs.length}");
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        print("Processing docId: ${doc.id}, data: $data");
+
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+        String routeNumbers = (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
+
+        print("Route numbers: $routeNumbers, otherProducts count: ${otherProducts.length}");
+
+        for (var product in otherProducts) {
+          int quantity = product["quantity"] ?? 0;
+          double price = (product["PRICE"] ?? 0.0).toDouble();
+
+          print("  ➝ Product: ${product["productName"]}, Qty: $quantity, Price: $price");
+
+          customersByPaymentTypeList.add({
+            'route': routeNumbers,
+            'product_name': product["productName"] ?? "",
+            'quantity': quantity,
+            'price': price,
+          });
+        }
+      }
+    } catch (e, st) {
+      print("Error fetching $type data: $e");
+      print("Stacktrace: $st");
+    }
+
+    print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
+    notifyListeners();
+  }
 
   /// fetch coupons
   List<SalesReportModelForSe>couponReportList=[];
@@ -5354,7 +5509,32 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
 
   }
+  fetchCouponSalesForBM(DateTime startDate, DateTime endDate,) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    final snapshot = await db.collection("BILLS")
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("COUPON", isGreaterThan: 0)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
 
+    couponReportList.clear(); // clear old data
+
+
+    if (snapshot.docs.isNotEmpty) {
+      for (var element in snapshot.docs) {
+        Map<String, dynamic> map = element.data();
+        couponReportList.add(SalesReportModelForSe.fromMap(map));
+      }
+      notifyListeners();
+      print("ekjfewdlks");
+    } else {
+      print("No coupons found in this range.");
+    }
+
+  }
   List<Map<String, dynamic>> depositReturnList = [];
   double totalDepositReturnAmount = 0.0;
   int totalDepositReturnCount = 0;
@@ -5403,6 +5583,43 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+          .where("RETURN_AMOUNT", isLessThan: 0)
+          .get();
+
+      totalDepositReturnAmount = 0;
+      totalDepositReturnCount = snapshot.docs.length;
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+        totalDepositReturnAmount += amount;
+        depositReturnList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'totalAmount': amount,
+          'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
+          'payment_type': data["PAYMENT_TYPE"] ?? [],
+        });
+      }
+      notifyListeners();
+      debugPrint("Listeners notified, function completed");
+    } catch (e) {
+      debugPrint("Error fetching deposit returns: $e");
+    }
+  }
+  Future<void> fetchDepositReturnsForBM(DateTime firstDate, DateTime endDate,) async {
+    depositReturnList.clear();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot = await db
+          .collection("SERVICE_AGREEMENTS")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
           .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
@@ -5543,6 +5760,62 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     print("Total credit sales: $totalSalesByCreditAmount");
   }
 
+  Future<void> fetchCustomersCreditForBM(DateTime startDate, DateTime endDate) async {
+    customersCreditList.clear();
+    totalSalesByCreditAmount = 0;
+    totalCreditCount = 0;
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    final countSnapshot = await db
+        .collection("BILLS")
+        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .count()
+        .get();
+
+    totalCreditCount = countSnapshot.count ?? 0;
+
+    final billsSnapshot = await db
+        .collection("BILLS")
+        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_BY_DATE', descending: true)
+        .get();
+
+    for (var doc in billsSnapshot.docs) {
+      final data = doc.data();
+
+      final grandTotal = data["GRAND_TOTAL"];
+      double grandTotalAmount = 0;
+      if (grandTotal is int) {
+        grandTotalAmount = grandTotal.toDouble();
+      } else if (grandTotal is double) {
+        grandTotalAmount = grandTotal;
+      } else if (grandTotal is String) {
+        grandTotalAmount = double.tryParse(grandTotal) ?? 0.0;
+      }
+
+      totalSalesByCreditAmount += grandTotalAmount;
+
+      customersCreditList.add({
+        'customer name': data["CUSTOMER_NAME"] ?? "",
+        'customer phone': data["CUSTOMER_PHONE"] ?? "",
+        'customer id': data["CUSTOMER_ID"] ?? "",
+        'by cash': data["CASH"] ?? 0,
+        'by card': data["CARD"] ?? 0,
+        'totalAmount': grandTotalAmount,
+        'time': data["ADDED_BY_DATE"].toDate(),
+      });
+    }
+
+    notifyListeners();
+    print("Total credit sales: $totalSalesByCreditAmount");
+  }
 }
 
 
