@@ -409,38 +409,7 @@ class PendingTasksProvider with ChangeNotifier {
 
   Future<void> fetchInitalPendingTasks(String type, BuildContext context) async {
     // Set some initial filter values
-// print("hrer reachedddddd calltype= $type");
-if(type=="All"){
-  type="ALL";
-}
-if(type=="Phone Orders"){
-  type="PHONEORDER";
-}
-else if( type=="Tickets Raised"){
-  type="TICKET";
-}
-else if( type=="Location Shifted"){
-  type="SHIFT_LOCATION";
-}
-else if( type=="Return Product"){
-  type="PRODUCT RETURN";
-}
-else if( type=="Service Request"){
-  type="SERVICE_REQUEST";
-}
-else if( type=="New Customer"){
-  type="NEW_CUSTOMER";
-}
-else if( type=="New Connection"){
-  type="NEW_CONNECTION";
-}
-else if( type=="Other"){
-  type="OTHERCALL";
-}
-else if( type=="On Vacation"){
-  type="MARK VACATION";
-}
-
+print("hrer reachedddddd calltype= $type");
 
     // Apply the filter and fetch data
     await   applyInitialPendingFilter(type,context);
@@ -1077,8 +1046,6 @@ else if( type=="On Vacation"){
 
       // Additional filters
       if (pendingSearchController.text.isNotEmpty) {
-        print(pendingSearchController.text);
-        print("pendingSearchController.text");
         baseQuery = baseQuery.where(
           "SEARCHABLE_FIELD",
           arrayContainsAny: [pendingSearchController.text.toLowerCase()],
@@ -1134,19 +1101,6 @@ else if( type=="On Vacation"){
         isPendingTskFilterActive = true;
       }
 
-      if(selectedChannelFilter != null && selectedChannelFilter != "Channel" ){
-        print(selectedChannelFilter);
-        print("selectedChannelFilter");
-        baseQuery = baseQuery.where("SELECTED_CHANNEL", isEqualTo: selectedChannelFilter);
-        isPendingTskFilterActive = true;
-      }
-
-      if(selectedAgentFilter != null && selectedAgentFilter != "Agent" ){
-        print(selectedAgentFilter);
-        print("selectedAgentFilter");
-        baseQuery = baseQuery.where("ADDED_BY_NAME", isEqualTo: selectedAgentFilter);
-        isPendingTskFilterActive = true;
-      }
 
 
 
@@ -2901,81 +2855,10 @@ print("pro.selectedComplaintType");
     }
   }
 
-  Future<void> exportActivityReportToExcel(String type, BuildContext context) async {
-
-
-    if(type=="Phone Orders"){
-      type="PHONEORDER";
-    }
-    else if( type=="Tickets Raised"){
-      type="TICKET";
-    }
-    else if( type=="Location Shifted"){
-      type="SHIFT_LOCATION";
-    }
-    else if( type=="Return Product"){
-      type="PRODUCT RETURN";
-    }
-    else if( type=="Service Request"){
-      type="SERVICE_REQUEST";
-    }
-    else if( type=="New Customer"){
-      type="NEW_CUSTOMER";
-    }
-    else if( type=="New Connection"){
-      type="NEW_CONNECTION";
-    }
-    else if( type=="Other"){
-      type="OTHERCALL";
-    }
-    else if( type=="On Vacation"){
-      type="MARK VACATION";
-    }
-    else if( type=="All"){
-      type="ALL";
-    }
-    print("ioiioioi $type");
-
-
-
+  Future<void> exportActivityReportToExcel(String callType, BuildContext context) async {
+    print("ioiioioi $callType");
     // Define headers and field mappings for each call type
     Map<String, dynamic> callTypeConfigurations = {
-      "ALL": {
-        "headers": [
-          "Sl. No",
-          "Region",
-          "Route",
-          "Agent Name",
-          "Customer Type",
-          "Customer Name",
-          "Customer ID",
-          "Mobile Number",
-          "Service Day",
-          "Date",
-          "Time",
-          "Customer Message",
-          "Assigned To",
-          "Status",
-          "Call Type"
-        ],
-        "fieldMapping": {
-          "Sl. No": "sl",
-          "Region": "region",
-          "Route": "route",
-          "Agent Name": "agentName",
-          "Customer Type": "customerCategory",
-          "Customer Name": "customerName",
-          "Customer ID": "customerId",
-          "Mobile Number": "customerPhoneNumber",
-          "Service Day": "deliveryDay",
-          "Date": "date",
-          "Time": "time",
-          "Customer Message": "customerMessage",
-          "Assigned To": "assignedTo",
-          "Status": "calledStatus",
-          "Call Type": "callType",
-        }
-      },
       "PENDING": {
         "headers": ["Sl. No", "Region", "Route", "Agent Name", "Customer Category", "Customer Name", "Customer ID",
           "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
@@ -3495,9 +3378,9 @@ print("pro.selectedComplaintType");
     };
 
     // Get configuration for the specific call type
-    var config = callTypeConfigurations[type];
+    var config = callTypeConfigurations[callType];
     if (config == null) {
-      print("Invalid call type: $type");
+      print("Invalid call type: $callType");
       return;
     }
 
@@ -3507,12 +3390,12 @@ print("pro.selectedComplaintType");
     // Create a new Excel workbook and worksheet
     final workbook = xlsio.Workbook();
     final sheet = workbook.worksheets[0];
-    sheet.name = type; // Name based on callType
+    sheet.name = callType; // Name based on callType
 
     // Main Heading (Merged and Centered)
     sheet.getRangeByIndex(1, 1, 1, headers.length).merge();
     final mainHeading = sheet.getRangeByIndex(1, 1);
-    mainHeading.setText('$type Report');
+    mainHeading.setText('$callType Report');
     mainHeading.cellStyle.fontSize = 20;
     mainHeading.cellStyle.bold = true;
     mainHeading.cellStyle.hAlign = xlsio.HAlignType.center;
@@ -3555,7 +3438,7 @@ print("pro.selectedComplaintType");
     final blob = html.Blob([bytes]);
     final url =   html.Url.createObjectUrlFromBlob(blob);
     final anchor = html.AnchorElement(href: url)
-      ..setAttribute('download', '${type}_Report.xlsx')
+      ..setAttribute('download', '${callType}_Report.xlsx')
       ..click();
     html.Url.revokeObjectUrl(url);
   }
@@ -4501,11 +4384,9 @@ finish(context);
       },
     );
   }
-  void resetAndFetchPendingTaskProvider(String type, BuildContext context) {
+  void resetAndFetchPendingTaskProvider(String callType, BuildContext context) {
     resetPendingFilters(context);
-
-
-    fetchInitalPendingTasks(type,context);
+    fetchInitalPendingTasks(callType,context);
   }
 
 
@@ -4996,10 +4877,10 @@ print("serviceRequest_AttendingCount");
     notifyListeners();
   }
 
-  // Export Activities to Excel (uses filterActivityList from CustomerCareWebMainProvider)
+// Export Activities to Excel (uses filterActivityList from CustomerCareWebMainProvider)
   Future<void> exportActivityReportToExcelForActivities(String type, BuildContext context) async {
     CustomerCareWebMainProvider provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    
+
     // Convert display names to internal call types
     if(type=="Phone Orders"){
       type="PHONEORDER";
