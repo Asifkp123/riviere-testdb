@@ -10,7 +10,10 @@ class PaginationProvider extends ChangeNotifier {
   int _currentPage = 1;
   int _itemsPerPage = 10;
   String _currentTableType = 'Sales';
-
+  set currentPage(int value) {
+    _currentPage = value;
+    notifyListeners();
+  }
   int get currentPage => _currentPage;
   int get itemsPerPage => _itemsPerPage;
   String get currentTableType => _currentTableType;
@@ -97,7 +100,7 @@ class PaginationProvider extends ChangeNotifier {
       return   enquiries.take(_itemsPerPage).toList();
     }
     final endIndex = math.min(startIndex + _itemsPerPage, enquiries.length);
-    print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
+    // print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
     return enquiries.sublist(startIndex, endIndex);
   }
   List<PhoneOrderModelAdmin> getPaginatedPhoneorders(List<PhoneOrderModelAdmin> phoneorders) {
@@ -111,7 +114,7 @@ class PaginationProvider extends ChangeNotifier {
       return   phoneorders.take(_itemsPerPage).toList();
     }
     final endIndex = math.min(startIndex + _itemsPerPage, phoneorders.length);
-    print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
+    // print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
     return phoneorders.sublist(startIndex, endIndex);
   }
   List<CustomerDetails> getPaginatedCustomers(List<CustomerDetails> customers) {
@@ -140,7 +143,7 @@ class PaginationProvider extends ChangeNotifier {
       return   pendingreq.take(_itemsPerPage).toList();
     }
     final endIndex = math.min(startIndex + _itemsPerPage, pendingreq.length);
-    print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
+    // print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
     return pendingreq.sublist(startIndex, endIndex);
   }
   List<FOCCModelAdmin> getPaginatedPendingFOC(List<FOCCModelAdmin> focrequests) {
@@ -154,7 +157,7 @@ class PaginationProvider extends ChangeNotifier {
       return   focrequests.take(_itemsPerPage).toList();
     }
     final endIndex = math.min(startIndex + _itemsPerPage, focrequests.length);
-    print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
+    // print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
     return focrequests.sublist(startIndex, endIndex);
   }
   List<FOCCModelAdmin> getPaginatedApprovedFOC(List<FOCCModelAdmin> focapprovedrequests) {
@@ -168,11 +171,11 @@ class PaginationProvider extends ChangeNotifier {
       return   focapprovedrequests.take(_itemsPerPage).toList();
     }
     final endIndex = math.min(startIndex + _itemsPerPage, focapprovedrequests.length);
-    print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
+    // print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
     return focapprovedrequests.sublist(startIndex, endIndex);
   }
   List<LocationsModel> getPaginatedLocation(List<LocationsModel> filteredLocationsModelList) {
-    print('getPaginatedLocations: Current Page: $_currentPage, Items per Page: $_itemsPerPage, Locations Length: ${filteredLocationsModelList.length}');
+    // print('getPaginatedLocations: Current Page: $_currentPage, Items per Page: $_itemsPerPage, Locations Length: ${filteredLocationsModelList.length}');
     if (filteredLocationsModelList.isEmpty) {
       return [];
     }
@@ -182,7 +185,7 @@ class PaginationProvider extends ChangeNotifier {
       return   filteredLocationsModelList.take(_itemsPerPage).toList();
     }
     final endIndex = math.min(startIndex + _itemsPerPage, filteredLocationsModelList.length);
-    print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
+    // print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
     return filteredLocationsModelList.sublist(startIndex, endIndex);
   }
   List<T> getPaginatedData<T>(List<T> items) {

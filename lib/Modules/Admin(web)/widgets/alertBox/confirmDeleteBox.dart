@@ -38,8 +38,23 @@ void showDeleteConfirmationDialog(
 
                   },
             );
+          }):   from == "deleteLocation"? Consumer<AdminProvider>(builder: (context1, value, child) {
+            return value.isLoadingDeleteLocation
+                ? SizedBox(
+                              height: 24,
+                width: 24,
+                child:  CircularProgressIndicator(
+                  color: blue3F9D,
+                ))
+                : PrimaryButton_Widget(
+              text: "Submit",
+              onPressed: value.isLoadingDeleteLocation?null: () {
+                  value.deleteLocationsForAdmin(context, id,addedBy);
+
+                  },
+            );
           }):
-          Consumer<AdminProvider>(builder: (context, value, child) {
+          Consumer<AdminProvider>(builder: (context2, value, child) {
             return PrimaryButton_Widget(
               text: "Submit",
               onPressed: () {
@@ -48,9 +63,6 @@ void showDeleteConfirmationDialog(
                   back(context);
                 } else if (from == "deleteSupplier") {
                   value.deleteSupplierForAdmin(context, id);
-                  back(context);
-                } else if (from == "deleteLocation") {
-                  value.deleteLocationsForAdmin(context, id);
                   back(context);
                 } else if (from == "deleteComplaint") {
                   value.deleteComplaintCategory(context, id);
