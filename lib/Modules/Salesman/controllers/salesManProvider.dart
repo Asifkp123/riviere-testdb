@@ -3970,6 +3970,7 @@ notifyAgreementPdf(bool value){
            salesMap['GRAND_TOTAL']=salesDetailsGrandTotal;
            agreementMap['RETURN_AMOUNT']=salesDetailsGrandTotal;
            salesMap['RETURN_AMOUNT']=salesDetailsGrandTotal;
+           salesMap['RETURN_BOTTLES']=fiveGallonReturnQuantity;
          }else{
            if(salesDetailsGrandTotal >0){
              agreementMap['GRAND_TOTAL']=salesDetailsGrandTotal;
@@ -7605,20 +7606,25 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
 
     // salesMap["PRODUCTS"]=returnProductsMap;
     await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap, returnProductsMap, customerData, key, userData, agreementType, "Rt", "PRODUCT_RETURN",'',returnAgreementGrandTotal);
-  // addOtherCallCompletedStatus(taskId);
+  if(taskId.isNotEmpty){
+    addOtherCallCompletedStatus(taskId);
+  }
+
   await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
   await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
   await db.collection("TRANSACTIONS").doc("${customerData.route}_$key").set(salesMap,SetOptions(merge: true));
   if(userData["job_role"]=="Sales Executive"){
     await db.collection("STOCKS").doc(loginUserId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await salesExecutiveProvider.updateFiveGallonStock(loginUserId: loginUserId, billId:"${customerData.route}_$key");
-  }else if(userData["job_role"]=="Service Technician"){
+  }
+  else if(userData["job_role"]=="Service Technician"){
     String routeId = await fetchCustomerRouteId(customerData.route);
     print("job_role ID: ${userData["job_role"]}");
     print("Route ID: $routeId");
     await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await decrementInStocks(routeId, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
-  }else{
+  }
+  else{
     await db.collection("STOCKS").doc(routeIdString).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route,"${customerData.route}_$key");
   }
