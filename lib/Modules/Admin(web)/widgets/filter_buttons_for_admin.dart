@@ -178,8 +178,8 @@ class FilterButtonsForAdmin extends StatelessWidget {
               final bool isSelected = isStatusFilter
                   ? selectedIndex == items.indexOf(item)
                   : adminController.selectedRegions   == item.name;
-             print (isSelected.toString()+"regionsss");
-              print("${isSelected} - ${item.name} - Selected Region: ${adminController.selectedRegions}");
+             // print (isSelected.toString()+"regionsss");
+             //  print("${isSelected} - ${item.name} - Selected Region: ${adminController.selectedRegions}");
               return GestureDetector(
                 onTap: () {
                   if (isStatusFilter) {
@@ -706,9 +706,9 @@ class FilterButtonsForAdminBuilding extends StatelessWidget {
                       if (isSelected) ...[
                         const SizedBox(width: 8),
                         Container(
-                          width: 22, // Simplified to a fixed size for consistency
-                          height: 22,
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          // width: 22, // Simplified to a fixed size for consistency
+                          height: 23,
+                          padding: const EdgeInsets.symmetric(horizontal: 7),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(18),
                             color: const Color(0x26FFFFFF),
