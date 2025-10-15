@@ -48,7 +48,7 @@ class StaffListPage extends StatelessWidget {
     ) {
       return Container(
         height: double.infinity,
-        padding: EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           color: whiteFFFF,
           boxShadow: [
@@ -56,7 +56,7 @@ class StaffListPage extends StatelessWidget {
               color: Colors.grey.withOpacity(0.5),
               spreadRadius: 1,
               blurRadius: 2,
-              offset: Offset(0, 3), // changes position of shadow
+              offset: const Offset(0, 3),
             ),
           ],
         ),
@@ -65,7 +65,7 @@ class StaffListPage extends StatelessWidget {
           mainAxisSize: MainAxisSize.max,
           children: [
             Container(
-              padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
               decoration: BoxDecoration(
                 color: whiteFFFF,
                 boxShadow: [
@@ -244,6 +244,7 @@ class StaffListPage extends StatelessWidget {
                     fontSize: 19,
                     fontweight: wt500,
                     onPressed: () {
+                      staffValue.isStaffLoading=false;
                       callNext(AddStaffPage(), context);
                       staffValue.handleAddNewStaff(context);
                     },
@@ -1319,7 +1320,7 @@ Widget buildStaffRoleFilters() {
                     ? '$role (${provider.getStaffRoleCount(role)})'
                     : role,
                 isSelected: provider.selectedStaffRole == role,
-                onTap: () => provider.onFilterChanged(newStaffRole: role),
+                onTap: () => provider.onFilterChanged(newStaffRole: role,),
               ),
             )).toList(),
           ],
@@ -1416,7 +1417,12 @@ Widget buildRegionFilters() {
                       ? '${region.regionName} (${provider.getRegionCount(region.regionId)})'
                       : region.regionName,
                   isSelected: provider.selectedRegionIds == region.regionId,
-                  onTap: () => provider.onFilterChanged(newRegionId: region.regionId),
+                  onTap: () {
+
+                    print(region.regionId);
+                    print("region.regionId");
+      provider.onFilterChanged(newRegionId: region.regionId);
+      }
                 ),
               )).toList(),
             ],
@@ -1425,11 +1431,6 @@ Widget buildRegionFilters() {
       );
     },
   );
-}
-String _getRegionName(String regionId) {
-  // You might want to maintain a map of region IDs to names
-  // or fetch this information from your database
-  return regionId; // Replace with actual region name logic
 }
 
 

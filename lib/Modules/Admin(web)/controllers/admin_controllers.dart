@@ -193,8 +193,8 @@ class AdminProvider with ChangeNotifier {
 
   void setSelectedIndex(int index) {
     _selectedIndex = index;
-    getFilteredStaffList(addStaffDetailsList, false, index);
-    notifyListeners();
+    // getFilteredStaffList(addStaffDetailsList, false, index);
+    // notifyListeners();
   }
 
   // void setSelectedCity(String city) {
@@ -2818,145 +2818,327 @@ class AdminProvider with ChangeNotifier {
       print("Error adding staff details: $e");
     }
   }
-
-  Future<void> addStaffDetails(BuildContext context) async {
+  Future<void> addStaffDetails(BuildContext context, String addedBy) async {
     try {
       isStaffLoading = true;
       notifyListeners();
-      // Upload image first
-      staffImageUrl = await uploadStaffImageToFirebase();
-      String staffId = DateTime.now().millisecondsSinceEpoch.toString();
-      String stockId = DateTime.now().millisecondsSinceEpoch.toString();
 
-      // Get region ID
-      String regionId = '';
-      for (RegionModel region in regionModelList) {
-        if (region.regionName == _selectedRegion) {
-          regionId = region.regionId;
-          break;
-        }
+      final now = DateTime.now();
+      final timestampNow = Timestamp.fromDate(now);
+      final staffId = now.millisecondsSinceEpoch.toString();
+
+      // Roles definitions
+      final Set<String> nonFieldRoles = {
+        "Customer Care Manager",
+        "Finance Manager",
+        "General Manager",
+        "Customer Care Agent",
+        "Admin",
+      };
+
+      final Set<String> stockRoles = {
+        "Salesman",
+        "Sales Executive",
+        "Driver"
+      };
+
+      //
+      final regionByName = {for (var r in regionModelList) r.regionName: r.regionId};
+      final routeIdByNo = {for (var r in routeDetailsList) r.routeNo: r.routeId};
+      final jobRoleByTitle = {for (var j in jobRollModelList) j.jobRollTitle: j.jobRollId};
+
+      final regionId = regionByName[_selectedRegion] ?? '';
+      final selectedRouteIds = _selectedRoutes
+          .map((rNo) => routeIdByNo[rNo] ?? '')
+          .where((id) => id.isNotEmpty)
+          .toList();
+      final joroleId = jobRoleByTitle[_selectedJobRole] ?? '';
+
+      // Parallel upload + fetch
+
+      final results = await Future.wait([
+        uploadStaffImageToFirebase(),
+        db.collection('PRODUCTS').get(),
+      ]);
+
+      staffImageUrl = results[0] as String;
+      final QuerySnapshot<Map<String, dynamic>> productsSnapshot = results[1] as QuerySnapshot<Map<String, dynamic>>;
+
+      // Bottle product IDs
+      String filledBottleId = '';
+      String emptyBottleId = '';
+      for (var doc in productsSnapshot.docs) {
+        final p = doc.data();
+        final name = p['PRODUCT_NAME']?.toString() ?? '';
+        if (name == 'Filled Five Gallon Bottle') filledBottleId = p['PRODUCT_ID'] ?? '';
+        if (name == 'Empty Five Gallon Bottle') emptyBottleId = p['PRODUCT_ID'] ?? '';
       }
 
-      // Get route ID.... and store database to list array.........
-      List<String> selectedRouteIds = [];
-      for (String routeNo in _selectedRoutes) {
-        for (RouteDetails route in routeDetailsList) {
-          if (route.routeNo == routeNo) {
-            selectedRouteIds.add(route.routeId);
-            break;
-          }
-        }
-      }
-      String joroleId = '';
-      for (JobRollModel jobroleId in jobRollModelList) {
-        if (jobroleId.jobRollTitle == _selectedJobRole) {
-          joroleId = jobroleId.jobRollId;
-          break;
-        }
-      }
-
-      Map<String, dynamic> staffDetails = {
+      // Base staff data
+      final Map<String, dynamic> staffDetails = {
         "STAFF_JOB_ROLE": _selectedJobRole,
         "STAFF_JOB_ROLE_ID": joroleId,
         "STAFF_ID": staffId,
-        "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
-        "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
-        "STAFF_REGION_ID": regionId,
-        "STAFF_REGION": _selectedRegion,
-        "STAFF_REGION_UPPERCASE":
-            _selectedRegion.toUpperCase().replaceAll(' ', '_'),
-        "STAFF_NAME": staffNameController.text,
-        "STAFF_PASSWORD": staffPasswordController.text,
-        "STAFF_NAME_LOWERCASE": staffNameController.text.toLowerCase(),
+        "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text.trim(),
+        "STAFF_EMIRATES_ID": staffEmiratesIdController.text.trim(),
+        "STAFF_NAME": staffNameController.text.trim(),
+        "STAFF_NAME_LOWERCASE": staffNameController.text.trim().toLowerCase(),
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
-        "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
-        "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
-        "STAFF_ROUTE": _selectedRoutes,
-        "STAFF_ROUTE_LOWERCASE":
-            _selectedRoutes.map((route) => route.toLowerCase()).toList(),
-        "STAFF_ROUTE_ID": selectedRouteIds,
+        "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
+        "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text.trim(),
         "CREDIT_LIMIT": 1000,
         "ACTIVE_CUSTOMER": "YES",
-        "ADDED_BY": '',
-        "ADDED_TIME": DateTime.now(),
+        "ADDED_BY": addedBy,
+        "ADDED_TIME": timestampNow,
         "STATUS": "ACTIVE",
       };
+
+      //  password only for Customer Care Agent
+      if (_selectedJobRole == "Customer Care Agent") {
+        staffDetails["STAFF_PASSWORD"] = staffPasswordController.text;
+      }
+      // Add region/route only if role requires
+
+      if (!nonFieldRoles.contains(_selectedJobRole)) {
+        staffDetails.addAll({
+          "STAFF_REGION_ID": regionId,
+          "STAFF_REGION": _selectedRegion,
+          "STAFF_REGION_UPPERCASE": _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+          "STAFF_ROUTE": _selectedRoutes,
+          "STAFF_ROUTE_LOWERCASE": _selectedRoutes.map((r) => r.toLowerCase()).toList(),
+          "STAFF_ROUTE_ID": selectedRouteIds,
+        });
+      }
+
       if (_selectedJobRole == "Salesman") {
         staffDetails["SECTION"] = selectedSection;
       }
-      String filledBottleId = "";
-      String emptyBottleId = "";
-      final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
-          await db.collection("PRODUCTS").get();
 
-      for (var doc in productsSnapshot.docs) {
-        final productMap = doc.data();
-        if (productMap["PRODUCT_NAME"] == "Filled Five Gallon Bottle") {
-          filledBottleId = productMap["PRODUCT_ID"];
+      await db.collection("STAFF_DETAILS").doc(staffId).set(staffDetails, SetOptions(merge: true));
+
+      //  create STOCKS for stockRoles
+      if (stockRoles.contains(_selectedJobRole)) {
+        final Map<String, dynamic> stockData = {
+          "TYPE": _selectedJobRole,
+          "TYPE_NAME": staffNameController.text.trim(),
+          "TYPE_ID": staffId,
+          "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
+          "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+          "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
+          "TOTAL_FILLED_STOCK": 0,
+          "ADDED_TIME": timestampNow,
+        };
+
+        if (!nonFieldRoles.contains(_selectedJobRole)) {
+          stockData.addAll({
+            "REGION_NAME": _selectedRegion,
+            "REGION_ID": regionId,
+            "ROUTE": _selectedRoutes,
+            "ROUTE_ID": selectedRouteIds,
+          });
         }
-        if (productMap["PRODUCT_NAME"] == "Empty Five Gallon Bottle") {
-          emptyBottleId = productMap["PRODUCT_ID"];
-        }
-      }
-      Map<String, dynamic> stockData = {
-        "TYPE": _selectedJobRole,
-        "REGION_NAME": _selectedRegion,
-        "REGION_ID": regionId,
-        "ROUTE": _selectedRoutes,
-        "ROUTE_ID": selectedRouteIds,
-        "TYPE_NAME": staffNameController.text,
-        "TYPE_ID": staffId,
-        "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
-        "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
-        "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
-        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
-        "TOTAL_FILLED_STOCK": 0,
-      };
 
-      print(staffId + ' FKJERFMKERJF ');
+        final stockDocRef = db.collection("STOCKS").doc(staffId);
+        final batch = db.batch();
+        batch.set(stockDocRef, stockData, SetOptions(merge: true));
 
-      db.collection("STOCKS").doc(staffId).set(stockData);
-      await db
-          .collection("STAFF_DETAILS")
-          .doc(staffId)
-          .set(staffDetails, SetOptions(merge: true));
+        int currentOps = 1;
+        const int batchLimit = 450;
+        WriteBatch currentBatch = batch;
+        List<WriteBatch> batches = [batch];
 
-      final QuerySnapshot<Map<String, dynamic>> snapshot =
-          await db.collection("PRODUCTS").get();
-      if (snapshot.docs.isNotEmpty) {
-        for (var element in snapshot.docs) {
-          final productMap = element.data();
-          await db
-              .collection("STOCKS")
-              .doc(staffId)
-              .collection("PRODUCTS")
-              .doc(productMap["PRODUCT_ID"])
-              .set({
-            "PRODUCT_ID": productMap["PRODUCT_ID"],
-            "LAST_UPDATE": DateTime.now(),
-            "NAME": productMap["PRODUCT_NAME"],
-            "PRODUCT_CATEGORY_ID": productMap["PRODUCT_CATEGORY_ID"],
-            "PRODUCT_CATEGORY_NAME": productMap["PRODUCT_CATEGORY_NAME"],
-            "PRODUCT_IMAGE": productMap["PRODUCT_IMAGE"],
-            "PRODUCT_IMAGE_BASE64": productMap["PRODUCT_IMAGE_BASE64"],
+        for (var doc in productsSnapshot.docs) {
+          final p = doc.data();
+          final productId = p['PRODUCT_ID']?.toString() ?? '';
+          if (productId.isEmpty) continue;
+
+          if (currentOps >= batchLimit) {
+            currentBatch = db.batch();
+            batches.add(currentBatch);
+            currentOps = 0;
+          }
+
+          final productDocRef = stockDocRef.collection('PRODUCTS').doc(productId);
+          currentBatch.set(productDocRef, {
+            "PRODUCT_ID": productId,
+            "LAST_UPDATE": timestampNow,
+            "NAME": p['PRODUCT_NAME'] ?? '',
+            "PRODUCT_CATEGORY_ID": p['PRODUCT_CATEGORY_ID'] ?? '',
+            "PRODUCT_CATEGORY_NAME": p['PRODUCT_CATEGORY_NAME'] ?? '',
+            "PRODUCT_IMAGE": p['PRODUCT_IMAGE'] ?? '',
+            "PRODUCT_IMAGE_BASE64": p['PRODUCT_IMAGE_BASE64'] ?? '',
             "STOCK": 0,
             "MINIMUM_STOCK": 0,
             "TOTAL_STOCK": 0,
           }, SetOptions(merge: true));
+
+          currentOps++;
+        }
+        for (var b in batches) {
+          await b.commit();
         }
       }
 
-      print("Staff details added successfully");
+      filteredStaffList.insert(0, StaffDetailsClass.fromMap(staffDetails));
+      finish(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Staff details added successfully!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      clearStaffField();
 
-      await fetchStaffDetails();
-
+      print("✅ Staff added successfully: $staffId ($_selectedJobRole)");
+    } catch (e, st) {
+      print("❌ Error adding staff details: $e\n$st");
+    } finally {
       isStaffLoading = false;
       notifyListeners();
-    } catch (e) {
-      print("Error adding staff details: $e");
     }
   }
+
+///commented on 15/10/2025 fro above new changed function
+  // Future<void> addStaffDetails(BuildContext context) async {
+  //   try {
+  //     isStaffLoading = true;
+  //     notifyListeners();
+  //     // Upload image first
+  //     staffImageUrl = await uploadStaffImageToFirebase();
+  //     String staffId = DateTime.now().millisecondsSinceEpoch.toString();
+  //     String stockId = DateTime.now().millisecondsSinceEpoch.toString();
+  //
+  //     // Get region ID
+  //     String regionId = '';
+  //     for (RegionModel region in regionModelList) {
+  //       if (region.regionName == _selectedRegion) {
+  //         regionId = region.regionId;
+  //         break;
+  //       }
+  //     }
+  //
+  //     // Get route ID.... and store database to list array.........
+  //     List<String> selectedRouteIds = [];
+  //     for (String routeNo in _selectedRoutes) {
+  //       for (RouteDetails route in routeDetailsList) {
+  //         if (route.routeNo == routeNo) {
+  //           selectedRouteIds.add(route.routeId);
+  //           break;
+  //         }
+  //       }
+  //     }
+  //     String joroleId = '';
+  //     for (JobRollModel jobroleId in jobRollModelList) {
+  //       if (jobroleId.jobRollTitle == _selectedJobRole) {
+  //         joroleId = jobroleId.jobRollId;
+  //         break;
+  //       }
+  //     }
+  //
+  //     Map<String, dynamic> staffDetails = {
+  //       "STAFF_JOB_ROLE": _selectedJobRole,
+  //       "STAFF_JOB_ROLE_ID": joroleId,
+  //       "STAFF_ID": staffId,
+  //       "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
+  //       "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
+  //       // "STAFF_REGION_ID": regionId,
+  //       // "STAFF_REGION": _selectedRegion,
+  //       // "STAFF_REGION_UPPERCASE":
+  //       //     _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+  //       "STAFF_NAME": staffNameController.text,
+  //       "STAFF_PASSWORD": staffPasswordController.text,
+  //       "STAFF_NAME_LOWERCASE": staffNameController.text.toLowerCase(),
+  //       "STAFF_IMAGE": staffImageUrl,
+  //       "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
+  //       "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
+  //       "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
+  //       // "STAFF_ROUTE": _selectedRoutes,
+  //       // "STAFF_ROUTE_LOWERCASE":
+  //       //     _selectedRoutes.map((route) => route.toLowerCase()).toList(),
+  //       // "STAFF_ROUTE_ID": selectedRouteIds,
+  //       "CREDIT_LIMIT": 1000,
+  //       "ACTIVE_CUSTOMER": "YES",
+  //       "ADDED_BY": '',
+  //       "ADDED_TIME": DateTime.now(),
+  //       "STATUS": "ACTIVE",
+  //     };
+  //     if (_selectedJobRole == "Salesman") {
+  //       staffDetails["SECTION"] = selectedSection;
+  //     }
+  //     String filledBottleId = "";
+  //     String emptyBottleId = "";
+  //     final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
+  //         await db.collection("PRODUCTS").get();
+  //
+  //     for (var doc in productsSnapshot.docs) {
+  //       final productMap = doc.data();
+  //       if (productMap["PRODUCT_NAME"] == "Filled Five Gallon Bottle") {
+  //         filledBottleId = productMap["PRODUCT_ID"];
+  //       }
+  //       if (productMap["PRODUCT_NAME"] == "Empty Five Gallon Bottle") {
+  //         emptyBottleId = productMap["PRODUCT_ID"];
+  //       }
+  //     }
+  //     Map<String, dynamic> stockData = {
+  //       "TYPE": _selectedJobRole,
+  //       "REGION_NAME": _selectedRegion,
+  //       "REGION_ID": regionId,
+  //       "ROUTE": _selectedRoutes,
+  //       "ROUTE_ID": selectedRouteIds,
+  //       "TYPE_NAME": staffNameController.text,
+  //       "TYPE_ID": staffId,
+  //       "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
+  //       "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+  //       "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+  //       "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
+  //       "TOTAL_FILLED_STOCK": 0,
+  //     };
+  //
+  //     print(staffId + ' FKJERFMKERJF ');
+  //
+  //     db.collection("STOCKS").doc(staffId).set(stockData);
+  //     await db
+  //         .collection("STAFF_DETAILS")
+  //         .doc(staffId)
+  //         .set(staffDetails, SetOptions(merge: true));
+  //
+  //     final QuerySnapshot<Map<String, dynamic>> snapshot =
+  //         await db.collection("PRODUCTS").get();
+  //     if (snapshot.docs.isNotEmpty) {
+  //       for (var element in snapshot.docs) {
+  //         final productMap = element.data();
+  //         await db
+  //             .collection("STOCKS")
+  //             .doc(staffId)
+  //             .collection("PRODUCTS")
+  //             .doc(productMap["PRODUCT_ID"])
+  //             .set({
+  //           "PRODUCT_ID": productMap["PRODUCT_ID"],
+  //           "LAST_UPDATE": DateTime.now(),
+  //           "NAME": productMap["PRODUCT_NAME"],
+  //           "PRODUCT_CATEGORY_ID": productMap["PRODUCT_CATEGORY_ID"],
+  //           "PRODUCT_CATEGORY_NAME": productMap["PRODUCT_CATEGORY_NAME"],
+  //           "PRODUCT_IMAGE": productMap["PRODUCT_IMAGE"],
+  //           "PRODUCT_IMAGE_BASE64": productMap["PRODUCT_IMAGE_BASE64"],
+  //           "STOCK": 0,
+  //           "MINIMUM_STOCK": 0,
+  //           "TOTAL_STOCK": 0,
+  //         }, SetOptions(merge: true));
+  //       }
+  //     }
+  //
+  //     print("Staff details added successfully");
+  //
+  //     await fetchStaffDetails();
+  //
+  //     isStaffLoading = false;
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error adding staff details: $e");
+  //   }
+  // }
 
   Future<String?> checkEmpIdExists(String empId) async {
     final firestore = db.collection('STAFF_DETAILS');
@@ -3563,20 +3745,20 @@ class AdminProvider with ChangeNotifier {
   }
 
 // Update your getCurrentFilteredStaffCount method
-  int getCurrentFilteredStaffCount() {
-    if (selectedStaffRole == 'All' && selectedRegionIds.isEmpty) {
-      return staffDocCount; // All staff when no filters are applied
-    } else {
-      // Count staff based on both region and role filters
-      return filteredStaffList.where((staff) {
-        bool matchesRegion = selectedRegionIds.isEmpty ||
-            staff.staffRegion == getRegionNameById(selectedRegionIds);
-        bool matchesRole = selectedStaffRole == 'All' ||
-            staff.staffJobRole == selectedStaffRole;
-        return matchesRegion && matchesRole;
-      }).length;
-    }
-  }
+//   int getCurrentFilteredStaffCount() {
+//     if (selectedStaffRole == 'All' && selectedRegionIds.isEmpty) {
+//       return staffDocCount; // All staff when no filters are applied
+//     } else {
+//       // Count staff based on both region and role filters
+//       return filteredStaffList.where((staff) {
+//         bool matchesRegion = selectedRegionIds.isEmpty ||
+//             staff.staffRegion == getRegionNameById(selectedRegionIds);
+//         bool matchesRole = selectedStaffRole == 'All' ||
+//             staff.staffJobRole == selectedStaffRole;
+//         return matchesRegion && matchesRole;
+//       }).length;
+//     }
+//   }
 
   Future<void> fetchStaffDetailsByroute(
       String routename, String staffRole) async {
@@ -3640,6 +3822,168 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+///fetch staff section
+  String selectedStatuss = 'Active';
+  int currentPage = 0;
+  int totalPages = 0;
+  int totalStaffCount = 0;
+  // Pagination
+  int staffTotalPages = 0;
+  List<StaffDetailsClass> staffList = [];
+
+  Map<String, int> statusCounts = {};
+
+  /// Fetch staff with Algolia (with faceting for counts)
+  Future<void> fetchStaffWithAlgolia({
+    String? regionId,
+    String? staffRole,
+    String? status,
+    int page = 0,
+  }) async {
+    isStaffLoading = true;
+    notifyListeners();
+
+    try {
+      selectedRegionId = regionId ?? '';
+      selectedStaffRole = staffRole ?? 'All';
+      selectedStatuss = status ?? 'Active';
+      staffCurrentPageIndex = page;
+
+      // Build filters
+      List<String> filters = [];
+
+      if (selectedRegionId!.isNotEmpty) {
+        filters.add('STAFF_REGION_ID:"$selectedRegionId"');
+      }
+
+      if (selectedStaffRole != 'All') {
+        filters.add('STAFF_JOB_ROLE:"$selectedStaffRole"');
+      }
+
+      // if (selectedStatuss == 'Active') {
+      //   filters.add('ACTIVE_CUSTOMER:"YES"');
+      //   // filters.add('VACATION_STATUS:"Available"');
+      // } else if (selectedStatus == 'Vacation') {
+      //   filters.add('VACATION_STATUS:"On Vacation"');
+      // }
+
+      final filterString = filters.isEmpty ? null : filters.join(' AND ');
+       print(filterString);
+       print("filterString");
+      // Search with facets enabled
+      final searchParams = SearchForHits(
+        indexName: 'staff_details', // Your Algolia index name
+        query: '',
+        hitsPerPage: staffPageSize,
+        page: page,
+        filters: filterString,
+        // facets: ['STAFF_REGION_ID', 'STAFF_JOB_ROLE', 'ACTIVE_CUSTOMER', 'VACATION_STATUS'],
+        // maxValuesPerFacet: 100,
+      );
+
+      final response = await _staff.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+      print(hits);
+      print("hits");
+      // Update pagination metadata
+      staffDocCount = result['nbHits'] ?? 0;
+      staffTotalPages = result['nbPages'] ?? 1;
+      staffCurrentPageIndex = result['page'] ?? 0;
+
+      // Extract facet counts (automatic from Algolia!)
+      final facets = result['facets'] as Map<String, dynamic>?;
+      print(facets);
+      print("facets");
+      if (facets != null) {
+        regionCountss = _extractFacetCounts(facets['STAFF_REGION_ID']);
+        staffRoleCounts = _extractFacetCounts(facets['STAFF_JOB_ROLE']);
+
+        // Combine status counts
+        final activeCount = (facets['ACTIVE_CUSTOMER'] as Map?)?.cast<String, int>()['YES'] ?? 0;
+        final vacationCount = (facets['VACATION_STATUS'] as Map?)?.cast<String, int>()['On Vacation'] ?? 0;
+        statusCounts = {
+          'Active': activeCount,
+          'Vacation': vacationCount,
+        };
+      }
+
+      // Map hits to StaffDetailsClass
+      staffList = hits.map((hit) {
+        final map = Map<String, dynamic>.from(hit as Map);
+        return StaffDetailsClass.fromMap(map);
+      }).toList();
+
+      filteredStaffList = List.from(staffList);
+
+    } catch (e, st) {
+      debugPrint('Error fetching staff with Algolia: $e\n$st');
+      staffList.clear();
+      filteredStaffList.clear();
+    } finally {
+      isStaffLoading = false;
+      notifyListeners();
+    }
+  }
+  Map<String, int> _extractFacetCounts(dynamic facetData) {
+    if (facetData == null) return {};
+    final map = facetData as Map;
+    return map.map((key, value) => MapEntry(key.toString(), value as int));
+  }
+
+  /// Navigate to specific page
+  Future<void> goToPage(int pageIndex) async {
+    if (pageIndex < 0 || pageIndex >= staffTotalPages) return;
+    await fetchStaffWithAlgolia(
+      regionId: selectedRegionId!.isEmpty ? null : selectedRegionId,
+      staffRole: selectedStaffRole == 'All' ? null : selectedStaffRole,
+      status: selectedStatus == '' ? null : selectedStatus,
+      page: pageIndex,
+    );
+  }
+
+  Future<void> goToNextStaffPage() async {
+    if (staffCurrentPageIndex < staffTotalPages - 1) {
+      await goToPage(staffCurrentPageIndex + 1);
+    }
+  }
+
+  Future<void> goToPreviousStaffPage() async {
+    if (staffCurrentPageIndex > 0) {
+      await goToPage(staffCurrentPageIndex - 1);
+    }
+  }
+  bool canGoToNextStaffPage() => staffCurrentPageIndex < staffTotalPages - 1;
+  bool canGoToPreviousStaffPage() => staffCurrentPageIndex > 0;
+
+  /// Get count for specific filter
+  int getRegionCount(String regionId) => regionCounts[regionId] ?? 0;
+  int getStaffRoleCount(String role) => staffRoleCounts[role] ?? 0;
+  int getStatusCount(String status) => statusCounts[status] ?? 0;
+  int getCurrentFilteredStaffCount() => staffDocCount;
+  Map<String, int> regionCountss = {};
+
+  /// Filter change handler
+  Future<void> onFilterChanged({
+    String? newRegionId,
+    String? newStaffRole,
+    String? newStatus,
+  }) async {
+    await fetchStaffWithAlgolia(
+      regionId: newRegionId ?? selectedRegionId,
+      staffRole: newStaffRole ?? selectedStaffRole,
+      status: newStatus ?? selectedStatus,
+      page: 0, // Reset to first page
+    );
+  }
+
+  int getTotalStaffPages() => staffTotalPages;
+
+
+///
 
 // Enhanced fetch function with proper counting
   Future<void> fetchStaffDetails({String? regionId, String? staffRole}) async {
@@ -3871,21 +4215,21 @@ class AdminProvider with ChangeNotifier {
   }
 
 // Function to handle filter changes
-  Future<void> onFilterChanged(
-      {String? newRegionId, String? newStaffRole}) async {
-    if (newRegionId != null) {
-      selectedRegionIds = newRegionId;
-    }
-    if (newStaffRole != null) {
-      selectedStaffRole = newStaffRole;
-    }
-
-    // Refresh data with new filters
-    await fetchStaffDetails(
-      regionId: selectedRegionIds.isEmpty ? null : selectedRegionIds,
-      staffRole: selectedStaffRole == 'All' ? null : selectedStaffRole,
-    );
-  }
+//   Future<void> onFilterChanged(
+//       {String? newRegionId, String? newStaffRole}) async {
+//     if (newRegionId != null) {
+//       selectedRegionIds = newRegionId;
+//     }
+//     if (newStaffRole != null) {
+//       selectedStaffRole = newStaffRole;
+//     }
+//
+//     // Refresh data with new filters
+//     await fetchStaffDetails(
+//       regionId: selectedRegionIds.isEmpty ? null : selectedRegionIds,
+//       staffRole: selectedStaffRole == 'All' ? null : selectedStaffRole,
+//     );
+//   }
 
 // Your existing _processStaffDocs function remains the same
   Future<void> _processStaffDocs(List<DocumentSnapshot> docs) async {
@@ -4151,60 +4495,60 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-// Fixed next page function
-  Future<void> goToNextStaffPage() async {
-    print("Going to next staff page...");
-    print("Current page: $staffCurrentPageIndex");
-    print("Can go to next: ${canGoToNextStaffPage()}");
-
-    if (canGoToNextStaffPage()) {
-      await fetchStaffPageAt(staffCurrentPageIndex + 1);
-    } else {
-      print("Cannot go to next page");
-    }
-  }
-
-// Fixed previous page function
-  Future<void> goToPreviousStaffPage() async {
-    print("Going to previous staff page...");
-    print("Current page: $staffCurrentPageIndex");
-    print("Can go to previous: ${canGoToPreviousStaffPage()}");
-
-    if (canGoToPreviousStaffPage()) {
-      await fetchStaffPageAt(staffCurrentPageIndex - 1);
-    } else {
-      print("Cannot go to previous page");
-    }
-  }
-
-// Fixed helper functions - ensure consistent naming
-  int getStaffRoleCount(String role) {
-    return staffRoleCounts[role] ?? 0;
-  }
-
-// FIXED: Use consistent variable name
-  int getRegionCount(String regionId) {
-    return regionCount[regionId] ??
-        0; // Make sure this matches your declaration
-  }
-
-// Add these helper functions for debugging
-  bool canGoToNextStaffPage() {
-    // Can go to next if we have more pages cached OR if we might have more data to fetch
-    return staffCurrentPageIndex < staffPages.length - 1 ||
-        (staffLastDocument != null &&
-            staffCurrentPageIndex < getTotalStaffPages() - 1);
-  }
-
-  bool canGoToPreviousStaffPage() {
-    return staffCurrentPageIndex > 0;
-  }
-
-// Add this method to calculate total pages more accurately
-  int getTotalStaffPages() {
-    if (staffDocCount == 0) return 0;
-    return (staffDocCount / staffPageSize).ceil();
-  }
+// // Fixed next page function
+//   Future<void> goToNextStaffPage() async {
+//     print("Going to next staff page...");
+//     print("Current page: $staffCurrentPageIndex");
+//     print("Can go to next: ${canGoToNextStaffPage()}");
+//
+//     if (canGoToNextStaffPage()) {
+//       await fetchStaffPageAt(staffCurrentPageIndex + 1);
+//     } else {
+//       print("Cannot go to next page");
+//     }
+//   }
+//
+// // Fixed previous page function
+//   Future<void> goToPreviousStaffPage() async {
+//     print("Going to previous staff page...");
+//     print("Current page: $staffCurrentPageIndex");
+//     print("Can go to previous: ${canGoToPreviousStaffPage()}");
+//
+//     if (canGoToPreviousStaffPage()) {
+//       await fetchStaffPageAt(staffCurrentPageIndex - 1);
+//     } else {
+//       print("Cannot go to previous page");
+//     }
+//   }
+//
+// // Fixed helper functions - ensure consistent naming
+//   int getStaffRoleCount(String role) {
+//     return staffRoleCounts[role] ?? 0;
+//   }
+//
+// // FIXED: Use consistent variable name
+//   int getRegionCount(String regionId) {
+//     return regionCount[regionId] ??
+//         0; // Make sure this matches your declaration
+//   }
+//
+// // Add these helper functions for debugging
+//   bool canGoToNextStaffPage() {
+//     // Can go to next if we have more pages cached OR if we might have more data to fetch
+//     return staffCurrentPageIndex < staffPages.length - 1 ||
+//         (staffLastDocument != null &&
+//             staffCurrentPageIndex < getTotalStaffPages() - 1);
+//   }
+//
+//   bool canGoToPreviousStaffPage() {
+//     return staffCurrentPageIndex > 0;
+//   }
+//
+// // Add this method to calculate total pages more accurately
+//   int getTotalStaffPages() {
+//     if (staffDocCount == 0) return 0;
+//     return (staffDocCount / staffPageSize).ceil();
+//   }
 
 // Fixed filter counts fetch - ensure consistent variable names
   Future<void> _fetchAllFilterCounts() async {
@@ -12052,6 +12396,10 @@ class AdminProvider with ChangeNotifier {
   static final SearchClient _client = SearchClient(
     appId: 'Z1LKBOALVV',
     apiKey: 'f164031d32ef57a50209bebddca37df1',
+  );
+  static final SearchClient _staff = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: 'b0a95d704430d7df9e154265557d347f',
   );
 
   static final SearchClient _service = SearchClient(

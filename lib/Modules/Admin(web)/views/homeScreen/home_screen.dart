@@ -201,16 +201,21 @@ adminProvider.getRegionsForAddRoute();
     //   });
     // }
     if (sidebarProvider.selectedIndex == 3) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        print("Navigated to RouteHomeScreenForAdmin");
-        adminProvider.setSelectedIndex(0);
-        adminProvider.fetchAllRegions();
-        adminProvider.fetchStaffDetails();
-        adminProvider.setSelectedStaffRole("All");
+      // WidgetsBinding.instance.addPostFrameCallback((_) {
+      //   print("Navigated to RouteHomeScreenForAdmin");
+      //   adminProvider.setSelectedIndex(0);
+      adminProvider.fetchStaffWithAlgolia(page: 0,
+      regionId: "1760333714691000",
+       staffRole: "Cashier",
+
+      );
+        // adminProvider.fetchAllRegions();
+        // adminProvider.fetchStaffDetails();
+        // adminProvider.setSelectedStaffRole("All");
         //     adminProvider.setSelectedRegion("All");
         // Example function call:
         // adminWebProvider.fetchRouteData();
-      });
+      // });
     }
 
 
