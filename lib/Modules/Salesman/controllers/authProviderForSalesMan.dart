@@ -445,7 +445,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     salesManProvider.clearCachedSection();
     salesmanHomeProvider.toggleModeBuildingList();
 
-    print(staffRouteId.first+' uuuuuu '+staffRoute+' '+staffRegionId+' '+staffSection);
+    print('${staffRouteId.first} uuuuuu $staffRoute $staffRegionId '+staffSection);
     await Future.wait([
       salesManProvider.fetchSaleBuildings('pending', firstDate, endDate, staffRouteId.first, staffRoute, staffRegionId, staffSection),
     salesManProvider.fetchBuildingsRouteWise(staffRegionId, staffRoute),

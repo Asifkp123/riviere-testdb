@@ -26,7 +26,7 @@ class AddJobRollScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding: EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+                  padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     boxShadow: [
@@ -51,13 +51,15 @@ class AddJobRollScreen extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       return Wrap(
                         spacing: 16, // Space between containers horizontally
                         runSpacing: 16, // Space between rows
                         children: value.jobRollModelList.map((jobRoll) {
+                          print(jobRoll.jobRollTitle);
+                          print("jobRoll.jobRollTitle");
                           bool isSelected =
                               value.selectedJobRollId == jobRoll.jobRollId;
                           return GestureDetector(
@@ -71,7 +73,7 @@ class AddJobRollScreen extends StatelessWidget {
                                 color: blueF3FF,
                                 borderRadius: BorderRadius.circular(4),
                               ),
-                              padding: EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                   vertical: 12, horizontal: 10),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min, // Wrap content
@@ -90,8 +92,16 @@ class AddJobRollScreen extends StatelessWidget {
                                       softWrap: true,
                                     ),
                                   ),
+
+
+
                                   if (isSelected)
-                                    Row(
+
+
+                                    (jobRoll.jobRollTitle != "Customer Care" &&
+                                        jobRoll.jobRollTitle != "Sales Manager" &&
+                                        jobRoll.jobRollTitle != "Sales Executive")
+                                        ? Row(
                                       children: [
                                         sizedBoxWT5,
                                         Opacity(
@@ -101,20 +111,19 @@ class AddJobRollScreen extends StatelessWidget {
                                             width: 35,
                                             decoration: BoxDecoration(
                                               shape: BoxShape.circle,
-                                              border:
-                                                  Border.all(color: black1111),
+                                              border: Border.all(color: black1111),
                                             ),
                                             child: IconButton(
                                               style: IconButton.styleFrom(
                                                 backgroundColor: whiteFFFF,
                                               ),
                                               onPressed: () {
-                                                value.editJobRollForAdmin(
-                                                    context, jobRoll.jobRollId);
+                                                value.editJobRollForAdmin(context, jobRoll.jobRollId);
                                               },
                                               icon: Image.asset(
-                                                  "assets/icons/editbutton.png",
-                                                  scale: 4),
+                                                "assets/icons/editbutton.png",
+                                                scale: 4,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -126,8 +135,7 @@ class AddJobRollScreen extends StatelessWidget {
                                             width: 35,
                                             decoration: BoxDecoration(
                                               shape: BoxShape.circle,
-                                              border:
-                                                  Border.all(color: black1111),
+                                              border: Border.all(color: black1111),
                                             ),
                                             child: IconButton(
                                               style: IconButton.styleFrom(
@@ -136,44 +144,31 @@ class AddJobRollScreen extends StatelessWidget {
                                               onPressed: () {
                                                 showDialog(
                                                   context: context,
-                                                  builder:
-                                                      (BuildContext context) {
+                                                  builder: (BuildContext context) {
                                                     return AlertDialog(
-                                                      title: Text(
-                                                          "Confirm Delete"),
-                                                      content: Text(
+                                                      title: const Text("Confirm Delete"),
+                                                      content: const Text(
                                                           "Are you sure you want to delete this jobRole?"),
                                                       actions: [
                                                         TextButton(
                                                           onPressed: () {
-                                                            Navigator.of(
-                                                                    context)
-                                                                .pop();
+                                                            Navigator.of(context).pop();
                                                           },
-                                                          child: Text("Cancel"),
+                                                          child: const Text("Cancel"),
                                                         ),
                                                         TextButton(
                                                           onPressed: () {
-                                                            value.deleteJobRoll(
-                                                                jobRoll
-                                                                    .jobRollId);
+                                                            value.deleteJobRoll(jobRoll.jobRollId);
                                                             back(context);
-                                                            ScaffoldMessenger
-                                                                    .of(context)
-                                                                .showSnackBar(
-                                                              SnackBar(
-                                                                content: Text(
-                                                                    "Successfully deleted!"),
-                                                                backgroundColor:
-                                                                    Colors.red,
-                                                                duration:
-                                                                    Duration(
-                                                                        seconds:
-                                                                            2),
+                                                            ScaffoldMessenger.of(context).showSnackBar(
+                                                              const SnackBar(
+                                                                content: Text("Successfully deleted!"),
+                                                                backgroundColor: Colors.red,
+                                                                duration: Duration(seconds: 2),
                                                               ),
                                                             );
                                                           },
-                                                          child: Text("OK"),
+                                                          child: const Text("OK"),
                                                         ),
                                                       ],
                                                     );
@@ -181,13 +176,16 @@ class AddJobRollScreen extends StatelessWidget {
                                                 );
                                               },
                                               icon: Image.asset(
-                                                  "assets/icons/deletebutton.png",
-                                                  scale: 4),
+                                                "assets/icons/deletebutton.png",
+                                                scale: 4,
+                                              ),
                                             ),
                                           ),
                                         ),
                                       ],
-                                    ),
+                                    )
+                                        : const SizedBox(width: 0, height: 0),
+
                                 ],
                               ),
                             ),
@@ -200,11 +198,11 @@ class AddJobRollScreen extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       width: 300,
                       child: TextField(
                         controller: value.jobRollNameController,
-                        decoration: InputDecoration(
+                        decoration: const InputDecoration(
                           filled: true,
                           fillColor: greyF4F5,
                           border:
@@ -221,9 +219,9 @@ class AddJobRollScreen extends StatelessWidget {
                           if (value.jobRollNameController.text.trim().isEmpty) {
 
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(backgroundColor:Colors.red,content: Text('Please enter a job role')),
+                              const SnackBar(backgroundColor:Colors.red,content: Text('Please enter a job role')),
                             );
-                            return;
+                            return ;
                           }
                           if (value.editingJobRollId?.isNotEmpty ?? false) {
                             value.addJobRollsForAdmin(
@@ -235,16 +233,16 @@ class AddJobRollScreen extends StatelessWidget {
                           value.clearJobRollForAdmin();
                           value.editingJobRollId = "";
                         },
-                        shape: CircleBorder(side: BorderSide(color: blue3F9D)),
+                        shape: const CircleBorder(side: BorderSide(color: blue3F9D)),
                         child: (value.editingJobRollId != null &&
                                 value.editingJobRollId!.isNotEmpty)
-                            ? Text_Widget(
+                            ? const Text_Widget(
                                 text: "Save",
                                 fontSize: 14,
                                 fontweight: FontWeight.w500,
                                 color: violet3F9D,
                               )
-                            : Icon(
+                            : const Icon(
                                 Icons.add,
                                 color: blue3F9D,
                                 size: 30,

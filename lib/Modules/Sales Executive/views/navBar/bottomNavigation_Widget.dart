@@ -27,7 +27,6 @@ import '../vehicleStatusScreen/vehicleStatus_Screen.dart';
 class BottomNavigation extends StatelessWidget {
   String userId,userName,userPhone,region,regionId;
    BottomNavigation({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,});
-
   @override
   Widget build(BuildContext context) {
     final mainProvider = Provider.of<MainProvider>(context);

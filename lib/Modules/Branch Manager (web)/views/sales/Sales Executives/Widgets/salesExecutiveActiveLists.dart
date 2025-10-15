@@ -5,8 +5,12 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
 
+import '../../../../../Sales Executive/controller/salesExecutiveProvider.dart';
+
 Widget salesExecutiveBuildActiveGrid(BuildContext context) {
   final provider = Provider.of<DashboardScreenProviderForBM>(context);
+  SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+
   return Consumer<BranchManagerSalesProvider>(
     builder: (context,value,child) {
       return
@@ -25,6 +29,11 @@ Widget salesExecutiveBuildActiveGrid(BuildContext context) {
             var items = value.filterBranchWiseExcecutivesList[index];
             return InkWell(
               onTap: (){
+                print(' THIiiiiii');
+                DateTime day = DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                salesExecutiveProvider.fetchEnquiries(items.id,"SAVED",items.regionID,items.routeNo,firstDate,endDate);
                 provider.showSalesExecutiveActiveDetailScreen();
                 value.setBMSelectedExcecutiveData(items);
               },
