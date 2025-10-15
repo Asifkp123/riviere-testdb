@@ -21,8 +21,7 @@ class CalenderSalesExcBmView extends StatefulWidget {
 }
 
 class _CalenderSalesExcBmViewState extends State<CalenderSalesExcBmView> {
-  DateTime selectedDate = DateTime.now();
-  DateTime currentMonth = DateTime(DateTime.now().year, DateTime.now().month);
+
   final ScrollController _scrollController = ScrollController();
 
   List<DateTime> generateDateList(DateTime month) {
@@ -40,17 +39,19 @@ class _CalenderSalesExcBmViewState extends State<CalenderSalesExcBmView> {
   void initState() {
     super.initState();
     // Scroll to current date after frame is rendered
-    selectedDate=DateTime.now();
+    SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+
+    salesExPro.selectedDate=DateTime.now();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollToCurrentDate();
 
       // Initialize filtering after provider is accessible
       try {
         final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-        print('Initializing filter with selectedDate: $selectedDate');
-        provider.filterEnquiriesByDate(selectedDate);
+        print('Initializing filter with salesExPro.selectedDate: $salesExPro.selectedDate');
+        provider.filterEnquiriesByDate(salesExPro.selectedDate);
         final homeProvider = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-        homeProvider.updateSelectedDate(selectedDate);
+        homeProvider.updateSelectedDate(salesExPro.selectedDate);
         print('Initial filter applied. Filtered list length: ${provider.filterdriverEnquiryLists.length}');
       } catch (e) {
         print('Error accessing provider in initState: $e');
@@ -59,12 +60,13 @@ class _CalenderSalesExcBmViewState extends State<CalenderSalesExcBmView> {
   }
 
   void _scrollToCurrentDate() {
-    List<DateTime> dateList = generateDateList(currentMonth);
-    int currentIndex = dateList.indexWhere((date) => isSameDate(date, selectedDate));
+    SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+    List<DateTime> dateList = generateDateList(salesExPro.currentMonth);
+    int currentIndex = dateList.indexWhere((date) => isSameDate(date,salesExPro. selectedDate));
     if (currentIndex != -1) {
       double scrollTo = (currentIndex * 60.0) - (MediaQuery.of(context).size.width / 2) + 30;
       _scrollController.jumpTo(scrollTo.clamp(0, _scrollController.position.maxScrollExtent));
-      print('Scrolled to current date: $selectedDate, index: $currentIndex');
+      print('Scrolled to current date: ${salesExPro.selectedDate}, index: $currentIndex');
     } else {
       print('Current date not found in dateList');
     }
@@ -72,9 +74,9 @@ class _CalenderSalesExcBmViewState extends State<CalenderSalesExcBmView> {
 
   @override
   Widget build(BuildContext context) {
-    List<DateTime> dateList = generateDateList(currentMonth);
-    final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
     SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+    List<DateTime> dateList = generateDateList(salesExPro.currentMonth);
+    final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
 
     return Column(
       children: [
@@ -87,14 +89,14 @@ class _CalenderSalesExcBmViewState extends State<CalenderSalesExcBmView> {
                 icon: const Icon(Icons.arrow_back_ios, size: 12),
                 onPressed: () {
                   setState(() {
-                    currentMonth = DateTime(currentMonth.year, currentMonth.month - 1);
-                    print('Navigated to previous month: ${DateFormat.yMMMM().format(currentMonth)}');
+                    salesExPro.currentMonth = DateTime(salesExPro.currentMonth.year, salesExPro.currentMonth.month - 1);
+                    print('Navigated to previous month: ${DateFormat.yMMMM().format(salesExPro.currentMonth)}');
                   });
                   WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
                 },
               ),
               Text_Widget(
-                text: DateFormat.yMMMM().format(currentMonth),
+                text: DateFormat.yMMMM().format(salesExPro.currentMonth),
                 fontSize: font14,
                 fontweight: wt600,
               ),
@@ -102,8 +104,8 @@ class _CalenderSalesExcBmViewState extends State<CalenderSalesExcBmView> {
                 icon: const Icon(Icons.arrow_forward_ios, size: 12),
                 onPressed: () {
                   setState(() {
-                    currentMonth = DateTime(currentMonth.year, currentMonth.month + 1);
-                    print('Navigated to next month: ${DateFormat.yMMMM().format(currentMonth)}');
+                    salesExPro.currentMonth = DateTime(salesExPro.currentMonth.year, salesExPro.currentMonth.month + 1);
+                    print('Navigated to next month: ${DateFormat.yMMMM().format(salesExPro.currentMonth)}');
                   });
                   WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
                 },
@@ -119,7 +121,7 @@ class _CalenderSalesExcBmViewState extends State<CalenderSalesExcBmView> {
             itemCount: dateList.length,
             itemBuilder: (context, index) {
               DateTime date = dateList[index];
-              bool isSelected = isSameDate(date, selectedDate);
+              bool isSelected = isSameDate(date, salesExPro.selectedDate);
               bool isFuture = date.isAfter(DateTime.now());
               bool isPastOrToday = !isFuture;
 
@@ -129,10 +131,10 @@ class _CalenderSalesExcBmViewState extends State<CalenderSalesExcBmView> {
                     onTap: isPastOrToday
                         ? () {
                       setState(() {
-                        selectedDate = date;
-                        DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                        DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
-                        salesExPro.setHomeFromDate(selectedDate);
+                        salesExPro.selectedDate = date;
+                        DateTime firstDate = DateTime(salesExPro.selectedDate.year, salesExPro.selectedDate.month, salesExPro.selectedDate.day);
+                        DateTime endDate = DateTime(salesExPro.selectedDate.year, salesExPro.selectedDate.month, salesExPro.selectedDate.day, 23, 59, 59, 999).toUtc();
+                        salesExPro.setHomeFromDate(salesExPro.selectedDate);
                         salesExPro.fetchEnquiries(sale.bmSalesExcecutiveData.id,getTab(branch.selectedToggleIndex),
                             sale.bmSalesExcecutiveData.regionID,sale.bmSalesExcecutiveData.routeNo,firstDate,endDate);
 

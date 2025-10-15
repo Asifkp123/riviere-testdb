@@ -228,8 +228,6 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   MainProvider mainPro=Provider.of<MainProvider>(context,listen: false);
                                   provider.clearPickUpControllers();
                                   mainPro.toggleDismiss();
-                                  print("documentid..... ${myTicketModelSm.docId}");
-                                  print("ckmvmdvmidvmdm ${myTicketModelSm.customerId}");
                                   provider.getCustomerDetailsFromEnquiries(myTicketModelSm.docId).then((customerDetailsModel) {
                                     if (customerDetailsModel != null) {
                                       provider.setFollowupNotRequired(false);
