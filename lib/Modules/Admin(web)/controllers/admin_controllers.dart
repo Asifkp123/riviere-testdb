@@ -1557,7 +1557,7 @@ class AdminProvider with ChangeNotifier {
       dynamic countQuery = db.collection("LOCATIONS");
       dynamic query = db
           .collection("LOCATIONS")
-          .orderBy("ADDED_DATE", descending: true)
+          // .orderBy("ADDED_DATE", descending: true)
           .limit(locationPageSize);
 
       // ✅ REGION FILTER
@@ -1588,11 +1588,12 @@ class AdminProvider with ChangeNotifier {
         filterLocationsList.clear();
         locationDocCount = 0;
       }
+      notifyListeners();
     } catch (e) {
       print("Error fetching initial locations: $e");
     } finally {
       isLoadingLocations = false;
-      notifyListeners();
+      ();
     }
   }
   Future<void> fetchLocationPage(int pageIndex) async {

@@ -103,6 +103,7 @@ class AddLocationScreen extends StatelessWidget {
                           onItemSelected: (item) {
                             print("Selected Region: ${item.name}");
                             print("Selected Region: ${item.count}");
+                            provider.fetchInitialLocations(region: item.name,);
                             provider.setSelectedLocationRegions(item.name, context);
                           },
                         );

@@ -386,9 +386,10 @@ class LocationsModel {
     map["LOCATION_ID"] ?? "",
       map["LOCATION_NAME"] ?? "",
     map["LOCATION_REGION"] ?? "",
+      map["LOCATION_REGION_ID"] ?? "",
+      map["LOCATION_ROUTE_ID"] ?? "",
      map["LOCATION_ROUTE"] ?? "",
-  map["LOCATION_REGION_ID"] ?? "",
-       map["LOCATION_ROUTE_ID"] ?? "",
+
 createdDate,
     );
   }
