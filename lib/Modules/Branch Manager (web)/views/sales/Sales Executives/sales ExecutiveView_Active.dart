@@ -11,6 +11,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import 'Widgets/SalesExecutiveFollowUppListt.dart';
 import 'Widgets/SalesExecutiveSalesListt_BM.dart';
 import 'Widgets/cards.dart';
@@ -474,33 +475,37 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                             ),
                             Row(
                               children: [
-                                Container(
-                                  width: 420,
-                                  height: 60,
-                                  decoration: BoxDecoration(
-                                      color: Colors.transparent,
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(
-                                          color: CupertinoColors.inactiveGray
-                                              .withOpacity(0.34))),
-                                  child: Center(
-                                    child: Row(
-                                      // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        const SizedBox(width: 13),
-                                        _buildToggleButton(
-                                            context, 0, 'Enquiries',
-                                            count: 50),
-                                        const SizedBox(width: 25),
-                                        _buildToggleButton(context, 1, 'Sales',
-                                            count: 50),
-                                        const SizedBox(width: 25),
-                                        _buildToggleButton(
-                                            context, 2, 'Follow-Up',
-                                            count: 50),
-                                      ],
-                                    ),
-                                  ),
+                                Consumer<SalesExecutiveProvider>(
+                                    builder: (context11,salesPro,child) {
+                                    return Container(
+                                      width: 420,
+                                      height: 60,
+                                      decoration: BoxDecoration(
+                                          color: Colors.transparent,
+                                          borderRadius: BorderRadius.circular(10),
+                                          border: Border.all(
+                                              color: CupertinoColors.inactiveGray
+                                                  .withOpacity(0.34))),
+                                      child: Center(
+                                        child: Row(
+                                          // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            const SizedBox(width: 13),
+                                            _buildToggleButton(
+                                                context, 0, 'Enquiries',
+                                                count: salesPro.filterEnquiriesList.length),
+                                            const SizedBox(width: 25),
+                                            _buildToggleButton(context, 1, 'Sales',
+                                                count: salesPro.filterEnquiriesList.length),
+                                            const SizedBox(width: 25),
+                                            _buildToggleButton(
+                                                context, 2, 'Follow-Up',
+                                                count: salesPro.filterEnquiriesList.length),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }
                                 ),
                                 SizedBox(
                                   width: 20,
@@ -546,7 +551,8 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                             if (branchValue.selectedToggleIndex == 0)
                               SalesExecutiveEnquiriesList_BM(), // Enquiry Page Widget
                             if (branchValue.selectedToggleIndex == 1)
-                              SalesExecutiveSalesListt_BM(), // Sales Page Widget
+                              SalesExecutiveEnquiriesList_BM(), // Sales Page Widget
+                              // SalesExecutiveSalesListt_BM(), // Sales Page Widget
                             if (branchValue.selectedToggleIndex == 2)
                               SalesExecutiveFollowUppListt_BM(), // Follow-Up Page Widget
 
@@ -565,54 +571,79 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
 
   Widget _buildToggleButton(BuildContext context, int index, String text,
       {int? count}) {
+    SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+
     final generalController = Provider.of<BranchProvider>(context);
     final isSelected = generalController.selectedToggleIndex == index;
 
-    return GestureDetector(
-      onTap: () {
-        generalController.updateToggleIndex(index);
-      },
-      child: Container(
-        height: 45,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF3F51B5) : Colors.grey[100],
-          borderRadius: BorderRadius.circular(9),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              text,
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-                color: isSelected ? Colors.white : Colors.black,
-                fontWeight: FontWeight.w400,
-              ),
+    return Consumer<BranchManagerSalesProvider>(
+      builder: (context,value,chilld) {
+        return GestureDetector(
+          onTap: () {
+            generalController.updateToggleIndex(index);
+            if(index==0 || index==1){
+              DateTime day = DateTime.now();
+              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+              salesExecutiveProvider.fetchEnquiries(value.bmSalesExcecutiveData.id,getType(index),
+                  value.bmSalesExcecutiveData.regionID,value.bmSalesExcecutiveData.routeNo,
+                  firstDate,endDate);
+            }else{
+
+            }
+
+          },
+          child: Container(
+            height: 45,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            decoration: BoxDecoration(
+              color: isSelected ? const Color(0xFF3F51B5) : Colors.grey[100],
+              borderRadius: BorderRadius.circular(9),
             ),
-            // Display count only if it's selected
-            if (isSelected && count != null) ...[
-              const SizedBox(width: 8),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  count.toString(),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  text,
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    color: isSelected ? Colors.white : Colors.black,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
-              ),
-            ],
-          ],
-        ),
-      ),
+                // Display count only if it's selected
+                if (isSelected && count != null) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      count.toString(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      }
     );
   }
+}
+String getType(int index){
+  if(index==0){
+    return 'SAVED';
+  }else{
+    return 'SALES';
+  }
+
 }
