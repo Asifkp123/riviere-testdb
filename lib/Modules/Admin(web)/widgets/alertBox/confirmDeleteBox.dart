@@ -65,7 +65,7 @@ void showDeleteConfirmationDialog(
                   back(context);
                   back(context);
                 }
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                   content: Text_Widget( text: "Deleted Successfully",fontSize: 12,fontweight: FontWeight.w500,color: whiteFFFF,),
                   backgroundColor: Colors.red,
                 ));
@@ -111,7 +111,7 @@ void showDeleteConfirmationDialoggg(
                   Navigator.pop(context);
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    const SnackBar(
                       content: Text("Deleted Successfully"),
                       backgroundColor: Colors.red,
                     ),
@@ -122,6 +122,61 @@ void showDeleteConfirmationDialoggg(
             ],
           ),
         ],
+      );
+    },
+  );
+}
+
+void showDeleteConfirmationDialogForBuilding(
+  BuildContext context, {
+  required String sub,
+  required String cancelText,
+  required String okText,
+  required VoidCallback onOkPressed,
+}) {
+  showDialog(
+    context: context,
+    builder: (context) {
+      return Consumer<AdminProvider>(
+        builder: (context,adPro,_) {
+          return AlertDialog(
+            backgroundColor: whiteFFFF,
+            title: Text(sub), // Custom Message
+            actions: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SecondaryButton_Widget(
+                    text: cancelText,
+                    onPressed: () {
+                      back(context);
+                    },
+                  ),
+                  sizedBoxWT10,
+                  // OK Button with Custom Action
+                  PrimaryButton_Widget(
+                    text: okText,
+                    child: adPro.deleteBuildingsLoader?
+                    const SizedBox(
+                      width: 25,
+                      height: 25,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 3,
+                        valueColor:
+                        AlwaysStoppedAnimation<Color>(
+                            Colors.white),
+                      ),
+                    ):null,
+                    onPressed: () {
+                      onOkPressed();
+
+                    },
+                  ),
+                ],
+              ),
+            ],
+          );
+        }
       );
     },
   );
@@ -158,7 +213,7 @@ void showRemoveProductImageDialog(
                 onPressed: () {
                   onOkPressed();
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    const SnackBar(
                       content: Text("Image remove successfully"),
                       backgroundColor: Colors.red,
                     ),

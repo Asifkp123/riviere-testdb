@@ -130,6 +130,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       }),
        Consumer<AdminProvider>(builder: (context, sValue, child) {
 
+         // sValue.clearZonesForAdmin();
          sValue.getZonesForAdmin();
          sValue.getRegionsForAdmin();
          return AddZoneScreen(addedBy: widget.addedByName,);

@@ -1309,6 +1309,7 @@ class CustomerFormData {
 
   // Method to clear all fields
   void clearAll() {
+    buildingNoController.clear();
     phoneNumberController.clear();
     whatsappNumberController.clear();
     buildingNameController.clear();
@@ -1337,6 +1338,7 @@ class CustomerFormData {
     previousWeeklyConsumptionController.clear();
     serviceDayController.clear();
   }
+
 }
 
 void clearProValues(BuildContext context) {
