@@ -51,7 +51,7 @@ import '../../Sales Executive/models/customerDetailsModel.dart';
 class AdminProvider with ChangeNotifier {
   AdminProvider() {
     getAllProducts();
-    getBuildingDetails();
+    // getBuildingDetails();
     getRegionsForAdmin();
     getCustomerType();
 
@@ -800,6 +800,7 @@ class AdminProvider with ChangeNotifier {
   List<RegionModel> regionModelList = [];
   bool isLoadingRegions = false;
   Future<void> getRegionsForAdmin() async {
+    print("dsfhdghdvhf");
     try {
       isLoadingRegions = true;
 
@@ -1729,9 +1730,6 @@ class AdminProvider with ChangeNotifier {
 
   //
   void resetSelection() {
-    print(
-        "Before reset: $_selectedRegions, $selectedRoute, ${filteredRoutes.length}");
-
     selectedRoute = ""; // Reset selected route to empty
     filteredRoutes = [];
 
@@ -1950,11 +1948,11 @@ class AdminProvider with ChangeNotifier {
 
   // Reset filter and search
   void resetSelectionZones() {
-    print('Resetting selection');
     _selectedRegion = 'All';
     _selectedRegionToFilter = 'All';
     searchControllerZones.clear();
-    _filteredZonesModelList = List.from(zoneModelList); // Show all zones
+    getZonesForAdmin();
+    // _filteredZonesModelList = List.from(zoneModelList); // Show all zones
     notifyListeners();
   }
 
@@ -1972,7 +1970,7 @@ class AdminProvider with ChangeNotifier {
   // Fetch zones from Firestore
   Future<void> getZonesForAdmin() async {
     fetchZoneLoader = true;
-    // notifyListeners();
+    notifyListeners();
     try {
       var value = await db
           .collection("ZONES")
@@ -2094,8 +2092,10 @@ class AdminProvider with ChangeNotifier {
   // Clear form fields
   void clearZonesForAdmin() {
     zoneNameController.clear();
+    searchControllerZones.clear();
     _selectedRegion = 'All';
     _selectedRegionToFilter = 'All';
+    ZoneSearch('');
     notifyListeners();
   }
 
@@ -2388,24 +2388,30 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void clearBuildingScreen(){
+    _selectedRegions = 'All';
+    selectedBuildRoute = '';
+    filteredRoutes = [];
+    searchBuilding();
+    notifyListeners();
+  }
+
   //
 
   void resetBuildingSelection() {
-    print(
-        "Before reset: $_selectedRegions, $selectedBuildRoute, ${filteredRoutes.length}");
-
-    selectedBuildRoute = ""; // Reset selected route to empty
-    filteredRoutes = [];
+    // selectedBuildRoute = ""; // Reset selected route to empty
+    // filteredRoutes = [];
 
     // Filter locations based on the selected region
-    filteredBuildingDetailsList = buildingDetailsList
-        .where((building) => building.buldingRegion == _selectedRegions)
-        .toList();
-
-    notifyListeners();
+    // filteredBuildingDetailsList = buildingDetailsList
+    //     .where((building) => building.buldingRegion == _selectedRegions)
+    //     .toList();
+    _selectedRegions = 'All';
+    selectedBuildRoute = '';
+    filteredRoutes = [];
+    searchBuilding();
     getBuildingDetails();
-    print(
-        "After reset: $_selectedRegions, $selectedBuildRoute, ${filteredRoutes.length}");
+    notifyListeners();
   }
 
   void updateRegionCounts() {
@@ -17169,232 +17175,436 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  int serviceRequestPageSize = 10;
+  // int serviceRequestPageSize = 10;
+  // int serviceRequestCurrentPageIndex = 0;
+  // int serviceRequestTotalPages = 0;
+  // int serviceRequestDocCount = 0;
+  //
+  // bool isLoadingServiceRequest = false;
+  // bool isUsingAlgoliaForRequest = false;
+  //
+  // TextEditingController serviceRequestSearchQuery = TextEditingController();
+  //
+  // List<ServiceRequestModel> serviceRequestReportList = [];
+  // List<ServiceRequestModel> filterServiceRequestReportList = [];
+  //
+  // void assignSerialNumbersRequests(List<ServiceRequestModel> list,
+  //     {int start = 1}) {
+  //   for (int i = 0; i < list.length; i++) {
+  //     list[i].serialNumber = start + i;
+  //   }
+  // }
+  //
+  // void _processFetchedDataForServiceRequests(
+  //     List<ServiceRequestModel> results) {
+  //   serviceRequestReportList = results;
+  //   filterServiceRequestReportList = List<ServiceRequestModel>.from(results);
+  //   notifyListeners();
+  // }
+  //
+  // bool hasActiveServiceRequestFilters({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? customerTypeQuery,
+  //   String? complaintType,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  // }) {
+  //   return [
+  //     queryText,
+  //     regionQuery,
+  //     routeQuery,
+  //     customerTypeQuery,
+  //     complaintType,
+  //     fromDate,
+  //     toDate,
+  //   ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  // }
+  //
+  // Future<void> fetchInitialServiceRequests({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? customerTypeQuery,
+  //   String? complaintType,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  // }) async {
+  //   isLoadingServiceRequest = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     final hasFilters = hasActiveServiceRequestFilters(
+  //       queryText: queryText,
+  //       regionQuery: regionQuery,
+  //       routeQuery: routeQuery,
+  //       customerTypeQuery: customerTypeQuery,
+  //       complaintType: complaintType,
+  //       fromDate: fromDate,
+  //       toDate: toDate,
+  //     );
+  //
+  //     if (!hasFilters) {
+  //       isUsingAlgoliaForRequest = false;
+  //       serviceRequestReportList.clear();
+  //       filterServiceRequestReportList.clear();
+  //       serviceRequestCurrentPageIndex = 0;
+  //       serviceRequestTotalPages = 0;
+  //       serviceRequestDocCount = 0;
+  //     } else {
+  //       isUsingAlgoliaForRequest = true;
+  //       serviceRequestCurrentPageIndex = 0;
+  //
+  //       final results = await searchAllServiceRequests(
+  //         queryText: queryText,
+  //         regionQuery: regionQuery,
+  //         routeQuery: routeQuery,
+  //         customerTypeQuery: customerTypeQuery,
+  //         fromDate: fromDate,
+  //         toDate: toDate,
+  //         complaintType: complaintType,
+  //         page: 0,
+  //       );
+  //
+  //       assignSerialNumbersRequests(results, start: 1);
+  //       _processFetchedDataForServiceRequests(results);
+  //     }
+  //   } catch (e, st) {
+  //     print("Error in fetchInitialServiceAgreements: $e\n$st");
+  //   } finally {
+  //     isLoadingServiceRequest = false;
+  //     notifyListeners();
+  //   }
+  // }
+  //
+  // Future<void> fetchServiceRequestsAtPage(
+  //   int pageIndex, {
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? customerTypeQuery,
+  //   String? complaintType,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  // }) async {
+  //   if (!isUsingAlgoliaForRequest) return;
+  //   if (pageIndex < 0 || pageIndex >= serviceRequestTotalPages) return;
+  //
+  //   isLoadingServiceRequest = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     final results = await searchAllServiceRequests(
+  //       page: pageIndex,
+  //       queryText: queryText,
+  //       regionQuery: regionQuery,
+  //       routeQuery: routeQuery,
+  //       complaintType: complaintType,
+  //       customerTypeQuery: customerTypeQuery,
+  //       fromDate: fromDate,
+  //       toDate: toDate,
+  //     );
+  //
+  //     assignSerialNumbersRequests(
+  //       results,
+  //       start: pageIndex * serviceRequestPageSize + 1,
+  //     );
+  //
+  //     serviceRequestCurrentPageIndex = pageIndex;
+  //     _processFetchedDataForServiceRequests(results);
+  //   } catch (e) {
+  //     print("Error fetching service page $pageIndex: $e");
+  //   } finally {
+  //     isLoadingServiceRequest = false;
+  //     notifyListeners();
+  //   }
+  // }
+  //
+  // static final SearchClient _serviceReport = SearchClient(
+  //   appId: 'Z1LKBOALVV',
+  //   apiKey: '896d115d80c4cb41319507a5269dde9a',
+  // );
+  // Future<List<ServiceRequestModel>> searchAllServiceRequests({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? customerTypeQuery,
+  //   String? complaintType,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   int page = 0,
+  // }) async {
+  //   try {
+  //     final filterableFields = {
+  //       'MAIN_ISSUE': (complaintType == null || complaintType == "")
+  //           ? null
+  //           : complaintType,
+  //       'ROUTE_NUMBER':
+  //           (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+  //       'REGION': (regionQuery == null || regionQuery == "Region")
+  //           ? null
+  //           : regionQuery,
+  //       'CUSTOMER_CATEGORY':
+  //           (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+  //               ? null
+  //               : customerTypeQuery,
+  //     };
+  //
+  //     List<String> filtersList = [];
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         filtersList.add('$key:"$value"');
+  //       }
+  //     });
+  //
+  //     if (fromDate != null && toDate != null) {
+  //       filtersList.add(
+  //         'CREATED_AT >= ${fromDate.millisecondsSinceEpoch} AND CREATED_AT <= ${toDate.millisecondsSinceEpoch}',
+  //       );
+  //     }
+  //
+  //     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+  //     if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+  //       print("⚠️ No filters and no queryText — skipping Algolia request.");
+  //       return [];
+  //     }
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'service report filters',
+  //       query: queryText?.trim() ?? "",
+  //       hitsPerPage: serviceRequestPageSize,
+  //       page: page,
+  //       filters: filters,
+  //     );
+  //
+  //     SearchResponses response = await _serviceReport.search(
+  //       searchMethodParams: SearchMethodParams(requests: [searchParams]),
+  //     );
+  //     print(response);
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     // Pagination meta
+  //     serviceRequestDocCount = result['nbHits'] ?? hits.length;
+  //     serviceRequestTotalPages = result['nbPages'] ?? 1;
+  //     serviceRequestCurrentPageIndex = result['page'] ?? 0;
+  //     print(hits.first);
+  //     print("xjkbhbfg");
+  //     return hits
+  //         .map((hit) => ServiceRequestModel.fromMap(
+  //             Map<String, dynamic>.from(hit as Map)))
+  //         .toList();
+  //   } catch (e, st) {
+  //     debugPrint("Algolia search error for ServiceRequest: $e\n$st");
+  //     return [];
+  //   }
+  // }
+
+
+  // 🔹 Pagination State
+  List<List<DocumentSnapshot>> serviceRequestPages = [];
   int serviceRequestCurrentPageIndex = 0;
-  int serviceRequestTotalPages = 0;
+  DocumentSnapshot? serviceRequestLastDocument;
   int serviceRequestDocCount = 0;
+  final int serviceRequestPageSize = 10;
 
   bool isLoadingServiceRequest = false;
-  bool isUsingAlgoliaForRequest = false;
 
   TextEditingController serviceRequestSearchQuery = TextEditingController();
 
   List<ServiceRequestModel> serviceRequestReportList = [];
-  List<ServiceRequestModel> filterServiceRequestReportList = [];
 
-  void assignSerialNumbersRequests(List<ServiceRequestModel> list,
-      {int start = 1}) {
-    for (int i = 0; i < list.length; i++) {
-      list[i].serialNumber = start + i;
-    }
-  }
-
-  void _processFetchedDataForServiceRequests(
-      List<ServiceRequestModel> results) {
-    serviceRequestReportList = results;
-    filterServiceRequestReportList = List<ServiceRequestModel>.from(results);
-    notifyListeners();
-  }
-
-  bool hasActiveServiceRequestFilters({
-    String? queryText,
-    String? regionQuery,
-    String? routeQuery,
-    String? customerTypeQuery,
-    String? complaintType,
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) {
-    return [
-      queryText,
-      regionQuery,
-      routeQuery,
-      customerTypeQuery,
-      complaintType,
-      fromDate,
-      toDate,
-    ].any((e) => e != null && e.toString().trim().isNotEmpty);
-  }
-
-  Future<void> fetchInitialServiceRequests({
-    String? queryText,
-    String? regionQuery,
-    String? routeQuery,
-    String? customerTypeQuery,
-    String? complaintType,
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+  Future<void> fetchInitialServiceRequests() async {
     isLoadingServiceRequest = true;
     notifyListeners();
 
     try {
-      final hasFilters = hasActiveServiceRequestFilters(
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        customerTypeQuery: customerTypeQuery,
-        complaintType: complaintType,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
+      Query query = FirebaseFirestore.instance
+          .collection("SERVICE_REQUEST")
+          .orderBy("CREATED_AT", descending: true)
+          .limit(serviceRequestPageSize);
 
-      if (!hasFilters) {
-        isUsingAlgoliaForRequest = false;
-        serviceRequestReportList.clear();
-        filterServiceRequestReportList.clear();
-        serviceRequestCurrentPageIndex = 0;
-        serviceRequestTotalPages = 0;
-        serviceRequestDocCount = 0;
-      } else {
-        isUsingAlgoliaForRequest = true;
-        serviceRequestCurrentPageIndex = 0;
+      Query<Map<String, dynamic>> countQuery = db.collection("SERVICE_REQUESTS");
 
-        final results = await searchAllServiceRequests(
-          queryText: queryText,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          customerTypeQuery: customerTypeQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          complaintType: complaintType,
-          page: 0,
-        );
-
-        assignSerialNumbersRequests(results, start: 1);
-        _processFetchedDataForServiceRequests(results);
+      if (selectedRegionForCustomerReport != null && selectedRegionForCustomerReport != "Region") {
+        query = query.where("REGION", isEqualTo: selectedRegionForCustomerReport);
+        countQuery = countQuery.where("REGION", isEqualTo: selectedRegionForCustomerReport);
       }
-    } catch (e, st) {
-      print("Error in fetchInitialServiceAgreements: $e\n$st");
+
+      if (selectedRouteNoForReport != null && selectedRouteNoForReport != "Route") {
+        query = query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
+        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
+      }
+
+      if (selectedCustomerTypeForReport != null &&
+          selectedCustomerTypeForReport.isNotEmpty &&
+          selectedCustomerTypeForReport != "Customer Type") {
+        query = query.where("CUSTOMER_CATEGORY", isEqualTo: selectedCustomerTypeForReport);
+        countQuery =
+            countQuery.where("CUSTOMER_CATEGORY", isEqualTo: selectedCustomerTypeForReport);
+      }
+
+      if (selectedComplaintTypeForReport != null && selectedComplaintTypeForReport!.isNotEmpty) {
+        query = query.where("MAIN_ISSUE", isEqualTo: selectedComplaintTypeForReport);
+        countQuery = countQuery.where("MAIN_ISSUE", isEqualTo: selectedComplaintTypeForReport);
+      }
+
+      if (fromCustomerReportDate != null && toCustomerReportDate != null) {
+        query = query
+            .where("CREATED_AT",
+            isGreaterThanOrEqualTo: Timestamp.fromDate(fromCustomerReportDate!))
+            .where("CREATED_AT",
+            isLessThanOrEqualTo: Timestamp.fromDate(toCustomerReportDate!));
+        countQuery = countQuery
+            .where("CREATED_AT",
+            isGreaterThanOrEqualTo: Timestamp.fromDate(fromCustomerReportDate!))
+            .where("CREATED_AT",
+            isLessThanOrEqualTo: Timestamp.fromDate(toCustomerReportDate!));
+      }
+
+      if (serviceRequestSearchQuery.text.isNotEmpty) {
+        final keyword = serviceRequestSearchQuery.text.toLowerCase();
+        query = query.where('CUSTOMER_NAME', arrayContains: keyword);
+        countQuery = countQuery.where('CUSTOMER_NAME', arrayContains: keyword);
+      }
+
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        serviceRequestPages = [snapshot.docs];
+        serviceRequestCurrentPageIndex = 0;
+        serviceRequestLastDocument = snapshot.docs.last;
+        processServiceRequestDocs(snapshot.docs);
+      } else {
+        serviceRequestReportList.clear();
+      }
+
+      final countSnapshot = await countQuery.count().get();
+      serviceRequestDocCount = countSnapshot.count!;
+    } catch (e) {
+      debugPrint("❌ Error fetching service requests: $e");
     } finally {
       isLoadingServiceRequest = false;
       notifyListeners();
     }
+    print(serviceRequestReportList.length);
+    print("dsghdfgvdfv");
   }
 
-  Future<void> fetchServiceRequestsAtPage(
-    int pageIndex, {
-    String? queryText,
-    String? regionQuery,
-    String? routeQuery,
-    String? customerTypeQuery,
-    String? complaintType,
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
-    if (!isUsingAlgoliaForRequest) return;
-    if (pageIndex < 0 || pageIndex >= serviceRequestTotalPages) return;
+  Future<void> fetchNextServiceRequests() async {
+    if (serviceRequestLastDocument == null && serviceRequestPages.isNotEmpty) {
+      return;
+    }
 
     isLoadingServiceRequest = true;
     notifyListeners();
 
     try {
-      final results = await searchAllServiceRequests(
-        page: pageIndex,
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        complaintType: complaintType,
-        customerTypeQuery: customerTypeQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
+      Query query = FirebaseFirestore.instance
+          .collection("SERVICE_REQUEST")
+          .orderBy("CREATED_AT", descending: true)
+          .startAfterDocument(serviceRequestLastDocument!)
+          .limit(serviceRequestPageSize);
 
-      assignSerialNumbersRequests(
-        results,
-        start: pageIndex * serviceRequestPageSize + 1,
-      );
+      if (selectedRegionForCustomerReport != null && selectedRegionForCustomerReport != "Region") {
+        query = query.where("REGION", isEqualTo: selectedRegionForCustomerReport);
+      }
 
-      serviceRequestCurrentPageIndex = pageIndex;
-      _processFetchedDataForServiceRequests(results);
-    } catch (e) {
-      print("Error fetching service page $pageIndex: $e");
-    } finally {
-      isLoadingServiceRequest = false;
-      notifyListeners();
-    }
-  }
+      if (selectedRouteNoForReport != null && selectedRouteNoForReport != "Route") {
+        query = query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
+      }
 
-  static final SearchClient _serviceReport = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '896d115d80c4cb41319507a5269dde9a',
-  );
-  Future<List<ServiceRequestModel>> searchAllServiceRequests({
-    String? queryText,
-    String? regionQuery,
-    String? routeQuery,
-    String? customerTypeQuery,
-    String? complaintType,
-    DateTime? fromDate,
-    DateTime? toDate,
-    int page = 0,
-  }) async {
-    try {
-      final filterableFields = {
-        'MAIN_ISSUE': (complaintType == null || complaintType == "")
-            ? null
-            : complaintType,
-        'ROUTE_NUMBER':
-            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
-        'CUSTOMER_CATEGORY':
-            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-                ? null
-                : customerTypeQuery,
-      };
+      if (selectedCustomerTypeForReport != null &&
+      selectedCustomerTypeForReport.isNotEmpty &&
+selectedCustomerTypeForReport != "Customer Type") {
+        query = query.where("CUSTOMER_CATEGORY", isEqualTo: selectedCustomerTypeForReport);
+      }
 
-      List<String> filtersList = [];
-      filterableFields.forEach((key, value) {
-        if (value != null && value.toString().trim().isNotEmpty) {
-          filtersList.add('$key:"$value"');
-        }
-      });
+      if (selectedComplaintTypeForReport != null && selectedComplaintTypeForReport!.isNotEmpty) {
+        query = query.where("MAIN_ISSUE", isEqualTo: selectedComplaintTypeForReport);
+      }
 
       if (fromDate != null && toDate != null) {
-        filtersList.add(
-          'CREATED_AT >= ${fromDate.millisecondsSinceEpoch} AND CREATED_AT <= ${toDate.millisecondsSinceEpoch}',
-        );
+        query = query
+            .where("CREATED_AT",
+            isGreaterThanOrEqualTo: Timestamp.fromDate(fromCustomerReportDate!))
+            .where("CREATED_AT",
+            isLessThanOrEqualTo: Timestamp.fromDate(toCustomerReportDate!));
       }
 
-      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print("⚠️ No filters and no queryText — skipping Algolia request.");
-        return [];
+      if (serviceRequestSearchQuery.text.isNotEmpty) {
+        final keyword = serviceRequestSearchQuery.text.toLowerCase();
+        query = query.where('CUSTOMER_NAME', arrayContains: keyword);
       }
 
-      final searchParams = SearchForHits(
-        indexName: 'service report filters',
-        query: queryText?.trim() ?? "",
-        hitsPerPage: serviceRequestPageSize,
-        page: page,
-        filters: filters,
-      );
+      final snapshot = await query.get();
 
-      SearchResponses response = await _serviceReport.search(
-        searchMethodParams: SearchMethodParams(requests: [searchParams]),
-      );
-      print(response);
-
-      final result = response.results.first;
-      final hits = result['hits'] as List;
-
-      // Pagination meta
-      serviceRequestDocCount = result['nbHits'] ?? hits.length;
-      serviceRequestTotalPages = result['nbPages'] ?? 1;
-      serviceRequestCurrentPageIndex = result['page'] ?? 0;
-      print(hits.first);
-      print("xjkbhbfg");
-      return hits
-          .map((hit) => ServiceRequestModel.fromMap(
-              Map<String, dynamic>.from(hit as Map)))
-          .toList();
-    } catch (e, st) {
-      debugPrint("Algolia search error for ServiceRequest: $e\n$st");
-      return [];
+      if (snapshot.docs.isNotEmpty) {
+        serviceRequestPages.add(snapshot.docs);
+        serviceRequestLastDocument = snapshot.docs.last;
+      }
+    } catch (e) {
+      debugPrint("❌ Error fetching next service request page: $e");
+    } finally {
+      isLoadingServiceRequest = false;
+      notifyListeners();
     }
   }
+
+  Future<void> fetchServiceRequestsAtPage(int pageIndex) async {
+    if (pageIndex < 0 ||
+        pageIndex >= (serviceRequestDocCount / serviceRequestPageSize).ceil()) {
+      return;
+    }
+
+    isLoadingServiceRequest = true;
+    notifyListeners();
+
+    if (pageIndex < serviceRequestPages.length) {
+      serviceRequestCurrentPageIndex = pageIndex;
+      processServiceRequestDocs(serviceRequestPages[pageIndex]);
+      isLoadingServiceRequest = false;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      for (int i = serviceRequestPages.length; i <= pageIndex; i++) {
+        await fetchNextServiceRequests();
+      }
+
+      if (pageIndex < serviceRequestPages.length) {
+        serviceRequestCurrentPageIndex = pageIndex;
+        processServiceRequestDocs(serviceRequestPages[pageIndex]);
+      }
+    } catch (e) {
+      debugPrint("❌ Error paginating service requests: $e");
+    } finally {
+      isLoadingServiceRequest = false;
+      notifyListeners();
+    }
+  }
+
+  void processServiceRequestDocs(List<DocumentSnapshot> docs) {
+    serviceRequestReportList = docs.map((doc) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      return ServiceRequestModel.fromMap(data);
+    }).toList();
+
+    for (int i = 0; i < serviceRequestReportList.length; i++) {
+      serviceRequestReportList[i].serialNumber =
+          serviceRequestCurrentPageIndex * serviceRequestPageSize + i + 1;
+    }
+
+    debugPrint("✅ Processed ${serviceRequestReportList.length} service requests");
+    notifyListeners();
+  }
+
+
+
+
 
   Future<void> downloadFilteredServiceReportAsExcel() async {
     final excel = Excel.createExcel();
@@ -17426,7 +17636,7 @@ class AdminProvider with ChangeNotifier {
     }
 
     var row = 4;
-    for (var settlement in filterServiceRequestReportList) {
+    for (var settlement in serviceRequestReportList) {
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
           .value = settlement.products['PRODUCT_NAME'] ?? "";
@@ -17538,7 +17748,7 @@ class AdminProvider with ChangeNotifier {
     selectedComplaintTypeForReport = null;
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
-    filterServiceRequestReportList.clear();
+    serviceRequestReportList.clear();
     notifyListeners();
   }
 
