@@ -28,11 +28,11 @@ class ProductScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<AdminProvider>(context, listen: false).getAllProducts();
-      Provider.of<AdminProvider>(context, listen: false).getProductCategories();
-      Provider.of<AdminProvider>(context, listen: false).getAllregions();
-      Provider.of<AdminProvider>(context, listen: false)
-          .getProductsPriceByCategory();
+      // Provider.of<AdminProvider>(context, listen: false).getAllProducts();
+      // Provider.of<AdminProvider>(context, listen: false).getProductCategories();
+      // Provider.of<AdminProvider>(context, listen: false).getAllregions();
+      // Provider.of<AdminProvider>(context, listen: false)
+      //     .getProductsPriceByCategory();
     });
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Consumer<AdminProvider>(builder: (context1, proValue, child) {
@@ -996,7 +996,7 @@ class Productcard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print(actualPrize + "Dddddddddddddddd");
+    print(actualPrize + "Ddddddddddddddddfdfddfd");
     return Container(
       width: 200,
       padding: EdgeInsets.symmetric(horizontal: 15, vertical: 16),
