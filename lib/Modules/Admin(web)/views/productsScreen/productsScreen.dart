@@ -251,433 +251,647 @@ class ProductScreen extends StatelessWidget {
                   ],
                 ),
               ),
+
+
               sizedBoxHT16,
               Text_Widget(
                 text: 'Five Gallon Bottle',
-                fontSize: 16,
-                fontweight: wt400,
+                fontSize: 17,
+                fontweight: wt500,
                 color: Colors.black,
               ),
-              sizedBoxHT8,
-              SizedBox(
-                  height: 220,
-                  child:
-                  proValue.fiveGallonList.isNotEmpty
-                      ? ListView.separated(
-                          itemCount: proValue.fiveGallonList.length,
-                          shrinkWrap: true,
-                          scrollDirection: Axis.horizontal,
-                          itemBuilder: (context, index) {
-                            final product = proValue.fiveGallonList[index];
-                            // Get Dubai prices (or current location)
-                            final dubaiPrices =
-                                product.getPriceForRegion("Dubai");
-                            print("tehhdghgdhdhgdhgdhdh");
+              sizedBoxHT10,
+              proValue.fiveGallonList.isNotEmpty
+                  ? GridView.builder(
+                itemCount: proValue.fiveGallonList.length,
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 5,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                ),
+                itemBuilder: (context, index) {
+                  final product = proValue.fiveGallonList[index];
+                  final dubaiPrices = product.getPriceForRegion("Dubai");
+                  print("tehhdghgdhdhgdhgdhdh");
+                  print(dubaiPrices);
 
-                            print(dubaiPrices);
-                            return InkWell(
-                              onTap: () {
-                                proValue.getProductsPriceByCategory();
-                                proValue.updateCategory('Five Gallon Bottle');
-                                proValue.productNameController.text =
-                                    product.productName;
-                                proValue.productDescriptionController.text =
-                                    product.productDescription;
+                  return InkWell(
+                    onTap: () {
+                      proValue.getProductsPriceByCategory();
+                      proValue.updateCategory('Five Gallon Bottle');
+                      proValue.productNameController.text = product.productName;
+                      proValue.productDescriptionController.text = product.productDescription;
 
-                                // Create price details map
-                                // Map<String, dynamic> allRegionPricesAccessories = {
-                                //   "currentRegionPrice": {
-                                //     "price": dubaiPrices?.price ?? 0.0,
-                                //     "offerPrice": dubaiPrices?.offerPrice ?? 0.0,
-                                //     "offPrice": dubaiPrices?.offPrice ?? 0.0,
-                                //   },
-                                //   "allRegionsPrice": [
-                                //     {
-                                //       "price": product.getPriceForRegion("Quwain")?.price ?? 0.0,
-                                //       "offerPrice": product.getPriceForRegion("Quwain")?.offerPrice ?? 0.0,
-                                //       "offPrice": product.getPriceForRegion("Quwain")?.offPrice ?? 0.0,
-                                //     },
-                                //     {
-                                //       "price": product.getPriceForRegion("Emirate")?.price ?? 0.0,
-                                //       "offerPrice": product.getPriceForRegion("Emirate")?.offerPrice ?? 0.0,
-                                //       "offPrice": product.getPriceForRegion("Emirate")?.offPrice ?? 0.0,
-                                //     },
-                                //     {
-                                //       "price": product.getPriceForRegion("RasalKaima")?.price ?? 0.0,
-                                //       "offerPrice": product.getPriceForRegion("RasalKaima")?.offerPrice ?? 0.0,
-                                //       "offPrice": product.getPriceForRegion("RasalKaima")?.offPrice ?? 0.0,
-                                //     },
-                                //     {
-                                //       "price": product.getPriceForRegion("Ajman")?.price ?? 0.0,
-                                //       "offerPrice": product.getPriceForRegion("Ajman")?.offerPrice ?? 0.0,
-                                //       "offPrice": product.getPriceForRegion("Ajman")?.offPrice ?? 0.0,
-                                //     },
-                                //     {
-                                //       "price": product.getPriceForRegion("Sharjah")?.price ?? 0.0,
-                                //       "offerPrice": product.getPriceForRegion("Sharjah")?.offerPrice ?? 0.0,
-                                //       "offPrice": product.getPriceForRegion("Sharjah")?.offPrice ?? 0.0,
-                                //     },
-                                //     {
-                                //       "price": product.getPriceForRegion("Al Ain")?.price ?? 0.0,
-                                //       "offerPrice": product.getPriceForRegion("Al Ain")?.offerPrice ?? 0.0,
-                                //       "offPrice": product.getPriceForRegion("Al Ain")?.offPrice ?? 0.0,
-                                //     },
-                                //     {
-                                //       "price": product.getPriceForRegion("Abu Dhabi")?.price ?? 0.0,
-                                //       "offerPrice": product.getPriceForRegion("Abu Dhabi")?.offerPrice ?? 0.0,
-                                //       "offPrice": product.getPriceForRegion("Abu Dhabi")?.offPrice ?? 0.0,
-                                //     },
-                                //
-                                //     {
-                                //       "price": product.getPriceForRegion("Dubai")?.price ?? 0.0,
-                                //       "offerPrice": product.getPriceForRegion("Dubai")?.offerPrice ?? 0.0,
-                                //       "offPrice": product.getPriceForRegion("Dubai")?.offPrice ?? 0.0,
-                                //     },
-                                //
-                                //   ]
-                                final List<String> regions =
-                                    proValue.regions;
-                                Map<String, dynamic>
-                                    allRegionPricesAccessories = {
-                                  "currentRegionPrice": {
-                                    "price": dubaiPrices?.price ?? 0.0,
-                                    "offerPrice":
-                                        dubaiPrices?.offerPrice ?? 0.0,
-                                    "offPrice": dubaiPrices?.offPrice ?? 0.0,
-                                  },
-                                  "allRegionsPrice": regions.map((region) {
-                                    final regionPrice =
-                                        product.getPriceForRegion(region);
-                                    return {
-                                      "region": region,
-                                      // Optional: include region name for clarity
-                                      "price": regionPrice?.price ?? 0.0,
-                                      "offerPrice":
-                                          regionPrice?.offerPrice ?? 0.0,
-                                      "offPrice": regionPrice?.offPrice ?? 0.0,
-                                    };
-                                  }).toList(),
-                                };
+                      final List<String> regions = proValue.regions;
+                      Map<String, dynamic> allRegionPricesAccessories = {
+                        "currentRegionPrice": {
+                          "price": dubaiPrices?.price ?? 0.0,
+                          "offerPrice": dubaiPrices?.offerPrice ?? 0.0,
+                          "offPrice": dubaiPrices?.offPrice ?? 0.0,
+                        },
+                        "allRegionsPrice": regions.map((region) {
+                          final regionPrice = product.getPriceForRegion(region);
+                          return {
+                            "region": region,
+                            "price": regionPrice?.price ?? 0.0,
+                            "offerPrice": regionPrice?.offerPrice ?? 0.0,
+                            "offPrice": regionPrice?.offPrice ?? 0.0,
+                          };
+                        }).toList(),
+                      };
 
-                                print(
-                                    "${product.getPriceForRegion("Dubai")?.price ?? "0.0"}testtttt");
-                                callNext(
-                                    ProductDetailsScreen(
-                                      productCategoryName: 'Five Gallon Bottle',
-                                      productId: product.productId,
-                                      productImage: product.productImage,
-                                      productName: product.productName,
-                                      productPrice: allRegionPricesAccessories,
-                                    ),
-                                    context);
-                              },
-                              child: Productcard(
-                                actualPrize:
-                                    (dubaiPrices?.price ?? 0.0).toString(),
-                                offerPrize:
-                                    (dubaiPrices?.offerPrice ?? 0.0).toString(),
-                                offerPercent:
-                                    (dubaiPrices?.offPrice ?? 0.0).toString(),
-                                productName: product.productName,
-                                productImage: product.productImage,
-                              ),
-                            );
-                          },
-                          separatorBuilder: (context, index) => SizedBox(
-                            width: 16,
+                      print("${product.getPriceForRegion("Dubai")?.price ?? "0.0"}testtttt");
+                      callNext(
+                          ProductDetailsScreen(
+                            productCategoryName: 'Five Gallon Bottle',
+                            productId: product.productId,
+                            productImage: product.productImage,
+                            productName: product.productName,
+                            productPrice: allRegionPricesAccessories,
                           ),
-                        )
-                      : Center(child: Text("No data"))),
-              sizedBoxHT16,
+                          context);
+                    },
+                    child: Productcard(
+                      actualPrize: (dubaiPrices?.price ?? 0.0).toString(),
+                      offerPrize: (dubaiPrices?.offerPrice ?? 0.0).toString(),
+                      offerPercent: (dubaiPrices?.offPrice ?? 0.0).toString(),
+                      productName: product.productName,
+                      productImage: product.productImage,
+                    ),
+                  );
+                },
+              )
+                  : Center(child: Text("No data")),
+
+              sizedBoxHT20,
               Text_Widget(
                 text: 'Pet Bottle',
-                fontSize: 16,
-                fontweight: wt400,
+                fontSize: 17,
+                fontweight: wt500,
                 color: Colors.black,
               ),
-              sizedBoxHT8,
-              SizedBox(
-                  height: 220,
-                  child:proValue.petBottlesList.isNotEmpty
-                      ? ListView.separated(
-                          itemCount: proValue.petBottlesList.length,
-                          shrinkWrap: true,
-                          scrollDirection: Axis.horizontal,
-                          itemBuilder: (context, index) {
-                            final product = proValue.petBottlesList[index];
-                            // Get Dubai prices (or current location)
-                            final dubaiPrices =
-                                product.getPriceForRegion("Dubai");
+              sizedBoxHT10,
+              proValue.petBottlesList.isNotEmpty
+                  ? GridView.builder(
+                itemCount: proValue.petBottlesList.length,
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 5,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                ),
+                itemBuilder: (context, index) {
+                  final product = proValue.petBottlesList[index];
+                  final dubaiPrices = product.getPriceForRegion("Dubai");
 
-                            return InkWell(
-                              onTap: () {
-                                proValue.getProductsPriceByCategory();
-                                proValue.updateCategory('Pet Bottles');
-                                proValue.productNameController.text =
-                                    product.productName;
-                                proValue.productDescriptionController.text =
-                                    product.productDescription;
+                  return InkWell(
+                    onTap: () {
+                      proValue.getProductsPriceByCategory();
+                      proValue.updateCategory('Pet Bottles');
+                      proValue.productNameController.text = product.productName;
+                      proValue.productDescriptionController.text = product.productDescription;
 
-                                // Create price details map
-                                final List<String> regions =
-                                    proValue.regions;
-                                Map<String, dynamic>
-                                allRegionPricesAccessories = {
-                                  "currentRegionPrice": {
-                                    "price": dubaiPrices?.price ?? 0.0,
-                                    "offerPrice":
-                                    dubaiPrices?.offerPrice ?? 0.0,
-                                    "offPrice": dubaiPrices?.offPrice ?? 0.0,
-                                  },
-                                  "allRegionsPrice": regions.map((region) {
-                                    final regionPrice =
-                                    product.getPriceForRegion(region);
-                                    return {
-                                      "region": region,
-                                      // Optional: include region name for clarity
-                                      "price": regionPrice?.price ?? 0.0,
-                                      "offerPrice":
-                                      regionPrice?.offerPrice ?? 0.0,
-                                      "offPrice": regionPrice?.offPrice ?? 0.0,
-                                    };
-                                  }).toList(),
-                                };
+                      final List<String> regions = proValue.regions;
+                      Map<String, dynamic> allRegionPricesAccessories = {
+                        "currentRegionPrice": {
+                          "price": dubaiPrices?.price ?? 0.0,
+                          "offerPrice": dubaiPrices?.offerPrice ?? 0.0,
+                          "offPrice": dubaiPrices?.offPrice ?? 0.0,
+                        },
+                        "allRegionsPrice": regions.map((region) {
+                          final regionPrice = product.getPriceForRegion(region);
+                          return {
+                            "region": region,
+                            "price": regionPrice?.price ?? 0.0,
+                            "offerPrice": regionPrice?.offerPrice ?? 0.0,
+                            "offPrice": regionPrice?.offPrice ?? 0.0,
+                          };
+                        }).toList(),
+                      };
 
-                                print(
-                                    "${product.getPriceForRegion("Dubai")?.price ?? "0.0"}testtttt");
-
-                                callNext(
-                                    ProductDetailsScreen(
-                                      productCategoryName: 'Pet Bottles',
-                                      productId: product.productId,
-                                      productImage: product.productImage,
-                                      productName: product.productName,
-                                      productPrice: allRegionPricesAccessories,
-                                    ),
-                                    context);
-                              },
-                              child: Productcard(
-                                actualPrize:
-                                    (dubaiPrices?.price ?? 0.0).toString(),
-                                offerPrize:
-                                    (dubaiPrices?.offerPrice ?? 0.0).toString(),
-                                offerPercent:
-                                    (dubaiPrices?.offPrice ?? 0.0).toString(),
-                                productName: product.productName,
-                                productImage: product.productImage,
-                              ),
-                            );
-                          },
-                          separatorBuilder: (context, index) => SizedBox(
-                            width: 16,
+                      print("${product.getPriceForRegion("Dubai")?.price ?? "0.0"}testtttt");
+                      callNext(
+                          ProductDetailsScreen(
+                            productCategoryName: 'Pet Bottles',
+                            productId: product.productId,
+                            productImage: product.productImage,
+                            productName: product.productName,
+                            productPrice: allRegionPricesAccessories,
                           ),
-                        )
-                      : Center(child: Text("No data"))),
-              sizedBoxHT16,
+                          context);
+                    },
+                    child: Productcard(
+                      actualPrize: (dubaiPrices?.price ?? 0.0).toString(),
+                      offerPrize: (dubaiPrices?.offerPrice ?? 0.0).toString(),
+                      offerPercent: (dubaiPrices?.offPrice ?? 0.0).toString(),
+                      productName: product.productName,
+                      productImage: product.productImage,
+                    ),
+                  );
+                },
+              )
+                  : Center(child: Text("No data")),
+
+              sizedBoxHT20,
               Text_Widget(
                 text: 'Accessories',
-                fontSize: 16,
-                fontweight: wt400,
+                fontSize: 17,
+                fontweight: wt500,
                 color: Colors.black,
               ),
-              sizedBoxHT8,
-              SizedBox(
-                  height: 220,
-                  child: proValue.accessoriesList.isNotEmpty
-                      ? ListView.separated(
-                          itemCount: proValue.accessoriesList.length,
-                          shrinkWrap: true,
-                          scrollDirection: Axis.horizontal,
-                          itemBuilder: (context, index) {
-                            final product = proValue.accessoriesList[index];
-                            // Get Dubai prices (or current location)
-                            final dubaiPrices =
-                                product.getPriceForRegion("Dubai");
+              sizedBoxHT10,
+              proValue.accessoriesList.isNotEmpty
+                  ? GridView.builder(
+                itemCount: proValue.accessoriesList.length,
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 5,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                ),
+                itemBuilder: (context, index) {
+                  final product = proValue.accessoriesList[index];
+                  final dubaiPrices = product.getPriceForRegion("Dubai");
 
-                            return InkWell(
-                              onTap: () {
-                                proValue.getProductsPriceByCategory();
-                                proValue.updateCategory('Accessories');
-                                proValue.productNameController.text =
-                                    product.productName;
-                                proValue.productDescriptionController.text =
-                                    product.productDescription;
+                  return InkWell(
+                    onTap: () {
+                      proValue.getProductsPriceByCategory();
+                      proValue.updateCategory('Accessories');
+                      proValue.productNameController.text = product.productName;
+                      proValue.productDescriptionController.text = product.productDescription;
 
-                                // Create price details map
-                                // Map<String, dynamic>
-                                //     allRegionPricesAccessories = {
-                                //   "currentRegionPrice": {
-                                //     "price": dubaiPrices?.price ?? 0.0,
-                                //     "offerPrice":
-                                //         dubaiPrices?.offerPrice ?? 0.0,
-                                //     "offPrice": dubaiPrices?.offPrice ?? 0.0,
-                                //   },
-                                //   "allRegionsPrice": [
-                                //     {
-                                //       "price": product
-                                //               .getPriceForRegion("Quwain")
-                                //               ?.price ??
-                                //           0.0,
-                                //       "offerPrice": product
-                                //               .getPriceForRegion("Quwain")
-                                //               ?.offerPrice ??
-                                //           0.0,
-                                //       "offPrice": product
-                                //               .getPriceForRegion("Quwain")
-                                //               ?.offPrice ??
-                                //           0.0,
-                                //     },
-                                //     {
-                                //       "price": product
-                                //               .getPriceForRegion("Emirate")
-                                //               ?.price ??
-                                //           0.0,
-                                //       "offerPrice": product
-                                //               .getPriceForRegion("Emirate")
-                                //               ?.offerPrice ??
-                                //           0.0,
-                                //       "offPrice": product
-                                //               .getPriceForRegion("Emirate")
-                                //               ?.offPrice ??
-                                //           0.0,
-                                //     },
-                                //     {
-                                //       "price": product
-                                //               .getPriceForRegion("RasalKaima")
-                                //               ?.price ??
-                                //           0.0,
-                                //       "offerPrice": product
-                                //               .getPriceForRegion("RasalKaima")
-                                //               ?.offerPrice ??
-                                //           0.0,
-                                //       "offPrice": product
-                                //               .getPriceForRegion("RasalKaima")
-                                //               ?.offPrice ??
-                                //           0.0,
-                                //     },
-                                //     {
-                                //       "price": product
-                                //               .getPriceForRegion("Ajman")
-                                //               ?.price ??
-                                //           0.0,
-                                //       "offerPrice": product
-                                //               .getPriceForRegion("Ajman")
-                                //               ?.offerPrice ??
-                                //           0.0,
-                                //       "offPrice": product
-                                //               .getPriceForRegion("Ajman")
-                                //               ?.offPrice ??
-                                //           0.0,
-                                //     },
-                                //     {
-                                //       "price": product
-                                //               .getPriceForRegion("Sharjah")
-                                //               ?.price ??
-                                //           0.0,
-                                //       "offerPrice": product
-                                //               .getPriceForRegion("Sharjah")
-                                //               ?.offerPrice ??
-                                //           0.0,
-                                //       "offPrice": product
-                                //               .getPriceForRegion("Sharjah")
-                                //               ?.offPrice ??
-                                //           0.0,
-                                //     },
-                                //     {
-                                //       "price": product
-                                //               .getPriceForRegion("Al Ain")
-                                //               ?.price ??
-                                //           0.0,
-                                //       "offerPrice": product
-                                //               .getPriceForRegion("Al Ain")
-                                //               ?.offerPrice ??
-                                //           0.0,
-                                //       "offPrice": product
-                                //               .getPriceForRegion("Al Ain")
-                                //               ?.offPrice ??
-                                //           0.0,
-                                //     },
-                                //     {
-                                //       "price": product
-                                //               .getPriceForRegion("Abu Dhabi")
-                                //               ?.price ??
-                                //           0.0,
-                                //       "offerPrice": product
-                                //               .getPriceForRegion("Abu Dhabi")
-                                //               ?.offerPrice ??
-                                //           0.0,
-                                //       "offPrice": product
-                                //               .getPriceForRegion("Abu Dhabi")
-                                //               ?.offPrice ??
-                                //           0.0,
-                                //     },
-                                //     {
-                                //       "price": product
-                                //               .getPriceForRegion("Dubai")
-                                //               ?.price ??
-                                //           0.0,
-                                //       "offerPrice": product
-                                //               .getPriceForRegion("Dubai")
-                                //               ?.offerPrice ??
-                                //           0.0,
-                                //       "offPrice": product
-                                //               .getPriceForRegion("Dubai")
-                                //               ?.offPrice ??
-                                //           0.0,
-                                //     },
-                                //   ]
-                                // };
-                                final List<String> regions =
-                                    proValue.regions;
-                                Map<String, dynamic>
-                                allRegionPricesAccessories = {
-                                  "currentRegionPrice": {
-                                    "price": dubaiPrices?.price ?? 0.0,
-                                    "offerPrice":
-                                    dubaiPrices?.offerPrice ?? 0.0,
-                                    "offPrice": dubaiPrices?.offPrice ?? 0.0,
-                                  },
-                                  "allRegionsPrice": regions.map((region) {
-                                    final regionPrice =
-                                    product.getPriceForRegion(region);
-                                    return {
-                                      "region": region,
-                                      // Optional: include region name for clarity
-                                      "price": regionPrice?.price ?? 0.0,
-                                      "offerPrice":
-                                      regionPrice?.offerPrice ?? 0.0,
-                                      "offPrice": regionPrice?.offPrice ?? 0.0,
-                                    };
-                                  }).toList(),
-                                };
+                      final List<String> regions = proValue.regions;
+                      Map<String, dynamic> allRegionPricesAccessories = {
+                        "currentRegionPrice": {
+                          "price": dubaiPrices?.price ?? 0.0,
+                          "offerPrice": dubaiPrices?.offerPrice ?? 0.0,
+                          "offPrice": dubaiPrices?.offPrice ?? 0.0,
+                        },
+                        "allRegionsPrice": regions.map((region) {
+                          final regionPrice = product.getPriceForRegion(region);
+                          return {
+                            "region": region,
+                            "price": regionPrice?.price ?? 0.0,
+                            "offerPrice": regionPrice?.offerPrice ?? 0.0,
+                            "offPrice": regionPrice?.offPrice ?? 0.0,
+                          };
+                        }).toList(),
+                      };
 
-                                callNext(
-                                    ProductDetailsScreen(
-                                      productCategoryName: 'Accessories',
-                                      productId: product.productId,
-                                      productImage: product.productImage,
-                                      productName: product.productName,
-                                      productPrice: allRegionPricesAccessories,
-                                    ),
-                                    context);
-                              },
-                              child: Productcard(
-                                actualPrize:
-                                    (dubaiPrices?.price ?? 0.0).toString(),
-                                offerPrize:
-                                    (dubaiPrices?.offerPrice ?? 0.0).toString(),
-                                offerPercent:
-                                    (dubaiPrices?.offPrice ?? 0.0).toString(),
-                                productName: product.productName,
-                                productImage: product.productImage,
-                              ),
-                            );
-                          },
-                          separatorBuilder: (context, index) => SizedBox(
-                            width: 16,
+                      callNext(
+                          ProductDetailsScreen(
+                            productCategoryName: 'Accessories',
+                            productId: product.productId,
+                            productImage: product.productImage,
+                            productName: product.productName,
+                            productPrice: allRegionPricesAccessories,
                           ),
-                        )
-                      : Center(child: Text("No data"))),
+                          context);
+                    },
+                    child: Productcard(
+                      actualPrize: (dubaiPrices?.price ?? 0.0).toString(),
+                      offerPrize: (dubaiPrices?.offerPrice ?? 0.0).toString(),
+                      offerPercent: (dubaiPrices?.offPrice ?? 0.0).toString(),
+                      productName: product.productName,
+                      productImage: product.productImage,
+                    ),
+                  );
+                },
+              )
+                  : Center(child: Text("No data")),
+
+
+              // sizedBoxHT16,
+              // Text_Widget(
+              //   text: 'Five Gallon Bottle',
+              //   fontSize: 16,
+              //   fontweight: wt400,
+              //   color: Colors.black,
+              // ),
+              // sizedBoxHT8,
+              // SizedBox(
+              //     height: 220,
+              //     child:
+              //     proValue.fiveGallonList.isNotEmpty
+              //         ? ListView.separated(
+              //             itemCount: proValue.fiveGallonList.length,
+              //             shrinkWrap: true,
+              //             scrollDirection: Axis.horizontal,
+              //             itemBuilder: (context, index) {
+              //               final product = proValue.fiveGallonList[index];
+              //               // Get Dubai prices (or current location)
+              //               final dubaiPrices =
+              //                   product.getPriceForRegion("Dubai");
+              //               print("tehhdghgdhdhgdhgdhdh");
+              //
+              //               print(dubaiPrices);
+              //               return InkWell(
+              //                 onTap: () {
+              //                   proValue.getProductsPriceByCategory();
+              //                   proValue.updateCategory('Five Gallon Bottle');
+              //                   proValue.productNameController.text =
+              //                       product.productName;
+              //                   proValue.productDescriptionController.text =
+              //                       product.productDescription;
+              //
+              //                   // Create price details map
+              //                   // Map<String, dynamic> allRegionPricesAccessories = {
+              //                   //   "currentRegionPrice": {
+              //                   //     "price": dubaiPrices?.price ?? 0.0,
+              //                   //     "offerPrice": dubaiPrices?.offerPrice ?? 0.0,
+              //                   //     "offPrice": dubaiPrices?.offPrice ?? 0.0,
+              //                   //   },
+              //                   //   "allRegionsPrice": [
+              //                   //     {
+              //                   //       "price": product.getPriceForRegion("Quwain")?.price ?? 0.0,
+              //                   //       "offerPrice": product.getPriceForRegion("Quwain")?.offerPrice ?? 0.0,
+              //                   //       "offPrice": product.getPriceForRegion("Quwain")?.offPrice ?? 0.0,
+              //                   //     },
+              //                   //     {
+              //                   //       "price": product.getPriceForRegion("Emirate")?.price ?? 0.0,
+              //                   //       "offerPrice": product.getPriceForRegion("Emirate")?.offerPrice ?? 0.0,
+              //                   //       "offPrice": product.getPriceForRegion("Emirate")?.offPrice ?? 0.0,
+              //                   //     },
+              //                   //     {
+              //                   //       "price": product.getPriceForRegion("RasalKaima")?.price ?? 0.0,
+              //                   //       "offerPrice": product.getPriceForRegion("RasalKaima")?.offerPrice ?? 0.0,
+              //                   //       "offPrice": product.getPriceForRegion("RasalKaima")?.offPrice ?? 0.0,
+              //                   //     },
+              //                   //     {
+              //                   //       "price": product.getPriceForRegion("Ajman")?.price ?? 0.0,
+              //                   //       "offerPrice": product.getPriceForRegion("Ajman")?.offerPrice ?? 0.0,
+              //                   //       "offPrice": product.getPriceForRegion("Ajman")?.offPrice ?? 0.0,
+              //                   //     },
+              //                   //     {
+              //                   //       "price": product.getPriceForRegion("Sharjah")?.price ?? 0.0,
+              //                   //       "offerPrice": product.getPriceForRegion("Sharjah")?.offerPrice ?? 0.0,
+              //                   //       "offPrice": product.getPriceForRegion("Sharjah")?.offPrice ?? 0.0,
+              //                   //     },
+              //                   //     {
+              //                   //       "price": product.getPriceForRegion("Al Ain")?.price ?? 0.0,
+              //                   //       "offerPrice": product.getPriceForRegion("Al Ain")?.offerPrice ?? 0.0,
+              //                   //       "offPrice": product.getPriceForRegion("Al Ain")?.offPrice ?? 0.0,
+              //                   //     },
+              //                   //     {
+              //                   //       "price": product.getPriceForRegion("Abu Dhabi")?.price ?? 0.0,
+              //                   //       "offerPrice": product.getPriceForRegion("Abu Dhabi")?.offerPrice ?? 0.0,
+              //                   //       "offPrice": product.getPriceForRegion("Abu Dhabi")?.offPrice ?? 0.0,
+              //                   //     },
+              //                   //
+              //                   //     {
+              //                   //       "price": product.getPriceForRegion("Dubai")?.price ?? 0.0,
+              //                   //       "offerPrice": product.getPriceForRegion("Dubai")?.offerPrice ?? 0.0,
+              //                   //       "offPrice": product.getPriceForRegion("Dubai")?.offPrice ?? 0.0,
+              //                   //     },
+              //                   //
+              //                   //   ]
+              //                   final List<String> regions =
+              //                       proValue.regions;
+              //                   Map<String, dynamic>
+              //                       allRegionPricesAccessories = {
+              //                     "currentRegionPrice": {
+              //                       "price": dubaiPrices?.price ?? 0.0,
+              //                       "offerPrice":
+              //                           dubaiPrices?.offerPrice ?? 0.0,
+              //                       "offPrice": dubaiPrices?.offPrice ?? 0.0,
+              //                     },
+              //                     "allRegionsPrice": regions.map((region) {
+              //                       final regionPrice =
+              //                           product.getPriceForRegion(region);
+              //                       return {
+              //                         "region": region,
+              //                         // Optional: include region name for clarity
+              //                         "price": regionPrice?.price ?? 0.0,
+              //                         "offerPrice":
+              //                             regionPrice?.offerPrice ?? 0.0,
+              //                         "offPrice": regionPrice?.offPrice ?? 0.0,
+              //                       };
+              //                     }).toList(),
+              //                   };
+              //
+              //                   print(
+              //                       "${product.getPriceForRegion("Dubai")?.price ?? "0.0"}testtttt");
+              //                   callNext(
+              //                       ProductDetailsScreen(
+              //                         productCategoryName: 'Five Gallon Bottle',
+              //                         productId: product.productId,
+              //                         productImage: product.productImage,
+              //                         productName: product.productName,
+              //                         productPrice: allRegionPricesAccessories,
+              //                       ),
+              //                       context);
+              //                 },
+              //                 child: Productcard(
+              //                   actualPrize:
+              //                       (dubaiPrices?.price ?? 0.0).toString(),
+              //                   offerPrize:
+              //                       (dubaiPrices?.offerPrice ?? 0.0).toString(),
+              //                   offerPercent:
+              //                       (dubaiPrices?.offPrice ?? 0.0).toString(),
+              //                   productName: product.productName,
+              //                   productImage: product.productImage,
+              //                 ),
+              //               );
+              //             },
+              //             separatorBuilder: (context, index) => SizedBox(
+              //               width: 16,
+              //             ),
+              //           )
+              //         : Center(child: Text("No data"))),
+              // sizedBoxHT16,
+              // Text_Widget(
+              //   text: 'Pet Bottle',
+              //   fontSize: 16,
+              //   fontweight: wt400,
+              //   color: Colors.black,
+              // ),
+              // sizedBoxHT8,
+              // SizedBox(
+              //     height: 220,
+              //     child:proValue.petBottlesList.isNotEmpty
+              //         ? ListView.separated(
+              //             itemCount: proValue.petBottlesList.length,
+              //             shrinkWrap: true,
+              //             scrollDirection: Axis.horizontal,
+              //             itemBuilder: (context, index) {
+              //               final product = proValue.petBottlesList[index];
+              //               // Get Dubai prices (or current location)
+              //               final dubaiPrices =
+              //                   product.getPriceForRegion("Dubai");
+              //
+              //               return InkWell(
+              //                 onTap: () {
+              //                   proValue.getProductsPriceByCategory();
+              //                   proValue.updateCategory('Pet Bottles');
+              //                   proValue.productNameController.text =
+              //                       product.productName;
+              //                   proValue.productDescriptionController.text =
+              //                       product.productDescription;
+              //
+              //                   // Create price details map
+              //                   final List<String> regions =
+              //                       proValue.regions;
+              //                   Map<String, dynamic>
+              //                   allRegionPricesAccessories = {
+              //                     "currentRegionPrice": {
+              //                       "price": dubaiPrices?.price ?? 0.0,
+              //                       "offerPrice":
+              //                       dubaiPrices?.offerPrice ?? 0.0,
+              //                       "offPrice": dubaiPrices?.offPrice ?? 0.0,
+              //                     },
+              //                     "allRegionsPrice": regions.map((region) {
+              //                       final regionPrice =
+              //                       product.getPriceForRegion(region);
+              //                       return {
+              //                         "region": region,
+              //                         // Optional: include region name for clarity
+              //                         "price": regionPrice?.price ?? 0.0,
+              //                         "offerPrice":
+              //                         regionPrice?.offerPrice ?? 0.0,
+              //                         "offPrice": regionPrice?.offPrice ?? 0.0,
+              //                       };
+              //                     }).toList(),
+              //                   };
+              //
+              //                   print(
+              //                       "${product.getPriceForRegion("Dubai")?.price ?? "0.0"}testtttt");
+              //
+              //                   callNext(
+              //                       ProductDetailsScreen(
+              //                         productCategoryName: 'Pet Bottles',
+              //                         productId: product.productId,
+              //                         productImage: product.productImage,
+              //                         productName: product.productName,
+              //                         productPrice: allRegionPricesAccessories,
+              //                       ),
+              //                       context);
+              //                 },
+              //                 child: Productcard(
+              //                   actualPrize:
+              //                       (dubaiPrices?.price ?? 0.0).toString(),
+              //                   offerPrize:
+              //                       (dubaiPrices?.offerPrice ?? 0.0).toString(),
+              //                   offerPercent:
+              //                       (dubaiPrices?.offPrice ?? 0.0).toString(),
+              //                   productName: product.productName,
+              //                   productImage: product.productImage,
+              //                 ),
+              //               );
+              //             },
+              //             separatorBuilder: (context, index) => SizedBox(
+              //               width: 16,
+              //             ),
+              //           )
+              //         : Center(child: Text("No data"))),
+              // sizedBoxHT16,
+              // Text_Widget(
+              //   text: 'Accessories',
+              //   fontSize: 16,
+              //   fontweight: wt400,
+              //   color: Colors.black,
+              // ),
+              // sizedBoxHT8,
+              // SizedBox(
+              //     height: 220,
+              //     child: proValue.accessoriesList.isNotEmpty
+              //         ? ListView.separated(
+              //             itemCount: proValue.accessoriesList.length,
+              //             shrinkWrap: true,
+              //             scrollDirection: Axis.horizontal,
+              //             itemBuilder: (context, index) {
+              //               final product = proValue.accessoriesList[index];
+              //               // Get Dubai prices (or current location)
+              //               final dubaiPrices =
+              //                   product.getPriceForRegion("Dubai");
+              //
+              //               return InkWell(
+              //                 onTap: () {
+              //                   proValue.getProductsPriceByCategory();
+              //                   proValue.updateCategory('Accessories');
+              //                   proValue.productNameController.text =
+              //                       product.productName;
+              //                   proValue.productDescriptionController.text =
+              //                       product.productDescription;
+              //
+              //                   // Create price details map
+              //                   // Map<String, dynamic>
+              //                   //     allRegionPricesAccessories = {
+              //                   //   "currentRegionPrice": {
+              //                   //     "price": dubaiPrices?.price ?? 0.0,
+              //                   //     "offerPrice":
+              //                   //         dubaiPrices?.offerPrice ?? 0.0,
+              //                   //     "offPrice": dubaiPrices?.offPrice ?? 0.0,
+              //                   //   },
+              //                   //   "allRegionsPrice": [
+              //                   //     {
+              //                   //       "price": product
+              //                   //               .getPriceForRegion("Quwain")
+              //                   //               ?.price ??
+              //                   //           0.0,
+              //                   //       "offerPrice": product
+              //                   //               .getPriceForRegion("Quwain")
+              //                   //               ?.offerPrice ??
+              //                   //           0.0,
+              //                   //       "offPrice": product
+              //                   //               .getPriceForRegion("Quwain")
+              //                   //               ?.offPrice ??
+              //                   //           0.0,
+              //                   //     },
+              //                   //     {
+              //                   //       "price": product
+              //                   //               .getPriceForRegion("Emirate")
+              //                   //               ?.price ??
+              //                   //           0.0,
+              //                   //       "offerPrice": product
+              //                   //               .getPriceForRegion("Emirate")
+              //                   //               ?.offerPrice ??
+              //                   //           0.0,
+              //                   //       "offPrice": product
+              //                   //               .getPriceForRegion("Emirate")
+              //                   //               ?.offPrice ??
+              //                   //           0.0,
+              //                   //     },
+              //                   //     {
+              //                   //       "price": product
+              //                   //               .getPriceForRegion("RasalKaima")
+              //                   //               ?.price ??
+              //                   //           0.0,
+              //                   //       "offerPrice": product
+              //                   //               .getPriceForRegion("RasalKaima")
+              //                   //               ?.offerPrice ??
+              //                   //           0.0,
+              //                   //       "offPrice": product
+              //                   //               .getPriceForRegion("RasalKaima")
+              //                   //               ?.offPrice ??
+              //                   //           0.0,
+              //                   //     },
+              //                   //     {
+              //                   //       "price": product
+              //                   //               .getPriceForRegion("Ajman")
+              //                   //               ?.price ??
+              //                   //           0.0,
+              //                   //       "offerPrice": product
+              //                   //               .getPriceForRegion("Ajman")
+              //                   //               ?.offerPrice ??
+              //                   //           0.0,
+              //                   //       "offPrice": product
+              //                   //               .getPriceForRegion("Ajman")
+              //                   //               ?.offPrice ??
+              //                   //           0.0,
+              //                   //     },
+              //                   //     {
+              //                   //       "price": product
+              //                   //               .getPriceForRegion("Sharjah")
+              //                   //               ?.price ??
+              //                   //           0.0,
+              //                   //       "offerPrice": product
+              //                   //               .getPriceForRegion("Sharjah")
+              //                   //               ?.offerPrice ??
+              //                   //           0.0,
+              //                   //       "offPrice": product
+              //                   //               .getPriceForRegion("Sharjah")
+              //                   //               ?.offPrice ??
+              //                   //           0.0,
+              //                   //     },
+              //                   //     {
+              //                   //       "price": product
+              //                   //               .getPriceForRegion("Al Ain")
+              //                   //               ?.price ??
+              //                   //           0.0,
+              //                   //       "offerPrice": product
+              //                   //               .getPriceForRegion("Al Ain")
+              //                   //               ?.offerPrice ??
+              //                   //           0.0,
+              //                   //       "offPrice": product
+              //                   //               .getPriceForRegion("Al Ain")
+              //                   //               ?.offPrice ??
+              //                   //           0.0,
+              //                   //     },
+              //                   //     {
+              //                   //       "price": product
+              //                   //               .getPriceForRegion("Abu Dhabi")
+              //                   //               ?.price ??
+              //                   //           0.0,
+              //                   //       "offerPrice": product
+              //                   //               .getPriceForRegion("Abu Dhabi")
+              //                   //               ?.offerPrice ??
+              //                   //           0.0,
+              //                   //       "offPrice": product
+              //                   //               .getPriceForRegion("Abu Dhabi")
+              //                   //               ?.offPrice ??
+              //                   //           0.0,
+              //                   //     },
+              //                   //     {
+              //                   //       "price": product
+              //                   //               .getPriceForRegion("Dubai")
+              //                   //               ?.price ??
+              //                   //           0.0,
+              //                   //       "offerPrice": product
+              //                   //               .getPriceForRegion("Dubai")
+              //                   //               ?.offerPrice ??
+              //                   //           0.0,
+              //                   //       "offPrice": product
+              //                   //               .getPriceForRegion("Dubai")
+              //                   //               ?.offPrice ??
+              //                   //           0.0,
+              //                   //     },
+              //                   //   ]
+              //                   // };
+              //                   final List<String> regions =
+              //                       proValue.regions;
+              //                   Map<String, dynamic>
+              //                   allRegionPricesAccessories = {
+              //                     "currentRegionPrice": {
+              //                       "price": dubaiPrices?.price ?? 0.0,
+              //                       "offerPrice":
+              //                       dubaiPrices?.offerPrice ?? 0.0,
+              //                       "offPrice": dubaiPrices?.offPrice ?? 0.0,
+              //                     },
+              //                     "allRegionsPrice": regions.map((region) {
+              //                       final regionPrice =
+              //                       product.getPriceForRegion(region);
+              //                       return {
+              //                         "region": region,
+              //                         // Optional: include region name for clarity
+              //                         "price": regionPrice?.price ?? 0.0,
+              //                         "offerPrice":
+              //                         regionPrice?.offerPrice ?? 0.0,
+              //                         "offPrice": regionPrice?.offPrice ?? 0.0,
+              //                       };
+              //                     }).toList(),
+              //                   };
+              //
+              //                   callNext(
+              //                       ProductDetailsScreen(
+              //                         productCategoryName: 'Accessories',
+              //                         productId: product.productId,
+              //                         productImage: product.productImage,
+              //                         productName: product.productName,
+              //                         productPrice: allRegionPricesAccessories,
+              //                       ),
+              //                       context);
+              //                 },
+              //                 child: Productcard(
+              //                   actualPrize:
+              //                       (dubaiPrices?.price ?? 0.0).toString(),
+              //                   offerPrize:
+              //                       (dubaiPrices?.offerPrice ?? 0.0).toString(),
+              //                   offerPercent:
+              //                       (dubaiPrices?.offPrice ?? 0.0).toString(),
+              //                   productName: product.productName,
+              //                   productImage: product.productImage,
+              //                 ),
+              //               );
+              //             },
+              //             separatorBuilder: (context, index) => SizedBox(
+              //               width: 16,
+              //             ),
+              //           )
+              //         : Center(child: Text("No data"))),
 
               // Row(
               //   children: [
@@ -804,62 +1018,87 @@ class Productcard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              productImage != null && productImage.isNotEmpty
-                  ? Builder(
-                      builder: (context) {
-                        try {
-                          if (productImage.isNotEmpty) {
-                            Uint8List imageBytes = base64Decode(productImage);
-
-                            return Container(
-                              height: 120,
-                              width: 130,
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  Container(
-                                      color: Colors.white), // white background
-                                  Image.memory(
-                                    imageBytes,
-                                    fit: BoxFit.contain,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return Container(
-                                        color: Colors.grey[300],
-                                        child: Icon(Icons.image_not_supported,
-                                            color: Colors.grey[600]),
-                                      );
-                                    },
-                                  ),
-                                ],
-                              ),
-                            );
-                          } else {
-                            return Container(
-                              height: 100,
-                              width: 100,
-                              color: Colors.grey[300],
-                              child: Icon(Icons.image_not_supported,
-                                  color: Colors.grey[600]),
-                            );
-                          }
-                        } catch (e) {
-                          return Container(
-                            height: 100,
-                            width: 100,
-                            color: Colors.grey[300],
-                            child: Icon(Icons.broken_image,
-                                color: Colors.grey[600]),
-                          );
-                        }
-                      },
-                    )
-                  : Container(
-                      height: 100,
-                      width: 100,
+              // productImage != null && productImage.isNotEmpty
+              //     ? Builder(
+              //         builder: (context) {
+              //           try {
+              //             if (productImage.isNotEmpty) {
+              //               Uint8List imageBytes = base64Decode(productImage);
+              //
+              //               return Container(
+              //                 height: 120,
+              //                 width: 130,
+              //                 child: Stack(
+              //                   fit: StackFit.expand,
+              //                   children: [
+              //                     Container(
+              //                         color: Colors.white), // white background
+              //                     Image.memory(
+              //                       imageBytes,
+              //                       fit: BoxFit.contain,
+              //                       errorBuilder: (context, error, stackTrace) {
+              //                         return Container(
+              //                           color: Colors.grey[300],
+              //                           child: Icon(Icons.image_not_supported,
+              //                               color: Colors.grey[600]),
+              //                         );
+              //                       },
+              //                     ),
+              //                   ],
+              //                 ),
+              //               );
+              //             } else {
+              //               return Container(
+              //                 height: 100,
+              //                 width: 100,
+              //                 color: Colors.grey[300],
+              //                 child: Icon(Icons.image_not_supported,
+              //                     color: Colors.grey[600]),
+              //               );
+              //             }
+              //           } catch (e) {
+              //             return Container(
+              //               height: 100,
+              //               width: 100,
+              //               color: Colors.grey[300],
+              //               child: Icon(Icons.broken_image,
+              //                   color: Colors.grey[600]),
+              //             );
+              //           }
+              //         },
+              //       )
+              //     : Container(
+              //         height: 100,
+              //         width: 100,
+              //         color: Colors.grey[300],
+              //         child: Icon(Icons.image_not_supported,
+              //             color: Colors.grey[600]),
+              //       ),
+              Container(
+                height: 120,
+                width: 130,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: productImage.isNotEmpty
+                    ? Image.network(
+                  "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
                       color: Colors.grey[300],
                       child: Icon(Icons.image_not_supported,
                           color: Colors.grey[600]),
-                    ),
+                    );
+                  },
+                )
+                    : Container(
+                  color: Colors.grey[300],
+                  child: Icon(Icons.image_not_supported,
+                      color: Colors.grey[600]),
+                ),
+              ),
             ],
           ),
           Column(
