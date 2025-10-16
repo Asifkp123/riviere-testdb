@@ -4,8 +4,11 @@ import 'package:dio/dio.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'admin_web_controller.dart';
 
 class AuthProviderForAdmin with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -199,6 +202,7 @@ class AuthProviderForAdmin with ChangeNotifier {
     if (phoneNumber == null) return;
 print(phoneNumber);
 print("phoneNumberphoneNumber");
+    // final adWebPro = Provider.of<AdminWebProvider>(context);
 
     final QuerySnapshot staffSnapshot = await db
         .collection("AdminUsers")
@@ -222,7 +226,14 @@ print("phoneNumberphoneNumber");
       await prefs.setString('mobileNumber', staffPhone);
       await prefs.setString('adminType', staffJobRole);
       await prefs.setString('adminDocId', adminDocId);
-
+      // adWebPro.fetchInitialEnquiries(
+      //   DateTime.now().subtract(Duration(
+      //     hours: DateTime.now().hour,
+      //     minutes: DateTime.now().minute,
+      //     seconds: DateTime.now().second,
+      //   )),
+      //   DateTime.now(),
+      // );
 
       callNextReplacement(
         HomeScreenForAdmin(
@@ -292,6 +303,7 @@ print("phoneNumberphoneNumber");
         );
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
+        // final adWebPro = Provider.of<AdminWebProvider>(context);
         await prefs.setBool('isLoggedIn', true);
         await prefs.setString('mobileNumber', _mobileNumber);
         await prefs.setString('adminDocId', adminDocId);
@@ -306,6 +318,15 @@ print("phoneNumberphoneNumber");
             behavior: SnackBarBehavior.floating,
           ),
         );
+
+        // adWebPro.fetchInitialEnquiries(
+        //   DateTime.now().subtract(Duration(
+        //     hours: DateTime.now().hour,
+        //     minutes: DateTime.now().minute,
+        //     seconds: DateTime.now().second,
+        //   )),
+        //   DateTime.now(),
+        // );
 
         await Future.delayed(const Duration(milliseconds: 500));
         if (context.mounted) {

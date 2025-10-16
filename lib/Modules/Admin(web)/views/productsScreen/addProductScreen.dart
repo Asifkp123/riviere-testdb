@@ -42,10 +42,7 @@ class AddProductScreen extends StatelessWidget {
           appBar: Appbar_Widget(
             title: 'Add Product',
             onBackPressed: () {
-              // provider.backToPreviousScreen();
-              addValue.backToPreviousPage();
-              Navigator.pop(context);
-              // back(context);
+              back(context);
             },
             fontSize: 16,
             fontWeight: wt600,
@@ -487,16 +484,16 @@ class AddProductScreen extends StatelessWidget {
                                     print("Error in onPressed: $e");
 
                                     // Handle error in UI
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                          content: Text('Failed to add product: ${e.toString()}'),
-                                          backgroundColor: Colors.red,
-                                          behavior: SnackBarBehavior.floating,
-                                          duration: const Duration(seconds: 3),
-                                        ),
-                                      );
-                                    }
+                                    // if (context.mounted) {
+                                    //   ScaffoldMessenger.of(context).showSnackBar(
+                                    //     // SnackBar(
+                                    //     //   content: Text('Failed to add product: ${e.toString()}'),
+                                    //     //   backgroundColor: Colors.red,
+                                    //     //   behavior: SnackBarBehavior.floating,
+                                    //     //   duration: const Duration(seconds: 3),
+                                    //     // ),
+                                    //   );
+                                    // }
                                   }
                                 }
                               }
