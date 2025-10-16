@@ -621,7 +621,20 @@ class CustomerDetailsModel {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }
     }
-    Map<String, ProductsModel> products = {};
+    // Map<String, ProductsModel> products = {};
+    // if (map['PRODUCTS'] != null) {
+    //   try {
+    //     final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+    //     productsMap.forEach((key, value) {
+    //       products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+    //     });
+    //   } catch (e) {
+    //     print('Error parsing PRODUCTS: $e');
+    //   }
+    // }
+
+    // ✅ CORRECT
+    Map<String, dynamic> products = {};
     if (map['PRODUCTS'] != null) {
       try {
         final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
