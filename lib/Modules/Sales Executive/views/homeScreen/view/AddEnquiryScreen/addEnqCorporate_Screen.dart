@@ -849,68 +849,127 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               builder: (context7, value, child) {
                 return !value.isExistingCustomer?Column(
                   children: [
+                    // Row(
+                    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //   children: [
+                    //     Expanded(
+                    //       child: Consumer<SalesExecutiveProvider>(
+                    //           builder: (context34,value4,child) {
+                    //             return TextFormField2_Widget(
+                    //               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    //               keyboardType: TextInputType.number,
+                    //               controller:value4. enquiryCustomerRequiredBottleCt,
+                    //               showMandatoryIcon: true,
+                    //               title: "Required Bottles",
+                    //               onChanged: (String value){
+                    //                 value4.fetchBottlePriceCalculation(value);
+                    //               },
+                    //               validator: (value) {
+                    //                 if (value == null || value.isEmpty) {
+                    //                   return 'Please enter Bottle Count';
+                    //                 }
+                    //                 int? bottleCount = int.tryParse(value);
+                    //                 if (bottleCount == null || bottleCount <= 0) {
+                    //                   return 'Please enter a valid number greater than zero';
+                    //                 }
+                    //                 return null;
+                    //               },
+                    //             );
+                    //           }
+                    //       ),
+                    //     ),
+                    //     Expanded(
+                    //       child: Padding(
+                    //         padding: const EdgeInsets.only(left: 20.0),
+                    //         child: Column(
+                    //           crossAxisAlignment: CrossAxisAlignment.start,
+                    //           children: [
+                    //             Consumer<SalesExecutiveProvider>(
+                    //                 builder: (context55,saleExPro,child) {
+                    //                   return Text(
+                    //                     "Bottle Price (${saleExPro.waterPrice} AED)",
+                    //                     style: GoogleFonts.poppins(
+                    //                         textStyle: TextStyle(
+                    //                             color: grey5454,
+                    //                             fontSize: font13,
+                    //                             fontWeight: wt400)),
+                    //                   );
+                    //                 }
+                    //             ),
+                    //             sizedBoxHT10,
+                    //             Consumer<SalesExecutiveProvider>(
+                    //                 builder: (context55,saleExPro,child) {
+                    //                   return Text(
+                    //                     '${saleExPro.enquiryBottlePrice==0?saleExPro.waterPrice:saleExPro.enquiryBottlePrice} AED',
+                    //                     style: GoogleFonts.poppins(
+                    //                         textStyle: TextStyle(
+                    //                             color: black0000,
+                    //                             fontSize: font13,
+                    //                             fontWeight: wt400)),
+                    //                   );
+                    //                 }
+                    //             )
+                    //           ],
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
+                        /// 🔹 Required Bottles Field
                         Expanded(
                           child: Consumer<SalesExecutiveProvider>(
-                              builder: (context34,value4,child) {
-                                return TextFormField2_Widget(
-                                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                  keyboardType: TextInputType.number,
-                                  controller:value4. enquiryCustomerRequiredBottleCt,
-                                  showMandatoryIcon: true,
-                                  title: "Required Bottles",
-                                  onChanged: (String value){
-                                    value4.fetchBottlePriceCalculation(value);
-                                  },
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      return 'Please enter Bottle Count';
-                                    }
-                                    int? bottleCount = int.tryParse(value);
-                                    if (bottleCount == null || bottleCount <= 0) {
-                                      return 'Please enter a valid number greater than zero';
-                                    }
-                                    return null;
-                                  },
-                                );
-                              }
+                            builder: (context, value4, child) {
+                              return TextFormField2_Widget(
+                                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                keyboardType: TextInputType.number,
+                                controller: value4.enquiryCustomerRequiredBottleCt,
+                                showMandatoryIcon: true,
+                                title: "Required Bottles",
+                                onChanged: (String value) {
+                                  value4.fetchBottlePriceCalculation(value);
+                                },
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return 'Please enter Bottle Count';
+                                  }
+                                  int? bottleCount = int.tryParse(value);
+                                  if (bottleCount == null || bottleCount <= 0) {
+                                    return 'Please enter a valid number greater than zero';
+                                  }
+                                  return null;
+                                },
+                              );
+                            },
                           ),
                         ),
+
+                        const SizedBox(width: 20),
+
                         Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 20.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Consumer<SalesExecutiveProvider>(
-                                    builder: (context55,saleExPro,child) {
-                                      return Text(
-                                        "Bottle Price (${saleExPro.waterPrice} AED)",
-                                        style: GoogleFonts.poppins(
-                                            textStyle: TextStyle(
-                                                color: grey5454,
-                                                fontSize: font13,
-                                                fontWeight: wt400)),
-                                      );
-                                    }
-                                ),
-                                sizedBoxHT10,
-                                Consumer<SalesExecutiveProvider>(
-                                    builder: (context55,saleExPro,child) {
-                                      return Text(
-                                        '${saleExPro.enquiryBottlePrice==0?saleExPro.waterPrice:saleExPro.enquiryBottlePrice} AED',
-                                        style: GoogleFonts.poppins(
-                                            textStyle: TextStyle(
-                                                color: black0000,
-                                                fontSize: font13,
-                                                fontWeight: wt400)),
-                                      );
-                                    }
-                                )
-                              ],
-                            ),
+                          child: Consumer<SalesExecutiveProvider>(
+                            builder: (context, value5, child) {
+                              return TextFormField2_Widget(
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$'))],
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                controller: value5.enquiryCustomerWaterPriceCt,
+                                showMandatoryIcon: true,
+                                title: "Bottle Price (AED)",
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return 'Please enter Bottle Price';
+                                  }
+                                  double? bottlePrice = double.tryParse(value);
+                                  if (bottlePrice == null || bottlePrice <= 0) {
+                                    return 'Please enter a valid price greater than zero';
+                                  }
+                                  return null;
+                                },
+                              );
+                            },
                           ),
                         ),
                       ],

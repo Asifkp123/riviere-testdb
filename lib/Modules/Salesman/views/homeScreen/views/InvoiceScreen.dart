@@ -609,9 +609,11 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                       ),
                     ),
                   )
-                      : ServiceAgreementContainer(customerData: customerData, totalAmount: totalAmount, userPhone: userPhone,),
+                      :
+                  ServiceAgreementContainer(customerData: customerData, totalAmount: totalAmount, userPhone: userPhone,),
                 ],
-              ):salesmanPro.shouldShowInvoice()?AspectRatio(
+              ):
+                    salesmanPro.shouldShowInvoice()?AspectRatio(
                       aspectRatio: 1 / 1.41,
                       child: Container(
                         width: double.infinity,

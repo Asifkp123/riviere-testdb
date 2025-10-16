@@ -26,6 +26,7 @@ import '../../../Models/productModel.dart';
 import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../main.dart';
+import '../../Branch Manager (web)/views/sales/Sales Executives/models/BranchExecutiveModel.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../SalesManager/views/Routes/homeScreen/statistics_view_screen.dart';
 import '../../Salesman/models/ticketPendingModel.dart';
@@ -922,6 +923,7 @@ fetchCustomerCategory(){
   TextEditingController enquiryCustomerFloorCt = TextEditingController();
   TextEditingController enquiryCustomerRoomNumberCt = TextEditingController();
   TextEditingController enquiryCustomerRequiredBottleCt = TextEditingController();
+  TextEditingController enquiryCustomerWaterPriceCt = TextEditingController();
   TextEditingController enquiryCustomerFOCBottleCt = TextEditingController();
   TextEditingController enquiryCustomerCreditLimitCt = TextEditingController();
   TextEditingController enquiryCustomerNoOfDispenserCt = TextEditingController();
@@ -1051,6 +1053,27 @@ fetchCustomerCategory(){
     notifyListeners();
   }
 
+  bool checkWaterPriceChange() {
+    double? newPrice = double.tryParse(enquiryCustomerWaterPriceCt.text);
+    print('Wtttttttttttttttt');
+    if (newPrice == null) return false;
+
+    bool hasChanged = false;
+
+    if (newPrice > waterPrice) {
+      hasChanged = true;
+      print('Water price increased to $newPrice');
+    } else if (newPrice < waterPrice) {
+      hasChanged = true;
+      print('Water price decreased to $newPrice');
+    } else {
+      hasChanged = false;
+      print('Water price unchanged (6.5 AED)');
+    }
+
+    notifyListeners();
+    return hasChanged;
+  }
 
   addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
       String userPhone,String docId,String addedType,String fromWhere,) async {
@@ -1096,6 +1119,13 @@ if(addedType=="Continue"){
   debugPrint("added tpe $addedType");
 }else {
   enquiryStatus="SAVED";
+  bool changed = checkWaterPriceChange();
+  if (changed) {
+
+    print("Water price has been changed — update in data");
+
+  }
+
 }
 
     /// add new location
@@ -1302,6 +1332,15 @@ if(addedType=="Continue"){
       await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
       print('customerId is snackbar  '+customerId);
       // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
+    }else{
+      bool changed = checkWaterPriceChange();
+      if (changed) {
+        double discountPrice=double.tryParse(enquiryCustomerWaterPriceCt.text)??0;
+        await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId)
+            .set({...enquiryMap,"DISCOUNT_PRICE":discountPrice},SetOptions(merge: true));
+        print("Water price has been changed — update in data");
+
+      }
     }
     if(enquiryCustomerFloorCt.text.isNotEmpty){
       bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text);
@@ -1422,6 +1461,7 @@ if(fromWhere == "NEW"){
     notifyListeners();
 
   }
+
 
   Future<void> addEnquiryToPendingTasks(
       String enquiryId, Map<String, dynamic> enquiryMap) async {
@@ -2087,6 +2127,7 @@ if(fromWhere == "NEW"){
     enquiryCustomerFloorCt.clear();
     enquiryCustomerRoomNumberCt.clear();
     enquiryCustomerRequiredBottleCt.clear();
+    enquiryCustomerWaterPriceCt.text='6.5';
     enquiryCustomerCreditLimitCt.clear();
     enquiryCustomerNoOfDispenserCt.clear();
     enquiryCustomerRemarkCt.clear();
@@ -2171,7 +2212,7 @@ if(fromWhere == "NEW"){
     String? userName = prefs.getString('userName');
     String? phoneNumber = prefs.getString('phoneNumber');
     String? route =  prefs.getString('route');
-    String? routeId =  prefs.getString('routeId');
+    // String routeId =  prefs.getStringList('routeId')??[];
     String? region =   prefs.getString('region');
     String? regionId = prefs.getString('regionId');
     String? jobRole = prefs.getString('job_role');
@@ -16191,6 +16232,121 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     return controller.approvedserviceRequests.isEmpty &&
         cancelledDeliveriesCount ==0;
   }
+
+  TextEditingController fromDateControllerForSalesExecutiveBM =
+  TextEditingController();
+  TextEditingController toDateControllerForSalesExecutiveBM =
+  TextEditingController();
+
+  DateTime? selectedFromDateSalesExecutiveBM;
+  DateTime? selectedToDateSalesExecutiveBM;
+
+  Future<void> fromDatePickerSalesExecutiveBM(
+      BuildContext context,
+      BranchWiseExcecutiveModel bmSalesExcecutiveData,
+      String currentTab,
+      ) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesExecutiveBM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateSalesExecutiveBM) {
+      selectedFromDateSalesExecutiveBM = picked;
+
+      final DateTime firstDate = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+      );
+
+      final DateTime endDate = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        23, 59, 59, 999,
+      );
+
+      await fetchEnquiries(
+        bmSalesExcecutiveData.id,
+        currentTab,
+        bmSalesExcecutiveData.regionID,
+        bmSalesExcecutiveData.routeNo,
+        firstDate,
+        endDate,
+      );
+
+      notifyListeners();
+    }
+  }
+
+  Future<void> toDatePickerSalesExecutiveBM(
+      BuildContext context,
+      BranchWiseExcecutiveModel bmSalesExcecutiveData,
+      String currentTab,
+      ) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesExecutiveBM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateSalesExecutiveBM) {
+      selectedToDateSalesExecutiveBM = picked;
+
+      // ✅ Use the previously selected FROM date as start
+      final DateTime fromDate = DateTime(
+        selectedFromDateSalesExecutiveBM?.year ?? picked.year,
+        selectedFromDateSalesExecutiveBM?.month ?? picked.month,
+        selectedFromDateSalesExecutiveBM?.day ?? picked.day,
+      );
+
+      // ✅ End date = picked to date (full day)
+      final DateTime toDate = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        23, 59, 59, 999,
+      );
+
+      // ✅ Ensure fromDate <= toDate before fetching
+      if (fromDate.isAfter(toDate)) {
+        // Optional: show a warning to the user
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('To date cannot be before From date')),
+        );
+        return;
+      }
+
+      print(currentTab+' KFRKFRKJFRJF ');
+      // ✅ Fetch data for the full range
+      await fetchEnquiries(
+        bmSalesExcecutiveData.id,
+        currentTab,
+        bmSalesExcecutiveData.regionID,
+        bmSalesExcecutiveData.routeNo,
+        fromDate,
+        toDate,
+      );
+
+      notifyListeners();
+    }
+  }
+  DateTime selectedDate = DateTime.now();
+  DateTime currentMonth = DateTime(DateTime.now().year, DateTime.now().month);
+
+  void clearBranchWiseSalesDateFilters(){
+    print(' FRIFRIFMRF ');
+    selectedFromDateSalesExecutiveBM=null;
+    selectedToDateSalesExecutiveBM=null;
+    selectedDate = DateTime.now();
+    currentMonth = DateTime(DateTime.now().year, DateTime.now().month);
+    notifyListeners();
+  }
+
 
 
 }

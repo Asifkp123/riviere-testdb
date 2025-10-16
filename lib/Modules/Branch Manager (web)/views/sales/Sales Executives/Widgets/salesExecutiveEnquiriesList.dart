@@ -207,7 +207,7 @@ class SalesExecutiveEnquiriesList_BM extends StatelessWidget {
                                 'assets/icons/bottleOutlined.png'),
                               width: width / 200,),
                             SizedBox(width: width / 192,),
-                            Text_Widget(text: '${executiveData.dsrBottles}',
+                            Text_Widget(text: '${executiveData.requiredBottles}',
                               fontSize: width / 137.14,
                               fontweight: wt500,)
                           ],

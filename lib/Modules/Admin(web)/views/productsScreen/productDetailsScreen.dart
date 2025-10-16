@@ -111,8 +111,8 @@ class ProductDetailsScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: productImage.isNotEmpty
-                                ? Image.memory(
-                              base64Decode(productImage),
+                                ? Image.network(
+                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
                               fit: BoxFit.contain,
                               errorBuilder: (context, error, stackTrace) {
                                 return Icon(
@@ -127,6 +127,23 @@ class ProductDetailsScreen extends StatelessWidget {
                               size: 50,
                               color: Colors.grey,
                             ),
+                            // child: productImage.isNotEmpty
+                            //     ? Image.memory(
+                            //   base64Decode(productImage),
+                            //   fit: BoxFit.contain,
+                            //   errorBuilder: (context, error, stackTrace) {
+                            //     return Icon(
+                            //       Icons.image_not_supported,
+                            //       size: 50,
+                            //       color: Colors.grey,
+                            //     );
+                            //   },
+                            // )
+                            //     : Icon(
+                            //   Icons.image_not_supported,
+                            //   size: 50,
+                            //   color: Colors.grey,
+                            // ),
                           ),
 
                           sizedBoxHT10,

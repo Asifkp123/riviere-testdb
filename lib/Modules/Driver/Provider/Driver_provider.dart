@@ -3837,7 +3837,6 @@ class DriverProvider with ChangeNotifier {
         batch.update(FirebaseFirestore.instance.collection('STOCKS').doc(stockDocId), mainDocUpdate);
       }
 
-      // PARALLEL PRODUCT QUERIES പകരം batch-ൽ queries optimize ചെയ്യാം
       final productIds = finalStock.keys.toList();
       final productQueries = <Future<QuerySnapshot>>[];
 

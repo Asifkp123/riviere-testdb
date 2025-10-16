@@ -649,6 +649,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
             data['STAFF_EMIRATES_ID'] ?? '',
             data['STAFF_REGION_ID'] ?? '',
             data['STAFF_REGION'] ?? '',
+            data['STAFF_JOB_ROLE'] ?? '',
             base64Image: data['STAFF_IMAGE_BASE64'] ?? '', // ✅ added this
           ),
         );

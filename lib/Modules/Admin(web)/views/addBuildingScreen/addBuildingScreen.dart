@@ -64,6 +64,7 @@ class AddBuildingScreen extends StatelessWidget {
                             ),
                             context);
                         value1.clearBuildingValues();
+                        value1.clearBuildingScreen();
                       },
                       height: 50,
                     );
