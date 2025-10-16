@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/br
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/my_functions.dart';
+import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
@@ -23,6 +24,7 @@ import 'Widgets/SalesExecutiveSalesListt_BM.dart';
 import 'Widgets/calender_salesexcecutive_bm_view.dart';
 import 'Widgets/cards.dart';
 import 'Widgets/salesExecutiveEnquiriesList.dart';
+import 'bm_sales_report_screen.dart';
 
 class SalesExecutiveviewActive extends StatefulWidget {
   const SalesExecutiveviewActive({super.key});
@@ -54,6 +56,7 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
     SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: true);
     SalesmenHomescreenProvider salesHomePro = Provider.of<SalesmenHomescreenProvider>(context, listen: true);
+    MainProvider mainProvider = Provider.of<MainProvider>(context, listen: false);
     String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -385,9 +388,9 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                                                             saleExPro.fetchSalesReportForSalesExecutive(
                                                                 salesPro.bmSalesExcecutiveData.id, firstDate, endDate);
                                                             saleExPro.getExcessShortageDataForSalesReport();
-
+                                                            mainProvider.updateString('Dashboard');
                                                             callNext(
-                                                              ReportScreen(
+                                                              BMExcectiveSalesReportScreen(
                                                                 userId: salesPro.bmSalesExcecutiveData.id,
                                                                 fromWhere: 'BRANCH_MANAGER',
                                                                 regionId: salesPro.bmSalesExcecutiveData.regionID,
@@ -743,6 +746,8 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
     );
   }
 }
+
+
 String getType(int index){
   if(index==0){
     return 'SAVED';
