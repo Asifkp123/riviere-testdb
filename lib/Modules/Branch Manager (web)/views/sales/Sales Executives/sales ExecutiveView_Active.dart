@@ -9,9 +9,15 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/br
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reports_Screen.dart';
+import '../../../../Salesman/controllers/salesManProvider.dart';
+import '../../../../Salesman/controllers/salesmanHomeScreenController.dart';
+import '../../../../Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import 'Widgets/SalesExecutiveFollowUppListt.dart';
 import 'Widgets/SalesExecutiveSalesListt_BM.dart';
 import 'Widgets/calender_salesexcecutive_bm_view.dart';
@@ -46,10 +52,12 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
+    SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: true);
+    SalesmenHomescreenProvider salesHomePro = Provider.of<SalesmenHomescreenProvider>(context, listen: true);
     String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<BranchProvider>(builder: (context, branchValue, child) {
+    return Consumer<BranchProvider>(builder: (context8888, branchValue, child) {
       return Scaffold(
           backgroundColor: Colors.white,
           body: SingleChildScrollView(
@@ -118,7 +126,7 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                     vertical: 4,
                   ),
                   child: Consumer3<SalesExecutiveProvider,BranchManagerSalesProvider,BranchProvider>(
-                    builder: (context,salesPro,branchSalesPro,branchProo,child) {
+                    builder: (context99,salesPro,branchSalesPro,branchProo,child) {
                       return Container(
                         width: width,
                         height: height,
@@ -138,7 +146,7 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                                 // view container...............
                                 sizedBoxHT16,
                                 Consumer<BranchManagerSalesProvider>(
-                                  builder: (context,data,child) {
+                                  builder: (context88,data,child) {
                                     return SizedBox(
                                       height: 180,
                                       child: Row(
@@ -334,34 +342,90 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                                           // Right Side Containers
                                           Expanded(
                                               flex: 1,
-                                              child: GridView(
-                                                shrinkWrap: true,
-                                                gridDelegate:
-                                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                                        crossAxisCount: 2,
-                                                        mainAxisExtent: 80,
-                                                        crossAxisSpacing: 10,
-                                                        mainAxisSpacing: 10),
-                                                children: [
-                                                  buildColumn(
-                                                      "Sales Report",
-                                                      "assets/icons/report.png",
-                                                      double.infinity,
-                                                      context,
-                                                      () {}),
-                                                  buildColumn(
-                                                      "Customers",
-                                                      "assets/icons/report.png",
-                                                      double.infinity,
-                                                      context,
-                                                      () {}),
-                                                  buildColumn(
-                                                      "Phone Orders",
-                                                      "assets/icons/phoneorder.png",
-                                                      double.infinity,
-                                                      context,
-                                                      () {}),
-                                                ],
+                                              child: Consumer<BranchManagerSalesProvider>(
+                                                builder: (context222,salesPro,child) {
+                                                  return GridView(
+                                                    shrinkWrap: true,
+                                                    gridDelegate:
+                                                        SliverGridDelegateWithFixedCrossAxisCount(
+                                                            crossAxisCount: 2,
+                                                            mainAxisExtent: 80,
+                                                            crossAxisSpacing: 10,
+                                                            mainAxisSpacing: 10),
+                                                    children: [
+                                                      buildColumn(
+                                                          "Sales Report",
+                                                          "assets/icons/report.png",
+                                                          double.infinity,
+                                                          context ,
+                                                              () {
+                                                            SalesExecutiveHomeScreenProvider saleExHomePro =
+                                                            Provider.of<SalesExecutiveHomeScreenProvider>(context, listen: false);
+                                                            SalesExecutiveProvider saleExPro =
+                                                            Provider.of<SalesExecutiveProvider>(context, listen: false);
+
+                                                            saleExHomePro.fetchCreditAmount('BM_EXECUTIVE', salesPro.bmSalesExcecutiveData.id);
+                                                            saleExHomePro.fetchTotalPaidCreditAmount('BM_EXECUTIVE', salesPro.bmSalesExcecutiveData.id);
+                                                            saleExHomePro.notifyDateCt();
+                                                            saleExHomePro.toggleDashBoardContainerVisibility(false);
+
+                                                            DateTime day = DateTime.now();
+                                                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                            DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+                                                            saleExPro.checkAccountStatus(salesPro.bmSalesExcecutiveData.id, firstDate, endDate);
+                                                            saleExPro.fetchDailyClosingStatus(
+                                                              regionID: salesPro.bmSalesExcecutiveData.regionID,
+                                                              id: salesPro.bmSalesExcecutiveData.id,
+                                                              startOfDay: firstDate,
+                                                              endOfDay: endDate,
+                                                            );
+                                                            saleExHomePro.datePickerDashBoardController.text =
+                                                                DateFormat('dd-MM-yyyy').format(day);
+                                                            saleExPro.fetchSalesReportForSalesExecutive(
+                                                                salesPro.bmSalesExcecutiveData.id, firstDate, endDate);
+                                                            saleExPro.getExcessShortageDataForSalesReport();
+
+                                                            callNext(
+                                                              ReportScreen(
+                                                                userId: salesPro.bmSalesExcecutiveData.id,
+                                                                fromWhere: 'BRANCH_MANAGER',
+                                                                regionId: salesPro.bmSalesExcecutiveData.regionID,
+                                                              ),
+                                                              context,
+                                                            );
+                                                          }),
+                                                      buildColumn(
+                                                          "Customers",
+                                                          "assets/icons/report.png",
+                                                          double.infinity,
+                                                          context,
+                                                          () {}),
+                                                      buildColumn(
+                                                          "Phone Orders",
+                                                          "assets/icons/phoneorder.png",
+                                                          double.infinity,
+                                                          context,
+                                                          () async {
+                                                            salesmanPro.buildingSearchClear();
+                                                            DateTime now = DateTime.now();
+                                                            DateTime firstDate = DateTime(now.year, now.month, now.day);
+                                                            DateTime endDate =
+                                                            firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                                                            salesmanPro.updatePhoneOrderDate(now);
+                                                            await salesmanPro.fetchBranchWisePhoneOrdersForSalesMan(salesPro.bmSalesExcecutiveData.regionID,'Sales Executive',
+                                                                salesPro.bmSalesExcecutiveData.routeNo, "PENDING",firstDate,endDate,salesPro.bmSalesExcecutiveData.id);
+                                                            callNext(PhoneOrderScreen(
+                                                              addedByName: salesPro.bmSalesExcecutiveData.name,
+                                                              addedById: salesPro.bmSalesExcecutiveData.id,
+                                                              addedByPhone: salesPro.bmSalesExcecutiveData.phoneNumber,
+                                                              userRouteNumber: salesPro.bmSalesExcecutiveData.routeNo,
+                                                              fromWhere: 'BRANCH_MANAGER', userDesignation: 'Sales Executive',
+                                                            ), context);
+                                                          }),
+                                                    ],
+                                                  );
+                                                }
                                               )),
                                         ],
                                       ),

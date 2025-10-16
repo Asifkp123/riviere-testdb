@@ -11,6 +11,7 @@ class BranchWiseExcecutiveModel {
   String emiratesID;
   String regionID;
   String regionName;
+  String jobRole;
   MemoryImage? salesManPhoto;
 
   BranchWiseExcecutiveModel(
@@ -22,6 +23,7 @@ class BranchWiseExcecutiveModel {
       this.emiratesID,
       this.regionID,
       this.regionName,
+      this.jobRole,
       {
         String? base64Image,
       }) {
