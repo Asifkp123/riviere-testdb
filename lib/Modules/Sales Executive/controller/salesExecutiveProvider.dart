@@ -16339,6 +16339,7 @@ List<AllProductDetailsModel>allProductDetailsList=[];
   DateTime currentMonth = DateTime(DateTime.now().year, DateTime.now().month);
 
   void clearBranchWiseSalesDateFilters(){
+    print(' FRIFRIFMRF ');
     selectedFromDateSalesExecutiveBM=null;
     selectedToDateSalesExecutiveBM=null;
     selectedDate = DateTime.now();

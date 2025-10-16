@@ -77,9 +77,13 @@ class ReportSalesReport_Screen extends StatelessWidget {
                   String formattedDate = DateFormat('dd-MM-yyyy').format(day);
                   salesmanPro.updateHomeDate(formattedDate,day);
                   SharedPreferences prefs = await SharedPreferences.getInstance();
-                  String? userId = prefs.getString('userId')??"";
-                  salesReportPro.fetchProductCounts(userId: userId,startDate:firstDate ,endDate: endDate, routeId: userId);
-                  callNext(ProductWiseSaleScreen(userId: userId, routeId: userId,), context);
+                  String? loginType = prefs.getString('loginType')??"";
+                  String? userID = prefs.getString('userID')??"";
+                  if(loginType=='BranchManager'){
+                    userID=userId;
+                  }
+                  salesReportPro.fetchProductCounts(userId: userID,startDate:firstDate ,endDate: endDate, routeId: userID);
+                  callNext(ProductWiseSaleScreen(userId: userID, routeId: userID,), context);
                 },
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 14),

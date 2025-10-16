@@ -53,7 +53,7 @@ class Newenquerydetailscreen extends StatelessWidget {
                         child: const Center(child: Text_Widget(text: "No enquiries found", fontSize: 15,)));
                   }
                   return ListView.separated(
-                    physics: NeverScrollableScrollPhysics(),
+                    physics: const NeverScrollableScrollPhysics(),
                     shrinkWrap: true,
                     itemBuilder: (context, index) => InkWell(
                           onTap: () {
@@ -110,26 +110,26 @@ class EnqueryDetailCard extends StatelessWidget {
                   children: [
                     Padding(
                         padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: customerType == "Residence Customer"
+                        child: customerType.customerCategory == "Residence Customer"
                             ? const Icon(
                                 CupertinoIcons.person,
                                 color: Colors
                                     .blue, // Replace with your blue3F9D color
                                 size: 13,
                               )
-                            : customerType == "Corporate Customer"
+                            : customerType.customerCategory == "Corporate Customer"
                                 ? Image.asset(
                                     "assets/icons/corporate.png",
                                     scale: 2.5,
                                     color: blue3F9D,
                                   )
-                                : customerType == "Residence Customer"
+                                : customerType.customerCategory == "Residence Customer"
                                     ? Image.asset(
                                         "assets/images/person.png",
                                         scale: 2.5,
                                         color: blue3F9D,
                                       )
-                                    : customerType == "Shop"
+                                    : customerType.customerCategory == "Shop"
                                         ? Image.asset(
                                             "assets/icons/shop.png",
                                             scale: 2.5,

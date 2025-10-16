@@ -58,13 +58,21 @@ class ServiceAgreementModelForSalesman {
       );
 
   factory ServiceAgreementModelForSalesman.fromCustomerModel(
-      CustomerDetailsModel order) {
+      CustomerDetailsModel order,String agreementType) {
+
+    final convertedProducts = <String, AgreementProductModel>{};
+    order.products.forEach((key, value) {
+      if (value is ProductsModel) {
+        // Convert ProductsModel to AgreementProductModel
+        convertedProducts[key] = AgreementProductModel.fromMap(value.toMap());
+      }
+    });
     return ServiceAgreementModelForSalesman(
       billId: order.enquiryId,
       customerId: order.customerId,
       customerName: order.customerName,
       customerPhone: order.customerPhone,
-      agreementType: "",
+      agreementType: agreementType,
       buildingName: order.buildingName,
       buildingNumber: order.buildingNumber,
       buildingId: order.buildingId,
@@ -75,10 +83,10 @@ class ServiceAgreementModelForSalesman {
       floor: order.floor,
       addedDate: order.createdAt ?? DateTime.now(),
       fiveGallonBottle: order.fiveGallonBottle,
-      // ✅ Convert Map<String,dynamic> → Map<String, AgreementProductModel>
-      products: (order.products as Map<String, dynamic>? ?? {})
-          .map((key, value) =>
-          MapEntry(key, AgreementProductModel.fromMap(value))),
+      // products: (order.products as Map<String, dynamic>? ?? {})
+      //     .map((key, value) =>
+      //     MapEntry(key, AgreementProductModel.fromMap(value))),
+      products: convertedProducts,
       isExpanded: false,
       totalPrice: order.customerPrice,
       serviceDay: order.serviceDay,
@@ -187,8 +195,8 @@ class AgreementProductModel {
           ? (map['ORIGINAL_PRICE']).toDouble()
           : null,
       quantity: map['QUANTITY'] ?? 0,
-      plans: map['PLAN'],
-      productCategory: map['CATEGORY'],
+      plans: map['PLAN']??"",
+      productCategory: map['CATEGORY']??"",
     );
   }
 

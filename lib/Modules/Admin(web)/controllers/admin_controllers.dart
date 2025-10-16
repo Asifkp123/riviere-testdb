@@ -5657,22 +5657,321 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Future<void> addProduct(
+  //     BuildContext context, String addedBy, String addedById)
+  // async {
+  //   try {
+  //     isAddProductLoading = true;
+  //     notifyListeners();
+  //
+  //     // Upload image
+  //     final productImageUrl = await uploadProductImageToFirebase();
+  //
+  //     // Fetch product categories
+  //     await getProductCategories();
+  //
+  //     // Generate product ID
+  //     final productId = DateTime.now().millisecondsSinceEpoch.toString();
+  //
+  //     // Find selected category ID
+  //     String selectedCategoryId = '';
+  //     for (ProductCategoriesClass category in productCategoriesList) {
+  //       if (category.productCategoryName == _selectedCategoryForProducts) {
+  //         selectedCategoryId = category.productCategoryId;
+  //         break;
+  //       }
+  //     }
+  //     final productPrices = <String, dynamic>{};
+  //     for (var region in _regionsList) {
+  //       final regionId = region.regionId;
+  //       final regionName = region.regionName;
+  //
+  //       final offPrice =
+  //           double.tryParse(getDiscountController(regionId).text) ?? 0.0;
+  //       final price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
+  //       final offerPrice =
+  //           double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
+  //
+  //       productPrices[regionName] = {
+  //         "OFF_PRICE": offPrice,
+  //         "PRICE": price,
+  //         "OFFER_PRICE": offerPrice,
+  //       };
+  //     }
+  //
+  //     log(selectedProductImage.toString() + ' KFEKRF ');
+  //     // Prepare product data
+  //     final addProduct = {
+  //       "PRODUCT_ID": productId,
+  //       "PRODUCT_NAME": productNameController.text,
+  //       "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+  //       "PRODUCT_CATEGORY_ID": selectedCategoryId,
+  //       "PRODUCT_IMAGE": productImageUrl,
+  //       // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+  //       "PRODUCT_DESCRIPTION": productDescriptionController.text,
+  //       "ADDED_BY": addedById,
+  //       "ADDED_BY_NAME": addedBy,
+  //       "ADDED_TIME": DateTime.now(),
+  //       "PRODUCT_PRICE": productPrices,
+  //     };
+  //
+  //     if (selectedSubCategory == null || selectedSubCategory!.isEmpty) {
+  //       // Save to PRODUCTS collection
+  //       await db
+  //           .collection("PRODUCTS")
+  //           .doc(productId)
+  //           .set(addProduct, SetOptions(merge: true));
+  //
+  //       // Fetch stock document IDs
+  //       final stockSnapshot = await db.collection("STOCKS").get();
+  //       final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
+  //
+  //       // Prepare region product data
+  //       final regionProductData = {
+  //         "NAME": productNameController.text,
+  //         "PRODUCT_ID": productId,
+  //         "PRODUCT_CATEGORY_ID": selectedCategoryId,
+  //         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+  //         "PRODUCT_IMAGE": productImageUrl,
+  //         // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+  //         "STOCK": 0,
+  //         "MINIMUM_STOCK": 0,
+  //         "TOTAL_STOCK": 0,
+  //         "LAST_UPDATE": DateTime.now(),
+  //       };
+  //       // Batch update stock documents
+  //       final batch = db.batch();
+  //       for (String stockDocId in stockDocIds) {
+  //         batch.set(
+  //           db
+  //               .collection("STOCKS")
+  //               .doc(stockDocId)
+  //               .collection("PRODUCTS")
+  //               .doc(productId),
+  //           regionProductData,
+  //         );
+  //       }
+  //       await batch.commit();
+  //     } else {
+  //       await db
+  //           .collection("SUBCATEGORY_PRODUCTS")
+  //           .doc(productId)
+  //           .set(addProduct, SetOptions(merge: true));
+  //     }
+  //
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text('Product added successfully!'),
+  //           backgroundColor: Colors.green,
+  //           behavior: SnackBarBehavior.floating,
+  //           duration: Duration(seconds: 2),
+  //         ),
+  //       );
+  //     }
+  //
+  //     // Refresh UI data
+  //     await Future.wait([
+  //       getAllProducts(),
+  //       getProductCategories(),
+  //       getProductsPriceByCategory(),
+  //     ]);
+  //
+  //     // Reset state before navigation
+  //     selectedProductImage = null;
+  //     isAddProductLoading = false;
+  //     notifyListeners();
+  //
+  //     // Delay navigation to allow SnackBar to display
+  //     if (context.mounted) {
+  //       await Future.delayed(
+  //           const Duration(seconds: 1)); // Match SnackBar duration
+  //       if (context.mounted) {
+  //         finish(context);
+  //         clearForm(); // Or Navigator.pop(context)
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print("Error adding product: $e");
+  //     if (context.mounted) {
+  //       finish(context);
+  //       clearForm();
+  //       // ScaffoldMessenger.of(context).showSnackBar(
+  //       //   SnackBar(
+  //       //     content: Text('Failed to add product: $e'),
+  //       //     backgroundColor: Colors.red,
+  //       //     behavior: SnackBarBehavior.floating,
+  //       //     duration: const Duration(seconds: 3),
+  //       //   ),
+  //       // );
+  //     }
+  //     isAddProductLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+
+  // Future<void> addProduct(BuildContext context, String addedBy, String addedById)
+  // async {
+  //   try {
+  //     isAddProductLoading = true;
+  //     notifyListeners();
+  //
+  //     // Upload image
+  //     final productImageUrl = await uploadProductImageToFirebase();
+  //
+  //     // Fetch product categories
+  //     await getProductCategories();
+  //
+  //     // Generate product ID
+  //     final productId = DateTime.now().millisecondsSinceEpoch.toString();
+  //
+  //     // Find selected category ID
+  //     String selectedCategoryId = '';
+  //     for (ProductCategoriesClass category in productCategoriesList) {
+  //       if (category.productCategoryName == _selectedCategoryForProducts) {
+  //         selectedCategoryId = category.productCategoryId;
+  //         break;
+  //       }
+  //     }
+  //     final productPrices = <String, dynamic>{};
+  //     for (var region in _regionsList) {
+  //       final regionId = region.regionId;
+  //       final regionName = region.regionName;
+  //
+  //       final offPrice =
+  //           double.tryParse(getDiscountController(regionId).text) ?? 0.0;
+  //       final price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
+  //       final offerPrice =
+  //           double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
+  //
+  //       productPrices[regionName] = {
+  //         "OFF_PRICE": offPrice,
+  //         "PRICE": price,
+  //         "OFFER_PRICE": offerPrice,
+  //       };
+  //     }
+  //
+  //     log(selectedProductImage.toString() + ' KFEKRF ');
+  //     // Prepare product data
+  //     final addProduct = {
+  //       "PRODUCT_ID": productId,
+  //       "PRODUCT_NAME": productNameController.text,
+  //       "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+  //       "PRODUCT_CATEGORY_ID": selectedCategoryId,
+  //       "PRODUCT_IMAGE": productImageUrl,
+  //       // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+  //       "PRODUCT_DESCRIPTION": productDescriptionController.text,
+  //       "ADDED_BY": addedById,
+  //       "ADDED_BY_NAME": addedBy,
+  //       "ADDED_TIME": DateTime.now(),
+  //       "PRODUCT_PRICE": productPrices,
+  //     };
+  //
+  //     // Save to PRODUCTS collection
+  //     await db
+  //         .collection("PRODUCTS")
+  //         .doc(productId)
+  //         .set(addProduct, SetOptions(merge: true));
+  //
+  //     // Fetch stock document IDs
+  //     final stockSnapshot = await db.collection("STOCKS").get();
+  //     final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
+  //
+  //     // Prepare region product data
+  //     final regionProductData = {
+  //       "NAME": productNameController.text,
+  //       "PRODUCT_ID": productId,
+  //       "PRODUCT_CATEGORY_ID": selectedCategoryId,
+  //       "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+  //       "PRODUCT_IMAGE": productImageUrl,
+  //       // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+  //       "STOCK": 0,
+  //       "MINIMUM_STOCK": 0,
+  //       "TOTAL_STOCK": 0,
+  //       "LAST_UPDATE": DateTime.now(),
+  //     };
+  //     // Batch update stock documents
+  //     final batch = db.batch();
+  //     for (String stockDocId in stockDocIds) {
+  //       batch.set(
+  //         db
+  //             .collection("STOCKS")
+  //             .doc(stockDocId)
+  //             .collection("PRODUCTS")
+  //             .doc(productId),
+  //         regionProductData,
+  //       );
+  //     }
+  //     await batch.commit();
+  //
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text('Product added successfully!'),
+  //           backgroundColor: Colors.green,
+  //           behavior: SnackBarBehavior.floating,
+  //           duration: Duration(seconds: 2),
+  //         ),
+  //       );
+  //     }
+  //
+  //     // // Refresh UI data
+  //     // await Future.wait([
+  //     //   getAllProducts(),
+  //     //   getProductCategories(),
+  //     //   getProductsPriceByCategory(),
+  //     // ]);
+  //
+  //     // Reset state before navigation
+  //     selectedProductImage = null;
+  //     isAddProductLoading = false;
+  //     notifyListeners();
+  //
+  //     // Delay navigation to allow SnackBar to display
+  //     if (context.mounted) {
+  //       await Future.delayed(
+  //           const Duration(seconds: 1)); // Match SnackBar duration
+  //       if (context.mounted) {
+  //         finish(context);
+  //         clearForm(); // Or Navigator.pop(context)
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print("Error adding product: $e");
+  //     if (context.mounted) {
+  //       finish(context);
+  //       clearForm();
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(
+  //           content: Text('Failed to add product: $e'),
+  //           backgroundColor: Colors.red,
+  //           behavior: SnackBarBehavior.floating,
+  //           duration: const Duration(seconds: 3),
+  //         ),
+  //       );
+  //     }
+  //     isAddProductLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+
+
   Future<void> addProduct(
-      BuildContext context, String addedBy, String addedById) async {
+      BuildContext context,
+      String addedBy,
+      String addedById,
+      )
+  async {
     try {
       isAddProductLoading = true;
       notifyListeners();
 
-      // Upload image
       final productImageUrl = await uploadProductImageToFirebase();
 
-      // Fetch product categories
       await getProductCategories();
 
-      // Generate product ID
       final productId = DateTime.now().millisecondsSinceEpoch.toString();
 
-      // Find selected category ID
       String selectedCategoryId = '';
       for (ProductCategoriesClass category in productCategoriesList) {
         if (category.productCategoryName == _selectedCategoryForProducts) {
@@ -5681,30 +5980,6 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
-      // Fetch subcategory ID and name
-      String selectedSubCategoryId = '';
-      String selectedSubCategoryName = '';
-      if (selectedSubCategory != null && selectedSubCategory!.isNotEmpty) {
-        try {
-          final subcategorySnapshot = await db
-              .collection("SUB_CATEGORY")
-              .where("SUB_CATEGORY_NAME", isEqualTo: selectedSubCategory)
-              .where("MAIN_CATEGORY_ID", isEqualTo: selectedCategoryId)
-              .limit(1)
-              .get();
-
-          if (subcategorySnapshot.docs.isNotEmpty) {
-            selectedSubCategoryId =
-                subcategorySnapshot.docs.first.get("SUB_CATEGORY_ID");
-            selectedSubCategoryName =
-                subcategorySnapshot.docs.first.get("SUB_CATEGORY_NAME");
-          }
-        } catch (e) {
-          print("Error fetching subcategory: $e");
-        }
-      }
-
-      // Prepare region-based prices
       final productPrices = <String, dynamic>{};
       for (var region in _regionsList) {
         final regionId = region.regionId;
@@ -5723,17 +5998,13 @@ class AdminProvider with ChangeNotifier {
         };
       }
 
-      log(selectedProductImage.toString() + ' KFEKRF ');
-      // Prepare product data
+
       final addProduct = {
         "PRODUCT_ID": productId,
         "PRODUCT_NAME": productNameController.text,
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
         "PRODUCT_CATEGORY_ID": selectedCategoryId,
-        "SUB_CATEGORY_ID": selectedSubCategoryId,
-        "SUB_CATEGORY_NAME": selectedSubCategoryName,
         "PRODUCT_IMAGE": productImageUrl,
-        // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "ADDED_BY": addedById,
         "ADDED_BY_NAME": addedBy,
@@ -5741,52 +6012,13 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_PRICE": productPrices,
       };
 
-      // Save product data based on subcategory presence
-      if (selectedSubCategory == null || selectedSubCategory!.isEmpty) {
-        // Save to PRODUCTS collection
-        await db
-            .collection("PRODUCTS")
-            .doc(productId)
-            .set(addProduct, SetOptions(merge: true));
+      await db
+          .collection("PRODUCTS")
+          .doc(productId)
+          .set(addProduct, SetOptions(merge: true));
 
-        // Fetch stock document IDs
-        final stockSnapshot = await db.collection("STOCKS").get();
-        final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
+      await updateStocksInBackground(productId, selectedCategoryId, productImageUrl);
 
-        // Prepare region product data
-        final regionProductData = {
-          "NAME": productNameController.text,
-          "PRODUCT_ID": productId,
-          "PRODUCT_CATEGORY_ID": selectedCategoryId,
-          "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-          "PRODUCT_IMAGE": productImageUrl,
-          // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
-          "STOCK": 0,
-          "MINIMUM_STOCK": 0,
-          "TOTAL_STOCK": 0,
-          "LAST_UPDATE": DateTime.now(),
-        };
-        // Batch update stock documents
-        final batch = db.batch();
-        for (String stockDocId in stockDocIds) {
-          batch.set(
-            db
-                .collection("STOCKS")
-                .doc(stockDocId)
-                .collection("PRODUCTS")
-                .doc(productId),
-            regionProductData,
-          );
-        }
-        await batch.commit();
-      } else {
-        await db
-            .collection("SUBCATEGORY_PRODUCTS")
-            .doc(productId)
-            .set(addProduct, SetOptions(merge: true));
-      }
-
-      // Show success SnackBar
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -5798,45 +6030,80 @@ class AdminProvider with ChangeNotifier {
         );
       }
 
-      // Refresh UI data
-      await Future.wait([
-        getAllProducts(),
-        getProductCategories(),
-        getProductsPriceByCategory(),
-      ]);
-
-      // Reset state before navigation
       selectedProductImage = null;
+      await getAllProducts();
       isAddProductLoading = false;
-      notifyListeners();
-
-      // Delay navigation to allow SnackBar to display
-      if (context.mounted) {
-        await Future.delayed(
-            const Duration(seconds: 1)); // Match SnackBar duration
+      notifyListeners();      if (context.mounted) {
+        await Future.delayed(const Duration(milliseconds: 500));
         if (context.mounted) {
-          finish(context);
-          clearForm(); // Or Navigator.pop(context)
+          back(context);
+          clearForm();
         }
       }
+
+
+
     } catch (e) {
       print("Error adding product: $e");
       if (context.mounted) {
         finish(context);
         clearForm();
-        // ScaffoldMessenger.of(context).showSnackBar(
-        //   SnackBar(
-        //     content: Text('Failed to add product: $e'),
-        //     backgroundColor: Colors.red,
-        //     behavior: SnackBarBehavior.floating,
-        //     duration: const Duration(seconds: 3),
-        //   ),
-        // );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to add product: $e'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
       }
       isAddProductLoading = false;
       notifyListeners();
     }
   }
+
+  Future<void> updateStocksInBackground(
+      String productId,
+      String selectedCategoryId,
+      String productImageUrl,
+      )
+  async {
+    try {
+
+      final stockSnapshot = await db.collection("STOCKS").get();
+      final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
+
+
+      final regionProductData = {
+        "NAME": productNameController.text,
+        "PRODUCT_ID": productId,
+        "PRODUCT_CATEGORY_ID": selectedCategoryId,
+        "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+        "PRODUCT_IMAGE": productImageUrl,
+        "STOCK": 0,
+        "MINIMUM_STOCK": 0,
+        "TOTAL_STOCK": 0,
+        "LAST_UPDATE": DateTime.now(),
+      };
+
+      final batch = db.batch();
+      for (String stockDocId in stockDocIds) {
+        batch.set(
+          db
+              .collection("STOCKS")
+              .doc(stockDocId)
+              .collection("PRODUCTS")
+              .doc(productId),
+          regionProductData,
+        );
+      }
+      await batch.commit();
+
+    } catch (e) {
+      print("Background STOCKS update failed: $e");
+    }
+  }
+
 
   Future<void> addDefaultSubCategories() async {
     final mainCategoryId = "1739006945144";
@@ -5885,8 +6152,169 @@ class AdminProvider with ChangeNotifier {
 
   Uint8List? selectedProductImage;
   String? productImageUrl;
-
   String base64CompressedProductImage = "";
+
+//   Future<void> pickProductImage(BuildContext context) async {
+//     try {
+//       FilePickerResult? result = await FilePicker.platform.pickFiles(
+//         type: FileType.custom,
+//         allowedExtensions: ['jpg', 'jpeg', 'png'],
+//         allowMultiple: false,
+//       );
+//
+//       if (result != null && result.files.first.bytes != null) {
+//         // Get file extension
+//         String? extension = result.files.first.extension?.toLowerCase();
+//
+//         print(extension.toString() + ' FKERJERKF ');
+//         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
+//           selectedProductImage = Uint8List.fromList(result.files.first.bytes!);
+//
+//           // ✅ Decode the image using 'image' package
+//           img.Image? image = img.decodeImage(selectedProductImage!);
+//
+//           if (image != null) {
+//             img.Image processedImage;
+//
+//             if (extension == 'png') {
+//               // ✅ Handle PNG transparency by creating a white background
+//               // Create a white background image with the same dimensions
+//               img.Image whiteBackground = img.Image(
+//                 width: image.width,
+//                 height: image.height,
+//               );
+//
+//               // Fill the background with white color
+//               img.fill(whiteBackground, color: img.ColorRgb8(255, 255, 255));
+//
+//               // Composite the original PNG image onto the white background
+//               img.compositeImage(whiteBackground, image);
+//
+//               // Now resize the image with white background
+//               processedImage = img.copyResize(whiteBackground, width: 512);
+//
+//               print('PNG converted to JPEG with white background successfully');
+//             } else {
+//               // For JPEG images, just resize normally
+//               processedImage = img.copyResize(image, width: 512);
+//               print('Image resized without conversion');
+//             }
+//
+//             // ✅ Encode as JPEG with quality (0-100)
+//             Uint8List compressedBytes = Uint8List.fromList(
+//               img.encodeJpg(processedImage, quality: 70),
+//             );
+//
+//             // ✅ Convert to Base64
+//             base64CompressedProductImage = base64Encode(compressedBytes);
+//             print(
+//                 'Base64 encoded: ${base64CompressedProductImage.substring(0, 50)}...');
+//
+//             // Fix: Changed variable name from base64CompressedStaffImage to base64CompressedProductImage
+//             log(base64CompressedProductImage.toString() + ' MFKRMFKRFM ');
+//           }
+//           notifyListeners();
+//         } else {
+//           print("Invalid image format. Please select JPG or PNG files only");
+//           // Show error message to user
+//         }
+//       }
+//     } catch (e) {
+//       print("Error picking product image: $e");
+//     }
+//   }
+//
+// // Upload product image to Firebase  get the URL
+//
+//   Future<String> uploadProductImageToFirebase() async {
+//     try {
+//       if (selectedProductImage == null) {
+//         throw Exception("No product image selected");
+//       }
+//
+//       String fileName = DateTime.now().millisecondsSinceEpoch.toString();
+//
+//       SettableMetadata metadata = SettableMetadata(
+//         contentType: 'image/jpeg',
+//       );
+//
+//       // Create a reference with the file name
+//       Reference ref =
+//           FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+//
+//       // Upload with metadata
+//       UploadTask uploadTask = ref.putData(selectedProductImage!, metadata);
+//
+//       TaskSnapshot taskSnapshot = await uploadTask;
+//       String imageUrl = await taskSnapshot.ref.getDownloadURL();
+//
+//       return imageUrl;
+//     } catch (e) {
+//       print("Error uploading image: $e");
+//       throw e;
+//     }
+//   }
+//
+// // update image Product.....
+//
+//   Future<void> updateProductImage(String productId) async {
+//     try {
+//       if (selectedProductImage == null ||
+//           base64CompressedProductImage == null) {
+//         print("No new image selected or processed");
+//         return;
+//       }
+//
+//       // Delete old image from Firebase Storage
+//       DocumentSnapshot productDoc =
+//           await db.collection("PRODUCTS").doc(productId).get();
+//       if (productDoc.exists) {
+//         String? oldImageUrl = productDoc["PRODUCT_IMAGE"];
+//         if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
+//           try {
+//             await FirebaseStorage.instance.refFromURL(oldImageUrl).delete();
+//             print("Old image deleted successfully");
+//           } catch (e) {
+//             print("Error deleting old image: $e");
+//           }
+//         }
+//       }
+//
+//       // Upload new processed image
+//       String fileName = DateTime.now().millisecondsSinceEpoch.toString();
+//       Reference ref =
+//           FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+//
+//       UploadTask uploadTask = ref.putData(
+//           selectedProductImage!, SettableMetadata(contentType: 'image/jpeg'));
+//
+//       TaskSnapshot taskSnapshot = await uploadTask;
+//       String newImageUrl = await taskSnapshot.ref.getDownloadURL();
+//
+//       // Update Firestore document
+//       await db.collection("PRODUCTS").doc(productId).update({
+//         "PRODUCT_IMAGE": newImageUrl,
+//         'PRODUCT_IMAGE_BASE64': base64CompressedProductImage
+//       });
+//
+//       // Clear the selected image data
+//       selectedProductImage = null;
+//       base64CompressedProductImage = '';
+//
+//       await getAllProducts();
+//       notifyListeners();
+//
+//       print("Product image updated successfully!");
+//     } catch (e) {
+//       print("Error updating product image: $e");
+//     }
+//   }
+//
+//   void removeProductImage() {
+//     selectedProductImage = null;
+//     notifyListeners();
+//   }
+
 
   Future<void> pickProductImage(BuildContext context) async {
     try {
@@ -5900,53 +6328,8 @@ class AdminProvider with ChangeNotifier {
         // Get file extension
         String? extension = result.files.first.extension?.toLowerCase();
 
-        print(extension.toString() + ' FKERJERKF ');
         if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
           selectedProductImage = Uint8List.fromList(result.files.first.bytes!);
-
-          // ✅ Decode the image using 'image' package
-          img.Image? image = img.decodeImage(selectedProductImage!);
-
-          if (image != null) {
-            img.Image processedImage;
-
-            if (extension == 'png') {
-              // ✅ Handle PNG transparency by creating a white background
-              // Create a white background image with the same dimensions
-              img.Image whiteBackground = img.Image(
-                width: image.width,
-                height: image.height,
-              );
-
-              // Fill the background with white color
-              img.fill(whiteBackground, color: img.ColorRgb8(255, 255, 255));
-
-              // Composite the original PNG image onto the white background
-              img.compositeImage(whiteBackground, image);
-
-              // Now resize the image with white background
-              processedImage = img.copyResize(whiteBackground, width: 512);
-
-              print('PNG converted to JPEG with white background successfully');
-            } else {
-              // For JPEG images, just resize normally
-              processedImage = img.copyResize(image, width: 512);
-              print('Image resized without conversion');
-            }
-
-            // ✅ Encode as JPEG with quality (0-100)
-            Uint8List compressedBytes = Uint8List.fromList(
-              img.encodeJpg(processedImage, quality: 70),
-            );
-
-            // ✅ Convert to Base64
-            base64CompressedProductImage = base64Encode(compressedBytes);
-            print(
-                'Base64 encoded: ${base64CompressedProductImage.substring(0, 50)}...');
-
-            // Fix: Changed variable name from base64CompressedStaffImage to base64CompressedProductImage
-            log(base64CompressedProductImage.toString() + ' MFKRMFKRFM ');
-          }
           notifyListeners();
         } else {
           print("Invalid image format. Please select JPG or PNG files only");
@@ -5966,7 +6349,10 @@ class AdminProvider with ChangeNotifier {
         throw Exception("No product image selected");
       }
 
-      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
+      String fileName = DateTime
+          .now()
+          .millisecondsSinceEpoch
+          .toString();
 
       SettableMetadata metadata = SettableMetadata(
         contentType: 'image/jpeg',
@@ -5974,7 +6360,7 @@ class AdminProvider with ChangeNotifier {
 
       // Create a reference with the file name
       Reference ref =
-          FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+      FirebaseStorage.instance.ref().child("products/$fileName.jpg");
 
       // Upload with metadata
       UploadTask uploadTask = ref.putData(selectedProductImage!, metadata);
@@ -5993,31 +6379,26 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> updateProductImage(String productId) async {
     try {
-      if (selectedProductImage == null ||
-          base64CompressedProductImage == null) {
-        print("No new image selected or processed");
+      if (selectedProductImage == null) {
+        print("No new image selected");
         return;
       }
 
-      // Delete old image from Firebase Storage
       DocumentSnapshot productDoc =
-          await db.collection("PRODUCTS").doc(productId).get();
+      await db.collection("PRODUCTS").doc(productId).get();
       if (productDoc.exists) {
         String? oldImageUrl = productDoc["PRODUCT_IMAGE"];
         if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
-          try {
-            await FirebaseStorage.instance.refFromURL(oldImageUrl).delete();
-            print("Old image deleted successfully");
-          } catch (e) {
-            print("Error deleting old image: $e");
-          }
+          await FirebaseStorage.instance.refFromURL(oldImageUrl).delete();
         }
       }
 
-      // Upload new processed image
-      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
+      String fileName = DateTime
+          .now()
+          .millisecondsSinceEpoch
+          .toString();
       Reference ref =
-          FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+      FirebaseStorage.instance.ref().child("products/$fileName.jpg");
 
       UploadTask uploadTask = ref.putData(
           selectedProductImage!, SettableMetadata(contentType: 'image/jpeg'));
@@ -6025,16 +6406,11 @@ class AdminProvider with ChangeNotifier {
       TaskSnapshot taskSnapshot = await uploadTask;
       String newImageUrl = await taskSnapshot.ref.getDownloadURL();
 
-      // Update Firestore document
       await db.collection("PRODUCTS").doc(productId).update({
         "PRODUCT_IMAGE": newImageUrl,
-        'PRODUCT_IMAGE_BASE64': base64CompressedProductImage
       });
 
-      // Clear the selected image data
       selectedProductImage = null;
-      base64CompressedProductImage = '';
-
       await getAllProducts();
       notifyListeners();
 
@@ -6048,6 +6424,13 @@ class AdminProvider with ChangeNotifier {
     selectedProductImage = null;
     notifyListeners();
   }
+
+
+
+
+
+
+
 
 // get Product Details................
   List<ProductClass> fiveGallonList = [];
@@ -6321,10 +6704,10 @@ class AdminProvider with ChangeNotifier {
       print("Product updated successfully!");
       if (context.mounted) {
         await Future.delayed(
-            const Duration(seconds: 1)); // Match SnackBar duration
+            const Duration(seconds: 1));
         if (context.mounted) {
-          finish(context); // Or Navigator.pop(context)
-          finish(context); // Or Navigator.pop(context)
+          finish(context);
+          finish(context);
         }
       }
     } catch (e) {
@@ -6529,6 +6912,13 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> deletedProducts(String productId, BuildContext context) async {
     try {
+      // UI instant update
+      accessoriesList.removeWhere((product) => product.productId == productId);
+      petBottlesList.removeWhere((product) => product.productId == productId);
+      fiveGallonList.removeWhere((product) => product.productId == productId);
+      notifyListeners();
+
+      // Firestore delete process
       WriteBatch batch = db.batch();
 
       var productDoc = db.collection("PRODUCTS").doc(productId);
@@ -6546,11 +6936,6 @@ class AdminProvider with ChangeNotifier {
       }
 
       await batch.commit();
-
-      accessoriesList.removeWhere((product) => product.productId == productId);
-      petBottlesList.removeWhere((product) => product.productId == productId);
-      fiveGallonList.removeWhere((product) => product.productId == productId);
-      notifyListeners();
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -6573,6 +6958,7 @@ class AdminProvider with ChangeNotifier {
       }
     }
   }
+
 
   // clear product clear
   bool showAddProduct = false;

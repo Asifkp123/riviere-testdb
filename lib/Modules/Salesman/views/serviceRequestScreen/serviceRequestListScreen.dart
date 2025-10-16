@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -67,25 +68,59 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
               child: Column(
                 children: [
                   Consumer<Servicerequestcontrollers>(
-                    builder: (context8, controller, _) {
+                    builder: (context, controller, _) {
                       return ReusableTabBar(
                         categories: const ["Pending", "Completed"],
                         selectedCategory: controller.selectedCategory,
-                        onCategorySelected: (value) {
-                          controller.setCategory(value);
-                          if(value=="Pending"){
-                            Provider.of<Servicerequestcontrollers>(context, listen: false).fetchPendingServiceRequests(addedRoute,regionId,);
-                            if(fromWhere=="SE"){
-                             SalesExecutiveProvider salesExPro= Provider.of<SalesExecutiveProvider>(context, listen: false);
-                             salesExPro.fetchDeliveriesCount(regionId,'PENDING');
+                        onCategorySelected: (selectedCategory) async {
+                          try{
+
+                            final serviceController =
+                            Provider.of<Servicerequestcontrollers>(context, listen: false);
+                            final salesManProvider =
+                            Provider.of<SalesManProvider>(context, listen: false);
+                            final salesExecutiveProvider =
+                            Provider.of<SalesExecutiveProvider>(context, listen: false);
+
+                            controller.setCategory(selectedCategory);
+
+                            if (selectedCategory == "Pending") {
+                              await serviceController.fetchPendingServiceRequests(
+                                addedRoute,
+                                regionId,
+                              );
+
+                              if (fromWhere == "SE") {
+                                await salesExecutiveProvider.fetchDeliveriesCount(
+                                  regionId,
+                                  'PENDING',
+                                );
+                              }
                             }
-                          }else{
-                            Provider.of<Servicerequestcontrollers>(context, listen: false).fetchApprovedServiceRequests(addedRoute,regionId);
-                            if(fromWhere=="SE"){
-                              SalesExecutiveProvider salesExPro= Provider.of<SalesExecutiveProvider>(context, listen: false);
-                              salesExPro.fetchDeliveriesCount(regionId,'COMPLETED');
+                            else if (selectedCategory == "Completed") {
+                              await serviceController.fetchApprovedServiceRequests(
+                                addedRoute,
+                                regionId,
+                              );
+
+                              await salesManProvider.fetchCompletedAssignedTasks(
+                                regionId,
+                                addedRoute,
+                                fromWhere,
+                                addedById,
+                              );
+
+                              if (fromWhere == "SE") {
+                                await salesExecutiveProvider.fetchDeliveriesCount(
+                                  regionId,
+                                  'COMPLETED',
+                                );
+                              }
                             }
+                          }catch(e){
+
                           }
+
                         },
                       );
                     },
@@ -247,48 +282,49 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   });
                                   break;
                                 case "SHIFT_LOCATION":
-                            var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
-                       if (customerDetailsModel != null) {
-                         SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
-                         salesmanPro.toggleDismiss();
-                         salesmanPro.clearSaleDetailsControllers();
-                         salesmanPro.clearExtraAgreementControllers();
-                         salesmanPro.clearReturnControllers();
-                         salesmanPro.clearLostControllers();
-                         salesmanPro.clearCancelAgreement();
-                         salesmanPro.notifyAgreementPdf(false);
-                         salesExPro.clearQrControllers();
-                         salesExPro.clearCouponQRVariables();
-                         salesmanPro.showOtherProducts(customerDetailsModel);
-                         salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-                         salesmanPro.notifySalesShowCount(customerDetailsModel);
-                         callNext(
-                           SalesDetailsScreen(
-                             customerData: customerDetailsModel,
-                             addedByPhone: addedbyPhone,
-                             addedById: addedById,
-                             addedByName: addedbyName, fromWhere: 'SALES', phoneOrderId: myTicketModelSm.docId, userDesignation: '', fromShiftLocation: 'YES',
-                           ),
-                           context,
-                         );
-                       }
-                       break;
-                          case "PRODUCT RETURN":
-                            salesmanPro.clearReturnControllers();
-                            salesmanPro.clearSaleDetailsControllers();
-                       var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
-                      if (customerDetailsModel != null) {
-                        print("customer id ........... ${customerDetailsModel.customerId}");
-                        salesmanPro.fetchReturnProducts(myTicketModelSm.docId);
-                        salesmanPro.notifyAgreementPdf(false);
-                        callNext(ServiceAgreementForReturnProduct(addedById:addedById, addedByName:addedbyName,
-                          addedByPhone:addedbyPhone, customerData: customerDetailsModel, taskId:myTicketModelSm.docId,), context);
-                        }
-                         break;
+                                  var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
+                                  if (customerDetailsModel != null) {
+                                    SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                                    salesmanPro.toggleDismiss();
+                                    salesmanPro.clearSaleDetailsControllers();
+                                    salesmanPro.clearExtraAgreementControllers();
+                                    salesmanPro.clearReturnControllers();
+                                    salesmanPro.clearLostControllers();
+                                    salesmanPro.clearCancelAgreement();
+                                    salesmanPro.notifyAgreementPdf(false);
+                                    salesExPro.clearQrControllers();
+                                    salesExPro.clearCouponQRVariables();
+                                    salesmanPro.showOtherProducts(customerDetailsModel);
+                                    salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                                    salesmanPro.notifySalesShowCount(customerDetailsModel);
+                                    callNext(
+                                      SalesDetailsScreen(
+                                        customerData: customerDetailsModel,
+                                        addedByPhone: addedbyPhone,
+                                        addedById: addedById,
+                                        addedByName: addedbyName, fromWhere: 'SALES', phoneOrderId: myTicketModelSm.docId, userDesignation: '', fromShiftLocation: 'YES',
+                                      ),
+                                      context,
+                                    );
+                                  }
+                                  break;
+                                case "PRODUCT RETURN":
+                                  salesmanPro.clearReturnControllers();
+                                  salesmanPro.clearSaleDetailsControllers();
+                                  var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
+                                  if (customerDetailsModel != null) {
+                                    print("customer id ........... ${customerDetailsModel.customerId}");
+                                    salesmanPro.fetchReturnProducts(myTicketModelSm.docId);
+                                    salesmanPro.setReturnAccessoriesList(customerDetailsModel);
+                                    salesmanPro.notifyAgreementPdf(false);
+                                    callNext(ServiceAgreementForReturnProduct(addedById:addedById, addedByName:addedbyName,
+                                      addedByPhone:addedbyPhone, customerData: customerDetailsModel, taskId:myTicketModelSm.docId,), context);
+                                  }
+                                  break;
                                 default:
                                   salesmanPro.otherCallRemarkCt.clear();
-                                showOtherCallCompletedDialog(context,myTicketModelSm.docId);
-                                break;
+                                  showOtherCallCompletedDialog(context,myTicketModelSm.docId);
+                                  break;
 
                               }
                             },
@@ -366,6 +402,47 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
               addedByPhone: addedbyPhone,
               addedById: addedById,
               addedRoute: addedRoute, regionId: regionId,
+            ),
+            Consumer<SalesManProvider>(
+                builder: (context3,sPro,child,) {
+                  return sPro.completedAssignedTasksList.isNotEmpty?
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: ListView.builder(
+                        shrinkWrap: true,
+                        padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
+                        itemCount:sPro.completedAssignedTasksList.length,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemBuilder: (BuildContext context52,int index) {
+                          var myTicketModelSm =sPro.completedAssignedTasksList[index];
+                          return InkWell(
+                            onTap: () async {
+                              switch(myTicketModelSm.callType){
+                                case "NEW_CONNECTION"||"NEW CUSTOMER":
+                                  break;
+                                case "SHIFT_LOCATION":
+                                  break;
+                                case "PRODUCT RETURN":
+                                  DateTime day = DateTime.now();
+                                  String formattedDate = DateFormat('dd-MM-yyyy').format(day);
+                                  salesmanPro.updateHomeDate(formattedDate,day);
+                                  await salesmanPro.fetchCompletedReturnProductDetails(context, myTicketModelSm.docId,myTicketModelSm.customerId, addedbyPhone, addedById, addedbyName,'PENDING_TASK');
+                                  break;
+                                default:
+
+                                  break;
+
+                              }
+                            },
+                            child: TicketCard(
+                              ticket: myTicketModelSm,
+                              width: MediaQuery.of(context).size.width,
+                            ),
+                          );
+                        }
+                    ),
+                  ):const SizedBox.shrink();
+                }
             ),
           ],
         );

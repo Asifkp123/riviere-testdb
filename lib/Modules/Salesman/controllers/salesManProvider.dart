@@ -1790,10 +1790,7 @@ bool customerDetailsLoading=false;
     }
   }
 
-
-
-
-   Future<void> fetchSalesCompletedDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName) async {
+   Future<void> fetchSalesCompletedDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName,String fromWhere) async {
      clearAgreementLoadingStates();
      try {
        print("jhguyuf $customerId salesManHomeDateTime=$salesManHomeDateTime");
@@ -1818,7 +1815,7 @@ bool customerDetailsLoading=false;
              addedByPhone: addedByPhone,
              addedById: addedById,
              addedByName: addedByName,
-             customerData: customerDetailsModel, summaryData: completedDetails, from: jobRole!,
+             customerData: customerDetailsModel, summaryData: completedDetails, from: jobRole!, fromWhere: fromWhere,
            ),
            context,
          );
@@ -1830,6 +1827,7 @@ bool customerDetailsLoading=false;
        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${error.toString()}')));
      }
    }
+
    Future<CancelledModel?> getCancelledDetails(String customerId,var startDate,var endDate) async {
      try {
        debugPrint('Fetching details for Customer ID: $customerId');
@@ -2088,7 +2086,7 @@ bool isLoadingInvoice=false;
              addedByPhone: addedByPhone,
              addedById: addedById,
              addedByName: addedByName,
-             customerData: customerDetailsModel, summaryData: completedDetails, from: '',
+             customerData: customerDetailsModel, summaryData: completedDetails, from: '', fromWhere: '',
            ),
            context,
          );
@@ -4650,7 +4648,6 @@ List<ProductsModel>returnAccessoriesList=[];
      for (var element in returnAccessoriesList) {
        element.salesCount = 0;
      }
-print("sjncsuncusbuvbeubvu ");
      notifyListeners();
    }
 
@@ -7412,6 +7409,135 @@ void selectCoupon(String couponId) {
     }
   }
 
+  List<TicketModelSm> completedAssignedTasksList = [];
+  Future<void> fetchCompletedAssignedTasks(
+      String regionId,
+      String routeNumber,
+      String fromWhere,
+      String userId) async {
+
+    completedAssignedTasksList.clear();
+
+    QuerySnapshot<Map<String, dynamic>> querySnapshot;
+
+    if (fromWhere == "SM") {
+      querySnapshot = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+        "TICKET",
+        "SHIFT_LOCATION",
+        "OTHERCALL",
+        "PRODUCT RETURN"
+      ])
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+          .where("CALLED_STATUS", isEqualTo: "Completed")
+          .get();
+    }
+    else {
+      querySnapshot = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+        "TICKET", "OTHERCALL","NEW CUSTOMER",
+        "NEW_CONNECTION",
+
+        // "PRODUCT RETURN"
+      ]).where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_STAFF_ID', arrayContains: userId)
+          .where("CALLED_STATUS", isEqualTo: "Completed")
+          .get();
+    }
+    if (querySnapshot.docs.isNotEmpty) {
+      completedAssignedTasksList.clear();
+      for (var doc in querySnapshot.docs) {
+        completedAssignedTasksList.add(
+          TicketModelSm.fromMap(doc.data(), doc.id),
+        );
+      }
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchCompletedReturnProductDetails(BuildContext context, String taskId, String customerId,
+      String addedByPhone, String addedById, String addedByName,String fromWhere) async {
+    clearAgreementLoadingStates();
+    try {
+      print("jhguyuf $customerId salesManHomeDateTime=$salesManHomeDateTime");
+      invoiceLoader(false);
+      agreementLoader(false);
+      DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final customerDetailsModel = await getCustomerDetails(customerId);
+      if (customerDetailsModel == null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Customer details not found')));
+        return;
+      }
+      final completedDetails = await fetchProductReturnBillsForCustomer( taskId: taskId,customerId: customerId, startDate: firstDate, endDate: endDate,);
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? jobRole = prefs.getString('job_role');
+
+      if (completedDetails.isNotEmpty) {
+        clearLoadingStates();
+        toggleDismiss();
+        callNext(
+          CompletedSalesDetailsScreen(
+            addedByPhone: addedByPhone,
+            addedById: addedById,
+            addedByName: addedByName,
+            customerData: customerDetailsModel, summaryData: completedDetails, from: jobRole!, fromWhere: fromWhere,
+          ),
+          context,
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Completed details not found')));
+      }
+    } catch (error) {
+      customerDetailsLoader(false); // Ensure loading state is updated
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${error.toString()}')));
+    }
+  }
+  Future<List<SummaryDetailsModel>> fetchProductReturnBillsForCustomer({
+    required String customerId,
+    required String taskId,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    try {
+      print("customerId $customerId");
+      print("taskId  $taskId");
+      final snapshot = await db
+          .collection("BILLS")
+          .where('TASK_ID', isEqualTo: taskId)
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .where('STATUS', isEqualTo: "COMPLETED")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          .get();
+
+      if (snapshot.docs.isEmpty) {
+        return [];
+      }
+
+      List<SummaryDetailsModel> bills = [];
+
+      for (var doc in snapshot.docs) {
+        final billData = doc.data();
+        print("kssssssssssssssssss $billData");
+
+        final billId = doc.id;
+          bills.add(SummaryDetailsModel.fromMap(billData, billId));
+
+      }
+
+      bills.sort((b, a) => a.addedDate.compareTo(b.addedDate));
+      notifyListeners();
+      return bills;
+    } catch (e) {
+      print("Error: $e");
+      return [];
+    }
+  }
+
 
   TextEditingController otherCallRemarkCt = TextEditingController();
   Future<void> addOtherCallCompletedStatus(String taskId) async {
@@ -7567,8 +7693,10 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
   Map<String, dynamic> returnProductsMap = {};
   Map<String, dynamic> salesMap = {};
   Map<String, dynamic> returnAgreementMap = {};
+  productsMapToBills={};
     salesMap["AGREEMENTS"]=[agreementType];
     salesMap["AGREEMENTS_ID"]=["Rt$key"];
+    salesMap["TASK_ID"]=taskId;
   String routeIdString = userData["routeId"]?? "";
   String loginUserId = userData["userId"] ?? "";
   int totalReturnBottles =fiveGallonReturnDeposit+ fiveGallonReturnFacility;
@@ -7613,6 +7741,12 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
   await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
   await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
   await db.collection("TRANSACTIONS").doc("${customerData.route}_$key").set(salesMap,SetOptions(merge: true));
+
+  if(fromWhere=="RETURN_PRODUCT"){
+    final key = DateTime.now().microsecondsSinceEpoch.toString();
+    selectedSaleAgreements.add(AgreementType.returnAgreement,);
+    updateCustomerProducts(customerData,key);
+  }
   if(userData["job_role"]=="Sales Executive"){
     await db.collection("STOCKS").doc(loginUserId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await salesExecutiveProvider.updateFiveGallonStock(loginUserId: loginUserId, billId:"${customerData.route}_$key");
@@ -8241,6 +8375,168 @@ bool servicePickUpLoader=false;
   void couponToggle() {
     couponViewMore = !couponViewMore;
     notifyListeners();
+  }
+  fetchBranchWisePhoneOrdersForSalesMan(
+      String regionId,
+      String jobRole,
+      String routeNumber,
+      String orderStatus,DateTime firstDate,DateTime endDate,
+      String userId
+      ) async {
+    notifyPhoneOrderLoader(true);
+    saleManPhoneOrdersList.clear();
+    filterSaleManPhoneOrdersList.clear();
+
+
+    // Keep everything as a List<QueryDocumentSnapshot>
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> queryDocs = [];
+
+    switch (orderStatus) {
+      case "PENDING":
+        if (jobRole == "Sales Executive") {
+          // If you actually need BOTH Pending + Rescheduled
+          final pendingQuery = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("ADDED_DATE", descending: true)
+              .get();
+
+          final rescheduledQuery = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: "Rescheduled")
+              .where('PHONE_ORDER_DELIVERY_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('PHONE_ORDER_DELIVERY_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("PHONE_ORDER_DELIVERY_DATE", descending: true)
+              .get();
+
+          queryDocs = [
+            ...pendingQuery.docs,
+            ...rescheduledQuery.docs,
+          ];
+        }
+        else {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("ADDED_DATE", descending: true)
+              .get();
+          final rescheduleSnapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+              .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+              .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isGreaterThanOrEqualTo: firstDate)
+              .where('PHONE_ORDER_RESCHEDULED_DATE_TIME', isLessThanOrEqualTo: endDate)
+              .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
+              .get();
+
+          queryDocs = [...rescheduleSnapshot.docs, ...snapshot.docs];
+
+        }
+        break;
+      case "COMPLETED":
+        if (jobRole == "Sales Executive") {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("COMPLETED_BY_DATE", descending: true)
+              .get();
+          queryDocs = snapshot.docs;
+        } else {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('COMPLETED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('COMPLETED_BY_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("COMPLETED_BY_DATE", descending: true)
+              .get();
+          queryDocs = snapshot.docs;
+        }
+        break;
+      case "RESCHEDULED":
+        if (jobRole == "Sales Executive") {
+
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("ADDED_DATE", descending: true)
+              .get();
+          queryDocs = snapshot.docs;
+        }
+        else {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+              .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("ADDED_DATE", descending: true)
+              .get();
+          queryDocs = snapshot.docs;
+        }
+        break;
+      default:
+        if (jobRole == "Sales Executive") {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("ASSIGNED_STAFF_ID", arrayContains: userId)
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("CANCELLED_DATE", descending: true)
+              .get();
+          queryDocs = snapshot.docs;
+        } else {
+          final snapshot = await db
+              .collection("PHONE_ORDERS")
+              .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
+              .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
+              .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate)
+              .orderBy("CANCELLED_DATE", descending: true)
+              .get();
+          queryDocs = snapshot.docs;
+        }
+        break;
+    }
+    if (queryDocs.isNotEmpty) {
+      saleManPhoneOrdersList.clear();
+      filterSaleManPhoneOrdersList.clear();
+
+      for (var element in queryDocs) {
+        Map<String, dynamic> map = element.data();
+        saleManPhoneOrdersList.add(SalesManPhoneOrderModel.fromMap(map, orderStatus));
+      }
+
+      filterSaleManPhoneOrdersList = saleManPhoneOrdersList;
+      notifyListeners();
+      notifyPhoneOrderLoader(false);
+    }else{
+      notifyPhoneOrderLoader(false);
+    }
   }
 
 
