@@ -1,3 +1,4 @@
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -16,6 +17,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reports_Screen.dart';
+import '../../../../Sales Executive/customers_Screen.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../../Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
@@ -25,6 +27,7 @@ import 'Widgets/calender_salesexcecutive_bm_view.dart';
 import 'Widgets/cards.dart';
 import 'Widgets/salesExecutiveEnquiriesList.dart';
 import 'bm_sales_report_screen.dart';
+import 'bm_view_customer_screen.dart';
 
 class SalesExecutiveviewActive extends StatefulWidget {
   const SalesExecutiveviewActive({super.key});
@@ -403,7 +406,19 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                                                         "assets/icons/report.png",
                                                         double.infinity,
                                                         context,
-                                                        () {}),
+                                                        () {
+                                                          SalesExecutiveProvider saleExPro= Provider.of<SalesExecutiveProvider>(context,listen: false);
+                                                          saleExPro.clearCustomerSearch();
+                                                          // saleExPro.selectRouteHome(0);
+                                                          mainProvider.currentCustomersScreenTabItem = 'Customers';
+                                                          saleExPro.searchAllCustomersList.clear();
+                                                          saleExPro.setSalesManEnquiryRoute(salesPro.bmSalesExcecutiveData.routeNo);
+                                                          callNext(
+                                                              BmViewCustomerScreen(userId:salesPro.bmSalesExcecutiveData.id,userName: salesPro.bmSalesExcecutiveData.name,
+                                                                  userPhone: salesPro.bmSalesExcecutiveData.phoneNumber,
+                                                                  region: salesPro.bmSalesExcecutiveData.regionName,regionId: salesPro.bmSalesExcecutiveData.regionID), context);
+
+                                                        }),
                                                     buildColumn(
                                                         "Phone Orders",
                                                         "assets/icons/phoneorder.png",

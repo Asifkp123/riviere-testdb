@@ -178,9 +178,9 @@ Widget missingViewScreen(BuildContext context,String regionId) {
           child: Consumer<SalesManagerMainProvider>(builder:
               (context58, salesManagerPro, child) {
                 if (salesManagerPro.isLoadingMissing) {
-                  return Center(
+                  return const Center(
                     child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(const Color(0xFF008ED0)),
+                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF008ED0)),
                       strokeWidth: 2.0,
                     ),
                   );
