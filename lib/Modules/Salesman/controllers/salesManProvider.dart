@@ -4650,7 +4650,6 @@ List<ProductsModel>returnAccessoriesList=[];
      for (var element in returnAccessoriesList) {
        element.salesCount = 0;
      }
-print("sjncsuncusbuvbeubvu ");
      notifyListeners();
    }
 
@@ -7567,8 +7566,10 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
   Map<String, dynamic> returnProductsMap = {};
   Map<String, dynamic> salesMap = {};
   Map<String, dynamic> returnAgreementMap = {};
+  productsMapToBills={};
     salesMap["AGREEMENTS"]=[agreementType];
     salesMap["AGREEMENTS_ID"]=["Rt$key"];
+    salesMap["TASK_ID"]=taskId;
   String routeIdString = userData["routeId"]?? "";
   String loginUserId = userData["userId"] ?? "";
   int totalReturnBottles =fiveGallonReturnDeposit+ fiveGallonReturnFacility;
@@ -7613,6 +7614,12 @@ productReturnAgreement(CustomerDetailsModel customerData,String key,String taskI
   await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
   await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
   await db.collection("TRANSACTIONS").doc("${customerData.route}_$key").set(salesMap,SetOptions(merge: true));
+
+  if(fromWhere=="RETURN_PRODUCT"){
+    final key = DateTime.now().microsecondsSinceEpoch.toString();
+    selectedSaleAgreements.add(AgreementType.returnAgreement,);
+    updateCustomerProducts(customerData,key);
+  }
   if(userData["job_role"]=="Sales Executive"){
     await db.collection("STOCKS").doc(loginUserId).collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await salesExecutiveProvider.updateFiveGallonStock(loginUserId: loginUserId, billId:"${customerData.route}_$key");
