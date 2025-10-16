@@ -88,8 +88,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
                     ),
                     sizedBoxHT10,
                     Container(
-                      padding:  EdgeInsets.all(16),
-                      decoration:  BoxDecoration(
+                      padding:  const EdgeInsets.all(16),
+                      decoration:  const BoxDecoration(
                         color: whiteFFFF,
                         boxShadow: [
                           BoxShadow(
@@ -409,7 +409,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                 // Search Executive Name TextField
 
                                 // const SizedBox(width: 67),
-                                Spacer(),
+                                const Spacer(),
 
                                 // Search Button
                                 // In the NewEnquiresForAdmin widget, update the Search button
@@ -417,7 +417,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                   onTap: () {
                                     final fromDate = adminController
                                         .fromEnquiryDate ??
-                                        DateTime.now().subtract(Duration(days: 30));
+                                        DateTime.now().subtract(const Duration(days: 30));
                                     final toDate = adminController.toEnquiryDate ??
                                         DateTime.now();
                                     final selectedRoute = adminController
@@ -437,13 +437,13 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                     );
                                   },
                                   child: Container(
-                                    padding: EdgeInsets.symmetric(
+                                    padding: const EdgeInsets.symmetric(
                                         vertical: 12, horizontal: 15),
                                     decoration: BoxDecoration(
                                       color: blue3F9D,
                                       borderRadius: BorderRadius.circular(27),
                                     ),
-                                    child: Row(
+                                    child: const Row(
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
                                         Icon(Icons.search, color: whiteFFFF),
@@ -460,12 +460,12 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                   child: Container(
                                       height: 50,
                                       width: 50,
-                                      padding: EdgeInsets.all(10),
+                                      padding: const EdgeInsets.all(10),
                                       decoration: BoxDecoration(
                                         border: Border.all(color: grey),
                                         shape: BoxShape.circle,
                                       ),
-                                      child: Center(
+                                      child: const Center(
                                         child: Icon(
                                           Icons.replay,
                                           size: 30,
@@ -552,9 +552,13 @@ class NewEnquiresForAdmin extends StatelessWidget {
             ),
           ),
           sizedBoxHT3,
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: _buildPagination(context)
+          Consumer<AdminWebProvider>(
+            builder: (context,adWebPro,_) {
+              return adWebPro.filteradminEnquiriesList.isNotEmpty?Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: _buildPagination(context)
+              ):const SizedBox();
+            }
           ),
         ],
       ),
@@ -564,21 +568,21 @@ class NewEnquiresForAdmin extends StatelessWidget {
   Widget getContentForSelectedCategory(BuildContext context, String category, double width) {
     final adminController = Provider.of<AdminWebProvider>(context);
     final paginationProvider = Provider.of<PaginationProvider>(context);
-    final paginatedEnquiries = paginationProvider.getPaginatedEnquiries(adminController.filteradminEnquiriesList);
+    // final paginatedEnquiries = paginationProvider.getPaginatedEnquiries(adminController.filteradminEnquiriesList);
 
     print('getContentForSelectedCategory called with category: $category');
 
     switch (category) {
       case "All":
-        return allContent(context, 'All', paginatedEnquiries);
+        return allContent(context, 'All',);
       case "Abu Dhabi":
-        return allContent(context, 'Abu Dhabi', paginatedEnquiries);
+        return allContent(context, 'Abu Dhabi',);
       case "Dubai":
-        return allContent(context, 'Dubai', paginatedEnquiries);
+        return allContent(context, 'Dubai',);
       case "Ajman":
-        return allContent(context, 'Ajman', paginatedEnquiries);
+        return allContent(context, 'Ajman',);
       case "Al Ain":
-        return allContent(context, 'Al Ain', paginatedEnquiries);
+        return allContent(context, 'Al Ain', );
       default:
         return const Center(child: Text("No Orders Available"));
     }
@@ -588,12 +592,13 @@ class NewEnquiresForAdmin extends StatelessWidget {
     return Consumer<PaginationProvider>(
       builder: (context, paginationProvider, child) {
         final adminController = Provider.of<AdminWebProvider>(context);
-        final int totalItems = adminController.filteradminEnquiriesList.length;
-        final int itemsPerPage = 10;
-        final int totalPages = (totalItems / itemsPerPage).ceil();
-        final int currentPage = paginationProvider.currentPage;
+        final int totalItems = adminController.enquiryDocCount ?? 0;
+        final int itemsPerPage = adminController.enquiryPageSize ?? 10;
+        final int totalPages = totalItems > 0 ? (totalItems / itemsPerPage).ceil() : 1;
+        final int currentPageIndex = adminController.enquiryCurrentPageIndex ?? 0;
+        final int currentPageNumber = currentPageIndex + 1;
 
-        print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPage');
+        print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPageNumber');
 
         return Container(
           constraints: BoxConstraints(
@@ -606,35 +611,59 @@ class NewEnquiresForAdmin extends StatelessWidget {
               children: [
                 _buildPageButton(
                   icon: Icons.chevron_left,
-                  onPressed: currentPage > 1
+                  onPressed: currentPageIndex > 0
                       ? () {
-                    print('Previous button pressed, currentPage: $currentPage');
-                    paginationProvider.previousPage(totalItems: totalItems);
+                    print('Previous button pressed, currentPage: $currentPageNumber');
+                    adminController.fetchEnquiriesAtPage(
+                      currentPageIndex - 1,
+                      adminController.fromEnquiryDate ??
+                          DateTime.now().subtract(Duration(
+                              hours: DateTime.now().hour,
+                              minutes: DateTime.now().minute,
+                              seconds: DateTime.now().second)),
+                      adminController.toEnquiryDate ?? DateTime.now(),
+                    );
                   }
                       : null,
                 ),
                 ...List.generate(
                   totalPages > 5 ? 5 : totalPages,
                       (index) {
-                    int startPage = currentPage > 3 ? currentPage - 2 : 1;
+                    int startPage = currentPageNumber > 3 ? currentPageNumber - 2 : 1;
                     if (startPage + 4 > totalPages) startPage = (totalPages - 4).clamp(1, totalPages);
                     final pageNumber = startPage + index;
                     return _buildPageButton(
                       text: pageNumber.toString(),
-                      isSelected: pageNumber == currentPage,
+                      isSelected: pageNumber == currentPageNumber,
                       onPressed: () {
                         print('Selecting page: $pageNumber');
-                        paginationProvider.setPage(pageNumber, totalItems: totalItems);
+                        adminController.fetchEnquiriesAtPage(
+                          pageNumber - 1,
+                          adminController.fromEnquiryDate ??
+                              DateTime.now().subtract(Duration(
+                                  hours: DateTime.now().hour,
+                                  minutes: DateTime.now().minute,
+                                  seconds: DateTime.now().second)),
+                          adminController.toEnquiryDate ?? DateTime.now(),
+                        );
                       },
                     );
                   },
                 ),
                 _buildPageButton(
                   icon: Icons.chevron_right,
-                  onPressed: currentPage < totalPages
+                  onPressed: currentPageIndex < totalPages - 1
                       ? () {
-                    print('Next button pressed, currentPage: $currentPage, totalPages: $totalPages');
-                    paginationProvider.nextPage(totalItems);
+                    print('Next button pressed, currentPage: $currentPageNumber, totalPages: $totalPages');
+                    adminController.fetchEnquiriesAtPage(
+                      currentPageIndex + 1,
+                      adminController.fromEnquiryDate ??
+                          DateTime.now().subtract(Duration(
+                              hours: DateTime.now().hour,
+                              minutes: DateTime.now().minute,
+                              seconds: DateTime.now().second)),
+                      adminController.toEnquiryDate ?? DateTime.now(),
+                    );
                   }
                       : null,
                 ),

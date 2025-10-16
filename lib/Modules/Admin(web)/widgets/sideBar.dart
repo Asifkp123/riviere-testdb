@@ -83,9 +83,8 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 0,
               onTap: () {
                 sidebarProvider.setSelectedIndex(0);
-                if (!adminWebProvider.isenquiryListLoading) {
-                  adminWebProvider.fetchEnquiries(
-                    'SAVED',
+                if (!adminWebProvider.isLoadingEnquiries) {
+                  adminWebProvider.fetchInitialEnquiries(
                     DateTime.now().subtract(Duration(
                       hours: DateTime.now().hour,
                       minutes: DateTime.now().minute,
@@ -380,9 +379,8 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 0,
               onTap: () {
                 sidebarProvider.setSelectedIndex(0);
-                if (!adminWebProvider.isenquiryListLoading) {
-                  adminWebProvider.fetchEnquiries(
-                    'SAVED',
+                if (!adminWebProvider.isLoadingEnquiries) {
+                  adminWebProvider.fetchInitialEnquiries(
                     DateTime.now().subtract(Duration(
                       hours: DateTime.now().hour,
                       minutes: DateTime.now().minute,
