@@ -5657,22 +5657,321 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Future<void> addProduct(
+  //     BuildContext context, String addedBy, String addedById)
+  // async {
+  //   try {
+  //     isAddProductLoading = true;
+  //     notifyListeners();
+  //
+  //     // Upload image
+  //     final productImageUrl = await uploadProductImageToFirebase();
+  //
+  //     // Fetch product categories
+  //     await getProductCategories();
+  //
+  //     // Generate product ID
+  //     final productId = DateTime.now().millisecondsSinceEpoch.toString();
+  //
+  //     // Find selected category ID
+  //     String selectedCategoryId = '';
+  //     for (ProductCategoriesClass category in productCategoriesList) {
+  //       if (category.productCategoryName == _selectedCategoryForProducts) {
+  //         selectedCategoryId = category.productCategoryId;
+  //         break;
+  //       }
+  //     }
+  //     final productPrices = <String, dynamic>{};
+  //     for (var region in _regionsList) {
+  //       final regionId = region.regionId;
+  //       final regionName = region.regionName;
+  //
+  //       final offPrice =
+  //           double.tryParse(getDiscountController(regionId).text) ?? 0.0;
+  //       final price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
+  //       final offerPrice =
+  //           double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
+  //
+  //       productPrices[regionName] = {
+  //         "OFF_PRICE": offPrice,
+  //         "PRICE": price,
+  //         "OFFER_PRICE": offerPrice,
+  //       };
+  //     }
+  //
+  //     log(selectedProductImage.toString() + ' KFEKRF ');
+  //     // Prepare product data
+  //     final addProduct = {
+  //       "PRODUCT_ID": productId,
+  //       "PRODUCT_NAME": productNameController.text,
+  //       "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+  //       "PRODUCT_CATEGORY_ID": selectedCategoryId,
+  //       "PRODUCT_IMAGE": productImageUrl,
+  //       // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+  //       "PRODUCT_DESCRIPTION": productDescriptionController.text,
+  //       "ADDED_BY": addedById,
+  //       "ADDED_BY_NAME": addedBy,
+  //       "ADDED_TIME": DateTime.now(),
+  //       "PRODUCT_PRICE": productPrices,
+  //     };
+  //
+  //     if (selectedSubCategory == null || selectedSubCategory!.isEmpty) {
+  //       // Save to PRODUCTS collection
+  //       await db
+  //           .collection("PRODUCTS")
+  //           .doc(productId)
+  //           .set(addProduct, SetOptions(merge: true));
+  //
+  //       // Fetch stock document IDs
+  //       final stockSnapshot = await db.collection("STOCKS").get();
+  //       final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
+  //
+  //       // Prepare region product data
+  //       final regionProductData = {
+  //         "NAME": productNameController.text,
+  //         "PRODUCT_ID": productId,
+  //         "PRODUCT_CATEGORY_ID": selectedCategoryId,
+  //         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+  //         "PRODUCT_IMAGE": productImageUrl,
+  //         // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+  //         "STOCK": 0,
+  //         "MINIMUM_STOCK": 0,
+  //         "TOTAL_STOCK": 0,
+  //         "LAST_UPDATE": DateTime.now(),
+  //       };
+  //       // Batch update stock documents
+  //       final batch = db.batch();
+  //       for (String stockDocId in stockDocIds) {
+  //         batch.set(
+  //           db
+  //               .collection("STOCKS")
+  //               .doc(stockDocId)
+  //               .collection("PRODUCTS")
+  //               .doc(productId),
+  //           regionProductData,
+  //         );
+  //       }
+  //       await batch.commit();
+  //     } else {
+  //       await db
+  //           .collection("SUBCATEGORY_PRODUCTS")
+  //           .doc(productId)
+  //           .set(addProduct, SetOptions(merge: true));
+  //     }
+  //
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text('Product added successfully!'),
+  //           backgroundColor: Colors.green,
+  //           behavior: SnackBarBehavior.floating,
+  //           duration: Duration(seconds: 2),
+  //         ),
+  //       );
+  //     }
+  //
+  //     // Refresh UI data
+  //     await Future.wait([
+  //       getAllProducts(),
+  //       getProductCategories(),
+  //       getProductsPriceByCategory(),
+  //     ]);
+  //
+  //     // Reset state before navigation
+  //     selectedProductImage = null;
+  //     isAddProductLoading = false;
+  //     notifyListeners();
+  //
+  //     // Delay navigation to allow SnackBar to display
+  //     if (context.mounted) {
+  //       await Future.delayed(
+  //           const Duration(seconds: 1)); // Match SnackBar duration
+  //       if (context.mounted) {
+  //         finish(context);
+  //         clearForm(); // Or Navigator.pop(context)
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print("Error adding product: $e");
+  //     if (context.mounted) {
+  //       finish(context);
+  //       clearForm();
+  //       // ScaffoldMessenger.of(context).showSnackBar(
+  //       //   SnackBar(
+  //       //     content: Text('Failed to add product: $e'),
+  //       //     backgroundColor: Colors.red,
+  //       //     behavior: SnackBarBehavior.floating,
+  //       //     duration: const Duration(seconds: 3),
+  //       //   ),
+  //       // );
+  //     }
+  //     isAddProductLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+
+  // Future<void> addProduct(BuildContext context, String addedBy, String addedById)
+  // async {
+  //   try {
+  //     isAddProductLoading = true;
+  //     notifyListeners();
+  //
+  //     // Upload image
+  //     final productImageUrl = await uploadProductImageToFirebase();
+  //
+  //     // Fetch product categories
+  //     await getProductCategories();
+  //
+  //     // Generate product ID
+  //     final productId = DateTime.now().millisecondsSinceEpoch.toString();
+  //
+  //     // Find selected category ID
+  //     String selectedCategoryId = '';
+  //     for (ProductCategoriesClass category in productCategoriesList) {
+  //       if (category.productCategoryName == _selectedCategoryForProducts) {
+  //         selectedCategoryId = category.productCategoryId;
+  //         break;
+  //       }
+  //     }
+  //     final productPrices = <String, dynamic>{};
+  //     for (var region in _regionsList) {
+  //       final regionId = region.regionId;
+  //       final regionName = region.regionName;
+  //
+  //       final offPrice =
+  //           double.tryParse(getDiscountController(regionId).text) ?? 0.0;
+  //       final price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
+  //       final offerPrice =
+  //           double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
+  //
+  //       productPrices[regionName] = {
+  //         "OFF_PRICE": offPrice,
+  //         "PRICE": price,
+  //         "OFFER_PRICE": offerPrice,
+  //       };
+  //     }
+  //
+  //     log(selectedProductImage.toString() + ' KFEKRF ');
+  //     // Prepare product data
+  //     final addProduct = {
+  //       "PRODUCT_ID": productId,
+  //       "PRODUCT_NAME": productNameController.text,
+  //       "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+  //       "PRODUCT_CATEGORY_ID": selectedCategoryId,
+  //       "PRODUCT_IMAGE": productImageUrl,
+  //       // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+  //       "PRODUCT_DESCRIPTION": productDescriptionController.text,
+  //       "ADDED_BY": addedById,
+  //       "ADDED_BY_NAME": addedBy,
+  //       "ADDED_TIME": DateTime.now(),
+  //       "PRODUCT_PRICE": productPrices,
+  //     };
+  //
+  //     // Save to PRODUCTS collection
+  //     await db
+  //         .collection("PRODUCTS")
+  //         .doc(productId)
+  //         .set(addProduct, SetOptions(merge: true));
+  //
+  //     // Fetch stock document IDs
+  //     final stockSnapshot = await db.collection("STOCKS").get();
+  //     final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
+  //
+  //     // Prepare region product data
+  //     final regionProductData = {
+  //       "NAME": productNameController.text,
+  //       "PRODUCT_ID": productId,
+  //       "PRODUCT_CATEGORY_ID": selectedCategoryId,
+  //       "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+  //       "PRODUCT_IMAGE": productImageUrl,
+  //       // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
+  //       "STOCK": 0,
+  //       "MINIMUM_STOCK": 0,
+  //       "TOTAL_STOCK": 0,
+  //       "LAST_UPDATE": DateTime.now(),
+  //     };
+  //     // Batch update stock documents
+  //     final batch = db.batch();
+  //     for (String stockDocId in stockDocIds) {
+  //       batch.set(
+  //         db
+  //             .collection("STOCKS")
+  //             .doc(stockDocId)
+  //             .collection("PRODUCTS")
+  //             .doc(productId),
+  //         regionProductData,
+  //       );
+  //     }
+  //     await batch.commit();
+  //
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text('Product added successfully!'),
+  //           backgroundColor: Colors.green,
+  //           behavior: SnackBarBehavior.floating,
+  //           duration: Duration(seconds: 2),
+  //         ),
+  //       );
+  //     }
+  //
+  //     // // Refresh UI data
+  //     // await Future.wait([
+  //     //   getAllProducts(),
+  //     //   getProductCategories(),
+  //     //   getProductsPriceByCategory(),
+  //     // ]);
+  //
+  //     // Reset state before navigation
+  //     selectedProductImage = null;
+  //     isAddProductLoading = false;
+  //     notifyListeners();
+  //
+  //     // Delay navigation to allow SnackBar to display
+  //     if (context.mounted) {
+  //       await Future.delayed(
+  //           const Duration(seconds: 1)); // Match SnackBar duration
+  //       if (context.mounted) {
+  //         finish(context);
+  //         clearForm(); // Or Navigator.pop(context)
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print("Error adding product: $e");
+  //     if (context.mounted) {
+  //       finish(context);
+  //       clearForm();
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(
+  //           content: Text('Failed to add product: $e'),
+  //           backgroundColor: Colors.red,
+  //           behavior: SnackBarBehavior.floating,
+  //           duration: const Duration(seconds: 3),
+  //         ),
+  //       );
+  //     }
+  //     isAddProductLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+
+
   Future<void> addProduct(
-      BuildContext context, String addedBy, String addedById) async {
+      BuildContext context,
+      String addedBy,
+      String addedById,
+      )
+  async {
     try {
       isAddProductLoading = true;
       notifyListeners();
 
-      // Upload image
       final productImageUrl = await uploadProductImageToFirebase();
 
-      // Fetch product categories
       await getProductCategories();
 
-      // Generate product ID
       final productId = DateTime.now().millisecondsSinceEpoch.toString();
 
-      // Find selected category ID
       String selectedCategoryId = '';
       for (ProductCategoriesClass category in productCategoriesList) {
         if (category.productCategoryName == _selectedCategoryForProducts) {
@@ -5680,6 +5979,7 @@ class AdminProvider with ChangeNotifier {
           break;
         }
       }
+
       final productPrices = <String, dynamic>{};
       for (var region in _regionsList) {
         final regionId = region.regionId;
@@ -5698,15 +5998,13 @@ class AdminProvider with ChangeNotifier {
         };
       }
 
-      log(selectedProductImage.toString() + ' KFEKRF ');
-      // Prepare product data
+
       final addProduct = {
         "PRODUCT_ID": productId,
         "PRODUCT_NAME": productNameController.text,
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
         "PRODUCT_CATEGORY_ID": selectedCategoryId,
         "PRODUCT_IMAGE": productImageUrl,
-        // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "ADDED_BY": addedById,
         "ADDED_BY_NAME": addedBy,
@@ -5714,48 +6012,13 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_PRICE": productPrices,
       };
 
-      // if (selectedSubCategory == null || selectedSubCategory!.isEmpty) {
+      await db
+          .collection("PRODUCTS")
+          .doc(productId)
+          .set(addProduct, SetOptions(merge: true));
 
-        await db
-            .collection("PRODUCTS")
-            .doc(productId)
-            .set(addProduct, SetOptions(merge: true));
+      await updateStocksInBackground(productId, selectedCategoryId, productImageUrl);
 
-        final stockSnapshot = await db.collection("STOCKS").get();
-        final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
-
-        final regionProductData = {
-          "NAME": productNameController.text,
-          "PRODUCT_ID": productId,
-          "PRODUCT_CATEGORY_ID": selectedCategoryId,
-          "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-          "PRODUCT_IMAGE": productImageUrl,
-          // "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
-          "STOCK": 0,
-          "MINIMUM_STOCK": 0,
-          "TOTAL_STOCK": 0,
-          "LAST_UPDATE": DateTime.now(),
-        };
-        final batch = db.batch();
-        for (String stockDocId in stockDocIds) {
-          batch.set(
-            db
-                .collection("STOCKS")
-                .doc(stockDocId)
-                .collection("PRODUCTS")
-                .doc(productId),
-            regionProductData,
-          );
-        }
-        await batch.commit();
-      // else {
-      //   await db
-      //       .collection("SUBCATEGORY_PRODUCTS")
-      //       .doc(productId)
-      //       .set(addProduct, SetOptions(merge: true));
-      // }
-
-      // Show success SnackBar
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -5767,45 +6030,80 @@ class AdminProvider with ChangeNotifier {
         );
       }
 
-      // Refresh UI data
-      await Future.wait([
-        getAllProducts(),
-        getProductCategories(),
-        getProductsPriceByCategory(),
-      ]);
-
-      // Reset state before navigation
       selectedProductImage = null;
+      await getAllProducts();
       isAddProductLoading = false;
-      notifyListeners();
-
-      // Delay navigation to allow SnackBar to display
-      if (context.mounted) {
-        await Future.delayed(
-            const Duration(seconds: 1)); // Match SnackBar duration
+      notifyListeners();      if (context.mounted) {
+        await Future.delayed(const Duration(milliseconds: 500));
         if (context.mounted) {
-          finish(context);
-          clearForm(); // Or Navigator.pop(context)
+          back(context);
+          clearForm();
         }
       }
+
+
+
     } catch (e) {
       print("Error adding product: $e");
       if (context.mounted) {
         finish(context);
         clearForm();
-        // ScaffoldMessenger.of(context).showSnackBar(
-        //   SnackBar(
-        //     content: Text('Failed to add product: $e'),
-        //     backgroundColor: Colors.red,
-        //     behavior: SnackBarBehavior.floating,
-        //     duration: const Duration(seconds: 3),
-        //   ),
-        // );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to add product: $e'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
       }
       isAddProductLoading = false;
       notifyListeners();
     }
   }
+
+  Future<void> updateStocksInBackground(
+      String productId,
+      String selectedCategoryId,
+      String productImageUrl,
+      )
+  async {
+    try {
+
+      final stockSnapshot = await db.collection("STOCKS").get();
+      final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
+
+
+      final regionProductData = {
+        "NAME": productNameController.text,
+        "PRODUCT_ID": productId,
+        "PRODUCT_CATEGORY_ID": selectedCategoryId,
+        "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+        "PRODUCT_IMAGE": productImageUrl,
+        "STOCK": 0,
+        "MINIMUM_STOCK": 0,
+        "TOTAL_STOCK": 0,
+        "LAST_UPDATE": DateTime.now(),
+      };
+
+      final batch = db.batch();
+      for (String stockDocId in stockDocIds) {
+        batch.set(
+          db
+              .collection("STOCKS")
+              .doc(stockDocId)
+              .collection("PRODUCTS")
+              .doc(productId),
+          regionProductData,
+        );
+      }
+      await batch.commit();
+
+    } catch (e) {
+      print("Background STOCKS update failed: $e");
+    }
+  }
+
 
   Future<void> addDefaultSubCategories() async {
     final mainCategoryId = "1739006945144";
@@ -6406,10 +6704,10 @@ class AdminProvider with ChangeNotifier {
       print("Product updated successfully!");
       if (context.mounted) {
         await Future.delayed(
-            const Duration(seconds: 1)); // Match SnackBar duration
+            const Duration(seconds: 1));
         if (context.mounted) {
-          finish(context); // Or Navigator.pop(context)
-          finish(context); // Or Navigator.pop(context)
+          finish(context);
+          finish(context);
         }
       }
     } catch (e) {
@@ -6614,6 +6912,13 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> deletedProducts(String productId, BuildContext context) async {
     try {
+      // UI instant update
+      accessoriesList.removeWhere((product) => product.productId == productId);
+      petBottlesList.removeWhere((product) => product.productId == productId);
+      fiveGallonList.removeWhere((product) => product.productId == productId);
+      notifyListeners();
+
+      // Firestore delete process
       WriteBatch batch = db.batch();
 
       var productDoc = db.collection("PRODUCTS").doc(productId);
@@ -6631,11 +6936,6 @@ class AdminProvider with ChangeNotifier {
       }
 
       await batch.commit();
-
-      accessoriesList.removeWhere((product) => product.productId == productId);
-      petBottlesList.removeWhere((product) => product.productId == productId);
-      fiveGallonList.removeWhere((product) => product.productId == productId);
-      notifyListeners();
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -6658,6 +6958,7 @@ class AdminProvider with ChangeNotifier {
       }
     }
   }
+
 
   // clear product clear
   bool showAddProduct = false;
