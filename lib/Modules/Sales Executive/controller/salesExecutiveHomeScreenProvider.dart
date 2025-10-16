@@ -849,15 +849,20 @@ notifyDateCt(){
 
   double totalCreditPaidAmount = 0.0;
 
-  Future<void> fetchCreditAmount() async {
+  Future<void> fetchCreditAmount(String from,String staffID) async {
 
     isLoadingCreditAmount = true;
     notifyListeners();
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString('regionId');
-    String? staffId = prefs.getString('userId');
 
+    String? staffId;
+    if(from=='BM_EXECUTIVE'){
+      staffId = staffID;
+    }else{
+      staffId = prefs.getString('userId');
+    }
     totalCreditAmount = 0.0;
 print("regionId : $regionId");
 print("staffId : $staffId");
@@ -882,12 +887,16 @@ print("staffId : $staffId");
     notifyListeners();
   }
 
-  Future<void> fetchTotalPaidCreditAmount() async {
+  Future<void> fetchTotalPaidCreditAmount(String from,String staffID) async {
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString('regionId');
-    String? staffId = prefs.getString('userId');
-
+    String? staffId;
+    if(from=='BM_EXECUTIVE'){
+      staffId = staffID;
+    }else{
+      staffId = prefs.getString('userId');
+    }
     totalCreditPaidAmount = 0.0;
 
     try {

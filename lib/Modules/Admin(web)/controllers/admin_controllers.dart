@@ -17511,7 +17511,7 @@ class AdminProvider with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .limit(serviceRequestPageSize);
 
-      Query<Map<String, dynamic>> countQuery = db.collection("SERVICE_REQUESTS");
+      Query<Map<String, dynamic>> countQuery = db.collection("SERVICE_REQUEST");
 
       if (selectedRegionForCustomerReport != null && selectedRegionForCustomerReport != "Region") {
         query = query.where("REGION", isEqualTo: selectedRegionForCustomerReport);
@@ -17551,8 +17551,8 @@ class AdminProvider with ChangeNotifier {
 
       if (serviceRequestSearchQuery.text.isNotEmpty) {
         final keyword = serviceRequestSearchQuery.text.toLowerCase();
-        query = query.where('CUSTOMER_NAME', arrayContains: keyword);
-        countQuery = countQuery.where('CUSTOMER_NAME', arrayContains: keyword);
+        query = query.where('SEARCHABLE_FIELD', arrayContains: keyword);
+        countQuery = countQuery.where('SEARCHABLE_FIELD', arrayContains: keyword);
       }
 
       final snapshot = await query.get();
@@ -17621,7 +17621,7 @@ selectedCustomerTypeForReport != "Customer Type") {
 
       if (serviceRequestSearchQuery.text.isNotEmpty) {
         final keyword = serviceRequestSearchQuery.text.toLowerCase();
-        query = query.where('CUSTOMER_NAME', arrayContains: keyword);
+        query = query.where('SEARCHABLE_FIELD', arrayContains: keyword);
       }
 
       final snapshot = await query.get();
@@ -17834,6 +17834,7 @@ selectedCustomerTypeForReport != "Customer Type") {
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
     serviceRequestReportList.clear();
+    fetchInitialServiceRequests();
     notifyListeners();
   }
 

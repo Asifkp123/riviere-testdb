@@ -228,8 +228,6 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   MainProvider mainPro=Provider.of<MainProvider>(context,listen: false);
                                   provider.clearPickUpControllers();
                                   mainPro.toggleDismiss();
-                                  print("documentid..... ${myTicketModelSm.docId}");
-                                  print("ckmvmdvmidvmdm ${myTicketModelSm.customerId}");
                                   provider.getCustomerDetailsFromEnquiries(myTicketModelSm.docId).then((customerDetailsModel) {
                                     if (customerDetailsModel != null) {
                                       provider.setFollowupNotRequired(false);
@@ -282,6 +280,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                       if (customerDetailsModel != null) {
                         print("customer id ........... ${customerDetailsModel.customerId}");
                         salesmanPro.fetchReturnProducts(myTicketModelSm.docId);
+                        salesmanPro.setReturnAccessoriesList(customerDetailsModel);
                         salesmanPro.notifyAgreementPdf(false);
                         callNext(ServiceAgreementForReturnProduct(addedById:addedById, addedByName:addedbyName,
                           addedByPhone:addedbyPhone, customerData: customerDetailsModel, taskId:myTicketModelSm.docId,), context);
