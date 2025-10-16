@@ -3892,7 +3892,6 @@ class DriverProvider with ChangeNotifier {
 
       await batch.commit();
 
-      // PARALLEL EXECUTION FOR FOLLOW-UP FUNCTIONS
       if (from == "driver") {
         await decrementSenderStockDriver(senderDriverId ?? '', transferToRouteId ?? '', routeNumber ?? '', regionId ?? '');
       } else if (from == "executive") {
