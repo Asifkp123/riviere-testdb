@@ -1790,10 +1790,7 @@ bool customerDetailsLoading=false;
     }
   }
 
-
-
-
-   Future<void> fetchSalesCompletedDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName) async {
+   Future<void> fetchSalesCompletedDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName,String fromWhere) async {
      clearAgreementLoadingStates();
      try {
        print("jhguyuf $customerId salesManHomeDateTime=$salesManHomeDateTime");
@@ -1818,7 +1815,7 @@ bool customerDetailsLoading=false;
              addedByPhone: addedByPhone,
              addedById: addedById,
              addedByName: addedByName,
-             customerData: customerDetailsModel, summaryData: completedDetails, from: jobRole!,
+             customerData: customerDetailsModel, summaryData: completedDetails, from: jobRole!, fromWhere: fromWhere,
            ),
            context,
          );
@@ -1830,6 +1827,7 @@ bool customerDetailsLoading=false;
        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${error.toString()}')));
      }
    }
+
    Future<CancelledModel?> getCancelledDetails(String customerId,var startDate,var endDate) async {
      try {
        debugPrint('Fetching details for Customer ID: $customerId');
@@ -2088,7 +2086,7 @@ bool isLoadingInvoice=false;
              addedByPhone: addedByPhone,
              addedById: addedById,
              addedByName: addedByName,
-             customerData: customerDetailsModel, summaryData: completedDetails, from: '',
+             customerData: customerDetailsModel, summaryData: completedDetails, from: '', fromWhere: '',
            ),
            context,
          );
@@ -7408,6 +7406,135 @@ void selectCoupon(String couponId) {
         );
       }
       notifyListeners();
+    }
+  }
+
+  List<TicketModelSm> completedAssignedTasksList = [];
+  Future<void> fetchCompletedAssignedTasks(
+      String regionId,
+      String routeNumber,
+      String fromWhere,
+      String userId) async {
+
+    completedAssignedTasksList.clear();
+
+    QuerySnapshot<Map<String, dynamic>> querySnapshot;
+
+    if (fromWhere == "SM") {
+      querySnapshot = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+        "TICKET",
+        "SHIFT_LOCATION",
+        "OTHERCALL",
+        "PRODUCT RETURN"
+      ])
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+          .where("CALLED_STATUS", isEqualTo: "Completed")
+          .get();
+    }
+    else {
+      querySnapshot = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", whereIn: [
+        "TICKET", "OTHERCALL","NEW CUSTOMER",
+        "NEW_CONNECTION",
+
+        // "PRODUCT RETURN"
+      ]).where("REGION_ID", isEqualTo: regionId)
+          .where('ASSIGNED_STAFF_ID', arrayContains: userId)
+          .where("CALLED_STATUS", isEqualTo: "Completed")
+          .get();
+    }
+    if (querySnapshot.docs.isNotEmpty) {
+      completedAssignedTasksList.clear();
+      for (var doc in querySnapshot.docs) {
+        completedAssignedTasksList.add(
+          TicketModelSm.fromMap(doc.data(), doc.id),
+        );
+      }
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchCompletedReturnProductDetails(BuildContext context, String taskId, String customerId,
+      String addedByPhone, String addedById, String addedByName,String fromWhere) async {
+    clearAgreementLoadingStates();
+    try {
+      print("jhguyuf $customerId salesManHomeDateTime=$salesManHomeDateTime");
+      invoiceLoader(false);
+      agreementLoader(false);
+      DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final customerDetailsModel = await getCustomerDetails(customerId);
+      if (customerDetailsModel == null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Customer details not found')));
+        return;
+      }
+      final completedDetails = await fetchProductReturnBillsForCustomer( taskId: taskId,customerId: customerId, startDate: firstDate, endDate: endDate,);
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? jobRole = prefs.getString('job_role');
+
+      if (completedDetails.isNotEmpty) {
+        clearLoadingStates();
+        toggleDismiss();
+        callNext(
+          CompletedSalesDetailsScreen(
+            addedByPhone: addedByPhone,
+            addedById: addedById,
+            addedByName: addedByName,
+            customerData: customerDetailsModel, summaryData: completedDetails, from: jobRole!, fromWhere: fromWhere,
+          ),
+          context,
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Completed details not found')));
+      }
+    } catch (error) {
+      customerDetailsLoader(false); // Ensure loading state is updated
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${error.toString()}')));
+    }
+  }
+  Future<List<SummaryDetailsModel>> fetchProductReturnBillsForCustomer({
+    required String customerId,
+    required String taskId,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    try {
+      print("customerId $customerId");
+      print("taskId  $taskId");
+      final snapshot = await db
+          .collection("BILLS")
+          .where('TASK_ID', isEqualTo: taskId)
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .where('STATUS', isEqualTo: "COMPLETED")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          .get();
+
+      if (snapshot.docs.isEmpty) {
+        return [];
+      }
+
+      List<SummaryDetailsModel> bills = [];
+
+      for (var doc in snapshot.docs) {
+        final billData = doc.data();
+        print("kssssssssssssssssss $billData");
+
+        final billId = doc.id;
+          bills.add(SummaryDetailsModel.fromMap(billData, billId));
+
+      }
+
+      bills.sort((b, a) => a.addedDate.compareTo(b.addedDate));
+      notifyListeners();
+      return bills;
+    } catch (e) {
+      print("Error: $e");
+      return [];
     }
   }
 

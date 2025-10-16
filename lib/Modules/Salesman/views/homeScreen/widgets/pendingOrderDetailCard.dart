@@ -100,7 +100,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                   }
                   break;
                 case "Completed":
-                  await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
+                  await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,'SALE');
                   break;
                 case "Cancelled":
                   await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole);
@@ -300,7 +300,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   }
                   break;
                 case "Completed":
-                  await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
+                  await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,'SALE');
                   break;
                 case "Cancelled":
                   await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole);
@@ -980,7 +980,7 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                     }
                     break;
                   case "Completed":
-                    await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
+                    await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,'SALE');
                     break;
                   case "Cancelled":
                     await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole);

@@ -17,254 +17,227 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../controllers/saleReportScreenController.dart';
 
 class ProductWiseSaleScreen extends StatelessWidget {
-  String userId,routeId;
-   ProductWiseSaleScreen({super.key,required this.userId,required this.routeId,});
+  final String userId, routeId;
+  ProductWiseSaleScreen({super.key, required this.userId, required this.routeId});
 
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
+    var isMobile = width < 600;
+    var horizontalPadding = isMobile ? 15.0 : 40.0;
+    var contentMaxWidth = isMobile ? double.infinity : 1000.0; // Limit max width on wide screens
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: "Product wise sales ",
-        onBackPressed: () {
-          Navigator.pop(context);
-        },
+        title: "Product wise sales",
+        onBackPressed: () => Navigator.pop(context),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(15.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Consumer2<SaleReportScreenProvider,SalesManProvider>(
-                    builder: (context23,salesReportPro,salesManPro,child) {
-                      return InkWell(
-                        onTap: () {
-                          salesManPro.selectDateDialogue(
-                            context: context,
-                            lastDate: DateTime.now(),
-                            firstDate: DateTime(2015),
-                            initialDate:DateTime.now() ,
-                            iconColor: blue3F9D,
-                            onDateSelected: (DateTime selectedDate) async {
-                              DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                              DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                              salesReportPro.fetchProductCounts(userId: userId, startDate: firstDate, endDate: endDate, routeId: routeId);
-                            },
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10,horizontal:10),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(salesManPro.dateController.text.isEmpty?DateFormat('E,dd MMM').format(DateTime.now()):salesManPro.dateController.text),
-                              const Icon(
-                                Icons.calendar_month,
-                                color: grey5454,
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-                ),
-
-                Consumer<SaleReportScreenProvider>(
-                  builder: (context57,salesReportPro,child) {
-                    return !salesReportPro.productReportIsLoading?
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        sizedBoxHT10,
-                        Padding(
-                            padding: const EdgeInsets.only(left: 10),
-                            child: Text_Widget(
-                              text: 'Five Gallon Bottle',
-                              fontSize: font13,
-                              fontweight: wt600,
-                              color: black1111,
-                            )),
-                        sizedBoxHT10,
-                        Consumer<SaleReportScreenProvider>(
-                            builder: (context23,salesReportPro,child) {
-                              return OrderStatusCard1(
-                                  text: "5 Gallon Bottle",
-                                  productImage: 'assets/bottle_Img.png',
-                                  count: salesReportPro.fiveGallonBottleCount.toInt()
-                              );
-                            }
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 10.0,top: 10),
-                          child: Text(
-                            "Pet Bottles",
-                            style: TextStyle(
-                                fontWeight: wt600, fontSize: font13, color: black1111),
-                          ),
-                        ),
-                        sizedBoxHT5,
-                        Consumer<SaleReportScreenProvider>(
-                            builder: (context23,salesReportPro,child) {
-                              return ListView.builder(
-                                shrinkWrap: true,
-                                itemCount: salesReportPro.productReportPetBottles.length,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemBuilder: (context56, index) {
-                                  var items=salesReportPro.productReportPetBottles[index];
-                                  return Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 5.0),
-                                    child: OrderStatusCard1(
-                                        text:items.productName,
-                                        productImage:items.imageUrl,
-                                        count: items.count),
-                                  );
-                                },
-                              );
-                            }
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 10.0,top: 10),
-                          child: Text(
-                            "Accessories",
-                            style: TextStyle(
-                                fontWeight: wt600, fontSize: font13, color: black1111),
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Consumer<SaleReportScreenProvider>(
-                            builder: (context23,salesReportPro,child) {
-                              return ListView.builder(
-                                shrinkWrap: true,
-                                itemCount:salesReportPro.productReportAccessories.length,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemBuilder: (context81, index) {
-                                  var items=salesReportPro.productReportAccessories[index];
-                                  return Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 5.0),
-                                    child: OrderStatusCard1(
-                                        text:items.productName,
-                                        productImage:items.imageUrl,
-                                        count: items.count),
-                                  );
-                                },
-                              );
-                            }
-                        ),
-
-                        Padding(
-                          padding: const EdgeInsets.only(left: 10.0,top: 10),
-                          child: Text(
-                            "Others",
-                            style: TextStyle(
-                                fontWeight: wt600, fontSize: font13, color: black1111),
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Consumer<SaleReportScreenProvider>(
-                            builder: (context23,salesReportPro,child) {
-                              return ListView.builder(
-                                shrinkWrap: true,
-                                itemCount:salesReportPro.productReportOthers.length,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemBuilder: (context81, index) {
-                                  var items=salesReportPro.productReportOthers[index];
-                                  return Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 5.0),
-                                    child: OrderStatusCard1(
-                                        text:items.productName,
-                                        productImage:items.imageUrl,
-                                        count: items.count),
-                                  );
-                                },
-                              );
-                            }
-                        ),
-                        const SizedBox(height: 5),
-                        Text_Widget(
-                          text: 'Coupons',
-                          fontSize: font14,
-                          fontweight: wt600,
-                        ),
-                        const SizedBox(
-                          height: 13,
-                        ),
-                        Consumer2<SalesManProvider,SaleReportScreenProvider>(
-                          builder: (context, provider,salesReportPro, child) {
-                            return ListView.builder(
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: provider.couponsDataList.length,
-                              shrinkWrap: true,
-                              itemBuilder: (BuildContext context, int index) {
-                                final coupon = provider.couponsDataList[index];
-                                final soldQuantity = salesReportPro.getCouponSoldQuantity(coupon.couponId);
-                                return Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-                                  margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
-                                  width: width / 1.1,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(15),
-                                    color: whiteFFFF,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        height: 40,
-                                        width: 40,
-                                        margin: EdgeInsets.only(right: 10),
-                                        padding: EdgeInsets.all(6),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(10),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: grey0D0D,
-                                              blurRadius: 1,
-                                              spreadRadius: 1,
-                                            ),
-                                          ],
-                                          color: whiteFFFF,
-                                        ),
-                                        child: Image.network(coupon.couponImage,scale: 3,),
-                                      ),
-                                      Text_Widget(
-                                        text: coupon.couponName,
-                                        fontSize: font14,
-                                        textOverflow: TextOverflow.ellipsis,
-                                      ),
-                                      const Spacer(),
-                                      Text_Widget(
-                                        text: '$soldQuantity',
-                                        fontSize: font16,
-                                        fontweight: wt600,
-                                      ),
-                                    ],
-                                  ),
+        child: Center(
+          child: Container(
+            width: contentMaxWidth,
+            padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 15),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Consumer2<SaleReportScreenProvider, SalesManProvider>(
+                        builder: (context, salesReportPro, salesManPro, child) {
+                          return Visibility(visible: !salesReportPro.productReportIsLoading,
+                            child: InkWell(
+                              onTap: () {
+                                salesManPro.selectDateDialogue(
+                                  context: context,
+                                  lastDate: DateTime.now(),
+                                  firstDate: DateTime(2015),
+                                  initialDate: DateTime.now(),
+                                  iconColor: blue3F9D,
+                                  onDateSelected: (DateTime selectedDate) async {
+                                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                    DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                    salesReportPro.fetchProductCounts(userId: userId, startDate: firstDate, endDate: endDate, routeId: routeId);
+                                  },
                                 );
                               },
-                            );
-                          },
-                        ),
-                        sizedBoxHT25,
-                      ],
-                    ):Center(child: Image.asset('assets/loading.gif', scale: 4.5,))  ;
-                  }
-                ),
-
-              ],
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        salesManPro.dateController.text.isEmpty
+                                            ? DateFormat('E, dd MMM').format(DateTime.now())
+                                            : salesManPro.dateController.text,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    const Icon(
+                                      Icons.calendar_month,
+                                      color: grey5454,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      Consumer<SaleReportScreenProvider>(
+                        builder: (context, salesReportPro, child) {
+                          if (salesReportPro.productReportIsLoading) {
+                            return Center(child: Image.asset('assets/loading.gif', scale: 4.5));
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 10),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 10),
+                                child: Text_Widget(
+                                  text: 'Five Gallon Bottle',
+                                  fontSize: font13,
+                                  fontweight: wt600,
+                                  color: black1111,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              OrderStatusCard1(
+                                text: "5 Gallon Bottle",
+                                productImage: 'assets/bottle_Img.png',
+                                count: salesReportPro.fiveGallonBottleCount.toInt(),
+                              ),
+                              const SizedBox(height: 20),
+                              _buildProductSection(
+                                  context, 'Pet Bottles', salesReportPro.productReportPetBottles),
+                              _buildProductSection(
+                                  context, 'Accessories', salesReportPro.productReportAccessories),
+                              _buildProductSection(
+                                  context, 'Others', salesReportPro.productReportOthers),
+                              const SizedBox(height: 10),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 10.0, top: 10),
+                                child: Text_Widget(
+                                  text: 'Coupons',
+                                  fontSize: font14,
+                                  fontweight: wt600,
+                                ),
+                              ),
+                              const SizedBox(height: 13),
+                              Consumer2<SalesManProvider, SaleReportScreenProvider>(
+                                builder: (context, provider, salesReportPro, child) {
+                                  return ListView.builder(
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemCount: provider.couponsDataList.length,
+                                    shrinkWrap: true,
+                                    itemBuilder: (context, index) {
+                                      final coupon = provider.couponsDataList[index];
+                                      final soldQuantity =
+                                      salesReportPro.getCouponSoldQuantity(coupon.couponId);
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 10, horizontal: 10),
+                                        margin:
+                                        const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(15),
+                                          color: whiteFFFF,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              height: 40,
+                                              width: 40,
+                                              margin: EdgeInsets.only(right: 10),
+                                              padding: EdgeInsets.all(6),
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(10),
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    color: grey0D0D,
+                                                    blurRadius: 1,
+                                                    spreadRadius: 1,
+                                                  ),
+                                                ],
+                                                color: whiteFFFF,
+                                              ),
+                                              child: Image.network(coupon.couponImage, scale: 3),
+                                            ),
+                                            Expanded(
+                                              child: Text_Widget(
+                                                text: coupon.couponName,
+                                                fontSize: font14,
+                                                textOverflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                            Text_Widget(
+                                              text: '$soldQuantity',
+                                              fontSize: font16,
+                                              fontweight: wt600,
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 25),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
         ),
       ),
     );
   }
+
+  Widget _buildProductSection(BuildContext context, String title, List productList) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 10.0, top: 10),
+          child: Text(
+            title,
+            style: TextStyle(fontWeight: wt600, fontSize: font13, color: black1111),
+          ),
+        ),
+        const SizedBox(height: 5),
+        ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: productList.length,
+          itemBuilder: (context, index) {
+            var item = productList[index];
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5.0),
+              child: OrderStatusCard1(
+                text: item.productName,
+                productImage: item.imageUrl,
+                count: item.count,
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
 }
+
 
 class OrderStatusCard1 extends StatelessWidget {
   const OrderStatusCard1(
