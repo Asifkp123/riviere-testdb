@@ -623,6 +623,7 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
       builder: (context,value,chilld) {
         return GestureDetector(
           onTap: () {
+            print(' FJRIFJRF ');
             salesExecutiveProvider.clearBranchWiseSalesDateFilters();
             generalController.updateToggleIndex(index);
             DateTime day = DateTime.now();
