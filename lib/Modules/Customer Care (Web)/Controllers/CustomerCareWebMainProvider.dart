@@ -49,6 +49,34 @@ import 'mapProvider.dart';
 import 'package:algolia_helper_flutter/algolia_helper_flutter.dart';
 import 'package:algoliasearch/algoliasearch.dart';
 
+// Mock DocumentSnapshot class for Algolia compatibility
+class MockDocumentSnapshot implements DocumentSnapshot {
+  final Map<String, dynamic> _data;
+
+  MockDocumentSnapshot(this._data);
+
+  @override
+  Map<String, dynamic> data() => _data;
+
+  @override
+  dynamic get(Object field) => _data[field];
+
+  @override
+  dynamic operator [](Object field) => _data[field];
+
+  @override
+  bool get exists => _data.isNotEmpty;
+
+  @override
+  String get id => _data['objectID'] ?? '';
+
+  @override
+  DocumentReference get reference => throw UnimplementedError();
+
+  @override
+  SnapshotMetadata get metadata => throw UnimplementedError();
+}
+
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
     getCustomerTypes();
@@ -672,35 +700,33 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       WriteBatch batch = db.batch();
 
       // Always write to PHONE_ORDERS and CUSTOMER_LOGS
-      batch.set(db.collection('CUSTOMER_LOGS').doc(phoneOrderId),
-          phoneOrderData, SetOptions(merge: true));
-      batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), phoneOrderData,
-          SetOptions(merge: true));
+      batch.set(db.collection('CUSTOMER_LOGS').doc(phoneOrderId), phoneOrderData, SetOptions(merge: true));
+      batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), phoneOrderData, SetOptions(merge: true));
       print(phoneOrderData);
       print("phoneOrderData");
 
       // Additional logic for CUSTOMER_CARE_PENDING_TASKS/CUSTOMER_CARE_LOGS
       Future<void> handleCareCollections() async {
-        final carePendingDoc =
-            db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId);
-        final careLogsDoc =
-            db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
+        final carePendingDoc = db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId);
+        final careLogsDoc = db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
 
         if (isEdit) {
           print("designationID $designationID");
           print("selectedJobRoll.jobRollID ${selectedJobRoll.jobRollID}");
           if (designationID != selectedJobRoll.jobRollID) {
+            print("Moving from CUSTOMER_CARE_PENDING_TASKS to CUSTOMER_CARE_LOGS $phoneOrderId");
             /// Fetch, move, reset.
             final pendingDoc = await carePendingDoc.get();
             final pendingData = pendingDoc.data() ?? {};
             // await careLogsDoc.set(pendingData, SetOptions(merge: true));
-            await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
+            // await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
+            await careLogsDoc.set(pendingData, SetOptions(merge: true));
             await carePendingDoc.delete();
           } else {
-            final logsDoc = await careLogsDoc.get();
-            final logsData = logsDoc.data() ?? {};
-            await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
-            await careLogsDoc.delete();
+            // final logsDoc = await careLogsDoc.get();
+            // final logsData = logsDoc.data() ?? {};
+            // await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
+            // await careLogsDoc.delete();
           }
         } else {
           if (designationID == selectedJobRoll.jobRollID) {
@@ -719,8 +745,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Provider and log updates (optional - can be made async to speed up)
       if (isEdit) {
         print("iiiiiiiiiiiiiiiiiiiiiiiiii  $phoneOrderId");
-        await pendingTasksProvider.fetchInitalPendingTasks(
-            'PHONEORDER', context);
+        await pendingTasksProvider.fetchInitalPendingTasks('PHONEORDER', context);
         await fetchInitalActivities("PHONEORDER");
       }
       activityLogsPro
@@ -11837,10 +11862,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
-      addPrefixes(
-          (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
       addPrefixes(customerId.toLowerCase());
+
       final ticketData = {
         'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? "",
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
@@ -12827,14 +12852,266 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
     }
     try {
-      firestore.Query baseQuery = db.collection('CUSTOMERS').where("CUSTOMER_STATUS", isNotEqualTo: "PENDING");
-
+      // Check if we have a search query - use Algolia search
       final query = _searchQuery?.toLowerCase().trim() ?? '';
+      
       if (query.isNotEmpty) {
-        print("dfsdfgdfghdfghfdghf $_searchQuery");
-        baseQuery = baseQuery.where('SEARCHABLE_FIELD', arrayContains: query);
+        print("Using Algolia search for query: $_searchQuery");
+        await _fetchCustomersWithAlgoliaSearch(query, selectedStatus);
         isActiveCustomerFilterBool = true;
+      } else {
+        // Use regular Firestore query when no search query
+        await _fetchCustomersWithFirestore(selectedStatus);
       }
+
+      await _fetchFilteredCounts();
+    } catch (e) {
+      print("Error fetching initial customers: $e");
+      _allCustomers.clear();
+      customerList.clear();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _fetchCustomersWithAlgoliaSearch(String query, String? selectedStatus) async {
+    try {
+      List<Customer> results = [];
+      
+      // Strategy 1: Try searching by name first (most common case)
+      results = await searchCustomers(nameQuery: query);
+      
+      if (results.isEmpty) {
+        // Strategy 2: If no results by name, try searching by customer ID
+        results = await searchCustomers(customerIdQuery: query);
+      }
+      
+      if (results.isEmpty) {
+        // Strategy 3: If still no results, try searching by phone
+        results = await searchCustomers(phoneQuery: query);
+      }
+      
+      if (results.isEmpty) {
+        // Strategy 4: If still no results, try searching by place/location
+        results = await searchCustomers(placeQuery: query);
+      }
+      
+      if (results.isEmpty) {
+        // Strategy 5: If still no results, try searching by building
+        results = await searchCustomers(buildingQuery: query);
+      }
+
+      if (results.isNotEmpty) {
+        // Convert Customer objects to CustomerDetails objects
+        _allCustomers.clear();
+        customerList.clear();
+        
+        for (int i = 0; i < results.length; i++) {
+          Customer customer = results[i];
+          final customerDetails = CustomerDetails(
+            slNO: i + 1,
+            customerId: customer.id,
+            customerName: customer.customerName ?? '',
+            region: customer.region ?? '',
+            routeNumber: customer.route_number ?? '',
+            location: customer.location ?? '',
+            streetName: customer.streetName ?? '',
+            mainRoad: customer.mainRoad ?? '',
+            mobileNumbers: customer.customerPhone != null ? [customer.customerPhone!] : [],
+            whatsappNumber: customer.custWhatsppNumber != null ? [customer.custWhatsppNumber!] : [],
+            buildingName: customer.buildingName ?? '',
+            buildingNumber: customer.building_numbert ?? '',
+            floor: customer.floor ?? '',
+            roomNumber: customer.roomNumber ?? '',
+            email: customer.email ?? '',
+            currentSupplier: '',
+            weeklyConsumption: int.tryParse(customer.weekly_consumption ?? '0') ?? 0,
+            currentWeeklyConsumption: 0,
+            bottlePrice: customer.customer_price ?? 0.0,
+            numberOfDispensers: 0,
+            landMark: customer.landMark ?? '',
+            remark: '',
+            isBachelor: false,
+            isExistingCustomer: true,
+            doNotDisturb: false,
+            addedDate: DateTime.now(),
+            buildingLocation: '',
+            customerType: customer.customer_category ?? '',
+            status: selectedStatus ?? 'ACTIVE',
+            addedAdminType: '',
+            serviceDay: customer.deliveryDay ?? '',
+            mobilenumber: customer.customerPhone ?? '',
+            dsrBottleCount: 0,
+            followUpDate: DateTime.now(),
+            enquiryDate: DateTime.now(),
+          );
+          
+          _allCustomers.add(customerDetails);
+          customerList.add(customerDetails);
+        }
+        
+        // Create mock pages for pagination compatibility
+        customerPages = [results.map((customer) => _createMockDocumentSnapshot(customer)).toList()];
+        customerCurrentPageIndex = 0;
+        customerDocCount = results.length;
+        
+        print('Processed ${customerList.length} customers from Algolia search');
+        print(customerPages);
+      } else {
+        _allCustomers.clear();
+        customerList.clear();
+        customerDocCount = 0;
+      }
+    } catch (e) {
+      print("Error in Algolia search: $e");
+      // Fallback to Firestore search
+      await _fetchCustomersWithFirestore(selectedStatus);
+    }
+  }
+
+  // Helper method to create mock DocumentSnapshot from Customer object
+  DocumentSnapshot _createMockDocumentSnapshot(Customer customer) {
+    final data = {
+      'CUSTOMER_ID': customer.id,
+      'CUSTOMER_NAME': customer.customerName,
+      'REGION': customer.region,
+      'ROUTE_NUMBER': customer.route_number,
+      'LOCATION': customer.location,
+      'STREET_NAME': customer.streetName,
+      'MAIN_ROAD': customer.mainRoad,
+      'CUSTOMER_PHONE': customer.customerPhone,
+      'WHATSAPP_NUMBER': customer.custWhatsppNumber,
+      'BUILDING_NAME': customer.buildingName,
+      'BUILDING_NUMBER': customer.building_numbert,
+      'FLOOR': customer.floor,
+      'ROOM_NUMBER': customer.roomNumber,
+      'EMAIL': customer.email,
+      'CURRENT_SUPPLIER': '',
+      'WEEKLY_CONSUMPTION': customer.weekly_consumption,
+      'CURRENT_WEEKLY_CONSUMPTION': 0,
+      'BOTTLE_PRICE': customer.customer_price,
+      'NUMBER_OF_DISPENSERS': 0,
+      'LANDMARK': customer.landMark,
+      'CUSTOMER_STATUS': customer.customer_status ?? 'ACTIVE',
+      'ADDED_ADMIN_TYPE': '',
+      'DELIVERY_DAY': customer.deliveryDay,
+      'DSR_BOTTLES': 0,
+      'FOLLOW_UP_DATE': DateTime.now(),
+      'ENQUIRY_DATE': DateTime.now(),
+      'ADDED_DATE': DateTime.now(),
+    };
+    return MockDocumentSnapshot(data);
+  }
+
+  Future<void> _fetchCustomersAtPageWithAlgolia(int pageIndex) async {
+    try {
+      final query = _searchQuery?.toLowerCase().trim() ?? '';
+      List<Customer> results = [];
+      
+      // Use the same search strategy as in _fetchCustomersWithAlgoliaSearch
+      // Strategy 1: Try searching by name first (most common case)
+      results = await searchCustomers(nameQuery: query);
+      
+      if (results.isEmpty) {
+        // Strategy 2: If no results by name, try searching by customer ID
+        results = await searchCustomers(customerIdQuery: query);
+      }
+      
+      if (results.isEmpty) {
+        // Strategy 3: If still no results, try searching by phone
+        results = await searchCustomers(phoneQuery: query);
+      }
+      
+      if (results.isEmpty) {
+        // Strategy 4: If still no results, try searching by place/location
+        results = await searchCustomers(placeQuery: query);
+      }
+      
+      if (results.isEmpty) {
+        // Strategy 5: If still no results, try searching by building
+        results = await searchCustomers(buildingQuery: query);
+      }
+
+      if (results.isNotEmpty) {
+        // Convert Customer objects to CustomerDetails objects
+        _allCustomers.clear();
+        customerList.clear();
+        
+        final startIndex = pageIndex * customerPageSize;
+        final endIndex = (startIndex + customerPageSize).clamp(0, results.length);
+        final pageResults = results.sublist(startIndex, endIndex);
+        
+        for (int i = 0; i < pageResults.length; i++) {
+          Customer customer = pageResults[i];
+          final index = startIndex + i;
+          final customerDetails = CustomerDetails(
+            slNO: index + 1,
+            customerId: customer.id,
+            customerName: customer.customerName ?? '',
+            region: customer.region ?? '',
+            routeNumber: customer.route_number ?? '',
+            location: customer.location ?? '',
+            streetName: customer.streetName ?? '',
+            mainRoad: customer.mainRoad ?? '',
+            mobileNumbers: customer.customerPhone != null ? [customer.customerPhone!] : [],
+            whatsappNumber: customer.custWhatsppNumber != null ? [customer.custWhatsppNumber!] : [],
+            buildingName: customer.buildingName ?? '',
+            buildingNumber: customer.building_numbert ?? '',
+            floor: customer.floor ?? '',
+            roomNumber: customer.roomNumber ?? '',
+            email: customer.email ?? '',
+            currentSupplier: '',
+            weeklyConsumption: int.tryParse(customer.weekly_consumption ?? '0') ?? 0,
+            currentWeeklyConsumption: 0,
+            bottlePrice: customer.customer_price ?? 0.0,
+            numberOfDispensers: 0,
+            landMark: customer.landMark ?? '',
+            remark: '',
+            isBachelor: false,
+            isExistingCustomer: true,
+            doNotDisturb: false,
+            addedDate: DateTime.now(),
+            buildingLocation: '',
+            customerType: customer.customer_category ?? '',
+            status: 'ACTIVE',
+            addedAdminType: '',
+            serviceDay: customer.deliveryDay ?? '',
+            mobilenumber: customer.customerPhone ?? '',
+            dsrBottleCount: 0,
+            followUpDate: DateTime.now(),
+            enquiryDate: DateTime.now(),
+          );
+          
+          _allCustomers.add(customerDetails);
+          customerList.add(customerDetails);
+        }
+        
+        // Update pagination data
+        if (pageIndex >= customerPages.length) {
+          while (customerPages.length <= pageIndex) {
+            customerPages.add([]);
+          }
+        }
+        
+        customerPages[pageIndex] = pageResults.map((customer) => _createMockDocumentSnapshot(customer)).toList();
+        customerCurrentPageIndex = pageIndex;
+        
+        print('Algolia pagination returned ${pageResults.length} results for page $pageIndex');
+      } else {
+        _allCustomers.clear();
+        customerList.clear();
+      }
+    } catch (e) {
+      print("Error in Algolia pagination: $e");
+      _allCustomers.clear();
+      customerList.clear();
+    }
+  }
+
+  Future<void> _fetchCustomersWithFirestore(String? selectedStatus) async {
+    try {
+      firestore.Query baseQuery = db.collection('CUSTOMERS').where("CUSTOMER_STATUS", isNotEqualTo: "PENDING");
 
       if (selectedCustomerRegion.isNotEmpty &&
           selectedCustomerRegion != "Select Region") {
@@ -13235,13 +13512,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     try {
-      for (int i = customerPages.length; i <= pageIndex; i++) {
-        await fetchNextCustomers(context,from);
-      }
+      // Check if we have a search query - use Algolia pagination
+      final query = _searchQuery?.toLowerCase().trim() ?? '';
+      
+      if (query.isNotEmpty) {
+        // Use Algolia pagination for search results
+        await _fetchCustomersAtPageWithAlgolia(pageIndex);
+      } else {
+        // Use regular Firestore pagination
+        for (int i = customerPages.length; i <= pageIndex; i++) {
+          await fetchNextCustomers(context, from);
+        }
 
-      if (pageIndex < customerPages.length) {
-        customerCurrentPageIndex = pageIndex;
-        await _processCustomers(customerPages[pageIndex], pageIndex);
+        if (pageIndex < customerPages.length) {
+          customerCurrentPageIndex = pageIndex;
+          await _processCustomers(customerPages[pageIndex], pageIndex);
+        }
       }
     } catch (e) {
       print("Customer pagination error: $e");

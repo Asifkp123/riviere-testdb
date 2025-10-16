@@ -84,8 +84,8 @@ class _SplashScreenForBranchManager extends State<SplashScreenForBranchManager> 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      // backgroundColor: whiteFFFF,
+      // backgroundColor: Colors.black,
+      backgroundColor: whiteFFFF,
       body: Center(
         child: Image.asset(
           "assets/images/imagesplash.png",

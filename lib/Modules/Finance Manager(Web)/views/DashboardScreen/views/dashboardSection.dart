@@ -339,6 +339,22 @@ class Dashboardsection extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 InkWell(
+                  // onTap: () async {
+                  //   DateTime? pickedDate = await showDatePicker(
+                  //     context: context,
+                  //     initialDate: dateProvider.selectedDate,
+                  //     firstDate: DateTime(2000),
+                  //     lastDate: DateTime.now(),
+                  //   );
+                  //   if (pickedDate != null) {
+                  //     dateProvider.updateDate(pickedDate);
+                  //     final financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+                  //
+                  //     DateTime endOfDay = pickedDate.add(Duration(days: 1)).subtract(Duration(seconds: 1));
+                  //     await financeProvider.fetchAllSalesCountAndAmounts(pickedDate, endOfDay);
+                  //
+                  //   }
+                  // },
                   onTap: () async {
                     DateTime? pickedDate = await showDatePicker(
                       context: context,
@@ -346,15 +362,29 @@ class Dashboardsection extends StatelessWidget {
                       firstDate: DateTime(2000),
                       lastDate: DateTime.now(),
                     );
+
                     if (pickedDate != null) {
                       dateProvider.updateDate(pickedDate);
                       final financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+                      final dashboardProvider = Provider.of<DashboardScreenProvider>(context, listen: false);
 
                       DateTime endOfDay = pickedDate.add(Duration(days: 1)).subtract(Duration(seconds: 1));
-                      await financeProvider.fetchAllSalesCountAndAmounts(pickedDate, endOfDay);
 
+                      if (financeProvider.selectedRegionId == null ||
+                          financeProvider.selectedRegionId == "All") {
+
+                        await financeProvider.fetchAllSalesCountAndAmounts(pickedDate, endOfDay);
+                      } else {
+                        await financeProvider.fetchAllSalesCountAndAmountsRegionWise(
+                          pickedDate,
+                          endOfDay,
+                          financeProvider.selectedRegionId!,
+                        );
+
+                      }
                     }
                   },
+
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                     decoration: BoxDecoration(
@@ -424,10 +454,21 @@ class Dashboardsection extends StatelessWidget {
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    await value1.fetchAllSalesCountAndAmounts(
-                        firstDate,endDate
-                    );
+                    if (regionId == "All") {
+                      await value1.fetchAllSalesCountAndAmounts(
+                          firstDate, endDate
+                      );
+                    } else {
+                      await value1.fetchAllSalesCountAndAmountsRegionWise(
+                          firstDate, endDate, regionId
+                      );
+                      double selectedRegionAmount =
+                      await value1.getRegionTotalAmount(selectedRegion, firstDate);
 
+                      value1.totalSaleAmount = selectedRegionAmount;
+                      value1.notifyListeners();
+
+                    }
                     print("Selected Region: $selectedRegion, ID: $regionId");
                   },
                   isVacationActive: false,
@@ -443,7 +484,6 @@ class Dashboardsection extends StatelessWidget {
                       if (provider.isRegionsLoading) {
                         return CircularProgressIndicator();
                       }
-
                       return (value.selectedRegionName == null || value.selectedRegionName == 'All') ?
                       GridView.builder(
                         shrinkWrap: true,
@@ -480,7 +520,7 @@ class Dashboardsection extends StatelessWidget {
                 }
             ),
             const SizedBox(height: 16),
-            StatsGrid(fromWhere: 'FM',selectedDate: dateProvider.selectedDate,),
+            StatsGrid(fromWhere: 'FM',selectedDate: dateProvider.selectedDate,selectedRegionId: value.selectedRegionId ?? "All",),
             const SizedBox(height: 16),
           ],
         ),

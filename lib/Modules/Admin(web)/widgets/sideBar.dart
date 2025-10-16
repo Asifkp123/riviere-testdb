@@ -141,6 +141,7 @@ class SidebarForAdmin extends StatelessWidget {
               label: 'Products',
               selected: sidebarProvider.selectedIndex == 5,
               onTap: () {
+                adminProvider.getAllProducts();
                 sidebarProvider.setSelectedIndex(5);
               },
             ),
@@ -732,7 +733,6 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 adminPro.clearServiceRequestReports();
                 sidebarProvider.setSelectedReportIndex(9);
                 adminPro.fetchComplaintTypes();
-                adminPro.fetchInitialServiceRequests();
               },
             ),
             ReportSidebarItemForAdmin(

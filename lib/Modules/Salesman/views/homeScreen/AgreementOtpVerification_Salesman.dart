@@ -18,6 +18,7 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Models/productModel.dart';
 import '../../controllers/authProviderForSalesMan.dart';
+import '../../controllers/serviceAgreementController.dart';
 
 class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
   CustomerDetailsModel customerDetailsModel;
@@ -142,6 +143,8 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                           final userData = await salesmanPro.getUserData();
                           salesmanPro.productReturnAgreement(customerDetailsModel,billId,phoneOrderId,"RETURN_PRODUCT","RETURN",ServiceProductModel.empty());
                           salesmanPro.notifyAgreementPdf(true);
+                          ServiceAgreementProviderForSalesMan agreementPro= Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
+                          agreementPro.onCategorySelected('Return');
                           salesmanPro.productReturnSuccessAlert(context,customerDetailsModel,billId,userData["phoneNumber"]??"",userData["job_role"]??"");
 
 
