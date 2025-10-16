@@ -1138,8 +1138,10 @@ Widget buildRegionFilters() {
   return Consumer<AdminProvider>(
     builder: (context, provider, child) {
       final selectedRegion = provider.selectedRegionName;
+
+      // Filter out the item that is exactly "Region"
       final regions = provider.regionListForRepost.isNotEmpty
-          ? ['All', ...provider.regionListForRepost.where((r) => r != 'All')]
+          ? ['All', ...provider.regionListForRepost.where((r) => r != 'All' && r != 'Region')]
           : ['All']; // Ensure 'All' is always present
 
       return Container(
@@ -1151,11 +1153,13 @@ Widget buildRegionFilters() {
             children: regions.map((regionName) {
               final isSelected = selectedRegion == regionName;
 
-              // Show count only if selected and not "All"
+              // Display label
               final label = isSelected && regionName != 'All'
-                  ? '$regionName (${provider.getRegionCount(regionName)})'
+                  // ? '$regionName (${provider.getRegionCount(regionName)})'
+                  ? '$regionName '
                   : regionName == 'All'
-                  ? 'All (${provider.getCurrentFilteredStaffCounts()})'
+                  // ? 'All (${provider.getCurrentFilteredStaffCounts()})'
+                  ? 'All'
                   : regionName;
 
               return Padding(
@@ -1178,6 +1182,7 @@ Widget buildRegionFilters() {
     },
   );
 }
+
 
 
 
