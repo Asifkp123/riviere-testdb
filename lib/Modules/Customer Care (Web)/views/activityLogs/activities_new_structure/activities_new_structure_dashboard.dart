@@ -2148,7 +2148,15 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           // Order Details Row
           Row(
             children: [
-              Expanded(child: _buildDetailItem('Delivery Date', activity.phoneOrderDeliveryDate)),
+              Expanded(
+                child: _buildDetailItem(
+                  'Delivery Date',
+                  outputDateFormat.format(
+                    DateTime.parse(activity.phoneOrderDeliveryDate),
+                  ),
+                ),
+              ),
+
               Expanded(child: _buildDetailItem('Payment Type', activity.paymentType)),
             ],
           ),
@@ -2459,7 +2467,17 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         // Fourth Row
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Delivery Day', activity.customerDeliveryDay)),
+            Expanded(
+              child: _buildDetailItem(
+                'Delivery Date',
+                outputDateFormat.format(
+                  DateTime.parse(activity.phoneOrderDeliveryDate),
+                ),
+              ),
+            ),
+
+
+
             Expanded(child: _buildDetailItem('DSR Bottles', activity.dsrBottles)),
             const Expanded(child: SizedBox()),
           ],
