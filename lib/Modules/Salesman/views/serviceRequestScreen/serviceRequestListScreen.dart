@@ -280,6 +280,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                       if (customerDetailsModel != null) {
                         print("customer id ........... ${customerDetailsModel.customerId}");
                         salesmanPro.fetchReturnProducts(myTicketModelSm.docId);
+                        salesmanPro.setReturnAccessoriesList(customerDetailsModel);
                         salesmanPro.notifyAgreementPdf(false);
                         callNext(ServiceAgreementForReturnProduct(addedById:addedById, addedByName:addedbyName,
                           addedByPhone:addedbyPhone, customerData: customerDetailsModel, taskId:myTicketModelSm.docId,), context);
