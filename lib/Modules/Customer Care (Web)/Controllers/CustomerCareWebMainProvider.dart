@@ -14936,6 +14936,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     await custRef.set({'previousRoutes': routes}, SetOptions(merge: true));
   }
 
+bool  _isShiftLocationLoading = false;
+
+  bool get isShiftLocationLoading => _isShiftLocationLoading;
+
+  set isShiftLocationLoading(bool val) {
+    _isShiftLocationLoading = val;
+    notifyListeners();
+  }
 
 
   Future<TicketResult> addShiftLocation(
@@ -14943,6 +14951,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       BuildContext context,
       String routeId,
       ) async {
+
+
+    isShiftLocationLoading = true;
+
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
@@ -15114,6 +15126,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
     clearCustomerMessage();
+    isShiftLocationLoading = false;
+
     return TicketResult(success: true, message: 'Added successfully');
   }
 
