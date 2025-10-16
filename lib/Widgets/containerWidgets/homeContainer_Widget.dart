@@ -106,7 +106,7 @@ class HomeContainer_Widget extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 8),
                 child: SizedBox(
-                  width: width/1.35,
+                  width: width*0.4,
                   child: Text_Widget(
                     text: items!.buildingName,
                     fontSize: font14,

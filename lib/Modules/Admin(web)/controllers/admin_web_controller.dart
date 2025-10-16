@@ -195,8 +195,7 @@ class AdminWebProvider with ChangeNotifier {
   print('Selected city: $city');
   selectedCityRegion = city;
 
-  fetchEnquiries(
-  'SAVED',
+  fetchInitialEnquiries(
    fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
     toEnquiryDate ?? DateTime.now(),
 
@@ -249,8 +248,7 @@ class AdminWebProvider with ChangeNotifier {
     toEnquiryDate = null;
     searchController.clear();
 
-    await fetchEnquiries(
-      'SAVED',
+    await fetchInitialEnquiries(
       DateTime.now().subtract(Duration(
           hours: DateTime.now().hour,
           minutes: DateTime.now().minute,
@@ -466,8 +464,7 @@ class AdminWebProvider with ChangeNotifier {
       await FirebaseFirestore.instance.collection('ENQUIRIES').doc(docID).update(dataToUpdate);
       print('Enquiry $docID updated successfully.');
       // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Enquiry updated successfully")));
-      providerweb.fetchEnquiries(
-        'SAVED',
+      providerweb.fetchInitialEnquiries(
         DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
         DateTime.now(),
       );
@@ -581,159 +578,354 @@ class AdminWebProvider with ChangeNotifier {
   }
 
 
-  Future<void> fetchEnquiries(String enquiryStatus, DateTime startDate, DateTime endDate) async {
-    print('fetchEnquiries called with status: $enquiryStatus, startDate: $startDate, endDate: $endDate, selectedCityRegion: $selectedCityRegion');
+  // Future<void> fetchEnquiries(String enquiryStatus, DateTime startDate, DateTime endDate) async {
+  //   print('fetchEnquiries called with status: $enquiryStatus, startDate: $startDate, endDate: $endDate, selectedCityRegion: $selectedCityRegion');
+  //
+  //   enquiryListLoaderOn();
+  //   print('Loader turned ON');
+  //
+  //   filteradminEnquiriesList.clear();
+  //   adminenquiriesList.clear();
+  //   enquiryStatusCount = 0;
+  //   print('Cleared enquiriesList, filterEnquiriesList, and reset enquiryStatusCount');
+  //
+  //   Query query; // Declare query outside the switch statement
+  //   print('Building Firestore query for status: $enquiryStatus');
+  //   switch (enquiryStatus) {
+  //     case "FOLLOW_UP":
+  //       query = db
+  //           .collection("ENQUIRIES")
+  //           .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+  //           .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate);
+  //       break;
+  //     case "SAVED":
+  //       query = db
+  //           .collection("ENQUIRIES")
+  //           .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+  //           .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate);
+  //       break;
+  //     case "CUSTOMERS":
+  //       query = db
+  //           .collection("CUSTOMERS")
+  //           .where("ENQUIRY_STATUS", isEqualTo: 'SALE')
+  //           .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate);
+  //       break;
+  //     default:
+  //       query = db
+  //           .collection("ENQUIRIES")
+  //           .where("ENQUIRY_STATUS", isEqualTo: "SALE")
+  //           .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("SALE_DATE", isLessThanOrEqualTo: endDate);
+  //       break;
+  //   }
+  //
+  //   // Apply region filter if not 'All'
+  //   if (selectedCityRegion != 'All') {
+  //     query = query.where("REGION", isEqualTo: selectedCityRegion);
+  //   }
+  //
+  //   try {
+  //     QuerySnapshot querySnapshot = await query.orderBy("FOLLOW_UP_DATE", descending: true).get();
+  //     print('Fetched enquiries: ${querySnapshot.docs.length} documents');
+  //
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       print('Processing ${querySnapshot.docs.length} documents');
+  //       for (var element in querySnapshot.docs) {
+  //         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+  //         DateTime enquiryDate = DateTime.now();
+  //         DateTime followUpDate = DateTime.now();
+  //         if (map['ENQUIRY_DATE'] != null) {
+  //           Timestamp timestamp = map['ENQUIRY_DATE'];
+  //           enquiryDate = timestamp.toDate();
+  //           print('Parsed ENQUIRY_DATE for doc ${element.id}: $enquiryDate');
+  //         }
+  //         if (map['FOLLOW_UP_DATE'] != null) {
+  //           Timestamp timestamp = map['FOLLOW_UP_DATE'];
+  //           followUpDate = timestamp.toDate();
+  //           print('Parsed FOLLOW_UP_DATE for doc ${element.id}: $followUpDate');
+  //         }
+  //         int bottleCount = 0;
+  //         if (enquiryStatus == "CUSTOMERS" || enquiryStatus == "SALE") {
+  //           bottleCount = map["DSR_BOTTLES"] ?? 0;
+  //           print('Set bottleCount for ${element.id} (CUSTOMERS/SALE): $bottleCount');
+  //         } else {
+  //           bottleCount = map["REQUIRED_BOTTLES"] ?? 0;
+  //           print('Set bottleCount for ${element.id} (non-CUSTOMERS/SALE): $bottleCount');
+  //         }
+  //         // Debug customerPhone
+  //         dynamic phoneData = map["CUSTOMER_PHONE"];
+  //         print('Raw customerPhone data for doc ${element.id}: $phoneData, Type: ${phoneData.runtimeType}');
+  //         List<String> customerPhone = _parseStringList(phoneData) ?? [];
+  //         print('Parsed customerPhone for doc ${element.id}: $customerPhone');
+  //
+  //         adminenquiriesList.add(AdminEnquiryModel(
+  //           element.id,
+  //           map["CUSTOMER_CATEGORY"] ?? "",
+  //           map["BUILDING_NAME"] ?? "",
+  //           map["BUILDING_ID"] ?? "",
+  //           map["CUSTOMER_NAME"] ?? "",
+  //           customerPhone, // Use the parsed list
+  //           map["CUSTOMER_ID"] ?? "",
+  //           map["ROUTE_NUMBER"] ?? "",
+  //           map["BUILDING_NUMBER"] ?? "",
+  //           map["BUILDING_LOCATION"] ?? "",
+  //           map["DND_STATUS"] ?? "",
+  //           map["RECENTLY_ADDED"] ?? "",
+  //           map["VACATION_STATUS"] ?? "",
+  //           map["ENQUIRY_STATUS"] ?? '',
+  //           map["FOLLOWUP_STATUS"] ?? '',
+  //           map["ROOM_NUMBER"] ?? '',
+  //           map["FLOOR"] ?? '',
+  //           bottleCount,
+  //           map["REQUIRED_BOTTLES"] ?? 0,
+  //           map["CUSTOMER_PRICE"] ?? 0,
+  //           enquiryDate,
+  //           followUpDate,
+  //           map["WHATSAPP_NUMBER"] ?? "",
+  //           map["DELIVERY_DAY"] ?? "",
+  //           map["EMAIL_ID"] ?? "",
+  //           map["LOCATION"] ?? "",
+  //           map["STREET_NAME"] ?? "",
+  //           map["MAIN_ROAD"] ?? "",
+  //           map["ADDED_BY_NAME"] ?? "",
+  //           "",
+  //           map["LATITUDE"] ?? "",
+  //           map["LONGITUDE"] ?? "",
+  //           map["ADDED_ADMIN_TYPE"] ?? "",
+  //           map["REGION"] ?? "",
+  //           map["LAND_MARK"] ?? "",
+  //           map["ADDED_BY_NAME"] ?? "",
+  //           map["REMARKS"] ?? "",map['CUSTOMER_STATUS']??""
+  //         ));
+  //         print('Added EnquiryModel for doc ${element.id} to enquiriesList');
+  //         print('REGION for doc ${element.id}: ${map["REGION"]}');
+  //       }
+  //
+  //       if (enquiryStatus == "FOLLOW_UP") {
+  //         filteradminEnquiriesList = adminenquiriesList.where((element) => element.followUpStatus == "NOT_VIEWED").toSet().toList();
+  //         followedUpadminEnquiriesList = adminenquiriesList.where((element) => element.followUpStatus == "VIEWED").toSet().toList();
+  //         print('Filtered FOLLOW_UP: ${filteradminEnquiriesList.length} NOT_VIEWED, ${followedUpadminEnquiriesList.length} VIEWED');
+  //       } else {
+  //         filteradminEnquiriesList = List<AdminEnquiryModel>.from(adminenquiriesList);
+  //         print('Copied ${filteradminEnquiriesList.length} items to filterEnquiriesList');
+  //       }
+  //       enquiryListLoaderOff();
+  //       print('Loader turned OFF');
+  //       notifyListeners();
+  //     } else {
+  //       print('No documents found for query');
+  //       filteradminEnquiriesList.clear();
+  //       adminenquiriesList.clear();
+  //       enquiryListLoaderOff();
+  //       print('Cleared lists and turned loader OFF');
+  //       notifyListeners();
+  //     }
+  //   } catch (e) {
+  //     print('Error fetching enquiries: $e');
+  //     filteradminEnquiriesList.clear();
+  //     adminenquiriesList.clear();
+  //     enquiryListLoaderOff();
+  //     notifyListeners();
+  //   }
+  // }
 
-    enquiryListLoaderOn();
-    print('Loader turned ON');
 
-    filteradminEnquiriesList.clear();
-    adminenquiriesList.clear();
-    enquiryStatusCount = 0;
-    print('Cleared enquiriesList, filterEnquiriesList, and reset enquiryStatusCount');
+  List<List<DocumentSnapshot>> enquiryPages = [];
+  int enquiryCurrentPageIndex = 0;
+  DocumentSnapshot? lastEnquiryDocument;
+  int enquiryDocCount = 0;
+  final int enquiryPageSize = 2;
 
-    Query query; // Declare query outside the switch statement
-    print('Building Firestore query for status: $enquiryStatus');
-    switch (enquiryStatus) {
-      case "FOLLOW_UP":
-        query = db
-            .collection("ENQUIRIES")
-            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
-            .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate);
-        break;
-      case "SAVED":
-        query = db
-            .collection("ENQUIRIES")
-            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
-            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate);
-        break;
-      case "CUSTOMERS":
-        query = db
-            .collection("CUSTOMERS")
-            .where("ENQUIRY_STATUS", isEqualTo: 'SALE')
-            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate);
-        break;
-      default:
-        query = db
-            .collection("ENQUIRIES")
-            .where("ENQUIRY_STATUS", isEqualTo: "SALE")
-            .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("SALE_DATE", isLessThanOrEqualTo: endDate);
-        break;
-    }
+  bool isLoadingEnquiries = false;
 
-    // Apply region filter if not 'All'
-    if (selectedCityRegion != 'All') {
-      query = query.where("REGION", isEqualTo: selectedCityRegion);
-    }
+  Future<void> fetchInitialEnquiries(
+      DateTime startDate,
+      DateTime endDate,
+      ) async {
+    isLoadingEnquiries = true;
+    notifyListeners();
 
     try {
-      QuerySnapshot querySnapshot = await query.orderBy("FOLLOW_UP_DATE", descending: true).get();
-      print('Fetched enquiries: ${querySnapshot.docs.length} documents');
+      Query  query = db
+          .collection("ENQUIRIES")
+          .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+          .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("ENQUIRY_DATE", descending: true);
 
-      if (querySnapshot.docs.isNotEmpty) {
-        print('Processing ${querySnapshot.docs.length} documents');
-        for (var element in querySnapshot.docs) {
-          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-          DateTime enquiryDate = DateTime.now();
-          DateTime followUpDate = DateTime.now();
-          if (map['ENQUIRY_DATE'] != null) {
-            Timestamp timestamp = map['ENQUIRY_DATE'];
-            enquiryDate = timestamp.toDate();
-            print('Parsed ENQUIRY_DATE for doc ${element.id}: $enquiryDate');
-          }
-          if (map['FOLLOW_UP_DATE'] != null) {
-            Timestamp timestamp = map['FOLLOW_UP_DATE'];
-            followUpDate = timestamp.toDate();
-            print('Parsed FOLLOW_UP_DATE for doc ${element.id}: $followUpDate');
-          }
-          int bottleCount = 0;
-          if (enquiryStatus == "CUSTOMERS" || enquiryStatus == "SALE") {
-            bottleCount = map["DSR_BOTTLES"] ?? 0;
-            print('Set bottleCount for ${element.id} (CUSTOMERS/SALE): $bottleCount');
-          } else {
-            bottleCount = map["REQUIRED_BOTTLES"] ?? 0;
-            print('Set bottleCount for ${element.id} (non-CUSTOMERS/SALE): $bottleCount');
-          }
-          // Debug customerPhone
-          dynamic phoneData = map["CUSTOMER_PHONE"];
-          print('Raw customerPhone data for doc ${element.id}: $phoneData, Type: ${phoneData.runtimeType}');
-          List<String> customerPhone = _parseStringList(phoneData) ?? [];
-          print('Parsed customerPhone for doc ${element.id}: $customerPhone');
+      Query<Map<String, dynamic>> countQuery;
 
-          adminenquiriesList.add(AdminEnquiryModel(
-            element.id,
-            map["CUSTOMER_CATEGORY"] ?? "",
-            map["BUILDING_NAME"] ?? "",
-            map["BUILDING_ID"] ?? "",
-            map["CUSTOMER_NAME"] ?? "",
-            customerPhone, // Use the parsed list
-            map["CUSTOMER_ID"] ?? "",
-            map["ROUTE_NUMBER"] ?? "",
-            map["BUILDING_NUMBER"] ?? "",
-            map["BUILDING_LOCATION"] ?? "",
-            map["DND_STATUS"] ?? "",
-            map["RECENTLY_ADDED"] ?? "",
-            map["VACATION_STATUS"] ?? "",
-            map["ENQUIRY_STATUS"] ?? '',
-            map["FOLLOWUP_STATUS"] ?? '',
-            map["ROOM_NUMBER"] ?? '',
-            map["FLOOR"] ?? '',
-            bottleCount,
-            map["REQUIRED_BOTTLES"] ?? 0,
-            map["CUSTOMER_PRICE"] ?? 0,
-            enquiryDate,
-            followUpDate,
-            map["WHATSAPP_NUMBER"] ?? "",
-            map["DELIVERY_DAY"] ?? "",
-            map["EMAIL_ID"] ?? "",
-            map["LOCATION"] ?? "",
-            map["STREET_NAME"] ?? "",
-            map["MAIN_ROAD"] ?? "",
-            map["ADDED_BY_NAME"] ?? "",
-            "",
-            map["LATITUDE"] ?? "",
-            map["LONGITUDE"] ?? "",
-            map["ADDED_ADMIN_TYPE"] ?? "",
-            map["REGION"] ?? "",
-            map["LAND_MARK"] ?? "",
-            map["ADDED_BY_NAME"] ?? "",
-            map["REMARKS"] ?? "",map['CUSTOMER_STATUS']??""
-          ));
-          print('Added EnquiryModel for doc ${element.id} to enquiriesList');
-          print('REGION for doc ${element.id}: ${map["REGION"]}');
-        }
+      countQuery = query as Query<Map<String, dynamic>>;
 
-        if (enquiryStatus == "FOLLOW_UP") {
-          filteradminEnquiriesList = adminenquiriesList.where((element) => element.followUpStatus == "NOT_VIEWED").toSet().toList();
-          followedUpadminEnquiriesList = adminenquiriesList.where((element) => element.followUpStatus == "VIEWED").toSet().toList();
-          print('Filtered FOLLOW_UP: ${filteradminEnquiriesList.length} NOT_VIEWED, ${followedUpadminEnquiriesList.length} VIEWED');
-        } else {
-          filteradminEnquiriesList = List<AdminEnquiryModel>.from(adminenquiriesList);
-          print('Copied ${filteradminEnquiriesList.length} items to filterEnquiriesList');
-        }
-        enquiryListLoaderOff();
-        print('Loader turned OFF');
-        notifyListeners();
-      } else {
-        print('No documents found for query');
-        filteradminEnquiriesList.clear();
-        adminenquiriesList.clear();
-        enquiryListLoaderOff();
-        print('Cleared lists and turned loader OFF');
-        notifyListeners();
+      if (selectedCityRegion != 'All') {
+        query = query.where("REGION", isEqualTo: selectedCityRegion);
+        countQuery = countQuery.where("REGION", isEqualTo: selectedCityRegion);
       }
+
+      query = query.limit(enquiryPageSize);
+
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        enquiryPages = [snapshot.docs];
+        enquiryCurrentPageIndex = 0;
+        lastEnquiryDocument = snapshot.docs.last;
+        processEnquiryDocs(snapshot.docs,);
+      } else {
+        adminenquiriesList.clear();
+        filteradminEnquiriesList.clear();
+      }
+
+      final countSnapshot = await countQuery.count().get();
+      enquiryDocCount = countSnapshot.count!;
     } catch (e) {
-      print('Error fetching enquiries: $e');
-      filteradminEnquiriesList.clear();
-      adminenquiriesList.clear();
-      enquiryListLoaderOff();
+      debugPrint("❌ Error fetching initial enquiries: $e");
+    } finally {
+      isLoadingEnquiries = false;
       notifyListeners();
     }
   }
+
+  Future<void> fetchNextEnquiries(
+      DateTime startDate,
+      DateTime endDate,
+      ) async {
+    if (lastEnquiryDocument == null && enquiryPages.isNotEmpty) return;
+
+    isLoadingEnquiries = true;
+    notifyListeners();
+
+    try {
+      Query  query = db
+          .collection("ENQUIRIES")
+          .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+          .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("ENQUIRY_DATE", descending: true);
+
+
+      if (selectedCityRegion != 'All') {
+        query = query.where("REGION", isEqualTo: selectedCityRegion);
+      }
+
+      query = query
+          .startAfterDocument(lastEnquiryDocument!)
+          .limit(enquiryPageSize);
+
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        enquiryPages.add(snapshot.docs);
+        lastEnquiryDocument = snapshot.docs.last;
+      }
+    } catch (e) {
+      debugPrint("❌ Error fetching next enquiries: $e");
+    } finally {
+      isLoadingEnquiries = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchEnquiriesAtPage(
+      int pageIndex,
+      DateTime startDate,
+      DateTime endDate,
+      ) async {
+    if (pageIndex < 0 || pageIndex >= (enquiryDocCount / enquiryPageSize).ceil()) {
+      return;
+    }
+
+    isLoadingEnquiries = true;
+    notifyListeners();
+
+    if (pageIndex < enquiryPages.length) {
+      enquiryCurrentPageIndex = pageIndex;
+      processEnquiryDocs(enquiryPages[pageIndex],);
+      isLoadingEnquiries = false;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      for (int i = enquiryPages.length; i <= pageIndex; i++) {
+        await fetchNextEnquiries( startDate, endDate);
+      }
+
+      if (pageIndex < enquiryPages.length) {
+        enquiryCurrentPageIndex = pageIndex;
+        processEnquiryDocs(enquiryPages[pageIndex]);
+      }
+    } catch (e) {
+      debugPrint("❌ Error paginating enquiries: $e");
+    } finally {
+      isLoadingEnquiries = false;
+      notifyListeners();
+    }
+  }
+
+  void processEnquiryDocs(List<DocumentSnapshot> docs) {
+    adminenquiriesList.clear();
+    filteradminEnquiriesList.clear();
+
+    for (final element in docs) {
+      final map = element.data() as Map<String, dynamic>;
+      DateTime enquiryDate = (map['ENQUIRY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
+      DateTime followUpDate = (map['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
+
+      final int bottleCount = map["REQUIRED_BOTTLES"] ?? 0;
+
+      final dynamic phoneData = map["CUSTOMER_PHONE"];
+      final List<String> customerPhone = _parseStringList(phoneData) ?? [];
+
+      adminenquiriesList.add(AdminEnquiryModel(
+        element.id,
+        map["CUSTOMER_CATEGORY"] ?? "",
+        map["BUILDING_NAME"] ?? "",
+        map["BUILDING_ID"] ?? "",
+        map["CUSTOMER_NAME"] ?? "",
+        customerPhone,
+        map["CUSTOMER_ID"] ?? "",
+        map["ROUTE_NUMBER"] ?? "",
+        map["BUILDING_NUMBER"] ?? "",
+        map["BUILDING_LOCATION"] ?? "",
+        map["DND_STATUS"] ?? "",
+        map["RECENTLY_ADDED"] ?? "",
+        map["VACATION_STATUS"] ?? "",
+        map["ENQUIRY_STATUS"] ?? '',
+        map["FOLLOWUP_STATUS"] ?? '',
+        map["ROOM_NUMBER"] ?? '',
+        map["FLOOR"] ?? '',
+        bottleCount,
+        map["REQUIRED_BOTTLES"] ?? 0,
+        map["CUSTOMER_PRICE"] ?? 0,
+        enquiryDate,
+        followUpDate,
+        map["WHATSAPP_NUMBER"] ?? "",
+        map["DELIVERY_DAY"] ?? "",
+        map["EMAIL_ID"] ?? "",
+        map["LOCATION"] ?? "",
+        map["STREET_NAME"] ?? "",
+        map["MAIN_ROAD"] ?? "",
+        map["ADDED_BY_NAME"] ?? "",
+        "",
+        map["LATITUDE"] ?? "",
+        map["LONGITUDE"] ?? "",
+        map["ADDED_ADMIN_TYPE"] ?? "",
+        map["REGION"] ?? "",
+        map["LAND_MARK"] ?? "",
+        map["ADDED_BY_NAME"] ?? "",
+        map["REMARKS"] ?? "",
+        map['CUSTOMER_STATUS'] ?? "",
+      ));
+    }
+    filteradminEnquiriesList = List.from(adminenquiriesList);
+
+    notifyListeners();
+  }
+
 
   // Add methods to manage fromDate and toDate
   void selectFromDate(BuildContext context) async {
@@ -762,8 +954,7 @@ class AdminWebProvider with ChangeNotifier {
 
       notifyListeners();
 
-      fetchEnquiries(
-        'SAVED',
+      fetchInitialEnquiries(
         fromEnquiryDate!,
         toEnquiryDate!,
       );
@@ -788,8 +979,7 @@ class AdminWebProvider with ChangeNotifier {
       }
       toEnquiryDate = picked;
       notifyListeners();
-      fetchEnquiries(
-        'SAVED',
+      fetchInitialEnquiries(
         fromEnquiryDate ?? DateTime.now(),
         toEnquiryDate!,
       );

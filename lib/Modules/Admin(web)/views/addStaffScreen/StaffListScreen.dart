@@ -28,18 +28,9 @@ class StaffListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
-    final adminValue = Provider.of<AdminProvider>(context);
+    final adminValue = Provider.of<AdminProvider>(context,listen: false);
     final width = MediaQuery.of(context).size.width;
-    // WidgetsBinding.instance.addPostFrameCallback((_) async {
-    //   final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-    //
-    //   if (adminProvider.addStaffDetailsList.isEmpty) {
-    //     adminProvider.setSelectedStaffRole("All");
-    //     adminProvider.setSelectedRegion("All");
-    //     await adminProvider.fetchStaffDetails(); // no filters = total base count
-    //   }
-    // });
+
 
     return Consumer<AdminProvider>(builder: (
       context1,
@@ -48,7 +39,7 @@ class StaffListPage extends StatelessWidget {
     ) {
       return Container(
         height: double.infinity,
-        padding: EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           color: whiteFFFF,
           boxShadow: [
@@ -56,7 +47,7 @@ class StaffListPage extends StatelessWidget {
               color: Colors.grey.withOpacity(0.5),
               spreadRadius: 1,
               blurRadius: 2,
-              offset: Offset(0, 3), // changes position of shadow
+              offset: const Offset(0, 3),
             ),
           ],
         ),
@@ -65,7 +56,7 @@ class StaffListPage extends StatelessWidget {
           mainAxisSize: MainAxisSize.max,
           children: [
             Container(
-              padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
               decoration: BoxDecoration(
                 color: whiteFFFF,
                 boxShadow: [
@@ -244,6 +235,7 @@ class StaffListPage extends StatelessWidget {
                     fontSize: 19,
                     fontweight: wt500,
                     onPressed: () {
+                      staffValue.isStaffLoading=false;
                       callNext(AddStaffPage(), context);
                       staffValue.handleAddNewStaff(context);
                     },
@@ -418,36 +410,55 @@ class StaffListPage extends StatelessWidget {
                     borderColor: Colors.transparent,
                     borderRadius: 8,
                     items: statusItems,
-                    onItemSelected: (item) {
-                      // Debug print statusItems and item
-                      print('statusItems: ${statusItems.map((i) => i.toString()).toList()}');
-                      print('Selected item: $item, item.runtimeType: ${item.runtimeType}');
+                    // onItemSelected: (item) {
+                    //   // Debug print statusItems and item
+                    //   print('statusItems: ${statusItems.map((i) => i.toString()).toList()}');
+                    //   print('Selected item: $item, item.runtimeType: ${item.runtimeType}');
+                    //
+                    //   // Get the index of the selected item
+                    //   int index = statusItems.indexOf(item);
+                    //
+                    //   // Debug print with timestamp
+                    //   print('onItemSelected called: item=$item, index=$index, '
+                    //       'timestamp=${DateTime.now()}, currentSelectedIndex=${adminValue.selectedIndex}');
+                    //
+                    //   // Only proceed if the selected index has changed
+                    //   if (adminValue.selectedIndex != index) {
+                    //     // Update the selected index in the controller
+                    //     adminValue.setSelectedIndex(index);
+                    //
+                    //     // Handle filter selection
+                    //     if (item.toString().contains('Active') || item.name == 'Active') {
+                    //       print('active clicked');
+                    //       adminValue.getFilteredStaffList(adminValue.filteredStaffList, true, index);
+                    //     } else if (item.toString().contains('Vacation') || item.name == 'Vacation') {
+                    //       print('vacationclicked0');
+                    //       adminValue.getFilteredStaffList(adminValue.filteredStaffList, false, index);
+                    //     } else {
+                    //       print('Unexpected item name: $item');
+                    //     }
+                    //   } else {
+                    //     print('Skipping redundant call for index=$index');
+                    //   }
+                    // },
+      onItemSelected: (item) {
+      int index = statusItems.indexOf(item);
 
-                      // Get the index of the selected item
-                      int index = statusItems.indexOf(item);
+      if (adminValue.selectedIndex != index) {
+      adminValue.setSelectedStaffIndex(index);
 
-                      // Debug print with timestamp
-                      print('onItemSelected called: item=$item, index=$index, '
-                          'timestamp=${DateTime.now()}, currentSelectedIndex=${adminValue.selectedIndex}');
+      adminValue.setActiveVaction(item.name);
+      print(adminValue.selectedStaffRole);
+      print(adminValue.selectedRegionId);
+      print(adminValue.selectedStatuss);
+      print("adminValue.selectedStatuss");
 
-                      // Only proceed if the selected index has changed
-                      if (adminValue.selectedIndex != index) {
-                        // Update the selected index in the controller
-                        adminValue.setSelectedIndex(index);
+      } else {
+      print('Skipping redundant call for index=$index');
+      }
 
-                        // Handle filter selection
-                        if (item.toString().contains('Active') || item.name == 'Active') {
-                          print('active clicked');
-                          adminValue.getFilteredStaffList(adminValue.filteredStaffList, true, index);
-                        } else if (item.toString().contains('Vacation') || item.name == 'Vacation') {
-                          print('vacationclicked0');
-                          adminValue.getFilteredStaffList(adminValue.filteredStaffList, false, index);
-                        } else {
-                          print('Unexpected item name: $item');
-                        }
-                      } else {
-                        print('Skipping redundant call for index=$index');
-                      }
+
+
                     },
                     isStatusFilter: true,
                   ),
@@ -508,8 +519,6 @@ class StaffListPage extends StatelessWidget {
               child: Consumer<AdminProvider>(
                 builder: (context, adminPro, _) {
                   final paginatedRoutes = adminPro.filteredStaffList;
-                  // final staffList = adminPro.filteredStaffList;
-                  final totalPages = adminPro.getTotalPages();
 
                   if (adminPro.isStaffLoading) {
                     return const Center(child: CircularProgressIndicator());
@@ -891,31 +900,118 @@ class StaffListPage extends StatelessWidget {
                 },
               ),
             ),
-            if (adminValue.getTotalStaffPages() > 1)
-              Container(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    ElevatedButton(
-                      onPressed: adminValue.canGoToPreviousStaffPage()
-                          ? () => adminValue.goToPreviousStaffPage()
-                          : null,
-                      child: const Text('Previous'),
-                    ),
-                    Text(
-                      'Page ${adminValue.staffCurrentPageIndex + 1} of ${adminValue.getTotalStaffPages()}',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    ElevatedButton(
-                      onPressed: adminValue.canGoToNextStaffPage()
-                          ? () => adminValue.goToNextStaffPage()
-                          : null,
-                      child: const Text('Next'),
-                    ),
-                  ],
-                ),
-              ),
+            Consumer<AdminProvider>(
+              builder: (context, va, _) {
+                if(va.staffDocCount <= 0){
+                  return SizedBox();
+                }
+                int totalPages = (va.staffDocCount / va.staffPageSize).ceil();
+                if (totalPages < 1) totalPages = 1;
+                int startPage = (va.staffCurrentPageIndex - 4).clamp(1, totalPages);
+                int endPage = (startPage + 9).clamp(startPage, totalPages);
+
+                return Container(
+                  width: width,
+                  height:60,
+                  padding: EdgeInsets.only(left: width / 185),
+                  decoration: BoxDecoration(
+                    color: clFFFFFF,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        offset: const Offset(0, -4),
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      SizedBox(width: width / 10),
+                      Row(
+                        children: [
+                          SizedBox(
+                            height: width / 50,
+                            width: width / 50,
+                            child: ElevatedButton(
+                              onPressed: va.isStaffLoading || va.staffCurrentPageIndex <= 0
+                                  ? null
+                                  : () => va.fetchStaffAtPage(va.staffCurrentPageIndex - 1),
+                              style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
+                              child: Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                color: cl000000,
+                                size: width / 142.51,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          if (va.isStaffLoading)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 20),
+                              child: SizedBox(
+                                width: 25,
+                                height: 25,
+                                child: CircularProgressIndicator(),
+                              ),
+                            )
+                          else
+                            Row(
+                              children: [
+                                for (int i = startPage; i <= endPage; i++)
+                                  InkWell(
+                                    onTap: () => va.fetchStaffAtPage(i - 1),
+                                    child: Container(
+                                      margin: EdgeInsets.symmetric(horizontal: width / 350),
+                                      padding: EdgeInsets.all(width / 220),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          strokeAlign: 0.5,
+                                          color: va.staffCurrentPageIndex + 1 == i
+                                              ? grey5454
+                                              : Colors.transparent,
+                                          width: 0.5,
+                                        ),
+                                        borderRadius: BorderRadius.circular(5.0),
+                                      ),
+                                      child: Text(
+                                        '$i',
+                                        style: TextStyle(
+                                          color: va.staffCurrentPageIndex + 1 == i ? cl000000 : grey5454,
+                                          fontSize: width / 125,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          const SizedBox(width: 10),
+                          SizedBox(
+                            height: width / 50,
+                            width: width / 50,
+                            child: ElevatedButton(
+                              onPressed: va.isStaffLoading ||
+                                  (va.staffCurrentPageIndex + 1) >= totalPages
+                                  ? null
+                                  : () => va.fetchStaffAtPage(va.staffCurrentPageIndex + 1),
+                              style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
+                              child: Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                color: cl000000,
+                                size: width / 142.51,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(width: width / 10),
+                    ],
+                  ),
+                );
+              },
+            )
       // adminValue.isLoadingRoutes?SizedBox():staffPaginationRow(context, adminValue,),
 
             // getContentForEmployee(context)
@@ -927,103 +1023,8 @@ class StaffListPage extends StatelessWidget {
 
 
 
-  Widget getContentForEmployee(
-    BuildContext context,
-  ) {
-    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
-    switch (provider.selectedEmployee) {
-      case 'All':
-        return TabScreen();
-      case 'Salesman':
-        return TabScreen();
-
-      case 'Driver':
-        return TabScreen();
-
-      case 'Store Operator':
-        return TabScreen();
-
-      case 'Casher':
-        return TabScreen();
-
-      case 'Head Cashier':
-        return TabScreen();
-
-      case 'Finance Manager':
-        return TabScreen();
-
-      case 'Sales Manager':
-        return TabScreen();
-
-      case 'CC Manager':
-        return TabScreen();
-
-      case 'Store Manager':
-        return TabScreen();
-
-      case 'CC Agent':
-        return TabScreen();
-
-      case 'Branch Manager':
-        return TabScreen();
-
-      case 'Sales Executive':
-        return TabScreen();
-
-      case 'General Manager':
-        return TabScreen();
-
-      default:
-        return SizedBox();
-    }
-  }
 }
 
-class NotificationCard extends StatelessWidget {
-  const NotificationCard(
-      {super.key,
-      required this.description,
-      required this.notificationTitle,
-      required this.datetime});
-  final String description;
-  final String notificationTitle;
-  final String datetime;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(16),
-      decoration: BoxDecoration(boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.1), // Shadow color
-          spreadRadius: 2, // Spread radius
-          blurRadius: 5, // Blur radius
-          offset: Offset(0, 1), // Changes the position of the shadow
-        ),
-      ], color: Colors.white, borderRadius: BorderRadius.circular(8)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text_Widget(
-            text: notificationTitle,
-            fontSize: 14,
-            fontweight: wt700,
-          ),
-          Text_Widget(
-            text: description,
-            fontSize: 14,
-            fontweight: wt500,
-          ),
-          Text_Widget(
-            text: datetime,
-            fontSize: 12,
-            fontweight: wt400,
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 Widget buildTextField(
     String label, String hint, TextEditingController controller) {
@@ -1062,303 +1063,50 @@ Widget buildTextField(
     ],
   );
 }
-Widget _buildRoleTab({
-  required String title,
-  required bool isSelected,
-  required int count,
-  required VoidCallback onTap,
-}) {
-  return Padding(
-    padding: const EdgeInsets.only(right: 8),
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(
-            color: isSelected ? blue3F9D : Colors.grey,
-            width: 1,
-          ),
-          color: isSelected ? blue3F9D : Colors.white,
-        ),
-        child: Row(
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                color: isSelected ? Colors.white : Colors.black,
-              ),
-            ),
-            if (isSelected && count > 0) // ✅ Only show count when selected and > 0
-              Container(
-                margin: const EdgeInsets.only(left: 10),
-                padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Text(
-                  count.toString(),
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-// Widget staffPaginationRow(
-//     BuildContext context,
-//     AdminProvider adminProvider,
-//     ) {
-//   final totalPages = adminProvider.getTotalStaffPages();
-//   final currentPage = adminProvider.staffCurrentPageIndex;
-//
-//   // Resolve current regionId and staffRole
-//   final selectedRegionId = adminProvider.selectedRegion.isNotEmpty
-//       ? adminProvider.getRegionIdByName(adminProvider.selectedRegion)
-//       : null;
-//
-//   final selectedRole = adminProvider.selectedStaffRole == "All"
-//       ? null
-//       : adminProvider.selectedStaffRole;
-//
-//   return Row(
-//     mainAxisAlignment: MainAxisAlignment.center,
-//     children: [
-//       // First Page
-//       _buildPageButton(
-//         icon: Icons.first_page,
-//         onPressed: currentPage > 0
-//             ? () => adminProvider.fetchStaffPageAt(
-//           0,
-//           regionId: selectedRegionId,
-//           staffRole: selectedRole,
-//         )
-//             : null,
-//         isSelected: false,
-//       ),
-//
-//       // Previous Page
-//       _buildPageButton(
-//         icon: Icons.arrow_back,
-//         onPressed: adminProvider.canGoToPreviousStaffPage()
-//             ? () => adminProvider.goToPreviousStaffPage(
-//           regionId: selectedRegionId,
-//           staffRole: selectedRole,
-//         )
-//             : null,
-//         isSelected: false,
-//       ),
-//
-//       // Page Number Buttons
-//       for (int i = 0; i < totalPages; i++)
-//         _buildPageButton(
-//           text: "${i + 1}",
-//           isSelected: i == currentPage,
-//           onPressed: () => adminProvider.fetchStaffPageAt(
-//             i,
-//             regionId: selectedRegionId,
-//             staffRole: selectedRole,
-//           ),
-//         ),
-//
-//       // Next Page
-//       _buildPageButton(
-//         icon: Icons.arrow_forward,
-//         onPressed: adminProvider.canGoToNextStaffPage()
-//             ? () => adminProvider.goToNextStaffPage(
-//           regionId: selectedRegionId,
-//           staffRole: selectedRole,
-//         )
-//             : null,
-//         isSelected: false,
-//       ),
-//
-//       // Last Page
-//       _buildPageButton(
-//         icon: Icons.last_page,
-//         onPressed: currentPage < totalPages - 1
-//             ? () => adminProvider.fetchStaffPageAt(
-//           totalPages - 1,
-//           regionId: selectedRegionId,
-//           staffRole: selectedRole,
-//         )
-//             : null,
-//         isSelected: false,
-//       ),
-//     ],
-//   );
-// }
-Widget _buildPageButton({
-  String? text,
-  IconData? icon,
-  bool isSelected = false,
-  VoidCallback? onPressed,
-}) {
-  print('Building page button: text=$text, isSelected=$isSelected');
-  return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 4.0),
-    child: GestureDetector(
-      onTap: onPressed,
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: isSelected ? blue3F9D : whiteFFFF,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: grey9B9B),
-        ),
-        child: Center(
-          child: text != null
-              ? Text_Widget(
-            text: text,
-            fontSize: 16,
-            fontweight: FontWeight.w500,
-            color: isSelected ? whiteFFFF : black1111,
-          )
-              : Icon(
-            icon,
-            color: isSelected ? whiteFFFF : black1111,
-            size: 24,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-Widget _buildRegionTab({
-  required BuildContext context,
-  required String regionName,
-  required int count,
-  required bool isSelected,
-  required AdminProvider staffDetails,
-}) {
-  final dashProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
-  final selectedJobRole = dashProvider.selectedEmployee;
-
-  return Padding(
-    padding: const EdgeInsets.only(right: 8),
-    child: GestureDetector(
-      onTap: () async {
-        // Set region and fetch paginated data based on region + role
-        staffDetails.setSelectedRegion(regionName == "All" ? "" : regionName);
-        await staffDetails.fetchStaffDetails(
-          regionId: regionName == "All" ? null : staffDetails.getRegionIdByName(regionName),
-          staffRole: selectedJobRole == "All" ? null : selectedJobRole,
-        );
-      },
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(
-            color: isSelected ? blue3F9D : Colors.grey,
-            width: 1,
-          ),
-          color: isSelected ? blue3F9D : Colors.white,
-        ),
-        child: Center(
-          child: Row(
-            children: [
-              Text(
-                regionName,
-                style: TextStyle(
-                  color: isSelected ? Colors.white : Colors.black,
-                ),
-              ),
-              if (isSelected)
-                Container(
-                  margin: EdgeInsets.only(left: 10),
-                  decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  padding: EdgeInsets.symmetric(vertical: 3, horizontal: 8),
-                  child: Center(
-                    child: Text(
-                      count.toString(),
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
 
 Widget buildStaffRoleFilters() {
   return Consumer<AdminProvider>(
     builder: (context, provider, child) {
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            // "All" tab for staff roles - show count based on current region filter
-            _buildFilterChip(
-              label: provider.selectedStaffRole == 'All'
-                  ? 'All (${provider.getCurrentFilteredStaffCount()})' // Use filtered count, not total
-                  : 'All',
-              isSelected: provider.selectedStaffRole == 'All',
-              onTap: () => provider.onFilterChanged(newStaffRole: 'All'),
-            ),
-            const SizedBox(width: 8),
-            // Individual staff role tabs
-            ...provider.availableStaffRoles
-                .where((role) => role != 'All')
-                .map((role) => Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: _buildFilterChip(
-                label: provider.selectedStaffRole == role
-                    ? '$role (${provider.getStaffRoleCount(role)})'
-                    : role,
-                isSelected: provider.selectedStaffRole == role,
-                onTap: () => provider.onFilterChanged(newStaffRole: role),
-              ),
-            )).toList(),
-          ],
-        ),
-      );
-    },
-  );
-}
-Widget buildStaffRoleFiltersold() {
-  return Consumer<AdminProvider>(
-    builder: (context, provider, child) {
+      final roles = provider.jobRoles;
+
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
             // "All" tab for staff roles
             _buildFilterChip(
-              label: 'All (${provider.staffDocCount})', // Always show total count regardless of filter
+              label: provider.selectedStaffRole == 'All'
+                  // ? 'All (${provider.getCurrentFilteredStaffCounts()})'
+                  ? 'All'
+                  : 'All',
               isSelected: provider.selectedStaffRole == 'All',
               onTap: () => provider.onFilterChanged(newStaffRole: 'All'),
             ),
             const SizedBox(width: 8),
-            // Individual staff role tabs (excluding 'All' if it exists in the list)
-            ...provider.availableStaffRoles
-                .where((role) => role != 'All') // Filter out 'All' to prevent duplication
+
+            ...roles
+                .where((role) => role != 'All')
                 .map((role) => Padding(
               padding: const EdgeInsets.only(right: 8),
               child: _buildFilterChip(
-                label: '$role (${provider.getStaffRoleCount(role)})',
+                label: provider.selectedStaffRole == role
+                    // ? '$role (${provider.getStaffRoleCount(role)})'
+                    ? '$role '
+                    : role,
                 isSelected: provider.selectedStaffRole == role,
-                onTap: () => provider.onFilterChanged(newStaffRole: role),
+                onTap: () =>
+                    provider.onFilterChanged(newStaffRole: role),
               ),
-            )).toList(),
+            ))
+                ,
           ],
         ),
       );
     },
   );
 }
+
+
 Widget _buildFilterChip({
   required String label,
   required bool isSelected,
@@ -1389,48 +1137,55 @@ Widget _buildFilterChip({
 Widget buildRegionFilters() {
   return Consumer<AdminProvider>(
     builder: (context, provider, child) {
+      final selectedRegion = provider.selectedRegionName;
+
+      // Filter out the item that is exactly "Region"
+      final regions = provider.regionListForRepost.isNotEmpty
+          ? ['All', ...provider.regionListForRepost.where((r) => r != 'All' && r != 'Region')]
+          : ['All']; // Ensure 'All' is always present
+
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: const BoxDecoration(color: whiteFFFF),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // "All" tab for regions - show count only when selected
-              _buildFilterChip(
-                label: provider.selectedRegionIds.isEmpty
-                    ? 'All (${provider.staffDocCount})'
-                    : 'All',
-                isSelected: provider.selectedRegionIds.isEmpty,
-                onTap: () => provider.onFilterChanged(newRegionId: ''),
-              ),
-              const SizedBox(width: 8),
-              // Individual region tabs - show count only when selected
-              ...provider.regionModelList.map((region) => Padding(
+            children: regions.map((regionName) {
+              final isSelected = selectedRegion == regionName;
+
+              // Display label
+              final label = isSelected && regionName != 'All'
+                  // ? '$regionName (${provider.getRegionCount(regionName)})'
+                  ? '$regionName '
+                  : regionName == 'All'
+                  // ? 'All (${provider.getCurrentFilteredStaffCounts()})'
+                  ? 'All'
+                  : regionName;
+
+              return Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: _buildFilterChip(
-                  label: provider.selectedRegionIds == region.regionId
-                      // ? '${region.regionName} (${provider.filteredStaffList.where((staff) => staff.staffRegion == region.regionName).length})'
-                      ? '${region.regionName} (${provider.getRegionCount(region.regionId)})'
-                      : region.regionName,
-                  isSelected: provider.selectedRegionIds == region.regionId,
-                  onTap: () => provider.onFilterChanged(newRegionId: region.regionId),
+                  label: label,
+                  isSelected: isSelected,
+                  onTap: () {
+                    provider.setSelectedRegion(regionName);
+                    provider.onFilterChanged(
+                      newRegionId: regionName == 'All' ? '' : regionName,
+                    );
+                  },
                 ),
-              )).toList(),
-            ],
+              );
+            }).toList(),
           ),
         ),
       );
     },
   );
 }
-String _getRegionName(String regionId) {
-  // You might want to maintain a map of region IDs to names
-  // or fetch this information from your database
-  return regionId; // Replace with actual region name logic
-}
+
+
+
+
 
 
 

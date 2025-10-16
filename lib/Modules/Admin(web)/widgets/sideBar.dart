@@ -52,7 +52,7 @@ class SidebarForAdmin extends StatelessWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(
+                const CircleAvatar(
                   radius: 20,
                   backgroundColor: Colors.white,
                   backgroundImage: AssetImage('assets/person.png'),
@@ -83,9 +83,8 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 0,
               onTap: () {
                 sidebarProvider.setSelectedIndex(0);
-                if (!adminWebProvider.isenquiryListLoading) {
-                  adminWebProvider.fetchEnquiries(
-                    'SAVED',
+                if (!adminWebProvider.isLoadingEnquiries) {
+                  adminWebProvider.fetchInitialEnquiries(
                     DateTime.now().subtract(Duration(
                       hours: DateTime.now().hour,
                       minutes: DateTime.now().minute,
@@ -123,9 +122,9 @@ class SidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(3);
                 adminProvider.setSelectedIndex(0);
-                adminProvider.fetchAllRegions();
-                adminProvider.fetchStaffDetails();
+                // adminProvider.fetchStaffDetails(regionId:"All" );
                 adminProvider.setSelectedStaffRole("All");
+                adminProvider.setSelectedRegion("All");
               },
             ),
             SidebarItemForAdmin(
@@ -381,9 +380,8 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 0,
               onTap: () {
                 sidebarProvider.setSelectedIndex(0);
-                if (!adminWebProvider.isenquiryListLoading) {
-                  adminWebProvider.fetchEnquiries(
-                    'SAVED',
+                if (!adminWebProvider.isLoadingEnquiries) {
+                  adminWebProvider.fetchInitialEnquiries(
                     DateTime.now().subtract(Duration(
                       hours: DateTime.now().hour,
                       minutes: DateTime.now().minute,
