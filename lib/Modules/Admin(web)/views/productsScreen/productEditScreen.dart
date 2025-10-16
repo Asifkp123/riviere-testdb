@@ -103,37 +103,15 @@ class ProductEditPage extends StatelessWidget {
                                   fit: BoxFit.contain,
                                 )
                                     : productImage.isNotEmpty
-                                    ? Builder(
-                                  builder: (context) {
-                                    try {
-                                      if (productImage.isNotEmpty) {
-                                        Uint8List imageBytes = base64Decode(productImage);
-
-                                        return Image.memory(
-                                          imageBytes,
-                                          fit: BoxFit.contain,
-                                          errorBuilder: (context, error, stackTrace) {
-                                            return Icon(
-                                              Icons.image_not_supported,
-                                              size: 50,
-                                              color: Colors.grey,
-                                            );
-                                          },
-                                        );
-                                      } else {
-                                        return Icon(
-                                          Icons.image_not_supported,
-                                          size: 50,
-                                          color: Colors.grey,
-                                        );
-                                      }
-                                    } catch (e) {
-                                      return Icon(
-                                        Icons.broken_image,
-                                        size: 50,
-                                        color: Colors.red,
-                                      );
-                                    }
+                                    ? Image.network(
+                                  "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Icon(
+                                      Icons.image_not_supported,
+                                      size: 50,
+                                      color: Colors.grey,
+                                    );
                                   },
                                 )
                                     : Icon(
@@ -141,6 +119,51 @@ class ProductEditPage extends StatelessWidget {
                                   size: 50,
                                   color: Colors.grey,
                                 ),
+
+                                // child: value.selectedProductImage != null
+                                //     ? Image.memory(
+                                //   value.selectedProductImage!,
+                                //   fit: BoxFit.contain,
+                                // )
+                                //     : productImage.isNotEmpty
+                                //     ? Builder(
+                                //   builder: (context) {
+                                //     try {
+                                //       if (productImage.isNotEmpty) {
+                                //         Uint8List imageBytes = base64Decode(productImage);
+                                //
+                                //         return Image.memory(
+                                //           imageBytes,
+                                //           fit: BoxFit.contain,
+                                //           errorBuilder: (context, error, stackTrace) {
+                                //             return Icon(
+                                //               Icons.image_not_supported,
+                                //               size: 50,
+                                //               color: Colors.grey,
+                                //             );
+                                //           },
+                                //         );
+                                //       } else {
+                                //         return Icon(
+                                //           Icons.image_not_supported,
+                                //           size: 50,
+                                //           color: Colors.grey,
+                                //         );
+                                //       }
+                                //     } catch (e) {
+                                //       return Icon(
+                                //         Icons.broken_image,
+                                //         size: 50,
+                                //         color: Colors.red,
+                                //       );
+                                //     }
+                                //   },
+                                // )
+                                //     : Icon(
+                                //   Icons.image_not_supported,
+                                //   size: 50,
+                                //   color: Colors.grey,
+                                // ),
                               ),
 
                             ),
