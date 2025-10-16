@@ -923,6 +923,7 @@ fetchCustomerCategory(){
   TextEditingController enquiryCustomerFloorCt = TextEditingController();
   TextEditingController enquiryCustomerRoomNumberCt = TextEditingController();
   TextEditingController enquiryCustomerRequiredBottleCt = TextEditingController();
+  TextEditingController enquiryCustomerWaterPriceCt = TextEditingController();
   TextEditingController enquiryCustomerFOCBottleCt = TextEditingController();
   TextEditingController enquiryCustomerCreditLimitCt = TextEditingController();
   TextEditingController enquiryCustomerNoOfDispenserCt = TextEditingController();
@@ -1052,6 +1053,27 @@ fetchCustomerCategory(){
     notifyListeners();
   }
 
+  bool checkWaterPriceChange() {
+    double? newPrice = double.tryParse(enquiryCustomerWaterPriceCt.text);
+    print('Wtttttttttttttttt');
+    if (newPrice == null) return false;
+
+    bool hasChanged = false;
+
+    if (newPrice > waterPrice) {
+      hasChanged = true;
+      print('Water price increased to $newPrice');
+    } else if (newPrice < waterPrice) {
+      hasChanged = true;
+      print('Water price decreased to $newPrice');
+    } else {
+      hasChanged = false;
+      print('Water price unchanged (6.5 AED)');
+    }
+
+    notifyListeners();
+    return hasChanged;
+  }
 
   addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
       String userPhone,String docId,String addedType,String fromWhere,) async {
@@ -1097,6 +1119,13 @@ if(addedType=="Continue"){
   debugPrint("added tpe $addedType");
 }else {
   enquiryStatus="SAVED";
+  bool changed = checkWaterPriceChange();
+  if (changed) {
+
+    print("Water price has been changed — update in data");
+
+  }
+
 }
 
     /// add new location
@@ -1303,6 +1332,15 @@ if(addedType=="Continue"){
       await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
       print('customerId is snackbar  '+customerId);
       // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
+    }else{
+      bool changed = checkWaterPriceChange();
+      if (changed) {
+        double discountPrice=double.tryParse(enquiryCustomerWaterPriceCt.text)??0;
+        await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId)
+            .set({...enquiryMap,"DISCOUNT_PRICE":discountPrice},SetOptions(merge: true));
+        print("Water price has been changed — update in data");
+
+      }
     }
     if(enquiryCustomerFloorCt.text.isNotEmpty){
       bool floorExists = await checkFloorNumberExist(enquiryCustomerFloorCt.text.toLowerCase(),enquiryCustomerBuildingIdCt.text);
@@ -1423,6 +1461,7 @@ if(fromWhere == "NEW"){
     notifyListeners();
 
   }
+
 
   Future<void> addEnquiryToPendingTasks(
       String enquiryId, Map<String, dynamic> enquiryMap) async {
@@ -2088,6 +2127,7 @@ if(fromWhere == "NEW"){
     enquiryCustomerFloorCt.clear();
     enquiryCustomerRoomNumberCt.clear();
     enquiryCustomerRequiredBottleCt.clear();
+    enquiryCustomerWaterPriceCt.text='6.5';
     enquiryCustomerCreditLimitCt.clear();
     enquiryCustomerNoOfDispenserCt.clear();
     enquiryCustomerRemarkCt.clear();
@@ -2172,7 +2212,7 @@ if(fromWhere == "NEW"){
     String? userName = prefs.getString('userName');
     String? phoneNumber = prefs.getString('phoneNumber');
     String? route =  prefs.getString('route');
-    String? routeId =  prefs.getString('routeId');
+    // String routeId =  prefs.getStringList('routeId')??[];
     String? region =   prefs.getString('region');
     String? regionId = prefs.getString('regionId');
     String? jobRole = prefs.getString('job_role');
