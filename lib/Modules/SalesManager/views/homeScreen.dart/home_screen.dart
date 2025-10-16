@@ -10,6 +10,7 @@ import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/productWiseSa
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/DsrClearanceRequestsForSM_screen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/discountPrice_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 
@@ -1318,54 +1319,49 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
-                          builder: (context58,salesManagerPro,smpro,child) {
-                            return InkWell(
-                              onTap: () {
-
-                                callNext(Newenquerydetailscreen(addedRegion: addedRegion,), context);
-                              },
-                              child: Container(
-                                width: width / 2.3,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 11),
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      "assets/icons/discount-tag.png",
-                                      scale: 3.8,
-                                      color: blue3F9D,
-                                    ),
-                                    const SizedBox(
-                                      width: 7,
-                                    ),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          '88',
-                                            style: GoogleFonts.inter(
-                                              color: black1111,
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 16,
-                                            )),
-                                        Text("Discount Price",
-                                            style: GoogleFonts.inter(
-                                              color: grey5454,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 9,
-                                            )),
-                                      ],
-                                    ),
-                                  ],
-                                ),
+                      child: InkWell(
+                        onTap: () {
+                          callNext(DiscountPriceScreen(), context);
+                        },
+                        child: Container(
+                          width: width / 2.3,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 11),
+                          decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(10)),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                "assets/icons/discount-tag.png",
+                                scale: 3.8,
+                                color: blue3F9D,
                               ),
-                            );
-                          }
+                              const SizedBox(
+                                width: 7,
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '88',
+                                      style: GoogleFonts.inter(
+                                        color: black1111,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 16,
+                                      )),
+                                  Text("Discount Price",
+                                      style: GoogleFonts.inter(
+                                        color: grey5454,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 9,
+                                      )),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 13,),
