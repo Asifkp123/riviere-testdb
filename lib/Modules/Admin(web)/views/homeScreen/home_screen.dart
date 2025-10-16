@@ -321,7 +321,6 @@ class HomeScreenForAdmin extends StatefulWidget {
 
 class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
   late List<Widget> sections;
-  final Set<int> _initializedIndices = {}; // ✅ Tracks which indices have been initialized
 
   @override
   void initState() {

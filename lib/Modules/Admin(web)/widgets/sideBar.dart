@@ -52,7 +52,7 @@ class SidebarForAdmin extends StatelessWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(
+                const CircleAvatar(
                   radius: 20,
                   backgroundColor: Colors.white,
                   backgroundImage: AssetImage('assets/person.png'),
@@ -123,9 +123,9 @@ class SidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(3);
                 adminProvider.setSelectedIndex(0);
-                adminProvider.fetchAllRegions();
-                adminProvider.fetchStaffDetails();
+                // adminProvider.fetchStaffDetails(regionId:"All" );
                 adminProvider.setSelectedStaffRole("All");
+                adminProvider.setSelectedRegion("All");
               },
             ),
             SidebarItemForAdmin(
