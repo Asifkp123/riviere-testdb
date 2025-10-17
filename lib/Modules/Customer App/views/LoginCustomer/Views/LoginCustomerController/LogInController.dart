@@ -19,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../../../Admin(web)/controllers/admin_web_controller.dart';
 import '../../../../../Admin(web)/views/LoginScreen/loginScreen.dart';
 import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
 import '../../../../../Admin(web)/widgets/sideBar.dart';
@@ -747,10 +748,10 @@ LoginProvider(){
       String? phoneNumber,
       BuildContext context,
       ) async {
-    // var mainPro = Provider.of<MainProvider>(
-    //   context,
-    //   listen: false,
-    // );
+    var adWebPro = Provider.of<AdminWebProvider>(
+      context,
+      listen: false,
+    );
     //
     try {
       if (phoneNumber == null || phoneNumber.trim().isEmpty) {
@@ -785,6 +786,11 @@ LoginProvider(){
           await pref.setString("ADMIN_PHONE", phone);
           await pref.setString('adminName', adminPhone);
           await pref.setString('adminDocId', adminId);
+          adWebPro.fetchInitialEnquiriesAlgolia(
+              fromDate: adWebPro.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+              toDate: adWebPro.toEnquiryDate ?? DateTime.now(),
+              statusQuery:'SAVED'
+          );
           if (kIsWeb && context.mounted) {
             try {
 

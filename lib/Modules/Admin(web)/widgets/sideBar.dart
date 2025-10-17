@@ -121,9 +121,11 @@ class SidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(3);
                 adminProvider.setSelectedIndex(0);
-                // adminProvider.fetchStaffDetails(regionId:"All" );
+                adminProvider.clearStaff( );
                 adminProvider.setSelectedStaffRole("All");
                 adminProvider.setSelectedRegion("All");
+                adminProvider.fetchStaffDetails( );
+
               },
             ),
             SidebarItemForAdmin(
@@ -189,7 +191,10 @@ class SidebarForAdmin extends StatelessWidget {
               unselectedicon: "assets/adminImages/report.png",
               label: 'Reports',
               selected: sidebarProvider.selectedIndex == 10,
-              onTap: () => sidebarProvider.setSelectedIndex(10),
+              onTap: () {
+                sidebarProvider.setSelectedIndex(10);
+                adminProvider.refreshCustomerReport();
+              },
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/category.png",
@@ -236,7 +241,11 @@ class SidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(16);
                 adminProvider.getRegionsForAddRoute();
-                adminProvider.getLocationsForAdmin();
+                adminProvider.clearLocationScreen();
+                adminProvider.resetSelection();
+
+                // adminProvider.getLocationsForAdmin();
+                // adminProvider.fetchInitialLocations();
               },
             ),
             SidebarItemForAdmin(

@@ -27,7 +27,7 @@ class AddOtherProductDropDown extends StatelessWidget {
         builder: (context, provider, child) {
           print(provider.couponsListNewForPhoneOrder.toString() +
               "sdadsdewdfwedw");
-          return from == "phoneorder"
+          return from == "phoneorder" || from == "new connection"
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

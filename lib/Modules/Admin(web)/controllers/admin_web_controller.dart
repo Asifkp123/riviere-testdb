@@ -192,7 +192,6 @@ class AdminWebProvider with ChangeNotifier {
   }
 
   void setSelectedCity(String city) {
-
   print('Selected city: $city');
   selectedCityRegion = city;
 
@@ -741,7 +740,7 @@ class AdminWebProvider with ChangeNotifier {
   // }
 
 
-  int enquiryPageSize = 10;
+  int enquiryPageSize = 3;
   int enquiryCurrentPageIndex = 0;
   int enquiryTotalPages = 0;
   int enquiryDocCount = 0;
