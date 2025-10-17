@@ -42,7 +42,7 @@ class AllCustomersScreen extends StatelessWidget {
     final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     return Scaffold(
       backgroundColor: clFFFFFF,
-      body: Column(
+      body: Column(crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
             alignment: Alignment.centerLeft,
@@ -493,6 +493,8 @@ class PaginationCustomerWidget extends StatelessWidget {
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,
               statusQuery: provider.selectedCustomerStatus,
+              customerTypeQuery: provider.selectedCustomerTypeForReport,
+              salesExecutiveQuery: provider.selectedValueforreport
 
             );
           },
@@ -507,6 +509,8 @@ class PaginationCustomerWidget extends StatelessWidget {
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,
               statusQuery: provider.selectedCustomerStatus,
+                customerTypeQuery: provider.selectedCustomerTypeForReport,
+                salesExecutiveQuery: provider.selectedValueforreport
 
             );
           },
@@ -521,6 +525,8 @@ class PaginationCustomerWidget extends StatelessWidget {
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,
               statusQuery: provider.selectedCustomerStatus,
+                customerTypeQuery: provider.selectedCustomerTypeForReport,
+                salesExecutiveQuery: provider.selectedValueforreport
 
             );
           },
