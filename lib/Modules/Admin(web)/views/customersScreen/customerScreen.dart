@@ -98,6 +98,20 @@ class CustomerScreen extends StatelessWidget {
           const Spacer(),
           CustomSearchField(controller: adminPro.searchCustomerController, hintText: 'Search here'),
           const SizedBox(width: 15),
+          SearchButton(onTap:(){
+            adminPro.fetchInitialCustomersDetailsReport(
+              queryText: adminPro.searchCustomerController.text,
+
+              regionQuery: adminPro.selectedCity != "All" ? adminPro.selectedCity : null,
+              routeNumber: adminPro.selectedRouteNoForReport != "Route"
+                  ? adminPro.selectedRouteNoForReport
+                  : null,
+              customerTypeQuery: adminPro.selectedCustomerTypeForReport != "Customer Type"
+                  ? adminPro.selectedCustomerTypeForReport
+                  : null,
+            );
+          } ),
+          const SizedBox(width: 15),
           PrimaryButton_Widget(
             height: 50,
             width: 200,
@@ -122,7 +136,7 @@ class CustomerScreen extends StatelessWidget {
       builder: (context, dbProvider, child) {
         // Prepend "All" as a RegionModel instance
         List<RegionModel> regions = [
-          RegionModel('all', 'All', dbProvider.selectedCity == 'All'),
+          // RegionModel('all', 'All', dbProvider.selectedCity == 'All'),
           ...dbProvider.regionModelList.map((r) => RegionModel(r.regionId, r.regionName, dbProvider.selectedCity == r.regionName)),
         ];
 
@@ -163,22 +177,22 @@ class CustomerScreen extends StatelessWidget {
                         ),
                       ),
                       if (isSelected) const SizedBox(width: 5),
-                      if (isSelected)
-                        Container(
-                          decoration: BoxDecoration(
-                            color: clFFFFFF.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 1),
-                          child: Text(
-                            dbProvider.customersCount.toString() ?? '0',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              color: clFFFFFF,
-                            ),
-                          ),
-                        ),
+                      // if (isSelected)
+                      //   Container(
+                      //     decoration: BoxDecoration(
+                      //       color: clFFFFFF.withValues(alpha: 0.15),
+                      //       borderRadius: BorderRadius.circular(18),
+                      //     ),
+                      //     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 1),
+                      //     child: Text(
+                      //       dbProvider.customersCount.toString() ?? '0',
+                      //       style: GoogleFonts.poppins(
+                      //         fontSize: 14,
+                      //         fontWeight: FontWeight.w400,
+                      //         color: clFFFFFF,
+                      //       ),
+                      //     ),
+                      //   ),
                     ],
                   ),
                   selected: isSelected,
@@ -189,6 +203,7 @@ class CustomerScreen extends StatelessWidget {
                       routeNumber: dbProvider.selectedRouteNoForReport != "Route"
                           ? dbProvider.selectedRouteNoForReport
                           : null,
+                      queryText: dbProvider.searchCustomerController.text,
                       customerTypeQuery: dbProvider.selectedCustomerTypeForReport != "Customer Type"
                           ? dbProvider.selectedCustomerTypeForReport
                           : null,
@@ -221,6 +236,8 @@ class CustomerScreen extends StatelessWidget {
                   if (selection != null) {
                     dbProvider.setSelectedRouteForCustomerReport(selection);
                     await dbProvider.fetchInitialCustomersDetailsReport(
+                      queryText: dbProvider.searchCustomerController.text,
+
                       regionQuery: dbProvider.selectedCity != "All" ? dbProvider.selectedCity : null,
                       routeNumber: selection != "Route" ? selection : null,
                       customerTypeQuery: dbProvider.selectedCustomerTypeForReport != "Customer Type"
@@ -245,6 +262,8 @@ class CustomerScreen extends StatelessWidget {
                   if (selection != null) {
                     dbProvider.setSelecteedCustomerTypeForCustomerReport(selection);
                     await dbProvider.fetchInitialCustomersDetailsReport(
+                      queryText: dbProvider.searchCustomerController.text,
+
                       regionQuery: dbProvider.selectedCity != "All" ? dbProvider.selectedCity : null,
                       routeNumber: dbProvider.selectedRouteNoForReport != "Route"
                           ? dbProvider.selectedRouteNoForReport
@@ -254,6 +273,9 @@ class CustomerScreen extends StatelessWidget {
                   }
                 },
               ),
+
+              RefreshButton(onTap: dbProvider.refreshCustomerReport),
+
             ],
           ),
         );

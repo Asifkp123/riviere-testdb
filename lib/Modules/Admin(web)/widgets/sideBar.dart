@@ -185,7 +185,10 @@ class SidebarForAdmin extends StatelessWidget {
               unselectedicon: "assets/adminImages/f7_person-2.png",
               label: 'Customers',
               selected: sidebarProvider.selectedIndex == 9,
-              onTap: () => sidebarProvider.setSelectedIndex(9),
+              onTap: () {
+                sidebarProvider.setSelectedIndex(9);
+                adminProvider.refreshCustomerReport();
+              }
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/report.png",

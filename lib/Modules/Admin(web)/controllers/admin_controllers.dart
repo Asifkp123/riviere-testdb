@@ -14948,6 +14948,7 @@ void staffClear(){
     String? regionQuery,
     String? routeNumber,
     String? customerTypeQuery,
+    String? queryText,
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
@@ -14955,6 +14956,8 @@ void staffClear(){
     try {
       final hasFilters = hasActiveDetailsFilters(
         regionQuery: regionQuery,
+        queryText: queryText,
+
         routeNumber: routeNumber,
         customerTypeQuery: customerTypeQuery,
       );
@@ -14974,6 +14977,8 @@ void staffClear(){
           regionQuery: regionQuery,
           routeNumber: routeNumber,
           customerTypeQuery: customerTypeQuery,
+          queryText: queryText,
+
           page: 0,
         );
         assignSerialNumbers(results, start: customersCurrentPageIndex * customersPageSize + 1);
@@ -14993,6 +14998,7 @@ void staffClear(){
         String? regionQuery,
         String? routeNumber,
         String? customerTypeQuery,
+        String? queryText,
       }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -15006,6 +15012,8 @@ void staffClear(){
         regionQuery: regionQuery,
         routeNumber: routeNumber,
         customerTypeQuery: customerTypeQuery,
+        queryText: queryText,
+
       );
       assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
       customersCurrentPageIndex = pageIndex;
@@ -15023,6 +15031,8 @@ void staffClear(){
 
   bool hasActiveDetailsFilters({
     String? regionQuery,
+    String? queryText,
+
     String? routeNumber,
     String? customerTypeQuery,
   }) {
@@ -15690,6 +15700,7 @@ void staffClear(){
   void refreshCustomerReport() {
     _selectedRouteNoForReport = '';
     selectedRegionForCustomerReport = '';
+    _selectedCity = '';
     selectedCustomerStatus = '';
     selectedCustomerTypeForReport = '';
     selectedValueforreport = '';
@@ -15697,6 +15708,7 @@ void staffClear(){
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
     searchControllerforCustomerReport.clear();
+    searchCustomerController.clear();
     dsrbottlecontroller.clear();
     filterCustomersReportList.clear();
     customersReportList.clear();
