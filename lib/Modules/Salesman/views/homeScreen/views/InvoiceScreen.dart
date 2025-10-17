@@ -1299,10 +1299,11 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                               String? region =   prefs.getString('region');
                               String? regionId = prefs.getString('regionId');
                               String? jobRole = prefs.getString('job_role');
+                              String smJobRole = prefs.getString('SM_job_role')??'';
                               List<String>? routeId = prefs.getStringList('routeId');
                               // String jobRole=
 
-                              if(jobRole=="Driver"||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
+                              if((jobRole=="Driver"||smJobRole=="Driver")||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
                                 DateTime day = DateTime.now();
                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
