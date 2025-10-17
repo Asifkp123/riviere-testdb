@@ -1280,111 +1280,152 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       ),
                       Consumer2<SalesManProvider,SalesExecutiveProvider>(
                           builder: (context84,salesManPro,salesExPro,child) {
-                            return GridView.builder(
-                              physics: const NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              itemCount: salesManPro.couponsDataList.length,
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                mainAxisSpacing: 8,
-                                crossAxisSpacing: 8,
-                                childAspectRatio: 1.1,
-                              ),
-                              padding: const EdgeInsets.all(7),
-                              itemBuilder: (context, index) {
-                                var item= salesManPro.couponsDataList[index];
-                                return GestureDetector(
-                                  onTap: () {
-                                    salesExPro.salesPaymentType.clear();
-                                    salesManPro.selectCoupon(item.couponId);
-                                    bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList,);
-                                    if (hasQRProducts) {
-                                      salesExPro.startQRScanningProcessForCoupon(
-                                        productsList: salesManPro.couponsDataList,
-                                        context: context,
-                                      );
-                                    }
-                                    salesExPro.calculateOrderTotal(context);
-                                  },
-                                  child:Container(
-                                    decoration: BoxDecoration(
-                                      color: item.isSelected ? blueF3FF : whiteFFFF,
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: item.isSelected ? blue8ED0 : Colors.grey.withOpacity(0.2),
-                                        width: item.isSelected ? 2 : 1,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: grey0D0D.withOpacity(0.1),
-                                          blurRadius: 4,
-                                          spreadRadius: 1,
-                                          offset: const Offset(0, 2),
+                            final totalCoupons = salesManPro.couponsDataList.length;
+                            final visibleCount = salesManPro.couponViewMore
+                                ? totalCoupons
+                                : (totalCoupons > 4 ? 4 : totalCoupons);
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                GridView.builder(
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  shrinkWrap: true,
+                                  itemCount: visibleCount,
+                                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    mainAxisSpacing: 10,
+                                    crossAxisSpacing: 10,
+                                    childAspectRatio: 0.962,
+                                  ),
+                                  padding: const EdgeInsets.all(7),
+                                  itemBuilder: (context, index) {
+                                    var item= salesManPro.couponsDataList[index];
+                                    return GestureDetector(
+                                      onTap: () {
+                                        salesExPro.salesPaymentType.clear();
+                                        salesManPro.selectCoupon(item.couponId);
+                                        bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList,);
+                                        if (hasQRProducts) {
+                                          salesExPro.startQRScanningProcessForCoupon(
+                                            productsList: salesManPro.couponsDataList,
+                                            context: context,
+                                          );
+                                        }
+                                        salesExPro.calculateOrderTotal(context);
+                                      },
+                                      child:Container(
+                                        decoration: BoxDecoration(
+                                          color: item.isSelected ? blueF3FF : whiteFFFF,
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: item.isSelected ? blue8ED0 : Colors.grey.withOpacity(0.2),
+                                            width: item.isSelected ? 2 : 1,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: grey0D0D.withOpacity(0.1),
+                                              blurRadius: 4,
+                                              spreadRadius: 1,
+                                              offset: const Offset(0, 2),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(11),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          // Image container
-                                          Expanded(
-                                            flex: 3,
-                                            child: Container(
-                                              width: double.infinity,
-                                              decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(8),
-                                                image: DecorationImage(
-                                                  image: NetworkImage(item.couponImage),
-                                                  fit: BoxFit.cover,
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(11),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              // Image container
+                                              Expanded(
+                                                flex: 3,
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(8),
+                                                    image: DecorationImage(
+                                                      image: NetworkImage(item.couponImage),
+                                                      fit: BoxFit.cover,
+                                                    ),
+                                                  ),
                                                 ),
                                               ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 3),
+                                              const SizedBox(height: 3),
 
-                                          // Content section
-                                          Expanded(
-                                            flex: 2,
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                              children: [
-                                                // Coupon name
-                                                Text_Widget(
-                                                  text: item.couponName,
-                                                  fontSize: font12,
-                                                ),
-
-                                                // Price row
-                                                Row(
+                                              // Content section
+                                              Expanded(
+                                                flex: 2,
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                                   children: [
+                                                    // Coupon name
                                                     Text_Widget(
-                                                      text: "${item.couponPrice} ${item.symbol}",
+                                                      text: item.couponName,
                                                       fontSize: font12,
-                                                      fontweight: wt500,
                                                     ),
-                                                    sizedBoxWT5,
-                                                    if (item.couponOfferPrice > 0)
-                                                      Expanded(
-                                                        child: TextLine_Widget(
-                                                          text: "${item.couponOfferPrice} ${item.symbol}",
-                                                          fontSize: font11,
+
+                                                    // Price row
+                                                    Row(
+                                                      children: [
+                                                        Text_Widget(
+                                                          text: "${item.couponPrice} ${item.symbol}",
+                                                          fontSize: font12,
+                                                          fontweight: wt500,
                                                         ),
-                                                      ),
+                                                        sizedBoxWT5,
+                                                        if (item.couponOfferPrice > 0)
+                                                          Expanded(
+                                                            child: TextLine_Widget(
+                                                              text: "${item.couponOfferPrice} ${item.symbol}",
+                                                              fontSize: font11,
+                                                            ),
+                                                          ),
+                                                      ],
+                                                    ),
                                                   ],
                                                 ),
-                                              ],
-                                            ),
+                                              ),
+                                            ],
                                           ),
-                                        ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                                if (totalCoupons > 4) ...[
+                                  const SizedBox(height: 10),
+                                  Container(
+                                    width: width,
+                                    margin: const EdgeInsets.symmetric(vertical: 4),
+                                    child: TextButton.icon(
+                                      style: TextButton.styleFrom(
+                                        backgroundColor:blueF3FF, // keep container color visible
+                                        shape: const RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.all(Radius.circular(16),),
+                                        ),
+                                      ),
+                                      onPressed: () {
+                                        salesManPro.couponToggle();
+                                      },
+                                      icon: Icon(
+                                        salesManPro.couponViewMore
+                                            ? Icons.keyboard_arrow_up_outlined
+                                            : Icons.keyboard_arrow_down_outlined,
+                                        color: blue3F9D,
+                                        size: 26,
+                                      ),
+                                      label:Text_Widget(
+                                        text: salesManPro.couponViewMore ?  'View Less' : 'View More',
+                                        fontSize: font13,
+                                        color: blue3F9D,
+                                        fontweight: wt500,
                                       ),
                                     ),
                                   ),
-                                );
-                              },
+                                ],
+                              ],
                             );
                           }
                       ),

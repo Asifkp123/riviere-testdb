@@ -2820,7 +2820,16 @@ class AdminProvider with ChangeNotifier {
       print("Error adding staff details: $e");
     }
   }
-
+  Future<bool> checkadminExist(String phone) async {
+    print(phone + ' hhhh');
+    var D =
+    await db.collection("ADMINS").where("ADMIN_PHONE", isEqualTo: phone).get();
+    if (D.docs.isNotEmpty) {
+      return true;
+    } else {
+      return false;
+    }
+  }
   Future<void> addStaffDetails(BuildContext context, String addedBy) async {
     try {
       isStaffLoading = true;
@@ -2876,10 +2885,8 @@ class AdminProvider with ChangeNotifier {
       for (var doc in productsSnapshot.docs) {
         final p = doc.data();
         final name = p['PRODUCT_NAME']?.toString() ?? '';
-        if (name == 'Filled Five Gallon Bottle')
-          filledBottleId = p['PRODUCT_ID'] ?? '';
-        if (name == 'Empty Five Gallon Bottle')
-          emptyBottleId = p['PRODUCT_ID'] ?? '';
+        if (name == 'Filled Five Gallon Bottle') filledBottleId = p['PRODUCT_ID'] ?? '';
+        if (name == 'Empty Five Gallon Bottle') emptyBottleId = p['PRODUCT_ID'] ?? '';
       }
 
       // Base staff data
@@ -2900,6 +2907,13 @@ class AdminProvider with ChangeNotifier {
         "ADDED_BY": addedBy,
         "ADDED_TIME": timestampNow,
         "STATUS": "ACTIVE",
+        "SEARCHABLE_FIELD":
+            generateSearchKeywords(
+              staffNameController.text.trim(),
+              staffPhoneNumberController.text.trim(),
+              staffEmployeeIdController.text.trim(),
+
+        ),
       };
 
       //  password only for Customer Care Agent
@@ -2929,6 +2943,23 @@ class AdminProvider with ChangeNotifier {
           .collection("STAFF_DETAILS")
           .doc(staffId)
           .set(staffDetails, SetOptions(merge: true));
+
+         //admin section
+      if (_selectedJobRole == "Admin") {
+        final Map<String, dynamic> adminData = {
+          "ADMIN_NAME": staffNameController.text.trim(),
+          "ADMIN_PHONE":staffPhoneNumberController.text.trim(),
+          "ADMIN_ID": staffId,
+          "ADDED_BY": addedBy,
+          "STATUS": "ACTIVE",
+          "ADDED_TIME": timestampNow,
+        };
+        await db
+            .collection("ADMINS")
+            .doc(staffId)
+            .set(adminData, SetOptions(merge: true));
+      }
+
 
       //  create STOCKS for stockRoles
       if (stockRoles.contains(_selectedJobRole)) {
@@ -3016,7 +3047,29 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  List<String> generateSearchKeywords(
+      String name,
+      String phone,
+      String employeId,
+      ) {
+    List<String> keywords = [];
 
+    String lowerCaseName = name.toLowerCase();
+    for (int i = 1; i <= lowerCaseName.length; i++) {
+      keywords.add(lowerCaseName.substring(0, i));
+    }
+
+    String lowerCasePlace = employeId.toLowerCase();
+    for (int i = 1; i <= lowerCasePlace.length; i++) {
+      keywords.add(lowerCasePlace.substring(0, i));
+    }
+
+    for (int i = 1; i <= phone.length; i++) {
+      keywords.add(phone.substring(0, i));
+    }
+
+    return keywords;
+  }
   ///commented on 15/10/2025 fro above new changed function
   // Future<void> addStaffDetails(BuildContext context) async {
   //   try {
@@ -3918,7 +3971,7 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-
+TextEditingController searchStaffController =TextEditingController();
   Query _applyFilters(Query query) {
     if (selectedRegionId != 'All' && selectedRegionId!.isNotEmpty) {
       query = query.where("STAFF_REGION", isEqualTo: selectedRegionId);
@@ -3930,6 +3983,18 @@ class AdminProvider with ChangeNotifier {
       query = query.where("STATUS",
           isEqualTo: selectedStatuss == 'Active' ? 'ACTIVE' : 'VACATION');
     }
+    // Search filter (optional)
+    final searchText =
+    searchStaffController.text.toLowerCase().trim();
+    if (searchText.isNotEmpty) {
+      print(
+        'Applying search filter: SEARCHABLE_FIELD arrayContains "$searchText"',
+      );
+      query = query.where("SEARCHABLE_FIELD", arrayContains: searchText);
+    } else {
+      print('No search filter applied');
+    }
+
     return query;
   }
 

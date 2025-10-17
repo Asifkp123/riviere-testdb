@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 // import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
@@ -76,157 +77,209 @@ class StaffListPage extends StatelessWidget {
                     fontweight: wt500,
                   ),
                   Spacer(),
+                  Container(
+                    width: 180,
+                    decoration: BoxDecoration(
+                      borderRadius:
+                      const BorderRadius.all(Radius.circular(30.0)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.5),
+                          spreadRadius: 1,
+                          blurRadius: 2,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: TextField(
+                      controller: adminValue.searchStaffController,
+                      // focusNode: focusNode,
+                      decoration: InputDecoration(
+                        fillColor: whiteFFFF,
+                        filled: true,
+                        hintText: 'Search Here',
+                        prefixIcon: const Padding(
+                          padding: EdgeInsets.only(left: 10.0),
+                          child: Icon(Icons.search),
+                        ),
+                        border: OutlineInputBorder(
+                          borderSide: BorderSide(color: grey5454),
+                          borderRadius:
+                          BorderRadius.all(Radius.circular(30.0)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: grey5454),
+                          borderRadius:
+                          BorderRadius.all(Radius.circular(30.0)),
+                        ),
+                        disabledBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: grey5454),
+                          borderRadius:
+                          BorderRadius.all(Radius.circular(30.0)),
+                        ),
+                        focusedBorder: const OutlineInputBorder(
+                          borderRadius:
+                          BorderRadius.all(Radius.circular(30.0)),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SearchButton(
+                    onTap: () {
+                      adminValue.fetchStaffDetails();
 
+                  },),
+                  RefreshButton(onTap: () {  },),
                   // AutoComplete Function...........
 
-                  Autocomplete<StaffDetailsClass>(
-                    optionsBuilder: (TextEditingValue textEditingValue) {
-                      if (textEditingValue.text.isEmpty) {
-                        return const Iterable<StaffDetailsClass>.empty();
-                      }
-                      return staffValue.addStaffDetailsList
-                          .where((StaffDetailsClass option) {
-                        return option.staffName
-                            .toLowerCase()
-                            .contains(textEditingValue.text.toLowerCase());
-                      });
-                    },
-                    displayStringForOption: (StaffDetailsClass option) =>
-                        option.staffName,
-                    fieldViewBuilder: (context, fieldController, focusNode,
-                        onFieldSubmitted) {
-                      return Padding(
-                        padding: const EdgeInsets.only(left: 10),
-                        child: Container(
-                          width: 180,
-                          decoration: BoxDecoration(
-                            borderRadius:
-                                const BorderRadius.all(Radius.circular(30.0)),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: TextField(
-                            controller: fieldController,
-                            focusNode: focusNode,
-                            decoration: InputDecoration(
-                              fillColor: whiteFFFF,
-                              filled: true,
-                              hintText: 'Search Here',
-                              prefixIcon: const Padding(
-                                padding: EdgeInsets.only(left: 10.0),
-                                child: Icon(Icons.search),
-                              ),
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey5454),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(30.0)),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey5454),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(30.0)),
-                              ),
-                              disabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey5454),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(30.0)),
-                              ),
-                              focusedBorder: const OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(30.0)),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                    onSelected: (StaffDetailsClass item) {
-                      staffValue.searchController.text = item.staffName;
-
-                      staffValue.updateRoutes(item.staffRoute);
-                      staffValue.setSelectedJobRole(item.staffJobRole);
-                      staffValue.setSelectedRegion(item.staffRegion);
-
-                      staffValue.staffEmployeeIdController.text =
-                          item.staffEmployeeId;
-                      staffValue.staffRoteController.text =
-                          item.staffRoute.join(", ");
-                      staffValue.staffNameController.text = item.staffName;
-                      staffValue.staffPhoneNumberController.text =
-                          item.staffPhoneNumber;
-                      staffValue.staffWhatsappController.text =
-                          item.staffWhatsappNumber;
-                      staffValue.staffEmiratesIdController.text =
-                          item.staffEmiratesId;
-
-                      // Navigate to details page with all fields
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => StaffDetailsPage(
-                            staffId: item.staffId,
-                            staffImage: item.staffImage,
-                            staffJobRole: item.staffJobRole,
-                            staffRegion: item.staffRegion,
-                            staffRoute: item.staffRoute.join(", "),
-
-                          ),
-                        ),
-                      );
-                    },
-                    optionsViewBuilder: (context, onSelected, options) {
-                      return Align(
-                        alignment: Alignment.topLeft,
-                        child: Material(
-                          child: Container(
-                            alignment: Alignment.topLeft,
-                            padding: EdgeInsets.zero,
-                            width: 300,
-                            height: 140,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(18),
-                              color: Colors.white,
-                            ),
-                            child: ListView.builder(
-                              padding: EdgeInsets.only(bottom: 5),
-                              itemCount: options.length,
-                              itemBuilder: (context, index) {
-                                List<StaffDetailsClass> optionsList =
-                                    options.toList();
-                                return SizedBox(
-                                  height: 30,
-                                  child: ListTile(
-                                    // leading: CircleAvatar(
-                                    //   radius: 15,
-                                    //   backgroundImage: (optionsList[index].staffImage != null &&
-                                    //       optionsList[index].staffImage.isNotEmpty)
-                                    //       ? NetworkImage("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${optionsList[index].staffImage}",scale: 4)
-                                    //       : const AssetImage('assets/icons/user.png')
-                                    //   as ImageProvider,
-                                    // ),
-                                    title: Text(
-                                      optionsList[index].staffName,
-                                      style: const TextStyle(
-                                          color: Colors.black),
-                                    ),
-                                    onTap: () {
-                                      onSelected(optionsList[index]);
-                                    },
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                  // Autocomplete<StaffDetailsClass>(
+                  //   optionsBuilder: (TextEditingValue textEditingValue) {
+                  //     if (textEditingValue.text.isEmpty) {
+                  //       return const Iterable<StaffDetailsClass>.empty();
+                  //     }
+                  //     return staffValue.addStaffDetailsList
+                  //         .where((StaffDetailsClass option) {
+                  //       return option.staffName
+                  //           .toLowerCase()
+                  //           .contains(textEditingValue.text.toLowerCase());
+                  //     });
+                  //   },
+                  //   displayStringForOption: (StaffDetailsClass option) =>
+                  //       option.staffName,
+                  //   fieldViewBuilder: (context, fieldController, focusNode,
+                  //       onFieldSubmitted) {
+                  //     return Padding(
+                  //       padding: const EdgeInsets.only(left: 10),
+                  //       child: Container(
+                  //         width: 180,
+                  //         decoration: BoxDecoration(
+                  //           borderRadius:
+                  //               const BorderRadius.all(Radius.circular(30.0)),
+                  //           boxShadow: [
+                  //             BoxShadow(
+                  //               color: Colors.grey.withOpacity(0.5),
+                  //               spreadRadius: 1,
+                  //               blurRadius: 2,
+                  //               offset: const Offset(0, 1),
+                  //             ),
+                  //           ],
+                  //         ),
+                  //         child: TextField(
+                  //           controller: fieldController,
+                  //           focusNode: focusNode,
+                  //           decoration: InputDecoration(
+                  //             fillColor: whiteFFFF,
+                  //             filled: true,
+                  //             hintText: 'Search Here',
+                  //             prefixIcon: const Padding(
+                  //               padding: EdgeInsets.only(left: 10.0),
+                  //               child: Icon(Icons.search),
+                  //             ),
+                  //             border: OutlineInputBorder(
+                  //               borderSide: BorderSide(color: grey5454),
+                  //               borderRadius:
+                  //                   BorderRadius.all(Radius.circular(30.0)),
+                  //             ),
+                  //             enabledBorder: OutlineInputBorder(
+                  //               borderSide: BorderSide(color: grey5454),
+                  //               borderRadius:
+                  //                   BorderRadius.all(Radius.circular(30.0)),
+                  //             ),
+                  //             disabledBorder: OutlineInputBorder(
+                  //               borderSide: BorderSide(color: grey5454),
+                  //               borderRadius:
+                  //                   BorderRadius.all(Radius.circular(30.0)),
+                  //             ),
+                  //             focusedBorder: const OutlineInputBorder(
+                  //               borderRadius:
+                  //                   BorderRadius.all(Radius.circular(30.0)),
+                  //             ),
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     );
+                  //   },
+                  //   onSelected: (StaffDetailsClass item) {
+                  //     staffValue.searchController.text = item.staffName;
+                  //
+                  //     staffValue.updateRoutes(item.staffRoute);
+                  //     staffValue.setSelectedJobRole(item.staffJobRole);
+                  //     staffValue.setSelectedRegion(item.staffRegion);
+                  //
+                  //     staffValue.staffEmployeeIdController.text =
+                  //         item.staffEmployeeId;
+                  //     staffValue.staffRoteController.text =
+                  //         item.staffRoute.join(", ");
+                  //     staffValue.staffNameController.text = item.staffName;
+                  //     staffValue.staffPhoneNumberController.text =
+                  //         item.staffPhoneNumber;
+                  //     staffValue.staffWhatsappController.text =
+                  //         item.staffWhatsappNumber;
+                  //     staffValue.staffEmiratesIdController.text =
+                  //         item.staffEmiratesId;
+                  //
+                  //     // Navigate to details page with all fields
+                  //     Navigator.push(
+                  //       context,
+                  //       MaterialPageRoute(
+                  //         builder: (context) => StaffDetailsPage(
+                  //           staffId: item.staffId,
+                  //           staffImage: item.staffImage,
+                  //           staffJobRole: item.staffJobRole,
+                  //           staffRegion: item.staffRegion,
+                  //           staffRoute: item.staffRoute.join(", "),
+                  //
+                  //         ),
+                  //       ),
+                  //     );
+                  //   },
+                  //   optionsViewBuilder: (context, onSelected, options) {
+                  //     return Align(
+                  //       alignment: Alignment.topLeft,
+                  //       child: Material(
+                  //         child: Container(
+                  //           alignment: Alignment.topLeft,
+                  //           padding: EdgeInsets.zero,
+                  //           width: 300,
+                  //           height: 140,
+                  //           decoration: BoxDecoration(
+                  //             borderRadius: BorderRadius.circular(18),
+                  //             color: Colors.white,
+                  //           ),
+                  //           child: ListView.builder(
+                  //             padding: EdgeInsets.only(bottom: 5),
+                  //             itemCount: options.length,
+                  //             itemBuilder: (context, index) {
+                  //               List<StaffDetailsClass> optionsList =
+                  //                   options.toList();
+                  //               return SizedBox(
+                  //                 height: 30,
+                  //                 child: ListTile(
+                  //                   // leading: CircleAvatar(
+                  //                   //   radius: 15,
+                  //                   //   backgroundImage: (optionsList[index].staffImage != null &&
+                  //                   //       optionsList[index].staffImage.isNotEmpty)
+                  //                   //       ? NetworkImage("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${optionsList[index].staffImage}",scale: 4)
+                  //                   //       : const AssetImage('assets/icons/user.png')
+                  //                   //   as ImageProvider,
+                  //                   // ),
+                  //                   title: Text(
+                  //                     optionsList[index].staffName,
+                  //                     style: const TextStyle(
+                  //                         color: Colors.black),
+                  //                   ),
+                  //                   onTap: () {
+                  //                     onSelected(optionsList[index]);
+                  //                   },
+                  //                 ),
+                  //               );
+                  //             },
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     );
+                  //   },
+                  // ),
 
                   sizedBoxWT15,
                   PrimaryButton_Widget(

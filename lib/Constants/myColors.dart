@@ -135,6 +135,7 @@ const yellowFFC1 = Color(0xffFBFFC1);
 const yellowFBE6 = Color(0xffFCFBE6);
 const yellowF0CC = Color(0xffDEF0CC);
 const yellowFFEB = Color(0xffFEFFEB);
+const red40000 = Color(0xffE40000);
 const red30000 = Color(0xffE30000);
 const redB0004 = Color(0xffEB0004);
 const red70000 = Color(0xffE70000);
