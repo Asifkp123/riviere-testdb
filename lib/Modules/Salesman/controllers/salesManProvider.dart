@@ -2880,6 +2880,7 @@ if(fromWhere=="PHONE_ORDER"){
 
 
    clearSaleDetailsControllers(){
+     _isProcessing = false;
      phoneOrderPaymentStatus='';
      bankTransferAmount=0;
      returnDsrCt.text="0";
@@ -8760,6 +8761,24 @@ bool servicePickUpLoader=false;
   }
 
 
+  bool _isProcessing = false;
+  bool get isProcessing => _isProcessing;
 
+  dismissSaleBool(){
+    _isProcessing = false;
+    notifyListeners();
+  }
+  Future<void> saleRunOnce(Future<void> Function() action) async {
+    if (_isProcessing) return; // prevent double click
+    _isProcessing = true;
+    notifyListeners();
+
+    try {
+      await action();
+    } finally {
+      _isProcessing = false;
+      notifyListeners();
+    }
+  }
 }
 
