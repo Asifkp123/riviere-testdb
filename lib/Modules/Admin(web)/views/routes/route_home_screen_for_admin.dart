@@ -333,6 +333,22 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                             );
                           }
                         ),
+                        sizedBoxWT10,
+                        InkWell(
+                          onTap: () {
+                            adminProvider.resetAllFilters(context);
+                          },
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: blue3598,
+                              borderRadius: BorderRadius.circular(26),
+
+                            ),
+                            child: const Icon(Icons.replay, color: Colors.white),
+                          ),
+                        ),
                         /// Route Dropdown
                         // Consumer<AdminProvider>(
                         //   builder: (context, value, child) {
@@ -767,6 +783,9 @@ Widget _buildPageButton({
 }
 
 Widget paginationControls(AdminProvider adminProvider) {
+  final totalPages = adminProvider.getTotalPages();
+  final currentIndex = adminProvider.routeCurrentPageIndex;
+
   return Container(
     color: Colors.white,
     padding: const EdgeInsets.symmetric(vertical: 12),
@@ -776,27 +795,45 @@ Widget paginationControls(AdminProvider adminProvider) {
         _buildPageButton(
           icon: Icons.chevron_left,
           isSelected: false,
-          onPressed: (adminProvider.canGoToPreviousPage())
-              ? () => adminProvider.goToPreviousPage()
+          onPressed: adminProvider.canGoToPreviousPage()
+              ? () async {
+            // instant UI feedback
+            adminProvider.setCurrentPageIndex(currentIndex - 1);
+            Future.microtask(() => adminProvider.goToPreviousPage());
+          }
               : null,
         ),
         const SizedBox(width: 8),
-        for (int i = 0; i < adminProvider.getTotalPages(); i++)
-          _buildPageButton(
-            text: (i + 1).toString(),
-            isSelected: i == adminProvider.routeCurrentPageIndex,
-            onPressed: () => adminProvider.fetchRoutesAtPage(i),
-          ),
+
+        // limit visible buttons for better performance (only show nearby pages)
+        for (int i = 0; i < totalPages; i++)
+          if (i >= currentIndex - 2 && i <= currentIndex + 2)
+            _buildPageButton(
+              text: (i + 1).toString(),
+              isSelected: i == currentIndex,
+              onPressed: () async {
+                if (i != currentIndex) {
+                  // give instant visual change before fetching
+                  adminProvider.setCurrentPageIndex(i);
+                  Future.microtask(() => adminProvider.fetchRoutesAtPage(i));
+                }
+              },
+            ),
+
         const SizedBox(width: 8),
         _buildPageButton(
           icon: Icons.chevron_right,
           isSelected: false,
-          onPressed: (adminProvider.canGoToNextPage())
-              ? () => adminProvider.goToNextPage()
+          onPressed: adminProvider.canGoToNextPage()
+              ? () async {
+            adminProvider.setCurrentPageIndex(currentIndex + 1);
+            Future.microtask(() => adminProvider.goToNextPage());
+          }
               : null,
         ),
       ],
     ),
   );
 }
+
 

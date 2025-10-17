@@ -1299,15 +1299,17 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                               String? region =   prefs.getString('region');
                               String? regionId = prefs.getString('regionId');
                               String? jobRole = prefs.getString('job_role');
+                              String smJobRole = prefs.getString('SM_job_role')??'';
                               List<String>? routeId = prefs.getStringList('routeId');
+                              // String jobRole=
 
-                              if(fromWhere=="DRIVER"||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
+                              if((jobRole=="Driver"||smJobRole=="Driver")||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
                                 DateTime day = DateTime.now();
                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                 driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!,regionId!);
                                 pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!, userName: userName!, userPhone: phoneNumber!, userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!, userRouteId: routeId!.first,), context);
-                              }else if(fromWhere=="SALES_EXECUTIVE"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
+                              }else if(jobRole=="Sales Executive"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
                                 pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
                               } else{
                                 pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!,

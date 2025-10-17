@@ -27,13 +27,6 @@ class ProductScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Provider.of<AdminProvider>(context, listen: false).getAllProducts();
-      // Provider.of<AdminProvider>(context, listen: false).getProductCategories();
-      // Provider.of<AdminProvider>(context, listen: false).getAllregions();
-      // Provider.of<AdminProvider>(context, listen: false)
-      //     .getProductsPriceByCategory();
-    });
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Consumer<AdminProvider>(builder: (context1, proValue, child) {
       return Scaffold(
@@ -105,15 +98,24 @@ class ProductScreen extends StatelessWidget {
                             child: TextField(
                               controller: fieldController,
                               focusNode: focusNode,
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 fillColor: Colors.white,
                                 filled: true,
                                 hintText: 'Search Product',
-                                prefixIcon: Padding(
+                                prefixIcon: const Padding(
                                   padding: EdgeInsets.only(left: 10.0),
                                   child: Icon(Icons.search),
                                 ),
-                                border: OutlineInputBorder(
+                                suffixIcon: fieldController.text.isNotEmpty
+                                    ? IconButton(
+                                  icon:  Icon(Icons.clear),
+                                  onPressed: () {
+                                    fieldController.clear();
+                                    focusNode.unfocus();
+                                  },
+                                )
+                                    : null,
+                                border: const OutlineInputBorder(
                                   borderRadius:
                                       BorderRadius.all(Radius.circular(30.0)),
                                 ),
@@ -122,80 +124,118 @@ class ProductScreen extends StatelessWidget {
                           ),
                         );
                       },
-                      onSelected: (ProductClass selectedProduct) {
-                        // Update the category based on selected product
-                        proValue.updateCategory(
-                            selectedProduct.productCategoryName);
+                      // onSelected: (ProductClass selectedProduct) {
+                      //   // Update the category based on selected product
+                      //   proValue.updateCategory(
+                      //       selectedProduct.productCategoryName);
+                      //
+                      //   // Update the product name and description
+                      //   proValue.productNameController.text =
+                      //       selectedProduct.productName;
+                      //   proValue.productDescriptionController.text =
+                      //       selectedProduct.productDescription;
+                      //
+                      //   // Get the correct prices based on product category
+                      //   LocationPrices prices;
+                      //   int productIndex;
+                      //
+                      //   switch (selectedProduct.productCategoryName) {
+                      //     case 'Accessories':
+                      //       productIndex = proValue.accessoriesList.indexWhere(
+                      //           (p) =>
+                      //               p.productId == selectedProduct.productId);
+                      //       prices = proValue
+                      //           .accessoriesLocationPrices[productIndex];
+                      //       break;
+                      //     case 'Pet Bottles':
+                      //       productIndex = proValue.petBottlesList.indexWhere(
+                      //           (p) =>
+                      //               p.productId == selectedProduct.productId);
+                      //       prices =
+                      //           proValue.petBottlesLocationPrices[productIndex];
+                      //       break;
+                      //     default: // Five Gallon Bottle......
+                      //       productIndex = proValue.fiveGallonList.indexWhere(
+                      //           (p) =>
+                      //               p.productId == selectedProduct.productId);
+                      //       prices =
+                      //           proValue.fiveGallonLocationPrices[productIndex];
+                      //       break;
+                      //   }
+                      //
+                      //   // Create price map for all regions..........
+                      //   final List<String> regions = proValue.regions;
+                      //
+                      //   // Create price map for all regions dynamically
+                      //   Map<String, dynamic> allRegionPrices = {
+                      //     "currentRegionPrice": {
+                      //       "price": prices.dubai?.price ?? 0.0,
+                      //       "offerPrice": prices.dubai?.offerPrice ?? 0.0,
+                      //       "offPrice": prices.dubai?.offPrice ?? 0.0,
+                      //     },
+                      //     "allRegionsPrice": regions.map((region) {
+                      //       final regionPrice = selectedProduct.getPriceForRegion(region);
+                      //       return {
+                      //         "region": region,
+                      //         "price": regionPrice?.price ?? 0.0,
+                      //         "offerPrice": regionPrice?.offerPrice ?? 0.0,
+                      //         "offPrice": regionPrice?.offPrice ?? 0.0,
+                      //       };
+                      //     }).toList(),
+                      //   };
+                      //
+                      //   Navigator.push(
+                      //     context,
+                      //     MaterialPageRoute(
+                      //       builder: (context) => ProductDetailsScreen(
+                      //         productName: selectedProduct.productName,
+                      //         productPrice: allRegionPrices,
+                      //         productCategoryName:
+                      //             selectedProduct.productCategoryName,
+                      //         productId: selectedProduct.productId,
+                      //         productImage: selectedProduct.productImage,
+                      //       ),
+                      //     ),
+                      //   );
+                      // },
+                        onSelected: (ProductClass selectedProduct) {
+                          proValue.updateCategory(selectedProduct.productCategoryName);
+                          proValue.productNameController.text = selectedProduct.productName;
+                          proValue.productDescriptionController.text = selectedProduct.productDescription;
 
-                        // Update the product name and description
-                        proValue.productNameController.text =
-                            selectedProduct.productName;
-                        proValue.productDescriptionController.text =
-                            selectedProduct.productDescription;
+                          final dubaiPrices = selectedProduct.getPriceForRegion("Dubai");
+                          final List<String> regions = proValue.regions;
 
-                        // Get the correct prices based on product category
-                        LocationPrices prices;
-                        int productIndex;
+                          Map<String, dynamic> allRegionPrices = {
+                            "currentRegionPrice": {
+                              "price": dubaiPrices?.price ?? 0.0,
+                              "offerPrice": dubaiPrices?.offerPrice ?? 0.0,
+                              "offPrice": dubaiPrices?.offPrice ?? 0.0,
+                            },
+                            "allRegionsPrice": regions.map((region) {
+                              final regionPrice = selectedProduct.getPriceForRegion(region);
+                              return {
+                                "region": region,
+                                "price": regionPrice?.price ?? 0.0,
+                                "offerPrice": regionPrice?.offerPrice ?? 0.0,
+                                "offPrice": regionPrice?.offPrice ?? 0.0,
+                              };
+                            }).toList(),
+                          };
 
-                        switch (selectedProduct.productCategoryName) {
-                          case 'Accessories':
-                            productIndex = proValue.accessoriesList.indexWhere(
-                                (p) =>
-                                    p.productId == selectedProduct.productId);
-                            prices = proValue
-                                .accessoriesLocationPrices[productIndex];
-                            break;
-                          case 'Pet Bottles':
-                            productIndex = proValue.petBottlesList.indexWhere(
-                                (p) =>
-                                    p.productId == selectedProduct.productId);
-                            prices =
-                                proValue.petBottlesLocationPrices[productIndex];
-                            break;
-                          default: // Five Gallon Bottle......
-                            productIndex = proValue.fiveGallonList.indexWhere(
-                                (p) =>
-                                    p.productId == selectedProduct.productId);
-                            prices =
-                                proValue.fiveGallonLocationPrices[productIndex];
-                            break;
-                        }
-
-                        // Create price map for all regions..........
-                        final List<String> regions = proValue.regions;
-
-                        // Create price map for all regions dynamically
-                        Map<String, dynamic> allRegionPrices = {
-                          "currentRegionPrice": {
-                            "price": prices.dubai?.price ?? 0.0,
-                            "offerPrice": prices.dubai?.offerPrice ?? 0.0,
-                            "offPrice": prices.dubai?.offPrice ?? 0.0,
-                          },
-                          "allRegionsPrice": regions.map((region) {
-                            final regionPrice = selectedProduct.getPriceForRegion(region);
-                            return {
-                              "region": region,
-                              "price": regionPrice?.price ?? 0.0,
-                              "offerPrice": regionPrice?.offerPrice ?? 0.0,
-                              "offPrice": regionPrice?.offPrice ?? 0.0,
-                            };
-                          }).toList(),
-                        };
-
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ProductDetailsScreen(
-                              productName: selectedProduct.productName,
-                              productPrice: allRegionPrices,
-                              productCategoryName:
-                                  selectedProduct.productCategoryName,
-                              productId: selectedProduct.productId,
-                              productImage: selectedProduct.productImage,
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ProductDetailsScreen(
+                                productName: selectedProduct.productName,
+                                productPrice: allRegionPrices,
+                                productCategoryName: selectedProduct.productCategoryName,
+                                productId: selectedProduct.productId,
+                                productImage: selectedProduct.productImage,
+                              ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
                       optionsViewBuilder: (context, onSelected, options) {
                         return Align(
                           alignment: Alignment.topLeft,
@@ -277,7 +317,8 @@ class ProductScreen extends StatelessWidget {
                   print("tehhdghgdhdhgdhgdhdh");
                   print(dubaiPrices);
 
-                  return InkWell(
+                  return
+                    InkWell(
                     onTap: () {
                       proValue.getProductsPriceByCategory();
                       proValue.updateCategory('Five Gallon Bottle');

@@ -404,6 +404,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     _selectedDate = newDate;
     notifyListeners();
   }
+  void resetRegionToAll() {
+    selectedRegionId = "All";
+    selectedRegionName = "All";
+    notifyListeners();
+  }
 
 
     Future<void> getAllRegionSettlementData(String regionId,{DateTime? pickedDate}) async {
@@ -1554,6 +1559,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       if (regionId != null && regionId != "All") {
         query = query.where("REGION_ID", isEqualTo: regionId);
       }
+
+      query = query.orderBy("ADDED_BY_DATE", descending: true);
 
       final QuerySnapshot snapshot = await query.get();
 
@@ -3253,7 +3260,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       Query query = db
           .collection("CUSTOMERS")
-          .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
+          .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
 
@@ -6070,6 +6077,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     notifyListeners();
     print("Total credit sales: $totalSalesByCreditAmount");
   }
+
+
+
+
+
 }
 
 

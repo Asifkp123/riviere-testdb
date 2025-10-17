@@ -1036,8 +1036,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                             (RouteModel selection) async {
                                           routeValue.setroute(selection.routeNo,
                                               selection.regionId);
-                                          routeValue.setRouteSelection(
-                                              selection.routeNo);
+                                          routeValue.setRouteSelection(selection.routeNo);
                                           await routeValue
                                               .getLocationByRoutesCC(
                                                   context, selection.routeNo);
@@ -2270,7 +2269,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                     : const Text("No Products"),
 
                                 sizedBoxHT10,
-                                AddOtherProductDropDown(region: _selectedRegion, from: '',),
+                                AddOtherProductDropDown(region: _selectedRegion, from: 'new connection',),
                                 const SizedBox(
                                   height: 8,
                                 ),

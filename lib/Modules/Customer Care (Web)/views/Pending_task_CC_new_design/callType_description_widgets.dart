@@ -352,10 +352,16 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                         }
 
                         final selectedTask = pendingTasksProvider.pendingTaskList[val.selectedTaskIndex];
+                        print("pendingTasksProvider.pendingTaskList[val.selectedTaskIndex]");
+                        print(pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType);
+
+                        print("pendingTasksProvider.pendingTaskList[val.selectedTaskIndex]");
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             // Customer Message Section
+
+                            pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType == 'NEW_CONNECTION'?SizedBox():
                             _buildCustomerMessageCard(selectedTask),
                             const SizedBox(height: 10),
                             // Phone Order Details Section
@@ -1003,11 +1009,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Row 1: Region, Route, Location, Customer Type, Customer Name
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Region', _getSafeString(task.newRegion))),
-            Expanded(child: _buildDetailItem('Route', _getSafeString(task.newRoute))),
+            Expanded(child: _buildDetailItem('Region', _getSafeString(task.customerRegion))),
+            Expanded(child: _buildDetailItem('Route', _getSafeString(task.customerRoute))),
             Expanded(child: _buildDetailItem('Location', _getSafeString(task.location))),
-            Expanded(child: _buildDetailItem('Customer Type', _getSafeString(task.newCustomerCategory))),
-            Expanded(child: _buildDetailItem('Customer Name', _getSafeString(task.newCustomerName))),
+            Expanded(child: _buildDetailItem('Customer Type', _getSafeString(task.customerCategory))),
+            Expanded(child: _buildDetailItem('Customer Name', _getSafeString(task.customerName))),
           ],
         ),
         const SizedBox(height: 16),
@@ -1019,7 +1025,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             Expanded(child: _buildDetailItem('WhatsApp Number', _getSafeString(task.customerMainPhoneNumber))),
             Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.customerDeliveryDay))),
             Expanded(child: _buildDetailItem('Required Bottles', task.requiredBottles.toString())),
-            Expanded(child: _buildDetailItem('Building Name', _getSafeString(task.newBuildingName))),
+            Expanded(child: _buildDetailItem('Building Name', _getSafeString(task.customerBuildingName))),
           ],
         ),
         const SizedBox(height: 16),
@@ -1027,7 +1033,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Row 3: Building Number, Floor Number, Room Number, Building Location, Street Name
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Building Number', _getSafeString(task.customerBuildingName))),
+            // Expanded(child: _buildDetailItem('Building Number', _getSafeString(task.no))),
             Expanded(child: _buildDetailItem('Floor Number', _getSafeString(task.customerFloorNo))),
             Expanded(child: _buildDetailItem('Room Number', _getSafeString(task.customerRoomNo))),
             Expanded(
@@ -1047,11 +1053,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Row 4: Email, Current Consumption, Current Amount, DND Status, Current Supplier
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Email', _getSafeString(task.customerMainPhoneNumber))), // Using phone as email placeholder
+            Expanded(child: _buildDetailItem('Email',"" )), // Using phone as email placeholder
             Expanded(child: _buildDetailItem('Current Consumption', task.requiredBottles.toString())),
-            Expanded(child: _buildDetailItem('Current Amount', '6.5 AED')), // Placeholder - not in model
+            // Expanded(child: _buildDetailItem('Current Amount',"" )), // Placeholder - not in model
             Expanded(child: _buildDetailItem('DND Status', 'On')), // Placeholder - not in model
-            Expanded(child: _buildDetailItem('Current Supplier', 'Alalin Water')), // Placeholder - not in model
+            // Expanded(child: _buildDetailItem('Current Supplier',"" )), // Placeholder - not in model
           ],
         ),
         const SizedBox(height: 16),
@@ -1059,7 +1065,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Row 5: Remarks, Added Agent, View Image Button
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
+            // Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
             Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
             Expanded(
               child: task.photo != null
@@ -1159,9 +1165,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Email', _getSafeString(task.customerMainPhoneNumber))), // Using phone as email placeholder
             Expanded(child: _buildDetailItem('Current Consumption', task.requiredBottles.toString())),
-            Expanded(child: _buildDetailItem('Current Amount', '6.5 AED')), // Placeholder - not in model
+            Expanded(child: _buildDetailItem('Current Amount', '')), // Placeholder - not in model
             Expanded(child: _buildDetailItem('DND Status', 'On')), // Placeholder - not in model
-            Expanded(child: _buildDetailItem('Current Supplier', 'Alalin Water')), // Placeholder - not in model
+            Expanded(child: _buildDetailItem('Current Supplier', '')), // Placeholder - not in model
           ],
         ),
         const SizedBox(height: 16),

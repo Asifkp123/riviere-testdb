@@ -5,6 +5,7 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScre
 import '../../../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/sideBarItem.dart'
     show SidebarItem;
 import '../../../Controllers/financeManagerMainProvider.dart';
+import '../../../Controllers/finance_manager_controllers.dart';
 
 class Sidebar extends StatelessWidget {
   @override
@@ -100,59 +101,56 @@ class Sidebar extends StatelessWidget {
   }
 }
 void _handleSidebarTap(
-    BuildContext context,
-    int index,
-    DashboardScreenProvider sidebarProvider,
-    ) async {
-  sidebarProvider.setSelectedIndex(index, context);
-  final financeProvider = Provider.of<FinanaceManagerMainProvider>(
-      context,
-      listen: false
-  );
-  switch (index) {
-    case 0:
+      BuildContext context,
+      int index,
+      DashboardScreenProvider sidebarProvider,
+      ) async {
+    sidebarProvider.setSelectedIndex(index, context);
+    final financeProvider = Provider.of<FinanaceManagerMainProvider>(
+        context,
+        listen: false
+    );final financeProviderM = Provider.of<FinanceManagerProvider>(
+        context,
+        listen: false
+    );
+    switch (index) {
+      case 0:
+        financeProvider.resetRegionToAll();
+        financeProviderM.resetTabToAll();
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = firstDate.add(
+            const Duration(hours: 23, seconds: 59, minutes: 59)
+        );
+        await financeProvider.fetchAllSalesCountAndAmounts(
+          firstDate,
+          endDate,
+        );
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(
-          const Duration(hours: 23, seconds: 59, minutes: 59)
-      );
-      await financeProvider.fetchAllSalesCountAndAmounts(
-        firstDate,
-        endDate,
-      );
+        break;
+      case 1: // Head Cashiers
 
-      break;
-    case 1: // Head Cashiers
+        financeProvider.resetRegionToAll();
+        financeProviderM.resetTabToAll();
+        debugPrint('Head Cashiers selected - Fetch head cashiers data');
+        break;
 
-    // Example:
-    // final cashierProvider = Provider.of<HeadCashierProvider>(context, listen: false);
-    // await cashierProvider.fetchHeadCashiers();
-      debugPrint('Head Cashiers selected - Fetch head cashiers data');
-      break;
+      case 3:
+        financeProvider.resetRegionToAll();
+        financeProviderM.resetTabToAll();
+        break;
 
-    case 3: // Settlement Report
-    // Example:
-    // final settlementProvider = Provider.of<SettlementProvider>(context, listen: false);
-    // await settlementProvider.fetchSettlementReport();
-      debugPrint('Settlement Report selected - Fetch settlement data');
-      break;
+      case 4:
+        financeProvider.resetRegionToAll();
+        financeProviderM.resetTabToAll();
+        break;
 
-    case 4: // Credit Settlement
-    // Example:
-    // final creditProvider = Provider.of<CreditSettlementProvider>(context, listen: false);
-    // await creditProvider.fetchCreditSettlement();
-      debugPrint('Credit Settlement selected - Fetch credit settlement data');
-      break;
+      case 5:
+        financeProvider.resetRegionToAll();
+        financeProviderM.resetTabToAll();
+        break;
 
-    case 5: // Corporate Customers
-    // Example:
-    // final corporateProvider = Provider.of<CorporateCustomerProvider>(context, listen: false);
-    // await corporateProvider.fetchCorporateCustomers();
-      debugPrint('Corporate Customers selected - Fetch corporate customers data');
-      break;
-
-    default:
-      debugPrint('Unknown index selected');
+      default:
+        debugPrint('Unknown index selected');
   }
 }

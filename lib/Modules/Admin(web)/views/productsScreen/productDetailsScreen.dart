@@ -45,37 +45,66 @@ class ProductDetailsScreen extends StatelessWidget {
 
     print(productCategoryName + productPrice.toString() + "ssssssssssssssssssssseeeeeeeeeeeeeeeeessssssssss");
     final functionProvider = Provider.of<AdminProvider>(context, listen: false);
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   functionProvider.selectedCategoryForProducts = productCategoryName;
+    //   functionProvider.setSelectedCategory(productCategoryName);
+    //
+    //   // Check if allRegionsPrice exists and is not empty
+    //   if (productPrice.isNotEmpty && productPrice['allRegionsPrice'] != null) {
+    //     List<dynamic> allRegionsPrice = productPrice['allRegionsPrice'];
+    //     print("All Regions Price: $allRegionsPrice");
+    //
+    //     // Iterate over regionsList to match with allRegionsPrice
+    //     functionProvider.regionsList.asMap().forEach((index, region) {
+    //       if (index < allRegionsPrice.length) {
+    //         var priceData = allRegionsPrice[index];
+    //         String regionId = region.regionId;
+    //
+    //         print("Mapping region ${region.regionName} to $regionId");
+    //
+    //         functionProvider.getDiscountController(regionId).text =
+    //             (priceData['offPrice'] ?? 0.0).toString();
+    //         functionProvider.getPriceController(regionId).text =
+    //             (priceData['price'] ?? 0.0).toString();
+    //         functionProvider.getOfferPriceController(regionId).text =
+    //             (priceData['offerPrice'] ?? 0.0).toString();
+    //
+    //         print("Price for $regionId: ${functionProvider.getPriceController(regionId).text}");
+    //       }
+    //     });
+    //     functionProvider.notifyListeners(); // Trigger UI rebuild
+    //   }
+    // });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       functionProvider.selectedCategoryForProducts = productCategoryName;
       functionProvider.setSelectedCategory(productCategoryName);
 
-      // Check if allRegionsPrice exists and is not empty
       if (productPrice.isNotEmpty && productPrice['allRegionsPrice'] != null) {
         List<dynamic> allRegionsPrice = productPrice['allRegionsPrice'];
-        print("All Regions Price: $allRegionsPrice");
+        // print("All Regions Price: $allRegionsPrice");
 
-        // Iterate over regionsList to match with allRegionsPrice
-        functionProvider.regionsList.asMap().forEach((index, region) {
-          if (index < allRegionsPrice.length) {
-            var priceData = allRegionsPrice[index];
-            String regionId = region.regionId;
+        functionProvider.regionsList.forEach((region) {
+          try {
+            var matchingPrice = allRegionsPrice.firstWhere(
+                  (priceData) => priceData['region'] == region.regionName,
+            );
 
-            print("Mapping region ${region.regionName} to $regionId");
-
-            functionProvider.getDiscountController(regionId).text =
-                (priceData['offPrice'] ?? 0.0).toString();
-            functionProvider.getPriceController(regionId).text =
-                (priceData['price'] ?? 0.0).toString();
-            functionProvider.getOfferPriceController(regionId).text =
-                (priceData['offerPrice'] ?? 0.0).toString();
-
-            print("Price for $regionId: ${functionProvider.getPriceController(regionId).text}");
+            functionProvider.getDiscountController(region.regionId).text =
+                (matchingPrice['offPrice'] ?? 0.0).toString();
+            functionProvider.getPriceController(region.regionId).text =
+                (matchingPrice['price'] ?? 0.0).toString();
+            functionProvider.getOfferPriceController(region.regionId).text =
+                (matchingPrice['offerPrice'] ?? 0.0).toString();
+          } catch (e) {
+            functionProvider.getDiscountController(region.regionId).text = "0.0";
+            functionProvider.getPriceController(region.regionId).text = "0.0";
+            functionProvider.getOfferPriceController(region.regionId).text = "0.0";
           }
         });
-        functionProvider.notifyListeners(); // Trigger UI rebuild
+
+        functionProvider.notifyListeners();
       }
     });
-
 
     final regions = functionProvider.regionsList;
 
