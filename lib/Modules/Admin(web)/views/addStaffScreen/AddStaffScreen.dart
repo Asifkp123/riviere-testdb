@@ -378,75 +378,82 @@ class AddStaffPage extends StatelessWidget {
                                                 ),
                                               ),
                                             )
-                                                : () {
-                                              // Filter routes based on selected region
-                                              List<String> filteredRoutes = provider.routeDetailsList
-                                                  .where((route) => route.region == provider.selectedRegion)
-                                                  .map((route) => route.routeNo)
-                                                  .toList();
+                                                :
 
-                                              if (filteredRoutes.isEmpty) {
-                                                return Padding(
-                                                  padding: const EdgeInsets.all(8.0),
-                                                  child: Text(
-                                                    "No routes available for ${provider.selectedRegion}",
-                                                    style: TextStyle(
-                                                      color: Colors.grey[600],
-                                                      fontSize: 14,
-                                                    ),
-                                                  ),
-                                                );
-                                              }
 
-                                              // Use Dropdown for Driver or Salesman, MultiSelect for Sales Executive
-                                              return Padding(
-                                                padding: const EdgeInsets.symmetric(vertical: 3),
-                                                child: provider.selectedJobRole.toLowerCase() == "sales executive"
-                                                    ? MultiSelectDialogField(
-                                                  items: filteredRoutes
-                                                      .map((routeNo) => MultiSelectItem<String>(routeNo, routeNo))
-                                                      .toList(),
-                                                  initialValue: provider.selectedRoutes,
-                                                  title: const Text("Select Routes"),
-                                                  buttonText: Text(
-                                                    provider.selectedRoutes.isNotEmpty
-                                                        ? provider.selectedRoutes.join(", ")
-                                                        : "Select Routes",
-                                                    style: const TextStyle(color: Colors.black),
-                                                    overflow: TextOverflow.ellipsis,
-                                                  ),
-                                                  onConfirm: (values) {
-                                                    provider.updateRoutes(values.cast<String>());
-                                                  },
-                                                  chipDisplay: MultiSelectChipDisplay.none(),
-                                                  decoration: const BoxDecoration(),
-                                                  buttonIcon: const Icon(  Icons
-                                                      .keyboard_arrow_down_outlined,
-                                                      color: Colors.black),
-                                                  dialogWidth: MediaQuery.of(context).size.width * 0.7,
-                                                  dialogHeight: MediaQuery.of(context).size.height * 0.4,
-                                                )
-                                                    : DropdownButtonFormField<String>(
-                                                  initialValue: provider.selectedRoutes.isNotEmpty ? provider.selectedRoutes.first : null,
-                                                  decoration: const InputDecoration(
-                                                    border: InputBorder.none,
-                                                    contentPadding: EdgeInsets.symmetric(horizontal: 10),
-                                                  ),
-                                                  hint: const Text("Select Route", style: TextStyle(color: Colors.black)),
-                                                  items: filteredRoutes.map((routeNo) {
-                                                    return DropdownMenuItem<String>(
-                                                      value: routeNo,
-                                                      child: Text(routeNo),
-                                                    );
-                                                  }).toList(),
-                                                  onChanged: (selected) {
-                                                    if (selected != null) {
-                                                      provider.updateRoutes([selected]);
-                                                    }
-                                                  },
-                                                ),
-                                              );
-                                            }(),
+                                              ///asif commented
+                                            Container()
+                                            //     () {
+                                            //   // Filter routes based on selected region
+                                            //   List<String> filteredRoutes = provider.routeDetailsList
+                                            //       .where((route) => route.region == provider.selectedRegion)
+                                            //       .map((route) => route.routeNo)
+                                            //       .toList();
+                                            //
+                                            //   if (filteredRoutes.isEmpty) {
+                                            //     return Padding(
+                                            //       padding: const EdgeInsets.all(8.0),
+                                            //       child: Text(
+                                            //         "No routes available for ${provider.selectedRegion}",
+                                            //         style: TextStyle(
+                                            //           color: Colors.grey[600],
+                                            //           fontSize: 14,
+                                            //         ),
+                                            //       ),
+                                            //     );
+                                            //   }
+                                            //
+                                            //   // Use Dropdown for Driver or Salesman, MultiSelect for Sales Executive
+                                            //   return Padding(
+                                            //     padding: const EdgeInsets.symmetric(vertical: 3),
+                                            //     child: provider.selectedJobRole.toLowerCase() == "sales executive"
+                                            //         ? MultiSelectDialogField(
+                                            //       items: filteredRoutes
+                                            //           .map((routeNo) => MultiSelectItem<String>(routeNo, routeNo))
+                                            //           .toList(),
+                                            //       initialValue: provider.selectedRoutes,
+                                            //       title: const Text("Select Routes"),
+                                            //       buttonText: Text(
+                                            //         provider.selectedRoutes.isNotEmpty
+                                            //             ? provider.selectedRoutes.join(", ")
+                                            //             : "Select Routes",
+                                            //         style: const TextStyle(color: Colors.black),
+                                            //         overflow: TextOverflow.ellipsis,
+                                            //       ),
+                                            //       onConfirm: (values) {
+                                            //         provider.updateRoutes(values.cast<String>());
+                                            //       },
+                                            //       chipDisplay: MultiSelectChipDisplay.none(),
+                                            //       decoration: const BoxDecoration(),
+                                            //       buttonIcon: const Icon(  Icons
+                                            //           .keyboard_arrow_down_outlined,
+                                            //           color: Colors.black),
+                                            //       dialogWidth: MediaQuery.of(context).size.width * 0.7,
+                                            //       dialogHeight: MediaQuery.of(context).size.height * 0.4,
+                                            //     )
+                                            //         : DropdownButtonFormField<String>(
+                                            //       initialValue: provider.selectedRoutes.isNotEmpty ? provider.selectedRoutes.first : null,
+                                            //       decoration: const InputDecoration(
+                                            //         border: InputBorder.none,
+                                            //         contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                                            //       ),
+                                            //       hint: const Text("Select Route", style: TextStyle(color: Colors.black)),
+                                            //       items: filteredRoutes.map((routeNo) {
+                                            //         return DropdownMenuItem<String>(
+                                            //           value: routeNo,
+                                            //           child: Text(routeNo),
+                                            //         );
+                                            //       }).toList(),
+                                            //       onChanged: (selected) {
+                                            //         if (selected != null) {
+                                            //           provider.updateRoutes([selected]);
+                                            //         }
+                                            //       },
+                                            //     ),
+                                            //   );
+                                            // }(),
+                                            ///asif commented
+
                                           ),
                                         ],
                                       );
