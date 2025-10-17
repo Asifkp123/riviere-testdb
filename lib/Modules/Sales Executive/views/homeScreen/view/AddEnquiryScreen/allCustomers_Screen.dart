@@ -78,6 +78,7 @@ class AllCustomersScreen extends StatelessWidget {
                     saleExProvider.showSearchFilters();
                   },
                   onChanged: (text) {
+                    print(userId+' FRJKFNRJKF '+regionId+' nRJKFERF '+saleExProvider.selectedRoute);
                     saleExProvider.searchCustomers(
                         saleExProvider.selectedContainer,
                         userId,
