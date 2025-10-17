@@ -2549,5 +2549,52 @@ isNeedCheckBox(bool value){
     }
   }
 
+approveDiscountPrice(String discountPrice,String itemId,) async {
+  discountPriceDataList.removeWhere((e)=>e.enquiryId==itemId);
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? userId = prefs.getString('userId');
+  String? userName = prefs.getString('userName');
+  String? userPhone = prefs.getString('userPhone');
+    double price=double.tryParse(discountPrice)??0;
+    db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(itemId).
+    set({
+      "APPROVED_PRICE":price,
+      "APPROVAL_STATUS":'COMPLETED',
+      "APPROVED_BY":userName,
+      "APPROVED_BY_PHONE":userPhone,
+      "APPROVED_BY_ID":userId,
+    },SetOptions(merge: true));
+  db.collection("ENQUIRIES").doc(itemId).set({"CUSTOMER_PRICE":price,
+    "APPROVED_PRICE":price},SetOptions(merge: true));
+
+  notifyListeners();
+}
+rejectDiscountPrice(String discountPrice,String itemId,) async {
+  discountPriceDataList.removeWhere((e)=>e.enquiryId==itemId);
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? userId = prefs.getString('userId');
+  String? userName = prefs.getString('userName');
+  String? userPhone = prefs.getString('userPhone');
+    db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(itemId).
+    set({
+      "APPROVAL_STATUS":'REJECTED',
+      "REJECTED_BY":userName,
+      "REJECTED_BY_PHONE":userPhone,
+      "REJECTED_BY_ID":userId,
+    },SetOptions(merge: true));
+
+  notifyListeners();
+}
+
+  String dpFromDate="";
+  DateTime? dpFromDateTime=DateTime.now();
+  DateTime? dpToDateTime=DateTime.now();
+  String dpToDate="";
+  setDpFromDate(DateTime date){
+    dpToDate="";
+    dpFromDateTime=date;
+    dpFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
 
 }
