@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Admin(web)/views/manageNotificationScreen/create
 import 'package:riviere/Modules/Admin(web)/views/manageNotificationScreen/regionTab.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../widgets/alertBox/confirmDeleteBox.dart';
 import 'editNotificationScreen.dart';
 
@@ -68,7 +69,7 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
             const SizedBox(height: 10),
             _buildRegionTab(context),
             const SizedBox(height: 10),
-            Expanded(child: _buildNotificationList()),
+            Expanded(child: _buildNotificationList(context)),
           ],
         ),
       ),
@@ -236,9 +237,9 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
   }
 
   // ---------------- Optimized Notification List ----------------
-  Widget _buildNotificationList() {
+  Widget _buildNotificationList(BuildContext context) {
     return Consumer<AdminProvider>(
-      builder: (context, admin, child) {
+      builder: (context55, admin, child) {
         // Initial loading
         if (admin.isLoading && admin.filteredStaffListForNotification.isEmpty) {
           return const Center(child: CircularProgressIndicator());
@@ -274,7 +275,7 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             itemCount: admin.filteredStaffListForNotification.length +
                 (admin.hasMore ? 1 : 0),
-            itemBuilder: (context, index) {
+            itemBuilder: (contexta, index) {
               // Loading indicator at the end for pagination
               if (index == admin.filteredStaffListForNotification.length) {
                 return const Center(
@@ -287,7 +288,7 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
 
               final data = admin.filteredStaffListForNotification[index];
 
-              return Container(
+              return  Container(
                 key: ValueKey(data.notificationId),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -365,6 +366,7 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
                         const SizedBox(width: 10),
                         InkWell(
                           onTap: () {
+                            print(' FIOJRIOFRFRRJIFERI ');
                             showDeleteConfirmationDialoggg(
                               context,
                               sub:
@@ -372,11 +374,9 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
                               cancelText: "Cancel",
                               okText: "Delete",
                               onOkPressed: () {
-                                admin.notificationList.removeWhere((item) =>
-                                item.notificationId == data.notificationId);
+
                                 admin.deletedNotifications(
                                     data.notificationId, context);
-                                back(context);
                               },
                             );
                           },
@@ -427,21 +427,6 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
     );
   }
 
-  void _handleDelete(AdminProvider admin, NotificationClass data) {
-    showDeleteConfirmationDialoggg(
-      context,
-      sub: "Are you sure you want to delete the notification?",
-      cancelText: "Cancel",
-      okText: "Delete",
-      onOkPressed: () {
-        admin.notificationList.removeWhere(
-              (item) => item.notificationId == data.notificationId,
-        );
-        admin.deletedNotifications(data.notificationId, context);
-        back(context);
-      },
-    );
-  }
 }
 
 // -------------------- Separate Widget for Notification Item --------------------
@@ -620,4 +605,56 @@ Widget getContentForEmployee(BuildContext context) {
     default:
       return const SizedBox();
   }
+}
+
+void showDeleteConfirmationDialoggg(
+    BuildContext context, {
+      required String sub,
+      required String cancelText,
+      required String okText,
+      required VoidCallback onOkPressed,
+    }) {
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        backgroundColor: whiteFFFF,
+        title: Text(sub), // Custom Message
+        actions: [
+          Consumer<AdminProvider>(
+              builder: (contextl,value,child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Visibility(visible: !value.deleteNotiBool,
+                    child: SecondaryButton_Widget(
+                      text: cancelText,
+                      onPressed: () {
+                        back(context);
+                      },
+                    ),
+                  ),
+                  sizedBoxWT10,
+                  // OK Button with Custom Action
+
+                        value.deleteNotiBool?
+                        Center(
+                          child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+                        ):
+                        PrimaryButton_Widget(
+                        text: okText,
+                        onPressed: () {
+                          onOkPressed();
+
+
+                        },
+                  ),
+                ],
+              );
+            }
+          ),
+        ],
+      );
+    },
+  );
 }

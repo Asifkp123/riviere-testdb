@@ -31,6 +31,12 @@ class RegionModel {
   }
 }
 
+class Executive {
+  final String name;
+  final String id;
+
+  Executive({required this.name, required this.id});
+}
 
 class BuildingsDetails {
   String buildingId;

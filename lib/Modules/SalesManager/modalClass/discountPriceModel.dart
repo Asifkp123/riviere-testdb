@@ -42,6 +42,10 @@ class DiscountPriceModel {
   String paymentTerm;
   String approvalStatus;
   double discountPrice;
+  double approvedPrice;
+
+  /// ✅ Add a controller for discountPrice
+  late TextEditingController discountController;
 
   DiscountPriceModel(
       this.enquiryId,
@@ -84,13 +88,15 @@ class DiscountPriceModel {
       this.paymentTerm,
       this.approvalStatus,
       this.discountPrice,
-      );
-
+      this.approvedPrice,
+      ) {
+    // ✅ Initialize controller with model value
+    discountController = TextEditingController(text: discountPrice.toString());
+  }
 
   factory DiscountPriceModel.fromMap(Map<String, dynamic> map) {
-
     try {
-      return DiscountPriceModel(
+      final model = DiscountPriceModel(
         _parseString(map["ENQUIRY_ID"]),
         _parseString(map["CUSTOMER_CATEGORY"]),
         _parseString(map["BUILDING_NAME"]),
@@ -118,42 +124,47 @@ class DiscountPriceModel {
         _parseString(map["LOCATION"]),
         _parseString(map["STREET_NAME"]),
         _parseString(map["MAIN_ROAD"]),
-        _parseDouble(map["LATITUDE"]), // Parse as double
+        _parseDouble(map["LATITUDE"]),
         _parseDouble(map["LONGITUDE"]),
         _parseString(map["ADDED_ADMIN_TYPE"]),
         _parseString(map["REGION"]),
         _parseString(map["LAND_MARK"]),
-        _parseString(map["ADDED_BY_NAME"]),// Parse as double
+        _parseString(map["ADDED_BY_NAME"]),
         _parseString(map["REMARKS"]),
         _parseString(map["SECTION"]),
         _parseString(map["CREDIT_LIMIT"]),
-        _parseString(map["PAYMENT_TERM"]),
         _parseString(map["PAYMENT_MODE"]),
+        _parseString(map["PAYMENT_TERM"]),
         _parseString(map["APPROVAL_STATUS"]),
         _parseDouble(map["DISCOUNT_PRICE"]),
+        _parseDouble(map["APPROVED_PRICE"]),
       );
+
+      // ✅ Initialize controller after creation
+      model.discountController =
+          TextEditingController(text: model.discountPrice.toString());
+
+      return model;
     } catch (e, st) {
-      debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
       debugPrint('EnquiryModel.fromMap error: $e\n$st');
-      return DiscountPriceModel(
-          "", "", "", "","", "", "", "", "", "","", "", "", "", "", "", "",
-          0, 0, 0.0, DateTime.now(),
-          "", "", "", "", "","",0.0, 0.0,'','','','','','','','','','',0
-      );
+      final fallback = DiscountPriceModel(
+          "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+          0, 0, 0.0, DateTime.now(), "", "", "", "", "", "", 0.0, 0.0, "", "",
+          "", "", "", "", "", "", "", "", 0,0);
+      fallback.discountController = TextEditingController(text: "0.0");
+      return fallback;
     }
   }
 
   static String _parseString(dynamic value) {
     if (value == null) return '';
     if (value is String) return value;
-    if (value is int || value is double) return value.toString();
-    return value.toString(); // Fallback for other types
+    return value.toString();
   }
 
   static int _parseInt(dynamic value) {
     if (value == null) return 0;
     if (value is int) return value;
-    if (value is double) return value.toInt();
     if (value is String) return int.tryParse(value) ?? 0;
     return 0;
   }
@@ -165,6 +176,7 @@ class DiscountPriceModel {
     if (value is String) return double.tryParse(value) ?? 0.0;
     return 0.0;
   }
+
   Map<String, dynamic> toMap() {
     return {
       "ENQUIRY_ID": enquiryId,
@@ -191,6 +203,7 @@ class DiscountPriceModel {
       "CREDIT_LIMIT": creditLimit,
       "PAYMENT_MODE": paymentMode,
       "PAYMENT_TERM": paymentTerm,
+      "DISCOUNT_PRICE": discountPrice,
     };
   }
 }

@@ -8605,6 +8605,7 @@ void staffClear(){
     try {
       if (isInitialLoad) {
         notificationList.clear();
+        filteredStaffListForNotification.clear();
         _lastDocument = null;
         _hasMore = true;
       }
@@ -8863,14 +8864,14 @@ void staffClear(){
       "NOTIFICATION_ADDED_TIME": DateTime.now(),
       "NOTIFICATION_ID": notificationId,
       "NOTIFICATION_ROUTES_ID": selectedRouteIdForNotification,
-      "NOTIFICATION_REGION_ID":
-          selectedRegionIdsForNotification, // Changed to list
+      "NOTIFICATION_REGION_ID": selectedRegionIdsForNotification,
       "NOTIFICATION_REGION": _selectedNotificationRegions,
       "NOTIFICATION_JOB_ROLE": _selectedJobRoleNotification,
       "NOTIFICATION_ROUTES": _selectedNotificationRoutes,
       "NOTIFICATION_TITLE": notificationTitleController.text.trim(),
       "NOTIFICATION_DESCRIPTION": notificationDescriptionController.text.trim(),
     };
+
     Future.microtask(() {
       db
           .collection("NOTIFICATIONS")
@@ -8878,7 +8879,7 @@ void staffClear(){
           .set(addNotifications, SetOptions(merge: true));
     });
 
-    // Log Collection,
+    // Log Collection
     String logId = DateTime.now().millisecondsSinceEpoch.toString();
     db
         .collection("NOTIFICATIONS")
@@ -8889,12 +8890,48 @@ void staffClear(){
       "EDITED_BY": '',
       "EDITED_TIME": DateTime.now(),
     });
+
+    // ---- 🟢 Update local lists ----
+    String formattedTime = DateTime.now().toString();
+
+    NotificationClass updatedNotification = NotificationClass(
+      notificationId,
+      notificationTitleController.text.trim(),
+      notificationDescriptionController.text.trim(),
+      "ADMIN",
+      formattedTime,
+      _selectedJobRoleNotification,
+      selectedRegionIdsForNotification,
+      _selectedNotificationRegions,
+      selectedRouteIdForNotification,
+      _selectedNotificationRoutes,
+    );
+
+    // Update notificationList
+    int existingIndex = notificationList.indexWhere(
+            (notification) => notification.notificationId == notificationId);
+    if (existingIndex != -1) {
+      notificationList[existingIndex] = updatedNotification;
+    }
+
+    // Update filtered list if exists
+    int filteredIndex = _filteredStaffListForNotification.indexWhere(
+            (notification) => notification.notificationId == notificationId);
+    if (filteredIndex != -1) {
+      _filteredStaffListForNotification[filteredIndex] = updatedNotification;
+    }
+
     notifyListeners();
-    getNotification(isInitialLoad: true);
+
+    // Optionally refresh from Firestore
+    // getNotification(isInitialLoad: true);
   }
 
+  bool deleteNotiBool=false;
   Future<void> deletedNotifications(
       String notificationId, BuildContext context) async {
+    deleteNotiBool=true;
+    notifyListeners();
     var notificationData =
         await db.collection("NOTIFICATIONS").doc(notificationId).get();
 
@@ -8907,7 +8944,27 @@ void staffClear(){
         "DELETED_TIME": DateTime.now(),
       });
 
-      await getNotification();
+      int index= notificationList.indexWhere((item) =>
+      item.notificationId == notificationId);
+      if(index!=-1){
+        notificationList.removeWhere((item) =>
+        item.notificationId == notificationId);
+        _filteredStaffListForNotification.removeWhere((item) =>
+        item.notificationId == notificationId);
+      }
+
+      notifyListeners();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Center(child: Text("Deleted Successfully")),
+          backgroundColor: Colors.green,
+        ),
+      );
+      deleteNotiBool=false;
+      notifyListeners();
+      finish(context);
+
+      // await getNotification();
     }
   }
 
@@ -15008,7 +15065,105 @@ void staffClear(){
     bulkChangeList = await fetchBulkChanges(region: selectedRegion);
     notifyListeners();
   }
+///fetch customer details report
+  Future<void> fetchInitialCustomersDetailsReport({
+    String? regionQuery,
+    String? routeNumber,
+    String? customerTypeQuery,
+    String? queryText,
+  }) async {
+    isLoadingCustomers = true;
+    notifyListeners();
 
+    try {
+      final hasFilters = hasActiveDetailsFilters(
+        regionQuery: regionQuery,
+        queryText: queryText,
+
+        routeNumber: routeNumber,
+        customerTypeQuery: customerTypeQuery,
+      );
+
+      if (!hasFilters) {
+        isUsingAlgolia = false;
+        customersReportList.clear();
+        filterCustomersReportList.clear();
+        customersCurrentPageIndex = 0;
+        customersTotalPages = 0;
+        customersDocCount = 0;
+      } else {
+        isUsingAlgolia = true;
+        customersCurrentPageIndex = 0;
+
+        final results = await searchAllCustomers(
+          regionQuery: regionQuery,
+          routeNumber: routeNumber,
+          customerTypeQuery: customerTypeQuery,
+          queryText: queryText,
+
+          page: 0,
+        );
+        assignSerialNumbers(results, start: customersCurrentPageIndex * customersPageSize + 1);
+        _processFetchedDataForCustomers(results);
+
+      }
+    } catch (e, st) {
+      print("Error in fetchInitialCustomersReport: $e\n$st");
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchCustomersDetailsAtPage(
+      int pageIndex, {
+        String? regionQuery,
+        String? routeNumber,
+        String? customerTypeQuery,
+        String? queryText,
+      }) async {
+    if (!isUsingAlgolia) return;
+    if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
+
+    isLoadingCustomers = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllCustomers(
+        page: pageIndex,
+        regionQuery: regionQuery,
+        routeNumber: routeNumber,
+        customerTypeQuery: customerTypeQuery,
+        queryText: queryText,
+
+      );
+      assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
+      customersCurrentPageIndex = pageIndex;
+
+      _processFetchedDataForCustomers(results);
+    } catch (e) {
+      print("Error fetching Algolia page $pageIndex: $e");
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+
+
+  bool hasActiveDetailsFilters({
+    String? regionQuery,
+    String? queryText,
+
+    String? routeNumber,
+    String? customerTypeQuery,
+  }) {
+    return [
+      regionQuery,
+      routeNumber,
+      customerTypeQuery,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
   ///
 
   ///date filter
@@ -15667,6 +15822,7 @@ void staffClear(){
   void refreshCustomerReport() {
     _selectedRouteNoForReport = '';
     selectedRegionForCustomerReport = '';
+    _selectedCity = '';
     selectedCustomerStatus = '';
     selectedCustomerTypeForReport = '';
     selectedValueforreport = '';
@@ -15674,6 +15830,7 @@ void staffClear(){
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
     searchControllerforCustomerReport.clear();
+    searchCustomerController.clear();
     dsrbottlecontroller.clear();
     filterCustomersReportList.clear();
     customersReportList.clear();
@@ -20474,6 +20631,7 @@ void staffClear(){
       print('Error generating Excel: $e');
     }
   }
+
 
   void resetAllFilters(BuildContext context) async {
     searchRouteController.clear();
