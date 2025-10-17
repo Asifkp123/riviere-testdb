@@ -12159,46 +12159,105 @@ notifyListeners();
         final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
         if (products != null) {
           print("Found ${products.length} product types in sales");
-
           for (final productEntry in products.entries) {
             final productName = productEntry.key;
             final productData = productEntry.value as Map<String, dynamic>;
-
             final productId = (productData['PRODUCT_ID'] ?? '') as String;
             final quantity = (productData['QUANTITY'] ?? 0) as int;
             final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
+            final returnProductId = (productData['RETURN_PRODUCT_ID'] ?? '') as String;
 
             if (productId.isNotEmpty) {
+              String targetProductId = productId;
               print("Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
+
+              if ((agreementType.toUpperCase() == 'RETURN' || agreementType.toUpperCase() == 'CANCEL')
+                  && returnProductId.isNotEmpty) {
+                targetProductId = returnProductId;
+              }
               switch (agreementType.toUpperCase()) {
                 case 'NEW':
-                // decrement
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                  print("NEW - Decremented $quantity for $productId");
-                  break;
-                case 'CANCEL':
-                // Cancel  increment
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-                  print("CANCEL - Incremented $quantity for $productId");
-                  break;
+                case 'NIL':
                 case 'EXTRA':
-                // Extra  increment
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                  print("EXTRA - Incremented $quantity for $productId");
-                  break;
-                case 'RETURN':
-                // Return- increment
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-                  print("RETURN - Incremented $quantity for $productId");
+                // decrement
+                  salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - quantity;
+                  print("$agreementType - Decremented $quantity for $targetProductId");
                   break;
 
-                case 'NIL':
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                  print("NIL/OTHER - Incremented $quantity for $productId");
+                case 'CANCEL':
+                case 'RETURN':
+                // increment (return/cancel adds back to stock)
+                  salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) + quantity;
+                  print("$agreementType - Incremented $quantity for $targetProductId");
                   break;
+
+              // switch (agreementType.toUpperCase()) {
+              //   case 'NEW':
+              //   // decrement
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+              //     print("NEW - Decremented $quantity for $productId");
+              //     break;
+              //   case 'CANCEL':
+              //   // Cancel increment
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+              //     print("CANCEL - Incremented $quantity for $productId");
+              //     break;
+              //   case 'EXTRA':
+              //   // Extra increment
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+              //     print("EXTRA - Incremented $quantity for $productId");
+              //     break;
+              //   case 'RETURN':
+              //   // Return- increment
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+              //     print("RETURN - Incremented $quantity for $productId");
+              //     break;
+              //   case 'NIL':
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+              //     print("NIL/OTHER - Incremented $quantity for $productId");
+              //     break;
               }
             }
           }
+          // for (final productEntry in products.entries) {
+          //   final productName = productEntry.key;
+          //   final productData = productEntry.value as Map<String, dynamic>;
+          //
+          //   final productId = (productData['PRODUCT_ID'] ?? '') as String;
+          //   final quantity = (productData['QUANTITY'] ?? 0) as int;
+          //   final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
+          //
+          //   if (productId.isNotEmpty) {
+          //     print("Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
+          //     switch (agreementType.toUpperCase()) {
+          //       case 'NEW':
+          //       // decrement
+          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+          //         print("NEW - Decremented $quantity for $productId");
+          //         break;
+          //       case 'CANCEL':
+          //       // Cancel  increment
+          //         salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+          //         print("CANCEL - Incremented $quantity for $productId");
+          //         break;
+          //       case 'EXTRA':
+          //       // Extra  increment
+          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+          //         print("EXTRA - Incremented $quantity for $productId");
+          //         break;
+          //       case 'RETURN':
+          //       // Return- increment
+          //         salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+          //         print("RETURN - Incremented $quantity for $productId");
+          //         break;
+          //
+          //       case 'NIL':
+          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+          //         print("NIL/OTHER - Incremented $quantity for $productId");
+          //         break;
+          //     }
+          //   }
+          // }
         }
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
 
@@ -12565,41 +12624,67 @@ notifyListeners();
         final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
         if (products != null) {
           print("Found ${products.length} product types in sales");
-
           for (final productEntry in products.entries) {
             final productName = productEntry.key;
             final productData = productEntry.value as Map<String, dynamic>;
-
             final productId = (productData['PRODUCT_ID'] ?? '') as String;
             final quantity = (productData['QUANTITY'] ?? 0) as int;
             final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
+            final returnProductId = (productData['RETURN_PRODUCT_ID'] ?? '') as String;
 
             if (productId.isNotEmpty) {
+              String targetProductId = productId;
               print("Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
+
+              if ((agreementType.toUpperCase() == 'RETURN' || agreementType.toUpperCase() == 'CANCEL')
+                  && returnProductId.isNotEmpty) {
+                targetProductId = returnProductId;
+              }
               switch (agreementType.toUpperCase()) {
                 case 'NEW':
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                  print("NEW - Decremented $quantity for $productId");
-                  break;
-                case 'CANCEL':
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-                  print("CANCEL - Incremented $quantity for $productId");
-                  break;
-                case 'EXTRA':
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                  print("EXTRA - Incremented $quantity for $productId");
-                  break;
-                case 'RETURN':
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-                  print("RETURN - Incremented $quantity for $productId");
-                  break;
                 case 'NIL':
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                  print("NIL/OTHER - Incremented $quantity for $productId");
+                case 'EXTRA':
+                // decrement
+                  salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - quantity;
+                  print("$agreementType - Decremented $quantity for $targetProductId");
                   break;
+
+                case 'CANCEL':
+                case 'RETURN':
+                // increment (return/cancel adds back to stock)
+                  salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) + quantity;
+                  print("$agreementType - Incremented $quantity for $targetProductId");
+                  break;
+
+              // switch (agreementType.toUpperCase()) {
+              //   case 'NEW':
+              //   // decrement
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+              //     print("NEW - Decremented $quantity for $productId");
+              //     break;
+              //   case 'CANCEL':
+              //   // Cancel increment
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+              //     print("CANCEL - Incremented $quantity for $productId");
+              //     break;
+              //   case 'EXTRA':
+              //   // Extra increment
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+              //     print("EXTRA - Incremented $quantity for $productId");
+              //     break;
+              //   case 'RETURN':
+              //   // Return- increment
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+              //     print("RETURN - Incremented $quantity for $productId");
+              //     break;
+              //   case 'NIL':
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+              //     print("NIL/OTHER - Incremented $quantity for $productId");
+              //     break;
               }
             }
           }
+
         }
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
 
@@ -12946,41 +13031,100 @@ notifyListeners();
         final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
         if (products != null) {
           print("Found ${products.length} product types in sales");
-
           for (final productEntry in products.entries) {
             final productName = productEntry.key;
             final productData = productEntry.value as Map<String, dynamic>;
-
             final productId = (productData['PRODUCT_ID'] ?? '') as String;
             final quantity = (productData['QUANTITY'] ?? 0) as int;
             final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
+            final returnProductId = (productData['RETURN_PRODUCT_ID'] ?? '') as String;
 
             if (productId.isNotEmpty) {
+              String targetProductId = productId;
               print("Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
+
+              if ((agreementType.toUpperCase() == 'RETURN' || agreementType.toUpperCase() == 'CANCEL')
+                  && returnProductId.isNotEmpty) {
+                targetProductId = returnProductId;
+              }
               switch (agreementType.toUpperCase()) {
                 case 'NEW':
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                  print("NEW - Decremented $quantity for $productId");
-                  break;
-                case 'CANCEL':
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-                  print("CANCEL - Incremented $quantity for $productId");
-                  break;
-                case 'EXTRA':
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                  print("EXTRA - Incremented $quantity for $productId");
-                  break;
-                case 'RETURN':
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-                  print("RETURN - Incremented $quantity for $productId");
-                  break;
                 case 'NIL':
-                  salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                  print("NIL/OTHER - Incremented $quantity for $productId");
+                case 'EXTRA':
+                // decrement
+                  salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - quantity;
+                  print("$agreementType - Decremented $quantity for $targetProductId");
                   break;
+
+                case 'CANCEL':
+                case 'RETURN':
+                // increment (return/cancel adds back to stock)
+                  salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) + quantity;
+                  print("$agreementType - Incremented $quantity for $targetProductId");
+                  break;
+
+              // switch (agreementType.toUpperCase()) {
+              //   case 'NEW':
+              //   // decrement
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+              //     print("NEW - Decremented $quantity for $productId");
+              //     break;
+              //   case 'CANCEL':
+              //   // Cancel increment
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+              //     print("CANCEL - Incremented $quantity for $productId");
+              //     break;
+              //   case 'EXTRA':
+              //   // Extra increment
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+              //     print("EXTRA - Incremented $quantity for $productId");
+              //     break;
+              //   case 'RETURN':
+              //   // Return- increment
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+              //     print("RETURN - Incremented $quantity for $productId");
+              //     break;
+              //   case 'NIL':
+              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+              //     print("NIL/OTHER - Incremented $quantity for $productId");
+              //     break;
               }
             }
           }
+          // for (final productEntry in products.entries) {
+          //   final productName = productEntry.key;
+          //   final productData = productEntry.value as Map<String, dynamic>;
+          //
+          //   final productId = (productData['PRODUCT_ID'] ?? '') as String;
+          //   final quantity = (productData['QUANTITY'] ?? 0) as int;
+          //   final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
+          //
+          //   if (productId.isNotEmpty) {
+          //     print("Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
+          //     switch (agreementType.toUpperCase()) {
+          //       case 'NEW':
+          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+          //         print("NEW - Decremented $quantity for $productId");
+          //         break;
+          //       case 'CANCEL':
+          //         salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+          //         print("CANCEL - Incremented $quantity for $productId");
+          //         break;
+          //       case 'EXTRA':
+          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+          //         print("EXTRA - Incremented $quantity for $productId");
+          //         break;
+          //       case 'RETURN':
+          //         salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
+          //         print("RETURN - Incremented $quantity for $productId");
+          //         break;
+          //       case 'NIL':
+          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
+          //         print("NIL/OTHER - Incremented $quantity for $productId");
+          //         break;
+          //     }
+          //   }
+          // }
         }
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
 
