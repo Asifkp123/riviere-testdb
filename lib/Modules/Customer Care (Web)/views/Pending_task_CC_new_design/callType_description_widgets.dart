@@ -207,6 +207,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                               fontSize: 15,
                                             ),
                                           ),
+
+
                                           const SizedBox(height: 15),
                                           Row(
                                             mainAxisAlignment: MainAxisAlignment
@@ -427,27 +429,63 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                 },
               ),
               const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Customer Message',
-                    style: GoogleFonts.poppins(
-                      color:black5454,
-                      fontWeight: FontWeight.w400,
-                      fontSize: 14,
+              Expanded(
+                child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Customer Message',
+                            style: GoogleFonts.poppins(
+                              color:black5454,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            (task.customerMessage?.isNotEmpty == true) ? task.customerMessage! : "No message available",
+                            style: GoogleFonts.poppins(
+                              color:black1111,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    (task.customerMessage?.isNotEmpty == true) ? task.customerMessage! : "No message available",
-                    style: GoogleFonts.poppins(
-                      color:black1111,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 14,
+                    Spacer(),
+                    Expanded(
+                      flex: 1,
+
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Channel',
+                            style: GoogleFonts.poppins(
+                              color:black5454,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            (task.selectedChannel?.isNotEmpty == true) ? task.selectedChannel! : "N/A",
+                            style: GoogleFonts.poppins(
+                              color:black1111,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

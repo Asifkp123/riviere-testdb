@@ -562,8 +562,11 @@ class TopHeader extends StatelessWidget {
                   border: Border.all(color: const Color(0xfff9B9B9B)),
                 ),
                 child: TextFormField(
+
                   controller: care2.pendingSearchController,
                   decoration: InputDecoration(
+                    contentPadding: EdgeInsets.zero,
+
                     prefixIcon: Icon(Icons.search, color: Colors.grey, size: width / 70),
                     hintText: "Search Customer Name, ID",
                     hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
@@ -573,7 +576,7 @@ class TopHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 5),
 
               Consumer<PendingTasksProvider>(
                   builder: (context,pendPro,child) {
@@ -649,7 +652,7 @@ class TopHeader extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 5),
                         Row (
                           children: [
 
@@ -674,7 +677,7 @@ class TopHeader extends StatelessWidget {
                             ),
                             // sizedBoxWT5,
 
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 5),
                             Consumer<PendingTasksProvider>(
                               builder: (context, value123, child) {
                                 return buildDropdownField(
@@ -693,7 +696,7 @@ class TopHeader extends StatelessWidget {
                                 );
                               },
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 5),
 
                             // Status Filter
                             Consumer<CustomerCareWebMainProvider>(
@@ -717,7 +720,7 @@ class TopHeader extends StatelessWidget {
                                 );
                               },
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 5),
 
                             // Channel Filter
                             Consumer<PendingTasksProvider>(
