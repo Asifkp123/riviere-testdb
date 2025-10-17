@@ -129,7 +129,9 @@ class StaffListPage extends StatelessWidget {
                       adminValue.fetchStaffDetails();
 
                   },),
-                  RefreshButton(onTap: () {  },),
+                  RefreshButton(onTap: () {
+                    adminValue.staffClear();
+                  },),
                   // AutoComplete Function...........
 
                   // Autocomplete<StaffDetailsClass>(

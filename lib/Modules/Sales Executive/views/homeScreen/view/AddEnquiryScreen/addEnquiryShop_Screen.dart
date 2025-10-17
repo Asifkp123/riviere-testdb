@@ -1303,6 +1303,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                             if (formKey.currentState!.validate()) {
                               value3.continueEnquiryOff();
                               salesmanPro.notifySubmitButton(false);
+                              salesmanPro.dismissCouponToggle();
                               value3.clearSalesDetailsControllers(context);
                               if (loginUserType == "SALESMAN") {
                                 if (value3.selectedCustomerCategory.isNotEmpty) {

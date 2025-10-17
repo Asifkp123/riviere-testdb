@@ -290,7 +290,6 @@ class CustomDropdown extends StatelessWidget {
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: DropdownButtonFormField<String>(
-
             decoration: const InputDecoration(
               border: InputBorder.none,
               contentPadding: EdgeInsets.zero,
@@ -303,8 +302,10 @@ class CustomDropdown extends StatelessWidget {
                 fontWeight: hintTextWeight ?? FontWeight.w400,
               ),
             ),
-            value: value,
-            items: options.map((String option) {
+            // ✅ Prevent error by ensuring value exists in options
+            value: options.contains(value) ? value : null,
+
+            items: options.toSet().map((String option) {
               return DropdownMenuItem<String>(
                 value: option,
                 child: Text(
@@ -317,11 +318,11 @@ class CustomDropdown extends StatelessWidget {
                 ),
               );
             }).toList(),
+
             onChanged: onSelected,
             focusNode: focusNode,
-            
-            
           ),
+
         ),
       ],
     );

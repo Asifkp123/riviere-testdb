@@ -105,40 +105,50 @@ class NewEnquiresForAdmin extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Expanded(
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: FilterButtonsForAdmin(
-                                    unSelectedColor: whiteFFFF,
-                                    borderColor: grey9B9B,
-                                    unSelectedTextColor: grey5454,
-                                    items: [
-                                      // Add 'All' filter item first
-                                      FilterItem(
-                                        name: 'All',
-                                        count: adminController.adminenquiriesList.length,
+                              Consumer<AdminWebProvider>(
+                                builder: (context,adWebPro,_) {
+                                  return Expanded(
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: FilterButtonsForAdmin(
+                                        unSelectedColor: whiteFFFF,
+                                        borderColor: grey9B9B,
+                                        unSelectedTextColor: grey5454,
+                                        items: [
+                                          // Add 'All' filter item first
+                                          FilterItem(
+                                            name: 'All',
+                                            count: adWebPro.enquiryDocCount,
+                                          ),
+                                          // Generate filter items from regionList with route counts
+                                          // ...dateProvider.regionList.map((region) {
+                                          //   final int count = adminController.adminenquiriesList
+                                          //       .where((enq) => enq.region?.trim() == region.regionName)
+                                          //       .length;
+                                          //
+                                          //   return FilterItem(
+                                          //     name: region.regionName,
+                                          //     count: count,
+                                          //   );
+                                          // }).toList(),
+                                          ...dateProvider.regionList.map((region) {
+                                            return FilterItem(
+                                              name: region.regionName,
+                                              count: adWebPro.enquiryDocCount,
+                                            );
+                                          }).toList(),
+                                        ],
+                                        onItemSelected: (item) {
+                                          if (_debounce?.isActive ?? false) _debounce?.cancel();
+
+                                          _debounce = Timer(const Duration(milliseconds: 500), () {
+                                            adWebPro.setSelectedCity(item.name);
+                                          });
+                                        },
                                       ),
-                                      // Generate filter items from regionList with route counts
-                                      ...dateProvider.regionList.map((region) {
-                                        final int count = adminController.adminenquiriesList
-                                            .where((enq) => enq.region?.trim() == region.regionName)
-                                            .length;
-
-                                        return FilterItem(
-                                          name: region.regionName,
-                                          count: count,
-                                        );
-                                      }).toList(),
-                                    ],
-                                    onItemSelected: (item) {
-                                      if (_debounce?.isActive ?? false) _debounce?.cancel();
-
-                                      _debounce = Timer(const Duration(milliseconds: 500), () {
-                                        selectedCategory.setSelectedCity(item.name);
-                                      });
-                                    },
-                                  ),
-                                ),
+                                    ),
+                                  );
+                                }
                               ),
 
                               Row(
@@ -533,17 +543,28 @@ class NewEnquiresForAdmin extends StatelessWidget {
                       ),
                     ),
                     sizedBoxHT10,
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Center(
-                          child: getContentForSelectedCategory(
-                            context,
-                            selectedCategory.selectedCity,
-                            width,
-                          ),
-                        ),
-                      ),
+                    Consumer<AdminWebProvider>(
+                        builder: (context2,adWebPro,_) {
+                          return Expanded(
+                            child: SingleChildScrollView(
+                              child: Center(
+                                child:allContent(context,adWebPro.selectedCityRegion),
+                              ),
+                            ),
+                          );
+                        }
                     ),
+                    // Expanded(
+                    //   child: SingleChildScrollView(
+                    //     child: Center(
+                    //       child: getContentForSelectedCategory(
+                    //         context,
+                    //         selectedCategory.selectedCity,
+                    //         width,
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
 
 
                   ],
@@ -565,28 +586,28 @@ class NewEnquiresForAdmin extends StatelessWidget {
     );
   }
 
-  Widget getContentForSelectedCategory(BuildContext context, String category, double width) {
-    final adminController = Provider.of<AdminWebProvider>(context);
-    final paginationProvider = Provider.of<PaginationProvider>(context);
-    // final paginatedEnquiries = paginationProvider.getPaginatedEnquiries(adminController.filteradminEnquiriesList);
-
-    print('getContentForSelectedCategory called with category: $category');
-
-    switch (category) {
-      case "All":
-        return allContent(context, 'All',);
-      case "Abu Dhabi":
-        return allContent(context, 'Abu Dhabi',);
-      case "Dubai":
-        return allContent(context, 'Dubai',);
-      case "Ajman":
-        return allContent(context, 'Ajman',);
-      case "Al Ain":
-        return allContent(context, 'Al Ain', );
-      default:
-        return const Center(child: Text("No Orders Available"));
-    }
-  }
+  // Widget getContentForSelectedCategory(BuildContext context, String category, double width) {
+  //   final adminController = Provider.of<AdminWebProvider>(context);
+  //   final paginationProvider = Provider.of<PaginationProvider>(context);
+  //   // final paginatedEnquiries = paginationProvider.getPaginatedEnquiries(adminController.filteradminEnquiriesList);
+  //
+  //   print('getContentForSelectedCategory called with category: $category');
+  //
+  //   switch (category) {
+  //     case "All":
+  //       return allContent(context, 'All',);
+  //     case "Abu Dhabi":
+  //       return allContent(context, 'Abu Dhabi',);
+  //     case "Dubai":
+  //       return allContent(context, 'Dubai',);
+  //     case "Ajman":
+  //       return allContent(context, 'Ajman',);
+  //     case "Al Ain":
+  //       return allContent(context, 'Al Ain', );
+  //     default:
+  //       return const Center(child: Text("No Orders Available"));
+  //   }
+  // }
 
   Widget _buildPagination(BuildContext context) {
     return Consumer<PaginationProvider>(
