@@ -8605,6 +8605,7 @@ void staffClear(){
     try {
       if (isInitialLoad) {
         notificationList.clear();
+        filteredStaffListForNotification.clear();
         _lastDocument = null;
         _hasMore = true;
       }
