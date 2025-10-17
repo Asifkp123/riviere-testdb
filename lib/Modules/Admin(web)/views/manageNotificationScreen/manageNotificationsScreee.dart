@@ -11,687 +11,442 @@ import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Admin(web)/views/manageNotificationScreen/createNotificationScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/manageNotificationScreen/regionTab.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../widgets/alertBox/confirmDeleteBox.dart';
 import 'editNotificationScreen.dart';
 
-class ManageNotificationsScreen extends StatelessWidget {
-  ManageNotificationsScreen({super.key});
+class ManageNotificationsScreen extends StatefulWidget {
+  const ManageNotificationsScreen({super.key});
+
+  @override
+  State<ManageNotificationsScreen> createState() =>
+      _ManageNotificationsScreenState();
+}
+
+class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    final adminProvider =
+    Provider.of<AdminProvider>(context, listen: false);
+    if (adminProvider.notificationList.isEmpty) {
+      adminProvider.getNotification();
+    }
+
+    // Optimized Pagination listener - loads earlier for smoother experience
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 300 &&
+          !adminProvider.isLoading &&
+          adminProvider.hasMore) {
+        adminProvider.getNotification();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
-    return Consumer<AdminProvider>(builder: (context, dataBase, child) {
-      return Consumer<AdminProvider>(builder: (context1, admin, child) {
-        return Container(
-          height: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          decoration: BoxDecoration(
-            color: whiteFFFF,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.5),
-                spreadRadius: 1,
-                blurRadius: 2,
-                offset: Offset(0, 3), // changes position of shadow
-              ),
-            ],
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                Container(
-                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.1),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset:
-                            const Offset(0, 4), // changes position of shadow
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Text_Widget(
-                        text: "Manage Notifications",
-                        fontSize: 22,
-                        fontweight: wt500,
-                      ),
-                      Spacer(),
+    final sidebarProvider =
+    Provider.of<DashboardScreenProviderForAdmin>(context);
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: Column(
+          children: [
+            _buildTopBar(context),
+            const SizedBox(height: 10),
+            _buildJobRoleTabs(context),
+            const SizedBox(height: 10),
+            _buildRegionTab(context),
+            const SizedBox(height: 10),
+            Expanded(child: _buildNotificationList()),
+          ],
+        ),
+      ),
+    );
+  }
 
-                      // AutoComplete.......
-
-                      Autocomplete<NotificationClass>(
-                        optionsBuilder: (TextEditingValue textEditingValue) {
-                          if (textEditingValue.text.isEmpty) {
-                            return const Iterable<NotificationClass>.empty();
-                          }
-
-                          return admin.notificationList
-                              .where((NotificationClass option) {
-                            return option.notificationTitle
-                                .toLowerCase()
-                                .contains(textEditingValue.text.toLowerCase());
-                          });
-                        },
-                        displayStringForOption: (NotificationClass option) =>
-                            option.notificationTitle,
-                        fieldViewBuilder: (context, fieldController, focusNode,
-                            onFieldSubmitted) {
-                          return Container(
-                            width: 180,
-                            decoration: BoxDecoration(
-                              borderRadius:
-                                  const BorderRadius.all(Radius.circular(30.0)),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.5),
-                                  spreadRadius: 1,
-                                  blurRadius: 2,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ],
-                            ),
-                            child: TextField(
-                              controller: fieldController,
-                              focusNode: focusNode,
-                              decoration: InputDecoration(
-                                fillColor: whiteFFFF,
-                                filled: true,
-                                hintText: 'Search Here',
-                                prefixIcon: const Padding(
-                                  padding: EdgeInsets.only(left: 10.0),
-                                  child: Icon(Icons.search),
-                                ),
-                                border: OutlineInputBorder(
-                                  borderSide: BorderSide(color: grey5454),
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(30.0)),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(color: grey5454),
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(30.0)),
-                                ),
-                                disabledBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(color: grey5454),
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(30.0)),
-                                ),
-                                focusedBorder: const OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(30.0)),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                        onSelected: (NotificationClass item) {
-                          print('Item selected: ${item.notificationTitle}');
-                          // Update controllers with selected item data
-                          admin.notificationTitleController.text =
-                              item.notificationTitle;
-                          admin.notificationDescriptionController.text =
-                              item.notificationDescription;
-
-                          // Direct navigation without using callNext
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => Editnotificationscreen(
-                                notificationId: item.notificationId,
-                                notificationRegionName:
-                                    item.notificationRegionName,
-                                notificationRoutesName:
-                                    item.notificationRouteName,
-                                notificationJobRole: item.notificationJobRole,
-                                notificationTitle: item.notificationTitle,
-                                notificationDescription:
-                                    item.notificationDescription,
-                                notificationDatetime:
-                                    item.notificationAddedTime,
-                              ),
-                            ),
-                          );
-                        },
-                        optionsViewBuilder: (context, onSelected, options) {
-                          return Align(
-                            alignment: Alignment.topLeft,
-                            child: Material(
-                              elevation: 4.0,
-                              child: ConstrainedBox(
-                                constraints:
-                                    const BoxConstraints(maxHeight: 200),
-                                child: Container(
-                                  width: 300,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(12),
-                                    color: Colors.white,
-                                  ),
-                                  child: ListView.builder(
-                                    padding: EdgeInsets.zero,
-                                    shrinkWrap: true,
-                                    itemCount: options.length,
-                                    itemBuilder:
-                                        (BuildContext context, int index) {
-                                      final List<NotificationClass>
-                                          optionsList = options.toList();
-                                      return InkWell(
-                                        onTap: () {
-                                          print(
-                                              'Item clicked: ${optionsList[index].notificationTitle}');
-
-                                          // Set controllers and navigation in a single place
-                                          admin.notificationTitleController
-                                                  .text =
-                                              optionsList[index]
-                                                  .notificationTitle;
-                                          admin
-                                              .notificationDescriptionController
-                                              .text = optionsList[
-                                                  index]
-                                              .notificationDescription;
-
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (context) =>
-                                                  Editnotificationscreen(
-                                                notificationId:
-                                                    optionsList[index]
-                                                        .notificationId,
-                                                notificationRegionName:
-                                                    optionsList[index]
-                                                        .notificationRegionName,
-                                                notificationRoutesName:
-                                                    optionsList[index]
-                                                        .notificationRouteName,
-                                                notificationJobRole:
-                                                    optionsList[index]
-                                                        .notificationJobRole,
-                                                notificationTitle:
-                                                    optionsList[index]
-                                                        .notificationTitle,
-                                                notificationDescription:
-                                                    optionsList[index]
-                                                        .notificationDescription,
-                                                notificationDatetime:
-                                                    optionsList[index]
-                                                        .notificationAddedTime,
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 8.0, horizontal: 16.0),
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                optionsList[index]
-                                                    .notificationTitle,
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 14,
-                                                ),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                              const SizedBox(height: 4),
-                                              Text(
-                                                optionsList[index]
-                                                    .notificationDescription,
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                  color: Colors.grey,
-                                                ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-
-                      sizedBoxWT15,
-                      PrimaryButton_Widget(
-                        width: 240,
-                        text: 'Create Notification',
-                        fontSize: 19,
-                        fontweight: wt500,
-                        onPressed: () {
-                          admin.clearNotificationFields();
-                          callNext(CreateNotificationScreen(), context);
-                        },
-                        height: 50,
-                      )
-                    ],
-                  ),
+  // ---------------- Top Bar with Autocomplete and Create Button ----------------
+  Widget _buildTopBar(BuildContext context) {
+    final admin = Provider.of<AdminProvider>(context, listen: false);
+    return Row(
+      children: [
+        Expanded(
+          child: Autocomplete<NotificationClass>(
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              if (textEditingValue.text.isEmpty) return const Iterable.empty();
+              return admin.notificationList.where((NotificationClass option) {
+                return option.notificationTitle
+                    .toLowerCase()
+                    .contains(textEditingValue.text.toLowerCase());
+              });
+            },
+            displayStringForOption: (NotificationClass option) =>
+            option.notificationTitle,
+            onSelected: (NotificationClass item) {
+              admin.notificationTitleController.text = item.notificationTitle;
+              admin.notificationDescriptionController.text =
+                  item.notificationDescription;
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => Editnotificationscreen(
+                    notificationId: item.notificationId,
+                    notificationRegionName: item.notificationRegionName,
+                    notificationRoutesName: item.notificationRouteName,
+                    notificationJobRole: item.notificationJobRole,
+                    notificationTitle: item.notificationTitle,
+                    notificationDescription: item.notificationDescription,
+                    notificationDatetime: item.notificationAddedTime,
+                  )));
+            },
+            fieldViewBuilder:
+                (context, controller, focusNode, onFieldSubmitted) {
+              return TextField(
+                controller: controller,
+                focusNode: focusNode,
+                decoration: InputDecoration(
+                  hintText: 'Search Here',
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: whiteFFFF,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(30)),
+                  enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: grey5454),
+                      borderRadius: BorderRadius.circular(30)),
                 ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(width: 15),
+        PrimaryButton_Widget(
+          width: 240,
+          text: 'Create Notification',
+          fontSize: 19,
+          fontweight: wt500,
+          height: 50,
+          onPressed: () {
+            admin.clearNotificationFields();
+            callNext(CreateNotificationScreen(), context);
+          },
+        )
+      ],
+    );
+  }
 
-                // jobRole Tab.............
-                Consumer<AdminProvider>(
-                  builder: (context2, value2, child) {
-                    return Consumer<AdminProvider>(
-                      builder: (context1, value1, child) {
-                        return Container(
-                          padding: EdgeInsets.symmetric(horizontal: 10),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                          ),
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                // "All" Button (Default Selected First Time)
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 8),
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      provider.setSelectedEmployee("All");
-                                      value2.clearRegionSelectionNotification();
-                                    },
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 15, vertical: 8),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(30),
-                                        border: Border.all(
-                                            color: provider.selectedEmployee ==
-                                                        null ||
-                                                    provider.selectedEmployee ==
-                                                        "All"
-                                                ? blue3F9D
-                                                : Colors.grey,
-                                            width: 1),
-                                        color:
-                                            provider.selectedEmployee == null ||
-                                                    provider.selectedEmployee ==
-                                                        "All"
-                                                ? blue3F9D
-                                                : Colors.white,
-                                      ),
-                                      child: Center(
-                                        child: Row(
-                                          children: [
-                                            Text(
-                                              "All",
-                                              style: TextStyle(
-                                                color: provider.selectedEmployee ==
-                                                            null ||
-                                                        provider.selectedEmployee ==
-                                                            "All"
-                                                    ? Colors.white
-                                                    : Colors.black,
-                                              ),
-                                            ),
-                                            Container(
-                                              margin: EdgeInsets.only(left: 10),
-                                              decoration: BoxDecoration(
-                                                  color: Colors.white24,
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          15)),
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 3, horizontal: 8),
-                                              child: Center(
-                                                child: Text(
-                                                  value2.notificationList.length
-                                                      .toString(), // Staff count
-                                                  style: TextStyle(
-                                                      color: Colors.white,
-                                                      fontSize: 12),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-
-                                // Firebase Job Roles List
-
-                                ...value1.jobRollModelList.map((jobRole) {
-                                  // Get count for this job role
-                                  int roleCount = value2
-                                      .getCountForJobroleNotificationFilter(
-                                          value2.selectedNotificationRegion
-                                                  .isEmpty
-                                              ? 'All'
-                                              : value2
-                                                  .selectedNotificationRegion,
-                                          jobRole.jobRollTitle);
-
-                                  return Padding(
-                                    padding: const EdgeInsets.only(right: 8),
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        value2
-                                            .clearRegionSelectionNotification();
-                                        provider.setSelectedEmployee(
-                                            jobRole.jobRollTitle);
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal: 15, vertical: 8),
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(30),
-                                          border: Border.all(
-                                              color:
-                                                  provider.selectedEmployee ==
-                                                          jobRole.jobRollTitle
-                                                      ? blue3F9D
-                                                      : Colors.grey,
-                                              width: 1),
-                                          color: provider.selectedEmployee ==
-                                                  jobRole.jobRollTitle
-                                              ? blue3F9D
-                                              : Colors.white,
-                                        ),
-                                        child: Center(
-                                          child: Row(
-                                            children: [
-                                              Text(
-                                                jobRole.jobRollTitle,
-                                                style: TextStyle(
-                                                  color: provider
-                                                              .selectedEmployee ==
-                                                          jobRole.jobRollTitle
-                                                      ? Colors.white
-                                                      : Colors.black,
-                                                ),
-                                              ),
-                                              // Show count when selected
-                                              if (provider.selectedEmployee ==
-                                                  jobRole.jobRollTitle)
-                                                Container(
-                                                  margin:
-                                                      EdgeInsets.only(left: 10),
-                                                  decoration: BoxDecoration(
-                                                      color: Colors.white24,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              15)),
-                                                  padding: EdgeInsets.symmetric(
-                                                      vertical: 3,
-                                                      horizontal: 8),
-                                                  child: Center(
-                                                    child: Text(
-                                                      roleCount.toString(),
-                                                      style: TextStyle(
-                                                          color: Colors.white,
-                                                          fontSize: 12),
-                                                    ),
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    );
+  // ---------------- JobRole Tabs ----------------
+  Widget _buildJobRoleTabs(BuildContext context) {
+    return Consumer2<DashboardScreenProviderForAdmin, AdminProvider>(
+        builder: (context, sidebarProvider, admin, child) {
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _jobRoleButton(
+                  context,
+                  title: 'All',
+                  selected: sidebarProvider.selectedEmployee == null ||
+                      sidebarProvider.selectedEmployee == 'All',
+                  count: admin.notificationList.length,
+                  onTap: () {
+                    sidebarProvider.setSelectedEmployee('All');
+                    admin.clearRegionSelectionNotification();
                   },
                 ),
-                sizedBoxHT10,
-                // the region tab.............
-                Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: getContentForEmployee(context),
+                ...admin.jobRollModelList.map((jobRole) {
+                  int roleCount = admin.getCountForJobroleNotificationFilter(
+                      admin.selectedNotificationRegion.isEmpty
+                          ? 'All'
+                          : admin.selectedNotificationRegion,
+                      jobRole.jobRollTitle);
+                  return _jobRoleButton(
+                    context,
+                    title: jobRole.jobRollTitle,
+                    selected:
+                    sidebarProvider.selectedEmployee == jobRole.jobRollTitle,
+                    count: roleCount,
+                    onTap: () {
+                      admin.clearRegionSelectionNotification();
+                      sidebarProvider.setSelectedEmployee(jobRole.jobRollTitle);
+                    },
+                  );
+                }).toList(),
+              ],
+            ),
+          );
+        });
+  }
+
+  Widget _jobRoleButton(BuildContext context,
+      {required String title,
+        required bool selected,
+        required int count,
+        required VoidCallback onTap}) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: selected ? blue3F9D : Colors.grey),
+            color: selected ? blue3F9D : Colors.white,
+          ),
+          child: Row(
+            children: [
+              Text(
+                title,
+                style: TextStyle(color: selected ? Colors.white : Colors.black),
+              ),
+              const SizedBox(width: 10),
+              if (selected)
+                Container(
+                  decoration: BoxDecoration(
+                      color: Colors.white24,
+                      borderRadius: BorderRadius.circular(15)),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  child: Text(
+                    count.toString(),
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                  ),
+                )
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---------------- Region Tab ----------------
+  Widget _buildRegionTab(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: getContentForEmployee(context),
+    );
+  }
+
+  // ---------------- Optimized Notification List ----------------
+  Widget _buildNotificationList() {
+    return Consumer<AdminProvider>(
+      builder: (context, admin, child) {
+        if (admin.isLoading && admin.filteredStaffListForNotification.isEmpty) {
+          return const Center(child: CircularProgressIndicator());
+        } else if (admin.filteredStaffListForNotification.isEmpty) {
+          return const Center(
+            child: Text(
+              "No notifications",
+              style: TextStyle(color: Colors.black, fontSize: 23),
+            ),
+          );
+        }
+
+        // Cache the list length to avoid repeated calls
+        final itemCount = admin.filteredStaffListForNotification.length;
+
+        return ListView.builder(
+          physics: const BouncingScrollPhysics(),
+          controller: _scrollController,
+          itemCount: itemCount + (admin.hasMore && admin.isLoading ? 1 : 0),
+          // CRITICAL: Add cacheExtent for smoother scrolling
+          cacheExtent: 500,
+          // Use addAutomaticKeepAlives for better performance
+          addAutomaticKeepAlives: true,
+          itemBuilder: (context, index) {
+            if (index == itemCount) {
+              return const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: CircularProgressIndicator(),
                 ),
+              );
+            }
 
-                SizedBox(height: 16),
+            final data = admin.filteredStaffListForNotification[index];
+            // Extract item building to separate widget for better performance
+            return _NotificationItemWidget(
+              key: ValueKey(data.notificationId),
+              data: data,
+              onEdit: () => _handleEdit(admin, data),
+              onDelete: () => _handleDelete(admin, data),
+            );
+          },
+        );
+      },
+    );
+  }
 
-                admin.filteredStaffListForNotification.isNotEmpty
-                    ? MasonryGridView.count(
-                        shrinkWrap: true,
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 10,
-                        crossAxisSpacing: 10,
-                        itemCount:
-                            admin.filteredStaffListForNotification.length,
-                        itemBuilder: (context, index) {
-                          print(  admin.filteredStaffListForNotification.length.toString()+"ddsdssdds");
-                          var data =
-                              admin.filteredStaffListForNotification[index];
-                          return Container(
-                            padding: EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  spreadRadius: 2,
-                                  blurRadius: 5,
-                                  offset: Offset(0, 1),
-                                ),
-                              ],
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment
-                                  .spaceBetween, // Align items properly
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: data.notificationTitle,
-                                        fontSize: 14,
-                                        fontweight: wt700,
-                                      ),
-                                      Text_Widget(
-                                        text: data.notificationDescription,
-                                        fontSize: 14,
-                                        fontweight: wt500,
-                                      ),
-                                      Text_Widget(
-                                        text: data.notificationAddedTime,
-                                        fontSize: 12,
-                                        fontweight: wt400,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        InkWell(
-                                          onTap: () {
-                                            admin.notificationTitleController
-                                                .text = data.notificationTitle;
-                                            admin.notificationDescriptionController
-                                                    .text =
-                                                data.notificationDescription;
-                                            admin.setNotificationPageRegion(data
-                                                .notificationRegionName
-                                                .join(","));
-                                            admin.setNotificationPageRoutes(data
-                                                .notificationRouteName
-                                                .join(","));
+  // Helper methods extracted for cleaner code and better performance
+  void _handleEdit(AdminProvider admin, NotificationClass data) {
+    admin.notificationTitleController.text = data.notificationTitle;
+    admin.notificationDescriptionController.text = data.notificationDescription;
+    admin.setNotificationPageRegion(data.notificationRegionName.join(","));
+    admin.setNotificationPageRoutes(data.notificationRouteName.join(","));
 
-                                            callNext(
-                                              Editnotificationscreen(
-                                                notificationId:
-                                                    data.notificationId,
-                                                notificationRegionName: admin
-                                                    .notificationRegion
-                                                    .split(","),
-                                                notificationRoutesName: admin
-                                                    .notificationRoutes
-                                                    .split(","),
-                                                notificationJobRole:
-                                                    data.notificationJobRole,
-                                                notificationTitle:
-                                                    data.notificationTitle,
-                                                notificationDescription: data
-                                                    .notificationDescription,
-                                                notificationDatetime:
-                                                    data.notificationAddedTime,
-                                              ),
-                                              context,
-                                            );
-                                          },
-                                          child: Container(
-                                            padding: EdgeInsets.all(6),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius:
-                                                  BorderRadius.circular(30),
-                                              border: Border.all(
-                                                  color: Color(0xFF2C3F9D)),
-                                            ),
-                                            child: Image.asset(
-                                              "assets/editIcons.png",
-                                              scale: 6,
-                                            ),
-                                          ),
-                                        ),
-                                        SizedBox(width: 10),
-                                        InkWell(
-                                          onTap: () {
-                                            showDeleteConfirmationDialoggg(
-                                              context,
-                                              sub:
-                                                  "Are you sure you want to delete the notification?",
-                                              cancelText: "Cancel",
-                                              okText: "Delete",
-                                              onOkPressed: () {
-                                                admin.notificationList
-                                                    .removeWhere((item) =>
-                                                        item.notificationId ==
-                                                        data.notificationId);
-                                                admin.deletedNotifications(
-                                                    data.notificationId,
-                                                    context);
-                                                back(context);
-                                              },
-                                            );
-                                          },
-                                          child: Container(
-                                            padding: EdgeInsets.all(6),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius:
-                                                  BorderRadius.circular(20),
-                                              border:
-                                                  Border.all(color: red04700),
-                                            ),
-                                            child: Icon(
-                                              Icons.delete_outline_outlined,
-                                              color: Colors.red,
-                                              size: 15,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                )
-                              ],
-                            ),
-                          );
-                        },
-                      )
-                    : Text(
-                        "No notifications",
-                        style: TextStyle(color: Colors.black, fontSize: 23),
-                      )
+    callNext(
+      Editnotificationscreen(
+        notificationId: data.notificationId,
+        notificationRegionName: admin.notificationRegion.split(","),
+        notificationRoutesName: admin.notificationRoutes.split(","),
+        notificationJobRole: data.notificationJobRole,
+        notificationTitle: data.notificationTitle,
+        notificationDescription: data.notificationDescription,
+        notificationDatetime: data.notificationAddedTime,
+      ),
+      context,
+    );
+  }
+
+  void _handleDelete(AdminProvider admin, NotificationClass data) {
+    showDeleteConfirmationDialoggg(
+      context,
+      sub: "Are you sure you want to delete the notification?",
+      cancelText: "Cancel",
+      okText: "Delete",
+      onOkPressed: () {
+        admin.notificationList.removeWhere(
+              (item) => item.notificationId == data.notificationId,
+        );
+        admin.deletedNotifications(data.notificationId, context);
+        back(context);
+      },
+    );
+  }
+}
+
+// -------------------- Separate Widget for Notification Item --------------------
+// This prevents unnecessary rebuilds and improves performance significantly
+class _NotificationItemWidget extends StatelessWidget {
+  final NotificationClass data;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  const _NotificationItemWidget({
+    Key? key,
+    required this.data,
+    required this.onEdit,
+    required this.onDelete,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 5,
+            spreadRadius: 2,
+          ),
+        ],
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // Notification Info
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text_Widget(
+                  text: data.notificationTitle,
+                  fontSize: 14,
+                  fontweight: wt700,
+                ),
+                Text_Widget(
+                  text: data.notificationDescription,
+                  fontSize: 14,
+                  fontweight: wt500,
+                ),
+                Text_Widget(
+                  text: data.notificationAddedTime,
+                  fontSize: 12,
+                  fontweight: wt400,
+                ),
               ],
             ),
           ),
-        );
-      });
-    });
+          // Edit / Delete Buttons
+          Row(
+            children: [
+              _ActionButton(
+                iconPath: "assets/editIcons.png",
+                borderColor: const Color(0xFF2C3F9D),
+                onTap: onEdit,
+              ),
+              const SizedBox(width: 10),
+              _ActionButton(
+                icon: Icons.delete_outline_outlined,
+                borderColor: red04700,
+                iconColor: Colors.red,
+                onTap: onDelete,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 
-Widget getTabs(BuildContext context, String category) {
-  switch (category) {
-    case 'All':
-      return RegionTabAllEmployeesForNotifcation();
-    case 'Salesman':
-      return RegionTabAllEmployeesForNotifcation();
-    case 'Driver':
-      return RegionTabAllEmployeesForNotifcation();
+// -------------------- Extracted Action Button Widget --------------------
+class _ActionButton extends StatelessWidget {
+  final String? iconPath;
+  final IconData? icon;
+  final Color borderColor;
+  final Color iconColor;
+  final VoidCallback onTap;
 
-    case 'Store Operator':
-      return RegionTabAllEmployeesForNotifcation();
+  const _ActionButton({
+    Key? key,
+    this.iconPath,
+    this.icon,
+    required this.borderColor,
+    this.iconColor = Colors.black,
+    required this.onTap,
+  }) : super(key: key);
 
-    case 'Cashier':
-      return RegionTabAllEmployeesForNotifcation();
-
-    case 'Head Cashier':
-      return RegionTabAllEmployeesForNotifcation();
-
-    case 'Finance Manager':
-      return RegionTabAllEmployeesForNotifcation();
-
-    case 'Sales Manager':
-      return RegionTabAllEmployeesForNotifcation();
-
-    case 'Customer Care Manager':
-      return RegionTabAllEmployeesForNotifcation();
-
-    case 'Store Manager':
-      return RegionTabAllEmployeesForNotifcation();
-
-    case 'Customer Care Agent':
-      return RegionTabAllEmployeesForNotifcation();
-
-    case 'Branch Manager':
-      return RegionTabAllEmployeesForNotifcation();
-
-    case 'Sales Executive':
-      return RegionTabAllEmployeesForNotifcation();
-
-    case 'General Manager':
-      return RegionTabAllEmployeesForNotifcation();
-    case 'Service Technician':
-      return RegionTabAllEmployeesForNotifcation();
-    default:
-      return const Center(child: Text("No notification Available"));
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: borderColor),
+        ),
+        child: iconPath != null
+            ? Image.asset(iconPath!, scale: 6)
+            : Icon(icon, color: iconColor, size: 15),
+      ),
+    );
   }
 }
+
+// -------------------- Helper functions for Regions/Employees --------------------
 
 Widget getContentForSelectedCategory(BuildContext context, String category) {
   switch (category) {
     case "All":
-      return RegionTabAllEmployeesForNotifcation();
     case "Abu Dhabi":
-      return RegionTabAllEmployeesForNotifcation();
     case "Dubai":
-      return RegionTabAllEmployeesForNotifcation();
     case "Sharjah":
-      return RegionTabAllEmployeesForNotifcation();
     case "Ajman":
-      return RegionTabAllEmployeesForNotifcation();
     case "Al Ain":
       return RegionTabAllEmployeesForNotifcation();
     default:
@@ -699,64 +454,48 @@ Widget getContentForSelectedCategory(BuildContext context, String category) {
   }
 }
 
-Widget getContentForEmployee(
-  BuildContext context,
-) {
+Widget getContentForEmployee(BuildContext context) {
   final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
   switch (provider.selectedEmployee) {
     case 'All':
       return getContentForSelectedCategory(context, provider.selectedAllRegion);
-
     case 'Sales Executive':
       return getContentForSelectedCategory(
           context, provider.selectedSalesExecutive);
-
     case 'Salesman':
       return getContentForSelectedCategory(context, provider.selectedSalesman);
-
     case 'Driver':
       return getContentForSelectedCategory(context, provider.selectedDriver);
-
     case 'Store Operator':
       return getContentForSelectedCategory(
           context, provider.selectedStoreOperator);
-
     case 'Customer Care Agent':
       return getContentForSelectedCategory(context, provider.selectedCCAgent);
-
     case 'Cashier':
       return getContentForSelectedCategory(context, provider.selectedCashier);
-
     case 'Head Cashier':
       return getContentForSelectedCategory(
           context, provider.selectedHeadCashier);
-
     case 'Finance Manager':
       return getContentForSelectedCategory(
           context, provider.selectedFinanceManager);
-
     case 'Service Technician':
       return getContentForSelectedCategory(
           context, provider.selectedServiceTechnician);
-
     case 'Sales Manager':
       return getContentForSelectedCategory(
           context, provider.selectedSalesManager);
-
     case 'Customer Care Manager':
       return getContentForSelectedCategory(context, provider.selectedCCManager);
-
     case 'Store Manager':
       return getContentForSelectedCategory(
           context, provider.selectedStoreManager);
-
     case 'Branch Manager':
       return getContentForSelectedCategory(
           context, provider.selectedBranchManager);
     case 'General Manager':
       return getContentForSelectedCategory(
           context, provider.selectedBranchManager);
-
     default:
       return const SizedBox();
   }

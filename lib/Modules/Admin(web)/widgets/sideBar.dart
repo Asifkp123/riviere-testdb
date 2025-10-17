@@ -158,6 +158,7 @@ class SidebarForAdmin extends StatelessWidget {
               label: 'Manage Notifications',
               selected: sidebarProvider.selectedIndex == 6,
               onTap: () {
+                adminProvider.getNotification(isInitialLoad: true);
                 sidebarProvider.setSelectedIndex(6);
               },
             ),
