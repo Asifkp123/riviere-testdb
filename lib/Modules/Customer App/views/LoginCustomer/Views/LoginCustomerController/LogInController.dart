@@ -20,6 +20,7 @@ import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../../../Admin(web)/views/LoginScreen/loginScreen.dart';
+import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
 import '../../../../../Admin(web)/widgets/sideBar.dart';
 import '../../../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
@@ -782,18 +783,27 @@ LoginProvider(){
 
           final SharedPreferences pref = await SharedPreferences.getInstance();
           await pref.setString("ADMIN_PHONE", phone);
-
+          await pref.setString('adminName', adminPhone);
+          await pref.setString('adminDocId', adminId);
           if (kIsWeb && context.mounted) {
             try {
 
-              callNextReplacement(
-                SidebarForAdmin(
-                  // adminId: adminPhone,
-                  adminName: adminName,
-                  // adminPhone: loginNumber,
-                ),
-                context,
-              );
+              // callNextReplacement(
+                callNextReplacement(
+                  HomeScreenForAdmin(
+                    addedByName: adminName,
+                    addedById: adminId,
+                    addedByPhone: adminPhone,
+                  ),
+                  context,
+                );
+              //   (
+              //     // adminId: adminPhone,
+              //     adminName: adminName,
+              //     // adminPhone: loginNumber,
+              //   ),
+              //   context,
+              // );
             } catch (e) {
               debugPrint("Error in admin web flow: $e");
               ScaffoldMessenger.of(context).showSnackBar(

@@ -305,18 +305,18 @@ class SidebarForAdmin extends StatelessWidget {
                 );
               },
             ),
-            SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/bulk_change.png",
-              label: 'Bulk Change',
-              selected: sidebarProvider.selectedIndex == 23,
-              onTap: () => sidebarProvider.setSelectedIndex(23),
-            ),
+            // SidebarItemForAdmin(
+            //   unselectedicon: "assets/adminImages/bulk_change.png",
+            //   label: 'Bulk Change',
+            //   selected: sidebarProvider.selectedIndex == 23,
+            //   onTap: () => sidebarProvider.setSelectedIndex(23),
+            // ),
             SidebarItemForAdmin(
               unselectedicon:
                   "assets/adminImages/log-out (1).png", // Add a logout icon to your assets
               label: 'Logout',
               selected:
-                  sidebarProvider.selectedIndex == 24, // Adjust index as needed
+                  sidebarProvider.selectedIndex == 23, // Adjust index as needed
               onTap: () {
                 authProvider.otpController.clear();
                 if (!_isTapped) {
@@ -342,10 +342,10 @@ class IconSidebarForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context,listen: false);
 
     final adminProvider = Provider.of<AdminProvider>(context);
-    final adminWebProvider = Provider.of<AdminWebProvider>(context);
+    final adminWebProvider = Provider.of<AdminWebProvider>(context,listen: false);
 
     return Container(
       height: double.infinity,
@@ -570,11 +570,11 @@ class IconSidebarForAdmin extends StatelessWidget {
                 );
               },
             ),
-            IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/bulk_change.png",
-              selected: sidebarProvider.selectedIndex == 23,
-              onTap: () => sidebarProvider.setSelectedIndex(23),
-            ),
+            // IconSidebarItemForAdmin(
+            //   unselectedicon: "assets/adminImages/bulk_change.png",
+            //   selected: sidebarProvider.selectedIndex == 23,
+            //   onTap: () => sidebarProvider.setSelectedIndex(23),
+            // ),
           ],
         ),
       ),
@@ -859,6 +859,7 @@ Future _handleLogout(BuildContext context, LoginProvider adminPro) async {
   adminPro.loginPhoneController.clear();
   adminPro.otpController.clear();
   adminPro.showOtpWidForAdmin = false;
+  adminPro.otpLoader = false;
 
   Navigator.pushAndRemoveUntil(
     context,
