@@ -84,13 +84,10 @@ class SidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(0);
                 if (!adminWebProvider.isLoadingEnquiries) {
-                  adminWebProvider.fetchInitialEnquiries(
-                    DateTime.now().subtract(Duration(
-                      hours: DateTime.now().hour,
-                      minutes: DateTime.now().minute,
-                      seconds: DateTime.now().second,
-                    )),
-                    DateTime.now(),
+                  adminWebProvider.fetchInitialEnquiriesAlgolia(
+                      fromDate: adminWebProvider.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+                      toDate: adminWebProvider.toEnquiryDate ?? DateTime.now(),
+                      statusQuery:'SAVED'
                   );
                 }
               },
@@ -381,13 +378,10 @@ class IconSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(0);
                 if (!adminWebProvider.isLoadingEnquiries) {
-                  adminWebProvider.fetchInitialEnquiries(
-                    DateTime.now().subtract(Duration(
-                      hours: DateTime.now().hour,
-                      minutes: DateTime.now().minute,
-                      seconds: DateTime.now().second,
-                    )),
-                    DateTime.now(),
+                  adminWebProvider.fetchInitialEnquiriesAlgolia(
+                      fromDate: adminWebProvider.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+                      toDate: adminWebProvider.toEnquiryDate ?? DateTime.now(),
+                      statusQuery:'SAVED'
                   );
                 }
               },
