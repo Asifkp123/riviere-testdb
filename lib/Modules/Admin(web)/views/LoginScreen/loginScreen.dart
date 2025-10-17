@@ -6,7 +6,9 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class LoginScreenAdmin extends StatelessWidget{
@@ -65,61 +67,70 @@ class _LoginForm extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: Color(0xFFF0F2F5),
                     borderRadius: BorderRadius.circular(10)),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8.0, left: 10),
-                      child: _buildLabel("Mobile Number"),
-                    ),
-                    _buildTextField(
-                      onSubmitted: (value) {
-                        authProvider.sendOTP(context);
-                      },
-                      controller: _mobileController,
-                      hintText: "Enter Your Mobile Number",
-                      maxLength: 13,
-                      keyboardType: TextInputType.phone,
-                      onChanged: (value) {
-                        authProvider.updateMobileNumber(value);
-                      },
-                    ),
-                  ],
+                child: Consumer<LoginProvider>(
+                  builder: (context45,v,child) {
+                    return Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8.0, left: 10),
+                          child: _buildLabel("Mobile Number"),
+                        ),
+                        _buildTextField(context,
+                          onSubmitted: (value) {
+                            authProvider.sendOTP(context);
+                          },
+                          controller: v.loginPhoneController,
+                          hintText: "Enter Your Mobile Number",
+                          maxLength: 13,
+                          keyboardType: TextInputType.phone,
+                          onChanged: (value) {
+                            authProvider.updateMobileNumber(value);
+                          },
+                        ),
+                      ],
+                    );
+                  }
                 ),
               ),
               const SizedBox(height: 20),
-              _buildLabel2("OTP"),
-              if (authProvider.isOtpSent)
-                Text_Widget(
-                  text: "Resend OTP in ${authProvider.formattedTime}",
-                  fontSize: 11,
-                  fontweight: wt400,
-                ),
-              const SizedBox(height: 20),
-              _buildOtpFields(authProvider, context),
-              const SizedBox(height: 20),
-              GestureDetector(
-                onTap: authProvider.canResendOtp
-                    ? () {
-                        authProvider.sendOTP(context);
-                      }
-                    : null,
-                child: Text(
-                  "Resend OTP",
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: font14,
-                      fontWeight: wt500,
-                      color: authProvider.canResendOtp ? blue8ED0 : Colors.grey,
-                      decoration: TextDecoration.underline,
-                      decorationColor:
-                          authProvider.canResendOtp ? blue8ED0 : Colors.grey,
-                      decorationThickness: 2,
-                      decorationStyle: TextDecorationStyle.solid,
-                    ),
-                  ),
-                ),
+              ///dont remove
+              // _buildLabel2("OTP"),
+              // if (authProvider.isOtpSent)
+              //   Text_Widget(
+              //     text: "Resend OTP in ${authProvider.formattedTime}",
+              //     fontSize: 11,
+              //     fontweight: wt400,
+              //   ),
+              // const SizedBox(height: 20),
+              Consumer<LoginProvider>(
+                builder: (context45,logPro,child) {
+                  return _buildOtpFields(logPro, context);
+                }
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 20),
+              // GestureDetector(
+              //   onTap: authProvider.canResendOtp
+              //       ? () {
+              //           authProvider.sendOTP(context);
+              //         }
+              //       : null,
+              //   child: Text(
+              //     "Resend OTP",
+              //     style: GoogleFonts.poppins(
+              //       textStyle: TextStyle(
+              //         fontSize: font14,
+              //         fontWeight: wt500,
+              //         color: authProvider.canResendOtp ? blue8ED0 : Colors.grey,
+              //         decoration: TextDecoration.underline,
+              //         decorationColor:
+              //             authProvider.canResendOtp ? blue8ED0 : Colors.grey,
+              //         decorationThickness: 2,
+              //         decorationStyle: TextDecorationStyle.solid,
+              //       ),
+              //     ),
+              //   ),
+              // ),
+              // const SizedBox(height: 30),
               _buildLoginButton( context),
             ],
           ),
@@ -150,7 +161,7 @@ class _LoginForm extends StatelessWidget {
     );
   }
 
-  Widget _buildTextField({
+  Widget _buildTextField(BuildContext context,{
     required TextEditingController controller,
     required String hintText,
     required TextInputType keyboardType,
@@ -160,23 +171,104 @@ class _LoginForm extends StatelessWidget {
   }) {
     return SizedBox(
       height: 45,
-      child: TextField(
-        controller: controller,
-        keyboardType: keyboardType,
-        maxLength: maxLength,
-        style: const TextStyle(
-            fontSize: 16, fontWeight: FontWeight.w400, color: Colors.black87),
-        decoration: InputDecoration(
-          counterText: "",
-          hintText: hintText,
-          hintStyle: const TextStyle(color: Colors.black45),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide.none,
-          ),
-        ),
-        onSubmitted: onSubmitted,
-        onChanged: onChanged,
+      child: Consumer2<LoginProvider,AdminProvider>(
+        builder: (context6,v,value,child) {
+          return TextFormField(
+            controller: controller,
+            keyboardType: keyboardType,
+            maxLength: maxLength,
+            style: const TextStyle(
+                fontSize: 16, fontWeight: FontWeight.w400, color: Colors.black87),
+            decoration: InputDecoration(
+              counterText: "",
+              hintText: hintText,
+              hintStyle: const TextStyle(color: Colors.black45),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide.none,
+              ),
+            ),
+            onFieldSubmitted: (number) async {
+              v.otpController.clear();
+              if (v.loginPhoneController.text.isEmpty) {
+                // Show an alert if the mobile number is not entered
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      "Please enter mobile number",
+                      style: TextStyle(fontSize: 15),
+                    ),
+                    duration: Duration(seconds: 5),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+                v.showOtpWidForAdmin = false;
+                v.notifyListeners();
+                return; // Exit the function if the number is empty
+              }
+              if (
+              v.loginPhoneController.text.trim().length< 10) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      "Enter correct mobile number",
+                      style: TextStyle(fontSize: 15),
+                    ),
+                    duration: Duration(seconds: 5),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+                v.showOtpWidForAdmin = false;
+                v.notifyListeners();
+                return;
+              }
+              bool numberExist = await value.checkadminExist(
+                v.loginPhoneController.text.trim(),
+              );
+
+              if (!numberExist) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      "Number does not exist!",
+                      style: TextStyle(fontSize: 15),
+                    ),
+                    duration: Duration(seconds: 5),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+                v.showOtpWidForAdmin = false;
+                v.notifyListeners();
+                return;
+              }
+              if (v.fixedOtpList.contains(
+                v.loginPhoneController.text,
+              )) {
+                print("im here ");
+                v.showOtpWidForAdmin = true;
+                v.notifyListeners();
+                // callNextReplacement(
+                //   OtpPage(phonenumber: value.Loginphnnumber.text,),
+                //   context,
+                // );
+              }
+              // else if (v.firbaseOtp != 'FIREBASE') {
+              //   print("jnvjknbgb");
+              //   v.getOtpApi(
+              //       v.loginPhoneController.text,
+              //       '',
+              //       '',
+              //       context,
+              //       false,false
+              //       ,'+91');
+              // }
+              else {
+                print("jnvjknbgbghhhh");
+              }
+            },
+            onChanged: onChanged,
+          );
+        }
       ),
     );
   }
@@ -219,7 +311,7 @@ class _LoginForm extends StatelessWidget {
 
 
 
-  Widget _buildOtpFields(AuthProviderForAdmin authProvider, BuildContext context) {
+  Widget _buildOtpFields(LoginProvider authProvider, BuildContext context) {
     final defaultPinTheme = PinTheme(
       width: 55,
       height: 55,
@@ -242,19 +334,39 @@ class _LoginForm extends StatelessWidget {
         ),
       ),
       controller: authProvider.otpController,
-      onCompleted: (pin) {
-        if (authProvider.fixedOtpList.contains(authProvider.mobileNumber)) {
-          authProvider.checkValueForKey(authProvider.mobileNumber, pin, context);
-        } else {
-          authProvider.login(context);
-        }
-      },
+      // onCompleted: (pin) {
+      //   if (authProvider.fixedOtpList.contains(authProvider.mobileNumber)) {
+      //     authProvider.checkValueForKey(authProvider.mobileNumber, pin, context);
+      //   } else {
+      //     authProvider.login(context);
+      //   }
+      // },
       onChanged: (pin) {
-        authProvider.updateOTP(pin);
-      },
+        if (pin != null && pin.length == 6) {
+          submitOtp(pin, context);
+        }
+        },
+
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
     );
+  }
+  submitOtp(String pin, BuildContext context) {
+    LoginProvider val = Provider.of<LoginProvider>(context, listen: false);
+    val.otpLoader = true;
+    val.notifyListeners();
+    if (val.fixedOtpList.contains(val.loginPhoneController.text)) {
+      val.checkValueForKey(
+        val.loginPhoneController.text.toString(),
+        val.otpController.text,
+        context,
+
+      );
+    }
+    // else {
+    //   print("SDFSGFDGSGFSGFD");
+    //   val.verifyApi(value2.otpController.text,val.hashedOtp!, context, false, false);
+    // }
   }
 
   Widget _buildLoginButton(BuildContext context) {

@@ -10,7 +10,9 @@ import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBarItem.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../controllers/admin_controllers.dart';
 import '../controllers/admin_web_controller.dart';
@@ -832,20 +834,35 @@ Widget LogoutConfirmationDialog(BuildContext context) {
           fontweight: wt600,
         ),
       ),
-      TextButton(
-        onPressed: () {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (context) => LoginScreenAdmin()),
-            (Route<dynamic> route) => false,
+      Consumer<LoginProvider>(
+        builder: (context4,v,child) {
+          return TextButton(
+            onPressed: () {
+              _handleLogout(context,v);
+            },
+            child: Text_Widget(
+              text: 'Logout',
+              fontSize: font14,
+              color: Colors.red,
+              fontweight: wt600,
+            ),
           );
-        },
-        child: Text_Widget(
-          text: 'Logout',
-          fontSize: font14,
-          color: Colors.red,
-          fontweight: wt600,
-        ),
+        }
       ),
     ],
+  );
+}
+Future _handleLogout(BuildContext context, LoginProvider adminPro) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.clear();
+
+  adminPro.loginPhoneController.clear();
+  adminPro.otpController.clear();
+  adminPro.showOtpWidForAdmin = false;
+
+  Navigator.pushAndRemoveUntil(
+    context,
+    MaterialPageRoute(builder: (context) => LoginScreenAdmin()),
+        (route) => false,
   );
 }

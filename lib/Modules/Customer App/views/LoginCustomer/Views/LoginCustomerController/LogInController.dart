@@ -1,7 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math';
 
-import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:ant_design_flutter/ant_design_flutter.dart' hide Colors;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -11,12 +12,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ant_design_flutter/src/style/color.dart' as AntColors;
 import 'package:flutter/material.dart' as MaterialColors;
+import 'package:riviere/Constants/myColors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Providers/MainProvider.dart';
+import '../../../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../../../Admin(web)/views/LoginScreen/loginScreen.dart';
+import '../../../../../Admin(web)/widgets/sideBar.dart';
 import '../../../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../Login Screen/otpScreen.dart';
@@ -29,7 +33,10 @@ class LoginProvider extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final DatabaseReference mRootReference = FirebaseDatabase.instance.ref();
 
-
+LoginProvider(){
+  fixedOtpChecking();
+  firbaseOtpHeader();
+}
 
 
 
@@ -489,6 +496,90 @@ class LoginProvider extends ChangeNotifier {
     final correctOtp = fixedOtpMap?[mobileNumber];
     return correctOtp == enteredOtp;
   }
+  List<String> fixedOtpList = [];
+  void fixedOtpChecking() {
+    fixedOtpList.clear();
+    mRootReference.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      if (databaseEvent.snapshot.exists) {
+        fixedOtpList.clear();
+        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+        map.forEach((key, value) {
+          fixedOtpList.add(key.toString());
+        });
+      }
+      notifyListeners();
+    });
+  }
+  void checkValueForKey(
+      String targetKey,
+      String pin,
+      BuildContext context,
+
+      ) {
+    AdminProvider adminProvider = Provider.of<AdminProvider>(
+      context,
+      listen: false,
+    );
+    otpLoader = true;
+    notifyListeners();
+    mRootReference.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      if (databaseEvent.snapshot.exists) {
+        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+
+        map.forEach((key, value) {
+          String keyControllerValue = key.toString();
+          String valueControllerValue = value.toString();
+
+          if (keyControllerValue == targetKey) {
+            // The targetKey exists in the database
+            // Do something with the corresponding value
+            print("Value for key $targetKey is $valueControllerValue");
+
+            if (valueControllerValue == pin) {
+
+                adminAuthorized(
+               loginPhoneController.text,
+                  context,
+                );
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    backgroundColor: blueDBF3,
+                    content: Text(
+                       "Login Success"
+                    ),
+                    duration: const Duration(milliseconds: 3000),
+                  ),
+                );
+
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  backgroundColor: Colors.red,
+                  content: Text("Invalid OTP. Please check your entered code"),
+                ),
+              );
+              otpLoader = false;
+              // otpverifycontroller.clear();
+              // adminProvider.otpController.clear();
+              // adminProvider.showOtpWidForAdmin = false;
+              adminProvider.notifyListeners();
+              notifyListeners();
+            }
+          }
+        });
+      }
+    });
+  }
+  void firbaseOtpHeader() {
+    print("fvkjfnvjkfv");
+    mRootReference.child('0').child('CURRENT_OTP').onValue.listen((event) {
+      if (event.snapshot.exists) {
+        firbaseOtp = event.snapshot.value.toString();
+        print("fvnkfjvf");
+      }
+    });
+    notifyListeners();
+  }
 
   // Future<void> userAuthorized(String? phoneNumber, BuildContext context) async {
   //   if (phoneNumber == null || phoneNumber.isEmpty) {
@@ -645,7 +736,136 @@ class LoginProvider extends ChangeNotifier {
     }
   }
 
+///admin authorized
+  TextEditingController loginPhoneController = TextEditingController();
+  TextEditingController otpController = TextEditingController();
+  bool showOtpWidForAdmin = false;
+  bool sendOtpLoading = false;
 
+  Future<void> adminAuthorized(
+      String? phoneNumber,
+      BuildContext context,
+      ) async {
+    // var mainPro = Provider.of<MainProvider>(
+    //   context,
+    //   listen: false,
+    // );
+    //
+    try {
+      if (phoneNumber == null || phoneNumber.trim().isEmpty) {
+        throw Exception("Phone number is null or empty.");
+      }
+      var phone = phoneNumber.trim();
+          String adminName='';
+          String adminPhone='';
+          String adminId='';
+      var adminDoc =
+      await db.collection("ADMINS").where("ADMIN_PHONE", isEqualTo: phone).get();
+      if (adminDoc.docs.isNotEmpty && kIsWeb) {
+        debugPrint("dfghj");
+        // Handle admin login for web
+        var adminDoc =
+        await db
+            .collection("ADMINS")
+            .where("ADMIN_PHONE", isEqualTo: phone)
+            .get();
+        if (adminDoc.docs.isNotEmpty) {
+          print("Admin found for phone: $phone");
+          var userDatas = adminDoc.docs.first.data();
+          adminPhone = phone;
+          adminName = userDatas['NAME']?.toString() ?? "";
+          adminId = adminDoc.docs.first.id.toString();
+          debugPrint(
+            "Admin Username: $adminName, Phone: $adminPhone, ID: $adminId",
+          );
+          notifyListeners();
+
+          final SharedPreferences pref = await SharedPreferences.getInstance();
+          await pref.setString("ADMIN_PHONE", phone);
+
+          if (kIsWeb && context.mounted) {
+            try {
+
+              callNextReplacement(
+                SidebarForAdmin(
+                  // adminId: adminPhone,
+                  adminName: adminName,
+                  // adminPhone: loginNumber,
+                ),
+                context,
+              );
+            } catch (e) {
+              debugPrint("Error in admin web flow: $e");
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  // backgroundColor,
+                  duration: Duration(milliseconds: 3000),
+                  content: Text(
+                    "Failed to load admin dashboard: $e",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontFamily: 'Amikosemi',
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              );
+            }
+          } else if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                backgroundColor: Colors.transparent,
+                duration: Duration(milliseconds: 3000),
+                content: Text(
+                  "Sorry, admin access is only available on the web platform",
+                  textAlign: TextAlign.center,
+                  softWrap: true,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontFamily: 'Amikosemi',
+                    color: Colors.black,
+                  ),
+                ),
+              ),
+            );
+          }
+        } else {
+          throw Exception(
+            "No user or admin found for the provided phone number",
+          );
+        }
+      }
+    } catch (e) {
+      if (context.mounted) {
+        debugPrint("Error in userAuthorized: $e");
+
+        String errorMessage = "Sorry, Some Error Occurred: $e";
+
+        // Existing error handling for network and Firebase
+        if (e is SocketException) {
+          errorMessage = "No Internet Connection. Please check your network.";
+        } else if (e is FirebaseException && e.code == 'unavailable') {
+          errorMessage = "Cannot connect to Firebase. Please try again later.";
+        }
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              errorMessage,
+              textAlign: TextAlign.center,
+              softWrap: true,
+              style: TextStyle(
+                fontSize: 15,
+                fontFamily: 'Amikosemi',
+                color: Colors.white,
+              ),
+            ),
+          ),
+        );
+      }
+    }
+  }
 }
 
 
