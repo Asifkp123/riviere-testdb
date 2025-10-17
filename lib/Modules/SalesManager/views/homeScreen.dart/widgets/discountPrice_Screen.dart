@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -7,8 +8,11 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../Widgets/customerCardWidget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 
 class DiscountPriceScreen extends StatelessWidget {
   const DiscountPriceScreen({super.key});
@@ -27,13 +31,20 @@ class DiscountPriceScreen extends StatelessWidget {
       body: Column(
         children: [
           sizedBoxHT10,
-          CustomTabBarForSm(
-            categories: const ['Pending', 'Approved', 'Reject'],
-            counts: [0,1,3],
-            selectedCategory: '',
-            onCategorySelected: (subTab) {
-            },
-            onToggleIndexChanged: (index) {},
+          Consumer<SalesManagerHomeScreenProvider>(
+            builder: (context2,smHPro,child) {
+              return CustomTabBarForSm(
+                categories: const ['Pending', 'Approved', 'Reject'],
+                counts: const [0,0,0],
+                selectedCategory: smHPro.discountPriceStatus,
+                onCategorySelected: (subTab) {
+                  smHPro.updateDiscountPrice(subTab);
+                },
+                onToggleIndexChanged: (index) {
+
+                },
+              );
+            }
           ),
           sizedBoxHT5,
           Padding(
@@ -122,13 +133,203 @@ class DiscountPriceScreen extends StatelessWidget {
               ],
             ),
           ),
-
+          Expanded(
+            child: ListView.separated(
+                shrinkWrap: true,
+                padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 5),
+                itemBuilder: (context, index) => InkWell(
+                  onTap: () {
+            
+                  },
+                  child: DetailCard(
+                      showRedGreenIcon: false,
+                      customerType: EnquiryModel.dummy()),
+                ),
+                separatorBuilder: (context, index) => sizedBoxHT10,
+                itemCount: 10),
+          )
         ],
       ),
     );
   }
 
 
+}
+
+class DetailCard extends StatelessWidget {
+  const DetailCard({super.key, required this.customerType, required this.showRedGreenIcon});
+  final EnquiryModel customerType;
+  final bool showRedGreenIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: whiteFFFF,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: customerType.customerCategory == "Residence Customer"
+                            ? const Icon(
+                          CupertinoIcons.person,
+                          color: Colors
+                              .blue, // Replace with your blue3F9D color
+                          size: 13,
+                        )
+                            : customerType.customerCategory == "Corporate Customer"
+                            ? Image.asset(
+                          "assets/icons/corporate.png",
+                          scale: 2.5,
+                          color: blue3F9D,
+                        )
+                            : customerType.customerCategory == "Residence Customer"
+                            ? Image.asset(
+                          "assets/images/person.png",
+                          scale: 2.5,
+                          color: blue3F9D,
+                        )
+                            : customerType.customerCategory == "Shop"
+                            ? Image.asset(
+                          "assets/icons/shop.png",
+                          scale: 2.5,
+                          color: blue3F9D,
+                        )
+                            : Image.asset(
+                          "assets/icons/watchman.png",
+                          scale: 2.5,
+                          color: blue3F9D,
+                        )),
+                    Padding(
+                      padding:
+                      const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                      child: Text_Widget(
+                        text: customerType.customerCategory.toString(),
+                        fontSize: font11,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              Padding(
+                padding:
+                const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                child: Text_Widget(
+                  text: '23/08/2025',
+                  fontSize: font11,
+                  color: blue3F9D,
+                ),
+              ),
+            ],
+          ),
+          sizedBoxHT5,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.corporate_fare_outlined,
+                    color: black0000,
+                    size: 24,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text_Widget(
+                      text: customerType.buildingName,
+                      fontSize: font14,
+                      fontweight: wt500,
+                    ),
+                  )
+                ],
+              ),
+              Container()
+            ],
+          ),
+          CustomerCardWidget(
+            showCustomerId: false,items: customerType,
+            // roomType: customerType == "Residence Customer" ? 'Room' : "Floor",
+            showContactButtons: false,
+          ),
+          sizedBoxHT10,
+          Consumer<SalesManagerHomeScreenProvider>(
+              builder: (context2,smHPro,child) {
+              return smHPro.discountPriceStatus=="Pending"?
+                Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+
+                  Expanded(child: Container(
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color:whiteF4F4,
+                      borderRadius:BorderRadius.circular(8)
+                    ),
+                    child: Text_Widget(text: "6.00", fontSize: 14,color: Colors.black,fontweight: wt600,),
+                  )),
+                  sizedBoxWT5,
+                  Expanded(child: Container(
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color:red40000,
+                      borderRadius:BorderRadius.circular(28)
+                    ),
+                     child: const Text_Widget(text: "Reject", fontSize: 14,color: Colors.white,),
+                  )),
+                  sizedBoxWT5,
+                  Expanded(child: Container(
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color:blue8ED0,
+                      borderRadius:BorderRadius.circular(28)
+                    ),
+                     child: const Text_Widget(text: "Approve", fontSize: 14,color: Colors.white,),
+                  )),
+
+                ],
+              ):
+                Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(child: Text_Widget(text: "Approved Price", fontSize: 12,color: Colors.black,fontweight: wt400,),),
+                  Expanded(child:Text_Widget(
+                    textAlign: TextAlign.right,
+                      text: "6.00 ", fontSize: 14,color: Colors.black,fontweight: wt500),),
+
+
+                ],
+              );
+            }
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class CustomTabBarForSm extends StatelessWidget {

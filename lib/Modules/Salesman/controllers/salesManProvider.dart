@@ -514,6 +514,96 @@ notifyListeners();
      }
    }
 
+   // Future<BuildingsData> fetchPendingSaleCustomers(
+   //     var startDate,
+   //     var endDate,
+   //     String routeId,
+   //     String routeNumber,
+   //     String regionId,
+   //     String section
+   //     )
+   // async {
+   //   isBuildingLoad = true;
+   //   filterSalesBuildingsData = null;
+   //   salesBuildingsData = null;
+   //   notifyListeners();
+   //
+   //   String today = DateFormat('EEEE').format(startDate);
+   //
+   //   try {
+   //     // Execute all three queries in parallel instead of sequentially
+   //     final results = await Future.wait([
+   //       // Query 1: Get customers
+   //         db.collection('CUSTOMERS')
+   //               .where("DELIVERY_DAY", isEqualTo: today)
+   //             .where("SECTION", isEqualTo: section)
+   //             .where("REGION_ID", isEqualTo: regionId)
+   //             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+   //           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+   //             .get(),
+   //
+   //       // Query 2: Get bills
+   //       db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
+   //           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+   //           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+   //           .where("REGION_ID", isEqualTo: regionId)
+   //           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+   //           .get(),
+   //
+   //       // Query 3: Get driver sales
+   //       db.collection("DRIVER_SALES")
+   //           .where("REGION_ID", isEqualTo: regionId)
+   //           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+   //           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+   //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+   //           .get(),
+   //     ]);
+   //
+   //     final customersSnapshot = results[0];
+   //     final billQuerySnapshot = results[1];
+   //     final driverSalesSnapshot = results[2];
+   //
+   //     // Process customers data efficiently
+   //     List<Map<String, dynamic>> rawData = customersSnapshot.docs.map((doc) {
+   //       Map<String, dynamic> data = doc.data();
+   //       data['id'] = doc.id;
+   //       return data;
+   //     }).toList();
+   //
+   //     // Create a Set for O(1) lookup instead of List for O(n) lookup
+   //     Set<String> billCustomerIds = billQuerySnapshot.docs
+   //         .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
+   //         .where((id) => id.isNotEmpty)
+   //         .toSet(); // Convert to Set for faster lookup
+   //
+   //     // Filter customers using Set.contains (O(1)) instead of List.contains (O(n))
+   //     List<Map<String, dynamic>> filteredCustomers = rawData
+   //         .where((customerData) =>
+   //     !billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+   //         .toList();
+   //
+   //     // Process building IDs efficiently
+   //     List<String> buildingIds = driverSalesSnapshot.docs
+   //         .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
+   //         .where((id) => id.isNotEmpty)
+   //         .toList();
+   //
+   //     return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
+   //
+   //   } catch (e) {
+   //     // Handle errors appropriately
+   //     print('Error fetching pending sale customers: $e');
+   //     rethrow;
+   //   } finally {
+   //     isBuildingLoad = false;
+   //     notifyListeners();
+   //   }
+   // }
+
+   // OPTIMIZED VERSION FOR COMPLETED SALES
+
+
+    /// vacation status added
    Future<BuildingsData> fetchPendingSaleCustomers(
        var startDate,
        var endDate,
@@ -521,28 +611,30 @@ notifyListeners();
        String routeNumber,
        String regionId,
        String section
-       )
-   async {
+       ) async {
      isBuildingLoad = true;
      filterSalesBuildingsData = null;
      salesBuildingsData = null;
      notifyListeners();
 
      String today = DateFormat('EEEE').format(startDate);
+     DateTime currentDate = DateTime.now();
+     DateTime todayDate = DateTime(currentDate.year, currentDate.month, currentDate.day);
 
      try {
-       // Execute all three queries in parallel instead of sequentially
-       final results = await Future.wait([
-         // Query 1: Get customers
-           db.collection('CUSTOMERS')
-                 .where("DELIVERY_DAY", isEqualTo: today)
-               .where("SECTION", isEqualTo: section)
-               .where("REGION_ID", isEqualTo: regionId)
-               .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-               .get(),
+       // ✅ Step 1: Update vacation status for THIS ROUTE only
+       await _updateRouteVacationStatus(regionId, routeNumber, today, section, todayDate);
 
-         // Query 2: Get bills
+       // ✅ Step 2: Now fetch ACTIVE customers (status already updated)
+       final results = await Future.wait([
+         db.collection('CUSTOMERS')
+             .where("DELIVERY_DAY", isEqualTo: today)
+             .where("SECTION", isEqualTo: section)
+             .where("REGION_ID", isEqualTo: regionId)
+             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+             .get(),
+
          db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
              .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -550,7 +642,6 @@ notifyListeners();
              .where("ROUTE_NUMBER", isEqualTo: routeNumber)
              .get(),
 
-         // Query 3: Get driver sales
          db.collection("DRIVER_SALES")
              .where("REGION_ID", isEqualTo: regionId)
              .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -563,26 +654,22 @@ notifyListeners();
        final billQuerySnapshot = results[1];
        final driverSalesSnapshot = results[2];
 
-       // Process customers data efficiently
        List<Map<String, dynamic>> rawData = customersSnapshot.docs.map((doc) {
          Map<String, dynamic> data = doc.data();
          data['id'] = doc.id;
          return data;
        }).toList();
 
-       // Create a Set for O(1) lookup instead of List for O(n) lookup
        Set<String> billCustomerIds = billQuerySnapshot.docs
            .map((doc) => (doc.data()["CUSTOMER_ID"] ?? "").toString())
            .where((id) => id.isNotEmpty)
-           .toSet(); // Convert to Set for faster lookup
+           .toSet();
 
-       // Filter customers using Set.contains (O(1)) instead of List.contains (O(n))
        List<Map<String, dynamic>> filteredCustomers = rawData
            .where((customerData) =>
        !billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
            .toList();
 
-       // Process building IDs efficiently
        List<String> buildingIds = driverSalesSnapshot.docs
            .map((doc) => (doc.data()["BUILDING_ID"] ?? "").toString())
            .where((id) => id.isNotEmpty)
@@ -591,7 +678,6 @@ notifyListeners();
        return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
 
      } catch (e) {
-       // Handle errors appropriately
        print('Error fetching pending sale customers: $e');
        rethrow;
      } finally {
@@ -600,7 +686,137 @@ notifyListeners();
      }
    }
 
-   // OPTIMIZED VERSION FOR COMPLETED SALES
+// ✅ Updated version - removes problematic Firestore filter
+  Future<void> _updateRouteVacationStatus(
+      String regionId,
+      String routeNumber,
+      String today,
+      String section,
+      DateTime currentDate
+      ) async {
+    try {
+      // Get ALL customers in this route (no vacation filter to avoid index issues)
+      final snapshot = await db.collection('CUSTOMERS')
+          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("SECTION", isEqualTo: section)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .get();
+
+      if (snapshot.docs.isEmpty) {
+        print('⚠️ No customers found in this route');
+        return;
+      }
+
+      WriteBatch batch = db.batch();
+      int batchCount = 0;
+      int customersWithVacation = 0;
+      int statusUpdated = 0;
+
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+
+        // ✅ Filter in memory - check if has vacation dates
+        bool hasVacationDates = data['VACATION_FROM'] != null &&
+            data['VACATION_TO'] != null;
+
+        if (!hasVacationDates) {
+          continue; // Skip customers without vacation dates
+        }
+
+        customersWithVacation++;
+        String currentStatus = data['CUSTOMER_STATUS'] ?? '';
+        String customerName = data['NAME'] ?? data['CUSTOMER_ID'] ?? 'Unknown';
+
+        bool isOnVacation = _isCustomerOnVacation(data, currentDate);
+        String newStatus = isOnVacation ? 'VACATION' : 'ACTIVE';
+
+        // Only update if status changed
+        if (currentStatus != newStatus) {
+          batch.update(doc.reference, {
+            'CUSTOMER_STATUS': newStatus,
+            'LAST_STATUS_UPDATE': FieldValue.serverTimestamp(),
+          });
+          batchCount++;
+          statusUpdated++;
+          if (batchCount >= 500) {
+            await batch.commit();
+            batch = db.batch();
+            batchCount = 0;
+          }
+        }
+      }
+
+      if (batchCount > 0) {
+        await batch.commit();
+      }
+
+    } catch (e) {
+    }
+  }
+
+  bool _isCustomerOnVacation(Map<String, dynamic> customerData, DateTime currentDate) {
+    // Check if required fields exist
+    if (!customerData.containsKey("VACATION_FROM") ||
+        !customerData.containsKey("VACATION_TO")) {
+      return false;
+    }
+
+    // Check for null values
+    if (customerData["VACATION_FROM"] == null ||
+        customerData["VACATION_TO"] == null) {
+      return false;
+    }
+
+    try {
+      DateTime vacationFrom;
+      DateTime vacationTo;
+
+      // Parse VACATION_FROM
+      var fromValue = customerData["VACATION_FROM"];
+      if (fromValue is Timestamp) {
+        vacationFrom = fromValue.toDate();
+      } else if (fromValue is String) {
+        vacationFrom = DateTime.parse(fromValue);
+      } else {
+        print('⚠️ Unexpected VACATION_FROM type: ${fromValue.runtimeType}');
+        return false;
+      }
+
+      // Parse VACATION_TO
+      var toValue = customerData["VACATION_TO"];
+      if (toValue is Timestamp) {
+        vacationTo = toValue.toDate();
+      } else if (toValue is String) {
+        vacationTo = DateTime.parse(toValue);
+      } else {
+        print('⚠️ Unexpected VACATION_TO type: ${toValue.runtimeType}');
+        return false;
+      }
+
+      // Normalize dates to remove time portion (midnight)
+      currentDate = DateTime(currentDate.year, currentDate.month, currentDate.day);
+      vacationFrom = DateTime(vacationFrom.year, vacationFrom.month, vacationFrom.day);
+      vacationTo = DateTime(vacationTo.year, vacationTo.month, vacationTo.day);
+
+      // ✅ Explicit check:
+      // If today == vacationFrom, immediately return true
+      if (currentDate.isAtSameMomentAs(vacationFrom)) {
+        return true;
+      }
+
+      // ✅ Check if today is within the vacation range (inclusive)
+      bool isInVacation =
+          (currentDate.isAfter(vacationFrom) || currentDate.isAtSameMomentAs(vacationFrom)) &&
+              (currentDate.isBefore(vacationTo) || currentDate.isAtSameMomentAs(vacationTo));
+
+      return isInVacation;
+    } catch (e) {
+      return false;
+    }
+  }
+
+
    Future<BuildingsData> fetchCompletedSaleCustomers(
        var startDate,
        var endDate,
@@ -2664,6 +2880,7 @@ if(fromWhere=="PHONE_ORDER"){
 
 
    clearSaleDetailsControllers(){
+     _isProcessing = false;
      phoneOrderPaymentStatus='';
      bankTransferAmount=0;
      returnDsrCt.text="0";
@@ -5357,14 +5574,13 @@ int lostFacilityFiveGallon=0;
      }
 
      try {
-       debugPrint(
-           'Updating vacation status for customer: ${customer.customerId}');
+       debugPrint('Updating vacation status for customer: ${customer.customerId}');
        debugPrint('From: ${vacationFromDate!.toIso8601String()}');
        debugPrint('To: ${vacationToDate!.toIso8601String()}');
 
        await db.collection('CUSTOMERS').doc(customer.customerId).update({
-         'VACATION_STATUS': 'YES',
-         'CUSTOMER_STATUS': 'VACATION',
+         // 'VACATION_STATUS': 'YES',
+         // 'CUSTOMER_STATUS': 'VACATION',
          'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
          'VACATION_TO': Timestamp.fromDate(vacationToDate!),
          'VACATION_REMARKS': vacationRemarkController.text.trim(),
@@ -5431,6 +5647,7 @@ int lostFacilityFiveGallon=0;
        return false;
      }
    }
+
 
    List<AdvanceSearchModel>routeBuildingList=[];
    List<AdvanceSearchFloorModel>routeFloorNumbersList=[];
@@ -8372,6 +8589,10 @@ bool servicePickUpLoader=false;
   }
 
   bool couponViewMore = false;
+  dismissCouponToggle(){
+    couponViewMore = false;
+    notifyListeners();
+  }
   void couponToggle() {
     couponViewMore = !couponViewMore;
     notifyListeners();
@@ -8540,6 +8761,24 @@ bool servicePickUpLoader=false;
   }
 
 
+  bool _isProcessing = false;
+  bool get isProcessing => _isProcessing;
 
+  dismissSaleBool(){
+    _isProcessing = false;
+    notifyListeners();
+  }
+  Future<void> saleRunOnce(Future<void> Function() action) async {
+    if (_isProcessing) return; // prevent double click
+    _isProcessing = true;
+    notifyListeners();
+
+    try {
+      await action();
+    } finally {
+      _isProcessing = false;
+      notifyListeners();
+    }
+  }
 }
 

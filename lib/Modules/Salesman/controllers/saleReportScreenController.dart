@@ -320,6 +320,8 @@ for(var element in filterSalesByCardList){
       loadSalesReport(false);
 
       if (value.docs.isNotEmpty) {
+        filterSalesReportListForSalesman.clear();
+        salesReportListForSalesman.clear();
         for (var element in value.docs) {
           Map<String, dynamic> map = element.data();
           salesReportListForSalesman.add(SalesReportModelForSe.fromMap(map));

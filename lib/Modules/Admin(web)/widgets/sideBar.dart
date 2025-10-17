@@ -10,7 +10,9 @@ import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBarItem.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../controllers/admin_controllers.dart';
 import '../controllers/admin_web_controller.dart';
@@ -119,9 +121,11 @@ class SidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(3);
                 adminProvider.setSelectedIndex(0);
-                // adminProvider.fetchStaffDetails(regionId:"All" );
+                adminProvider.clearStaff( );
                 adminProvider.setSelectedStaffRole("All");
                 adminProvider.setSelectedRegion("All");
+                adminProvider.fetchStaffDetails( );
+
               },
             ),
             SidebarItemForAdmin(
@@ -188,7 +192,10 @@ class SidebarForAdmin extends StatelessWidget {
               unselectedicon: "assets/adminImages/report.png",
               label: 'Reports',
               selected: sidebarProvider.selectedIndex == 10,
-              onTap: () => sidebarProvider.setSelectedIndex(10),
+              onTap: () {
+                sidebarProvider.setSelectedIndex(10);
+                adminProvider.refreshCustomerReport();
+              },
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/category.png",
@@ -235,7 +242,11 @@ class SidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(16);
                 adminProvider.getRegionsForAddRoute();
-                adminProvider.getLocationsForAdmin();
+                adminProvider.clearLocationScreen();
+                adminProvider.resetSelection();
+
+                // adminProvider.getLocationsForAdmin();
+                // adminProvider.fetchInitialLocations();
               },
             ),
             SidebarItemForAdmin(
@@ -301,18 +312,18 @@ class SidebarForAdmin extends StatelessWidget {
                 );
               },
             ),
-            SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/bulk_change.png",
-              label: 'Bulk Change',
-              selected: sidebarProvider.selectedIndex == 23,
-              onTap: () => sidebarProvider.setSelectedIndex(23),
-            ),
+            // SidebarItemForAdmin(
+            //   unselectedicon: "assets/adminImages/bulk_change.png",
+            //   label: 'Bulk Change',
+            //   selected: sidebarProvider.selectedIndex == 23,
+            //   onTap: () => sidebarProvider.setSelectedIndex(23),
+            // ),
             SidebarItemForAdmin(
               unselectedicon:
                   "assets/adminImages/log-out (1).png", // Add a logout icon to your assets
               label: 'Logout',
               selected:
-                  sidebarProvider.selectedIndex == 24, // Adjust index as needed
+                  sidebarProvider.selectedIndex == 23, // Adjust index as needed
               onTap: () {
                 authProvider.otpController.clear();
                 if (!_isTapped) {
@@ -338,10 +349,10 @@ class IconSidebarForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context,listen: false);
 
     final adminProvider = Provider.of<AdminProvider>(context);
-    final adminWebProvider = Provider.of<AdminWebProvider>(context);
+    final adminWebProvider = Provider.of<AdminWebProvider>(context,listen: false);
 
     return Container(
       height: double.infinity,
@@ -563,11 +574,11 @@ class IconSidebarForAdmin extends StatelessWidget {
                 );
               },
             ),
-            IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/bulk_change.png",
-              selected: sidebarProvider.selectedIndex == 23,
-              onTap: () => sidebarProvider.setSelectedIndex(23),
-            ),
+            // IconSidebarItemForAdmin(
+            //   unselectedicon: "assets/adminImages/bulk_change.png",
+            //   selected: sidebarProvider.selectedIndex == 23,
+            //   onTap: () => sidebarProvider.setSelectedIndex(23),
+            // ),
           ],
         ),
       ),
@@ -827,20 +838,36 @@ Widget LogoutConfirmationDialog(BuildContext context) {
           fontweight: wt600,
         ),
       ),
-      TextButton(
-        onPressed: () {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (context) => LoginScreenAdmin()),
-            (Route<dynamic> route) => false,
+      Consumer<LoginProvider>(
+        builder: (context4,v,child) {
+          return TextButton(
+            onPressed: () {
+              _handleLogout(context,v);
+            },
+            child: Text_Widget(
+              text: 'Logout',
+              fontSize: font14,
+              color: Colors.red,
+              fontweight: wt600,
+            ),
           );
-        },
-        child: Text_Widget(
-          text: 'Logout',
-          fontSize: font14,
-          color: Colors.red,
-          fontweight: wt600,
-        ),
+        }
       ),
     ],
+  );
+}
+Future _handleLogout(BuildContext context, LoginProvider adminPro) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.clear();
+
+  adminPro.loginPhoneController.clear();
+  adminPro.otpController.clear();
+  adminPro.showOtpWidForAdmin = false;
+  adminPro.otpLoader = false;
+
+  Navigator.pushAndRemoveUntil(
+    context,
+    MaterialPageRoute(builder: (context) => LoginScreenAdmin()),
+        (route) => false,
   );
 }

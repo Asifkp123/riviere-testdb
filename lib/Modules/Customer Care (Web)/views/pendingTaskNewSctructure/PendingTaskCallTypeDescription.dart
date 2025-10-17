@@ -992,9 +992,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Email', _getSafeString(task.customerMainPhoneNumber))), // Using phone as email placeholder
             Expanded(child: _buildDetailItem('Current Consumption', task.requiredBottles.toString())),
-            Expanded(child: _buildDetailItem('Current Amount', '6.5 AED')), // Placeholder - not in model
+            Expanded(child: _buildDetailItem('Current Amount', '')), // Placeholder - not in model
             Expanded(child: _buildDetailItem('DND Status', 'On')), // Placeholder - not in model
-            Expanded(child: _buildDetailItem('Current Supplier', 'Alalin Water')), // Placeholder - not in model
+            Expanded(child: _buildDetailItem('Current Supplier', '')), // Placeholder - not in model
           ],
         ),
         const SizedBox(height: 16),
@@ -1102,9 +1102,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Email', _getSafeString(task.customerMainPhoneNumber))), // Using phone as email placeholder
             Expanded(child: _buildDetailItem('Current Consumption', task.requiredBottles.toString())),
-            Expanded(child: _buildDetailItem('Current Amount', '6.5 AED')), // Placeholder - not in model
+            Expanded(child: _buildDetailItem('Current Amount', '')), // Placeholder - not in model
             Expanded(child: _buildDetailItem('DND Status', 'On')), // Placeholder - not in model
-            Expanded(child: _buildDetailItem('Current Supplier', 'Alalin Water')), // Placeholder - not in model
+            Expanded(child: _buildDetailItem('Current Supplier', '')), // Placeholder - not in model
           ],
         ),
         const SizedBox(height: 16),

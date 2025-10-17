@@ -247,91 +247,89 @@ class StaffEditPage extends StatelessWidget {
                               ),
                             ),
                             SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 8.0),
-                                    child: RichText(
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                            text: 'Region',
-                                            style: TextStyle(
-                                              fontSize: 14, // Increased for accessibility
-                                              color: Colors.grey[800], // Higher contrast
+                            Consumer<AdminProvider>(
+                              builder: (context, v, child) {
+                                if (["customer care manager", "finance manager", "general manager", "customer care", "admin"]
+                                    .contains(v.selectedJobRole.toLowerCase())) {
+                                  return const SizedBox();
+                                } else {
+                                  return Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 8.0),
+                                          child: RichText(
+                                            text: const TextSpan(
+                                              children: [
+                                                TextSpan(
+                                                  text: 'Region ',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.grey,
+                                                  ),
+                                                ),
+                                                TextSpan(
+                                                  text: '*',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.red,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                          TextSpan(
-                                            text: '*',
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: Colors.red[700],
-                                            ),
+                                        ),
+                                        const SizedBox(height: 1),
+                                        Container(
+                                          height: 59,
+                                          width: 500,
+                                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                                          padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(14),
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8), // Standardized spacing
-                                  Container(
-                                    height: MediaQuery.of(context).size.height * 0.07, // Responsive height
-                                    width: double.infinity, // Full width
-                                    margin: const EdgeInsets.symmetric(horizontal: 8),
-                                    padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(color: Colors.grey[300]!), // Subtle border
-                                    ),
-                                    child: Consumer<AdminProvider>(
-                                      builder: (context, adminProvider, child) {
-                                        // Remove duplicates from regionModelList by regionName
-                                        final uniqueRegions = adminProvider.regionModelList
-                                            .asMap()
-                                            .entries
-                                            .map((entry) => entry.value)
-                                            .toSet() // Remove duplicates based on regionName
-                                            .toList();
-
-                                        // Ensure selectedRegion is valid
-                                        final isValidSelection = uniqueRegions.any(
-                                                (region) => region.regionName == adminProvider.selectedRegion);
-
-                                        return DropdownButtonHideUnderline(
-                                          child: DropdownButton<String>(
-                                            value: isValidSelection ? adminProvider.selectedRegion : null,
-                                            hint: Text(
-                                              "Select Region",
-                                              style: TextStyle(color: Colors.grey[700], fontSize: 16),
-                                            ),
-                                            items: uniqueRegions.map((region) {
-                                              return DropdownMenuItem<String>(
-                                                value: region.regionName,
-                                                child: Text(
-                                                  region.regionName,
-                                                  style: TextStyle(fontSize: 16, color: Colors.black),
+                                          child: Consumer<AdminProvider>(
+                                            builder: (context, categoryProvider, child) {
+                                              return DropdownButtonHideUnderline(
+                                                child: DropdownButton<String>(
+                                                  value: categoryProvider.selectedRegion.isNotEmpty
+                                                      ? categoryProvider.selectedRegion
+                                                      : null,
+                                                  hint: const Text(
+                                                    "Select Region",
+                                                    style: TextStyle(color: Colors.black),
+                                                  ),
+                                                  items: categoryProvider.regionModelList.map((region) {
+                                                    return DropdownMenuItem<String>(
+                                                      value: region.regionName,
+                                                      child: Text(
+                                                        region.regionName,
+                                                        style: const TextStyle(fontSize: 16, color: Colors.black),
+                                                      ),
+                                                    );
+                                                  }).toList(),
+                                                  onChanged: categoryProvider.regionEditable
+                                                      ? (value) {
+                                                    categoryProvider.updateRegion(value!, context);
+                                                  }
+                                                      : null,
+                                                  icon: const Icon(
+                                                    Icons.keyboard_arrow_down_outlined,
+                                                    color: Colors.black,
+                                                  ),
                                                 ),
                                               );
-                                            }).toList(),
-                                            onChanged: (value) {
-                                              if (value != null) {
-                                                adminProvider.updateRegion(value, context);
-                                              }
                                             },
-                                            icon: Icon(
-                                              Icons.keyboard_arrow_down_outlined,
-                                              color: Colors.grey[700],
-                                            ),
                                           ),
-                                        );
-                                      },
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                ],
-                              ),
-                            )
+                                  );
+                                }
+                              },
+                            ),
                           ],
                         ),
                         SizedBox(height: 14),
@@ -751,50 +749,155 @@ class StaffEditPage extends StatelessWidget {
                             ),
                             SizedBox(width: 16),
                             Expanded(
-                              child: PrimaryButton_Widget(
-                                text: 'Update',
-                                onPressed: () {
-                                  bool isRouteRequired = [
+                              child: ElevatedButton(
+                                autofocus: true,
+                                onPressed: staffValue.isStaffLoading
+                                    ? null
+                                    : () async {
+                                  final isRouteRequired = [
                                     "driver",
                                     "salesman",
                                     "sales executive"
                                   ].contains(staffValue.selectedJobRole.toLowerCase());
-                                  if (staffValue.staffEmployeeIdController.text.isEmpty ||
-                                      staffValue.staffEmiratesIdController.text
-                                          .isEmpty ||
-                                      staffValue
-                                          .staffNameController.text.isEmpty ||
-                                      staffValue.staffPhoneNumberController.text
-                                          .isEmpty ||
-                                      staffValue.staffWhatsappController.text
-                                          .isEmpty ||
-                                      staffValue.selectedRegion.isEmpty ||
 
-                                      staffValue.selectedEmployeeType.isEmpty||
-                           (isRouteRequired && staffValue.selectedRoutes.isEmpty)) {
+                                  final isRegionNotRequired = [
+                                    "admin",
+                                    "customer care",
+                                    "customer care manager",
+                                    "finance manager",
+                                    "general manager",
+                                  ].contains(staffValue.selectedJobRole.toLowerCase());
+
+                                  final isAnyFieldEmpty =
+                                      staffValue.staffEmployeeIdController.text.isEmpty ||
+                                          staffValue.staffEmiratesIdController.text.isEmpty ||
+                                          staffValue.selectedJobRole == "Select JobRole" ||
+                                          staffValue.staffNameController.text.isEmpty ||
+                                          staffValue.staffPhoneNumberController.text.isEmpty ||
+                                          staffValue.staffWhatsappController.text.isEmpty ||
+                                          (!isRegionNotRequired && staffValue.selectedRegion.isEmpty) ||
+                                          staffValue.selectedEmployeeType.isEmpty ||
+                                          (isRouteRequired && staffValue.selectedRoutes.isEmpty);
+
+                                  if (isAnyFieldEmpty) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content:
-                                            Text('Please fill all fields!'),
+                                      const SnackBar(
+                                        content: Text('Please fill all required fields!'),
                                         backgroundColor: Colors.red,
                                       ),
                                     );
-                                  } else {
+                                    return;
+                                  }
+
+                                  try {
+                                    staffValue.isStaffLoading = true;
+                                    staffValue.notifyListeners();
+
+                                    // Update image if needed and edit staff details
+                                    await staffValue.updateStaffImage(staffId);
+                                    await staffValue.editStaffDetails(context, staffId);
+
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('Staff details updated'),
+                                      const SnackBar(
+                                        content: Text('Staff details updated successfully!'),
                                         backgroundColor: Colors.green,
                                       ),
                                     );
-                                    staffValue.updateStaffImage(staffId);
-                                    staffValue.editStaffDetails(
-                                        context, staffId);
+
+                                    // Navigate back to home after successful update
                                     callNextReplacement(
-                                        HomeScreenForAdmin(addedByName: '',addedByPhone:'' ,addedById: '',), context);
+                                      HomeScreenForAdmin(
+                                        addedByName: '',
+                                        addedByPhone: '',
+                                        addedById: '',
+                                      ),
+                                      context,
+                                    );
+                                  } catch (e) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('Error updating staff details: $e'),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                  } finally {
+                                    staffValue.isStaffLoading = false;
+                                    staffValue.notifyListeners();
                                   }
                                 },
+                                style: ElevatedButton.styleFrom(
+                                  elevation: 0,
+                                  backgroundColor: blue3F9D,
+                                  fixedSize: const Size(177, 41),
+                                  side: const BorderSide(color: Colors.transparent),
+                                ),
+                                child: staffValue.isStaffLoading
+                                    ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2.5,
+                                  ),
+                                )
+                                    : Text(
+                                  "Update",
+                                  style: GoogleFonts.poppins(
+                                    textStyle: TextStyle(
+                                      color: whiteFFFF,
+                                      fontWeight: wt600,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
+
+                            //  Expanded(
+                            //                            //    child: PrimaryButton_Widget(
+                            //                            //      text: 'Update',
+                            //                            //      onPressed: () {
+                            //                            //        bool isRouteRequired = [
+                            //                            //          "driver",
+                            //                            //          "salesman",
+                            //                            //          "sales executive"
+                            //                            //        ].contains(staffValue.selectedJobRole.toLowerCase());
+                            //                            //        if (staffValue.staffEmployeeIdController.text.isEmpty ||
+                            //                            //            staffValue.staffEmiratesIdController.text
+                            //                            //                .isEmpty ||
+                            //                            //            staffValue
+                            //                            //                .staffNameController.text.isEmpty ||
+                            //                            //            staffValue.staffPhoneNumberController.text
+                            //                            //                .isEmpty ||
+                            //                            //            staffValue.staffWhatsappController.text
+                            //                            //                .isEmpty ||
+                            //                            //            staffValue.selectedRegion.isEmpty ||
+                            //                            //
+                            //                            //            staffValue.selectedEmployeeType.isEmpty||
+                            //                            // (isRouteRequired && staffValue.selectedRoutes.isEmpty)) {
+                            //                            //          ScaffoldMessenger.of(context).showSnackBar(
+                            //                            //            SnackBar(
+                            //                            //              content:
+                            //                            //                  Text('Please fill all fields!'),
+                            //                            //              backgroundColor: Colors.red,
+                            //                            //            ),
+                            //                            //          );
+                            //                            //        } else {
+                            //                            //          ScaffoldMessenger.of(context).showSnackBar(
+                            //                            //            SnackBar(
+                            //                            //              content: Text('Staff details updated'),
+                            //                            //              backgroundColor: Colors.green,
+                            //                            //            ),
+                            //                            //          );
+                            //                            //          staffValue.updateStaffImage(staffId);
+                            //                            //          staffValue.editStaffDetails(
+                            //                            //              context, staffId);
+                            //                            //          callNextReplacement(
+                            //                            //              HomeScreenForAdmin(addedByName: '',addedByPhone:'' ,addedById: '',), context);
+                            //                            //        }
+                            //                            //      },
+                            //                            //    ),
+                            //                            //  ),
                           ],
                         ),
                       ],

@@ -40,6 +40,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String discountPriceStatus = "Pending";
+  updateDiscountPrice(String status){
+    discountPriceStatus=status;
+    notifyListeners();
+  }
+
   int _facilityQuantity = 0;
 
   int get facilityQuantity => _facilityQuantity;

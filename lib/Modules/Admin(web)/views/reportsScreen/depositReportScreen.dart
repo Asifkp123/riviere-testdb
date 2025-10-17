@@ -47,7 +47,7 @@ class DepositReportScreen extends StatelessWidget {
   ];
   Widget _buildDataTable(
       List<String> columns, List<DepositReportModel> rows, BuildContext context) {
-    final adminPro = Provider.of<AdminProvider>(context);
+    final adminPro = Provider.of<AdminProvider>(context,listen: false);
 
     if (adminPro.isLoadingDepositReport) {
       return const Padding(

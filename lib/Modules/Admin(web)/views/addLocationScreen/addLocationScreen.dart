@@ -128,21 +128,26 @@ class AddLocationScreen extends StatelessWidget {
                   SizedBox(
                     width: 200,
                     child: Consumer<AdminProvider>(
-                      builder: (context, provider, _) {
-                        final routes =
-                        provider.getLocationRouteNumbers(context, provider.selectedRegion);
+                      builder: (context456, provider, _) {
+                        final routes = provider
+                            .getRouteNumbers(
+                            context1, provider.selectedRegions)
+                            .toSet()
+                            .toList();
 
                         return CustomDropdown(
+                          // key: ValueKey(provider.selectedRoute),
                           title: "",
                           hintText: "Select Route",
                           options: routes,
-                          value: provider.selectedRoute.isEmpty
+                          value: provider.selectedBuildRoute.isEmpty
                               ? null
-                              : provider.selectedRoute,
+                              : provider
+                              .selectedBuildRoute,
                           onSelected: (String? selection) {
                             if (selection != null) {
                               print("Selected Route: $selection");
-                              provider.setSelectedLocationRoutes(selection,provider.selectedRegion);
+                              provider.setSelectedLocationRoutes(selection,provider.selectedRegions);
                             }
                           },
                           borderRadius: 30,
@@ -150,6 +155,7 @@ class AddLocationScreen extends StatelessWidget {
                           showShadow: true,
                           showTitle: false,
                         );
+
                       },
                     ),
                   ),
@@ -182,283 +188,227 @@ class AddLocationScreen extends StatelessWidget {
                 ],
               ),
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Consumer<AdminProvider>(
-                    builder: (context1, value1, child) {
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Consumer<AdminProvider>(
+              builder: (context1, value1, child) {
+                // ✅ Show loader when data is loading
+                if (value1.isLoadingLocations) {
+                  return const Center(
+                    child: SizedBox(
+                      height: 30,
+                      width: 30,
+                      child: CircularProgressIndicator(
+                        color: blueDBF3FF,
+                      ),
+                    ),
+                  );
+                }
 
-                      // bool hasLocations = value1.selectedRoute.isEmpty ||
-                      //     value1.locationsModelList.any((loc) =>
-                      //     loc.routeNo == value1.selectedRoute &&
-                      //         (value1.selectedRegions.contains(loc.regionName) ||
-                      //             value1.selectedRegions.contains("All")));
+                // ✅ Show "no locations" message
+                if (value1.filterLocationsList.isEmpty) {
+                  return Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(15),
+                      color: whiteFFFF,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withValues(alpha: 0.1),
+                          spreadRadius: 2,
+                          blurRadius: 2,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child:  Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text_Widget(
+                            text: 'No locations found!',
+                            fontSize: 16,
+                            fontweight: wt500,
+                            textAlign: TextAlign.center,
+                            color: grey5454,
+                          ),
+                          SizedBox(height: 5),
+                          Text_Widget(
+                            text:
+                            'No locations available for the selected route and region.',
+                            fontSize: 14,
+                            fontweight: wt400,
+                            textAlign: TextAlign.center,
+                            color: grey9B9B,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
 
-                      // if (!hasLocations && value1.selectedRoute.isNotEmpty) {
-                      if ( value1.filterLocationsList.isEmpty) {
-                        // Show no locations message in a container that looks like a list item
-                        return Container(
-                          padding: EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(15),
-                            color: whiteFFFF,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withValues(alpha: 0.1),
-                                spreadRadius: 2,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
+                // ✅ Show the list of locations
+                return ListView.separated(
+                  itemCount: value1.filterLocationsList.length,
+                  shrinkWrap: true,
+                  itemBuilder: (context3, index) {
+                    var loc = value1.filterLocationsList[index];
+                    return Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(15),
+                        color: whiteFFFF,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withValues(alpha: 0.1),
+                            spreadRadius: 2,
+                            blurRadius: 2,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        children: [
+                          // ---------- top row ----------
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Image.asset('assets/adminImages/building.png',
+                                        scale: 4),
+                                    sizedBoxWT10,
+                                     Text_Widget(
+                                      text: ' Location',
+                                      fontSize: 16,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    ),
+                                    sizedBoxWT10,
+                                    Text_Widget(
+                                      text: loc.locationName,
+                                      fontSize: 16,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Image.asset('assets/adminImages/region.png',
+                                        scale: 4),
+                                    sizedBoxWT10,
+                                    const Text_Widget(
+                                      text: 'Region',
+                                      fontSize: 16,
+                                      fontweight: FontWeight.w400,
+                                      color: black1111,
+                                    ),
+                                    sizedBoxWT10,
+                                    Text_Widget(
+                                      text: loc.regionName,
+                                      fontSize: 16,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                    const Spacer(),
+                                    InkWell(
+                                      onTap: () {
+                                        value1.isLoadingAddLocation = false;
+                                        value1.editLocationForAdmin(loc.locationId);
+                                        callNext(
+                                          CreateLocationScreen(
+                                            from: "EDIT",
+                                            oldId: loc.locationId,
+                                            addedBy: addedBy,
+                                          ),
+                                          context,
+                                        );
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 5, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(30),
+                                          border:
+                                          Border.all(color: const Color(0xFF2C3F9D)),
+                                        ),
+                                        child: Image.asset(
+                                          "assets/editIcons.png",
+                                          scale: 5,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    InkWell(
+                                      onTap: () {
+                                        showDeleteConfirmationDialog(
+                                          context,
+                                          loc.locationId,
+                                          "deleteLocation",
+                                          addedBy,
+                                        );
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 5, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(20),
+                                          border: Border.all(color: red04700),
+                                        ),
+                                        child: const Icon(
+                                          Icons.delete_outline_outlined,
+                                          color: Colors.red,
+                                          size: 20,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
-                          child: Center(
-                            child: Row(
-
-
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text_Widget(
-                                        text: 'No locations found!',
-                                        fontSize: 16,
-                                        fontweight: wt500,
-                                        textAlign:  TextAlign.center,
-                                        color: grey5454,
-                                      ),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                        text: 'No locations available for the selected route and region.',
-                                        fontSize: 14,
-                                        fontweight: wt400,
-                                        textAlign: TextAlign.center,
-                                        color: grey9B9B,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
+                          sizedBoxHT10,
+                          Row(
+                            children: [
+                              Image.asset('assets/adminImages/building.png', scale: 4),
+                              sizedBoxWT10,
+                               Text_Widget(
+                                text: ' Route',
+                                fontSize: 16,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              sizedBoxWT10,
+                              Text_Widget(
+                                text: loc.routeNo,
+                                fontSize: 16,
+                                fontweight: wt500,
+                                color: black1111,
+                              ),
+                            ],
                           ),
-                        );
-                      }
-                      final paginationProvider = Provider.of<PaginationProvider>(context);
-                      // final paginatedEnquiries = paginationProvider.getPaginatedLocation(value1.filterLocationsList);
-                  return ListView.separated(
-                    itemCount: value1.filterLocationsList.length,
-                    shrinkWrap: true,
-                    itemBuilder: (context3, index) {
-                      var loc = value1.filterLocationsList[index];
-                      return Container(
-                        padding: EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          color: whiteFFFF,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withValues(alpha: 0.1),
-                              spreadRadius: 2,
-                              blurRadius: 2,
-                              offset: const Offset(
-                                  0, 1), // changes position of shadow
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          children: [
-                                            Image.asset(
-                                                'assets/adminImages/building.png',
-                                                scale: 4),
-                                            sizedBoxWT10,
-                                            Text_Widget(
-                                              text: ' Location',
-                                              fontSize: 16,
-                                              fontweight: wt400,
-                                              color: black1111,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: Text_Widget(
-                                          text: loc.locationName,
-                                          fontSize: 16,
-                                          fontweight: wt500,
-                                          color: black1111,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              child: Row(
-                                                children: [
-                                                  Image.asset(
-                                                    'assets/adminImages/region.png',
-                                                    scale: 4,
-                                                  ),
-                                                  sizedBoxWT10,
-                                                  Text_Widget(
-                                                    text: 'Region',
-                                                    fontSize: 16,
-                                                    fontweight: wt400,
-                                                    color: black1111,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Consumer<AdminProvider>(
-                                        builder: (context1,eValue,child,) {
-                                          return Expanded(
-                                            child: Row(
-                                              children: [
-                                                Text_Widget(
-                                                  text: loc.regionName,
-                                                  fontSize: 16,
-                                                  fontweight: wt500,
-                                                  color: black1111,
-                                                ),
-                                                Spacer(),
-                                                InkWell(
-                                                  onTap: () {
-                                                    eValue.isLoadingAddLocation=false;
-
-                                                    eValue.editLocationForAdmin(loc.locationId);
-                                                    callNext(CreateLocationScreen(from: "EDIT", oldId: loc.locationId,addedBy: addedBy,), context);
-
-                                                  },
-                                                  child:
-                                                  Container(
-                                                    padding: EdgeInsets.symmetric(
-                                                        horizontal: 5, vertical: 5),
-                                                    decoration: BoxDecoration(
-                                                      color: Colors
-                                                          .white, // Fill color white
-                                                      borderRadius:
-                                                          BorderRadius.circular(30),
-                                                      border: Border.all(
-                                                          color: Color(0xFF2C3F9D)),
-                                                    ),
-                                                    child: Row(
-                                                      children: [
-                                                        Image.asset(
-                                                          "assets/editIcons.png",
-                                                          scale: 5,
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                                SizedBox(
-                                                  width: 10,
-                                                ),
-                                                InkWell(
-                                                  onTap: () {
-                                                    showDeleteConfirmationDialog(context, loc.locationId, "deleteLocation",addedBy);
-
-                                                  },
-                                                  child:
-                                                  Container(
-                                                    padding: EdgeInsets.symmetric(
-                                                        horizontal: 5, vertical: 5),
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.white,
-                                                      borderRadius:
-                                                          BorderRadius.circular(20),
-                                                      border: Border.all(
-                                                          color: red04700),
-                                                    ),
-                                                    child: Row(
-                                                      children: [
-                                                        Icon(
-                                                          Icons
-                                                              .delete_outline_outlined,
-                                                          color: Colors.red,
-                                                          size: 20,
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          );
-                                        }
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          children: [
-                                            Image.asset(
-                                                'assets/adminImages/building.png',
-                                                scale: 4),
-                                            sizedBoxWT10,
-                                            Text_Widget(
-                                              text: ' Route',
-                                              fontSize: 16,
-                                              fontweight: wt400,
-                                              color: black1111,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: Text_Widget(
-                                          text: loc.routeNo,
-                                          fontSize: 16,
-                                          fontweight: wt500,
-                                          color: black1111,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Expanded(child: Container())
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                    separatorBuilder: (context, index) => sizedBoxHT10,
-                  );
-                }),
-              ),
+                        ],
+                      ),
+                    );
+                  },
+                  separatorBuilder: (context, index) => sizedBoxHT10,
+                );
+              },
             ),
+          ),
+        ),
 
-        Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child:
-        _buildPagination(context)),
+
+        // Padding(
+        //     padding: const EdgeInsets.only(top: 10),
+        //     child:
+        // _buildPagination(context)),
           ],
         ),
       ));
