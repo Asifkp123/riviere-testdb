@@ -11,6 +11,7 @@ import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Salesman/models/serviceAgreement_model.dart';
 import '../modalClass/cancelledDSRModelForSalemanager.dart';
 import '../modalClass/deliveryOrdelModel.dart';
+import '../modalClass/discountPriceModel.dart';
 import '../modalClass/modalClass.dart';
 import '../modalClass/serviceAgreementModelForSalesManager.dart';
 import '../modelsScreen/percentage_Model.dart';
@@ -2516,6 +2517,36 @@ isNeedCheckBox(bool value){
     selectedRouteName = null;
     routesList.clear();
     notifyListeners();
+  }
+
+  List<DiscountPriceModel> discountPriceDataList = [];
+
+  Future<void> fetchDiscountPrice(String status, DateTime startDate, DateTime endDate) async {
+    try {
+      // Clear existing data
+      discountPriceDataList.clear();
+
+      // Perform Firestore query
+      final discountQuery = await db
+          .collection("WATER_PRICE_DISCOUNT_APPROVALS")
+          .where("APPROVAL_STATUS", isEqualTo: status)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      // Check if query has documents
+      if (discountQuery.docs.isNotEmpty) {
+        // Convert each document into your model
+        discountPriceDataList = discountQuery.docs
+            .map((doc) => DiscountPriceModel.fromMap(doc.data()))
+            .toList();
+      }
+
+      // Notify listeners regardless (in case UI depends on it)
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching discount price data: $e");
+    }
   }
 
 

@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Driver/views/homeScreen.dart/homeScreen.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/profileScreenForDriver.dart' show ProfileScreenForDriver;
 import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/DriverAppbar_WidgetNew.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -408,9 +409,12 @@ class NavBarScreen_Driver extends StatelessWidget {
                         value.getStockTransferPending();
                         break;
                       case 2:
+                        print("dfkdnvidnvindiv");
+                        final mainPro = Provider.of<MainProvider>(context, listen: false);
                         DateTime day = DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                        value.selectCategoryAssigned("Pending");
                         value.fetchSharedToDriverPendingBuilding(firstDate, endDate, userRouteNumber, userRegionId);
                         value.clearSharedDataCt();
                         break;

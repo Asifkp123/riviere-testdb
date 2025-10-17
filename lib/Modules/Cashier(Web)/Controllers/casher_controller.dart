@@ -2150,6 +2150,7 @@ bool isLoadingDailySettlement=false;
         'REGION_ID': item.regionId,
         'SEARCH_TYPE': item.searchType,
         'ADDED_DATE': now,
+        'ADDED_BY_DATE': DateTime.now(),
         'DATE': currentDate,
         'ADDED_TIME': currentTime,
         'CASHIER': cashierName,
