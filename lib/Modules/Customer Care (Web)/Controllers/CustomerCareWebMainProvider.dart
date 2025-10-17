@@ -1424,7 +1424,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
 
     updateSelectedRoutes(selection);
-    print("Set route selection:$selection");
+    print("Set route selection1111111111:$selection");
   }
 
   String? _selectedLocations; // Store selected route
@@ -1459,6 +1459,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
 
     print("Set route selection: $selection");
+    print(_selectedRoutes);
   }
 
   ///3
@@ -3261,6 +3262,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
 
       print("askmndkjansdkndjkwjndsnass");
+
       print(selectedExecutive.map((e) => e.agentID));
       print("selectedExecutive.map((e) => e.agentID)");
       // 'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
@@ -14936,6 +14938,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     await custRef.set({'previousRoutes': routes}, SetOptions(merge: true));
   }
 
+bool  _isShiftLocationLoading = false;
+
+  bool get isShiftLocationLoading => _isShiftLocationLoading;
+
+  set isShiftLocationLoading(bool val) {
+    _isShiftLocationLoading = val;
+    notifyListeners();
+  }
 
 
   Future<TicketResult> addShiftLocation(
@@ -14943,6 +14953,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       BuildContext context,
       String routeId,
       ) async {
+
+
+    isShiftLocationLoading = true;
+
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
@@ -15114,6 +15128,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
     clearCustomerMessage();
+    isShiftLocationLoading = false;
+
     return TicketResult(success: true, message: 'Added successfully');
   }
 
@@ -18203,7 +18219,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // Populate form fields
         provider.weeklyConsumptionController.text =
             data["WEEKLY_CONSUMPTION"] ?? "";
-        provider.bottlePriceController.text = data["CUSTOMER_PRICE"] ?? "";
+        provider.bottlePriceController.text = (data["CUSTOMER_PRICE"] ?? "").toString();
         provider.customerNameController.text = data["CUSTOMER_NAME"] ?? "";
         provider.remarkController.text = data["REMARKS"] ?? "";
         provider.customerBuildingLocation.text =
@@ -18226,14 +18242,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         provider.customerfocController.text =
             data["NUMBER_OF_BOTTLES"]?.toString() ?? "";
         provider.noOfDispenserController.text =
-            data["NUMBER_OF_DISPENSER"] ?? "";
+            (data["NUMBER_OF_DISPENSER"] ?? "").toString();
         provider.currentSupplierController.text =
             data["CURRENT_SUPPLIER"] ?? "";
         provider.currentWeeklyConsumptionAmountController.text =
-            data["CURRENT_WEEKLY_CONSUMPTION"] ?? "";
+            (data["CURRENT_WEEKLY_CONSUMPTION"] ?? "").toString();
         provider.weeklyConsumptionController.text =
-            data["WEEKLY_CONSUMPTION"] ?? "";
-        provider.bottlePriceController.text = data["BOTTLE_PRIZE"] ?? "0";
+            (data["WEEKLY_CONSUMPTION"] ?? "").toString();
+        provider.bottlePriceController.text = (data["BOTTLE_PRIZE"] ?? "0").toString();
         toggleDND(data["DND_STATUS"] ?? "yes");
         toggleUrgency(data['URGENT_ORDER'] ?? false);
         selectJobRole(data['ASSIGNED_TO'] ?? "Customer Care");
@@ -18689,6 +18705,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["UPDATED_AT"] = FieldValue.serverTimestamp();
       map["UPDATED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
 
+      print(documentId);
+      print("documentIddocumentId");
       // Transfer data if designationID != selectedJobRoll.jobRollID
       if (designationID != selectedJobRoll.jobRollID) {
         // Fetch data from CUSTOMER_CARE_PENDING_TASKS
@@ -18720,10 +18738,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               .doc(documentId)
               .set(map, SetOptions(merge: true));
         }
+      } else {
+        // Update CUSTOMER_CARE_PENDING_TASKS when job role matches
+        print("hrer reachedddddd calltype= NEW_CONNECTION");
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(documentId)
+            .set(map, SetOptions(merge: true));
       }
 
       // Fetch updated pending tasks
-      await pendingTaskPro.fetchInitalPendingTasks("NEW CUSTOMER", context);
+      await pendingTaskPro.fetchInitalPendingTasks("NEW_CONNECTION", context);
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

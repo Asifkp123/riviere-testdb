@@ -24,7 +24,7 @@ Widget allContent(BuildContext context, String selectedCity,) {
 
   if (adminPro.isLoadingEnquiries) {
     return const Center(
-      child: CircularProgressIndicator(), // 👈 Loader shows here
+      child: CircularProgressIndicator(),
     );
   }
 

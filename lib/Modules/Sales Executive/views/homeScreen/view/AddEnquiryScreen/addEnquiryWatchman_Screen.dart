@@ -1290,6 +1290,7 @@ const SizedBox(height: 10,),
                               if (formKey.currentState!.validate()) {
                                 value3.continueEnquiryOff();
                                 salesmanPro.notifySubmitButton(false);
+                                salesmanPro.dismissCouponToggle();
                                 value3.clearSalesDetailsControllers(context);
                                 if (loginUserType == "SALESMAN") {
                                   if (value3.selectedCustomerCategory.isNotEmpty) {

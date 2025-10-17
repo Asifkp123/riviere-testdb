@@ -1546,6 +1546,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
 
                                 value3.clearSalesDetailsControllers(context);
                                 salesmanPro.notifySubmitButton(false);
+                                salesmanPro.dismissCouponToggle();
                                 if (loginUserType == "SALESMAN") {
                                   if (value3.selectedCustomerCategory.isNotEmpty) {
                                     final prefs = await SharedPreferences.getInstance();

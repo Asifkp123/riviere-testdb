@@ -1457,7 +1457,13 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
+  void clearLocationScreen() {
+    _selectedRegions = 'All';
+    selectedBuildRoute = '';
+    filteredRoutes = [];
+    searchLocations();
+    notifyListeners();
+  }
 // Update getLocationsForAdmin to return Future
   Future<void> getLocationsForAdmin() async {
     try {
@@ -1488,7 +1494,7 @@ class AdminProvider with ChangeNotifier {
         }
 
         // Update filtered list after refreshing main list
-        // searchLocations();
+        searchLocations();
       }
       notifyListeners();
     } catch (e) {
@@ -1512,10 +1518,9 @@ class AdminProvider with ChangeNotifier {
   void locationRefresh() {
     _selectedRegion = '';
     selectedRoute = '';
-    locationPageSize = 20;
-    locationCurrentPageIndex = 0;
-    locationPages.clear();
-    notifyListeners();
+    // locationPageSize = 20;
+    // locationCurrentPageIndex = 0;
+    // locationPages.clear();
   }
 
   void setSelectedLocationRegions(String region, BuildContext context) {
@@ -1528,7 +1533,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void setSelectedLocationRoutes(String route, region) {
-    selectedRoute = route;
+    selectedBuildRoute = route;
 
     // ✅ refetch locations for selected region + route
     fetchInitialLocations(region: region, route: route);
@@ -1562,10 +1567,10 @@ class AdminProvider with ChangeNotifier {
     try {
       final regionName = region ?? '';
       final routeNo = route ?? '';
-      selectedRoute = "";
 
       dynamic countQuery = db.collection("LOCATIONS");
-      dynamic query = db.collection("LOCATIONS").limit(locationPageSize);
+      dynamic query = db.collection("LOCATIONS");
+          // .limit(locationPageSize);
 
       // ✅ REGION FILTER
       if (regionName.isNotEmpty && regionName != "All") {
@@ -1734,15 +1739,20 @@ class AdminProvider with ChangeNotifier {
 
   //
   void resetSelection() {
-    selectedRoute = ""; // Reset selected route to empty
-    filteredRoutes = [];
+    _selectedRegions = 'All';
+    selectedBuildRoute = '';
 
-    // Filter locations based on the selected region
-    _filteredLocationsModelList = locationsModelList
-        .where((location) => location.regionName == _selectedRegions)
-        .toList();
-
+    searchLocations();
+    fetchInitialLocations(region: '',route:selectedBuildRoute);
     notifyListeners();
+    // selectedRoute = ""; // Reset selected route to empty
+    // filteredRoutes = [];
+
+    // // Filter locations based on the selected region
+    // filterLocationsList = locationsList
+    //     .where((location) => location.regionName == _selectedRegions)
+    //     .toList();
+
     print(
         "After reset: $_selectedRegions, $selectedRoute, ${filteredRoutes.length}");
   }
@@ -2370,7 +2380,12 @@ class AdminProvider with ChangeNotifier {
 
   void setSelectedBuildRoute(String route) {
     selectedBuildRoute = route;
-    searchBuilding();
+    fetchInitialLocations();
+    notifyListeners();
+  }
+ void setSelectedLocationRoute(String route) {
+    selectedBuildRoute = route;
+    searchLocations();
     notifyListeners();
   }
 
@@ -2820,7 +2835,16 @@ class AdminProvider with ChangeNotifier {
       print("Error adding staff details: $e");
     }
   }
-
+  Future<bool> checkadminExist(String phone) async {
+    print(phone + ' hhhh');
+    var D =
+    await db.collection("ADMINS").where("ADMIN_PHONE", isEqualTo: phone).get();
+    if (D.docs.isNotEmpty) {
+      return true;
+    } else {
+      return false;
+    }
+  }
   Future<void> addStaffDetails(BuildContext context, String addedBy) async {
     try {
       isStaffLoading = true;
@@ -2876,10 +2900,8 @@ class AdminProvider with ChangeNotifier {
       for (var doc in productsSnapshot.docs) {
         final p = doc.data();
         final name = p['PRODUCT_NAME']?.toString() ?? '';
-        if (name == 'Filled Five Gallon Bottle')
-          filledBottleId = p['PRODUCT_ID'] ?? '';
-        if (name == 'Empty Five Gallon Bottle')
-          emptyBottleId = p['PRODUCT_ID'] ?? '';
+        if (name == 'Filled Five Gallon Bottle') filledBottleId = p['PRODUCT_ID'] ?? '';
+        if (name == 'Empty Five Gallon Bottle') emptyBottleId = p['PRODUCT_ID'] ?? '';
       }
 
       // Base staff data
@@ -2900,6 +2922,13 @@ class AdminProvider with ChangeNotifier {
         "ADDED_BY": addedBy,
         "ADDED_TIME": timestampNow,
         "STATUS": "ACTIVE",
+        "SEARCHABLE_FIELD":
+            generateSearchKeywords(
+              staffNameController.text.trim(),
+              staffPhoneNumberController.text.trim(),
+              staffEmployeeIdController.text.trim(),
+
+        ),
       };
 
       //  password only for Customer Care Agent
@@ -2929,6 +2958,23 @@ class AdminProvider with ChangeNotifier {
           .collection("STAFF_DETAILS")
           .doc(staffId)
           .set(staffDetails, SetOptions(merge: true));
+
+         //admin section
+      if (_selectedJobRole == "Admin") {
+        final Map<String, dynamic> adminData = {
+          "ADMIN_NAME": staffNameController.text.trim(),
+          "ADMIN_PHONE":staffPhoneNumberController.text.trim(),
+          "ADMIN_ID": staffId,
+          "ADDED_BY": addedBy,
+          "STATUS": "ACTIVE",
+          "ADDED_TIME": timestampNow,
+        };
+        await db
+            .collection("ADMINS")
+            .doc(staffId)
+            .set(adminData, SetOptions(merge: true));
+      }
+
 
       //  create STOCKS for stockRoles
       if (stockRoles.contains(_selectedJobRole)) {
@@ -3016,7 +3062,29 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  List<String> generateSearchKeywords(
+      String name,
+      String phone,
+      String employeId,
+      ) {
+    List<String> keywords = [];
 
+    String lowerCaseName = name.toLowerCase();
+    for (int i = 1; i <= lowerCaseName.length; i++) {
+      keywords.add(lowerCaseName.substring(0, i));
+    }
+
+    String lowerCasePlace = employeId.toLowerCase();
+    for (int i = 1; i <= lowerCasePlace.length; i++) {
+      keywords.add(lowerCasePlace.substring(0, i));
+    }
+
+    for (int i = 1; i <= phone.length; i++) {
+      keywords.add(phone.substring(0, i));
+    }
+
+    return keywords;
+  }
   ///commented on 15/10/2025 fro above new changed function
   // Future<void> addStaffDetails(BuildContext context) async {
   //   try {
@@ -3864,7 +3932,12 @@ class AdminProvider with ChangeNotifier {
   // Cache filter counts to avoid repeated queries
   DateTime? _lastCountFetch;
   static const _countCacheDuration = Duration(minutes: 5);
-
+void clearStaff(){
+  selectedRegionId="All";
+  selectedStatuss="Active";
+  selectedStaffRole="All";
+  notifyListeners();
+}
   /// Initial fetch with optimized count queries
   Future<void> fetchStaffDetails({
     String? regionId,
@@ -3918,7 +3991,7 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-
+TextEditingController searchStaffController =TextEditingController();
   Query _applyFilters(Query query) {
     if (selectedRegionId != 'All' && selectedRegionId!.isNotEmpty) {
       query = query.where("STAFF_REGION", isEqualTo: selectedRegionId);
@@ -3926,13 +3999,29 @@ class AdminProvider with ChangeNotifier {
     if (selectedStaffRole != 'All') {
       query = query.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
     }
-    if (selectedStatuss != 'All') {
+    if (selectedStatuss != '') {
       query = query.where("STATUS",
           isEqualTo: selectedStatuss == 'Active' ? 'ACTIVE' : 'VACATION');
     }
+    // Search filter (optional)
+    final searchText =
+    searchStaffController.text.toLowerCase().trim();
+    if (searchText.isNotEmpty) {
+      print(
+        'Applying search filter: SEARCHABLE_FIELD arrayContains "$searchText"',
+      );
+      query = query.where("SEARCHABLE_FIELD", arrayContains: searchText);
+    } else {
+      print('No search filter applied');
+    }
+
     return query;
   }
-
+void staffClear(){
+  searchStaffController.clear();
+  fetchStaffDetails();
+  notifyListeners();
+}
   bool _shouldRefreshCounts() {
     if (_lastCountFetch == null) return true;
     return DateTime.now().difference(_lastCountFetch!) > _countCacheDuration;
@@ -5538,72 +5627,127 @@ class AdminProvider with ChangeNotifier {
   //   getStaffDetails();
   //   notifyListeners();
   // }
+  ///
   Future<void> editStaffDetails(BuildContext context, String staffId) async {
     try {
-      String regionId = '';
-      for (RegionModel region in regionModelList) {
-        if (region.regionName == _selectedRegion) {
-          regionId = region.regionId;
-          break;
-        }
-      }
+      isStaffLoading = true;
+      notifyListeners();
 
-      // Get route ID
-      List<String> selectedRouteIds = [];
-      for (String routeNo in _selectedRoutes) {
-        for (RouteDetails route in routeDetailsList) {
-          if (route.routeNo == routeNo) {
-            selectedRouteIds.add(route.routeId);
-            break;
-          }
-        }
-      }
+      final now = DateTime.now();
+      final timestampNow = Timestamp.fromDate(now);
 
-      // Handle image update logic
+      // Role groups
+      final Set<String> nonFieldRoles = {
+        "Customer Care Manager",
+        "Finance Manager",
+        "General Manager",
+        "Customer Care Agent",
+        "Admin",
+      };
+
+      final Set<String> stockRoles = {"Salesman", "Sales Executive", "Driver"};
+
+      // Get regionId, routeIds, and jobRoleId
+      final regionByName = {
+        for (var r in regionModelList) r.regionName: r.regionId
+      };
+      final routeIdByNo = {
+        for (var r in routeDetailsList) r.routeNo: r.routeId
+      };
+      final jobRoleByTitle = {
+        for (var j in jobRollModelList) j.jobRollTitle: j.jobRollId
+      };
+
+      final regionId = regionByName[_selectedRegion] ?? '';
+      final selectedRouteIds = _selectedRoutes
+          .map((rNo) => routeIdByNo[rNo] ?? '')
+          .where((id) => id.isNotEmpty)
+          .toList();
+      final joroleId = jobRoleByTitle[_selectedJobRole] ?? '';
+
+      // Upload new image if changed, else keep old
       String? finalImageUrl;
-
       if (selectedStaffImage != null) {
-        // New image selected - upload it
         finalImageUrl = await uploadStaffImageToFirebase();
       } else {
-        // No new image selected - get existing image URL from database
-        DocumentSnapshot staffDoc =
-            await db.collection("STAFF_DETAILS").doc(staffId).get();
+        final staffDoc =
+        await db.collection("STAFF_DETAILS").doc(staffId).get();
         if (staffDoc.exists) {
           finalImageUrl = staffDoc["STAFF_IMAGE"];
         }
       }
 
-      Map<String, dynamic> editStaff = {
-        "STAFF_JOB_ROLE": _selectedJobRole,
-        "STAFF_ID": staffId,
-        "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
-        "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
-        "STAFF_REGION_ID": regionId,
-        "STAFF_REGION": _selectedRegion,
-        "STAFF_NAME": staffNameController.text,
-        "STAFF_PASSWORD": staffPasswordController.text,
+      // Fetch product data for stock roles
+      final productsSnapshot = await db.collection('PRODUCTS').get();
 
-        "STAFF_IMAGE": finalImageUrl, // Use the determined image URL
-        "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
-        "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
-        "STAFF_ROUTE": _selectedRoutes,
-        "STAFF_ROUTE_ID": selectedRouteIds,
+      String filledBottleId = '';
+      String emptyBottleId = '';
+      for (var doc in productsSnapshot.docs) {
+        final p = doc.data();
+        final name = p['PRODUCT_NAME']?.toString() ?? '';
+        if (name == 'Filled Five Gallon Bottle') {
+          filledBottleId = p['PRODUCT_ID'] ?? '';
+        } else if (name == 'Empty Five Gallon Bottle') {
+          emptyBottleId = p['PRODUCT_ID'] ?? '';
+        }
+      }
+
+      // Base editable data
+      final Map<String, dynamic> editStaff = {
+        "STAFF_JOB_ROLE": _selectedJobRole,
+        "STAFF_JOB_ROLE_ID": joroleId,
+        "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text.trim(),
+        "STAFF_EMIRATES_ID": staffEmiratesIdController.text.trim(),
+        "STAFF_NAME": staffNameController.text.trim(),
+        "STAFF_NAME_LOWERCASE": staffNameController.text.trim().toLowerCase(),
+        "STAFF_IMAGE": finalImageUrl,
+        "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
+        "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text.trim(),
         "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
-        "ADDED_BY": '',
-        "ADDED_TIME": DateTime.now(),
+        "UPDATED_TIME": timestampNow,
+        "SEARCHABLE_FIELD": generateSearchKeywords(
+          staffNameController.text.trim(),
+          staffPhoneNumberController.text.trim(),
+          staffEmployeeIdController.text.trim(),
+        ),
       };
 
       if (selectedStaffImage != null) {
         editStaff['STAFF_IMAGE_BASE64'] = base64CompressedStaffImage;
       }
+
+      // Add region/route if field role
+      if (!nonFieldRoles.contains(_selectedJobRole)) {
+        editStaff.addAll({
+          "STAFF_REGION_ID": regionId,
+          "STAFF_REGION": _selectedRegion,
+          "STAFF_REGION_UPPERCASE":
+          _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+          "STAFF_ROUTE": _selectedRoutes,
+          "STAFF_ROUTE_ID": selectedRouteIds,
+          "STAFF_ROUTE_LOWERCASE":
+          _selectedRoutes.map((r) => r.toLowerCase()).toList(),
+        });
+      }
+
+      // Add password for Customer Care
+      if (_selectedJobRole == "Customer Care") {
+        editStaff["STAFF_PASSWORD"] = staffPasswordController.text.trim();
+      }
+
+      // Add section for Salesman
+      if (_selectedJobRole == "Salesman") {
+        editStaff["SECTION"] = selectedSection;
+      }
+
+      // Update staff document
       await db
           .collection("STAFF_DETAILS")
           .doc(staffId)
           .set(editStaff, SetOptions(merge: true));
 
-      // Log Collection
-      String logId = DateTime.now().millisecondsSinceEpoch.toString();
+      // Log the edit
+      final logId = DateTime.now().millisecondsSinceEpoch.toString();
       await db
           .collection("STAFF_DETAILS")
           .doc(staffId)
@@ -5611,23 +5755,201 @@ class AdminProvider with ChangeNotifier {
           .doc(logId)
           .set({
         "EDITED_BY": '',
-        "EDITED_TIME": DateTime.now(),
+        "EDITED_TIME": timestampNow,
       });
 
-      // Update local staffImageUrl for UI
-      staffImageUrl = finalImageUrl;
+      // Update Admin record if applicable
+      if (_selectedJobRole == "Admin") {
+        final Map<String, dynamic> adminData = {
+          "ADMIN_NAME": staffNameController.text.trim(),
+          "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
+          "ADMIN_ID": staffId,
+          "STATUS": "ACTIVE",
+          "UPDATED_TIME": timestampNow,
+        };
+        await db
+            .collection("ADMINS")
+            .doc(staffId)
+            .set(adminData, SetOptions(merge: true));
+      }
 
-      // Clear selected image after successful edit
+      // Update stock data for stock roles
+      if (stockRoles.contains(_selectedJobRole)) {
+        final Map<String, dynamic> stockData = {
+          "TYPE": _selectedJobRole,
+          "TYPE_NAME": staffNameController.text.trim(),
+          "TYPE_ID": staffId,
+          "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
+          "UPDATED_TIME": timestampNow,
+        };
+
+        if (!nonFieldRoles.contains(_selectedJobRole)) {
+          stockData.addAll({
+            "REGION_NAME": _selectedRegion,
+            "REGION_ID": regionId,
+            "ROUTE": _selectedRoutes,
+            "ROUTE_ID": selectedRouteIds,
+          });
+        }
+
+        final stockDocRef = db.collection("STOCKS").doc(staffId);
+        final batch = db.batch();
+        batch.set(stockDocRef, stockData, SetOptions(merge: true));
+
+        int currentOps = 1;
+        const int batchLimit = 450;
+        WriteBatch currentBatch = batch;
+        List<WriteBatch> batches = [batch];
+
+        for (var doc in productsSnapshot.docs) {
+          final p = doc.data();
+          final productId = p['PRODUCT_ID']?.toString() ?? '';
+          if (productId.isEmpty) continue;
+
+          if (currentOps >= batchLimit) {
+            currentBatch = db.batch();
+            batches.add(currentBatch);
+            currentOps = 0;
+          }
+
+          final productDocRef =
+          stockDocRef.collection('PRODUCTS').doc(productId);
+          currentBatch.set(
+              productDocRef,
+              {
+                "PRODUCT_ID": productId,
+                "LAST_UPDATE": timestampNow,
+                "NAME": p['PRODUCT_NAME'] ?? '',
+                "PRODUCT_CATEGORY_ID": p['PRODUCT_CATEGORY_ID'] ?? '',
+                "PRODUCT_CATEGORY_NAME": p['PRODUCT_CATEGORY_NAME'] ?? '',
+                "PRODUCT_IMAGE": p['PRODUCT_IMAGE'] ?? '',
+                "PRODUCT_IMAGE_BASE64": p['PRODUCT_IMAGE_BASE64'] ?? '',
+                "STOCK": 0,
+                "MINIMUM_STOCK": 0,
+                "TOTAL_STOCK": 0,
+              },
+              SetOptions(merge: true));
+          currentOps++;
+        }
+
+        for (var b in batches) {
+          await b.commit();
+        }
+      }
+
+      // Update local image + clear
+      staffImageUrl = finalImageUrl;
       selectedStaffImage = null;
 
       await fetchStaffDetails();
-      notifyListeners();
 
-      print("Staff details edited successfully");
-    } catch (e) {
-      print("Error editing staff details: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Staff details updated successfully!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      print("✅ Staff edited successfully: $staffId ($_selectedJobRole)");
+    } catch (e, st) {
+      print("❌ Error editing staff details: $e\n$st");
+    } finally {
+      isStaffLoading = false;
+      notifyListeners();
     }
   }
+
+  // Future<void> editStaffDetails(BuildContext context, String staffId) async {
+  //   try {
+  //     String regionId = '';
+  //     for (RegionModel region in regionModelList) {
+  //       if (region.regionName == _selectedRegion) {
+  //         regionId = region.regionId;
+  //         break;
+  //       }
+  //     }
+  //
+  //     // Get route ID
+  //     List<String> selectedRouteIds = [];
+  //     for (String routeNo in _selectedRoutes) {
+  //       for (RouteDetails route in routeDetailsList) {
+  //         if (route.routeNo == routeNo) {
+  //           selectedRouteIds.add(route.routeId);
+  //           break;
+  //         }
+  //       }
+  //     }
+  //
+  //     // Handle image update logic
+  //     String? finalImageUrl;
+  //
+  //     if (selectedStaffImage != null) {
+  //       // New image selected - upload it
+  //       finalImageUrl = await uploadStaffImageToFirebase();
+  //     } else {
+  //       // No new image selected - get existing image URL from database
+  //       DocumentSnapshot staffDoc =
+  //           await db.collection("STAFF_DETAILS").doc(staffId).get();
+  //       if (staffDoc.exists) {
+  //         finalImageUrl = staffDoc["STAFF_IMAGE"];
+  //       }
+  //     }
+  //
+  //     Map<String, dynamic> editStaff = {
+  //       "STAFF_JOB_ROLE": _selectedJobRole,
+  //       "STAFF_ID": staffId,
+  //       "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
+  //       "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
+  //       "STAFF_REGION_ID": regionId,
+  //       "STAFF_REGION": _selectedRegion,
+  //       "STAFF_NAME": staffNameController.text,
+  //       "STAFF_PASSWORD": staffPasswordController.text,
+  //
+  //       "STAFF_IMAGE": finalImageUrl, // Use the determined image URL
+  //       "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
+  //       "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
+  //       "STAFF_ROUTE": _selectedRoutes,
+  //       "STAFF_ROUTE_ID": selectedRouteIds,
+  //       "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
+  //       "ADDED_BY": '',
+  //       "ADDED_TIME": DateTime.now(),
+  //     };
+  //
+  //     if (selectedStaffImage != null) {
+  //       editStaff['STAFF_IMAGE_BASE64'] = base64CompressedStaffImage;
+  //     }
+  //     await db
+  //         .collection("STAFF_DETAILS")
+  //         .doc(staffId)
+  //         .set(editStaff, SetOptions(merge: true));
+  //
+  //     // Log Collection
+  //     String logId = DateTime.now().millisecondsSinceEpoch.toString();
+  //     await db
+  //         .collection("STAFF_DETAILS")
+  //         .doc(staffId)
+  //         .collection("LOGS")
+  //         .doc(logId)
+  //         .set({
+  //       "EDITED_BY": '',
+  //       "EDITED_TIME": DateTime.now(),
+  //     });
+  //
+  //     // Update local staffImageUrl for UI
+  //     staffImageUrl = finalImageUrl;
+  //
+  //     // Clear selected image after successful edit
+  //     selectedStaffImage = null;
+  //
+  //     await fetchStaffDetails();
+  //     notifyListeners();
+  //
+  //     print("Staff details edited successfully");
+  //   } catch (e) {
+  //     print("Error editing staff details: $e");
+  //   }
+  // }
 
   // Call this function when you start editing a staff member
   Future<void> loadStaffForEditing(String staffId) async {
@@ -11598,7 +11920,6 @@ class AdminProvider with ChangeNotifier {
   int routeDocCount = 0;
   final int routePageSize = 5;
   String _searchQuery = '';
-
   Future<void> fetchAdminRoutes({String? regionId}) async {
     isLoadingRoutes = true;
     notifyListeners();
@@ -11609,32 +11930,33 @@ class AdminProvider with ChangeNotifier {
       routeCurrentPageIndex = 0;
       routeLastDocument = null;
 
-      Query baseQuery =
-          db.collection('ROUTES').orderBy('ADDED_DATE', descending: true);
+      final baseCollection = db.collection('ROUTES');
 
-      // Create count query first (without limit)
-      Query countQuery = baseQuery;
+      // Build filters only once
+      Query baseQuery = baseCollection.orderBy('ADDED_DATE', descending: true);
       if (regionId != null && regionId.isNotEmpty) {
-        countQuery = countQuery.where('REGION_ID', isEqualTo: regionId);
+        baseQuery = baseQuery.where('REGION_ID', isEqualTo: regionId);
       }
 
-      // Get total count for pagination FIRST
-      final countSnap = await countQuery.count().get();
-      routeDocCount = countSnap.count ?? 0;
+      // ⚡ Run both count and first-page queries in parallel
+      final countFuture = baseQuery.count().get();
+      final dataFuture = baseQuery.limit(routePageSize).get();
+
+      final results = await Future.wait([countFuture, dataFuture]);
+
+      final countSnap = results[0] as AggregateQuerySnapshot;
+      final dataSnap = results[1] as QuerySnapshot;
+
       _totalRouteDocCount = countSnap.count ?? 0;
-      print("Total route count: $routeDocCount");
+      routeDocCount = _totalRouteDocCount;
+      print("Total route count: $_totalRouteDocCount");
 
-      // Now add limit for actual data query
-      Query dataQuery = countQuery.limit(routePageSize);
-
-      final snapshot = await dataQuery.get();
-      print("First page docs fetched: ${snapshot.docs.length}");
-
-      if (snapshot.docs.isNotEmpty) {
-        routePages = [snapshot.docs];
+      final docs = dataSnap.docs;
+      if (docs.isNotEmpty) {
+        routePages = [docs];
         routeCurrentPageIndex = 0;
-        routeLastDocument = snapshot.docs.last;
-        await _processRouteDocs(snapshot.docs, isFirstPage: true);
+        routeLastDocument = docs.last;
+        await _processRouteDocs(docs, isFirstPage: true);
       } else {
         adminViewRoutesList.clear();
       }
@@ -11648,19 +11970,18 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> fetchNextRoutes({String? regionId}) async {
     if (routeLastDocument == null) return;
-
     try {
-      Query baseQuery = db
+      Query query = db
           .collection('ROUTES')
           .orderBy('ADDED_DATE', descending: true)
           .startAfterDocument(routeLastDocument!)
           .limit(routePageSize);
 
       if (regionId != null && regionId.isNotEmpty) {
-        baseQuery = baseQuery.where('REGION_ID', isEqualTo: regionId);
+        query = query.where('REGION_ID', isEqualTo: regionId);
       }
 
-      final snapshot = await baseQuery.get();
+      final snapshot = await query.get();
 
       if (snapshot.docs.isNotEmpty) {
         routePages.add(snapshot.docs);
@@ -11670,30 +11991,33 @@ class AdminProvider with ChangeNotifier {
       print("Error fetching next route page: $e");
     }
   }
-
+  void setCurrentPageIndex(int index) {
+    routeCurrentPageIndex = index;
+    notifyListeners();
+  }
   Future<void> fetchRoutesAtPage(int pageIndex, {String? regionId}) async {
     if (pageIndex < 0 || pageIndex >= getTotalPages()) return;
+
+    // Avoid unnecessary reloading
+    if (routeCurrentPageIndex == pageIndex && adminViewRoutesList.isNotEmpty) {
+      return;
+    }
 
     isLoadingRoutes = true;
     notifyListeners();
 
     try {
-      // If we already have this page cached, use it
+      // Use cached data if available
       if (pageIndex < routePages.length) {
         routeCurrentPageIndex = pageIndex;
         await _processRouteDocs(routePages[pageIndex], isFirstPage: false);
       } else {
-        // Need to fetch more pages
+        // Lazy load next pages only when needed
         while (routePages.length <= pageIndex && routeLastDocument != null) {
           await fetchNextRoutes(regionId: regionId);
-
-          // Break if no more documents
-          if (routePages.length > 0 && routePages.last.isEmpty) {
-            break;
-          }
+          if (routePages.isEmpty || routePages.last.isEmpty) break;
         }
 
-        // Now process the requested page if available
         if (pageIndex < routePages.length) {
           routeCurrentPageIndex = pageIndex;
           await _processRouteDocs(routePages[pageIndex], isFirstPage: false);
@@ -11706,6 +12030,114 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  // Future<void> fetchAdminRoutes({String? regionId}) async {
+  //   isLoadingRoutes = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     // Reset pagination state
+  //     routePages.clear();
+  //     routeCurrentPageIndex = 0;
+  //     routeLastDocument = null;
+  //
+  //     Query baseQuery =
+  //         db.collection('ROUTES').orderBy('ADDED_DATE', descending: true);
+  //
+  //     // Create count query first (without limit)
+  //     Query countQuery = baseQuery;
+  //     if (regionId != null && regionId.isNotEmpty) {
+  //       countQuery = countQuery.where('REGION_ID', isEqualTo: regionId);
+  //     }
+  //
+  //     // Get total count for pagination FIRST
+  //     final countSnap = await countQuery.count().get();
+  //     routeDocCount = countSnap.count ?? 0;
+  //     _totalRouteDocCount = countSnap.count ?? 0;
+  //     print("Total route count: $routeDocCount");
+  //
+  //     // Now add limit for actual data query
+  //     Query dataQuery = countQuery.limit(routePageSize);
+  //
+  //     final snapshot = await dataQuery.get();
+  //     print("First page docs fetched: ${snapshot.docs.length}");
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       routePages = [snapshot.docs];
+  //       routeCurrentPageIndex = 0;
+  //       routeLastDocument = snapshot.docs.last;
+  //       await _processRouteDocs(snapshot.docs, isFirstPage: true);
+  //     } else {
+  //       adminViewRoutesList.clear();
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching initial routes: $e");
+  //   } finally {
+  //     isLoadingRoutes = false;
+  //     notifyListeners();
+  //   }
+  // }
+  //
+  // Future<void> fetchNextRoutes({String? regionId}) async {
+  //   if (routeLastDocument == null) return;
+  //
+  //   try {
+  //     Query baseQuery = db
+  //         .collection('ROUTES')
+  //         .orderBy('ADDED_DATE', descending: true)
+  //         .startAfterDocument(routeLastDocument!)
+  //         .limit(routePageSize);
+  //
+  //     if (regionId != null && regionId.isNotEmpty) {
+  //       baseQuery = baseQuery.where('REGION_ID', isEqualTo: regionId);
+  //     }
+  //
+  //     final snapshot = await baseQuery.get();
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       routePages.add(snapshot.docs);
+  //       routeLastDocument = snapshot.docs.last;
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching next route page: $e");
+  //   }
+  // }
+  //
+  // Future<void> fetchRoutesAtPage(int pageIndex, {String? regionId}) async {
+  //   if (pageIndex < 0 || pageIndex >= getTotalPages()) return;
+  //
+  //   isLoadingRoutes = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     // If we already have this page cached, use it
+  //     if (pageIndex < routePages.length) {
+  //       routeCurrentPageIndex = pageIndex;
+  //       await _processRouteDocs(routePages[pageIndex], isFirstPage: false);
+  //     } else {
+  //       // Need to fetch more pages
+  //       while (routePages.length <= pageIndex && routeLastDocument != null) {
+  //         await fetchNextRoutes(regionId: regionId);
+  //
+  //         // Break if no more documents
+  //         if (routePages.length > 0 && routePages.last.isEmpty) {
+  //           break;
+  //         }
+  //       }
+  //
+  //       // Now process the requested page if available
+  //       if (pageIndex < routePages.length) {
+  //         routeCurrentPageIndex = pageIndex;
+  //         await _processRouteDocs(routePages[pageIndex], isFirstPage: false);
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print("Route pagination error: $e");
+  //   } finally {
+  //     isLoadingRoutes = false;
+  //     notifyListeners();
+  //   }
+  // }
 
   int getTotalPages() {
     return (routeDocCount / routePageSize).ceil();

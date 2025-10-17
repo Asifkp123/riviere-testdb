@@ -105,40 +105,50 @@ class NewEnquiresForAdmin extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Expanded(
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: FilterButtonsForAdmin(
-                                    unSelectedColor: whiteFFFF,
-                                    borderColor: grey9B9B,
-                                    unSelectedTextColor: grey5454,
-                                    items: [
-                                      // Add 'All' filter item first
-                                      FilterItem(
-                                        name: 'All',
-                                        count: adminController.adminenquiriesList.length,
+                              Consumer<AdminWebProvider>(
+                                builder: (context,adWebPro,_) {
+                                  return Expanded(
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: FilterButtonsForAdmin(
+                                        unSelectedColor: whiteFFFF,
+                                        borderColor: grey9B9B,
+                                        unSelectedTextColor: grey5454,
+                                        items: [
+                                          // Add 'All' filter item first
+                                          FilterItem(
+                                            name: 'All',
+                                            count: adWebPro.enquiryDocCount,
+                                          ),
+                                          // Generate filter items from regionList with route counts
+                                          // ...dateProvider.regionList.map((region) {
+                                          //   final int count = adminController.adminenquiriesList
+                                          //       .where((enq) => enq.region?.trim() == region.regionName)
+                                          //       .length;
+                                          //
+                                          //   return FilterItem(
+                                          //     name: region.regionName,
+                                          //     count: count,
+                                          //   );
+                                          // }).toList(),
+                                          ...dateProvider.regionList.map((region) {
+                                            return FilterItem(
+                                              name: region.regionName,
+                                              count: adWebPro.enquiryDocCount,
+                                            );
+                                          }).toList(),
+                                        ],
+                                        onItemSelected: (item) {
+                                          if (_debounce?.isActive ?? false) _debounce?.cancel();
+
+                                          _debounce = Timer(const Duration(milliseconds: 500), () {
+                                            adWebPro.setSelectedCity(item.name);
+                                          });
+                                        },
                                       ),
-                                      // Generate filter items from regionList with route counts
-                                      ...dateProvider.regionList.map((region) {
-                                        final int count = adminController.adminenquiriesList
-                                            .where((enq) => enq.region?.trim() == region.regionName)
-                                            .length;
-
-                                        return FilterItem(
-                                          name: region.regionName,
-                                          count: count,
-                                        );
-                                      }).toList(),
-                                    ],
-                                    onItemSelected: (item) {
-                                      if (_debounce?.isActive ?? false) _debounce?.cancel();
-
-                                      _debounce = Timer(const Duration(milliseconds: 500), () {
-                                        selectedCategory.setSelectedCity(item.name);
-                                      });
-                                    },
-                                  ),
-                                ),
+                                    ),
+                                  );
+                                }
                               ),
 
                               Row(
@@ -300,9 +310,9 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                         ),
                                         child: TextField(
                                           controller: adminController.searchController,
-                                          onChanged: (value) {
-                                            adminController.searchEnquiries(value); // Call search function on text change
-                                          },
+                                          // onChanged: (value) {
+                                          //   adminController.searchEnquiries(value); // Call search function on text change
+                                          // },
                                           // textAlign: TextAlign.start,
                                           // textAlignVertical: TextAlignVertical.center,
                                           decoration: InputDecoration(
@@ -533,17 +543,28 @@ class NewEnquiresForAdmin extends StatelessWidget {
                       ),
                     ),
                     sizedBoxHT10,
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Center(
-                          child: getContentForSelectedCategory(
-                            context,
-                            selectedCategory.selectedCity,
-                            width,
-                          ),
-                        ),
-                      ),
+                    Consumer<AdminWebProvider>(
+                        builder: (context2,adWebPro,_) {
+                          return Expanded(
+                            child: SingleChildScrollView(
+                              child: Center(
+                                child:allContent(context,adWebPro.selectedCityRegion),
+                              ),
+                            ),
+                          );
+                        }
                     ),
+                    // Expanded(
+                    //   child: SingleChildScrollView(
+                    //     child: Center(
+                    //       child: getContentForSelectedCategory(
+                    //         context,
+                    //         selectedCategory.selectedCity,
+                    //         width,
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
 
 
                   ],
@@ -565,28 +586,28 @@ class NewEnquiresForAdmin extends StatelessWidget {
     );
   }
 
-  Widget getContentForSelectedCategory(BuildContext context, String category, double width) {
-    final adminController = Provider.of<AdminWebProvider>(context);
-    final paginationProvider = Provider.of<PaginationProvider>(context);
-    // final paginatedEnquiries = paginationProvider.getPaginatedEnquiries(adminController.filteradminEnquiriesList);
-
-    print('getContentForSelectedCategory called with category: $category');
-
-    switch (category) {
-      case "All":
-        return allContent(context, 'All',);
-      case "Abu Dhabi":
-        return allContent(context, 'Abu Dhabi',);
-      case "Dubai":
-        return allContent(context, 'Dubai',);
-      case "Ajman":
-        return allContent(context, 'Ajman',);
-      case "Al Ain":
-        return allContent(context, 'Al Ain', );
-      default:
-        return const Center(child: Text("No Orders Available"));
-    }
-  }
+  // Widget getContentForSelectedCategory(BuildContext context, String category, double width) {
+  //   final adminController = Provider.of<AdminWebProvider>(context);
+  //   final paginationProvider = Provider.of<PaginationProvider>(context);
+  //   // final paginatedEnquiries = paginationProvider.getPaginatedEnquiries(adminController.filteradminEnquiriesList);
+  //
+  //   print('getContentForSelectedCategory called with category: $category');
+  //
+  //   switch (category) {
+  //     case "All":
+  //       return allContent(context, 'All',);
+  //     case "Abu Dhabi":
+  //       return allContent(context, 'Abu Dhabi',);
+  //     case "Dubai":
+  //       return allContent(context, 'Dubai',);
+  //     case "Ajman":
+  //       return allContent(context, 'Ajman',);
+  //     case "Al Ain":
+  //       return allContent(context, 'Al Ain', );
+  //     default:
+  //       return const Center(child: Text("No Orders Available"));
+  //   }
+  // }
 
   Widget _buildPagination(BuildContext context) {
     return Consumer<PaginationProvider>(
@@ -614,14 +635,13 @@ class NewEnquiresForAdmin extends StatelessWidget {
                   onPressed: currentPageIndex > 0
                       ? () {
                     print('Previous button pressed, currentPage: $currentPageNumber');
-                    adminController.fetchEnquiriesAtPage(
+                    adminController.fetchEnquiriesAtPageAlgolia(
                       currentPageIndex - 1,
-                      adminController.fromEnquiryDate ??
-                          DateTime.now().subtract(Duration(
-                              hours: DateTime.now().hour,
-                              minutes: DateTime.now().minute,
-                              seconds: DateTime.now().second)),
-                      adminController.toEnquiryDate ?? DateTime.now(),
+                        queryText: adminController.searchController.text,
+                        fromDate: adminController.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+                        toDate: adminController.toEnquiryDate ?? DateTime.now(),
+                        regionQuery: adminController.selectedCityRegion,
+                        statusQuery:'SAVED'
                     );
                   }
                       : null,
@@ -637,14 +657,13 @@ class NewEnquiresForAdmin extends StatelessWidget {
                       isSelected: pageNumber == currentPageNumber,
                       onPressed: () {
                         print('Selecting page: $pageNumber');
-                        adminController.fetchEnquiriesAtPage(
+                        adminController.fetchEnquiriesAtPageAlgolia(
                           pageNumber - 1,
-                          adminController.fromEnquiryDate ??
-                              DateTime.now().subtract(Duration(
-                                  hours: DateTime.now().hour,
-                                  minutes: DateTime.now().minute,
-                                  seconds: DateTime.now().second)),
-                          adminController.toEnquiryDate ?? DateTime.now(),
+                            queryText: adminController.searchController.text,
+                            fromDate: adminController.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+                            toDate: adminController.toEnquiryDate ?? DateTime.now(),
+                            regionQuery: adminController.selectedCityRegion,
+                            statusQuery:'SAVED'
                         );
                       },
                     );
@@ -655,14 +674,13 @@ class NewEnquiresForAdmin extends StatelessWidget {
                   onPressed: currentPageIndex < totalPages - 1
                       ? () {
                     print('Next button pressed, currentPage: $currentPageNumber, totalPages: $totalPages');
-                    adminController.fetchEnquiriesAtPage(
+                    adminController.fetchEnquiriesAtPageAlgolia(
                       currentPageIndex + 1,
-                      adminController.fromEnquiryDate ??
-                          DateTime.now().subtract(Duration(
-                              hours: DateTime.now().hour,
-                              minutes: DateTime.now().minute,
-                              seconds: DateTime.now().second)),
-                      adminController.toEnquiryDate ?? DateTime.now(),
+                        queryText: adminController.searchController.text,
+                        fromDate: adminController.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+                        toDate: adminController.toEnquiryDate ?? DateTime.now(),
+                        regionQuery: adminController.selectedCityRegion,
+                        statusQuery:'SAVED'
                     );
                   }
                       : null,

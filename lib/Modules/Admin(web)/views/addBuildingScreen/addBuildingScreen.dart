@@ -1070,6 +1070,7 @@ class CreateBuildingScreen extends StatelessWidget {
                                 sizedBoxHT5,
                                 Container(
                                   child: TextField(
+                                    keyboardType: TextInputType.number,
                                     controller:
                                         addBuilding.buildingLatitudeController,
                                     decoration: InputDecoration(
@@ -1234,6 +1235,7 @@ class CreateBuildingScreen extends StatelessWidget {
                                   child: Row(
                                     children: [
                                       Text_Widget(
+
                                         text: '   Longitude',
                                         fontSize: 12,
                                         fontweight: wt400,
@@ -1248,6 +1250,7 @@ class CreateBuildingScreen extends StatelessWidget {
                                 sizedBoxHT5,
                                 Container(
                                   child: TextField(
+                                    keyboardType: TextInputType.number,
                                     controller:
                                         addBuilding.buildingLongitudeController,
                                     decoration: InputDecoration(
@@ -1367,13 +1370,13 @@ class CreateBuildingScreen extends StatelessWidget {
                                           color: Colors.grey[600],
                                         ),
                                       ),
-                                      const TextSpan(
-                                        text: '*',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.red,
-                                        ),
-                                      ),
+                                      // const TextSpan(
+                                      //   text: '*',
+                                      //   style: TextStyle(
+                                      //     fontSize: 12,
+                                      //     color: Colors.red,
+                                      //   ),
+                                      // ),
                                     ],
                                   ),
                                 ),
@@ -1806,6 +1809,7 @@ class UpdateBuildings extends StatelessWidget {
                           sizedBoxHT5,
                           Container(
                             child: TextField(
+                              keyboardType: TextInputType.number,
                               controller: building.buildingLatitudeController,
                               decoration: InputDecoration(
                                 filled: true,
@@ -1884,6 +1888,7 @@ class UpdateBuildings extends StatelessWidget {
                           sizedBoxHT5,
                           Container(
                             child: TextField(
+                              keyboardType: TextInputType.number,
                               controller: building.buildingLongitudeController,
                               decoration: InputDecoration(
                                 filled: true,
