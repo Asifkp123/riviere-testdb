@@ -17,6 +17,10 @@ class FinanceManagerProvider with ChangeNotifier {
     _selectedTab = tab;
     notifyListeners();
   }
+  void resetTabToAll() {
+    _selectedTab = "All";
+    notifyListeners();
+  }
 
   ///view less / view more
   bool _isExpanded = false;

@@ -160,6 +160,7 @@ class SettlementClassForRoute {
   Map<String, dynamic> toJson() {
     return {
       'ADDED_DATE': Timestamp.fromDate(addedDate),
+      'ADDED_BY_DATE': Timestamp.fromDate(addedDate),
       'ADDED_TIME': addedTime,
       'CASHIER': cashier,
       'CASHIER_ID': cashierId,
