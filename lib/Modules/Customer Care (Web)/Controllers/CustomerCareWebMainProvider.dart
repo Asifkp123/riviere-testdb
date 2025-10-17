@@ -656,6 +656,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '',
         'STREET_NAME': customerData['STREET_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
+        'LAND_MARK': customerData['LAND_MARK'] ?? '',
 
         'ADDED_BY_NAME': forwardedByName,
 
@@ -19290,6 +19291,9 @@ print("returnProduct_PendingCount");
         'REGION_ID': customerData['REGION_ID'] ?? '',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'LOCATION': customerData['LOCATION'] ?? '',
+        'STREET_NAME': customerData['STREET_NAME'] ?? '',
+        'LAND_MARK': customerData['LAND_MARK'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'ADDED_BY_ID': forwardedById,
         'ADDED_BY_DESIGNATION': designationID,

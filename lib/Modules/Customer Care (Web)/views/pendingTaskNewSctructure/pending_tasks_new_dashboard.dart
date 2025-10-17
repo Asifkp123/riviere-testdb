@@ -554,34 +554,24 @@ class TopHeader extends StatelessWidget {
           child: Row(
             children: [
               // Search bar
-              Expanded(
-                child:
-
-                Container(
-                  // width: width / 6.99,
-                  width: width / 7.4,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: const Color(0xfff9B9B9B)),                                      // boxShadow: [
-                    //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                    //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                    // ],
-                  ),
-                  child: TextFormField(
-                    controller: care2.pendingSearchController,
-                    decoration: InputDecoration(
-                      prefixIcon: Icon(Icons.search, color: Colors.grey, size: width / 70),
-                      hintText: "Search Customer Name, ID",
-                      hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
-                    ),
+              Container(
+                width: width / 7.4,
+                height: 40,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: const Color(0xfff9B9B9B)),
+                ),
+                child: TextFormField(
+                  controller: care2.pendingSearchController,
+                  decoration: InputDecoration(
+                    prefixIcon: Icon(Icons.search, color: Colors.grey, size: width / 70),
+                    hintText: "Search Customer Name, ID",
+                    hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
                   ),
                 ),
-
-
               ),
               const SizedBox(width: 10),
 

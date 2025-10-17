@@ -1023,7 +1023,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Mobile Number', _getSafeString(task.customerMainPhoneNumber))),
             Expanded(child: _buildDetailItem('WhatsApp Number', _getSafeString(task.customerMainPhoneNumber))),
-            Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.customerDeliveryDay))),
+            Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.deliveryDay))),
             Expanded(child: _buildDetailItem('Required Bottles', task.requiredBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', _getSafeString(task.customerBuildingName))),
           ],
@@ -1133,7 +1133,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Mobile Number', _getSafeString(task.customerMainPhoneNumber))),
             Expanded(child: _buildDetailItem('WhatsApp Number', _getSafeString(task.customerMainPhoneNumber))),
-            Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.customerDeliveryDay))),
+            Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.deliveryDay))),
             Expanded(child: _buildDetailItem('Required Bottles', task.requiredBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', _getSafeString(task.customerBuildingName))),
           ],
@@ -1411,7 +1411,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                     children: [
                       _buildDetailItem('Location', _getSafeString(task.location)),
                       const SizedBox(height: 16),
-                      _buildDetailItem('Service Day', _getSafeString(task.customerDeliveryDay)),
+                      _buildDetailItem('Service Day', _getSafeString(task.deliveryDay)),
                     ],
                   ),
                 ),
@@ -1608,7 +1608,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               children: [
                 Expanded(child: _buildDetailItem('Customer ID', _getSafeString(task.customerId))),
                 Expanded(child: _buildDetailItem('Mobile Number', _getSafeString(task.customerMainPhoneNumber))),
-                Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.customerDeliveryDay))),
+                Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.deliveryDay))),
                 Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
                 Expanded(child: _buildDetailItem('Building Name', _getSafeString(task.customerBuildingName))),
               ],
@@ -1814,7 +1814,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                     children: [
                       _buildDetailItem('Location', _getSafeString(task.location)),
                       const SizedBox(height: 16),
-                      _buildDetailItem('Service Day', _getSafeString(task.customerDeliveryDay)),
+                      _buildDetailItem('Service Day', _getSafeString(task.deliveryDay)),
                     ],
                   ),
                 ),
@@ -1962,7 +1962,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           rows.add(_buildOrderRow('Required Bottles', task.requiredBottles.toString()));
         }
         if (task.dsrBottles.isNotEmpty && task.dsrBottles != '0') {
-          rows.add(_buildOrderRow('DSR Bottles', task.dsrBottles));
+          rows.add(_buildOrderRow('DSR Bottles', task.customerDsrBottles.toString()));
         }
         break;
 
@@ -2058,8 +2058,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Customer ID', _getSafeString(task.customerId))),
             Expanded(child: _buildDetailItem('Mobile Number', _getSafeString(task.customerMainPhoneNumber))),
-            Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.customerDeliveryDay))),
-            Expanded(child: _buildDetailItem('DSR Bottles', _getSafeString(task.dsrBottles))),
+            Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.deliveryDay))),
+            Expanded(child: _buildDetailItem('DSR Bottles', _getSafeString(task.customerDsrBottles.toString()))),
             Expanded(child: _buildDetailItem('Building Name', _getSafeString(task.customerBuildingName))),
           ],
         ),
@@ -2072,7 +2072,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             Expanded(child: _buildDetailItem('Room Number', _getSafeString(task.customerRoomNo))),
             Expanded(child: _buildDetailItem('Street Name', _getSafeString(task.streetName))),
             Expanded(child: _buildDetailItem('Landmark', _getSafeString(task.landMark))),
-            Expanded(child: _buildDetailItem('Status', _getSafeString(task.customerStatus))),
+            Expanded(child: _buildDetailItem('',"")),
           ],
         ),
 
@@ -2176,7 +2176,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           Expanded(child: _buildDetailItem('Return Status', _getSafeString(task.returnStatus))),
           Expanded(child: _buildDetailItem('Return Date', task.returnDate?.toString().split(' ')[0] ?? 'N/A')),
           Expanded(child: _buildDetailItem('Assigned Route', _getSafeString(task.assignedRoute))),
-          Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
+          // Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
           const Expanded(child: SizedBox()),
         ],
       ),

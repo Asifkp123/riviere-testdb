@@ -541,7 +541,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                         carePro.fetchInitalActivities("PHONEORDER");
                                         carePro.fetchTicketCounts();
                                         carePro.fetchAllActivitiesTicketRaisedCount();
-                                        // carePro.fetchAgentsData("",context);
+                                        carePro.fetchAgentsData("",context);
                                         // carePro. selectedTabIndex = 0;
                                         // carePro.isActivityFilterActive = false;
                                         // callNext(const ActivitiesCustomTabCareWeb(), context);

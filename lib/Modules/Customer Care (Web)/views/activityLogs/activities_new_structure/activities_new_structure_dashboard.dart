@@ -2151,9 +2151,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                 child: _buildDetailItem(
                   'Delivery Date',
-                  outputDateFormat.format(
-                    DateTime.parse(activity.phoneOrderDeliveryDate),
-                  ),
+                  _formatDateSafely(activity.phoneOrderDeliveryDate),
                 ),
               ),
 
@@ -2470,9 +2468,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
               child: _buildDetailItem(
                 'Delivery Date',
-                outputDateFormat.format(
-                  DateTime.parse(activity.phoneOrderDeliveryDate),
-                ),
+                _formatDateSafely(activity.phoneOrderDeliveryDate),
               ),
             ),
 
@@ -2512,5 +2508,19 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  // Helper method to safely format dates
+  String _formatDateSafely(String dateString) {
+    if (dateString.isEmpty || dateString == '-' || dateString == 'null') {
+      return '-';
+    }
+    
+    try {
+      final date = DateTime.parse(dateString);
+      return outputDateFormat.format(date);
+    } catch (e) {
+      return '-';
+    }
   }
 }

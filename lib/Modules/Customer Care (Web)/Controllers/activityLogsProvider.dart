@@ -1385,7 +1385,7 @@ int selectedCustomerDsrBottles=0;
           data["ROOM_NUMBER"]?.toString() ?? "-",
           formattedVacationFromDate,
           formattedVacationToDate,
-            vacationTo!,
+            vacationTo,
           data["ASSIGNED_TO"]?.toString() ?? "-",
           data["DELIVERY_DAY"]?.toString() ?? "-",
           data["DSR_IN_SHIFT"]?.toString() ?? "-",
