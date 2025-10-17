@@ -6513,6 +6513,9 @@ class AdminProvider with ChangeNotifier {
         "ADDED_BY_NAME": addedBy,
         "ADDED_TIME": DateTime.now(),
         "PRODUCT_PRICE": productPrices,
+        'SUB_CATEGORY_ID':'',
+        'SUB_CATEGORY_NAME':''
+
       };
 
       await db
