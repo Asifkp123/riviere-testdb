@@ -287,7 +287,7 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
 
               final data = admin.filteredStaffListForNotification[index];
 
-              return Container(
+              return  Container(
                 key: ValueKey(data.notificationId),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(

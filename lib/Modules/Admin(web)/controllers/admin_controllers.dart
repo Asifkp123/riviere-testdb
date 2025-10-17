@@ -8863,14 +8863,14 @@ void staffClear(){
       "NOTIFICATION_ADDED_TIME": DateTime.now(),
       "NOTIFICATION_ID": notificationId,
       "NOTIFICATION_ROUTES_ID": selectedRouteIdForNotification,
-      "NOTIFICATION_REGION_ID":
-          selectedRegionIdsForNotification, // Changed to list
+      "NOTIFICATION_REGION_ID": selectedRegionIdsForNotification,
       "NOTIFICATION_REGION": _selectedNotificationRegions,
       "NOTIFICATION_JOB_ROLE": _selectedJobRoleNotification,
       "NOTIFICATION_ROUTES": _selectedNotificationRoutes,
       "NOTIFICATION_TITLE": notificationTitleController.text.trim(),
       "NOTIFICATION_DESCRIPTION": notificationDescriptionController.text.trim(),
     };
+
     Future.microtask(() {
       db
           .collection("NOTIFICATIONS")
@@ -8878,7 +8878,7 @@ void staffClear(){
           .set(addNotifications, SetOptions(merge: true));
     });
 
-    // Log Collection,
+    // Log Collection
     String logId = DateTime.now().millisecondsSinceEpoch.toString();
     db
         .collection("NOTIFICATIONS")
@@ -8889,7 +8889,40 @@ void staffClear(){
       "EDITED_BY": '',
       "EDITED_TIME": DateTime.now(),
     });
+
+    // ---- 🟢 Update local lists ----
+    String formattedTime = DateTime.now().toString();
+
+    NotificationClass updatedNotification = NotificationClass(
+      notificationId,
+      notificationTitleController.text.trim(),
+      notificationDescriptionController.text.trim(),
+      "ADMIN",
+      formattedTime,
+      _selectedJobRoleNotification,
+      selectedRegionIdsForNotification,
+      _selectedNotificationRegions,
+      selectedRouteIdForNotification,
+      _selectedNotificationRoutes,
+    );
+
+    // Update notificationList
+    int existingIndex = notificationList.indexWhere(
+            (notification) => notification.notificationId == notificationId);
+    if (existingIndex != -1) {
+      notificationList[existingIndex] = updatedNotification;
+    }
+
+    // Update filtered list if exists
+    int filteredIndex = _filteredStaffListForNotification.indexWhere(
+            (notification) => notification.notificationId == notificationId);
+    if (filteredIndex != -1) {
+      _filteredStaffListForNotification[filteredIndex] = updatedNotification;
+    }
+
     notifyListeners();
+
+    // Optionally refresh from Firestore
     getNotification(isInitialLoad: true);
   }
 

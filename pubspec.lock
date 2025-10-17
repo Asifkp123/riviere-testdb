@@ -13,26 +13,26 @@ packages:
     dependency: transitive
     description:
       name: algolia_client_core
-      sha256: "3faa0b9f46888035e80f99bc9a12d392bcf369b49c0e00bd7d350171a09f5740"
+      sha256: "567f16d32fcc19bc5f3ff493a0b4a46115ead19fcda51857be4eb9eed486f048"
       url: "https://pub.dev"
     source: hosted
-    version: "1.38.0"
+    version: "1.38.1"
   algolia_client_insights:
     dependency: transitive
     description:
       name: algolia_client_insights
-      sha256: e0ac27bb239adb5ca41f90460d2eaff7221055f66f92ae141cfe73ba33c07a55
+      sha256: "5d3fa9404e7e3fb9d3296261e6533063cf680bdeb5b97a42d17181443b09c648"
       url: "https://pub.dev"
     source: hosted
-    version: "1.38.0"
+    version: "1.38.1"
   algolia_client_search:
     dependency: "direct main"
     description:
       name: algolia_client_search
-      sha256: "018f5c5cf7415a1955375983781142f365d6bcc9898b2ee623c425d5cd74b34d"
+      sha256: df929e039cf6ea158aa0d6a93d978c350a761f26e850399290a5adfac6dcc5c5
       url: "https://pub.dev"
     source: hosted
-    version: "1.38.0"
+    version: "1.38.1"
   algolia_helper_flutter:
     dependency: "direct main"
     description:
@@ -53,10 +53,10 @@ packages:
     dependency: transitive
     description:
       name: algoliasearch
-      sha256: c6632dfc6d5b35cde25dc0de294f0f3135b68fef66cb3349a3d5c0b88b8da67f
+      sha256: f41faf7dc44ba6b21667ef38cf824cc4e5c867add491a52b37e2dc5ebccff1f4
       url: "https://pub.dev"
     source: hosted
-    version: "1.38.0"
+    version: "1.38.1"
   animated_splash_screen:
     dependency: "direct main"
     description:
@@ -493,10 +493,10 @@ packages:
     dependency: transitive
     description:
       name: firebase_core_platform_interface
-      sha256: "5873a370f0d232918e23a5a6137dbe4c2c47cf017301f4ea02d9d636e52f60f0"
+      sha256: cccb4f572325dc14904c02fcc7db6323ad62ba02536833dddb5c02cac7341c64
       url: "https://pub.dev"
     source: hosted
-    version: "6.0.1"
+    version: "6.0.2"
   firebase_core_web:
     dependency: transitive
     description:
@@ -1492,10 +1492,10 @@ packages:
     dependency: "direct main"
     description:
       name: qr_code_scanner_plus
-      sha256: a0f1ac8e13299b3db2646635f252fe2ec67222b848b24ed34d11052faf080bfa
+      sha256: "41f4a834a48d670d25e3917cb9f1dbb4742298a0b4ab60d82416b295b73931e1"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.12"
+    version: "2.0.13"
   qr_flutter:
     dependency: "direct main"
     description:
