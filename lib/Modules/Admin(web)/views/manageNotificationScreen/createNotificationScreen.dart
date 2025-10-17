@@ -357,7 +357,7 @@ class _AddButtonSection extends StatelessWidget {
                 back(context);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text("Notification added successfully!"),
+                    content: Center(child: Text("Notification added successfully!")),
                     backgroundColor: Colors.green,
                   ),
                 );

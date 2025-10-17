@@ -8924,11 +8924,14 @@ void staffClear(){
     notifyListeners();
 
     // Optionally refresh from Firestore
-    getNotification(isInitialLoad: true);
+    // getNotification(isInitialLoad: true);
   }
 
+  bool deleteNotiBool=false;
   Future<void> deletedNotifications(
       String notificationId, BuildContext context) async {
+    deleteNotiBool=true;
+    notifyListeners();
     var notificationData =
         await db.collection("NOTIFICATIONS").doc(notificationId).get();
 
@@ -8941,7 +8944,27 @@ void staffClear(){
         "DELETED_TIME": DateTime.now(),
       });
 
-      await getNotification();
+      int index= notificationList.indexWhere((item) =>
+      item.notificationId == notificationId);
+      if(index!=-1){
+        notificationList.removeWhere((item) =>
+        item.notificationId == notificationId);
+        _filteredStaffListForNotification.removeWhere((item) =>
+        item.notificationId == notificationId);
+      }
+
+      notifyListeners();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Center(child: Text("Deleted Successfully")),
+          backgroundColor: Colors.green,
+        ),
+      );
+      deleteNotiBool=false;
+      notifyListeners();
+      finish(context);
+
+      // await getNotification();
     }
   }
 
