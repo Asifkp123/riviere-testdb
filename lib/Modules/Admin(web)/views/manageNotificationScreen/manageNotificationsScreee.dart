@@ -239,9 +239,13 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
   Widget _buildNotificationList() {
     return Consumer<AdminProvider>(
       builder: (context, admin, child) {
+        // Initial loading
         if (admin.isLoading && admin.filteredStaffListForNotification.isEmpty) {
           return const Center(child: CircularProgressIndicator());
-        } else if (admin.filteredStaffListForNotification.isEmpty) {
+        }
+
+        // No data
+        if (admin.filteredStaffListForNotification.isEmpty) {
           return const Center(
             child: Text(
               "No notifications",
@@ -250,36 +254,153 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
           );
         }
 
-        // Cache the list length to avoid repeated calls
-        final itemCount = admin.filteredStaffListForNotification.length;
+        return NotificationListener<ScrollNotification>(
+          onNotification: (scrollInfo) {
+            // Trigger pagination when within 200 pixels of bottom
+            if (!admin.isLoading &&
+                admin.hasMore &&
+                scrollInfo.metrics.pixels >=
+                    scrollInfo.metrics.maxScrollExtent - 200) {
+              admin.getNotification();
+            }
+            return false;
+          },
+          child: MasonryGridView.count(
+            controller: _scrollController,
+            crossAxisCount: 2,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
+            physics: const AlwaysScrollableScrollPhysics(),
+            itemCount: admin.filteredStaffListForNotification.length +
+                (admin.hasMore ? 1 : 0),
+            itemBuilder: (context, index) {
+              // Loading indicator at the end for pagination
+              if (index == admin.filteredStaffListForNotification.length) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(12.0),
+                    child: CircularProgressIndicator(),
+                  ),
+                );
+              }
 
-        return ListView.builder(
-          physics: const BouncingScrollPhysics(),
-          controller: _scrollController,
-          itemCount: itemCount + (admin.hasMore && admin.isLoading ? 1 : 0),
-          // CRITICAL: Add cacheExtent for smoother scrolling
-          cacheExtent: 500,
-          // Use addAutomaticKeepAlives for better performance
-          addAutomaticKeepAlives: true,
-          itemBuilder: (context, index) {
-            if (index == itemCount) {
-              return const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: CircularProgressIndicator(),
+              final data = admin.filteredStaffListForNotification[index];
+
+              return Container(
+                key: ValueKey(data.notificationId),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      spreadRadius: 2,
+                      blurRadius: 5,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text_Widget(
+                      text: data.notificationTitle,
+                      fontSize: 14,
+                      fontweight: wt700,
+                    ),
+                    Text_Widget(
+                      text: data.notificationDescription,
+                      fontSize: 14,
+                      fontweight: wt500,
+                    ),
+                    Text_Widget(
+                      text: data.notificationAddedTime,
+                      fontSize: 12,
+                      fontweight: wt400,
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            admin.notificationTitleController.text =
+                                data.notificationTitle;
+                            admin.notificationDescriptionController.text =
+                                data.notificationDescription;
+                            admin.setNotificationPageRegion(
+                                data.notificationRegionName.join(","));
+                            admin.setNotificationPageRoutes(
+                                data.notificationRouteName.join(","));
+
+                            callNext(
+                              Editnotificationscreen(
+                                notificationId: data.notificationId,
+                                notificationRegionName:
+                                admin.notificationRegion.split(","),
+                                notificationRoutesName:
+                                admin.notificationRoutes.split(","),
+                                notificationJobRole: data.notificationJobRole,
+                                notificationTitle: data.notificationTitle,
+                                notificationDescription:
+                                data.notificationDescription,
+                                notificationDatetime: data.notificationAddedTime,
+                              ),
+                              context,
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(30),
+                              border:
+                              Border.all(color: const Color(0xFF2C3F9D)),
+                            ),
+                            child: Image.asset("assets/editIcons.png", scale: 6),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        InkWell(
+                          onTap: () {
+                            showDeleteConfirmationDialoggg(
+                              context,
+                              sub:
+                              "Are you sure you want to delete the notification?",
+                              cancelText: "Cancel",
+                              okText: "Delete",
+                              onOkPressed: () {
+                                admin.notificationList.removeWhere((item) =>
+                                item.notificationId == data.notificationId);
+                                admin.deletedNotifications(
+                                    data.notificationId, context);
+                                back(context);
+                              },
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: red04700),
+                            ),
+                            child: const Icon(
+                              Icons.delete_outline_outlined,
+                              color: Colors.red,
+                              size: 15,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               );
-            }
-
-            final data = admin.filteredStaffListForNotification[index];
-            // Extract item building to separate widget for better performance
-            return _NotificationItemWidget(
-              key: ValueKey(data.notificationId),
-              data: data,
-              onEdit: () => _handleEdit(admin, data),
-              onDelete: () => _handleDelete(admin, data),
-            );
-          },
+            },
+          ),
         );
       },
     );
