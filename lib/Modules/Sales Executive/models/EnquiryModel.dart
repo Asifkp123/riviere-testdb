@@ -581,6 +581,7 @@ class DeliveryModel {
   }
 }
 class AdminEnquiryModel {
+  int serialNumber;
   String enquiryId;
   String customerCategory;
   String buildingName;
@@ -621,6 +622,7 @@ class AdminEnquiryModel {
   String customerStatus;
 
   AdminEnquiryModel(
+      this.serialNumber,
       this.enquiryId,
       this.customerCategory,
       this.buildingName,
@@ -664,6 +666,7 @@ class AdminEnquiryModel {
   // Dummy Data Constructor
   factory AdminEnquiryModel.dummy() {
     return AdminEnquiryModel(
+      1,
       "12345",
       "Residence Customer",
       "1234567890",
@@ -716,6 +719,7 @@ class AdminEnquiryModel {
       }
     }
     return AdminEnquiryModel(
+      1,
       order.phoneOrderId,
       order.customerCategory,
       order.buildingName,
@@ -757,6 +761,7 @@ class AdminEnquiryModel {
 
   factory AdminEnquiryModel.fromSalesManagerCancelledDsr(CancelledDsrModelForSalesManager order) {
     return AdminEnquiryModel(
+        1,
         '',
         order.customerCategory,
         order.buildingName,
@@ -798,6 +803,7 @@ class AdminEnquiryModel {
 
   factory AdminEnquiryModel.fromDSRClearanceRequestModel(DsrClearanceRequestsModelForSM order) {
     return AdminEnquiryModel(
+        1,
         order.docId,
         order.customerCategory,
         order.buildingName,
@@ -839,6 +845,7 @@ class AdminEnquiryModel {
 
   factory AdminEnquiryModel.convertToEnquiryModel(CustomerDetailsSalesManager order) {
     return AdminEnquiryModel(
+        1,
         '',
         order.customerCategoryName ?? '',
         order.customerBuildingName ?? '',
@@ -880,6 +887,7 @@ class AdminEnquiryModel {
 
   factory AdminEnquiryModel.convertToEnquiry(SalesManagerPhoneOrderModel order) {
     return AdminEnquiryModel(
+        1,
         '',
         order.customerCategory ?? '',
         order.buildingName ?? '',
@@ -922,6 +930,7 @@ class AdminEnquiryModel {
   factory AdminEnquiryModel.fromMap(Map<String, dynamic> map) {
     try {
       return AdminEnquiryModel(
+        1,
         _parseString(map["ENQUIRY_ID"]),
         _parseString(map["CUSTOMER_CATEGORY"]),
         _parseString(map["BUILDING_NAME"]),
@@ -964,6 +973,7 @@ class AdminEnquiryModel {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
       debugPrint('EnquiryModel.fromMap error: $e\n$st');
       return AdminEnquiryModel(
+        1,
         "",          // enquiryId
         "",          // customerCategory
         "",          // buildingName

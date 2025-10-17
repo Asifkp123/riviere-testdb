@@ -300,9 +300,9 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                         ),
                                         child: TextField(
                                           controller: adminController.searchController,
-                                          onChanged: (value) {
-                                            adminController.searchEnquiries(value); // Call search function on text change
-                                          },
+                                          // onChanged: (value) {
+                                          //   adminController.searchEnquiries(value); // Call search function on text change
+                                          // },
                                           // textAlign: TextAlign.start,
                                           // textAlignVertical: TextAlignVertical.center,
                                           decoration: InputDecoration(
@@ -614,14 +614,13 @@ class NewEnquiresForAdmin extends StatelessWidget {
                   onPressed: currentPageIndex > 0
                       ? () {
                     print('Previous button pressed, currentPage: $currentPageNumber');
-                    adminController.fetchEnquiriesAtPage(
+                    adminController.fetchEnquiriesAtPageAlgolia(
                       currentPageIndex - 1,
-                      adminController.fromEnquiryDate ??
-                          DateTime.now().subtract(Duration(
-                              hours: DateTime.now().hour,
-                              minutes: DateTime.now().minute,
-                              seconds: DateTime.now().second)),
-                      adminController.toEnquiryDate ?? DateTime.now(),
+                        queryText: adminController.searchController.text,
+                        fromDate: adminController.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+                        toDate: adminController.toEnquiryDate ?? DateTime.now(),
+                        regionQuery: adminController.selectedCityRegion,
+                        statusQuery:'SAVED'
                     );
                   }
                       : null,
@@ -637,14 +636,13 @@ class NewEnquiresForAdmin extends StatelessWidget {
                       isSelected: pageNumber == currentPageNumber,
                       onPressed: () {
                         print('Selecting page: $pageNumber');
-                        adminController.fetchEnquiriesAtPage(
+                        adminController.fetchEnquiriesAtPageAlgolia(
                           pageNumber - 1,
-                          adminController.fromEnquiryDate ??
-                              DateTime.now().subtract(Duration(
-                                  hours: DateTime.now().hour,
-                                  minutes: DateTime.now().minute,
-                                  seconds: DateTime.now().second)),
-                          adminController.toEnquiryDate ?? DateTime.now(),
+                            queryText: adminController.searchController.text,
+                            fromDate: adminController.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+                            toDate: adminController.toEnquiryDate ?? DateTime.now(),
+                            regionQuery: adminController.selectedCityRegion,
+                            statusQuery:'SAVED'
                         );
                       },
                     );
@@ -655,14 +653,13 @@ class NewEnquiresForAdmin extends StatelessWidget {
                   onPressed: currentPageIndex < totalPages - 1
                       ? () {
                     print('Next button pressed, currentPage: $currentPageNumber, totalPages: $totalPages');
-                    adminController.fetchEnquiriesAtPage(
+                    adminController.fetchEnquiriesAtPageAlgolia(
                       currentPageIndex + 1,
-                      adminController.fromEnquiryDate ??
-                          DateTime.now().subtract(Duration(
-                              hours: DateTime.now().hour,
-                              minutes: DateTime.now().minute,
-                              seconds: DateTime.now().second)),
-                      adminController.toEnquiryDate ?? DateTime.now(),
+                        queryText: adminController.searchController.text,
+                        fromDate: adminController.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+                        toDate: adminController.toEnquiryDate ?? DateTime.now(),
+                        regionQuery: adminController.selectedCityRegion,
+                        statusQuery:'SAVED'
                     );
                   }
                       : null,
