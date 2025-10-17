@@ -11,6 +11,7 @@ import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Salesman/models/serviceAgreement_model.dart';
 import '../modalClass/cancelledDSRModelForSalemanager.dart';
 import '../modalClass/deliveryOrdelModel.dart';
+import '../modalClass/discountPriceModel.dart';
 import '../modalClass/modalClass.dart';
 import '../modalClass/serviceAgreementModelForSalesManager.dart';
 import '../modelsScreen/percentage_Model.dart';
@@ -2518,5 +2519,82 @@ isNeedCheckBox(bool value){
     notifyListeners();
   }
 
+  List<DiscountPriceModel> discountPriceDataList = [];
+
+  Future<void> fetchDiscountPrice(String status, DateTime startDate, DateTime endDate) async {
+    try {
+      // Clear existing data
+      discountPriceDataList.clear();
+
+      // Perform Firestore query
+      final discountQuery = await db
+          .collection("WATER_PRICE_DISCOUNT_APPROVALS")
+          .where("APPROVAL_STATUS", isEqualTo: status)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      // Check if query has documents
+      if (discountQuery.docs.isNotEmpty) {
+        // Convert each document into your model
+        discountPriceDataList = discountQuery.docs
+            .map((doc) => DiscountPriceModel.fromMap(doc.data()))
+            .toList();
+      }
+
+      // Notify listeners regardless (in case UI depends on it)
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching discount price data: $e");
+    }
+  }
+
+approveDiscountPrice(String discountPrice,String itemId,) async {
+  discountPriceDataList.removeWhere((e)=>e.enquiryId==itemId);
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? userId = prefs.getString('userId');
+  String? userName = prefs.getString('userName');
+  String? userPhone = prefs.getString('userPhone');
+    double price=double.tryParse(discountPrice)??0;
+    db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(itemId).
+    set({
+      "APPROVED_PRICE":price,
+      "APPROVAL_STATUS":'COMPLETED',
+      "APPROVED_BY":userName,
+      "APPROVED_BY_PHONE":userPhone,
+      "APPROVED_BY_ID":userId,
+    },SetOptions(merge: true));
+  db.collection("ENQUIRIES").doc(itemId).set({"CUSTOMER_PRICE":price,
+    "APPROVED_PRICE":price},SetOptions(merge: true));
+
+  notifyListeners();
+}
+rejectDiscountPrice(String discountPrice,String itemId,) async {
+  discountPriceDataList.removeWhere((e)=>e.enquiryId==itemId);
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? userId = prefs.getString('userId');
+  String? userName = prefs.getString('userName');
+  String? userPhone = prefs.getString('userPhone');
+    db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(itemId).
+    set({
+      "APPROVAL_STATUS":'REJECTED',
+      "REJECTED_BY":userName,
+      "REJECTED_BY_PHONE":userPhone,
+      "REJECTED_BY_ID":userId,
+    },SetOptions(merge: true));
+
+  notifyListeners();
+}
+
+  String dpFromDate="";
+  DateTime? dpFromDateTime=DateTime.now();
+  DateTime? dpToDateTime=DateTime.now();
+  String dpToDate="";
+  setDpFromDate(DateTime date){
+    dpToDate="";
+    dpFromDateTime=date;
+    dpFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
 
 }

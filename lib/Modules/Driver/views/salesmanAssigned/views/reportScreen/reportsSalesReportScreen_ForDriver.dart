@@ -61,58 +61,6 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
             ],
           ),
         ),
-        sizedBoxHT10,
-        Consumer2<SaleReportScreenProvider,SalesManProvider>(
-            builder: (context13,salesReportPro,salesmanPro,child) {
-              return InkWell(
-                onTap: () async {
-                  DateTime day = DateTime.now();
-                  DateTime firstDate = DateTime(day.year, day.month, day.day);
-                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                  String formattedDate = DateFormat('dd-MM-yyyy').format(day);
-                  salesmanPro.updateHomeDate(formattedDate,day);
-                  SharedPreferences prefs = await SharedPreferences.getInstance();
-                  List<String>? routeId = prefs.getStringList('routeId')??[];
-                  salesReportPro.fetchProductCounts(userId: userId,startDate:firstDate ,endDate: endDate, routeId: routeId.first);
-                  callNext(ProductWiseSaleScreen(userId: userId, routeId: routeId.first,), context);
-                },
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 14),
-                  padding: const EdgeInsets.only(left: 15,top: 5,bottom: 5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: blue8ED0,
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: width / 20,
-                        height: height / 40,
-                        decoration: const BoxDecoration(
-                            image: DecorationImage(
-                              image: AssetImage('assets/icons/inventory_Icon.png'),
-                              fit: BoxFit.cover,
-                            )),
-                      ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: 'Product wise sales ',
-                        fontSize: font14,
-                        fontweight: wt500,
-                        color: whiteFFFF,
-                      ),
-                      Spacer(),
-                      const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: Icon(Icons.navigate_next_outlined,
-                            color: whiteFFFF, size: 20),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
-        ),
         sizedBoxHT15,
         Consumer<SaleReportScreenProvider>(
             builder: (context56, provider, child) {

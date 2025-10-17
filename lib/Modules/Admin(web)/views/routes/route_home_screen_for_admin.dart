@@ -333,6 +333,22 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                             );
                           }
                         ),
+                        sizedBoxWT10,
+                        InkWell(
+                          onTap: () {
+                            adminProvider.resetAllFilters(context);
+                          },
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: blue3598,
+                              borderRadius: BorderRadius.circular(26),
+
+                            ),
+                            child: const Icon(Icons.replay, color: Colors.white),
+                          ),
+                        ),
                         /// Route Dropdown
                         // Consumer<AdminProvider>(
                         //   builder: (context, value, child) {

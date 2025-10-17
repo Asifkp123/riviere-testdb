@@ -336,7 +336,6 @@ class CustomTabBarForFM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Consumer<FinanceManagerProvider>(
       builder: (context, tabProvider, child) {
         return SingleChildScrollView(
@@ -347,9 +346,7 @@ class CustomTabBarForFM extends StatelessWidget {
               bool isSelected = tabProvider.selectedTab == tab;
               return GestureDetector(
                 onTap: () {
-
                   tabProvider.selectTab(tab);
-
                   onTabChanged(tab);
                 },
                 child: Container(

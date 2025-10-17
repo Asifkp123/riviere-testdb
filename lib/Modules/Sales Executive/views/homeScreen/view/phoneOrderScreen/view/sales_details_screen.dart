@@ -1509,7 +1509,6 @@ class SalesDetailsScreen extends StatelessWidget {
                         : emptySizedBox;
                   }),
 
-
                   Container(
                     margin: const EdgeInsets.only(top: 16),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -2189,44 +2188,42 @@ class SalesDetailsScreen extends StatelessWidget {
                         }
                       ),
                       Consumer<SalesManProvider>(
-                        builder: (context32,salesManProvider,child) {
-                          if (kDebugMode) {
-                            print("dviudvnduynvuynhdh ${salesManProvider.checkGrandAmountEqual}");
-                          }
-                          return PrimaryButton_Widget(
-                              text: 'Submit',
-                              width: width / 2.2,
-                              onPressed: () =>runOnce(() async {
-                                // SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
-              ServiceAgreementProviderForSE agreementPro=Provider.of<ServiceAgreementProviderForSE>(context,listen: false);
-                                agreementPro.updateIndexforinvoice(1);
-                                if (salesManProvider.selectedPaymentTypes.contains("Coupon")) {
-                                  final couponController = salesManProvider.paymentControllers["Coupon"];
-                                  if (couponController == null || couponController.text.trim().isEmpty) {
-                                    showSnackbar(context, "Please enter the number of coupons");
-                                    return;
-                                  }
-                                }
+                      builder: (context32, salesManProvider, child) {
+              return PrimaryButton_Widget(
+              text: salesManProvider.isProcessing ? 'Processing...' : 'Submit',
+              width: width / 2.2,
+              onPressed: salesManProvider.isProcessing
+              ? null : () => salesManProvider.saleRunOnce(() async {
+              ServiceAgreementProviderForSE agreementPro =
+              Provider.of<ServiceAgreementProviderForSE>(context, listen: false);
+              agreementPro.updateIndexforinvoice(1);
 
-                                print("vdbiufnbunfubnfyubuyfu");
-                                if (salesManProvider.itemSelectedOrNot()&&salesManProvider.selectedSaleAgreements.isEmpty) {
+              if (salesManProvider.selectedPaymentTypes.contains("Coupon")) {
+              final couponController = salesManProvider.paymentControllers["Coupon"];
+              if (couponController == null || couponController.text.trim().isEmpty) {
+              showSnackbar(context, "Please enter the number of coupons");
+              return;
+              }
+              }
 
-                                  showSnackbar(context, "Please select a product or agreement");
-                                  return;
-                                }
+              if (salesManProvider.itemSelectedOrNot() &&
+              salesManProvider.selectedSaleAgreements.isEmpty) {
+              showSnackbar(context, "Please select a product or agreement");
+              return;
+              }
 
-                                if (customerData.customerStatus == "VACATION") {
-                                  showSnackbar(context, "The customer is on vacation");
-                                  return;
-                                }
+              if (customerData.customerStatus == "VACATION") {
+              showSnackbar(context, "The customer is on vacation");
+              return;
+              }
 
-                                handleSale(context);
+              await handleSale(context);
+              }),
+              );
+              },
+              ),
 
-                              }
-                              ));
-                        }
-                      ),
-                    ],
+              ],
                   ),
                 ],
               );
