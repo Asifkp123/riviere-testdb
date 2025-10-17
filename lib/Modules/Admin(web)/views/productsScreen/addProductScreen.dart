@@ -368,58 +368,6 @@ class AddProductScreen extends StatelessWidget {
                                   back(context);
                             })),
                         sizedBoxWT15,
-
-            // Expanded(
-            //   child: PrimaryButton_Widget(
-            //     text: 'Add',
-            //     child: functionProvider.isAddProductLoading
-            //         ? const SizedBox(
-            //       width: 24,
-            //       height: 24,
-            //       child: CircularProgressIndicator(strokeWidth: 2),
-            //     )
-            //         : null,
-            //     onPressed: functionProvider.isAddProductLoading
-            //         ? null // Disable button during loading
-            //         : () async {
-            //       if (_formKey.currentState!.validate()) {
-            //         if (functionProvider.selectedCategoryForProducts ==
-            //             'Select Category') {
-            //           ScaffoldMessenger.of(context).showSnackBar(
-            //             const SnackBar(
-            //               content: Text('Please select a category!'),
-            //               backgroundColor: Colors.red,
-            //               behavior: SnackBarBehavior.floating,
-            //               duration: Duration(seconds: 2),
-            //             ),
-            //           );
-            //           return;
-            //         }
-            //         if (functionProvider.selectedProductImage == null) {
-            //           ScaffoldMessenger.of(context).showSnackBar(
-            //             const SnackBar(
-            //               content: Text('Please upload image first'),
-            //               backgroundColor: Colors.red,
-            //               behavior: SnackBarBehavior.floating,
-            //               duration: Duration(seconds: 2),
-            //             ),
-            //           );
-            //           return;
-            //         }
-            //
-            //         try {
-            //           // Call addProduct and wait for completion
-            //           addValue.addProduct(
-            //               context, addedBy, addedById);
-            //           _formKey.currentState!.reset();
-            //
-            //         } catch (e) {
-            //           // Error SnackBar is handled in addProduct, but log for debugging
-            //           print("Error in onPressed: $e");
-            //         }
-            //
-            //       }
-            //     })),
                         Expanded(
                           child: PrimaryButton_Widget(
                               text: 'Add',
