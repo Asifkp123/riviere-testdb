@@ -8372,6 +8372,10 @@ bool servicePickUpLoader=false;
   }
 
   bool couponViewMore = false;
+  dismissCouponToggle(){
+    couponViewMore = false;
+    notifyListeners();
+  }
   void couponToggle() {
     couponViewMore = !couponViewMore;
     notifyListeners();
