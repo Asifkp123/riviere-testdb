@@ -20474,4 +20474,16 @@ void staffClear(){
       print('Error generating Excel: $e');
     }
   }
+
+  void resetAllFilters(BuildContext context) async {
+    searchRouteController.clear();
+    resetRouteFilter();
+    setSelectedLocRegions("All", context);
+    await fetchAdminRoutes();
+    notifyListeners();
+  }
+
+
+
+
 }

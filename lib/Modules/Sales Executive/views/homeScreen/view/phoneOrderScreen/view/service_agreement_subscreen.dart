@@ -449,7 +449,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => category == 'Cancel'
-              ? OrderCancelCompletedSalesDetailsScreen()
+              ? const OrderCancelCompletedSalesDetailsScreen()
               : SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: '', phoneOrderId: '', userDesignation: '', fromShiftLocation: '',),
         ),
       );

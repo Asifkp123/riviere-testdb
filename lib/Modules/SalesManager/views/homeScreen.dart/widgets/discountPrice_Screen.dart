@@ -13,6 +13,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../../modalClass/discountPriceModel.dart';
 
 class DiscountPriceScreen extends StatelessWidget {
   const DiscountPriceScreen({super.key});
@@ -134,19 +135,27 @@ class DiscountPriceScreen extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: ListView.separated(
-                shrinkWrap: true,
-                padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 5),
-                itemBuilder: (context, index) => InkWell(
-                  onTap: () {
-            
-                  },
-                  child: DetailCard(
-                      showRedGreenIcon: false,
-                      customerType: EnquiryModel.dummy()),
-                ),
-                separatorBuilder: (context, index) => sizedBoxHT10,
-                itemCount: 10),
+            child: Consumer<SalesManagerHomeScreenProvider>(
+            builder: (context, smHPro, __){
+                return smHPro.discountPriceDataList.isNotEmpty?
+                  ListView.separated(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 5),
+                    separatorBuilder: (context, index) => sizedBoxHT10,
+                    itemCount:smHPro.discountPriceDataList.length,
+                  itemBuilder: (context, index){
+                      var item =smHPro.discountPriceDataList[index];
+                  return DetailCard(
+                  showRedGreenIcon: false,
+                  customerType: item);}
+                ): Text_Widget(
+                  text: "No Data found",
+                  fontSize: font14,
+                  fontweight: wt500,
+                  color: Colors.black,
+                );
+              }
+            ),
           )
         ],
       ),
@@ -158,7 +167,7 @@ class DiscountPriceScreen extends StatelessWidget {
 
 class DetailCard extends StatelessWidget {
   const DetailCard({super.key, required this.customerType, required this.showRedGreenIcon});
-  final EnquiryModel customerType;
+  final DiscountPriceModel customerType;
   final bool showRedGreenIcon;
 
   @override
@@ -268,15 +277,290 @@ class DetailCard extends StatelessWidget {
               Container()
             ],
           ),
-          CustomerCardWidget(
-            showCustomerId: false,items: customerType,
-            // roomType: customerType == "Residence Customer" ? 'Room' : "Floor",
-            showContactButtons: false,
+
+          Padding(
+            padding: const EdgeInsets.only(top: 10.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Column(
+                  children: [
+                    Stack(
+                      children: [
+                        Container(
+                          height: 60,
+                          width: width / 5.5,
+                          decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(10),
+                              topRight: Radius.circular(10),
+                            ),
+                            color: blue8ED0,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text_Widget(
+                                text: customerType.roomNumber.isNotEmpty
+                                    ? 'Room'
+                                    : 'Floor',
+                                maxLine: 1,
+                                textOverflow: TextOverflow.ellipsis,
+                                fontSize: font14,
+                                color: whiteFFFF,
+                                fontweight: wt500,
+                              ),
+                              Builder(builder: (_) {
+                                final displayText = customerType.roomNumber.isNotEmpty
+                                    ? customerType.roomNumber.toString()
+                                    : customerType.floor.toString();
+                                final shortText = displayText.substring(
+                                    0, displayText.length.clamp(0, 5));
+                                return  Text_Widget(
+                                  text: shortText,
+                                  fontSize: 20,
+                                  fontweight: wt700,
+                                  color: whiteFFFF,
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+                        Positioned(
+                          top: -2,
+                          left: 20,
+                          right: 20,
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.only(
+                                bottomLeft: Radius.circular(2),
+                                bottomRight: Radius.circular(2)),
+                            child: Container(
+                              height: 4,
+                              width: 15,
+                              decoration: const BoxDecoration(
+                                color: whiteFFFF,
+                              ),
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                    Stack(
+                      children: [
+                        Container(
+                          height: 28,
+                          width: width / 5.5,
+                          decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.only(
+                              bottomLeft: Radius.circular(10),
+                              bottomRight: Radius.circular(10),
+                            ),
+                            color: blue8ED0,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                "assets/icons/water_bottle.png",
+                                scale: 3.5,
+                              ),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text:customerType.dsrBottles.toString(),
+                                fontSize: font16,
+                                color: whiteFFFF,
+                                fontweight: wt600,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Positioned(
+                          bottom: -2,
+                          left: 15,
+                          right: 15,
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(2),
+                                topRight: Radius.circular(2)),
+                            child: Container(
+                              height: 4,
+                              width: 20,
+                              decoration: const BoxDecoration(
+                                color: whiteFFFF,
+                              ),
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(
+                  width: 14,
+                ),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Container(
+                        // width: width / 1.44,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: const Color.fromARGB(125, 244, 244, 245),
+                        ),
+                        padding:
+                        const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                                text: customerType.customerName,
+                                color: black0000,
+                                fontweight: wt500,
+                                fontSize: font13),
+                            sizedBoxHT5,
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Flexible(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: customerType.customerPhone,
+                                        fontSize: font13,
+                                        color: grey5A5A,
+                                        textOverflow: TextOverflow
+                                            .ellipsis, // Truncate with ellipsis if too long
+                                      ),
+                                     Text_Widget(
+                                        text: customerType.customerId,
+                                        fontSize: font13,
+                                        color: grey5A5A,
+                                        textOverflow: TextOverflow
+                                            .ellipsis, // Truncate with ellipsis
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                Text_Widget(
+                                  text:
+                                  "${customerType.customerPrice.toStringAsFixed(1)} AED",
+                                  fontSize: 13.5,
+                                  fontweight: wt600,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 13,
+                      ),
+                      FittedBox(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 5, horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: const Color.fromARGB(125, 244, 244, 245),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.corporate_fare_outlined,
+                                    color: black0000,
+                                    size: 14,
+                                  ),
+                                  const SizedBox(
+                                    width: 2,
+                                  ),
+                                  Text_Widget(
+                                    text: customerType.buildingNumber,
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            customerType.floor.isNotEmpty
+                                ? Container(
+                              margin: const EdgeInsets.only(left: 10),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 5, horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color:
+                                const Color.fromARGB(125, 244, 244, 245),
+                              ),
+                              child: Row(
+                                children: [
+                                  Image.asset(
+                                    "assets/icons/stacks.png",
+                                    scale: 4,
+                                  ),
+                                  const SizedBox(
+                                    width: 2,
+                                  ),
+                                  Text_Widget(
+                                    text: customerType.floor.toString(),
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                            )
+                                : const SizedBox.shrink(),
+                            const SizedBox(
+                              width: 10,
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 4, horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: const Color.fromARGB(125, 244, 244, 245),
+                              ),
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: 'Route',
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                  const SizedBox(
+                                    width: 2,
+                                  ),
+                                  Text_Widget(
+                                    text: customerType.route,
+                                    fontSize: font14,
+                                    fontweight: wt500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
+
           sizedBoxHT10,
           Consumer<SalesManagerHomeScreenProvider>(
               builder: (context2,smHPro,child) {
-              return smHPro.discountPriceStatus=="Pending"?
+              return customerType.approvalStatus=="PENDING"?
                 Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

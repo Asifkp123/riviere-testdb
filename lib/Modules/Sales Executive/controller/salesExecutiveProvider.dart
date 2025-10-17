@@ -1330,14 +1330,14 @@ if(addedType=="Continue"){
         customerId.toLowerCase(),
       ];
       await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
-      print('customerId is snackbar  '+customerId);
+      print('customerId is snackbar  $customerId');
       // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
     }else{
       bool changed = checkWaterPriceChange();
       if (changed) {
         double discountPrice=double.tryParse(enquiryCustomerWaterPriceCt.text)??0;
         await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId)
-            .set({...enquiryMap,"DISCOUNT_PRICE":discountPrice},SetOptions(merge: true));
+            .set({...enquiryMap,"DISCOUNT_PRICE":discountPrice,"APPROVAL_STATUS":'PENDING'},SetOptions(merge: true));
         print("Water price has been changed — update in data");
 
       }
