@@ -36,6 +36,7 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:universal_html/js.dart';
 
+import '../../../../Constants/comingSoon_view.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -79,7 +80,8 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
     super.initState();
     sections = [
       NewEnquiresForAdmin(),
-      PhoneOrdersHomeForAdmin(),
+      ComingSoonScreen(),
+      // PhoneOrdersHomeForAdmin(),
       RouteHomeScreenForAdmin(addedBy: widget.addedByName),
       StaffListPage(),
       CouponsScreen(),
@@ -94,19 +96,33 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       CustomerScreen(
           adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       ReportsDashboardScreen(),
-      ComplaintCategoryScreen(), //11
-      RefferalScreen(),
-      DispenserQRCodeScreen(),
+
+      ComingSoonScreen(),
+      ComingSoonScreen(),
+      ComingSoonScreen(),
+      ///commented for future
+      // ComplaintCategoryScreen(), //11
+      // RefferalScreen(),
+      // DispenserQRCodeScreen(),
       AddRoutesScreen(addedBy: widget.addedByName, from: '', routeId: ''),
       AddRegionScreen(addedBy: widget.addedByName),
       AddLocationScreen(addedBy: widget.addedByName), //16
       AddBuildingScreen(),
-      AddCustomerTypeScreen(),
+      ///commented for future
+
+      ComingSoonScreen(),
+
+      // AddCustomerTypeScreen(),
       AddJobRollScreen(addedByName: widget.addedByName),
-      addSupplierScreen(),
-      AddZoneScreen(addedBy: widget.addedByName),
-      Dsrclearanceforadmin(),
-      BulkChangeScreen(),
+      ComingSoonScreen(),
+
+      // addSupplierScreen(),
+      // AddZoneScreen(addedBy: widget.addedByName),
+      ComingSoonScreen(),
+      ComingSoonScreen(),
+
+      // Dsrclearanceforadmin(),
+      // BulkChangeScreen(),
     ];
   }
 
@@ -157,7 +173,9 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
 
       case 4:
         if (sidebarProvider.showAddCoupon == true) {
-          return AddCouponScreen();
+          ///dont remove commented for future
+          // return AddCouponScreen();
+          return       ComingSoonScreen();
         }
         return sections[4];
 
@@ -171,16 +189,20 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         }
         return sections[5];
 
-      case 11:
-        if (sidebarProvider.showCustomerDetails == true) {
-          return CustomerDetailsForAdmin(
-            customer: adminProvider.filteredCustomers[
-            sidebarProvider.showCustomerIndex],
-            adminName: widget.addedByName,
-            adminPhone: widget.addedByPhone,
-          );
+      case 9:
+        // if (sidebarProvider.showCustomerDetails == true) {
+        //   return CustomerDetailsForAdmin(
+        //     customer: adminProvider.filteredCustomers[
+        //     sidebarProvider.showCustomerIndex],
+        //     adminName: widget.addedByName,
+        //     adminPhone: widget.addedByPhone,
+        //   );
+        // }else
+          if(adminProvider.showAddCustomer==true){
+            return ComingSoonScreen();
         }
-        return sections[11];
+        return sections[9];
+
 
       default:
         return sections[sidebarProvider.selectedIndex];

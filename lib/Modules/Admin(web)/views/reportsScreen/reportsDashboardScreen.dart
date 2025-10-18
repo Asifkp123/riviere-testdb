@@ -22,6 +22,7 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/shiftedCustomersR
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/storeReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
+import '../../../../Constants/comingSoon_view.dart';
 import '../../controllers/admin_controllers.dart';
 
 class ReportsDashboardScreen extends StatelessWidget {
@@ -32,21 +33,33 @@ class ReportsDashboardScreen extends StatelessWidget {
       }
     ),
     ServiceAgreementReportScreen(),
-    CompanyAdjustmentReportScreen(),
+    ///comment for future
+        ComingSoonScreen(),
+    // CompanyAdjustmentReportScreen(),
     CustomerConsumptionReportScreen(),
     DepositReportScreen(),
     ShiftedCustomersReportScreen(),
     DailySalesReportScreen(),
     NewEnquiriesReportScreen(),
-    NewReferalsReportScreen(),
-    ServiceReportScreen(),
+    // NewReferalsReportScreen(),
+    ComingSoonScreen(),
+    ComingSoonScreen(),
+
+    // ServiceReportScreen(),
     ComplaintsReportScreen(),
-    AccessoriesTrackingReportScreen(),
-    CouponCustomersReport(),
-    CouponRedemptionReport(),
-    CouponIssueReport(),
-    DSRClearanceReportScreen(),
-    StoreReportScreen(),
+    // AccessoriesTrackingReportScreen(),
+    ComingSoonScreen(),
+    ComingSoonScreen(),
+    ComingSoonScreen(),
+    ComingSoonScreen(),
+    ComingSoonScreen(),
+    ComingSoonScreen(),
+
+    // CouponCustomersReport(),
+    // CouponRedemptionReport(),
+    // CouponIssueReport(),
+    // DSRClearanceReportScreen(),
+    // StoreReportScreen(),
     Center(
       child: Text('Customer Details Changes Report'),
     ),

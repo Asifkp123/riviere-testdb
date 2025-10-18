@@ -1457,6 +1457,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   void clearLocationScreen() {
     _selectedRegions = 'All';
     selectedBuildRoute = '';
@@ -1464,6 +1465,7 @@ class AdminProvider with ChangeNotifier {
     searchLocations();
     notifyListeners();
   }
+
 // Update getLocationsForAdmin to return Future
   Future<void> getLocationsForAdmin() async {
     try {
@@ -1570,7 +1572,7 @@ class AdminProvider with ChangeNotifier {
 
       dynamic countQuery = db.collection("LOCATIONS");
       dynamic query = db.collection("LOCATIONS");
-          // .limit(locationPageSize);
+      // .limit(locationPageSize);
 
       // ✅ REGION FILTER
       if (regionName.isNotEmpty && regionName != "All") {
@@ -1743,7 +1745,7 @@ class AdminProvider with ChangeNotifier {
     selectedBuildRoute = '';
 
     searchLocations();
-    fetchInitialLocations(region: '',route:selectedBuildRoute);
+    fetchInitialLocations(region: '', route: selectedBuildRoute);
     notifyListeners();
     // selectedRoute = ""; // Reset selected route to empty
     // filteredRoutes = [];
@@ -2383,7 +2385,8 @@ class AdminProvider with ChangeNotifier {
     fetchInitialLocations();
     notifyListeners();
   }
- void setSelectedLocationRoute(String route) {
+
+  void setSelectedLocationRoute(String route) {
     selectedBuildRoute = route;
     searchLocations();
     notifyListeners();
@@ -2835,16 +2838,20 @@ class AdminProvider with ChangeNotifier {
       print("Error adding staff details: $e");
     }
   }
+
   Future<bool> checkadminExist(String phone) async {
     print(phone + ' hhhh');
-    var D =
-    await db.collection("ADMINS").where("ADMIN_PHONE", isEqualTo: phone).get();
+    var D = await db
+        .collection("ADMINS")
+        .where("ADMIN_PHONE", isEqualTo: phone)
+        .get();
     if (D.docs.isNotEmpty) {
       return true;
     } else {
       return false;
     }
   }
+
   Future<void> addStaffDetails(BuildContext context, String addedBy) async {
     try {
       isStaffLoading = true;
@@ -2900,8 +2907,10 @@ class AdminProvider with ChangeNotifier {
       for (var doc in productsSnapshot.docs) {
         final p = doc.data();
         final name = p['PRODUCT_NAME']?.toString() ?? '';
-        if (name == 'Filled Five Gallon Bottle') filledBottleId = p['PRODUCT_ID'] ?? '';
-        if (name == 'Empty Five Gallon Bottle') emptyBottleId = p['PRODUCT_ID'] ?? '';
+        if (name == 'Filled Five Gallon Bottle')
+          filledBottleId = p['PRODUCT_ID'] ?? '';
+        if (name == 'Empty Five Gallon Bottle')
+          emptyBottleId = p['PRODUCT_ID'] ?? '';
       }
 
       // Base staff data
@@ -2922,12 +2931,10 @@ class AdminProvider with ChangeNotifier {
         "ADDED_BY": addedBy,
         "ADDED_TIME": timestampNow,
         "STATUS": "ACTIVE",
-        "SEARCHABLE_FIELD":
-            generateSearchKeywords(
-              staffNameController.text.trim(),
-              staffPhoneNumberController.text.trim(),
-              staffEmployeeIdController.text.trim(),
-
+        "SEARCHABLE_FIELD": generateSearchKeywords(
+          staffNameController.text.trim(),
+          staffPhoneNumberController.text.trim(),
+          staffEmployeeIdController.text.trim(),
         ),
       };
 
@@ -2959,11 +2966,11 @@ class AdminProvider with ChangeNotifier {
           .doc(staffId)
           .set(staffDetails, SetOptions(merge: true));
 
-         //admin section
+      //admin section
       if (_selectedJobRole == "Admin") {
         final Map<String, dynamic> adminData = {
           "ADMIN_NAME": staffNameController.text.trim(),
-          "ADMIN_PHONE":staffPhoneNumberController.text.trim(),
+          "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
           "ADMIN_ID": staffId,
           "ADDED_BY": addedBy,
           "STATUS": "ACTIVE",
@@ -2974,7 +2981,6 @@ class AdminProvider with ChangeNotifier {
             .doc(staffId)
             .set(adminData, SetOptions(merge: true));
       }
-
 
       //  create STOCKS for stockRoles
       if (stockRoles.contains(_selectedJobRole)) {
@@ -3062,11 +3068,12 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   List<String> generateSearchKeywords(
-      String name,
-      String phone,
-      String employeId,
-      ) {
+    String name,
+    String phone,
+    String employeId,
+  ) {
     List<String> keywords = [];
 
     String lowerCaseName = name.toLowerCase();
@@ -3085,6 +3092,7 @@ class AdminProvider with ChangeNotifier {
 
     return keywords;
   }
+
   ///commented on 15/10/2025 fro above new changed function
   // Future<void> addStaffDetails(BuildContext context) async {
   //   try {
@@ -3932,12 +3940,13 @@ class AdminProvider with ChangeNotifier {
   // Cache filter counts to avoid repeated queries
   DateTime? _lastCountFetch;
   static const _countCacheDuration = Duration(minutes: 5);
-void clearStaff(){
-  selectedRegionId="All";
-  selectedStatuss="Active";
-  selectedStaffRole="All";
-  notifyListeners();
-}
+  void clearStaff() {
+    selectedRegionId = "All";
+    selectedStatuss = "Active";
+    selectedStaffRole = "All";
+    notifyListeners();
+  }
+
   /// Initial fetch with optimized count queries
   Future<void> fetchStaffDetails({
     String? regionId,
@@ -3969,7 +3978,8 @@ void clearStaff(){
       countQuery = _applyFilters(countQuery);
 
       // get total count for filtered results ✅
-      final snapshotCount = await countQuery.count().get(source: AggregateSource.server);
+      final snapshotCount =
+          await countQuery.count().get(source: AggregateSource.server);
       staffDocCount = snapshotCount.count!;
 
       // first page
@@ -3991,7 +4001,7 @@ void clearStaff(){
     }
   }
 
-TextEditingController searchStaffController =TextEditingController();
+  TextEditingController searchStaffController = TextEditingController();
   Query _applyFilters(Query query) {
     if (selectedRegionId != 'All' && selectedRegionId!.isNotEmpty) {
       query = query.where("STAFF_REGION", isEqualTo: selectedRegionId);
@@ -4004,8 +4014,7 @@ TextEditingController searchStaffController =TextEditingController();
           isEqualTo: selectedStatuss == 'Active' ? 'ACTIVE' : 'VACATION');
     }
     // Search filter (optional)
-    final searchText =
-    searchStaffController.text.toLowerCase().trim();
+    final searchText = searchStaffController.text.toLowerCase().trim();
     if (searchText.isNotEmpty) {
       print(
         'Applying search filter: SEARCHABLE_FIELD arrayContains "$searchText"',
@@ -4017,11 +4026,13 @@ TextEditingController searchStaffController =TextEditingController();
 
     return query;
   }
-void staffClear(){
-  searchStaffController.clear();
-  fetchStaffDetails();
-  notifyListeners();
-}
+
+  void staffClear() {
+    searchStaffController.clear();
+    fetchStaffDetails();
+    notifyListeners();
+  }
+
   bool _shouldRefreshCounts() {
     if (_lastCountFetch == null) return true;
     return DateTime.now().difference(_lastCountFetch!) > _countCacheDuration;
@@ -4134,7 +4145,6 @@ void staffClear(){
       debugPrint('Error fetching next page: $e');
     }
   }
-
 
   Future<void> fetchStaffAtPage(int pageIndex) async {
     if (pageIndex < 0 || pageIndex >= (staffDocCount / staffPageSize).ceil()) {
@@ -5671,7 +5681,7 @@ void staffClear(){
         finalImageUrl = await uploadStaffImageToFirebase();
       } else {
         final staffDoc =
-        await db.collection("STAFF_DETAILS").doc(staffId).get();
+            await db.collection("STAFF_DETAILS").doc(staffId).get();
         if (staffDoc.exists) {
           finalImageUrl = staffDoc["STAFF_IMAGE"];
         }
@@ -5722,11 +5732,11 @@ void staffClear(){
           "STAFF_REGION_ID": regionId,
           "STAFF_REGION": _selectedRegion,
           "STAFF_REGION_UPPERCASE":
-          _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+              _selectedRegion.toUpperCase().replaceAll(' ', '_'),
           "STAFF_ROUTE": _selectedRoutes,
           "STAFF_ROUTE_ID": selectedRouteIds,
           "STAFF_ROUTE_LOWERCASE":
-          _selectedRoutes.map((r) => r.toLowerCase()).toList(),
+              _selectedRoutes.map((r) => r.toLowerCase()).toList(),
         });
       }
 
@@ -5814,7 +5824,7 @@ void staffClear(){
           }
 
           final productDocRef =
-          stockDocRef.collection('PRODUCTS').doc(productId);
+              stockDocRef.collection('PRODUCTS').doc(productId);
           currentBatch.set(
               productDocRef,
               {
@@ -6780,13 +6790,11 @@ void staffClear(){
   //   }
   // }
 
-
   Future<void> addProduct(
-      BuildContext context,
-      String addedBy,
-      String addedById,
-      )
-  async {
+    BuildContext context,
+    String addedBy,
+    String addedById,
+  ) async {
     try {
       isAddProductLoading = true;
       notifyListeners();
@@ -6823,7 +6831,6 @@ void staffClear(){
         };
       }
 
-
       final addProduct = {
         "PRODUCT_ID": productId,
         "PRODUCT_NAME": productNameController.text,
@@ -6835,9 +6842,8 @@ void staffClear(){
         "ADDED_BY_NAME": addedBy,
         "ADDED_TIME": DateTime.now(),
         "PRODUCT_PRICE": productPrices,
-        'SUB_CATEGORY_ID':'',
-        'SUB_CATEGORY_NAME':''
-
+        'SUB_CATEGORY_ID': '',
+        'SUB_CATEGORY_NAME': ''
       };
 
       await db
@@ -6845,7 +6851,8 @@ void staffClear(){
           .doc(productId)
           .set(addProduct, SetOptions(merge: true));
 
-      await updateStocksInBackground(productId, selectedCategoryId, productImageUrl);
+      await updateStocksInBackground(
+          productId, selectedCategoryId, productImageUrl);
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -6861,16 +6868,14 @@ void staffClear(){
       selectedProductImage = null;
       await getAllProducts();
       isAddProductLoading = false;
-      notifyListeners();      if (context.mounted) {
+      notifyListeners();
+      if (context.mounted) {
         await Future.delayed(const Duration(milliseconds: 500));
         if (context.mounted) {
           back(context);
           clearForm();
         }
       }
-
-
-
     } catch (e) {
       print("Error adding product: $e");
       if (context.mounted) {
@@ -6891,16 +6896,13 @@ void staffClear(){
   }
 
   Future<void> updateStocksInBackground(
-      String productId,
-      String selectedCategoryId,
-      String productImageUrl,
-      )
-  async {
+    String productId,
+    String selectedCategoryId,
+    String productImageUrl,
+  ) async {
     try {
-
       final stockSnapshot = await db.collection("STOCKS").get();
       final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
-
 
       final regionProductData = {
         "NAME": productNameController.text,
@@ -6926,12 +6928,10 @@ void staffClear(){
         );
       }
       await batch.commit();
-
     } catch (e) {
       print("Background STOCKS update failed: $e");
     }
   }
-
 
   Future<void> addDefaultSubCategories() async {
     final mainCategoryId = "1739006945144";
@@ -7143,7 +7143,6 @@ void staffClear(){
 //     notifyListeners();
 //   }
 
-
   Future<void> pickProductImage(BuildContext context) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -7177,10 +7176,7 @@ void staffClear(){
         throw Exception("No product image selected");
       }
 
-      String fileName = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
 
       SettableMetadata metadata = SettableMetadata(
         contentType: 'image/jpeg',
@@ -7188,7 +7184,7 @@ void staffClear(){
 
       // Create a reference with the file name
       Reference ref =
-      FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+          FirebaseStorage.instance.ref().child("products/$fileName.jpg");
 
       // Upload with metadata
       UploadTask uploadTask = ref.putData(selectedProductImage!, metadata);
@@ -7213,7 +7209,7 @@ void staffClear(){
       }
 
       DocumentSnapshot productDoc =
-      await db.collection("PRODUCTS").doc(productId).get();
+          await db.collection("PRODUCTS").doc(productId).get();
       if (productDoc.exists) {
         String? oldImageUrl = productDoc["PRODUCT_IMAGE"];
         if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
@@ -7221,12 +7217,9 @@ void staffClear(){
         }
       }
 
-      String fileName = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
       Reference ref =
-      FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+          FirebaseStorage.instance.ref().child("products/$fileName.jpg");
 
       UploadTask uploadTask = ref.putData(
           selectedProductImage!, SettableMetadata(contentType: 'image/jpeg'));
@@ -7252,13 +7245,6 @@ void staffClear(){
     selectedProductImage = null;
     notifyListeners();
   }
-
-
-
-
-
-
-
 
 // get Product Details................
   List<ProductClass> fiveGallonList = [];
@@ -7531,8 +7517,7 @@ void staffClear(){
       await getAllProducts();
       print("Product updated successfully!");
       if (context.mounted) {
-        await Future.delayed(
-            const Duration(seconds: 1));
+        await Future.delayed(const Duration(seconds: 1));
         if (context.mounted) {
           finish(context);
           finish(context);
@@ -7787,12 +7772,17 @@ void staffClear(){
     }
   }
 
-
   // clear product clear
   bool showAddProduct = false;
 
   void showAddProductScreen() {
     showAddProduct = true;
+    notifyListeners();
+  }
+  bool showAddCustomer = false;
+
+  void showAddCustomerScreen() {
+    showAddCustomer = true;
     notifyListeners();
   }
 
@@ -8552,7 +8542,8 @@ void staffClear(){
     };
 
     // Create NotificationClass instance
-    String formattedTime = DateTime.now().toString(); // You can format this as needed
+    String formattedTime =
+        DateTime.now().toString(); // You can format this as needed
     NotificationClass newNotification = NotificationClass(
       notificationId,
       notificationTitleController.text.trim(),
@@ -8648,25 +8639,29 @@ void staffClear(){
         List<String> regionIdsForNotification = [];
 
         if (map["NOTIFICATION_ROUTES"] is List) {
-          routesNameForNotification = List<String>.from(map["NOTIFICATION_ROUTES"]);
+          routesNameForNotification =
+              List<String>.from(map["NOTIFICATION_ROUTES"]);
         } else if (map["NOTIFICATION_ROUTES"] != null) {
           routesNameForNotification = [map["NOTIFICATION_ROUTES"].toString()];
         }
 
         if (map["NOTIFICATION_ROUTES_ID"] is List) {
-          routeIdsForNotification = List<String>.from(map["NOTIFICATION_ROUTES_ID"]);
+          routeIdsForNotification =
+              List<String>.from(map["NOTIFICATION_ROUTES_ID"]);
         } else if (map["NOTIFICATION_ROUTES_ID"] != null) {
           routeIdsForNotification = [map["NOTIFICATION_ROUTES_ID"].toString()];
         }
 
         if (map["NOTIFICATION_REGION"] is List) {
-          regionNameForNotification = List<String>.from(map["NOTIFICATION_REGION"]);
+          regionNameForNotification =
+              List<String>.from(map["NOTIFICATION_REGION"]);
         } else if (map["NOTIFICATION_REGION"] != null) {
           regionNameForNotification = [map["NOTIFICATION_REGION"].toString()];
         }
 
         if (map["NOTIFICATION_REGION_ID"] is List) {
-          regionIdsForNotification = List<String>.from(map["NOTIFICATION_REGION_ID"]);
+          regionIdsForNotification =
+              List<String>.from(map["NOTIFICATION_REGION_ID"]);
         } else if (map["NOTIFICATION_REGION_ID"] != null) {
           regionIdsForNotification = [map["NOTIFICATION_REGION_ID"].toString()];
         }
@@ -8697,7 +8692,6 @@ void staffClear(){
 
       // Only update filtered list if needed (apply your filters here)
       _filteredStaffListForNotification.addAll(newNotifications);
-
     } catch (e) {
       print("Error loading notifications: $e");
       _hasMore = false;
@@ -8909,14 +8903,14 @@ void staffClear(){
 
     // Update notificationList
     int existingIndex = notificationList.indexWhere(
-            (notification) => notification.notificationId == notificationId);
+        (notification) => notification.notificationId == notificationId);
     if (existingIndex != -1) {
       notificationList[existingIndex] = updatedNotification;
     }
 
     // Update filtered list if exists
     int filteredIndex = _filteredStaffListForNotification.indexWhere(
-            (notification) => notification.notificationId == notificationId);
+        (notification) => notification.notificationId == notificationId);
     if (filteredIndex != -1) {
       _filteredStaffListForNotification[filteredIndex] = updatedNotification;
     }
@@ -8927,10 +8921,10 @@ void staffClear(){
     // getNotification(isInitialLoad: true);
   }
 
-  bool deleteNotiBool=false;
+  bool deleteNotiBool = false;
   Future<void> deletedNotifications(
       String notificationId, BuildContext context) async {
-    deleteNotiBool=true;
+    deleteNotiBool = true;
     notifyListeners();
     var notificationData =
         await db.collection("NOTIFICATIONS").doc(notificationId).get();
@@ -8944,13 +8938,13 @@ void staffClear(){
         "DELETED_TIME": DateTime.now(),
       });
 
-      int index= notificationList.indexWhere((item) =>
-      item.notificationId == notificationId);
-      if(index!=-1){
-        notificationList.removeWhere((item) =>
-        item.notificationId == notificationId);
-        _filteredStaffListForNotification.removeWhere((item) =>
-        item.notificationId == notificationId);
+      int index = notificationList
+          .indexWhere((item) => item.notificationId == notificationId);
+      if (index != -1) {
+        notificationList
+            .removeWhere((item) => item.notificationId == notificationId);
+        _filteredStaffListForNotification
+            .removeWhere((item) => item.notificationId == notificationId);
       }
 
       notifyListeners();
@@ -8960,7 +8954,7 @@ void staffClear(){
           backgroundColor: Colors.green,
         ),
       );
-      deleteNotiBool=false;
+      deleteNotiBool = false;
       notifyListeners();
       finish(context);
 
@@ -9802,29 +9796,28 @@ void staffClear(){
   }
 
   void clearControllers(BuildContext context) {
-    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
     final mainProvider = Provider.of<MainProvider>(context, listen: false);
 
     // Clear text controllers
-    adminProvider.customerNameControllerForAddCustomer.clear();
-    adminProvider.mobileNumberControllerForAddCustomer.clear();
-    adminProvider.whatsappNumberControllerForAddCustomer.clear();
-    adminProvider.emailControllerForAddCustomer.clear();
-    adminProvider.streetNameControllerForAddCustomer.clear();
-    adminProvider.mainRoadControllerForAddCustomer.clear();
-    adminProvider.landMarkControllerForAddCustomer.clear();
-    adminProvider.buildingNameController.clear();
-    adminProvider.buildingNumberControllerForAddCustomer.clear();
-    adminProvider.floorControllerForAddCustomer.clear();
-    adminProvider.roomNumberControllerForAddCustomer.clear();
-    adminProvider.weeklyConsumptionControllerForAddCustomer.clear();
-    adminProvider.currentWeeklyConsumptionControllerForAddCustomer.clear();
-    adminProvider.numberOfDispenserControllerForAddCustomer.clear();
-    adminProvider.remarkControllerForAddCustomer.clear();
-    adminProvider.buildingLocationControllerForAddCustomer.clear();
-    adminProvider.bottlePrizeControllerForAddCustomer.clear();
-    adminProvider.currentSupplierController.clear();
-    adminProvider.locatrionControllerForAddCustomer.clear();
+    customerNameControllerForAddCustomer.clear();
+    mobileNumberControllerForAddCustomer.clear();
+    whatsappNumberControllerForAddCustomer.clear();
+    emailControllerForAddCustomer.clear();
+    streetNameControllerForAddCustomer.clear();
+    mainRoadControllerForAddCustomer.clear();
+    landMarkControllerForAddCustomer.clear();
+    buildingNameController.clear();
+    buildingNumberControllerForAddCustomer.clear();
+    floorControllerForAddCustomer.clear();
+    roomNumberControllerForAddCustomer.clear();
+    weeklyConsumptionControllerForAddCustomer.clear();
+    currentWeeklyConsumptionControllerForAddCustomer.clear();
+    numberOfDispenserControllerForAddCustomer.clear();
+    remarkControllerForAddCustomer.clear();
+    buildingLocationControllerForAddCustomer.clear();
+    bottlePrizeControllerForAddCustomer.clear();
+    currentSupplierController.clear();
+    locatrionControllerForAddCustomer.clear();
 
     // Reset checkbox states
     mainProvider.isBachelor = false;
@@ -9832,11 +9825,12 @@ void staffClear(){
     mainProvider.isSameAsMobile = false;
 
     // Reset selected values
-    adminProvider.updateCustomerType('');
-    adminProvider.updateRegionForAddRoute('');
-    adminProvider.updateRouteForAddCustomer('');
-    adminProvider.updateLocation('');
-    adminProvider.updateSupplier('');
+    updateCustomerType('');
+    updateRegionForAddRoute('');
+    updateRouteForAddCustomer('');
+    updateLocation('');
+    updateSupplier('');
+    notifyListeners();
   }
 
   Future<bool> isCustomerMobileExist(String mobile) async {
@@ -12113,10 +12107,12 @@ void staffClear(){
       print("Error fetching next route page: $e");
     }
   }
+
   void setCurrentPageIndex(int index) {
     routeCurrentPageIndex = index;
     notifyListeners();
   }
+
   Future<void> fetchRoutesAtPage(int pageIndex, {String? regionId}) async {
     if (pageIndex < 0 || pageIndex >= getTotalPages()) return;
 
@@ -15065,7 +15061,8 @@ void staffClear(){
     bulkChangeList = await fetchBulkChanges(region: selectedRegion);
     notifyListeners();
   }
-///fetch customer details report
+
+  ///fetch customer details report
   Future<void> fetchInitialCustomersDetailsReport({
     String? regionQuery,
     String? routeNumber,
@@ -15079,7 +15076,6 @@ void staffClear(){
       final hasFilters = hasActiveDetailsFilters(
         regionQuery: regionQuery,
         queryText: queryText,
-
         routeNumber: routeNumber,
         customerTypeQuery: customerTypeQuery,
       );
@@ -15100,12 +15096,11 @@ void staffClear(){
           routeNumber: routeNumber,
           customerTypeQuery: customerTypeQuery,
           queryText: queryText,
-
           page: 0,
         );
-        assignSerialNumbers(results, start: customersCurrentPageIndex * customersPageSize + 1);
+        assignSerialNumbers(results,
+            start: customersCurrentPageIndex * customersPageSize + 1);
         _processFetchedDataForCustomers(results);
-
       }
     } catch (e, st) {
       print("Error in fetchInitialCustomersReport: $e\n$st");
@@ -15116,12 +15111,12 @@ void staffClear(){
   }
 
   Future<void> fetchCustomersDetailsAtPage(
-      int pageIndex, {
-        String? regionQuery,
-        String? routeNumber,
-        String? customerTypeQuery,
-        String? queryText,
-      }) async {
+    int pageIndex, {
+    String? regionQuery,
+    String? routeNumber,
+    String? customerTypeQuery,
+    String? queryText,
+  }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
 
@@ -15135,7 +15130,6 @@ void staffClear(){
         routeNumber: routeNumber,
         customerTypeQuery: customerTypeQuery,
         queryText: queryText,
-
       );
       assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
       customersCurrentPageIndex = pageIndex;
@@ -15149,12 +15143,9 @@ void staffClear(){
     }
   }
 
-
-
   bool hasActiveDetailsFilters({
     String? regionQuery,
     String? queryText,
-
     String? routeNumber,
     String? customerTypeQuery,
   }) {
@@ -15164,6 +15155,7 @@ void staffClear(){
       customerTypeQuery,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
+
   ///
 
   ///date filter
@@ -19050,8 +19042,7 @@ void staffClear(){
           .orderBy("CREATED_AT", descending: true)
           .limit(serviceRequestPageSize);
 
-      Query<Map<String, dynamic>> countQuery =
-          db.collection("SERVICE_REQUEST");
+      Query<Map<String, dynamic>> countQuery = db.collection("SERVICE_REQUEST");
 
       if (selectedRegionForCustomerReport != null &&
           selectedRegionForCustomerReport != "Region") {
@@ -19104,7 +19095,8 @@ void staffClear(){
       if (serviceRequestSearchQuery.text.isNotEmpty) {
         final keyword = serviceRequestSearchQuery.text.toLowerCase();
         query = query.where('SEARCHABLE_FIELD', arrayContains: keyword);
-        countQuery = countQuery.where('SEARCHABLE_FIELD', arrayContains: keyword);
+        countQuery =
+            countQuery.where('SEARCHABLE_FIELD', arrayContains: keyword);
       }
 
       final snapshot = await query.get();
@@ -20632,7 +20624,6 @@ void staffClear(){
     }
   }
 
-
   void resetAllFilters(BuildContext context) async {
     searchRouteController.clear();
     resetRouteFilter();
@@ -20640,8 +20631,4 @@ void staffClear(){
     await fetchAdminRoutes();
     notifyListeners();
   }
-
-
-
-
 }
