@@ -7267,9 +7267,12 @@ void staffClear(){
   List<String> accessoriesNames = [];
   List<String> petBottlesNames = [];
   List<String> allProductsList = [];
-
+bool productLoading=false;
   Future<void> getAllProducts() async {
     try {
+      if(productLoading)return;
+      productLoading=true;
+      notifyListeners();
       // Clear existing lists
       fiveGallonList.clear();
       petBottlesList.clear();
@@ -7278,10 +7281,8 @@ void staffClear(){
       petBottlesNames.clear();
       allProductsList.clear();
 
-      // Fetch products from Firestore
       QuerySnapshot querySnapshot = await db.collection("PRODUCTS").get();
 
-      // Process each document
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         // for customerWeb......
@@ -7293,7 +7294,6 @@ void staffClear(){
         }
         allProductsList.add(data['PRODUCT_ID'] ?? '');
 
-        // Create ProductClass object using factory constructor
         ProductClass product = ProductClass.fromFirestore(data);
 
         if (product.productCategoryName == "Five Gallon Bottle") {
@@ -7309,6 +7309,7 @@ void staffClear(){
       print('Error fetching products: $e');
       // print('Total products: ${querySnapshot.docs.length}');
     }
+    productLoading=false;
     notifyListeners();
   }
 
