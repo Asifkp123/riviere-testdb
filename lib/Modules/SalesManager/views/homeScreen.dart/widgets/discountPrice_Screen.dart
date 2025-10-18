@@ -41,6 +41,9 @@ class DiscountPriceScreen extends StatelessWidget {
                 selectedCategory: smHPro.discountPriceStatus,
                 onCategorySelected: (subTab) {
                   smHPro.updateDiscountPrice(subTab);
+                  DateTime day=DateTime.now();
+                  smHPro.setDpFromDate(day);
+                  smHPro.setDpTODate(day);
                   if(subTab=="Pending"){
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -87,6 +90,7 @@ class DiscountPriceScreen extends StatelessWidget {
                                   onDateSelected: (DateTime selectedDate) async {
                                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                    smHPro.setDpFromDate(selectedDate);
                                     if(smHPro.discountPriceStatus=="Pending"){
                                       smHPro.fetchDiscountPrice('PENDING',firstDate,endDate);
                                     }
@@ -110,7 +114,10 @@ class DiscountPriceScreen extends StatelessWidget {
                                 child:Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Text_Widget(text:"From Date", fontSize: font13),
+                                    Text_Widget(text:
+                                    smHPro.dpFromDate.isNotEmpty?
+                                    smHPro.dpFromDate:
+                                    "From Date", fontSize: font13),
                                     const SizedBox(width: 7,),
                                     const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
                                   ],
@@ -135,8 +142,18 @@ class DiscountPriceScreen extends StatelessWidget {
                                   initialDate:DateTime.now() ,
                                   iconColor: blue3F9D,
                                   onDateSelected: (DateTime selectedDate) async {
+                                    if (smHPro.dpFromDateTime != null) {
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
-
+                                    smHPro.setDpTODate(selectedDate);
+                                    if(smHPro.discountPriceStatus=="Pending"){
+                                      smHPro.fetchDiscountPrice('PENDING',smHPro.dpFromDateTime!,endDate);
+                                    }
+                                    else if(smHPro.discountPriceStatus=="Approved"){
+                                      smHPro.fetchDiscountPrice('APPROVED',smHPro.dpFromDateTime!,endDate);
+                                    }else{
+                                      smHPro.fetchDiscountPrice('REJECTED',smHPro.dpFromDateTime!,endDate);
+                                    }
+                                  }
                                   },
                                 );
                               },
@@ -151,7 +168,10 @@ class DiscountPriceScreen extends StatelessWidget {
                                 child:Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Text_Widget(text:"To Date", fontSize: font13),
+                                    Text_Widget(text:
+                                    smHPro.dpToDate.isNotEmpty?
+                                    smHPro.dpToDate:
+                                    "To Date", fontSize: font13),
                                     const SizedBox(width: 7,),
                                     const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
                                   ],
@@ -181,11 +201,14 @@ class DiscountPriceScreen extends StatelessWidget {
                   return DetailCard(
                   showRedGreenIcon: false,
                   customerType: item);}
-                ): Text_Widget(
-                  text: "No Data found",
-                  fontSize: font14,
-                  fontweight: wt500,
-                  color: Colors.black,
+                ): Padding(
+                  padding: const EdgeInsets.only(top: 80),
+                  child: Text_Widget(
+                    text: "No Data found",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
                 );
               }
             ),
@@ -276,14 +299,23 @@ class DetailCard extends StatelessWidget {
               ),
 
               Padding(
-                padding:
-                const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                 child: Text_Widget(
-                  text: outputDateFormat.format(customerType.enquiryDate),
+                  text: () {
+                    final status = customerType.approvalStatus;
+                    if (status == "PENDING") {
+                      return outputDateFormat.format(customerType.enquiryDate);
+                    } else if (status == "APPROVED") {
+                      return outputDateFormat.format(customerType.approvedDate);
+                    } else {
+                      return outputDateFormat.format(customerType.rejectedDate);
+                    }
+                  }(),
                   fontSize: font11,
                   color: blue3F9D,
                 ),
-              ),
+              )
+
             ],
           ),
           sizedBoxHT5,
@@ -592,98 +624,163 @@ class DetailCard extends StatelessWidget {
 
           sizedBoxHT10,
           Consumer<SalesManagerHomeScreenProvider>(
-              builder: (context2,smHPro,child) {
-              return customerType.approvalStatus=="PENDING"?
-                Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Container(
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: whiteF4F4,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: TextFormField(
-                        controller: customerType.discountController,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: wt600,
-                          color: Colors.black,
+            builder: (context, smHPro, child) {
+              final status = customerType.approvalStatus;
+
+              if (status == "PENDING") {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Price input field
+                    Expanded(
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: whiteF4F4,
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                       keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 8), // adjust as needed
-                          hintText: "Price",
-                          hintStyle: GoogleFonts.poppins(
-                            fontSize: 12,
-                            fontWeight: wt500,
+                        child: TextFormField(
+                          controller: customerType.discountController,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: wt600,
+                            color: Colors.black,
                           ),
-                          border: InputBorder.none,
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                            hintText: "Price",
+                            hintStyle: GoogleFonts.poppins(
+                              fontSize: 12,
+                              fontWeight: wt500,
+                            ),
+                            border: InputBorder.none,
+                          ),
+                          onChanged: (value) {
+                            customerType.discountPrice = double.tryParse(value) ?? 0.0;
+                          },
                         ),
-                        onChanged: (value) {
-                          customerType.discountPrice = double.tryParse(value) ?? 0.0;
+                      ),
+                    ),
+
+                    sizedBoxWT5,
+
+                    // Reject button
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          smHPro.rejectDiscountPrice(
+                            customerType.discountController.text,
+                            customerType.enquiryId,
+                          );
                         },
+                        child: Container(
+                          height: 36,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: red40000,
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                          child: const Text_Widget(
+                            text: "Reject",
+                            fontSize: 14,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
 
-                  sizedBoxWT5,
-                  Expanded(
+                    sizedBoxWT5,
+
+                    // Approve button
+                    Expanded(
                       child: InkWell(
-                    onTap: (){
-                      smHPro.rejectDiscountPrice(customerType.discountController.text,customerType.enquiryId);
-                    },
-                    child: Container(
-                      height: 36,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color:red40000,
-                        borderRadius:BorderRadius.circular(28)
+                        onTap: () {
+                          final discountText = customerType.discountController.text;
+                          if (discountText.isNotEmpty) {
+                            smHPro.approveDiscountPrice(
+                              discountText,
+                              customerType.enquiryId,
+                            );
+                          } else {
+                            showSnackbar(context, 'Please enter the discount price');
+                          }
+                        },
+                        child: Container(
+                          height: 36,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: blue8ED0,
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                          child: const Text_Widget(
+                            text: "Approve",
+                            fontSize: 14,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
-                       child: const Text_Widget(text: "Reject", fontSize: 14,color: Colors.white,),
                     ),
-                  )),
-                  sizedBoxWT5,
-                  Expanded(
-                      child: InkWell(
-                    onTap: (){
-                      if(customerType.discountController.text.isNotEmpty){
-                        smHPro.approveDiscountPrice(customerType.discountController.text,customerType.enquiryId);
-                      }else{
-                        showSnackbar(context, 'Please enter the discount price');
-                      }
+                  ],
+                );
+              }
 
-
-                    },
-                    child: Container(
-                      height: 36,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color:blue8ED0,
-                        borderRadius:BorderRadius.circular(28)
+              // Approved state
+              else if (status == "APPROVED") {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                     Expanded(
+                      child: Text_Widget(
+                        text: "Approved Price",
+                        fontSize: 12,
+                        color: Colors.black,
+                        fontweight: wt400,
                       ),
-                       child: const Text_Widget(text: "Approve", fontSize: 14,color: Colors.white,),
                     ),
-                  )),
+                    Expanded(
+                      child: Text_Widget(
+                        textAlign: TextAlign.right,
+                        text: customerType.approvedPrice.toString(),
+                        fontSize: 14,
+                        color: Colors.black,
+                        fontweight: wt500,
+                      ),
+                    ),
+                  ],
+                );
+              }
 
-                ],
-              ):
-                Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(child: Text_Widget(text: "Approved Price", fontSize: 12,color: Colors.black,fontweight: wt400,),),
-                  Expanded(child:Text_Widget(
-                    textAlign: TextAlign.right,
-                      text: "6.00 ", fontSize: 14,color: Colors.black,fontweight: wt500),),
+              // Rejected state
+              else {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                     Expanded(
+                      child: Text_Widget(
+                        text: "Rejected Price",
+                        fontSize: 12,
+                        color: Colors.black,
+                        fontweight: wt400,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text_Widget(
+                        textAlign: TextAlign.right,
+                        text: customerType.discountPrice.toString(),
+                        fontSize: 14,
+                        color: Colors.black,
+                        fontweight: wt500,
+                      ),
+                    ),
+                  ],
+                );
+              }
+            },
+          )
 
-
-                ],
-              );
-            }
-          ),
         ],
       ),
     );
