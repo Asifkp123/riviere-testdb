@@ -1350,6 +1350,7 @@ String callType=taskData['CALL_TYPE']??"";
   int focRequestCount = 0;
   int newEnquiryCount = 0;
   int dSRClearenceRequestCount = 0;
+  int discountPriceCount=0;
   Future<void> fetchAllTabsCount(
     String loginid,
     String regionId,
@@ -1359,6 +1360,7 @@ String callType=taskData['CALL_TYPE']??"";
     // reset counters
     taskCount = 0;
     newEnquiryCount = 0;
+    discountPriceCount=0;
     cancelledDRSCount = 0;
     missingExcessCount = 0;
     focRequestCount = 0;
@@ -1438,6 +1440,15 @@ String callType=taskData['CALL_TYPE']??"";
         // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
         'ADDED_BY_DATE',
       ).count().get().then((r) => r.count ?? 0);
+      // 8) DISCOUNT PRICE------------------------------------------------
+      final discountPrice = applyDateRange(
+        db
+            .collection('WATER_PRICE_DISCOUNT_APPROVALS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('APPROVAL_STATUS', isEqualTo: 'PENDING'),
+        // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
+        'ADDED_BY_DATE',
+      ).count().get().then((r) => r.count ?? 0);
 
       // ------------------------------------------------------------------
       // Fire all in parallel and destructure the record
@@ -1450,6 +1461,7 @@ String callType=taskData['CALL_TYPE']??"";
         enquiry,
         dsr,
         sa,
+        dp,
       ) = await (
         taskFuture,
         cancelledFuture,
@@ -1458,6 +1470,7 @@ String callType=taskData['CALL_TYPE']??"";
         enquiryFuture,
         dsrFuture,
         saFuture,
+      discountPrice
       ).wait; // Dart 3 syntax; same as Future.wait([...])
 
       taskCount = task;
@@ -1467,6 +1480,7 @@ String callType=taskData['CALL_TYPE']??"";
       newEnquiryCount = enquiry;
       dSRClearenceRequestCount = dsr;
       serviceAgreementCount = sa;
+      discountPriceCount=dp;
 
       notifyListeners();
     } catch (e, st) {
