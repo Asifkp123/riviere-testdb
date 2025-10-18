@@ -70,32 +70,32 @@ class ActiveCustomersScreen extends StatelessWidget {
                         fontweight: FontWeight.w600,
                         color: black1111,
                       ),
-                      const SizedBox(width: 10.0),
-                        SizedBox(
-                         width: width * 0.6,
-                        height: 60,
-                        child: const NavigationRowWidget(
-                          backgroundColor: Colors.transparent,
-                          selectedItemColor: Colors.white,
-                          unselectedItemColor: Colors.white70,
-                          textColor: Colors.white,
-                          brandName: "Rivière",
-                          selectedPage: "Customers",
-                          padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
-                          brandSpacing: 50,
-                          from: "Table",
+                      const SizedBox(width: 100.0),
+                        Expanded(
+                          child: const NavigationRowWidget(
+                            backgroundColor: Colors.transparent,
+                            selectedItemColor: Colors.white,
+                            unselectedItemColor: Colors.white70,
+                            textColor: Colors.white,
+                            brandName: "Rivière",
+                            selectedPage: "Customers",
+                            padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                            brandSpacing: 50,
+                            from: "Table",
+                          ),
                         ),
-                      ),
 
                     ],
                   ),
                 ),
               ),
+              sizedBoxHT15,
               SizedBox(
                 width: width/1.25,
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Container(
                         height: 40,

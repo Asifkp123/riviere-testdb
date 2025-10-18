@@ -161,7 +161,7 @@ class LeftSidebar extends StatelessWidget {
 
                               }
                             },
-                            child: Icon(Icons.arrow_back, color: Colors.grey[700], size: 20)),
+                            child: Icon(Icons.arrow_back, color: Colors.white, size: 20)),
                       ),
                     ),
 

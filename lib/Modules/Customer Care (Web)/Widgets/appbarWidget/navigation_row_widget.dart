@@ -89,7 +89,7 @@ class NavigationRowWidget extends StatelessWidget {
               from == 'home'? SizedBox(
                 width: MediaQuery.of(context).size.width * 0.18,
               ): SizedBox(
-                width: MediaQuery.of(context).size.width * 0.20,
+                // width: MediaQuery.of(context).size.width * 0.10,
               ),
               // Navigation Items
               Expanded(
