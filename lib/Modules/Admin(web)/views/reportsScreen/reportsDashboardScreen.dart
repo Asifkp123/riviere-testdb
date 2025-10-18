@@ -60,15 +60,19 @@ class ReportsDashboardScreen extends StatelessWidget {
     // CouponIssueReport(),
     // DSRClearanceReportScreen(),
     // StoreReportScreen(),
-    Center(
-      child: Text('Customer Details Changes Report'),
-    ),
-    Center(
-      child: Text('Sales Commission Report'),
-    ),
-    Center(
-      child: Text('Executive Commission Report'),
-    ),
+    ComingSoonScreen(),
+    ComingSoonScreen(),
+    ComingSoonScreen(),
+
+    // Center(
+    //   child: Text('Customer Details Changes Report'),
+    // ),
+    // Center(
+    //   child: Text('Sales Commission Report'),
+    // ),
+    // Center(
+    //   child: Text('Executive Commission Report'),
+    // ),
   ];
 
   @override

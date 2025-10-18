@@ -133,6 +133,7 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 4,
               onTap: () {
                 sidebarProvider.setSelectedIndex(4);
+                sidebarProvider.backToPreviousScreen();
               },
             ),
             SidebarItemForAdmin(
@@ -187,6 +188,7 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 9,
               onTap: () {
                 sidebarProvider.setSelectedIndex(9);
+                adminProvider.showAddCustomer = false;
                 adminProvider.refreshCustomerReport();
               }
             ),

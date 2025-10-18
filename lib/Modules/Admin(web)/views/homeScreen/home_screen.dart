@@ -175,7 +175,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         if (sidebarProvider.showAddCoupon == true) {
           ///dont remove commented for future
           // return AddCouponScreen();
-          return       ComingSoonScreen();
+          return ComingSoonScreen();
         }
         return sections[4];
 
@@ -199,6 +199,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         //   );
         // }else
           if(adminProvider.showAddCustomer==true){
+            print("333333333333333333333333333333333333333");
             return ComingSoonScreen();
         }
         return sections[9];
@@ -212,29 +213,30 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider =
-    Provider.of<DashboardScreenProviderForAdmin>(context);
-    final adminWebProvider =
-    Provider.of<AdminWebProvider>(context, listen: false);
-    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+
+
 
     return Scaffold(
       backgroundColor: whiteF7F7,
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            sidebarProvider.selectedIndex == 10
-                ? IconSidebarForAdmin()
-                : SidebarForAdmin(adminName: widget.addedByName),
-            sizedBoxWT10,
-            Expanded(
-              child:
-              getMainContent(sidebarProvider, adminProvider),
+      body: Consumer2<DashboardScreenProviderForAdmin,AdminProvider>(
+        builder: (context47,sidebarProvider,adminProvider,child) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                sidebarProvider.selectedIndex == 10
+                    ? IconSidebarForAdmin()
+                    : SidebarForAdmin(adminName: widget.addedByName),
+                sizedBoxWT10,
+                Expanded(
+                  child:
+                  getMainContent(sidebarProvider, adminProvider),
+                ),
+              ],
             ),
-          ],
-        ),
+          );
+        }
       ),
     );
   }

@@ -123,6 +123,7 @@ class CustomerScreen extends StatelessWidget {
                 fontweight: FontWeight.w500,
                 fontSize: 19,
                 onPressed: () {
+                  print("d");
                   v.showAddCustomerScreen();
 
                   // adminPro.setSelectedIndex(1);
