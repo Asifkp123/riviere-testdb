@@ -186,84 +186,84 @@ class _LoginForm extends StatelessWidget {
                 borderSide: BorderSide.none,
               ),
             ),
-            onFieldSubmitted: (number) async {
-              v.otpController.clear();
-              if (v.loginPhoneController.text.isEmpty) {
-                // Show an alert if the mobile number is not entered
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      "Please enter mobile number",
-                      style: TextStyle(fontSize: 15),
-                    ),
-                    duration: Duration(seconds: 5),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-                v.showOtpWidForAdmin = false;
-                v.notifyListeners();
-                return; // Exit the function if the number is empty
-              }
-              if (
-              v.loginPhoneController.text.trim().length< 10) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      "Enter correct mobile number",
-                      style: TextStyle(fontSize: 15),
-                    ),
-                    duration: Duration(seconds: 5),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-                v.showOtpWidForAdmin = false;
-                v.notifyListeners();
-                return;
-              }
-              bool numberExist = await value.checkadminExist(
-                v.loginPhoneController.text.trim(),
-              );
-
-              if (!numberExist) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      "Number does not exist!",
-                      style: TextStyle(fontSize: 15),
-                    ),
-                    duration: Duration(seconds: 5),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-                v.showOtpWidForAdmin = false;
-                v.notifyListeners();
-                return;
-              }
-              if (v.fixedOtpList.contains(
-                v.loginPhoneController.text,
-              )) {
-                print("im here ");
-                v.showOtpWidForAdmin = true;
-                v.notifyListeners();
-                // callNextReplacement(
-                //   OtpPage(phonenumber: value.Loginphnnumber.text,),
-                //   context,
-                // );
-              }
-              // else if (v.firbaseOtp != 'FIREBASE') {
-              //   print("jnvjknbgb");
-              //   v.getOtpApi(
-              //       v.loginPhoneController.text,
-              //       '',
-              //       '',
-              //       context,
-              //       false,false
-              //       ,'+91');
-              // }
-              else {
-                print("jnvjknbgbghhhh");
-              }
-            },
+            // onFieldSubmitted: (number) async {
+            //   v.otpController.clear();
+            //   if (v.loginPhoneController.text.isEmpty) {
+            //     // Show an alert if the mobile number is not entered
+            //     ScaffoldMessenger.of(context).showSnackBar(
+            //       SnackBar(
+            //         content: Text(
+            //           "Please enter mobile number",
+            //           style: TextStyle(fontSize: 15),
+            //         ),
+            //         duration: Duration(seconds: 5),
+            //         backgroundColor: Colors.red,
+            //       ),
+            //     );
+            //     v.showOtpWidForAdmin = false;
+            //     v.notifyListeners();
+            //     return; // Exit the function if the number is empty
+            //   }
+            //   if (
+            //   v.loginPhoneController.text.trim().length< 10) {
+            //     ScaffoldMessenger.of(context).showSnackBar(
+            //       SnackBar(
+            //         content: Text(
+            //           "Enter correct mobile number",
+            //           style: TextStyle(fontSize: 15),
+            //         ),
+            //         duration: Duration(seconds: 5),
+            //         backgroundColor: Colors.red,
+            //       ),
+            //     );
+            //     v.showOtpWidForAdmin = false;
+            //     v.notifyListeners();
+            //     return;
+            //   }
+            //   bool numberExist = await value.checkadminExist(
+            //     v.loginPhoneController.text.trim(),
+            //   );
+            //
+            //   if (!numberExist) {
+            //     ScaffoldMessenger.of(context).showSnackBar(
+            //       SnackBar(
+            //         content: Text(
+            //           "Number does not exist!",
+            //           style: TextStyle(fontSize: 15),
+            //         ),
+            //         duration: Duration(seconds: 5),
+            //         backgroundColor: Colors.red,
+            //       ),
+            //     );
+            //     v.showOtpWidForAdmin = false;
+            //     v.notifyListeners();
+            //     return;
+            //   }
+            //   if (v.fixedOtpList.contains(
+            //     v.loginPhoneController.text,
+            //   )) {
+            //     print("im here ");
+            //     v.showOtpWidForAdmin = true;
+            //     v.notifyListeners();
+            //     // callNextReplacement(
+            //     //   OtpPage(phonenumber: value.Loginphnnumber.text,),
+            //     //   context,
+            //     // );
+            //   }
+            //   // else if (v.firbaseOtp != 'FIREBASE') {
+            //   //   print("jnvjknbgb");
+            //   //   v.getOtpApi(
+            //   //       v.loginPhoneController.text,
+            //   //       '',
+            //   //       '',
+            //   //       context,
+            //   //       false,false
+            //   //       ,'+91');
+            //   // }
+            //   else {
+            //     print("jnvjknbgbghhhh");
+            //   }
+            // },
             onChanged: onChanged,
           );
         }

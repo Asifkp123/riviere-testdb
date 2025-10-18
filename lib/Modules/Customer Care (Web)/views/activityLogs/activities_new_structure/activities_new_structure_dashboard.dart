@@ -126,7 +126,7 @@ class LeftSidebar extends StatelessWidget {
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
           width: provider.isCollapsed ? 100 : 250,
-          color: Colors.white,
+          color: Colors.black,
           child: Column(
             children: [
               // Header
@@ -161,7 +161,7 @@ class LeftSidebar extends StatelessWidget {
 
                               }
                             },
-                            child: Icon(Icons.arrow_back, color: Colors.grey[700], size: 20)),
+                            child: Icon(Icons.arrow_back, color: Colors.white, size: 20)),
                       ),
                     ),
 
@@ -183,7 +183,7 @@ class LeftSidebar extends StatelessWidget {
                               : Text(
                             'Activities',
                             style: GoogleFonts.poppins(
-                              color: Colors.grey[800],
+                              color: Colors.white,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
@@ -363,7 +363,7 @@ class LeftSidebar extends StatelessWidget {
                     icon,
                     width: 20,
                     height: 20,
-                    color: isSelected ? Colors.white : Colors.grey[600],
+                    color: isSelected ? Colors.white : Colors.white,
                   ),
                 ),
 
@@ -382,7 +382,7 @@ class LeftSidebar extends StatelessWidget {
                       child: Text(
                         title,
                         style: GoogleFonts.poppins(
-                          color: isSelected ? Colors.white : Colors.grey[800],
+                          color: isSelected ? Colors.white : Colors.white,
                           fontSize: 13,
                           fontWeight: isSelected ? FontWeight.w400 : FontWeight.normal,
                         ),

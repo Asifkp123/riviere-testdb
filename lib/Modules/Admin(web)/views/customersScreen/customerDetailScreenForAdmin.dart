@@ -73,15 +73,15 @@ class CustomerDetailsForAdmin extends StatelessWidget {
           children: [
             ElevatedButton(
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => AddCustomerScreen(
-                      existingCustomer: customer,adminName:adminName ,adminPhone:adminPhone ,
-                      isEditing: true,
-                    ),
-                  ),
-                );
+                // Navigator.push(
+                //   context,
+                //   MaterialPageRoute(
+                //     builder: (context) => AddCustomerScreen(
+                //       existingCustomer: customer,adminName:adminName ,adminPhone:adminPhone ,
+                //       isEditing: true,
+                //     ),
+                //   ),
+                // );
               },
               child: Text('Edit'),
             ),

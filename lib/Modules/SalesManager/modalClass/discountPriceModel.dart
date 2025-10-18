@@ -23,6 +23,8 @@ class DiscountPriceModel {
   int dsrBottles;
   double customerPrice;
   DateTime enquiryDate;
+  DateTime approvedDate;
+  DateTime rejectedDate;
   String whatsappNumber;
   String serviceDay;
   String email;
@@ -69,6 +71,8 @@ class DiscountPriceModel {
       this.dsrBottles,
       this.customerPrice,
       this.enquiryDate,
+      this.approvedDate,
+      this.rejectedDate,
       this.whatsappNumber,
       this.serviceDay,
       this.email,
@@ -118,6 +122,8 @@ class DiscountPriceModel {
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
         (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["APPROVED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["REJECTED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseString(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
@@ -149,7 +155,7 @@ class DiscountPriceModel {
       debugPrint('EnquiryModel.fromMap error: $e\n$st');
       final fallback = DiscountPriceModel(
           "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-          0, 0, 0.0, DateTime.now(), "", "", "", "", "", "", 0.0, 0.0, "", "",
+          0, 0, 0.0, DateTime.now(),DateTime.now(),DateTime.now(), "", "", "", "", "", "", 0.0, 0.0, "", "",
           "", "", "", "", "", "", "", "", 0,0);
       fallback.discountController = TextEditingController(text: "0.0");
       return fallback;

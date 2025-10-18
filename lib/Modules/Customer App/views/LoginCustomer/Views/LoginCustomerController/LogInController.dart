@@ -545,9 +545,9 @@ LoginProvider(){
                 );
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    backgroundColor: blueDBF3,
+                    backgroundColor: blueDBF3FF,
                     content: Text(
-                       "Login Success"
+                       "Login Success",
                     ),
                     duration: const Duration(milliseconds: 3000),
                   ),

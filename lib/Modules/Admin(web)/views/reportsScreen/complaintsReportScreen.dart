@@ -45,7 +45,7 @@ class ComplaintsReportScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     boxShadow: [
@@ -81,8 +81,8 @@ class ComplaintsReportScreen extends StatelessWidget {
                                     )),
                               ),
                             )
-                          : SizedBox(),
-                      SizedBox(width: 16),
+                          : const SizedBox(),
+                      const SizedBox(width: 16),
                       Text_Widget(
                         text: "Complaints Report",
                         fontSize: 22,
@@ -119,7 +119,7 @@ class ComplaintsReportScreen extends StatelessWidget {
                             ),
                             child: TextField(
                               controller: adPro.complaintReportSearchQuery,
-                              decoration: InputDecoration(
+                              decoration: const InputDecoration(
                                 fillColor: whiteFFFF,
                                 filled: true,
                                 hintText: 'Search Name,ID,Building Name',
@@ -191,13 +191,13 @@ class ComplaintsReportScreen extends StatelessWidget {
                                             adPro.fromCustomerReportDate != null
                                                 ? DateFormat('dd-MM-yyyy').format(adPro.fromCustomerReportDate!)
                                                 : 'Select Date',
-                                            style: TextStyle(
+                                            style: const TextStyle(
                                               fontSize: 15,
                                             ),
                                             overflow: TextOverflow.ellipsis,
                                           ),
-                                          SizedBox(width: 5),
-                                          Icon(
+                                          const SizedBox(width: 5),
+                                          const Icon(
                                             Icons.calendar_month,
                                             color: grey5454,
                                             size: 24,
@@ -209,7 +209,7 @@ class ComplaintsReportScreen extends StatelessWidget {
                                 }
                               ),
                             ),
-                            SizedBox(width: 16.0),
+                            const SizedBox(width: 16.0),
                             Expanded(
                               flex: 1,
                               child: Consumer<AdminProvider>(
@@ -242,13 +242,13 @@ class ComplaintsReportScreen extends StatelessWidget {
                                             adPro.toCustomerReportDate != null
                                                 ? DateFormat('dd-MM-yyyy').format(adPro.toCustomerReportDate!)
                                                 : 'Select Date',
-                                            style: TextStyle(
+                                            style: const TextStyle(
                                               fontSize: 15,
                                             ),
                                             overflow: TextOverflow.ellipsis,
                                           ),
-                                          SizedBox(width: 5),
-                                          Icon(
+                                          const SizedBox(width: 5),
+                                          const Icon(
                                             Icons.calendar_month,
                                             color: grey5454,
                                             size: 24,
@@ -260,7 +260,7 @@ class ComplaintsReportScreen extends StatelessWidget {
                                 }
                               ),
                             ),
-                            SizedBox(width: 16.0),
+                            const SizedBox(width: 16.0),
                             Expanded(
                                 flex: 1,
                                 child: Consumer<AdminProvider>(
@@ -285,7 +285,7 @@ class ComplaintsReportScreen extends StatelessWidget {
                                     );
                                   }
                                 )),
-                            SizedBox(width: 16.0),
+                            const SizedBox(width: 16.0),
                             Expanded(
                                 flex: 1,
                                 child: Consumer<AdminProvider>(
@@ -331,7 +331,7 @@ class ComplaintsReportScreen extends StatelessWidget {
                                         borderRadius: 30,
                                         borderColor: grey9B9B,
                                         showShadow: true,
-                                        titleStyle: TextStyle(
+                                        titleStyle: const TextStyle(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
                                             fontSize: 14
@@ -344,7 +344,7 @@ class ComplaintsReportScreen extends StatelessWidget {
                         ),
                       ),
 
-                      SizedBox(width: 10.0),
+                      const SizedBox(width: 10.0),
                       // Expanded(flex: 2, child: SizedBox()),
                       Row(
                         children: [
@@ -365,7 +365,7 @@ class ComplaintsReportScreen extends StatelessWidget {
                                   );
                                 },
                                 child: Container(
-                                  padding: EdgeInsets.symmetric(
+                                  padding: const EdgeInsets.symmetric(
                                       vertical: 12, horizontal: 15),
                                   decoration: BoxDecoration(
                                       color: blue3F9D,
@@ -373,12 +373,12 @@ class ComplaintsReportScreen extends StatelessWidget {
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Icon(
+                                      const Icon(
                                         Icons.search,
                                         color: whiteFFFF,
                                       ),
                                       sizedBoxWT5,
-                                      Text_Widget(
+                                      const Text_Widget(
                                         text: 'Search',
                                         fontSize: 15,
                                         fontweight: FontWeight.w500,
@@ -401,12 +401,12 @@ class ComplaintsReportScreen extends StatelessWidget {
                                 child: Container(
                                     height: 50,
                                     width: 50,
-                                    padding: EdgeInsets.all(10),
+                                    padding: const EdgeInsets.all(10),
                                     decoration: BoxDecoration(
                                       border: Border.all(color: grey),
                                       shape: BoxShape.circle,
                                     ),
-                                    child: Center(
+                                    child: const Center(
                                       child: Icon(
                                         Icons.replay,
                                         size: 30,
@@ -426,7 +426,7 @@ class ComplaintsReportScreen extends StatelessWidget {
                               adPro.downloadFilteredComplaintReportAsExcel();
                             },
                             child: Container(
-                              padding: EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                   vertical: 12, horizontal: 12),
                               decoration: BoxDecoration(
                                   color: whiteFFFF,
@@ -530,7 +530,7 @@ class ComplaintsReportScreen extends StatelessWidget {
                     child: Container(
                       child: Consumer<AdminProvider>(
                           builder: (context,adPro,_) {
-                            return ComplaintsReportTable();
+                            return const ComplaintsReportTable();
                           }
                       ),
                     ),
@@ -549,7 +549,7 @@ class ComplaintsReportScreen extends StatelessWidget {
                         paginationWidget()
                         ),
                       ),
-                    ):SizedBox();
+                    ):const SizedBox();
                   }
                 ),
               ],
@@ -735,7 +735,7 @@ Widget buildComplaintTypeDropdownField(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(30),
       color: Colors.white,
-      border: Border.all(color: Color(0xfff9B9B9B)),
+      border: Border.all(color: const Color(0xfff9B9B9B)),
       // boxShadow: [
       //   BoxShadow(
       //     color: Colors.black.withOpacity(0.1),

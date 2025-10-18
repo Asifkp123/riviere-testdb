@@ -520,7 +520,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         onTap: () {
                                           String status = value.getCustomerStatus();
                                           if(status != 'PENDING'){
-                                            value.setSelectedIndex();
+                                            value.setSelectedIndex(-1);
                                             value.cleardataForServiceRequest();
                                             showDialog(
                                               context: context,
@@ -939,7 +939,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           final adPro = Provider.of<AdminProvider>(context, listen: false);
                                           mobPro.clearAll();
                                           value.customerMsgController.text=value.messageController.text;
-                                          value.setSelectedIndex();
+                                          value.setSelectedIndex(-1);
                                           value.cleardata();
                                           value.fetchJobRolesForNewConnection();
                                           value.fetchRoutes(context,value.regionList.first.regionName);
