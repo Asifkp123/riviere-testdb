@@ -3614,7 +3614,7 @@ class AdminProvider with ChangeNotifier {
 
   void setSelectedRouteForPhoneOrder(String route) {
     _selectedRouteNoPhoneOrder = route;
-    filterPhoneOrdersByCityAndStatus();
+    // filterPhoneOrdersByCityAndStatus();
     notifyListeners();
   }
 
@@ -10919,74 +10919,74 @@ void staffClear(){
   DateTime? fromPhoneOrderDate;
   DateTime? toPhoneOrderDate;
 
-  void filterPhoneOrdersByCityAndStatus() {
-    filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
-      // Status filtering
-      final statusMatch = selectedStatus == "All" ||
-          (order.phoneOrderStatus?.trim().toUpperCase() ?? '') ==
-              selectedStatus.toUpperCase();
-
-      // Region filtering
-      final regionMatch = selectedCitys == "All" ||
-          (order.region?.trim().toLowerCase() ?? '') ==
-              selectedCitys.toLowerCase();
-
-      // Route filtering - FIXED: Handle empty string as null
-      bool routeMatch = _selectedRouteNoPhoneOrder == null ||
-          _selectedRouteNoPhoneOrder == "" ||
-          _selectedRouteNoPhoneOrder == "All" ||
-          order.route == _selectedRouteNoPhoneOrder;
-
-      // Date filtering - FIXED: Proper inclusive range
-      bool dateMatch = true;
-      if (fromPhoneOrderDate != null && toPhoneOrderDate != null) {
-        // Get order date without time (start of day)
-        final orderDate = DateTime(
-            order.dateTime.year, order.dateTime.month, order.dateTime.day);
-
-        // Normalize filter dates to start of day
-        final fromDate = DateTime(fromPhoneOrderDate!.year,
-            fromPhoneOrderDate!.month, fromPhoneOrderDate!.day);
-
-        final toDate = DateTime(toPhoneOrderDate!.year, toPhoneOrderDate!.month,
-            toPhoneOrderDate!.day);
-
-        // Inclusive range check: orderDate >= fromDate AND orderDate <= toDate
-        dateMatch = (orderDate.isAtSameMomentAs(fromDate) ||
-                orderDate.isAfter(fromDate)) &&
-            (orderDate.isAtSameMomentAs(toDate) || orderDate.isBefore(toDate));
-      } else if (fromPhoneOrderDate != null) {
-        // Only from date is set
-        final orderDate = DateTime(
-            order.dateTime.year, order.dateTime.month, order.dateTime.day);
-        final fromDate = DateTime(fromPhoneOrderDate!.year,
-            fromPhoneOrderDate!.month, fromPhoneOrderDate!.day);
-        dateMatch =
-            orderDate.isAtSameMomentAs(fromDate) || orderDate.isAfter(fromDate);
-      } else if (toPhoneOrderDate != null) {
-        // Only to date is set
-        final orderDate = DateTime(
-            order.dateTime.year, order.dateTime.month, order.dateTime.day);
-        final toDate = DateTime(toPhoneOrderDate!.year, toPhoneOrderDate!.month,
-            toPhoneOrderDate!.day);
-        dateMatch =
-            orderDate.isAtSameMomentAs(toDate) || orderDate.isBefore(toDate);
-      }
-
-      print('Order: ${order.customerName} - ${order.dateTime}');
-      print('Matches: '
-          'Status=$statusMatch (selected: $selectedStatus, order: ${order.phoneOrderStatus}), '
-          'Region=$regionMatch (selected: $selectedCitys, order: ${order.region}), '
-          'Route=$routeMatch (selected: "$_selectedRouteNoPhoneOrder", route: "${order.route}"), '
-          'Date=$dateMatch (order date: ${DateTime(order.dateTime.year, order.dateTime.month, order.dateTime.day)}, '
-          'from: $fromPhoneOrderDate, to: $toPhoneOrderDate)');
-
-      return statusMatch && regionMatch && dateMatch && routeMatch;
-    }).toList();
-
-    print('Filtered orders count: ${filterAdminPhoneOrdersList.length}');
-    notifyListeners();
-  }
+  // void filterPhoneOrdersByCityAndStatus() {
+  //   filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
+  //     // Status filtering
+  //     final statusMatch = selectedStatus == "All" ||
+  //         (order.phoneOrderStatus?.trim().toUpperCase() ?? '') ==
+  //             selectedStatus.toUpperCase();
+  //
+  //     // Region filtering
+  //     final regionMatch = selectedCitys == "All" ||
+  //         (order.region?.trim().toLowerCase() ?? '') ==
+  //             selectedCitys.toLowerCase();
+  //
+  //     // Route filtering - FIXED: Handle empty string as null
+  //     bool routeMatch = _selectedRouteNoPhoneOrder == null ||
+  //         _selectedRouteNoPhoneOrder == "" ||
+  //         _selectedRouteNoPhoneOrder == "All" ||
+  //         order.route == _selectedRouteNoPhoneOrder;
+  //
+  //     // Date filtering - FIXED: Proper inclusive range
+  //     bool dateMatch = true;
+  //     if (fromPhoneOrderDate != null && toPhoneOrderDate != null) {
+  //       // Get order date without time (start of day)
+  //       final orderDate = DateTime(
+  //           order.dateTime.year, order.dateTime.month, order.dateTime.day);
+  //
+  //       // Normalize filter dates to start of day
+  //       final fromDate = DateTime(fromPhoneOrderDate!.year,
+  //           fromPhoneOrderDate!.month, fromPhoneOrderDate!.day);
+  //
+  //       final toDate = DateTime(toPhoneOrderDate!.year, toPhoneOrderDate!.month,
+  //           toPhoneOrderDate!.day);
+  //
+  //       // Inclusive range check: orderDate >= fromDate AND orderDate <= toDate
+  //       dateMatch = (orderDate.isAtSameMomentAs(fromDate) ||
+  //               orderDate.isAfter(fromDate)) &&
+  //           (orderDate.isAtSameMomentAs(toDate) || orderDate.isBefore(toDate));
+  //     } else if (fromPhoneOrderDate != null) {
+  //       // Only from date is set
+  //       final orderDate = DateTime(
+  //           order.dateTime.year, order.dateTime.month, order.dateTime.day);
+  //       final fromDate = DateTime(fromPhoneOrderDate!.year,
+  //           fromPhoneOrderDate!.month, fromPhoneOrderDate!.day);
+  //       dateMatch =
+  //           orderDate.isAtSameMomentAs(fromDate) || orderDate.isAfter(fromDate);
+  //     } else if (toPhoneOrderDate != null) {
+  //       // Only to date is set
+  //       final orderDate = DateTime(
+  //           order.dateTime.year, order.dateTime.month, order.dateTime.day);
+  //       final toDate = DateTime(toPhoneOrderDate!.year, toPhoneOrderDate!.month,
+  //           toPhoneOrderDate!.day);
+  //       dateMatch =
+  //           orderDate.isAtSameMomentAs(toDate) || orderDate.isBefore(toDate);
+  //     }
+  //
+  //     print('Order: ${order.customerName} - ${order.dateTime}');
+  //     print('Matches: '
+  //         'Status=$statusMatch (selected: $selectedStatus, order: ${order.phoneOrderStatus}), '
+  //         'Region=$regionMatch (selected: $selectedCitys, order: ${order.region}), '
+  //         'Route=$routeMatch (selected: "$_selectedRouteNoPhoneOrder", route: "${order.route}"), '
+  //         'Date=$dateMatch (order date: ${DateTime(order.dateTime.year, order.dateTime.month, order.dateTime.day)}, '
+  //         'from: $fromPhoneOrderDate, to: $toPhoneOrderDate)');
+  //
+  //     return statusMatch && regionMatch && dateMatch && routeMatch;
+  //   }).toList();
+  //
+  //   print('Filtered orders count: ${filterAdminPhoneOrdersList.length}');
+  //   notifyListeners();
+  // }
 
 // Fixed date selection methods
   void selectFromDatePhoneOrder(BuildContext context) async {
@@ -11028,7 +11028,7 @@ void staffClear(){
       print("From date set to: $fromPhoneOrderDate");
 
       // Apply filters immediately
-      filterPhoneOrdersByCityAndStatus();
+      // filterPhoneOrdersByCityAndStatus();
     }
   }
 
@@ -11064,39 +11064,39 @@ void staffClear(){
       print("To date set to: $toPhoneOrderDate");
 
       // Apply filters
-      filterPhoneOrdersByCityAndStatus();
+      // filterPhoneOrdersByCityAndStatus();
     }
   }
 
   List<PhoneOrderModelAdmin> adminPhoneOrdersList = [];
   List<PhoneOrderModelAdmin> filterAdminPhoneOrdersList = [];
 
-  void searchPhoneOrders(String query) {
-    print('Searching for: $query');
-    if (query.isEmpty) {
-      // If search query is empty, restore the original list
-      filterAdminPhoneOrdersList =
-          List<PhoneOrderModelAdmin>.from(adminPhoneOrdersList);
-      print(
-          'Restored original list with ${filterAdminPhoneOrdersList.length} items');
-    } else {
-      // Filter the list based on the query
-      filterAdminPhoneOrdersList = adminPhoneOrdersList.where((enquiry) {
-        final customerName = enquiry.customerName?.toLowerCase() ?? '';
-        // Join customerPhone list into a single string for searching
-        final customerPhone = enquiry.customerPhone?.toLowerCase() ?? '';
-        final buildingName = enquiry.buildingName?.toLowerCase() ?? '';
-        final queryLower = query.toLowerCase();
-
-        return customerName.contains(queryLower) ||
-            customerPhone.contains(queryLower) ||
-            buildingName.contains(queryLower);
-      }).toList();
-      print(
-          'Filtered list to ${filterAdminPhoneOrdersList.length} items for query: $query');
-    }
-    notifyListeners(); // Update the UI
-  }
+  // void searchPhoneOrders(String query) {
+  //   print('Searching for: $query');
+  //   if (query.isEmpty) {
+  //     // If search query is empty, restore the original list
+  //     filterAdminPhoneOrdersList =
+  //         List<PhoneOrderModelAdmin>.from(adminPhoneOrdersList);
+  //     print(
+  //         'Restored original list with ${filterAdminPhoneOrdersList.length} items');
+  //   } else {
+  //     // Filter the list based on the query
+  //     filterAdminPhoneOrdersList = adminPhoneOrdersList.where((enquiry) {
+  //       final customerName = enquiry.customerName?.toLowerCase() ?? '';
+  //       // Join customerPhone list into a single string for searching
+  //       final customerPhone = enquiry.customerPhone?.toLowerCase() ?? '';
+  //       final buildingName = enquiry.buildingName?.toLowerCase() ?? '';
+  //       final queryLower = query.toLowerCase();
+  //
+  //       return customerName.contains(queryLower) ||
+  //           customerPhone.contains(queryLower) ||
+  //           buildingName.contains(queryLower);
+  //     }).toList();
+  //     print(
+  //         'Filtered list to ${filterAdminPhoneOrdersList.length} items for query: $query');
+  //   }
+  //   notifyListeners(); // Update the UI
+  // }
 
   bool isLoadingPhoneOrder = false;
   String _selectedStatus =
@@ -11114,7 +11114,7 @@ void staffClear(){
     fromPhoneOrderDate = null;
     toPhoneOrderDate = null;
     searchPhoneOrderController.clear();
-    fetchAllPhoneOrdersForAdmin();
+    // fetchAllPhoneOrdersForAdmin();
     print('Refreshing with selectedCityRegion: $selectedCitys');
     notifyListeners();
   }
@@ -11134,11 +11134,11 @@ void staffClear(){
     toPhoneOrderDate = null;
     searchPhoneOrderController.clear();
 
-    fetchAllPhoneOrdersForAdmin().then((_) {
-      print('Refreshing with selectedCityRegion: $selectedCitys');
-      isRefreshingPhoneOrders = false;
-      notifyListeners();
-    });
+    // fetchAllPhoneOrdersForAdmin().then((_) {
+    //   print('Refreshing with selectedCityRegion: $selectedCitys');
+    //   isRefreshingPhoneOrders = false;
+    //   notifyListeners();
+    // });
   }
 
   Future<void> fetchAndExportAllFilteredStaff(
@@ -11537,35 +11537,293 @@ void staffClear(){
   bool get isDownloading => _isDownloading;
   bool isRefreshingPhoneOrders = false;
 
-  fetchAllPhoneOrdersForAdmin() async {
-    if (isLoadingPhoneOrder) return;
-    print("Admin fetching phone orders for status: ");
-    isLoadingPhoneOrder = true;
-    adminPhoneOrdersList.clear();
-    filterAdminPhoneOrdersList.clear();
-    // notifyListeners(); // Show loader
+  // fetchAllPhoneOrdersForAdmin() async {
+  //   if (isLoadingPhoneOrder) return;
+  //   print("Admin fetching phone orders for status: ");
+  //   isLoadingPhoneOrder = true;
+  //   adminPhoneOrdersList.clear();
+  //   filterAdminPhoneOrdersList.clear();
+  //   // notifyListeners(); // Show loader
+  //
+  //   DateTime now = DateTime.now();
+  //   DateTime firstDate = DateTime(now.year, now.month, now.day);
+  //   DateTime endDate =
+  //       firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //
+  //   try {
+  //     final querySnapshot;
+  //     String dateField = "";
+  //
+  //     querySnapshot = await db
+  //         .collection("PHONE_ORDERS")
+  //         // .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
+  //         // .where(dateField, isGreaterThanOrEqualTo: firstDate)
+  //         .orderBy("ADDED_DATE", descending: true)
+  //         // .where(dateField, isLessThanOrEqualTo: endDate)
+  //         // .orderBy(dateField, descending: true)
+  //         .get();
+  //
+  //     print("Fetched ${querySnapshot.docs.length} orders");
+  //
+  //     for (var element in querySnapshot.docs) {
+  //       Map<dynamic, dynamic> map = element.data();
+  //
+  //       DateTime orderDate = map['ADDED_DATE'] != null
+  //           ? (map['ADDED_DATE'] as Timestamp).toDate()
+  //           : DateTime.now();
+  //
+  //       DateTime dateTime = map['ADDED_DATE'] != null
+  //           ? (map['ADDED_DATE'] as Timestamp).toDate()
+  //           : DateTime.now();
+  //       double customerPrice = 0.0;
+  //       var price = map["CUSTOMER_PRICE"];
+  //       if (price is int) {
+  //         customerPrice = price.toDouble();
+  //       } else if (price is double) {
+  //         customerPrice = price;
+  //       } else if (price is String) {
+  //         customerPrice = double.tryParse(price) ?? 0.0;
+  //       }
+  //
+  //       adminPhoneOrdersList.add(PhoneOrderModelAdmin(
+  //         0,
+  //         map["PHONE_ORDER_ID"] ?? "",
+  //         map["CUSTOMER_ID"] ?? "",
+  //         map["CUSTOMER_NAME"] ?? "",
+  //         map["CUSTOMER_CATEGORY"] ?? "",
+  //         map["CUSTOMER_PHONE"] ?? "",
+  //         map["PHONE_ORDER_STATUS"] ?? "",
+  //         map["REGION"] ?? "",
+  //         map["REGION_ID"] ?? "",
+  //         map["BUILDING_NAME"] ?? "",
+  //         map["BUILDING_NUMBER"] ?? "",
+  //         map["BUILDING_ID"] ?? "",
+  //         map["ROOM_NUMBER"] ?? "",
+  //         map["ROUTE_NUMBER"] ?? "",
+  //         map["FLOOR"] ?? "",
+  //         map["DELIVERY_TIME"] ?? "",
+  //         map["CUSTOMER_STATUS"] ?? "",
+  //         map["DND_STATUS"] ?? "",
+  //         orderDate,
+  //         map['FIVE_GALLON_BOTTLE'] ?? 0,
+  //         customerPrice,
+  //         map["REASON"] ?? '',
+  //         map["CANCELLATION_TYPE"] ?? '',
+  //         dateTime,
+  //         map["WHATSAPP"] ?? '',
+  //         map["LOCATION"] ?? '',
+  //         map["BUILDING_STREET"] ?? '',
+  //         map["EMAIL"] ?? '',
+  //         map["MAIN_ROAD"] ?? '',
+  //         map["ADDED_BY"] ?? '',
+  //         map["LATITUDE"]?.toString() ?? '',
+  //         map["LONGITUDE"]?.toString() ?? '',
+  //         map["ORDER_BY_NAME"]?.toString() ?? '',
+  //         map["ORDER_BY_DESIGNATION"]?.toString() ?? '',
+  //         map["DSR_BOTTLE"] ?? 0,
+  //       ));
+  //     }
+  //
+  //     filterAdminPhoneOrdersList = List.from(adminPhoneOrdersList);
+  //     print("Final list countssdddddd: ${filterAdminPhoneOrdersList.length}");
+  //   } catch (e) {
+  //     print("Error in admin fetcssssh: $e");
+  //   }
+  //
+  //   isLoadingPhoneOrder = false;
+  //   notifyListeners();
+  // }
 
-    DateTime now = DateTime.now();
-    DateTime firstDate = DateTime(now.year, now.month, now.day);
-    DateTime endDate =
-        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  int phoneOrderPageSize = 10;
+  int phoneOrderCurrentPageIndex = 0;
+  int phoneOrderTotalPages = 0;
+  int phoneOrderDocCount = 0;
+  bool isUsingAlgoliaForPhoneOrders = false;
+  bool isLoadingPhoneOrders = false;
+
+
+  void _processFetchedDataForPhoneOrders(List<PhoneOrderModelAdmin> results) {
+    adminPhoneOrdersList = results;
+    filterAdminPhoneOrdersList = List<PhoneOrderModelAdmin>.from(results);
+    notifyListeners();
+  }
+
+  void assignSerialNumbersToPhoneOrders(List<PhoneOrderModelAdmin> list,
+      {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNumber = start + i;
+    }
+  }
+
+  bool hasActivePhoneOrdersFilters({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      statusQuery,
+      fromDate,
+      toDate,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
+
+  Future<void> fetchInitialPhoneOrdersAlgolia({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingPhoneOrders = true;
+    notifyListeners();
 
     try {
-      final querySnapshot;
-      String dateField = "";
+      final hasFilters = hasActivePhoneOrdersFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
 
-      querySnapshot = await db
-          .collection("PHONE_ORDERS")
-          // .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
-          // .where(dateField, isGreaterThanOrEqualTo: firstDate)
-          .orderBy("ADDED_DATE", descending: true)
-          // .where(dateField, isLessThanOrEqualTo: endDate)
-          // .orderBy(dateField, descending: true)
-          .get();
+      if (!hasFilters) {
+        isUsingAlgoliaForPhoneOrders = false;
+        adminPhoneOrdersList.clear();
+        filterAdminPhoneOrdersList.clear();
+        phoneOrderCurrentPageIndex = 0;
+        phoneOrderTotalPages = 0;
+        phoneOrderDocCount = 0;
+        notifyListeners();
+        return;
+      }
 
-      print("Fetched ${querySnapshot.docs.length} orders");
+      isUsingAlgoliaForPhoneOrders = true;
+      phoneOrderCurrentPageIndex = 0;
 
-      for (var element in querySnapshot.docs) {
+      final results = await searchAllPhoneOrdersAlgolia(
+        page: 0,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      assignSerialNumbersToPhoneOrders(results, start: 1);
+      _processFetchedDataForPhoneOrders(results);
+    } catch (e, st) {
+      print("Error in fetchInitialPhoneOrdersAlgolia: $e\n$st");
+    } finally {
+      isLoadingPhoneOrders = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchPhoneOrdersAtPageAlgolia(
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? statusQuery,
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+    if (!isUsingAlgoliaForPhoneOrders) return;
+    if (pageIndex < 0 || pageIndex >= phoneOrderTotalPages) return;
+
+    isLoadingPhoneOrders = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllPhoneOrdersAlgolia(
+        page: pageIndex,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      assignSerialNumbersToPhoneOrders(
+        results,
+        start: pageIndex * phoneOrderPageSize + 1,
+      );
+
+      phoneOrderCurrentPageIndex = pageIndex;
+      _processFetchedDataForPhoneOrders(results);
+    } catch (e) {
+      print("Error fetching enquiries page $pageIndex: $e");
+    } finally {
+      isLoadingPhoneOrders = false;
+      notifyListeners();
+    }
+  }
+
+  Future<List<PhoneOrderModelAdmin>> searchAllPhoneOrdersAlgolia({
+    String? queryText,
+    String? routeQuery,
+    String? regionQuery,
+    String? addedByType,
+    String? salesExecutive,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      final filterableFields = {
+        'PHONE_ORDER_STATUS': (statusQuery == null || statusQuery.isEmpty) ? null : statusQuery,
+        'REGION_ID': (regionQuery == null || regionQuery == "All") ? null : regionQuery,
+      };
+      List<String> filtersList = [];
+
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+        );
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+        print(" No filters or queryText — skipping Algolia request.");
+        return [];
+      }
+
+      print("Algolia query: '${queryText?.trim()}'");
+      print("Algolia filters: $filters");
+
+      final searchParams = SearchForHits(
+        indexName: 'phoneOrder filters',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: phoneOrderPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      SearchResponses response = await _serviceAlgolia.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      phoneOrderDocCount = result['nbHits'] ?? hits.length;
+      phoneOrderTotalPages = result['nbPages'] ?? 1;
+      phoneOrderCurrentPageIndex = result['page'] ?? 0;
+
+      List<PhoneOrderModelAdmin> tempList = [];
+
+      for (final element in hits) {
         Map<dynamic, dynamic> map = element.data();
 
         DateTime orderDate = map['ADDED_DATE'] != null
@@ -11585,7 +11843,8 @@ void staffClear(){
           customerPrice = double.tryParse(price) ?? 0.0;
         }
 
-        adminPhoneOrdersList.add(PhoneOrderModelAdmin(
+        tempList.add(PhoneOrderModelAdmin(
+          0,
           map["PHONE_ORDER_ID"] ?? "",
           map["CUSTOMER_ID"] ?? "",
           map["CUSTOMER_NAME"] ?? "",
@@ -11623,15 +11882,19 @@ void staffClear(){
         ));
       }
 
-      filterAdminPhoneOrdersList = List.from(adminPhoneOrdersList);
-      print("Final list countssdddddd: ${filterAdminPhoneOrdersList.length}");
-    } catch (e) {
-      print("Error in admin fetcssssh: $e");
+      return tempList;
+    } catch (e, st) {
+      print("Algolia search error in phoneOrder: $e\n$st");
+      return [];
     }
-
-    isLoadingPhoneOrder = false;
-    notifyListeners();
   }
+
+
+  static final SearchClient _serviceAlgolia = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: 'fa77dd51ec0e3f0726e99214efdcb782',
+  );
+
 
   int selectedPhoneOrderStatusIndex = 0;
   int selectedCityIndex = 0;
@@ -11644,7 +11907,7 @@ void staffClear(){
     _selectedStatus = status.toUpperCase().trim(); // Use this consistently
 
     // Call main unified filter
-    filterPhoneOrdersByCityAndStatus();
+    // filterPhoneOrdersByCityAndStatus();
     notifyListeners();
   }
 
@@ -11655,48 +11918,48 @@ void staffClear(){
     toPhoneOrderDate = null;
     selectedCitys = city.trim(); // important
     _selectedRouteNoPhoneOrder = '';
-    filterPhoneOrders();
+    // filterPhoneOrders();
     notifyListeners(); // combined filter
   }
 
-  void filterPhoneOrdersByCityAndStatusOLD() {
-    filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
-      // final cityMatch = selectedCity == "All" ||
-      //     (order.region?.trim().toLowerCase() ?? '') == selectedCity.toLowerCase();
-      final statusMatch = selectedStatus == "All" ||
-          (order.phoneOrderStatus?.trim().toUpperCase() ?? '') ==
-              selectedStatus.toUpperCase();
-
-      final regionMatch = selectedCitys == "All" ||
-          (order.region?.trim().toLowerCase() ?? '') ==
-              selectedCitys.toLowerCase();
-      bool dateMatch = true;
-      if (fromPhoneOrderDate != null || toPhoneOrderDate != null) {
-        final orderDate = DateTime(
-            order.dateTime.year, order.dateTime.month, order.dateTime.day);
-        final fromDate = fromPhoneOrderDate ?? DateTime(2000);
-        final toDate = toPhoneOrderDate ?? DateTime(2101);
-        dateMatch =
-            orderDate.isAfter(fromDate.subtract(const Duration(days: 1))) &&
-                orderDate.isBefore(toDate.add(const Duration(days: 1)));
-      }
-      bool routeMatch = _selectedRouteNoPhoneOrder == null ||
-          order.route == _selectedRouteNoPhoneOrder;
-      print('Order: ${order.toString()}');
-      print('Matches: '
-          'Status=$statusMatch (selected: $selectedStatus, order: ${order.phoneOrderStatus}), '
-          'Region=$regionMatch (selected: $selectedCitys, order: ${order.region}), '
-          'Region=$routeMatch (selected: $selectedCitys, route: ${order.route}), '
-          'Date=$dateMatch (order: ${order.dateTime})');
-
-      return statusMatch && regionMatch && dateMatch && routeMatch;
-    }).toList();
-
-    print('Filtered orders count: ${filterAdminPhoneOrdersList.length}');
-    print(
-        'Filtered orders: ${filterAdminPhoneOrdersList.map((o) => o.toString()).toList()}');
-    notifyListeners();
-  }
+  // void filterPhoneOrdersByCityAndStatusOLD() {
+  //   filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
+  //     // final cityMatch = selectedCity == "All" ||
+  //     //     (order.region?.trim().toLowerCase() ?? '') == selectedCity.toLowerCase();
+  //     final statusMatch = selectedStatus == "All" ||
+  //         (order.phoneOrderStatus?.trim().toUpperCase() ?? '') ==
+  //             selectedStatus.toUpperCase();
+  //
+  //     final regionMatch = selectedCitys == "All" ||
+  //         (order.region?.trim().toLowerCase() ?? '') ==
+  //             selectedCitys.toLowerCase();
+  //     bool dateMatch = true;
+  //     if (fromPhoneOrderDate != null || toPhoneOrderDate != null) {
+  //       final orderDate = DateTime(
+  //           order.dateTime.year, order.dateTime.month, order.dateTime.day);
+  //       final fromDate = fromPhoneOrderDate ?? DateTime(2000);
+  //       final toDate = toPhoneOrderDate ?? DateTime(2101);
+  //       dateMatch =
+  //           orderDate.isAfter(fromDate.subtract(const Duration(days: 1))) &&
+  //               orderDate.isBefore(toDate.add(const Duration(days: 1)));
+  //     }
+  //     bool routeMatch = _selectedRouteNoPhoneOrder == null ||
+  //         order.route == _selectedRouteNoPhoneOrder;
+  //     print('Order: ${order.toString()}');
+  //     print('Matches: '
+  //         'Status=$statusMatch (selected: $selectedStatus, order: ${order.phoneOrderStatus}), '
+  //         'Region=$regionMatch (selected: $selectedCitys, order: ${order.region}), '
+  //         'Region=$routeMatch (selected: $selectedCitys, route: ${order.route}), '
+  //         'Date=$dateMatch (order: ${order.dateTime})');
+  //
+  //     return statusMatch && regionMatch && dateMatch && routeMatch;
+  //   }).toList();
+  //
+  //   print('Filtered orders count: ${filterAdminPhoneOrdersList.length}');
+  //   print(
+  //       'Filtered orders: ${filterAdminPhoneOrdersList.map((o) => o.toString()).toList()}');
+  //   notifyListeners();
+  // }
 
   // void filterPhoneOrdersByCityAndStatus() {
   //   filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
@@ -11716,30 +11979,30 @@ void staffClear(){
   //   notifyListeners();
   // }
 
-  void filterPhoneOrders() {
-    filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
-      print(order.region + "djgdlkfj");
-      final cityMatch = selectedCitys == "All" ||
-          order.region.toLowerCase() == selectedCitys.toLowerCase();
-      final statusMatch =
-          order.phoneOrderStatus.toLowerCase() == selectedStatus.toLowerCase();
-      return cityMatch && statusMatch;
-    }).toList();
+  // void filterPhoneOrders() {
+  //   filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
+  //     print(order.region + "djgdlkfj");
+  //     final cityMatch = selectedCitys == "All" ||
+  //         order.region.toLowerCase() == selectedCitys.toLowerCase();
+  //     final statusMatch =
+  //         order.phoneOrderStatus.toLowerCase() == selectedStatus.toLowerCase();
+  //     return cityMatch && statusMatch;
+  //   }).toList();
+  //
+  //   notifyListeners();
+  // }
 
-    notifyListeners();
-  }
-
-  void filterPhoneOrdersByStatus(String status) {
-    print(status + "fsahdgh");
-
-    filterAdminPhoneOrdersList = adminPhoneOrdersList
-        .where((order) =>
-            order.phoneOrderStatus.toString().toUpperCase() ==
-            status.toUpperCase())
-        .toList();
-    print(filterAdminPhoneOrdersList.length.toString() + "tefdfdgdg");
-    notifyListeners();
-  }
+  // void filterPhoneOrdersByStatus(String status) {
+  //   print(status + "fsahdgh");
+  //
+  //   filterAdminPhoneOrdersList = adminPhoneOrdersList
+  //       .where((order) =>
+  //           order.phoneOrderStatus.toString().toUpperCase() ==
+  //           status.toUpperCase())
+  //       .toList();
+  //   print(filterAdminPhoneOrdersList.length.toString() + "tefdfdgdg");
+  //   notifyListeners();
+  // }
 
   // void setSelectedStatus(String status) {
   //   _selectedStatus = status;
@@ -11764,38 +12027,38 @@ void staffClear(){
     return counts;
   }
 
-  void applyFilters() {
-    List<PhoneOrderModelAdmin> filteredList = adminPhoneOrdersList;
-
-    // Filter by city
-    if (selectedCity != "All") {
-      filteredList = filteredList
-          .where((order) =>
-              order.region.toLowerCase() == selectedCity.toLowerCase())
-          .toList();
-    }
-
-    // Filter by status
-    if (selectedStatus != "All") {
-      filteredList = filteredList
-          .where((order) =>
-              order.phoneOrderStatus.toLowerCase() ==
-              selectedStatus.toLowerCase())
-          .toList();
-    }
-
-    filterAdminPhoneOrdersList = filteredList;
-    print("Filtered list count: ${filterAdminPhoneOrdersList.length}");
-  }
+  // void applyFilters() {
+  //   List<PhoneOrderModelAdmin> filteredList = adminPhoneOrdersList;
+  //
+  //   // Filter by city
+  //   if (selectedCity != "All") {
+  //     filteredList = filteredList
+  //         .where((order) =>
+  //             order.region.toLowerCase() == selectedCity.toLowerCase())
+  //         .toList();
+  //   }
+  //
+  //   // Filter by status
+  //   if (selectedStatus != "All") {
+  //     filteredList = filteredList
+  //         .where((order) =>
+  //             order.phoneOrderStatus.toLowerCase() ==
+  //             selectedStatus.toLowerCase())
+  //         .toList();
+  //   }
+  //
+  //   filterAdminPhoneOrdersList = filteredList;
+  //   print("Filtered list count: ${filterAdminPhoneOrdersList.length}");
+  // }
 
   void setSelectedCity(String city) {
     _selectedCity = city; // Assuming you have this property
-    applyFilters();
+    // applyFilters();
     notifyListeners();
   }
 
   void updateFilters() {
-    applyFilters();
+    // applyFilters();
     notifyListeners();
   }
 
@@ -13310,7 +13573,7 @@ void staffClear(){
       }
 
       filteradminPendingFocDetailsList = List.from(adminPendingFocDetailsList);
-      print("Final list count: ${adminPendingFocDetailsList.length}");
+      print("Final list countghjhj: ${adminPendingFocDetailsList.length}");
     } catch (e, stackTrace) {
       print("Error fetching FOC requests: $e");
       print("Stack trace: $stackTrace");
@@ -13371,7 +13634,7 @@ void staffClear(){
 
       filteradminApprovedFocDetailsList =
           List.from(adminApprovedFocDetailsList);
-      print("Final list count: ${adminApprovedFocDetailsList.length}");
+      print("Final list countnjdjn: ${adminApprovedFocDetailsList.length}");
     } catch (e, stackTrace) {
       print("Error fetching FOC requests: $e");
       print("Stack trace: $stackTrace");

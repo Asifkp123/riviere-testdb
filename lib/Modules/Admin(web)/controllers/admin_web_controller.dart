@@ -805,7 +805,7 @@ class AdminWebProvider with ChangeNotifier {
   //   }
   // }
 
-  int enquiryPageSize = 3;
+  int enquiryPageSize = 10;
   int enquiryCurrentPageIndex = 0;
   int enquiryTotalPages = 0;
   int enquiryDocCount = 0;

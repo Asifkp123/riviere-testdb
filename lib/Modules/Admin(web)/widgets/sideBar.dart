@@ -97,7 +97,9 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () {
                 sidebarProvider.setSelectedIndex(1);
-                adminProvider.fetchAllPhoneOrdersForAdmin();
+                adminProvider.fetchAllRegions();
+                // adminProvider.fetchAllPhoneOrdersForAdmin();
+                adminProvider.fetchInitialPhoneOrdersAlgolia();
                 adminProvider.fetchAdminRoutes();
               },
             ),
@@ -400,7 +402,9 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () {
                 sidebarProvider.setSelectedIndex(1);
-                adminProvider.fetchAllPhoneOrdersForAdmin();
+                adminProvider.fetchAllRegions();
+                // adminProvider.fetchAllPhoneOrdersForAdmin();
+                adminProvider.fetchInitialPhoneOrdersAlgolia();
                 adminProvider.fetchAdminRoutes();
               },
             ),
