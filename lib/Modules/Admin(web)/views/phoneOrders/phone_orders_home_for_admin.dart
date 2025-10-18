@@ -134,7 +134,7 @@ Timer? _debounce;
                     child:  TextField(
                       controller: adminController.searchPhoneOrderController,
                       onChanged: (value) {
-                        adminController.searchPhoneOrders(value); // Call search function on text change
+                        // adminController.searchPhoneOrders(value); // Call search function on text change
                       },
                       textAlign: TextAlign.start,
                       textAlignVertical: TextAlignVertical.center,
@@ -393,15 +393,15 @@ Timer? _debounce;
                                             padding: EdgeInsets.only(right: width / 80),
                                             child: InkWell(
                                               onTap: () async {
-                                                await value.fetchDsrStatusCounts(regionId: "All");
-                                                final selectedStatus = value.getSelectedStatus(); // you need this method or property
-                                                await value.fetchDsrClearanceRequestsAdmin(
-                                                  selectedStatus,
-                                                  selectedRegion: "All",
-                                                );
+                                                // await value.fetchDsrStatusCounts(regionId: "All");
+                                                // final selectedStatus = value.getSelectedStatus(); // you need this method or property
+                                                // // await value.fetchDsrClearanceRequestsAdmin(
+                                                // //   selectedStatus,
+                                                // //   selectedRegion: "All",
+                                                // // );
                                                 value.setSelectedRegionForDSR("All");
 
-                                                value.setSelectedLocRegions("All", context);
+                                                // value.setSelectedLocRegions("All", context);
                                                 print("hsdcjshdk");
                                               },
                                               child: Container(
@@ -457,7 +457,7 @@ Timer? _debounce;
                                                           ),
                                                           child: Center(
                                                             child: Text(
-                                                              '${value.totalDsrCount}',
+                                                              '${value.filterAdminPhoneOrdersList.length}',
                                                               // '${value.routeDocCount}',
 
                                                               style: GoogleFonts.poppins(
@@ -495,13 +495,13 @@ Timer? _debounce;
                                                   padding: EdgeInsets.only(right: width / 80),
                                                   child: InkWell(
                                                     onTap: () async {
-                                                      await value.fetchDsrStatusCounts(regionId: item.regionID);
+                                                      // await value.fetchDsrStatusCounts(regionId: item.regionID);
 
-                                                      final selectedStatus = value.getSelectedStatus();
-                                                      await value.fetchDsrClearanceRequestsAdmin(
-                                                        selectedStatus,
-                                                        selectedRegion: item.regionID,
-                                                      );
+                                                      // final selectedStatus = value.getSelectedStatus();
+                                                      // await value.fetchDsrClearanceRequestsAdmin(
+                                                      //   selectedStatus,
+                                                      //   selectedRegion: item.regionID,
+                                                      // );
                                                       value.setSelectedRegionForDSR(item.regionID);
                                                       // await value.fetchDsrClearanceRequestsAdmin(
                                                       //   currentStatus,
@@ -558,7 +558,7 @@ Timer? _debounce;
                                                                 ),
                                                                 child: Center(
                                                                   child: Text(
-                                                                    '${value.totalDsrCount}',
+                                                                    '${value.filterAdminPhoneOrdersList.length}',
                                                                     style: GoogleFonts.poppins(
                                                                       textStyle: TextStyle(
                                                                         color: whiteFFFF,
@@ -598,6 +598,7 @@ Timer? _debounce;
                                   },
                                   child: Container(
                                     height: 44,
+
                                     padding: EdgeInsets.only(
                                       left: width / 80,
                                       right: width / 80,
@@ -731,7 +732,7 @@ Timer? _debounce;
 
                                   return GestureDetector(
                                     onTap: () {
-                                      adminProvider.filterPhoneOrdersByCityAndStatus();
+                                      // adminProvider.filterPhoneOrdersByCityAndStatus();
                                       adminProvider.setSelectedPhoneOrderStatusIndex(index, status);
                                     },
                                     child: Padding(
@@ -802,6 +803,38 @@ Timer? _debounce;
                           //   ],
                           // ),
                         Spacer(),
+
+                        Consumer<AdminProvider>(
+                            builder: (context1, adminPro, _) {
+                              return GestureDetector(
+                                onTap: () {
+                                  print('fjbkhbghskg');
+                                  adminPro.fetchInitialPhoneOrdersAlgolia(
+                                    regionQuery: adminPro.selectedRegionForDSR,
+                                    queryText: adminPro.searchPhoneOrderController.text,
+                                    fromDate: adminPro.fromDate,
+                                    toDate: adminPro.toDate,
+                                    statusQuery: adminPro.selectedStatus,
+                                  );
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 12, horizontal: 15),
+                                  decoration: BoxDecoration(
+                                    color: blue3F9D,
+                                    borderRadius: BorderRadius.circular(27),
+                                  ),
+                                  child: const Row(
+                                    mainAxisAlignment:
+                                    MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.search, color: whiteFFFF),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                        const SizedBox(width: 15),
 
                         InkWell(
                           onTap: (){
@@ -927,7 +960,7 @@ Timer? _debounce;
                 SingleChildScrollView(
                     child: Consumer<AdminProvider>(
                       builder: (context,value,child) {
-                        final paginatedPhoneOrder = paginationProvider.getPaginatedPhoneorders( value.filterAdminPhoneOrdersList);
+                        // final paginatedPhoneOrder = paginationProvider.getPaginatedPhoneorders( value.filterAdminPhoneOrdersList);
                         return
 
                           Column(
@@ -946,52 +979,19 @@ Timer? _debounce;
                             ),
                             sizedBoxHT10,
 
-                            paginatedPhoneOrder.isEmpty?
+                            value.filterAdminPhoneOrdersList.isEmpty?
                                 Center(child: Text("No data found")):
                             ListView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                              itemCount: paginatedPhoneOrder.length,
+                              itemCount: value.filterAdminPhoneOrdersList.length,
                               itemBuilder: (context, index) {
-                                final order = paginatedPhoneOrder[index];
+                                final order = value.filterAdminPhoneOrdersList[index];
                                 Color containerColor;
                                 String imagePath;
                                 Color textColor;
                                 Color imageColor;
                                 double imageScale = 2;
-
-                                // switch (order['type']) {
-                                //   case 'Residence Customer':
-                                //     containerColor = blueF3FF;
-                                //     imagePath = 'assets/images/user.png';
-                                //     textColor = blue3F9D;
-                                //     imageColor = blue3F9D;
-                                //     imageScale = 4.6;
-                                //     break;
-                                //   case 'Corporate Customer':
-                                //     containerColor = yellowFEDB;
-                                //     imagePath = 'assets/icons/corporate.png';
-                                //     textColor = yellowC500;
-                                //     imageColor = yellowC500;
-                                //     break;
-                                //   case 'Watchman':
-                                //     containerColor = greenF5E9;
-                                //     imagePath = 'assets/icons/watchman.png';
-                                //     textColor = green9E2D;
-                                //     imageColor = green9E2D;
-                                //     break;
-                                //   case 'Shop':
-                                //     containerColor = orangeF4E5;
-                                //     imagePath = 'assets/icons/shop.png';
-                                //     textColor = orange9501;
-                                //     imageColor = orange9501;
-                                //     break;
-                                //   default:
-                                //     containerColor = Colors.white;
-                                //     imagePath = 'assets/images/default.png';
-                                //     textColor = Colors.black;
-                                //     imageColor = Colors.grey;
-                                // }
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 10),
                                   child: Container(
@@ -1614,13 +1614,15 @@ Timer? _debounce;
   Widget _buildPagination(BuildContext context) {
     return Consumer<PaginationProvider>(
       builder: (context, paginationProvider, child) {
-        final adminController = Provider.of<AdminProvider>(context);
-        final int totalItems = adminController.filterAdminPhoneOrdersList.length;
-        final int itemsPerPage = 10;
-        final int totalPages = (totalItems / itemsPerPage).ceil();
-        final int currentPage = paginationProvider.currentPage;
+        final adminController = Provider.of<AdminProvider>(context,listen: false);
+        final int totalItems = adminController.phoneOrderDocCount ?? 0;
+        final int itemsPerPage = adminController.phoneOrderPageSize ?? 10;
+        final int totalPages =
+        totalItems > 0 ? (totalItems / itemsPerPage).ceil() : 1;
+        final int currentPageIndex =
+            adminController.phoneOrderCurrentPageIndex ?? 0;
+        final int currentPageNumber = currentPageIndex + 1;
 
-        print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPage');
 
         return Container(
           constraints: BoxConstraints(
@@ -1633,35 +1635,56 @@ Timer? _debounce;
               children: [
                 _buildPageButton(
                   icon: Icons.chevron_left,
-                  onPressed: currentPage > 1
+                  onPressed: currentPageIndex > 0
                       ? () {
-                    print('Previous button pressed, currentPage: $currentPage');
-                    paginationProvider.previousPage(totalItems: totalItems);
+                    adminController.fetchPhoneOrdersAtPageAlgolia(
+                      currentPageIndex - 1,
+                      regionQuery: adminController.selectedRegionForDSR,
+                      queryText: adminController.searchPhoneOrderController.text,
+                      fromDate: adminController.fromDate,
+                      toDate: adminController.toDate,
+                      statusQuery: adminController.selectedStatus,
+
+                    );
                   }
                       : null,
                 ),
                 ...List.generate(
                   totalPages > 5 ? 5 : totalPages,
                       (index) {
-                    int startPage = currentPage > 3 ? currentPage - 2 : 1;
-                    if (startPage + 4 > totalPages) startPage = (totalPages - 4).clamp(1, totalPages);
+                    int startPage =
+                    currentPageNumber > 3 ? currentPageNumber - 2 : 1;
+                    if (startPage + 4 > totalPages)
+                      startPage = (totalPages - 4).clamp(1, totalPages);
                     final pageNumber = startPage + index;
                     return _buildPageButton(
                       text: pageNumber.toString(),
-                      isSelected: pageNumber == currentPage,
+                      isSelected: pageNumber == currentPageNumber,
                       onPressed: () {
-                        print('Selecting page: $pageNumber');
-                        paginationProvider.setPage(pageNumber, totalItems: totalItems);
+                        adminController.fetchPhoneOrdersAtPageAlgolia(
+                          pageNumber - 1,
+                          regionQuery: adminController.selectedRegionForDSR,
+                          queryText: adminController.searchPhoneOrderController.text,
+                          fromDate: adminController.fromDate,
+                          toDate: adminController.toDate,
+                          statusQuery: adminController.selectedStatus,
+                          );
                       },
                     );
                   },
                 ),
                 _buildPageButton(
                   icon: Icons.chevron_right,
-                  onPressed: currentPage < totalPages
+                  onPressed: currentPageIndex < totalPages - 1
                       ? () {
-                    print('Next button pressed, currentPage: $currentPage, totalPages: $totalPages');
-                    paginationProvider.nextPage(totalItems);
+                    adminController.fetchPhoneOrdersAtPageAlgolia(
+                      currentPageIndex + 1,
+                      regionQuery: adminController.selectedRegionForDSR,
+                      queryText: adminController.searchPhoneOrderController.text,
+                      fromDate: adminController.fromDate,
+                      toDate: adminController.toDate,
+                      statusQuery: adminController.selectedStatus,
+                      );
                   }
                       : null,
                 ),
@@ -1679,7 +1702,6 @@ Timer? _debounce;
     bool isSelected = false,
     VoidCallback? onPressed,
   }) {
-    print('Building page button: text=$text, isSelected=$isSelected');
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4.0),
       child: GestureDetector(

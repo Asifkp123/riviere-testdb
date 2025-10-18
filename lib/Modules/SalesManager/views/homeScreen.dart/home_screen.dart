@@ -1327,6 +1327,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                               smHPro.fetchDiscountPrice('PENDING',firstDate,endDate);
+                              smHPro.updateDiscountPrice('Pending');
                               callNext(const DiscountPriceScreen(), context);
                             },
                             child: Container(
@@ -1351,7 +1352,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        '88',
+                                       smHPro.discountPriceCount.toString(),
                                           style: GoogleFonts.inter(
                                             color: black1111,
                                             fontWeight: FontWeight.w600,

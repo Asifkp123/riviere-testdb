@@ -14,6 +14,7 @@ import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/pagination_provider.dart';
+import '../../models/adminModels.dart';
 import '../../widgets/custom_dropdown_widget.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 import 'dart:math' as math;
@@ -27,30 +28,22 @@ class NewEnquiresForAdmin extends StatelessWidget {
     'Sales Man',
   ];
 
-
   Timer? _debounce;
   @override
   Widget build(BuildContext context) {
     final adminController = Provider.of<AdminWebProvider>(context);
-    final width = MediaQuery
-        .of(context)
-        .size
-        .width;
-    final height = MediaQuery
-        .of(context)
-        .size
-        .height;
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
     final selectedCategory = Provider.of<AdminWebProvider>(context);
     final dateProvider = Provider.of<AdminProvider>(context);
     final pagePro = Provider.of<PaginationProvider>(context);
-
 
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Column(
         children: [
           SizedBox(
-            height: height/1.13,
+            height: height / 1.13,
             child: Container(
               decoration: BoxDecoration(
                 color: whiteFFFF,
@@ -83,13 +76,12 @@ class NewEnquiresForAdmin extends StatelessWidget {
                           fontweight: wt500,
                           color: black1111,
                         ),
-
                       ],
                     ),
                     sizedBoxHT10,
                     Container(
-                      padding:  const EdgeInsets.all(16),
-                      decoration:  const BoxDecoration(
+                      padding: const EdgeInsets.all(16),
+                      decoration: const BoxDecoration(
                         color: whiteFFFF,
                         boxShadow: [
                           BoxShadow(
@@ -106,51 +98,50 @@ class NewEnquiresForAdmin extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Consumer<AdminWebProvider>(
-                                builder: (context,adWebPro,_) {
-                                  return Expanded(
-                                    child: Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: FilterButtonsForAdmin(
-                                        unSelectedColor: whiteFFFF,
-                                        borderColor: grey9B9B,
-                                        unSelectedTextColor: grey5454,
-                                        items: [
-                                          // Add 'All' filter item first
-                                          FilterItem(
-                                            name: 'All',
+                                  builder: (context1, adWebPro, _) {
+                                return Expanded(
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: FilterButtonsForAdmin(
+                                      unSelectedColor: whiteFFFF,
+                                      borderColor: grey9B9B,
+                                      unSelectedTextColor: grey5454,
+                                      items: [
+                                        // Add 'All' filter item first
+                                        FilterItem(
+                                          name: 'All',
+                                          count: adWebPro.enquiryDocCount,
+                                        ),
+                                        // Generate filter items from regionList with route counts
+                                        // ...dateProvider.regionList.map((region) {
+                                        //   final int count = adminController.adminenquiriesList
+                                        //       .where((enq) => enq.region?.trim() == region.regionName)
+                                        //       .length;
+                                        //
+                                        //   return FilterItem(
+                                        //     name: region.regionName,
+                                        //     count: count,
+                                        //   );
+                                        // }).toList(),
+                                        ...dateProvider.regionList
+                                            .map((region) {
+                                          return FilterItem(
+                                            name: region.regionName,
                                             count: adWebPro.enquiryDocCount,
-                                          ),
-                                          // Generate filter items from regionList with route counts
-                                          // ...dateProvider.regionList.map((region) {
-                                          //   final int count = adminController.adminenquiriesList
-                                          //       .where((enq) => enq.region?.trim() == region.regionName)
-                                          //       .length;
-                                          //
-                                          //   return FilterItem(
-                                          //     name: region.regionName,
-                                          //     count: count,
-                                          //   );
-                                          // }).toList(),
-                                          ...dateProvider.regionList.map((region) {
-                                            return FilterItem(
-                                              name: region.regionName,
-                                              count: adWebPro.enquiryDocCount,
-                                            );
-                                          }).toList(),
-                                        ],
-                                        onItemSelected: (item) {
-                                          if (_debounce?.isActive ?? false) _debounce?.cancel();
-
-                                          _debounce = Timer(const Duration(milliseconds: 500), () {
-                                            adWebPro.setSelectedCity(item.name);
-                                          });
-                                        },
-                                      ),
+                                          );
+                                        }).toList(),
+                                      ],
+                                      onItemSelected: (item) {
+                                        // if (_debounce?.isActive ?? false) _debounce?.cancel();
+                                        //
+                                        // _debounce = Timer(const Duration(milliseconds: 500), () {
+                                        adWebPro.setSelectedCity(item.name);
+                                        // });
+                                      },
                                     ),
-                                  );
-                                }
-                              ),
-
+                                  ),
+                                );
+                              }),
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -167,7 +158,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                           right: width / 80),
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(30),
-                                        border: Border.all(color: grey9B9B, width: 1),
+                                        border: Border.all(
+                                            color: grey9B9B, width: 1),
                                         boxShadow: const [
                                           BoxShadow(
                                             color: Color(0x1A000000),
@@ -187,14 +179,16 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                       child: Center(
                                         child: Row(
                                           mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                              MainAxisAlignment.spaceBetween,
                                           // mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text_Widget(
-                                              text: adminController.fromEnquiryDate !=
-                                                  null
-                                                  ? DateFormat('dd/MM/yyyy').format(
-                                                  adminController.fromEnquiryDate!)
+                                              text: adminController
+                                                          .fromEnquiryDate !=
+                                                      null
+                                                  ? DateFormat('dd/MM/yyyy')
+                                                      .format(adminController
+                                                          .fromEnquiryDate!)
                                                   : 'From Date',
                                               fontSize: width / 91.83,
                                               fontweight: wt400,
@@ -225,7 +219,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                           right: width / 80),
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(30),
-                                        border: Border.all(color: grey9B9B, width: 1),
+                                        border: Border.all(
+                                            color: grey9B9B, width: 1),
                                         boxShadow: const [
                                           BoxShadow(
                                             color: Color(0x1A000000),
@@ -245,15 +240,16 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                       child: Center(
                                         child: Row(
                                           mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                              MainAxisAlignment.spaceBetween,
                                           // mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text_Widget(
-                                              text: adminController.toEnquiryDate !=
-                                                  null
+                                              text: adminController
+                                                          .toEnquiryDate !=
+                                                      null
                                                   ? DateFormat('dd/MM/yyyy')
-                                                  .format(
-                                                  adminController.toEnquiryDate!)
+                                                      .format(adminController
+                                                          .toEnquiryDate!)
                                                   : 'To Date',
                                               fontSize: width / 91.83,
                                               fontweight: wt400,
@@ -276,23 +272,21 @@ class NewEnquiresForAdmin extends StatelessWidget {
                           ),
                           sizedBoxHT10,
                           SizedBox(
-                            height:
-                            60,
+                            height: 60,
                             child: Row(
                               children: [
-
                                 Padding(
                                   padding: const EdgeInsets.only(top: 5),
                                   child: Row(
                                     children: [
-
                                       Container(
                                         width: 210,
                                         height: 50,
                                         decoration: BoxDecoration(
                                           color: whiteFFFF,
                                           border: Border.all(color: grey9B9B),
-                                          borderRadius: BorderRadius.circular(30),
+                                          borderRadius:
+                                              BorderRadius.circular(30),
                                           boxShadow: const [
                                             BoxShadow(
                                               color: Color(0x1A000000),
@@ -309,41 +303,57 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                           ],
                                         ),
                                         child: TextField(
-                                          controller: adminController.searchController,
+                                          controller:
+                                              adminController.searchController,
                                           // onChanged: (value) {
                                           //   adminController.searchEnquiries(value); // Call search function on text change
                                           // },
                                           // textAlign: TextAlign.start,
                                           // textAlignVertical: TextAlignVertical.center,
                                           decoration: InputDecoration(
-                                            contentPadding: const EdgeInsets.symmetric(vertical: 15),
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
+                                                    vertical: 15),
                                             hintText: "Search here",
-
-                                            hintStyle: TextStyle(color: grey5454,fontSize: 16,fontWeight: wt400),
+                                            hintStyle: TextStyle(
+                                                color: grey5454,
+                                                fontSize: 16,
+                                                fontWeight: wt400),
                                             border: InputBorder.none,
-                                            prefixIcon: const Icon(Icons.search, color: black1111),
+                                            prefixIcon: const Icon(Icons.search,
+                                                color: black1111),
                                           ),
                                         ),
                                       ),
                                       const SizedBox(width: 10),
                                       SizedBox(
                                         width: 210,
-                                        height: 50,// Adjust width as needed
+                                        height: 50, // Adjust width as needed
                                         child: CustomAutocomplete(
-                                          key: ValueKey(
-                                              adminController.selectedCityRegion),
+                                          key: ValueKey(adminController
+                                              .selectedCityRegion),
                                           showTitle: false,
                                           title: "",
                                           hintText: "Select Routes",
                                           hintTextSize: 16,
-                                          options: dateProvider.getRoutesByRegion(
-                                              context,
-                                              adminController.selectedCityRegion),
+                                          options:
+                                              dateProvider.getRoutesByRegion(
+                                                  context,
+                                                  adminController
+                                                      .selectedCityRegion),
                                           onSelected: (String? selection) {
                                             if (selection != null) {
-                                              adminController.setSelectedRoute(
-                                                  selection);
-                                              print('Selected Route: $selection');
+                                              adminController
+                                                  .setSelectedRoute(selection);
+                                              print(
+                                                  'Selected Route: $selection');
+                                            }
+                                          },
+                                          onChanged: (value) {
+                                            if (value.isEmpty) {
+                                              adminController
+                                                  .setSelectedRoute('');
+                                              print('Route cleared');
                                             }
                                           },
                                           borderRadius: 30,
@@ -367,13 +377,16 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                           textColor: grey5454,
                                           fontSize: 16,
                                           fontWeight: wt400,
-                                          selectedValue: adminController
-                                              .selectedEnquiryBy,
+                                          selectedValue:
+                                              adminController.selectedEnquiryBy,
                                           onChanged: (val) async {
-                                            adminController.setSelectedEnquiryBy(val);
-                                            await adminController.fetchExecutivesByRegion(
-                                                adminController.selectedCityRegion,val!
-                                            );
+                                            adminController
+                                                .setSelectedEnquiryBy(val);
+                                            await adminController
+                                                .fetchExecutivesByRegion(
+                                                    adminController
+                                                        .selectedCityRegion,
+                                                    val!);
                                           },
                                           items: const [
                                             'Sales Executive',
@@ -387,31 +400,20 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                       SizedBox(
                                         width: 210,
                                         height: 50,
-                                        child:
-
-                                        CustomDropdownWidget(
-                                          title: '',
+                                        child: CustomDropdownWidget(
+                                            title: '',
                                           showTitle: false,
                                           borderColor: grey9B9B,
-                                          borderRadius: 30,
-                                          width: 250,
+                                          borderRadius: 30, width: 250,
                                           label: 'Search Executive Name',
-                                          textColor: grey5454,
-                                          fontSize: 16,
+                                          textColor: grey5454, fontSize: 16,
                                           fontWeight: wt400,
-                                          selectedValue: adminController
-                                              .selectedExecutiveName,
-                                          onChanged: (val) =>
-                                              adminController
-                                                  .setSelectedExecutiveName(val),
-                                          items: adminController.executiveList.isEmpty
-                                              ? [
-                                            'No staff found'
-                                          ] // Pass a list with a placeholder string
-                                              : adminController.executiveList,
-                                          showShadow: true,
-                                        ),
+                                          selectedValue: adminController.selectedExecutive,
+                                          onChanged: (val) => adminController.setSelectedExecutive(val),
+                                          items: adminController .executiveList.isEmpty ? ['No staff found'] : adminController.executiveList, showShadow: true, ),
+
                                       ),
+
                                     ],
                                   ),
                                 ),
@@ -423,82 +425,109 @@ class NewEnquiresForAdmin extends StatelessWidget {
 
                                 // Search Button
                                 // In the NewEnquiresForAdmin widget, update the Search button
-                                GestureDetector(
-                                  onTap: () {
-                                    final fromDate = adminController
-                                        .fromEnquiryDate ??
-                                        DateTime.now().subtract(const Duration(days: 30));
-                                    final toDate = adminController.toEnquiryDate ??
-                                        DateTime.now();
-                                    final selectedRoute = adminController
-                                        .selectedRoute;
-                                    final enquiryBy = adminController
-                                        .selectedEnquiryBy;
-                                    final executiveName = adminController
-                                        .selectedExecutiveName;
-                                    print(fromDate.toString() + toDate.toString());
-                                    adminController.performSearch(
-                                      context: context,
-                                      fromDate: fromDate,
-                                      toDate: toDate,
-                                      selectedRoute: selectedRoute,
-                                      enquiryBy: enquiryBy,
-                                      executiveName: executiveName,
-                                    );
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 12, horizontal: 15),
-                                    decoration: BoxDecoration(
-                                      color: blue3F9D,
-                                      borderRadius: BorderRadius.circular(27),
-                                    ),
-                                    child: const Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Icon(Icons.search, color: whiteFFFF),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 15),
-                                InkWell(
-                                  onTap: (){
-                                    adminController.refresh(context);
-
-                                  },
-                                  child: Container(
-                                      height: 50,
-                                      width: 50,
-                                      padding: const EdgeInsets.all(10),
+                                Consumer<AdminWebProvider>(
+                                    builder: (context1, adWebPro, _) {
+                                  return GestureDetector(
+                                    onTap: () {
+                                      adWebPro.fetchInitialEnquiriesAlgolia(
+                                          queryText:
+                                              adWebPro.searchController.text,
+                                          fromDate: adWebPro.fromEnquiryDate ??
+                                              DateTime.now().subtract(Duration(
+                                                  hours: DateTime.now().hour,
+                                                  minutes:
+                                                      DateTime.now().minute,
+                                                  seconds:
+                                                      DateTime.now().second)),
+                                          toDate: adWebPro.toEnquiryDate ??
+                                              DateTime.now(),
+                                          regionQuery:
+                                              adWebPro.selectedCityRegion,
+                                          routeQuery: adWebPro.selectedRoute,
+                                          addedByType:
+                                              adWebPro.selectedEnquiryBy,
+                                          statusQuery: 'SAVED',
+                                        salesExecutive: adWebPro.selectedExecutive,
+                                      );
+                                      // final fromDate = adminController
+                                      //     .fromEnquiryDate ??
+                                      //     DateTime.now().subtract(const Duration(days: 30));
+                                      // final toDate = adminController.toEnquiryDate ??
+                                      //     DateTime.now();
+                                      // final selectedRoute = adminController
+                                      //     .selectedRoute;
+                                      // final enquiryBy = adminController
+                                      //     .selectedEnquiryBy;
+                                      // final executiveName = adminController
+                                      //     .selectedExecutiveName;
+                                      // print(fromDate.toString() + toDate.toString());
+                                      // adminController.performSearch(
+                                      //   context: context,
+                                      //   fromDate: fromDate,
+                                      //   toDate: toDate,
+                                      //   selectedRoute: selectedRoute,
+                                      //   enquiryBy: enquiryBy,
+                                      //   executiveName: executiveName,
+                                      // );
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 12, horizontal: 15),
                                       decoration: BoxDecoration(
-                                        border: Border.all(color: grey),
-                                        shape: BoxShape.circle,
+                                        color: blue3F9D,
+                                        borderRadius: BorderRadius.circular(27),
                                       ),
-                                      child: const Center(
-                                        child: Icon(
-                                          Icons.replay,
-                                          size: 30,
-                                          color: black0000,
+                                      child: const Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(Icons.search, color: whiteFFFF),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }),
+                                const SizedBox(width: 15),
+                                Consumer<AdminProvider>(
+                                    builder: (context3, adPro, _) {
+                                  return InkWell(
+                                    onTap: () {
+                                      adminController.refresh();
+                                      adPro.setSelectedLocRegions(
+                                          'All', context);
+                                    },
+                                    child: Container(
+                                        height: 50,
+                                        width: 50,
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          border: Border.all(color: grey),
+                                          shape: BoxShape.circle,
                                         ),
-                                      )),
-                                ),
+                                        child: const Center(
+                                          child: Icon(
+                                            Icons.replay,
+                                            size: 30,
+                                            color: black0000,
+                                          ),
+                                        )),
+                                  );
+                                }),
                                 const SizedBox(width: 15),
 
                                 // Download Button
                                 InkWell(
-                                  onTap: (){
-                                    adminController.downloadFilteredEnquiriesAsExcel();
+                                  onTap: () {
+                                    adminController
+                                        .downloadFilteredEnquiriesAsExcel();
                                   },
                                   child: Container(
                                     height: 50,
                                     // width: 200,
                                     padding: EdgeInsets.symmetric(
                                         horizontal:
-                                        MediaQuery
-                                            .of(context)
-                                            .size
-                                            .width / 106.6),
+                                            MediaQuery.of(context).size.width /
+                                                106.6),
                                     decoration: BoxDecoration(
                                       color: blue3F9D,
                                       borderRadius: BorderRadius.circular(30),
@@ -512,7 +541,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                       ],
                                     ),
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         Image.asset(
                                           "assets/images/excel icon.png",
@@ -538,22 +568,21 @@ class NewEnquiresForAdmin extends StatelessWidget {
                               ],
                             ),
                           ),
-
                         ],
                       ),
                     ),
                     sizedBoxHT10,
                     Consumer<AdminWebProvider>(
-                        builder: (context2,adWebPro,_) {
-                          return Expanded(
-                            child: SingleChildScrollView(
-                              child: Center(
-                                child:allContent(context,adWebPro.selectedCityRegion),
-                              ),
-                            ),
-                          );
-                        }
-                    ),
+                        builder: (context2, adWebPro, _) {
+                      return Expanded(
+                        child: SingleChildScrollView(
+                          child: Center(
+                            child: allContent(
+                                context, adWebPro.selectedCityRegion),
+                          ),
+                        ),
+                      );
+                    }),
                     // Expanded(
                     //   child: SingleChildScrollView(
                     //     child: Center(
@@ -565,22 +594,19 @@ class NewEnquiresForAdmin extends StatelessWidget {
                     //     ),
                     //   ),
                     // ),
-
-
                   ],
                 ),
               ),
             ),
           ),
           sizedBoxHT3,
-          Consumer<AdminWebProvider>(
-            builder: (context,adWebPro,_) {
-              return adWebPro.filteradminEnquiriesList.isNotEmpty?Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: _buildPagination(context)
-              ):const SizedBox();
-            }
-          ),
+          Consumer<AdminWebProvider>(builder: (context, adWebPro, _) {
+            return adWebPro.filteradminEnquiriesList.isNotEmpty
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: _buildPagination(context))
+                : const SizedBox();
+          }),
         ],
       ),
     );
@@ -612,14 +638,17 @@ class NewEnquiresForAdmin extends StatelessWidget {
   Widget _buildPagination(BuildContext context) {
     return Consumer<PaginationProvider>(
       builder: (context, paginationProvider, child) {
-        final adminController = Provider.of<AdminWebProvider>(context);
+        final adminController = Provider.of<AdminWebProvider>(context,listen: false);
         final int totalItems = adminController.enquiryDocCount ?? 0;
         final int itemsPerPage = adminController.enquiryPageSize ?? 10;
-        final int totalPages = totalItems > 0 ? (totalItems / itemsPerPage).ceil() : 1;
-        final int currentPageIndex = adminController.enquiryCurrentPageIndex ?? 0;
+        final int totalPages =
+            totalItems > 0 ? (totalItems / itemsPerPage).ceil() : 1;
+        final int currentPageIndex =
+            adminController.enquiryCurrentPageIndex ?? 0;
         final int currentPageNumber = currentPageIndex + 1;
 
-        print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPageNumber');
+        print(
+            'Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPageNumber');
 
         return Container(
           constraints: BoxConstraints(
@@ -634,23 +663,34 @@ class NewEnquiresForAdmin extends StatelessWidget {
                   icon: Icons.chevron_left,
                   onPressed: currentPageIndex > 0
                       ? () {
-                    print('Previous button pressed, currentPage: $currentPageNumber');
-                    adminController.fetchEnquiriesAtPageAlgolia(
-                      currentPageIndex - 1,
-                        queryText: adminController.searchController.text,
-                        fromDate: adminController.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
-                        toDate: adminController.toEnquiryDate ?? DateTime.now(),
-                        regionQuery: adminController.selectedCityRegion,
-                        statusQuery:'SAVED'
-                    );
-                  }
+                          print(
+                              'Previous button pressed, currentPage: $currentPageNumber');
+                          adminController.fetchEnquiriesAtPageAlgolia(
+                            currentPageIndex - 1,
+                            queryText: adminController.searchController.text,
+                            fromDate: adminController.fromEnquiryDate ??
+                                DateTime.now().subtract(Duration(
+                                    hours: DateTime.now().hour,
+                                    minutes: DateTime.now().minute,
+                                    seconds: DateTime.now().second)),
+                            toDate:
+                                adminController.toEnquiryDate ?? DateTime.now(),
+                            regionQuery: adminController.selectedCityRegion,
+                            statusQuery: 'SAVED',
+                            routeQuery: adminController.selectedRoute,
+                            addedByType: adminController.selectedEnquiryBy,
+                            salesExecutive: adminController.selectedExecutive,
+                          );
+                        }
                       : null,
                 ),
                 ...List.generate(
                   totalPages > 5 ? 5 : totalPages,
-                      (index) {
-                    int startPage = currentPageNumber > 3 ? currentPageNumber - 2 : 1;
-                    if (startPage + 4 > totalPages) startPage = (totalPages - 4).clamp(1, totalPages);
+                  (index) {
+                    int startPage =
+                        currentPageNumber > 3 ? currentPageNumber - 2 : 1;
+                    if (startPage + 4 > totalPages)
+                      startPage = (totalPages - 4).clamp(1, totalPages);
                     final pageNumber = startPage + index;
                     return _buildPageButton(
                       text: pageNumber.toString(),
@@ -659,11 +699,19 @@ class NewEnquiresForAdmin extends StatelessWidget {
                         print('Selecting page: $pageNumber');
                         adminController.fetchEnquiriesAtPageAlgolia(
                           pageNumber - 1,
-                            queryText: adminController.searchController.text,
-                            fromDate: adminController.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
-                            toDate: adminController.toEnquiryDate ?? DateTime.now(),
-                            regionQuery: adminController.selectedCityRegion,
-                            statusQuery:'SAVED'
+                          queryText: adminController.searchController.text,
+                          fromDate: adminController.fromEnquiryDate ??
+                              DateTime.now().subtract(Duration(
+                                  hours: DateTime.now().hour,
+                                  minutes: DateTime.now().minute,
+                                  seconds: DateTime.now().second)),
+                          toDate:
+                              adminController.toEnquiryDate ?? DateTime.now(),
+                          regionQuery: adminController.selectedCityRegion,
+                          statusQuery: 'SAVED',
+                          routeQuery: adminController.selectedRoute,
+                          addedByType: adminController.selectedEnquiryBy,
+                          salesExecutive: adminController.selectedExecutive,
                         );
                       },
                     );
@@ -673,16 +721,23 @@ class NewEnquiresForAdmin extends StatelessWidget {
                   icon: Icons.chevron_right,
                   onPressed: currentPageIndex < totalPages - 1
                       ? () {
-                    print('Next button pressed, currentPage: $currentPageNumber, totalPages: $totalPages');
-                    adminController.fetchEnquiriesAtPageAlgolia(
-                      currentPageIndex + 1,
-                        queryText: adminController.searchController.text,
-                        fromDate: adminController.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
-                        toDate: adminController.toEnquiryDate ?? DateTime.now(),
-                        regionQuery: adminController.selectedCityRegion,
-                        statusQuery:'SAVED'
-                    );
-                  }
+                          adminController.fetchEnquiriesAtPageAlgolia(
+                            currentPageIndex + 1,
+                            queryText: adminController.searchController.text,
+                            fromDate: adminController.fromEnquiryDate ??
+                                DateTime.now().subtract(Duration(
+                                    hours: DateTime.now().hour,
+                                    minutes: DateTime.now().minute,
+                                    seconds: DateTime.now().second)),
+                            toDate:
+                                adminController.toEnquiryDate ?? DateTime.now(),
+                            regionQuery: adminController.selectedCityRegion,
+                            statusQuery: 'SAVED',
+                            routeQuery: adminController.selectedRoute,
+                            addedByType: adminController.selectedEnquiryBy,
+                            salesExecutive: adminController.selectedExecutive,
+                          );
+                        }
                       : null,
                 ),
               ],
@@ -715,16 +770,16 @@ class NewEnquiresForAdmin extends StatelessWidget {
           child: Center(
             child: text != null
                 ? Text_Widget(
-              text: text,
-              fontSize: 16,
-              fontweight: FontWeight.w500,
-              color: isSelected ? whiteFFFF : black1111,
-            )
+                    text: text,
+                    fontSize: 16,
+                    fontweight: FontWeight.w500,
+                    color: isSelected ? whiteFFFF : black1111,
+                  )
                 : Icon(
-              icon,
-              color: isSelected ? whiteFFFF : black1111,
-              size: 24,
-            ),
+                    icon,
+                    color: isSelected ? whiteFFFF : black1111,
+                    size: 24,
+                  ),
           ),
         ),
       ),

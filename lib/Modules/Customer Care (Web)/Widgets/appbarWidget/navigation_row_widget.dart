@@ -86,7 +86,11 @@ class NavigationRowWidget extends StatelessWidget {
                 scale: 3,
                 color: Colors.white,
               ):SizedBox(),
-
+              from == 'home'? SizedBox(
+                width: MediaQuery.of(context).size.width * 0.18,
+              ): SizedBox(
+                // width: MediaQuery.of(context).size.width * 0.10,
+              ),
               // Navigation Items
               Expanded(
                 child: Row(
@@ -281,7 +285,7 @@ class NavigationRowWidget extends StatelessWidget {
       itemColor = Colors.white;
     } else if (from == 'Table') {
       // Table: blue if selected, grey if unselected
-      itemColor = isSelected ? Colors.blue : Colors.grey;
+      itemColor = isSelected ? blue3598 : Colors.grey;
     } else {
       // Default fallback
       itemColor = isSelected ? selectedItemColor : unselectedItemColor;

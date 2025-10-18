@@ -28,10 +28,10 @@ class SidebarForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
-    final authProvider = Provider.of<AuthProviderForAdmin>(context);
-    final adminProvider = Provider.of<AdminProvider>(context);
-    final adminWebProvider = Provider.of<AdminWebProvider>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context,listen: false);
+    final authProvider = Provider.of<AuthProviderForAdmin>(context,listen: false);
+    final adminProvider = Provider.of<AdminProvider>(context,listen: false);
+    final adminWebProvider = Provider.of<AdminWebProvider>(context,listen: false);
     bool _isTapped = false;
     return Container(
       height: double.infinity,
@@ -85,12 +85,9 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 0,
               onTap: () {
                 sidebarProvider.setSelectedIndex(0);
+                adminProvider.setSelectedLocRegions('All', context);
                 if (!adminWebProvider.isLoadingEnquiries) {
-                  adminWebProvider.fetchInitialEnquiriesAlgolia(
-                      fromDate: adminWebProvider.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
-                      toDate: adminWebProvider.toEnquiryDate ?? DateTime.now(),
-                      statusQuery:'SAVED'
-                  );
+                  adminWebProvider.refresh();
                 }
               },
             ),
@@ -100,7 +97,9 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () {
                 sidebarProvider.setSelectedIndex(1);
-                adminProvider.fetchAllPhoneOrdersForAdmin();
+                adminProvider.fetchAllRegions();
+                // adminProvider.fetchAllPhoneOrdersForAdmin();
+                adminProvider.fetchInitialPhoneOrdersAlgolia();
                 adminProvider.fetchAdminRoutes();
               },
             ),
@@ -392,12 +391,9 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 0,
               onTap: () {
                 sidebarProvider.setSelectedIndex(0);
+                adminProvider.setSelectedLocRegions('All', context);
                 if (!adminWebProvider.isLoadingEnquiries) {
-                  adminWebProvider.fetchInitialEnquiriesAlgolia(
-                      fromDate: adminWebProvider.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
-                      toDate: adminWebProvider.toEnquiryDate ?? DateTime.now(),
-                      statusQuery:'SAVED'
-                  );
+                  adminWebProvider.refresh();
                 }
               },
             ),
@@ -406,7 +402,9 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () {
                 sidebarProvider.setSelectedIndex(1);
-                adminProvider.fetchAllPhoneOrdersForAdmin();
+                adminProvider.fetchAllRegions();
+                // adminProvider.fetchAllPhoneOrdersForAdmin();
+                adminProvider.fetchInitialPhoneOrdersAlgolia();
                 adminProvider.fetchAdminRoutes();
               },
             ),

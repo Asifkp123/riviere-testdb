@@ -52,7 +52,8 @@ class CustomerScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Align(
-                alignment: AlignmentGeometry.bottomCenter,
+                // alignment: AlignmentGeometry.bottomCenter,
+                alignment: Alignment.bottomCenter,
                 child: Consumer<AdminProvider>(builder: (context, va, child) {
                   return Padding(
                       padding: const EdgeInsets.all(16),

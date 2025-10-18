@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 
-Widget buildRouteHeader() {
+Widget buildRouteHeader(String routeNo) {
   return Row(
     children: [
       Container(
@@ -18,25 +18,24 @@ Widget buildRouteHeader() {
           color: const Color(0xFF008ED0),
         ),
       ),
-
       const SizedBox(width: 10),
-      const Column(
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Route 102',
-            style: TextStyle(
+            'Route $routeNo',
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: Color(0xFF111111),
             ),
           ),
-
         ],
       ),
     ],
   );
 }
+
 
 Widget buildDaysHeader() {
   return Padding(

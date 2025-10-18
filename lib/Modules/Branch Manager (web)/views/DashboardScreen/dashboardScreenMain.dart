@@ -133,6 +133,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       case 0:
         break;
       case 2:
+        bmSalesProvider.fetchRegionWiseAll();
         break;
       case 3:
         branchController.updateSelectedSalesIndex(0);

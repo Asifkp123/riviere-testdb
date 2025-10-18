@@ -181,10 +181,10 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
 
       case 5:
         if (adminProvider.showAddProduct == true) {
-          return AddProductScreen(
+          return ProductScreen(
             addedBy: widget.addedByName,
-            addedbyNum: widget.addedByPhone,
-            addedById: widget.addedById,
+            addedByid: widget.addedById,
+            addedBynum: widget.addedByPhone,
           );
         }
         return sections[5];

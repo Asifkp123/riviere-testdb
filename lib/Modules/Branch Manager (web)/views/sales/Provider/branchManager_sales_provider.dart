@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../../Models/productModel.dart';
 import '../Sales Executives/models/BranchExecutiveModel.dart';
 import '../Sales Men/models/BranchSalesManModel.dart';
 import '../Sales Men/models/NewCustomerModel.dart';
@@ -730,6 +731,51 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     bmSalesExcecutiveData=data;
     notifyListeners();
   }
+
+
+  List<RouteDataModel> branchRoutesList=[];
+  List<RouteDataModel> filterBranchRoutesList=[];
+  Future<void> fetchRegionWiseAll() async {
+    branchRoutesList.clear();
+    filterBranchRoutesList.clear();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('regionId') ?? '';
+    if (regionID.isEmpty) {
+      print("No region selected, no routes to display");
+      return;
+    }
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_ID", isEqualTo: regionID)
+          .get();
+
+      branchRoutesList.clear();
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc.data()["ROUTE_NO"];
+        branchRoutesList.add(RouteDataModel(doc.id,routeNo));
+      }
+      filterBranchRoutesList=branchRoutesList;
+      print("Routes for region $regionID: ${branchRoutesList.length}");
+      notifyListeners(); // Update the UI
+    } catch (e) {
+      print("Error fetching routes for region $regionID: $e");
+    }
+  }
+
+  void searchBranchRoutes(String query) {
+    if (query.isEmpty) {
+      filterBranchRoutesList = List.from(branchRoutesList);
+    } else {
+      filterBranchRoutesList = branchRoutesList
+          .where((route) =>
+      route.routeNo.toLowerCase().contains(query.toLowerCase()) ||
+          route.id.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    }
+    notifyListeners();
+  }
+
 
 
 }
