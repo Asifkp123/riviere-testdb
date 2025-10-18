@@ -154,7 +154,7 @@ class LeftSidebar extends StatelessWidget {
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
           width: provider.isCollapsed ? 100 : 250,
-          color: Colors.white,
+          color: Colors.black,
           child: Column(
             children: [
               // Header
@@ -194,7 +194,7 @@ class LeftSidebar extends StatelessWidget {
                               }
 
                             },
-                              child: Icon(Icons.arrow_back, color: Colors.grey[700], size: 20)),
+                              child: Icon(Icons.arrow_back, color: Colors.white, size: 20)),
                       ),
                     ),
                     
@@ -216,7 +216,7 @@ class LeftSidebar extends StatelessWidget {
                             : Text(
                                 'Pending Task',
                                 style: GoogleFonts.poppins(
-                                  color: Colors.grey[800],
+                                  color:Colors.white,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -276,10 +276,10 @@ class LeftSidebar extends StatelessWidget {
                     Container(
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color: Colors.grey[300]!,
+                          color: Colors.black!,
                           width: 1,
                         ),
-borderRadius: BorderRadius.circular(8
+                          borderRadius: BorderRadius.circular(8
                         ),
                       ),
 
@@ -471,7 +471,7 @@ borderRadius: BorderRadius.circular(8
                   icon,
                   width: 20,
                   height: 20,
-                  color: isSelected ? Colors.white : Colors.grey[600],
+                  color: isSelected ? Colors.white : Colors.white,
                 ),
                 
                 // Spacing
@@ -489,7 +489,7 @@ borderRadius: BorderRadius.circular(8
                       child: Text(
                         title,
                         style: GoogleFonts.poppins(
-                          color: isSelected ? Colors.white : Colors.grey[800],
+                          color: isSelected ? Colors.white : Colors.white,
                           fontSize: 13,
                           fontWeight: isSelected ? FontWeight.w400 : FontWeight.normal,
                         ),
@@ -509,17 +509,17 @@ borderRadius: BorderRadius.circular(8
                     vertical: provider.isCollapsed ? 1 : 2,
                   ),
                   decoration: BoxDecoration(
-                    color: isSelected ? Colors.white : Colors.red[50],
+                    color: isSelected ? Colors.grey : Colors.grey,
                     borderRadius: BorderRadius.circular(provider.isCollapsed ? 8 : 10),
-                    border: Border.all(
-                      color: isSelected ? Colors.red[300]! : Colors.red[200]!,
-                      width: 1,
-                    ),
+                    // border: Border.all(
+                    //   color: isSelected ? Colors.red[300]! : Colors.red[200]!,
+                    //   width: 1,
+                    // ),
                   ),
                   child: Text(
                     count.toString(),
                     style: GoogleFonts.poppins(
-                      color: Colors.red[600],
+                      color: Colors.white,
                       fontSize: provider.isCollapsed ? 10 : 11,
                       fontWeight: FontWeight.bold,
                     ),
