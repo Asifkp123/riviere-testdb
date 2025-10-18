@@ -60,7 +60,7 @@ class AdminProvider with ChangeNotifier {
     getProductsPriceByCategory();
     getComplaintCategory();
     getAllOffers();
-    getNotification();
+    // getNotification();
     getJobRollForAdmin();
     fetchRegions();
     getRouteDetails();
@@ -8512,9 +8512,10 @@ bool productLoading=false;
   TextEditingController notificationDescriptionController =
       TextEditingController();
 
-  void addNotification(BuildContext context) {
+  void addNotification(BuildContext context) async {
     String notificationId = DateTime.now().millisecondsSinceEpoch.toString();
 
+    // Get region IDs based on selected region names
     List<String> selectedRegionIdsForNotification = [];
     for (String regionName in _selectedNotificationRegions) {
       for (RegionModel region in regionModelList) {
@@ -8525,37 +8526,60 @@ bool productLoading=false;
       }
     }
 
-    // Get route IDs
-    List<String> selectedRouteIdForNotification = [];
+    // Get route IDs based on selected route numbers
+    List<String> selectedRouteIdsForNotification = [];
     for (String routeNo in _selectedNotificationRoutes) {
       for (RouteDetails route in routeDetailsList) {
         if (route.routeNo == routeNo) {
-          selectedRouteIdForNotification.add(route.routeId);
+          selectedRouteIdsForNotification.add(route.routeId);
           break;
         }
       }
     }
 
+    // Prepare notification data for Firestore
     Map<String, dynamic> addNotifications = {
       "NOTIFICATION_ADDED_BY": "ADMIN",
       "NOTIFICATION_ADDED_TIME": DateTime.now(),
       "NOTIFICATION_ID": notificationId,
-      "NOTIFICATION_ROUTES_ID": selectedRouteIdForNotification,
-      "NOTIFICATION_REGION_ID":
-          selectedRegionIdsForNotification, // Changed to list
+      "NOTIFICATION_ROUTES_ID": selectedRouteIdsForNotification,
+      "NOTIFICATION_REGION_ID": selectedRegionIdsForNotification,
       "NOTIFICATION_REGION": _selectedNotificationRegions,
       "NOTIFICATION_JOB_ROLE": _selectedJobRoleNotification,
       "NOTIFICATION_ROUTES": _selectedNotificationRoutes,
       "NOTIFICATION_TITLE": notificationTitleController.text.trim(),
       "NOTIFICATION_DESCRIPTION": notificationDescriptionController.text.trim(),
-      "VIEWED_BY": null,
+      "VIEWED_BY": [],
     };
 
-    db
+    // Create NotificationClass instance
+    String formattedTime = DateTime.now().toString(); // You can format this as needed
+    NotificationClass newNotification = NotificationClass(
+      notificationId,
+      notificationTitleController.text.trim(),
+      notificationDescriptionController.text.trim(),
+      "ADMIN",
+      formattedTime,
+      _selectedJobRoleNotification,
+      selectedRegionIdsForNotification,
+      _selectedNotificationRegions,
+      selectedRouteIdsForNotification,
+      _selectedNotificationRoutes,
+    );
+
+    // Update local lists
+    notificationList.insert(0, newNotification);
+    _filteredStaffListForNotification.insert(0, newNotification);
+
+    // Upload to Firestore
+    await db
         .collection("NOTIFICATIONS")
         .doc(notificationId)
         .set(addNotifications, SetOptions(merge: true));
-    getNotification();
+
+    // Refresh notifications
+    await getNotification(isInitialLoad: true);
+
     notifyListeners();
   }
 
@@ -8564,65 +8588,98 @@ bool productLoading=false;
   List<NotificationClass> notificationList = [];
   List<NotificationClass> _filteredStaffListForNotification = [];
 
-  Future<void> getNotification() async {
-    var datas = await db
-        .collection("NOTIFICATIONS")
-        .where("NOTIFICATION_ADDED_BY", isEqualTo: "ADMIN")
-        .get();
-    print("Total documents fetched: ${datas.docs.length}");
+  DocumentSnapshot? _lastDocument;
+  bool _hasMore = true;
 
-    if (datas.docs.isNotEmpty) {
-      notificationList.clear();
+  bool get hasMore => _hasMore;
+
+  int limit = 20;
+
+// FIXED getNotification method with proper pagination
+  Future<void> getNotification({bool isInitialLoad = false}) async {
+    // Prevent duplicate calls
+    if (_isLoading || !_hasMore) return;
+
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      if (isInitialLoad) {
+        notificationList.clear();
+        filteredStaffListForNotification.clear();
+        _lastDocument = null;
+        _hasMore = true;
+      }
+
+      Query query = db
+          .collection("NOTIFICATIONS")
+          .where("NOTIFICATION_ADDED_BY", isEqualTo: "ADMIN")
+          .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
+          .limit(limit);
+
+      if (_lastDocument != null) {
+        query = query.startAfterDocument(_lastDocument!);
+      }
+
+      QuerySnapshot datas = await query.get();
+      print("Fetched ${datas.docs.length} new notifications");
+
+      if (datas.docs.isEmpty) {
+        _hasMore = false;
+        _isLoading = false;
+        notifyListeners();
+        return;
+      }
+
+      _lastDocument = datas.docs.last;
+
+      // Check if we got fewer docs than limit - means no more data
+      if (datas.docs.length < limit) {
+        _hasMore = false;
+      }
+
+      // Process new documents
+      List<NotificationClass> newNotifications = [];
       for (var element in datas.docs) {
-        Map<String, dynamic> map = element.data();
+        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
         List<String> routesNameForNotification = [];
         List<String> routeIdsForNotification = [];
         List<String> regionNameForNotification = [];
         List<String> regionIdsForNotification = [];
 
-        // Extract NOTIFICATION_ROUTES
         if (map["NOTIFICATION_ROUTES"] is List) {
-          routesNameForNotification =
-              List<String>.from(map["NOTIFICATION_ROUTES"]);
+          routesNameForNotification = List<String>.from(map["NOTIFICATION_ROUTES"]);
         } else if (map["NOTIFICATION_ROUTES"] != null) {
           routesNameForNotification = [map["NOTIFICATION_ROUTES"].toString()];
         }
 
-        // Extract NOTIFICATION_ROUTES_ID
         if (map["NOTIFICATION_ROUTES_ID"] is List) {
-          routeIdsForNotification =
-              List<String>.from(map["NOTIFICATION_ROUTES_ID"]);
+          routeIdsForNotification = List<String>.from(map["NOTIFICATION_ROUTES_ID"]);
         } else if (map["NOTIFICATION_ROUTES_ID"] != null) {
           routeIdsForNotification = [map["NOTIFICATION_ROUTES_ID"].toString()];
         }
 
-        // Extract NOTIFICATION_REGION
         if (map["NOTIFICATION_REGION"] is List) {
-          regionNameForNotification =
-              List<String>.from(map["NOTIFICATION_REGION"]);
+          regionNameForNotification = List<String>.from(map["NOTIFICATION_REGION"]);
         } else if (map["NOTIFICATION_REGION"] != null) {
           regionNameForNotification = [map["NOTIFICATION_REGION"].toString()];
         }
 
-        // Extract NOTIFICATION_REGION_ID
         if (map["NOTIFICATION_REGION_ID"] is List) {
-          regionIdsForNotification =
-              List<String>.from(map["NOTIFICATION_REGION_ID"]);
+          regionIdsForNotification = List<String>.from(map["NOTIFICATION_REGION_ID"]);
         } else if (map["NOTIFICATION_REGION_ID"] != null) {
           regionIdsForNotification = [map["NOTIFICATION_REGION_ID"].toString()];
         }
 
         String formattedTime = "";
         if (map["NOTIFICATION_ADDED_TIME"] != null) {
-          Timestamp? timestamp = map["NOTIFICATION_ADDED_TIME"];
-          if (timestamp != null) {
-            DateTime dateTime = timestamp.toDate();
-            formattedTime = DateFormat("dd-MM-yyyy hh:mm a")
-                .format(dateTime); // Format DateTime
-          }
+          Timestamp timestamp = map["NOTIFICATION_ADDED_TIME"];
+          DateTime dateTime = timestamp.toDate();
+          formattedTime = DateFormat("dd-MM-yyyy hh:mm a").format(dateTime);
         }
-        notificationList.add(NotificationClass(
+
+        newNotifications.add(NotificationClass(
           map["NOTIFICATION_ID"] ?? '',
           map["NOTIFICATION_TITLE"] ?? '',
           map["NOTIFICATION_DESCRIPTION"] ?? '',
@@ -8635,9 +8692,18 @@ bool productLoading=false;
           routesNameForNotification,
         ));
       }
-      _filteredStaffListForNotification = List.from(notificationList);
-      print(
-          _filteredStaffListForNotification.length.toString() + "kjdfhkdfjnk");
+
+      // Add new notifications to list
+      notificationList.addAll(newNotifications);
+
+      // Only update filtered list if needed (apply your filters here)
+      _filteredStaffListForNotification.addAll(newNotifications);
+
+    } catch (e) {
+      print("Error loading notifications: $e");
+      _hasMore = false;
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }
@@ -8799,14 +8865,14 @@ bool productLoading=false;
       "NOTIFICATION_ADDED_TIME": DateTime.now(),
       "NOTIFICATION_ID": notificationId,
       "NOTIFICATION_ROUTES_ID": selectedRouteIdForNotification,
-      "NOTIFICATION_REGION_ID":
-          selectedRegionIdsForNotification, // Changed to list
+      "NOTIFICATION_REGION_ID": selectedRegionIdsForNotification,
       "NOTIFICATION_REGION": _selectedNotificationRegions,
       "NOTIFICATION_JOB_ROLE": _selectedJobRoleNotification,
       "NOTIFICATION_ROUTES": _selectedNotificationRoutes,
       "NOTIFICATION_TITLE": notificationTitleController.text.trim(),
       "NOTIFICATION_DESCRIPTION": notificationDescriptionController.text.trim(),
     };
+
     Future.microtask(() {
       db
           .collection("NOTIFICATIONS")
@@ -8814,7 +8880,7 @@ bool productLoading=false;
           .set(addNotifications, SetOptions(merge: true));
     });
 
-    // Log Collection,
+    // Log Collection
     String logId = DateTime.now().millisecondsSinceEpoch.toString();
     db
         .collection("NOTIFICATIONS")
@@ -8825,12 +8891,48 @@ bool productLoading=false;
       "EDITED_BY": '',
       "EDITED_TIME": DateTime.now(),
     });
+
+    // ---- 🟢 Update local lists ----
+    String formattedTime = DateTime.now().toString();
+
+    NotificationClass updatedNotification = NotificationClass(
+      notificationId,
+      notificationTitleController.text.trim(),
+      notificationDescriptionController.text.trim(),
+      "ADMIN",
+      formattedTime,
+      _selectedJobRoleNotification,
+      selectedRegionIdsForNotification,
+      _selectedNotificationRegions,
+      selectedRouteIdForNotification,
+      _selectedNotificationRoutes,
+    );
+
+    // Update notificationList
+    int existingIndex = notificationList.indexWhere(
+            (notification) => notification.notificationId == notificationId);
+    if (existingIndex != -1) {
+      notificationList[existingIndex] = updatedNotification;
+    }
+
+    // Update filtered list if exists
+    int filteredIndex = _filteredStaffListForNotification.indexWhere(
+            (notification) => notification.notificationId == notificationId);
+    if (filteredIndex != -1) {
+      _filteredStaffListForNotification[filteredIndex] = updatedNotification;
+    }
+
     notifyListeners();
-    getNotification();
+
+    // Optionally refresh from Firestore
+    // getNotification(isInitialLoad: true);
   }
 
+  bool deleteNotiBool=false;
   Future<void> deletedNotifications(
       String notificationId, BuildContext context) async {
+    deleteNotiBool=true;
+    notifyListeners();
     var notificationData =
         await db.collection("NOTIFICATIONS").doc(notificationId).get();
 
@@ -8843,7 +8945,27 @@ bool productLoading=false;
         "DELETED_TIME": DateTime.now(),
       });
 
-      await getNotification();
+      int index= notificationList.indexWhere((item) =>
+      item.notificationId == notificationId);
+      if(index!=-1){
+        notificationList.removeWhere((item) =>
+        item.notificationId == notificationId);
+        _filteredStaffListForNotification.removeWhere((item) =>
+        item.notificationId == notificationId);
+      }
+
+      notifyListeners();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Center(child: Text("Deleted Successfully")),
+          backgroundColor: Colors.green,
+        ),
+      );
+      deleteNotiBool=false;
+      notifyListeners();
+      finish(context);
+
+      // await getNotification();
     }
   }
 
@@ -14944,7 +15066,105 @@ bool productLoading=false;
     bulkChangeList = await fetchBulkChanges(region: selectedRegion);
     notifyListeners();
   }
+///fetch customer details report
+  Future<void> fetchInitialCustomersDetailsReport({
+    String? regionQuery,
+    String? routeNumber,
+    String? customerTypeQuery,
+    String? queryText,
+  }) async {
+    isLoadingCustomers = true;
+    notifyListeners();
 
+    try {
+      final hasFilters = hasActiveDetailsFilters(
+        regionQuery: regionQuery,
+        queryText: queryText,
+
+        routeNumber: routeNumber,
+        customerTypeQuery: customerTypeQuery,
+      );
+
+      if (!hasFilters) {
+        isUsingAlgolia = false;
+        customersReportList.clear();
+        filterCustomersReportList.clear();
+        customersCurrentPageIndex = 0;
+        customersTotalPages = 0;
+        customersDocCount = 0;
+      } else {
+        isUsingAlgolia = true;
+        customersCurrentPageIndex = 0;
+
+        final results = await searchAllCustomers(
+          regionQuery: regionQuery,
+          routeNumber: routeNumber,
+          customerTypeQuery: customerTypeQuery,
+          queryText: queryText,
+
+          page: 0,
+        );
+        assignSerialNumbers(results, start: customersCurrentPageIndex * customersPageSize + 1);
+        _processFetchedDataForCustomers(results);
+
+      }
+    } catch (e, st) {
+      print("Error in fetchInitialCustomersReport: $e\n$st");
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchCustomersDetailsAtPage(
+      int pageIndex, {
+        String? regionQuery,
+        String? routeNumber,
+        String? customerTypeQuery,
+        String? queryText,
+      }) async {
+    if (!isUsingAlgolia) return;
+    if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
+
+    isLoadingCustomers = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllCustomers(
+        page: pageIndex,
+        regionQuery: regionQuery,
+        routeNumber: routeNumber,
+        customerTypeQuery: customerTypeQuery,
+        queryText: queryText,
+
+      );
+      assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
+      customersCurrentPageIndex = pageIndex;
+
+      _processFetchedDataForCustomers(results);
+    } catch (e) {
+      print("Error fetching Algolia page $pageIndex: $e");
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+
+
+  bool hasActiveDetailsFilters({
+    String? regionQuery,
+    String? queryText,
+
+    String? routeNumber,
+    String? customerTypeQuery,
+  }) {
+    return [
+      regionQuery,
+      routeNumber,
+      customerTypeQuery,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
   ///
 
   ///date filter
@@ -15603,6 +15823,7 @@ bool productLoading=false;
   void refreshCustomerReport() {
     _selectedRouteNoForReport = '';
     selectedRegionForCustomerReport = '';
+    _selectedCity = '';
     selectedCustomerStatus = '';
     selectedCustomerTypeForReport = '';
     selectedValueforreport = '';
@@ -15610,6 +15831,7 @@ bool productLoading=false;
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
     searchControllerforCustomerReport.clear();
+    searchCustomerController.clear();
     dsrbottlecontroller.clear();
     filterCustomersReportList.clear();
     customersReportList.clear();
@@ -20410,6 +20632,7 @@ bool productLoading=false;
       print('Error generating Excel: $e');
     }
   }
+
 
   void resetAllFilters(BuildContext context) async {
     searchRouteController.clear();

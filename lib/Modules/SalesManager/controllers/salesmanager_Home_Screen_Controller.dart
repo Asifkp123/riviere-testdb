@@ -11,6 +11,7 @@ import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Salesman/models/serviceAgreement_model.dart';
 import '../modalClass/cancelledDSRModelForSalemanager.dart';
 import '../modalClass/deliveryOrdelModel.dart';
+import '../modalClass/discountPriceModel.dart';
 import '../modalClass/modalClass.dart';
 import '../modalClass/serviceAgreementModelForSalesManager.dart';
 import '../modelsScreen/percentage_Model.dart';
@@ -1349,6 +1350,7 @@ String callType=taskData['CALL_TYPE']??"";
   int focRequestCount = 0;
   int newEnquiryCount = 0;
   int dSRClearenceRequestCount = 0;
+  int discountPriceCount=0;
   Future<void> fetchAllTabsCount(
     String loginid,
     String regionId,
@@ -1358,6 +1360,7 @@ String callType=taskData['CALL_TYPE']??"";
     // reset counters
     taskCount = 0;
     newEnquiryCount = 0;
+    discountPriceCount=0;
     cancelledDRSCount = 0;
     missingExcessCount = 0;
     focRequestCount = 0;
@@ -1437,6 +1440,15 @@ String callType=taskData['CALL_TYPE']??"";
         // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
         'ADDED_BY_DATE',
       ).count().get().then((r) => r.count ?? 0);
+      // 8) DISCOUNT PRICE------------------------------------------------
+      final discountPrice = applyDateRange(
+        db
+            .collection('WATER_PRICE_DISCOUNT_APPROVALS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('APPROVAL_STATUS', isEqualTo: 'PENDING'),
+        // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
+        'ADDED_BY_DATE',
+      ).count().get().then((r) => r.count ?? 0);
 
       // ------------------------------------------------------------------
       // Fire all in parallel and destructure the record
@@ -1449,6 +1461,7 @@ String callType=taskData['CALL_TYPE']??"";
         enquiry,
         dsr,
         sa,
+        dp,
       ) = await (
         taskFuture,
         cancelledFuture,
@@ -1457,6 +1470,7 @@ String callType=taskData['CALL_TYPE']??"";
         enquiryFuture,
         dsrFuture,
         saFuture,
+      discountPrice
       ).wait; // Dart 3 syntax; same as Future.wait([...])
 
       taskCount = task;
@@ -1466,6 +1480,7 @@ String callType=taskData['CALL_TYPE']??"";
       newEnquiryCount = enquiry;
       dSRClearenceRequestCount = dsr;
       serviceAgreementCount = sa;
+      discountPriceCount=dp;
 
       notifyListeners();
     } catch (e, st) {
@@ -2518,5 +2533,94 @@ isNeedCheckBox(bool value){
     notifyListeners();
   }
 
+  List<DiscountPriceModel> discountPriceDataList = [];
+
+  Future<void> fetchDiscountPrice(String status, DateTime startDate, DateTime endDate) async {
+    try {
+      // Clear existing data
+      discountPriceDataList.clear();
+
+      final collectionRef = db.collection("WATER_PRICE_DISCOUNT_APPROVALS");
+
+      String dateField;
+      if (status == "PENDING") {
+        dateField = "ADDED_BY_DATE";
+      } else if (status == "APPROVED") {
+        dateField = "APPROVED_DATE";
+      } else {
+        dateField = "REJECTED_DATE";
+      }
+
+      // Perform Firestore query
+      final discountQuery = await collectionRef
+          .where("APPROVAL_STATUS", isEqualTo: status)
+          .where(dateField, isGreaterThanOrEqualTo: startDate)
+          .where(dateField, isLessThanOrEqualTo: endDate)
+          .get();
+
+      discountPriceDataList = discountQuery.docs
+          .map((doc) => DiscountPriceModel.fromMap(doc.data()))
+          .toList();
+print("discountPriceDataList ${discountPriceDataList.length}");
+      notifyListeners();
+    } catch (e) {
+      print("❌ Error fetching discount price data: $e");
+    }
+  }
+
+
+approveDiscountPrice(String discountPrice,String itemId,) async {
+  discountPriceDataList.removeWhere((e)=>e.enquiryId==itemId);
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? userId = prefs.getString('userId');
+  String? userName = prefs.getString('userName');
+  String? userPhone = prefs.getString('phoneNumber');
+    double price=double.tryParse(discountPrice)??0;
+    db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(itemId).
+    set({
+      "APPROVED_PRICE":price,
+      "APPROVAL_STATUS":'APPROVED',
+      "APPROVED_BY":userName,
+      "APPROVED_BY_PHONE":userPhone,
+      "APPROVED_BY_ID":userId,
+      "APPROVED_DATE": FieldValue.serverTimestamp(),
+    },SetOptions(merge: true));
+  db.collection("ENQUIRIES").doc(itemId).set({"CUSTOMER_PRICE":price,
+    "APPROVED_PRICE":price},SetOptions(merge: true));
+
+  notifyListeners();
+}
+rejectDiscountPrice(String discountPrice,String itemId,) async {
+  discountPriceDataList.removeWhere((e)=>e.enquiryId==itemId);
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  String? userId = prefs.getString('userId');
+  String? userName = prefs.getString('userName');
+  String? userPhone = prefs.getString('phoneNumber');
+    db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(itemId).
+    set({
+      "APPROVAL_STATUS":'REJECTED',
+      "REJECTED_BY":userName,
+      "REJECTED_BY_PHONE":userPhone,
+      "REJECTED_BY_ID":userId,
+      "REJECTED_DATE": FieldValue.serverTimestamp(),
+    },SetOptions(merge: true));
+
+  notifyListeners();
+}
+
+  String dpFromDate="";
+  DateTime? dpFromDateTime=DateTime.now();
+  DateTime? dpToDateTime=DateTime.now();
+  String dpToDate="";
+  setDpFromDate(DateTime date){
+    dpToDate="";
+    dpFromDateTime=date;
+    dpFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  setDpTODate(DateTime date){
+    dpToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
 
 }

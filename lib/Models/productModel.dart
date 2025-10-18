@@ -358,3 +358,9 @@ class SalesExecutiveDetailModel {
       this.staffPhone,
       );
 }
+
+class RouteDataModel{
+  String id;
+  String routeNo;
+  RouteDataModel(this.id,this.routeNo);
+}

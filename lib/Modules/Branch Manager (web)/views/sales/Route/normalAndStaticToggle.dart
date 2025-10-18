@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/staticViewList.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -71,68 +72,76 @@ class NormalAndStatic extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Flexible(
-                                  child: SizedBox(
-                                      child: CustomToggleMissingExcess(
-                                    categories: const [
-                                      'Normal View',
-                                      'Static View'
-                                    ],
-                                    selectedCategory: selectedCategory,
-                                    selectedContainerColor:
-                                        blueECFF, // Your color constant
-                                    onCategorySelected: (category) {
-                                      branchValue
-                                          .setSelectedCategoryForNormalAndExcess(
-                                              category);
-                                    },
-                                    onToggleIndexChanged: (index) {
-                                      // Handle index change if needed
-                                      branchValue
-                                          .setPageIndexForNormalExcess(index);
-                                    },
-                                  )),
-                                ),
+                                // Flexible(
+                                //   child: SizedBox(
+                                //       child: CustomToggleMissingExcess(
+                                //     categories: const [
+                                //       'Normal View',
+                                //       'Static View'
+                                //     ],
+                                //     selectedCategory: selectedCategory,
+                                //     selectedContainerColor:
+                                //         blueECFF, // Your color constant
+                                //     onCategorySelected: (category) {
+                                //       branchValue
+                                //           .setSelectedCategoryForNormalAndExcess(
+                                //               category);
+                                //     },
+                                //     onToggleIndexChanged: (index) {
+                                //       // Handle index change if needed
+                                //       branchValue
+                                //           .setPageIndexForNormalExcess(index);
+                                //     },
+                                //   )),
+                                // ),
                                 sizedBoxWT30,
                                 Flexible(
-                                  child: Container(
-                                    height: 48,
-                                    decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(17),
-                                      border: Border.all(
-                                          color: Color(0xFF9B9B9B)
-                                              .withOpacity(0.23)),
-                                    ),
-                                    child: TextField(
-                                      decoration: InputDecoration(
-                                        prefixIcon: Icon(Icons.search,
-                                            color: grey9B9B, size: 20),
-                                        hintText: "Search Route",
-                                        hintStyle: TextStyle(
-                                            color: grey9B9B, fontSize: 16),
-                                        filled: true,
-                                        fillColor: Colors.transparent,
-                                        contentPadding:
-                                            const EdgeInsets.symmetric(
-                                                vertical: 0, horizontal: 16),
-                                        alignLabelWithHint: true,
-                                        border: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(30),
-                                          borderSide: BorderSide.none,
+                                  child: Consumer<BranchManagerSalesProvider>(
+                                    builder: (context,data,child) {
+                                      return Container(
+                                        height: 48,
+                                        decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(17),
+                                          border: Border.all(
+                                              color: Color(0xFF9B9B9B)
+                                                  .withOpacity(0.23)),
                                         ),
-                                      ),
-                                    ),
+                                        child: TextField(
+                                          onChanged: (txt){
+                                            data.searchBranchRoutes(txt);
+                                          },
+                                          decoration: InputDecoration(
+                                            prefixIcon: Icon(Icons.search,
+                                                color: grey9B9B, size: 20),
+                                            hintText: "Search Route",
+                                            hintStyle: TextStyle(
+                                                color: grey9B9B, fontSize: 16),
+                                            filled: true,
+                                            fillColor: Colors.transparent,
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
+                                                    vertical: 0, horizontal: 16),
+                                            alignLabelWithHint: true,
+                                            border: OutlineInputBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(30),
+                                              borderSide: BorderSide.none,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }
                                   ),
                                 ),
                               ],
                             ),
                             sizedBoxHT15,
-                            branchValue.selectedCategoryForNormalExcess ==
-                                    "Normal View"
-                                ? normalViewList(context, branchValue)
-                                : staticList(context, allRows, allDays),
+                            normalViewList(context, branchValue)
+                            // branchValue.selectedCategoryForNormalExcess ==
+                            //         "Normal View"
+                            //     ? normalViewList(context, branchValue)
+                            //     : staticList(context, allRows, allDays),
                           ],
                         ),
                       ),

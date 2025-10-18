@@ -161,7 +161,7 @@ class Editnotificationscreen extends StatelessWidget {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content:
-                                  Text("Notification Updated successfully!"),
+                                  Center(child: Text("Notification Updated successfully!")),
                               backgroundColor: Colors.green,
                             ),
                           );
