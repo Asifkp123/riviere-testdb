@@ -573,7 +573,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                             ),
                                             sizedBoxWT5,
                                             Text_Widget(
-                                              text: "Activities Demo",
+                                              text: "Activities",
                                               fontSize: font14,
                                               fontweight: wt700,
                                               color: black0000,
@@ -713,7 +713,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                         ),
                                                         sizedBoxWT5,
                                                         Text_Widget(
-                                                          text: "Pending Task Demo",
+                                                          text: "Pending Task",
                                                           fontSize: font14,
                                                           fontweight: wt700,
                                                           color: black0000,

@@ -11487,6 +11487,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? 0,
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
         'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0,
+        'LAND_MARK': customerData['LAND_MARK'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': prefixes.toList(),
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],

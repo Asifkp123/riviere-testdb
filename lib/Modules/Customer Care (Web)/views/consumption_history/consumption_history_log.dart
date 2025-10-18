@@ -55,7 +55,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                           )),),
                     const SizedBox(width: 10),
                     const Text_Widget(
-                      text: "Consumption History",
+                      text: "Consumption Historysss",
                       fontSize: 14,
                       fontweight: FontWeight.w600,
                       color: black1111,
@@ -587,7 +587,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
 
                                                   },
                                                 children: List.generate(tValue.filterConsumptionList.length, (index) {
-                                                  print(tValue.fiveGallonListNew.length.toString() +"kaakakakakakak");
+                                                  // print(tValue.fiveGallonListNew.length.toString() +"kaakakakakakak");
                                                   var activity = tValue.filterConsumptionList[index];
 
                                                   // print("khkjkjhkj ${tValue.filterConsumptionList[index].productModel.first.productName}");
@@ -601,9 +601,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   // Collect all products with non-zero quantities
                                                   List<Map<String, dynamic>> productsList = [];
                                                   Map<String, dynamic> filledProductsList = {};
-                                                  print("ioiuhjkj $productsList");
-                                                  print("ioiuhjkasdasdj111111111 ${tValue.fiveGallonListNew.length.toString() +"kaakakakakakak"}");
-                                                  print("iouyutttttttttttttt ${activity.filledFiveGallonCount}");
+
 
                                                   //filled five gallon
                                                   if(activity.filledFiveGallonCount !="" && activity.filledFiveGallonCount !='0'){
@@ -638,7 +636,6 @@ class ConsumptionHistoryLog extends StatelessWidget {
 
                                                   // Pet Bottles
                                                   for (var product in tValue.petBottlesListNew) {
-                                                    print("ioiuhjkjsdsdfd $product");
                                                     var matchedProduct = activity.productModel.firstWhere(
                                                           (p) => p.productID == product.productId,
                                                       orElse: () => SelectedProduct(
@@ -660,9 +657,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   // Five Gallon
                                                   for (var product in tValue.fiveGallonListNew) {
 
-                                                    print(activity.productModel.map((e) => e.productID+"from activity",));
-                                                    print(product.productId+"from  total product");
-                                                    print("product.productId");
+
                                                     var matchedProduct = activity.productModel.firstWhere(
                                                           (p) => p.productID == product.productId,
                                                       orElse: () => SelectedProduct(
@@ -682,7 +677,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   }
 
 
-                                                  print("ioiuhjkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj $productsList");
+                                                  // print("ioiuhjkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj $productsList");
 
                                                   return TableRow(
                                                     decoration: BoxDecoration(color: colorRow),
@@ -735,7 +730,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                       /// Quantity Column
                                                       TableCell(
                                                         child: Container(
-                                                          width: width / 10,
+                                                          width: width / 8,
                                                           alignment: Alignment.centerLeft,
                                                           height: activity.productModel.isNotEmpty ? null : height,
                                                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
