@@ -15065,7 +15065,105 @@ void staffClear(){
     bulkChangeList = await fetchBulkChanges(region: selectedRegion);
     notifyListeners();
   }
+///fetch customer details report
+  Future<void> fetchInitialCustomersDetailsReport({
+    String? regionQuery,
+    String? routeNumber,
+    String? customerTypeQuery,
+    String? queryText,
+  }) async {
+    isLoadingCustomers = true;
+    notifyListeners();
 
+    try {
+      final hasFilters = hasActiveDetailsFilters(
+        regionQuery: regionQuery,
+        queryText: queryText,
+
+        routeNumber: routeNumber,
+        customerTypeQuery: customerTypeQuery,
+      );
+
+      if (!hasFilters) {
+        isUsingAlgolia = false;
+        customersReportList.clear();
+        filterCustomersReportList.clear();
+        customersCurrentPageIndex = 0;
+        customersTotalPages = 0;
+        customersDocCount = 0;
+      } else {
+        isUsingAlgolia = true;
+        customersCurrentPageIndex = 0;
+
+        final results = await searchAllCustomers(
+          regionQuery: regionQuery,
+          routeNumber: routeNumber,
+          customerTypeQuery: customerTypeQuery,
+          queryText: queryText,
+
+          page: 0,
+        );
+        assignSerialNumbers(results, start: customersCurrentPageIndex * customersPageSize + 1);
+        _processFetchedDataForCustomers(results);
+
+      }
+    } catch (e, st) {
+      print("Error in fetchInitialCustomersReport: $e\n$st");
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchCustomersDetailsAtPage(
+      int pageIndex, {
+        String? regionQuery,
+        String? routeNumber,
+        String? customerTypeQuery,
+        String? queryText,
+      }) async {
+    if (!isUsingAlgolia) return;
+    if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
+
+    isLoadingCustomers = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllCustomers(
+        page: pageIndex,
+        regionQuery: regionQuery,
+        routeNumber: routeNumber,
+        customerTypeQuery: customerTypeQuery,
+        queryText: queryText,
+
+      );
+      assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
+      customersCurrentPageIndex = pageIndex;
+
+      _processFetchedDataForCustomers(results);
+    } catch (e) {
+      print("Error fetching Algolia page $pageIndex: $e");
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+
+
+  bool hasActiveDetailsFilters({
+    String? regionQuery,
+    String? queryText,
+
+    String? routeNumber,
+    String? customerTypeQuery,
+  }) {
+    return [
+      regionQuery,
+      routeNumber,
+      customerTypeQuery,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
   ///
 
   ///date filter
@@ -15724,6 +15822,7 @@ void staffClear(){
   void refreshCustomerReport() {
     _selectedRouteNoForReport = '';
     selectedRegionForCustomerReport = '';
+    _selectedCity = '';
     selectedCustomerStatus = '';
     selectedCustomerTypeForReport = '';
     selectedValueforreport = '';
@@ -15731,6 +15830,7 @@ void staffClear(){
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
     searchControllerforCustomerReport.clear();
+    searchCustomerController.clear();
     dsrbottlecontroller.clear();
     filterCustomersReportList.clear();
     customersReportList.clear();
@@ -20531,6 +20631,7 @@ void staffClear(){
       print('Error generating Excel: $e');
     }
   }
+
 
   void resetAllFilters(BuildContext context) async {
     searchRouteController.clear();
