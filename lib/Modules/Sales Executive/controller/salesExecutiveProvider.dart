@@ -1076,7 +1076,8 @@ fetchCustomerCategory(){
   }
 
   addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
-      String userPhone,String docId,String addedType,String fromWhere,) async {
+      String userPhone,String docId,String addedType,String fromWhere,)
+  async {
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
 

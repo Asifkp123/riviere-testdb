@@ -23,7 +23,6 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
     return Container(
       width: screenWidth/1.08,
-      height: screenHeight,
       color: clF2F2F2,
       child: Padding(
         padding: const EdgeInsets.only(left: 8.0, right: 8, top: 8),
@@ -301,18 +300,20 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                         }
 
                         final selectedTask = pendingTasksProvider.pendingTaskList[val.selectedTaskIndex];
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Customer Message Section
-                            _buildCustomerMessageCard(selectedTask),
-                            const SizedBox(height: 10),
-                            // Phone Order Details Section
-                            _buildPhoneOrderDetailsCard(selectedTask,context),
-                            const SizedBox(height: 16),
-                            // Customer Details Section
-                            _buildCustomerDetailsCard(selectedTask),
-                          ],
+                        return SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Customer Message Section
+                              _buildCustomerMessageCard(selectedTask),
+                              const SizedBox(height: 10),
+                              // Phone Order Details Section
+                              _buildPhoneOrderDetailsCard(selectedTask,context),
+                              const SizedBox(height: 16),
+                              // Customer Details Section
+                              _buildCustomerDetailsCard(selectedTask),
+                            ],
+                          ),
                         );
                       },
                     ),

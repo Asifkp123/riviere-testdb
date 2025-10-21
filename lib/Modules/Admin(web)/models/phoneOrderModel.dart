@@ -1,7 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
-class PhoneOrderModelAdmin{
-  int serialNumber;
+class PhoneOrderModelAdmin {
+  int serialNo;
   String phoneOrderId;
   String customerId;
   String customerName;
@@ -12,7 +13,7 @@ class PhoneOrderModelAdmin{
   String regionId;
   String buildingName;
   String buildingNumber;
-  String buildingId;
+  // String buildingId;
   String roomNumber;
   String route;
   String floor;
@@ -25,27 +26,34 @@ class PhoneOrderModelAdmin{
   String cancelReason;
   String cancelType;
   DateTime dateTime;
-  String customerwhatsapp;
-  String customerlocation;
-  String customerstreet;
-  String customerEmail;
+  // String customerWhatsapp;
+  String customerLocation;
+  String customerStreet;
+  // String customerEmail;
   String customerMainRoad;
   String addedBy;
-  String customerlat;
-  String customerlong;
+  // String customerLat;
+  // String customerLong;
   String orderByName;
   String orderByDesignation;
   int dsr;
+
   PhoneOrderModelAdmin(
-      this.serialNumber,
+      this.serialNo,
       this.phoneOrderId,
-      this.customerId,this.customerName,
-      this.customerCategory,this.customerPhone,this.phoneOrderStatus,this.region,
-      this.regionId,this.buildingName,
+      this.customerId,
+      this.customerName,
+      this.customerCategory,
+      this.customerPhone,
+      this.phoneOrderStatus,
+      this.region,
+      this.regionId,
+      this.buildingName,
       this.buildingNumber,
-      this.buildingId,
+      // this.buildingId,
       this.roomNumber,
-      this.route,this.floor,
+      this.route,
+      this.floor,
       this.deliveryTime,
       this.customerStatus,
       this.dndStatus,
@@ -55,17 +63,165 @@ class PhoneOrderModelAdmin{
       this.cancelReason,
       this.cancelType,
       this.dateTime,
-      this. customerwhatsapp,
-      this. customerlocation,
-      this. customerstreet,
-      this. customerEmail,
-      this. customerMainRoad,
-      this. addedBy,
-      this. customerlat,
-      this. customerlong,this. orderByName,this. orderByDesignation,this. dsr
+      // this.customerWhatsapp,
+      this.customerLocation,
+      this.customerStreet,
+      // this.customerEmail,
+      this.customerMainRoad,
+      this.addedBy,
+      // this.customerLat,
+      // this.customerLong,
+      this.orderByName,
+      this.orderByDesignation,
+      this.dsr,
       );
 
+  /// ✅ From Firestore Map → Model
+  factory PhoneOrderModelAdmin.fromMap(Map<String, dynamic> map, {int serialNo = 0}) {
+    try {
+      final DateTime orderDate = _parseDate(map['ORDER_BY_DATE']);
+      final DateTime dateTime = _parseDate(map['ADDED_DATE']);
+      final double customerPrice = _parseDouble(map['CUSTOMER_PRICE']);
+
+      return PhoneOrderModelAdmin(
+        serialNo,
+        map["PHONE_ORDER_ID"] ?? "",
+        map["CUSTOMER_ID"] ?? "",
+        map["CUSTOMER_NAME"] ?? "",
+        map["CUSTOMER_CATEGORY"] ?? "",
+        map["CUSTOMER_PHONE"] ?? "",
+        map["PHONE_ORDER_STATUS"] ?? "",
+        map["REGION"] ?? "",
+        map["REGION_ID"] ?? "",
+        map["BUILDING_NAME"] ?? "",
+        map["BUILDING_NUMBER"] ?? "",
+        // map["BUILDING_ID"] ?? "",
+        map["ROOM_NUMBER"] ?? "",
+        map["ROUTE_NUMBER"] ?? "",
+        map["FLOOR"] ?? "",
+        map["DELIVERY_TIME"] ?? "",
+        map["CUSTOMER_STATUS"] ?? "",
+        map["DND_STATUS"] ?? "",
+        orderDate,
+        map['FIVE_GALLON_BOTTLE'] ?? 0,
+        customerPrice,
+        map["REASON"] ?? '',
+        map["CANCELLATION_TYPE"] ?? '',
+        dateTime,
+        // map["WHATSAPP"] ?? '',
+        map["LOCATION"] ?? '',
+        map["STREET_NAME"] ?? '',
+        // map["EMAIL"] ?? '',
+        map["MAIN_ROAD"] ?? '',
+        map["ADDED_BY_NAME"] ?? '',
+        // map["LATITUDE"]?.toString() ?? '',
+        // map["LONGITUDE"]?.toString() ?? '',
+        map["ORDER_BY_NAME"]?.toString() ?? '',
+        map["ORDER_BY_DESIGNATION"]?.toString() ?? '',
+        map["DSR_BOTTLE"] ?? 0,
+      );
+    } catch (e, st) {
+      debugPrint('Error parsing PhoneOrderModelAdmin: $e\n$st');
+      return PhoneOrderModelAdmin(
+        0,
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        DateTime.now(),
+        0,
+        0.0,
+        '',
+        '',
+        DateTime.now(),
+        '',
+        '',
+        '',
+        '',
+        '',
+
+        '',
+
+        0,
+      );
+    }
+  }
+
+  /// ✅ To Map (Model → Firestore)
+  Map<String, dynamic> toMap() {
+    return {
+      "PHONE_ORDER_ID": phoneOrderId,
+      "CUSTOMER_ID": customerId,
+      "CUSTOMER_NAME": customerName,
+      "CUSTOMER_CATEGORY": customerCategory,
+      "CUSTOMER_PHONE": customerPhone,
+      "PHONE_ORDER_STATUS": phoneOrderStatus,
+      "REGION": region,
+      "REGION_ID": regionId,
+      "BUILDING_NAME": buildingName,
+      "BUILDING_NUMBER": buildingNumber,
+      // "BUILDING_ID": buildingId,
+      "ROOM_NUMBER": roomNumber,
+      "ROUTE_NUMBER": route,
+      "FLOOR": floor,
+      "DELIVERY_TIME": deliveryTime,
+      "CUSTOMER_STATUS": customerStatus,
+      "DND_STATUS": dndStatus,
+      "ORDER_BY_DATE": Timestamp.fromDate(orderByDate),
+      "FIVE_GALLON_BOTTLE": fiveGallonBottle,
+      "CUSTOMER_PRICE": customerPrice,
+      "REASON": cancelReason,
+      "CANCELLATION_TYPE": cancelType,
+      "ADDED_DATE": Timestamp.fromDate(dateTime),
+      // "WHATSAPP": customerWhatsapp,
+      "LOCATION": customerLocation,
+      "STREET_NAME": customerStreet,
+      // "EMAIL": customerEmail,
+      "MAIN_ROAD": customerMainRoad,
+      "ADDED_BY_NAME": addedBy,
+      // "LATITUDE": customerLat,
+      // "LONGITUDE": customerLong,
+      "ORDER_BY_NAME": orderByName,
+      "ORDER_BY_DESIGNATION": orderByDesignation,
+      "DSR_BOTTLE": dsr,
+    };
+  }
+
+
+  static double _parseDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+
+  static DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
+    if (value is Timestamp) return value.toDate();
+    if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
+    if (value is String) {
+      return DateTime.tryParse(value) ??
+          DateTime.fromMillisecondsSinceEpoch(int.tryParse(value) ?? 0);
+    }
+    return DateTime.now();
+  }
 }
+
+
+
 class FOCCModelAdmin {
   final String? id;
   final String? addedByName;

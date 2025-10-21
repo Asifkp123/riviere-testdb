@@ -28,7 +28,8 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    print(requestId+'wwwwwwwwww');
+    print(cusID+'wwwwwwwwww');
+    print(requestId+'asdasaaaas');
 
     return  WillPopScope(
       onWillPop: () async{
@@ -385,20 +386,26 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                             : Expanded(
                           child: PrimaryButton_Widget(
                             onPressed: () async {
-
-                              if(value35.inHandProductData["products"].isEmpty){
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("No products in hand"),
-                                    backgroundColor: Colors.red,
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
-                                return;
+print("clickedddddd");
+                              // Only check for products in ADD mode, not in EDIT mode
+                              if (requestId == null || requestId!.isEmpty) {
+                                // ADD mode - require products
+                                if((value35.inHandProductData["products"] ?? []).isEmpty){
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text("No products in hand"),
+                                      backgroundColor: Colors.red,
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                  return;
+                                }
                               }
+print("clickedddddd111111111");
 
                               final jobRoleError = value34.jobRollValidation(
                                   selectedAgents: value34.selectedAgents);
+print("clickedddddd222222");
 
                               if (jobRoleError != null) {
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -410,15 +417,22 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                                 );
                                 return;
                               }
+print("clickedddddd33333");
 
                               TicketResult result;
-
+print(requestId);
+print("requestIrequestI");
                               if (requestId != null && requestId!.isNotEmpty) {
                                 print(requestId+"dghkdfjgk");
+                                print("CALLING updateServiceRequest with requestId: $requestId and cusID: $cusID");
                                 // Edit flow
                                 result = await value34.updateServiceRequest(
                                     context, requestId!, cusID);
+                                print("updateServiceRequest completed with result: ${result.message}");
                               } else {
+                                print("CONDITION FALSE: requestId is null or empty");
+                                print("requestId value: '$requestId'");
+                                print("requestId isNotEmpty: ${requestId?.isNotEmpty}");
                                 print(requestId+"adddddd");
                                 // Add flow
                                 result = await value34.submitServiceRequest(context, requestId);

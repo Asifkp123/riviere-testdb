@@ -541,7 +541,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                         carePro.fetchInitalActivities("PHONEORDER");
                                         carePro.fetchTicketCounts();
                                         carePro.fetchAllActivitiesTicketRaisedCount();
-                                        // carePro.fetchAgentsData("",context);
+                                        carePro.fetchAgentsData("",context);
                                         // carePro. selectedTabIndex = 0;
                                         // carePro.isActivityFilterActive = false;
                                         // callNext(const ActivitiesCustomTabCareWeb(), context);
@@ -573,7 +573,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                             ),
                                             sizedBoxWT5,
                                             Text_Widget(
-                                              text: "Activities Demo",
+                                              text: "Activities",
                                               fontSize: font14,
                                               fontweight: wt700,
                                               color: black0000,
@@ -713,7 +713,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                         ),
                                                         sizedBoxWT5,
                                                         Text_Widget(
-                                                          text: "Pending Task Demo",
+                                                          text: "Pending Task",
                                                           fontSize: font14,
                                                           fontweight: wt700,
                                                           color: black0000,

@@ -85,6 +85,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
+import '../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../Cashier(Web)/Views/credit_settlement_screen.dart';
 import '../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
@@ -118,6 +119,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
   }
 
   void _onSidebarIndexChanged() {
+    AdminProvider adminProvider = Provider.of<AdminProvider>(context, listen: false);
     DashboardScreenProviderForBM sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
     BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
@@ -127,7 +129,6 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     // final branchController = Provider.of<BranchProvider>(context);
     int index = sidebarProvider.selectedIndex;
     print(sidebarProvider.selectedIndex.toString()+' FRKFJRF ');
-    // ✅ Call function only once on selection
     print("sjjjjjjjjjjj $index");
     switch (index) {
       case 0:
@@ -204,7 +205,17 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           cashierProvider.getCreditSettlementReport(widget.regionId);
           cashierProvider.clearFiltersForCredit();
         break;
-    // add other cases if needed
+        case 25:
+        branchProvider.fetchCurrentStockStatus();
+        case 28:
+        branchProvider.getAllStoreOperators();
+        case 27:
+          branchProvider. calculateTotalPages();
+          branchProvider.calculateTotalPagesInvetry('Inventory In');
+          branchProvider.fetchAllStoreTransferReport();
+          branchProvider. getInventoryInOutReports("Inventory In");
+        break;
+
     }
   }
 
@@ -239,10 +250,9 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       SettlementreportBranch(),/// settlement report
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
       CreditsettlementBranch(),
-
       CorporateCustomersScreen(),
-      BranchRouteScreenBm(),
       CurrentStatusScreenBm(),
+      BranchRouteScreenBm(),
       InventoryscreenTabbar(),
       StoreOperatorsScreenBranch(),
 
@@ -398,7 +408,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           return sections[24];
         case 26:
           if (sidebarProvider.showRouteWiseStorageStatus == true)
-            return RouteScreenBm();
+            return BranchRouteScreenBm();
           return sections[26];
         default:
           return sections[sidebarProvider.selectedIndex];

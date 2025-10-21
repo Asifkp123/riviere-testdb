@@ -2144,6 +2144,44 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                 ),
                             ],
                           ),
+
+                          sizedBoxHT20,
+
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(
+                                text: "Customer Type",
+                                fontSize: font13,
+                                fontweight: wt400,
+                                color: grey9B9B,
+                              ),
+                              Row(
+                                children: [
+                                  Text_Widget(
+                                    text: value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                    color: black1111,
+                                  ),
+                                  sizedBoxWT5,
+                                  if(value.getCustomerValue("CUSTOMER_CATEGORY", "-") != "-")
+                                    buildCopyIcon(
+                                      textToCopy: value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
+                                      context: context, // required to show SnackBar
+                                    ),
+                                ],
+                              ),
+
+                            ],
+                          ),
+
+
+
+
+
+
+
                           sizedBoxHT20,
                           // Text_Widget(
                           //   text: "Previous Weekly Consumption",
@@ -2396,8 +2434,10 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                 ),
                             ],
                           ),
+
                         ],
                       ),
+
                     ],
                   ),
                 ],

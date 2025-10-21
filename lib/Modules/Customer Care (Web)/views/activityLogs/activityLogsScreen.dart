@@ -124,6 +124,7 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                                     },
                                                     initialSelectedRange:
                                                     PickerDateRange(pendPro.fromDate, pendPro.toDate),
+                                                    maxDate: DateTime.now(),
                                                   ),
                                                 ),
                                                 actions: [
@@ -360,7 +361,9 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                 width: width / 11.5,
                                 height: 35,
                                 decoration: BoxDecoration(
-                                  color: blue3F9D,
+                                  // color: blue3F9D,
+                                  color: provider.isActivityLogsFilterActive?blue3F9D:Colors.grey,
+
                                   borderRadius: BorderRadius.circular(28),
                                   boxShadow: [
                                     BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),

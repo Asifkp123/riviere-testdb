@@ -410,7 +410,34 @@ class PendingTasksProvider with ChangeNotifier {
   Future<void> fetchInitalPendingTasks(String type, BuildContext context) async {
     // Set some initial filter values
 print("hrer reachedddddd calltype= $type");
-
+// Convert display names to internal call types
+if(type=="Phone Orders"){
+  type="PHONEORDER";
+}
+else if( type=="Tickets Raised"){
+  type="TICKET";
+}
+else if( type=="Location Shifted"){
+  type="SHIFT_LOCATION";
+}
+else if( type=="Return Product"){
+  type="PRODUCT RETURN";
+}
+else if( type=="Service Request"){
+  type="SERVICE_REQUEST";
+}
+else if( type=="New Customer"){
+  type="NEW CUSTOMER";
+}
+else if( type=="New Connection"){
+  type="NEW_CONNECTION";
+}
+else if( type=="Other"){
+  type="OTHERCALL";
+}
+else if( type=="On Vacation"){
+  type="MARK VACATION";
+}
     // Apply the filter and fetch data
     await   applyInitialPendingFilter(type,context);
   }
@@ -1031,7 +1058,7 @@ print("hrer reachedddddd calltype= $type");
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: "PHONEORDER").where("PHONE_ORDER_STATUS",isNotEqualTo: "CANCELLED");
       }
-      else   if( callType == "ALL") {
+      else   if( callType == "ALL" || callType =="All") {
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS");
       }
@@ -1052,7 +1079,13 @@ print("hrer reachedddddd calltype= $type");
         );
         isPendingTskFilterActive = true;
       }
+      print(selectedChannelFilter);
+      print("selectedChannelFilter");
+      if(selectedChannelFilter != null && selectedChannelFilter != "Channel" ){
 
+        baseQuery = baseQuery.where("SELECTED_CHANNEL", isEqualTo: selectedChannelFilter);
+        isPendingTskFilterActive = true;
+      }
 
       if (pro.selectedProductName.value != null &&
           pro. selectedProductName.value?.productName != "Product") {
