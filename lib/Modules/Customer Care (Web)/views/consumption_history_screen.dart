@@ -38,12 +38,12 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(30)
               ),
-              child: Padding(
-                padding: const EdgeInsets.only(left: 15),
+              child: const Padding(
+                padding: EdgeInsets.only(left: 15),
                 child: Row(
                   children: [
-                    const Icon(Icons.arrow_back_ios_new, color:grey4F4F,size: 15,),
-                    const SizedBox(width: 10),
+                    Icon(Icons.arrow_back_ios_new, color:grey4F4F,size: 15,),
+                    SizedBox(width: 10),
                     Text_Widget(text: "Consumption History", fontSize: 14,fontweight: FontWeight.w600,color: black1111,)
                   ],
                 ),
@@ -74,7 +74,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Color(0xFF9B9B9B)),
+                                border: Border.all(color: const Color(0xFF9B9B9B)),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withOpacity(0.1),
@@ -93,7 +93,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children:  [
                                   Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
-                                  SizedBox(width: 8),
+                                  const SizedBox(width: 8),
                                   Text_Widget(text: "From Date", fontSize: width/118,fontweight: FontWeight.w500,)
                                 ],
                               ),
@@ -121,7 +121,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Color(0xFF9B9B9B)),
+                                border: Border.all(color: const Color(0xFF9B9B9B)),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withOpacity(0.1),
@@ -140,7 +140,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children:  [
                                   Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
-                                  SizedBox(width: 8),
+                                  const SizedBox(width: 8),
                                   Text_Widget(text: "To Date", fontSize: width/118,fontweight: FontWeight.w500,)
                                 ],
                               ),
@@ -168,7 +168,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Color(0xFF9B9B9B)),
+                                border: Border.all(color: const Color(0xFF9B9B9B)),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withOpacity(0.1),
@@ -187,7 +187,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children:  [
                                   Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
-                                  SizedBox(width: 8),
+                                  const SizedBox(width: 8),
                                   Text_Widget(text: "Select Week",fontSize: width/118,fontweight: FontWeight.w500,)
                                 ],
                               ),
@@ -215,7 +215,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Color(0xFF9B9B9B)),
+                                border: Border.all(color: const Color(0xFF9B9B9B)),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withOpacity(0.1),
@@ -234,7 +234,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children:  [
                                   Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
-                                  SizedBox(width: 8),
+                                  const SizedBox(width: 8),
                                   Text_Widget(text: "Select Month", fontSize: width/118,fontweight: FontWeight.w500,)
                                 ],
                               ),
@@ -730,7 +730,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                           return Container(
                             height: height / 12,
                             padding: EdgeInsets.only(left: height / 97),
-                            decoration: BoxDecoration(
+                            decoration: const BoxDecoration(
                               color: Colors.white,
                             ),
                             child: Row(
@@ -740,9 +740,9 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                                   onTap: () {
                                     val.previousPage();
                                   },
-                                  child: Icon(Icons.arrow_back_ios_rounded,size: 15,),
+                                  child: const Icon(Icons.arrow_back_ios_rounded,size: 15,),
                                 ),
-                                SizedBox(width: 20),
+                                const SizedBox(width: 20),
                                 Row(
                                   children: [
                                     if (val.currentPage > 1)
@@ -752,7 +752,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                                           '1',
                                           style: TextStyle(
                                             fontWeight: 1 == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                            color: 1 == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                            color: 1 == val.currentPage ? const Color(0xffEE2724) : Colors.black,
                                           ),
                                         ),
                                       ),
@@ -763,14 +763,14 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                                           '2',
                                           style: TextStyle(
                                             fontWeight: 2 == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                            color: 2 == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                            color: 2 == val.currentPage ? const Color(0xffEE2724) : Colors.black,
                                           ),
                                         ),
                                       ),
 
                                     if (val.currentPage > 3 && val.totalPages > 5)
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 4.0),
                                         child: Text("..."),
                                       ),
 
@@ -782,7 +782,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                                           (val.currentPage - 2).toString(),
                                           style: TextStyle(
                                             fontWeight: (val.currentPage - 2) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                            color: (val.currentPage - 2) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                            color: (val.currentPage - 2) == val.currentPage ? const Color(0xffEE2724) : Colors.black,
                                           ),
                                         ),
                                       ),
@@ -793,7 +793,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                                           (val.currentPage - 1).toString(),
                                           style: TextStyle(
                                             fontWeight: (val.currentPage - 1) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                            color: (val.currentPage - 1) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                            color: (val.currentPage - 1) == val.currentPage ? const Color(0xffEE2724) : Colors.black,
                                           ),
                                         ),
                                       ),
@@ -802,7 +802,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
                                         val.currentPage.toString(),
-                                        style: TextStyle(
+                                        style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           color: Color(0xffEE2724),
                                         ),
@@ -817,7 +817,7 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                                           (val.currentPage + 1).toString(),
                                           style: TextStyle(
                                             fontWeight: (val.currentPage + 1) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                            color: (val.currentPage + 1) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                            color: (val.currentPage + 1) == val.currentPage ? const Color(0xffEE2724) : Colors.black,
                                           ),
                                         ),
                                       ),
@@ -829,14 +829,14 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                                           (val.currentPage + 2).toString(),
                                           style: TextStyle(
                                             fontWeight: (val.currentPage + 2) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                            color: (val.currentPage + 2) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                            color: (val.currentPage + 2) == val.currentPage ? const Color(0xffEE2724) : Colors.black,
                                           ),
                                         ),
                                       ),
 
                                     if (val.currentPage < val.totalPages - 3)
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 4.0),
                                         child: Text("..."),
                                       ),
                                     if (val.totalPages > 5)
@@ -846,19 +846,19 @@ class ConsumptionHistoryScreen extends StatelessWidget {
                                           val.totalPages.toString(),
                                           style: TextStyle(
                                             fontWeight: val.currentPage == val.totalPages ? FontWeight.bold : FontWeight.normal,
-                                            color: val.currentPage == val.totalPages ? Color(0xffEE2724) : Colors.black,
+                                            color: val.currentPage == val.totalPages ? const Color(0xffEE2724) : Colors.black,
                                           ),
                                         ),
                                       ),
                                   ],
                                 ),
-                                SizedBox(width: 20),
+                                const SizedBox(width: 20),
 
                                 InkWell(
                                   onTap: () {
                                     val.nextPage();
                                   },
-                                  child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
+                                  child: const Icon(Icons.arrow_forward_ios_outlined,size: 15,),
                                 ),
                               ],
                             ),

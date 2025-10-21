@@ -735,9 +735,12 @@ class BranchManagerSalesProvider extends ChangeNotifier{
 
   List<RouteDataModel> branchRoutesList=[];
   List<RouteDataModel> filterBranchRoutesList=[];
+  bool regionLoader=false;
   Future<void> fetchRegionWiseAll() async {
+    regionLoader=true;
     branchRoutesList.clear();
     filterBranchRoutesList.clear();
+    notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionID = prefs.getString('regionId') ?? '';
     if (regionID.isEmpty) {
@@ -756,9 +759,12 @@ class BranchManagerSalesProvider extends ChangeNotifier{
         branchRoutesList.add(RouteDataModel(doc.id,routeNo));
       }
       filterBranchRoutesList=branchRoutesList;
+      regionLoader=false;
       print("Routes for region $regionID: ${branchRoutesList.length}");
       notifyListeners(); // Update the UI
     } catch (e) {
+      regionLoader=false;
+      notifyListeners();
       print("Error fetching routes for region $regionID: $e");
     }
   }

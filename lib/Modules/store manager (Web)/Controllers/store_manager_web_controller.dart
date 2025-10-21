@@ -4669,7 +4669,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   Future<List<List<String>>> getInventoryInOutReports(
-      String status, {String? productId, DateTime? fromDate, DateTime? toDate, bool isNextPage = false, bool isJump = false,}) async {
+      String status, {String? productId, DateTime? fromDate, DateTime? toDate, bool isNextPage = false, bool isJump = false,})
+  async {
     try {
       isLoadingInventoryReports = true;
       inventoryInRows.clear();
@@ -5160,7 +5161,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     bool isNextPage = false,
     bool isJump = false,
     bool isPreviousPage = false,
-  }) async {
+  })
+  async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
 
@@ -5541,7 +5543,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     bool isNextPage = false,
     bool isJump = false,
     bool isPreviousPage = false,
-  }) async {
+  })
+  async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
     print("regionId: $staffRegionId");
@@ -5795,7 +5798,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     bool isNextPage = false,
     bool isJump = false,
     bool isPreviousPage = false,
-  }) async {
+  })
+  async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
     bool isFiveGallonBottleProduct = false;
@@ -7517,7 +7521,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     });
   }
   StreamSubscription<QuerySnapshot>? damageStockSubscription;
-
   Future<void> fetchDamageStock() async {
     try {
       DateTime day = DateTime.now();
@@ -9802,7 +9805,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? productId,
-  }) async {
+  })
+  async {
     if (loaderBool || !hasMore) return;
 
     loaderBool = true;
