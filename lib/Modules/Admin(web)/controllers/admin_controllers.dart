@@ -11635,40 +11635,13 @@ bool productLoading=false;
   int phoneOrderDocCount = 0;
   bool isUsingAlgoliaForPhoneOrders = false;
   bool isLoadingPhoneOrders = false;
-
-
-  void _processFetchedDataForPhoneOrders(List<PhoneOrderModelAdmin> results) {
-    adminPhoneOrdersList = results;
-    filterAdminPhoneOrdersList = List<PhoneOrderModelAdmin>.from(results);
-    notifyListeners();
-  }
-
-  void assignSerialNumbersToPhoneOrders(List<PhoneOrderModelAdmin> list,
-      {int start = 1}) {
-    for (int i = 0; i < list.length; i++) {
-      list[i].serialNumber = start + i;
-    }
-  }
-
-  bool hasActivePhoneOrdersFilters({
+  List<List<DocumentSnapshot>> phoneOrderPages = [];
+  DocumentSnapshot? phoneOrderLastDocument;
+///fetch phone orders functions
+  Future<void> fetchInitialPhoneOrders({
     String? queryText,
     String? regionQuery,
-    String? statusQuery,
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) {
-    return [
-      queryText,
-      regionQuery,
-      statusQuery,
-      fromDate,
-      toDate,
-    ].any((e) => e != null && e.toString().trim().isNotEmpty);
-  }
-
-  Future<void> fetchInitialPhoneOrdersAlgolia({
-    String? queryText,
-    String? regionQuery,
+    String? routeQuery,
     String? statusQuery,
     DateTime? fromDate,
     DateTime? toDate,
@@ -11677,217 +11650,417 @@ bool productLoading=false;
     notifyListeners();
 
     try {
-      final hasFilters = hasActivePhoneOrdersFilters(
-        queryText: queryText,
-        regionQuery: regionQuery,
-        statusQuery: statusQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
+      dynamic countQuery = db.collection("PHONE_ORDERS");
+      dynamic query = db
+          .collection("PHONE_ORDERS")
+          .orderBy("ADDED_DATE", descending: true)
+          .limit(phoneOrderPageSize);
 
-      if (!hasFilters) {
-        isUsingAlgoliaForPhoneOrders = false;
+      if (statusQuery != null && statusQuery.isNotEmpty && statusQuery != "All") {
+        countQuery = countQuery.where("PHONE_ORDER_STATUS", isEqualTo: statusQuery);
+        query = query.where("PHONE_ORDER_STATUS", isEqualTo: statusQuery);
+      }
+
+      if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "All") {
+        countQuery = countQuery.where("REGION_ID", isEqualTo: regionQuery);
+        query = query.where("REGION_ID", isEqualTo: regionQuery);
+      }
+
+      if (routeQuery != null && routeQuery.isNotEmpty) {
+        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+        query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+      }
+
+      // Apply date filter
+      if (fromDate != null && toDate != null) {
+        countQuery = countQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+            .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+
+        query = query
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+            .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+      }
+
+      // Apply search text on customer name/phone (like SEARCHABLE_FIELD)
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        final searchText = queryText.toLowerCase().trim();
+        countQuery = countQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
+        query = query.where("SEARCHABLE_FIELD", arrayContains: searchText);
+      }
+
+      // Get total document count
+      final snapshotCount = await countQuery.count().get(source: AggregateSource.server);
+      phoneOrderDocCount = snapshotCount.count ?? 0;
+
+      // Fetch first page of data
+      final value = await query.get();
+      if (value.docs.isNotEmpty) {
+        phoneOrderPages = [value.docs];
+        phoneOrderCurrentPageIndex = 0;
+        phoneOrderLastDocument = value.docs.last;
+        _processFetchedPhoneOrders(value.docs, startSerial: 1);
+      } else {
         adminPhoneOrdersList.clear();
         filterAdminPhoneOrdersList.clear();
-        phoneOrderCurrentPageIndex = 0;
-        phoneOrderTotalPages = 0;
-        phoneOrderDocCount = 0;
-        notifyListeners();
+      }
+    } catch (e) {
+      print("Error fetching initial phone orders: $e");
+    } finally {
+      isLoadingPhoneOrders = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchPhoneOrdersAtPage(int pageIndex) async {
+    if (pageIndex < 0 || pageIndex >= (phoneOrderDocCount / phoneOrderPageSize).ceil())
+      return;
+
+    isLoadingPhoneOrders = true;
+    notifyListeners();
+
+    try {
+      // Use cached page if available
+      if (pageIndex < phoneOrderPages.length) {
+        phoneOrderCurrentPageIndex = pageIndex;
+        _processFetchedPhoneOrders(phoneOrderPages[pageIndex],
+            startSerial: pageIndex * phoneOrderPageSize + 1);
         return;
       }
 
-      isUsingAlgoliaForPhoneOrders = true;
-      phoneOrderCurrentPageIndex = 0;
+      // Fetch next pages until the requested page
+      for (int i = phoneOrderPages.length; i <= pageIndex; i++) {
+        await fetchNextPhoneOrdersPage();
+      }
 
-      final results = await searchAllPhoneOrdersAlgolia(
-        page: 0,
-        queryText: queryText,
-        regionQuery: regionQuery,
-        statusQuery: statusQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
-
-      assignSerialNumbersToPhoneOrders(results, start: 1);
-      _processFetchedDataForPhoneOrders(results);
-    } catch (e, st) {
-      print("Error in fetchInitialPhoneOrdersAlgolia: $e\n$st");
-    } finally {
-      isLoadingPhoneOrders = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> fetchPhoneOrdersAtPageAlgolia(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? statusQuery,
-        DateTime? fromDate,
-        DateTime? toDate,
-      }) async {
-    if (!isUsingAlgoliaForPhoneOrders) return;
-    if (pageIndex < 0 || pageIndex >= phoneOrderTotalPages) return;
-
-    isLoadingPhoneOrders = true;
-    notifyListeners();
-
-    try {
-      final results = await searchAllPhoneOrdersAlgolia(
-        page: pageIndex,
-        queryText: queryText,
-        regionQuery: regionQuery,
-        statusQuery: statusQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
-
-      assignSerialNumbersToPhoneOrders(
-        results,
-        start: pageIndex * phoneOrderPageSize + 1,
-      );
-
-      phoneOrderCurrentPageIndex = pageIndex;
-      _processFetchedDataForPhoneOrders(results);
+      if (pageIndex < phoneOrderPages.length) {
+        phoneOrderCurrentPageIndex = pageIndex;
+        _processFetchedPhoneOrders(phoneOrderPages[pageIndex],
+            startSerial: pageIndex * phoneOrderPageSize + 1);
+      }
     } catch (e) {
-      print("Error fetching enquiries page $pageIndex: $e");
+      print("Error fetching phone orders page $pageIndex: $e");
     } finally {
       isLoadingPhoneOrders = false;
       notifyListeners();
     }
   }
 
-  Future<List<PhoneOrderModelAdmin>> searchAllPhoneOrdersAlgolia({
-    String? queryText,
-    String? routeQuery,
-    String? regionQuery,
-    String? addedByType,
-    String? salesExecutive,
-    String? statusQuery,
-    DateTime? fromDate,
-    DateTime? toDate,
-    int page = 0,
-  }) async {
+  Future<void> fetchNextPhoneOrdersPage() async {
+    if (phoneOrderLastDocument == null && phoneOrderPages.isNotEmpty) return;
+
+    dynamic query = db.collection("PHONE_ORDERS")
+        .orderBy("ADDED_DATE", descending: true)
+        .limit(phoneOrderPageSize);
+
+    // if (statusQuery != null && statusQuery.isNotEmpty && statusQuery != "All") {
+    //   query = query.where("PHONE_ORDER_STATUS", isEqualTo: statusQuery);
+    // }
+    // if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "All") {
+    //   query = query.where("REGION", isEqualTo: regionQuery);
+    // }
+    // if (routeQuery != null && routeQuery.isNotEmpty) {
+    //   query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+    // }
+    // if (fromDate != null && toDate != null) {
+    //   query = query
+    //       .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+    //       .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+    // }
+    // if (queryText != null && queryText.trim().isNotEmpty) {
+    //   query = query.where("SEARCHABLE_FIELD", arrayContains: queryText.toLowerCase().trim());
+    // }
+
+    if (phoneOrderLastDocument != null) {
+      query = query.startAfterDocument(phoneOrderLastDocument!);
+    }
+
     try {
-      final filterableFields = {
-        'PHONE_ORDER_STATUS': (statusQuery == null || statusQuery.isEmpty) ? null : statusQuery,
-        'REGION_ID': (regionQuery == null || regionQuery == "All") ? null : regionQuery,
-      };
-      List<String> filtersList = [];
-
-      filterableFields.forEach((key, value) {
-        if (value != null && value.toString().trim().isNotEmpty) {
-          filtersList.add('$key:"$value"');
+      final value = await query.get();
+      if (value.docs.isNotEmpty) {
+        phoneOrderPages.add(value.docs);
+        phoneOrderLastDocument = value.docs.last;
+        if (phoneOrderCurrentPageIndex == phoneOrderPages.length - 1) {
+          _processFetchedPhoneOrders(value.docs,
+              startSerial: phoneOrderCurrentPageIndex * phoneOrderPageSize + 1);
         }
-      });
-
-      if (fromDate != null && toDate != null) {
-        filtersList.add(
-          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
-        );
       }
-
-      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print(" No filters or queryText — skipping Algolia request.");
-        return [];
-      }
-
-      print("Algolia query: '${queryText?.trim()}'");
-      print("Algolia filters: $filters");
-
-      final searchParams = SearchForHits(
-        indexName: 'phoneOrder filters',
-        query: queryText?.trim() ?? "",
-        hitsPerPage: phoneOrderPageSize,
-        page: page,
-        filters: filters,
-      );
-
-      SearchResponses response = await _serviceAlgolia.search(
-        searchMethodParams: SearchMethodParams(requests: [searchParams]),
-      );
-
-      final result = response.results.first;
-      final hits = result['hits'] as List;
-
-      phoneOrderDocCount = result['nbHits'] ?? hits.length;
-      phoneOrderTotalPages = result['nbPages'] ?? 1;
-      phoneOrderCurrentPageIndex = result['page'] ?? 0;
-
-      List<PhoneOrderModelAdmin> tempList = [];
-
-      for (final element in hits) {
-        Map<dynamic, dynamic> map = element.data();
-
-        DateTime orderDate = map['ADDED_DATE'] != null
-            ? (map['ADDED_DATE'] as Timestamp).toDate()
-            : DateTime.now();
-
-        DateTime dateTime = map['ADDED_DATE'] != null
-            ? (map['ADDED_DATE'] as Timestamp).toDate()
-            : DateTime.now();
-        double customerPrice = 0.0;
-        var price = map["CUSTOMER_PRICE"];
-        if (price is int) {
-          customerPrice = price.toDouble();
-        } else if (price is double) {
-          customerPrice = price;
-        } else if (price is String) {
-          customerPrice = double.tryParse(price) ?? 0.0;
-        }
-
-        tempList.add(PhoneOrderModelAdmin(
-          0,
-          map["PHONE_ORDER_ID"] ?? "",
-          map["CUSTOMER_ID"] ?? "",
-          map["CUSTOMER_NAME"] ?? "",
-          map["CUSTOMER_CATEGORY"] ?? "",
-          map["CUSTOMER_PHONE"] ?? "",
-          map["PHONE_ORDER_STATUS"] ?? "",
-          map["REGION"] ?? "",
-          map["REGION_ID"] ?? "",
-          map["BUILDING_NAME"] ?? "",
-          map["BUILDING_NUMBER"] ?? "",
-          map["BUILDING_ID"] ?? "",
-          map["ROOM_NUMBER"] ?? "",
-          map["ROUTE_NUMBER"] ?? "",
-          map["FLOOR"] ?? "",
-          map["DELIVERY_TIME"] ?? "",
-          map["CUSTOMER_STATUS"] ?? "",
-          map["DND_STATUS"] ?? "",
-          orderDate,
-          map['FIVE_GALLON_BOTTLE'] ?? 0,
-          customerPrice,
-          map["REASON"] ?? '',
-          map["CANCELLATION_TYPE"] ?? '',
-          dateTime,
-          map["WHATSAPP"] ?? '',
-          map["LOCATION"] ?? '',
-          map["BUILDING_STREET"] ?? '',
-          map["EMAIL"] ?? '',
-          map["MAIN_ROAD"] ?? '',
-          map["ADDED_BY"] ?? '',
-          map["LATITUDE"]?.toString() ?? '',
-          map["LONGITUDE"]?.toString() ?? '',
-          map["ORDER_BY_NAME"]?.toString() ?? '',
-          map["ORDER_BY_DESIGNATION"]?.toString() ?? '',
-          map["DSR_BOTTLE"] ?? 0,
-        ));
-      }
-
-      return tempList;
-    } catch (e, st) {
-      print("Algolia search error in phoneOrder: $e\n$st");
-      return [];
+    } catch (e) {
+      print("Error fetching next phone orders page: $e");
     }
   }
+
+  void _processFetchedPhoneOrders(List<DocumentSnapshot> docs, {int startSerial = 1}) {
+    adminPhoneOrdersList.clear();
+    filterAdminPhoneOrdersList.clear();
+
+    for (int i = 0; i < docs.length; i++) {
+      final data = docs[i].data() as Map<String, dynamic>?;
+
+      if (data == null) continue;
+
+      PhoneOrderModelAdmin order = PhoneOrderModelAdmin.fromMap(data);
+      order.serialNo = startSerial + i;
+      adminPhoneOrdersList.add(order);
+    }
+
+    filterAdminPhoneOrdersList = List.from(adminPhoneOrdersList);
+    notifyListeners();
+  }
+
+
+  // void _processFetchedDataForPhoneOrders(List<PhoneOrderModelAdmin> results) {
+  //   adminPhoneOrdersList = results;
+  //   filterAdminPhoneOrdersList = List<PhoneOrderModelAdmin>.from(results);
+  //   notifyListeners();
+  // }
+  //
+  // void assignSerialNumbersToPhoneOrders(List<PhoneOrderModelAdmin> list,
+  //     {int start = 1}) {
+  //   for (int i = 0; i < list.length; i++) {
+  //     list[i].serialNo = start + i;
+  //   }
+  // }
+  //
+  // bool hasActivePhoneOrdersFilters({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? statusQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  // }) {
+  //   // ✅ Add statusQuery check
+  //   if (statusQuery != null && statusQuery.isNotEmpty && statusQuery != "All") {
+  //     return true;
+  //   }
+  //
+  //   if (queryText != null && queryText.trim().isNotEmpty) {
+  //     return true;
+  //   }
+  //
+  //   if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "All") {
+  //     return true;
+  //   }
+  //
+  //   if (fromDate != null && toDate != null) {
+  //     return true;
+  //   }
+  //
+  //   return false;
+  // }
+  // Future<void> fetchInitialPhoneOrdersAlgolia({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? statusQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  // }) async {
+  //   isLoadingPhoneOrders = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     // ✅ REPLACE hasActivePhoneOrdersFilters with direct check
+  //     final hasFilters =
+  //         (statusQuery != null && statusQuery.isNotEmpty && statusQuery != "All") ||
+  //             (queryText != null && queryText.trim().isNotEmpty) ||
+  //             (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "All");
+  //
+  //     print("hasFilters: $hasFilters"); // Debug
+  //     print("statusQuery: $statusQuery"); // Debug
+  //
+  //     if (!hasFilters) {
+  //       print("No filters detected - clearing lists"); // Debug
+  //       isUsingAlgoliaForPhoneOrders = false;
+  //       adminPhoneOrdersList.clear();
+  //       filterAdminPhoneOrdersList.clear();
+  //       phoneOrderCurrentPageIndex = 0;
+  //       phoneOrderTotalPages = 0;
+  //       phoneOrderDocCount = 0;
+  //       notifyListeners();
+  //       return;
+  //     }
+  //
+  //     isUsingAlgoliaForPhoneOrders = true;
+  //     phoneOrderCurrentPageIndex = 0;
+  //
+  //     print("About to search Algolia..."); // Debug
+  //
+  //     final results = await searchAllPhoneOrdersAlgolia(
+  //       page: 0,
+  //       queryText: queryText,
+  //       regionQuery: regionQuery,
+  //       statusQuery: statusQuery,
+  //       fromDate: fromDate,
+  //       toDate: toDate,
+  //     );
+  //
+  //     print("Results fetched: ${results.length}"); // Debug
+  //     print("First result: ${results.isNotEmpty ? results.first.customerName : 'none'}"); // Debug
+  //
+  //     assignSerialNumbersToPhoneOrders(results, start: 1);
+  //     _processFetchedDataForPhoneOrders(results);
+  //
+  //     print("filterAdminPhoneOrdersList length: ${filterAdminPhoneOrdersList.length}"); // Debug
+  //
+  //   } catch (e, st) {
+  //     print("Error in fetchInitialPhoneOrdersAlgolia: $e\n$st");
+  //   } finally {
+  //     isLoadingPhoneOrders = false;
+  //     notifyListeners();
+  //   }
+  // }
+  // Future<void> fetchPhoneOrdersAtPageAlgolia(
+  //     int pageIndex, {
+  //       String? queryText,
+  //       String? regionQuery,
+  //       String? statusQuery,
+  //       DateTime? fromDate,
+  //       DateTime? toDate,
+  //     }) async {
+  //   if (!isUsingAlgoliaForPhoneOrders) return;
+  //   if (pageIndex < 0 || pageIndex >= phoneOrderTotalPages) return;
+  //
+  //   isLoadingPhoneOrders = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     final results = await searchAllPhoneOrdersAlgolia(
+  //       page: pageIndex,
+  //       queryText: queryText,
+  //       regionQuery: regionQuery,
+  //       statusQuery: statusQuery,
+  //       fromDate: fromDate,
+  //       toDate: toDate,
+  //     );
+  //
+  //     assignSerialNumbersToPhoneOrders(
+  //       results,
+  //       start: pageIndex * phoneOrderPageSize + 1,
+  //     );
+  //
+  //     phoneOrderCurrentPageIndex = pageIndex;
+  //     _processFetchedDataForPhoneOrders(results);
+  //   } catch (e) {
+  //     print("Error fetching enquiries page $pageIndex: $e");
+  //   } finally {
+  //     isLoadingPhoneOrders = false;
+  //     notifyListeners();
+  //   }
+  // }
+  //
+  // Future<List<PhoneOrderModelAdmin>> searchAllPhoneOrdersAlgolia({
+  //   String? queryText,
+  //   String? routeQuery,
+  //   String? regionQuery,
+  //   String? addedByType,
+  //   String? salesExecutive,
+  //   String? statusQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  //   int page = 0,
+  // }) async {
+  //   try {
+  //     // Build filters dynamically
+  //     final filterableFields = {
+  //       'PHONE_ORDER_STATUS': (statusQuery?.trim().isEmpty ?? true) ? null : statusQuery,
+  //       if (regionQuery != null && regionQuery != 'All' && regionQuery.isNotEmpty)
+  //         'REGION': regionQuery,
+  //       if (routeQuery != null && routeQuery.isNotEmpty) 'ROUTE_NUMBER': routeQuery,
+  //     };
+  //
+  //     final filtersList = <String>[];
+  //     filterableFields.forEach((key, value) {
+  //       if (value != null && value.toString().trim().isNotEmpty) {
+  //         filtersList.add('$key:${value.toString().trim()}'); // remove quotes
+  //       }
+  //     });
+  //
+  //
+  //     if (fromDate != null && toDate != null) {
+  //       filtersList.add(
+  //         'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+  //       );
+  //     }
+  //
+  //     final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+  //
+  //     if ((queryText?.trim().isEmpty ?? true) && filters == null) {
+  //       print("No query or filters provided — skipping Algolia search.");
+  //       return [];
+  //     }
+  //
+  //     print("Algolia query: '${queryText?.trim()}'");
+  //     print("Algolia filters: $filters");
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'phone_order_filters',
+  //       query: queryText?.trim().isNotEmpty == true ? queryText!.trim() : "*",
+  //       hitsPerPage: phoneOrderPageSize,
+  //       page: page,
+  //       filters: filters, // PHONE_ORDER_STATUS:COMPLETED
+  //       attributesToRetrieve: [
+  //         "PHONE_ORDER_ID",
+  //         "CUSTOMER_ID",
+  //         "CUSTOMER_NAME",
+  //         "CUSTOMER_CATEGORY",
+  //         "CUSTOMER_PHONE",
+  //         "PHONE_ORDER_STATUS",
+  //         "REGION",
+  //         "REGION_ID",
+  //         "BUILDING_NAME",
+  //         "BUILDING_NUMBER",
+  //         "ROOM_NUMBER",
+  //         "ROUTE_NUMBER",
+  //         "FLOOR",
+  //         "DELIVERY_TIME",
+  //         "CUSTOMER_STATUS",
+  //         "DND_STATUS",
+  //         "ORDER_BY_DATE",
+  //         "FIVE_GALLON_BOTTLE",
+  //         "CUSTOMER_PRICE",
+  //         "REASON",
+  //         "CANCELLATION_TYPE",
+  //         "ADDED_DATE",
+  //         "LOCATION",
+  //         "STREET_NAME",
+  //         "MAIN_ROAD",
+  //         "ADDED_BY_NAME",
+  //         "ORDER_BY_NAME",
+  //         "ORDER_BY_DESIGNATION",
+  //         "DSR_BOTTLE",
+  //       ],
+  //     );
+  //
+  //
+  //     final response = await _serviceAlgolia.search(
+  //       searchMethodParams: SearchMethodParams(requests: [searchParams]),
+  //     );
+  //
+  //     print("Algolia raw results: ${response.results}");
+  //
+  //     final result = response.results.first;
+  //     final hits = result['hits'] as List;
+  //
+  //     phoneOrderDocCount = result['nbHits'] ?? hits.length;
+  //     phoneOrderTotalPages = result['nbPages'] ?? 1;
+  //     phoneOrderCurrentPageIndex = result['page'] ?? 0;
+  //
+  //     return hits
+  //         .map((hit) => PhoneOrderModelAdmin.fromMap(
+  //         Map<String, dynamic>.from(hit as Map)))
+  //         .toList();
+  //   } catch (e, st) {
+  //     print("Algolia search error in phoneOrder: $e\n$st");
+  //     return [];
+  //   }
+  // }
+
+
 
 
   static final SearchClient _serviceAlgolia = SearchClient(
     appId: 'Z1LKBOALVV',
-    apiKey: 'fa77dd51ec0e3f0726e99214efdcb782',
+    apiKey: '15aa1079749bc5a1268316b0d42ac4fd',
   );
 
 
@@ -13870,12 +14043,8 @@ bool productLoading=false;
     try {
       //  Step 1: Build filters
       final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
-            ? null
-            : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
         'ADDED_BY_NAME': (() {
           if (salesExecutiveQuery != null &&
               salesExecutiveQuery != "Sales Executive" &&
