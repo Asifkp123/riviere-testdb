@@ -309,6 +309,17 @@ class SettlementReportClass {
     this.totalCredit,
   });
   factory SettlementReportClass.fromJson(Map<String, dynamic> json) {
+    List<String>? parseRouteNumber(dynamic value) {
+      if (value == null) {
+        return null;
+      } else if (value is String) {
+        return [value];
+      } else if (value is List) {
+        return value.map((e) => e.toString()).toList();
+      }
+      return null;
+    }
+
     return SettlementReportClass(
       addedDate: (json['ADDED_DATE'] as Timestamp?)?.toDate(),
       settlementDate: (json['SETTLEMENT_DATE'] as Timestamp?)?.toDate(),
@@ -338,7 +349,7 @@ class SettlementReportClass {
       pendingAmount: json['PENDING_AMOUNT'] as num?,
       region: json['REGION'] as String?,
       regionId: json['REGION_ID'] as String?,
-      routeNumber: (json['ROUTE_NUMBER'] as List<dynamic>?)?.cast<String>(),
+      routeNumber: parseRouteNumber(json['ROUTE_NUMBER']),
       staffRoute: json['STAFF_ROUTE'] as String?,
       salesByCard: json['SALES_BY_CARD'] as num?,
       salesByCardCount: json['SALES_BY_CARD_COUNT'] as num?,
