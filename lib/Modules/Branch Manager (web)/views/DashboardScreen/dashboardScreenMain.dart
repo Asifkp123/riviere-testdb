@@ -129,7 +129,6 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     // final branchController = Provider.of<BranchProvider>(context);
     int index = sidebarProvider.selectedIndex;
     print(sidebarProvider.selectedIndex.toString()+' FRKFJRF ');
-    // ✅ Call function only once on selection
     print("sjjjjjjjjjjj $index");
     switch (index) {
       case 0:
@@ -206,7 +205,17 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           cashierProvider.getCreditSettlementReport(widget.regionId);
           cashierProvider.clearFiltersForCredit();
         break;
-    // add other cases if needed
+        case 25:
+        branchProvider.fetchCurrentStockStatus();
+        case 28:
+        branchProvider.getAllStoreOperators();
+        case 27:
+          branchProvider. calculateTotalPages();
+          branchProvider.calculateTotalPagesInvetry('Inventory In');
+          branchProvider.fetchAllStoreTransferReport();
+          branchProvider. getInventoryInOutReports("Inventory In");
+        break;
+
     }
   }
 
@@ -241,10 +250,9 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       SettlementreportBranch(),/// settlement report
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
       CreditsettlementBranch(),
-
       CorporateCustomersScreen(),
-      BranchRouteScreenBm(),
       CurrentStatusScreenBm(),
+      BranchRouteScreenBm(),
       InventoryscreenTabbar(),
       StoreOperatorsScreenBranch(),
 
@@ -400,7 +408,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           return sections[24];
         case 26:
           if (sidebarProvider.showRouteWiseStorageStatus == true)
-            return RouteScreenBm();
+            return BranchRouteScreenBm();
           return sections[26];
         default:
           return sections[sidebarProvider.selectedIndex];
