@@ -9,6 +9,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/showBottomSheerCustom.dart';
+import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/admin_web_controller.dart';
@@ -94,8 +95,8 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final databaseProvider = Provider.of<AdminProvider>(context);
-    final databaseWebProvider = Provider.of<AdminWebProvider>(context);
+    final databaseProvider = Provider.of<AdminProvider>(context,listen: false);
+    final databaseWebProvider = Provider.of<AdminWebProvider>(context,listen: false);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -162,7 +163,7 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
                               : null,
                   onSelected: (String? selected) {
                             if (selected != null) {
-                              databaseProvider.updateCustomerType(selected);
+                              databaseProvider.updateCustomerType(selected,context);
                             }
                   },
                 ),
@@ -182,7 +183,7 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     ],
     ),
     const SizedBox(height: 16),
-      Row(
+      databaseWebProvider.phoneNumber2Controller.text.isNotEmpty? Row(
         children: [
           Expanded(child: buildTextField("Phone Number 2", databaseWebProvider.phoneNumber2Controller)),
           const SizedBox(width: 16),
@@ -204,14 +205,52 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
           )),
 
         ],
-      ),
+      ):SizedBox(),
     // Row 4: WhatsApp Number, Email
     Row(
     children: [
     Expanded(child: buildTextField("WhatsApp Number", databaseWebProvider.whatsappNumberController)),
     const SizedBox(width: 16),
-    Expanded(child: buildTextField("Current Supplier", databaseWebProvider.currentSupplierController)),
-    ],
+      Consumer<SalesExecutiveProvider>(
+        builder: (context1,saleExPro,_) {
+          return Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Customer Type',
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Color(0xFFF5F5F5),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child:
+                  CustomDropdownForAddCustomer(
+                    title: '',
+                    showTitle: false,
+                    hintText: 'Previous Supplier',
+                    focusNode: databaseProvider.currentSupplierFocusNode,
+                    nextFocusNode: databaseProvider.routeFocusNode,
+                    options: databaseProvider.supplierNamesList,
+                    initialValue: widget.isEditing
+                        ? widget.existingEnquiry!.previousSupplier
+                        : null,
+                    onSelected: (String? selected) {
+                      if (selected != null) {
+                        databaseProvider.updateSupplier(selected,context);
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),);
+        }
+      ),    ],
     ),
     const SizedBox(height: 16),
     // Row 5: Street Name, Building Number
@@ -219,50 +258,60 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     children: [
     Expanded(child: buildTextField("Email", databaseWebProvider.emailController)),
     const SizedBox(width: 16),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              "Region",
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-            ),
-            const SizedBox(height: 6),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xffF5F5F5),
+      // Expanded(
+      //   child: Column(
+      //     crossAxisAlignment: CrossAxisAlignment.start,
+      //     children: [
+      //       const Text(
+      //         "Region",
+      //         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+      //       ),
+      //       const SizedBox(height: 6),
+      //       Container(
+      //         width: double.infinity,
+      //         padding: const EdgeInsets.symmetric(horizontal: 10),
+      //         decoration: BoxDecoration(
+      //           color: const Color(0xffF5F5F5),
+      //
+      //           borderRadius: BorderRadius.circular(10),
+      //         ),
+      //         child: Consumer<AdminProvider>(
+      //           builder: (context, categoryProvider, child) {
+      //             return DropdownButtonHideUnderline(
+      //               child: DropdownButton<String>(
+      //                 value: categoryProvider.selectedBuildingRegion.isNotEmpty
+      //                     ? categoryProvider.selectedBuildingRegion
+      //                     : null,
+      //                 isExpanded: true,
+      //                 items: categoryProvider.regionModelList.map((region) {
+      //                   return DropdownMenuItem<String>(
+      //                     value: region.regionName,
+      //                     child: Text(region.regionName),
+      //                   );
+      //                 }).toList(),
+      //                 onChanged: (value) {
+      //                   if (value != null) {
+      //                     categoryProvider.updateBuildingRegion(value);
+      //                   }
+      //                 },
+      //               ),
+      //             );
+      //           },
+      //         ),
+      //       ),
+      //     ],
+      //   ),
+      // ),
 
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Consumer<AdminProvider>(
-                builder: (context, categoryProvider, child) {
-                  return DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: categoryProvider.selectedBuildingRegion.isNotEmpty
-                          ? categoryProvider.selectedBuildingRegion
-                          : null,
-                      isExpanded: true,
-                      items: categoryProvider.regionModelList.map((region) {
-                        return DropdownMenuItem<String>(
-                          value: region.regionName,
-                          child: Text(region.regionName),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        if (value != null) {
-                          categoryProvider.updateBuildingRegion(value);
-                        }
-                      },
-                    ),
-                  );
-                },
-              ),
-            ),
+      Expanded(
+        child: Row(
+          children: [
+            Flexible(child: buildTextField("Previous Weekly Consumption", databaseWebProvider.currentWeeklyConsumptionController)),
+            const SizedBox(width: 8),
+            Flexible(child: buildTextField("Previous Price", databaseWebProvider.currentAmountController)),
           ],
         ),
-      ),
+      )
 
     ],
     ),
