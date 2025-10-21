@@ -328,6 +328,11 @@ class AuthProviderForBM with ChangeNotifier {
       bmDetails = BranchManagerDetails(staffId,staffName,staffPhone,staffRegion);
       bmProvider.fetchRoutesByRegion(staffRegion);
       bmProvider.fetchRegions();
+      // fetchCurrentStockStatus();
+      // fetchSalesExecutives();
+      // getPendingTransfer();
+      bmProvider.getAllProductsForCurrentReport();
+      bmProvider.fetchSalesExecutives();
       callNextReplacement(DashboardScreenForBM(regionId: staffRegionId,), context);
 
     }

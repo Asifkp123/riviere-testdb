@@ -127,7 +127,7 @@ class DBProviderForStoreManager with ChangeNotifier {
           vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
         }
 
-// In SalesManagerMainProvider
+
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         return StaffDetailsClass(
             data['TRANSFER_TO_ROUTE_NUMBER'] ??'',

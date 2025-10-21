@@ -1553,14 +1553,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     try {
       hasInitialDataFetch = true;
       Query query = db
-          .collection('CREDIT_SETTLEMENT')
-          .where("TYPE", isEqualTo: "CREDIT");
+          .collection('CASHIER_SETTLEMENT');
+          // .where("TYPE", isEqualTo: "CREDIT");
 
       if (regionId != null && regionId != "All") {
         query = query.where("REGION_ID", isEqualTo: regionId);
       }
 
-      query = query.orderBy("ADDED_BY_DATE", descending: true);
+      query = query.orderBy("ADDED_DATE", descending: true);
 
       final QuerySnapshot snapshot = await query.get();
 

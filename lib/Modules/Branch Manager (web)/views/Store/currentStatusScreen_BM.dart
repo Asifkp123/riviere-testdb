@@ -12,8 +12,8 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 
-class CurrentStatusScreenBm extends StatelessWidget {
-  const CurrentStatusScreenBm({super.key});
+class BranchRouteScreenBm extends StatelessWidget {
+  const BranchRouteScreenBm({super.key});
 
   @override
   Widget build(BuildContext context) {
