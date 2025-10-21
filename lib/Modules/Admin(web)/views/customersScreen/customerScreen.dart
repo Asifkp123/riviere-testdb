@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Admin(web)/views/customersScreen/addCustomerScre
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../models/adminModels.dart';
 import '../reportsScreen/serviceAgreementReportScreen.dart';
 
@@ -51,7 +52,8 @@ class CustomerScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Align(
-                alignment: AlignmentGeometry.bottomCenter,
+                // alignment: AlignmentGeometry.bottomCenter,
+                alignment: Alignment.bottomCenter,
                 child: Consumer<AdminProvider>(builder: (context, va, child) {
                   return Padding(
                       padding: const EdgeInsets.all(16),
@@ -112,19 +114,29 @@ class CustomerScreen extends StatelessWidget {
             );
           } ),
           const SizedBox(width: 15),
-          PrimaryButton_Widget(
-            height: 50,
-            width: 200,
-            text: 'Add Customer',
-            fontweight: FontWeight.w500,
-            fontSize: 19,
-            onPressed: () => callNext(
-              AddCustomerScreen(
-                adminName: adminName,
-                adminPhone: adminPhone,
-              ),
-              context,
-            ),
+          Consumer2<CustomerCareWebMainProvider,AdminProvider>(
+            builder: (context46,adminPro,v,child) {
+              return PrimaryButton_Widget(
+                height: 50,
+                width: 200,
+                text: 'Add Customer',
+                fontweight: FontWeight.w500,
+                fontSize: 19,
+                onPressed: () {
+                  print("d");
+                  v.showAddCustomerScreen();
+
+                  // adminPro.setSelectedIndex(1);
+                  // callNext(
+                  //   const AddNewCustomerScreenAdmin(
+                  //     // adminName: adminName,
+                  //     // adminPhone: adminPhone,
+                  //   ),
+                  //   context,
+                  // );
+                }
+              );
+            }
           ),
         ],
       ),

@@ -97,7 +97,9 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () {
                 sidebarProvider.setSelectedIndex(1);
-                adminProvider.fetchAllPhoneOrdersForAdmin();
+                adminProvider.fetchAllRegions();
+                // adminProvider.fetchAllPhoneOrdersForAdmin();
+                adminProvider.fetchInitialPhoneOrdersAlgolia();
                 adminProvider.fetchAdminRoutes();
               },
             ),
@@ -131,6 +133,7 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 4,
               onTap: () {
                 sidebarProvider.setSelectedIndex(4);
+                sidebarProvider.backToPreviousScreen();
               },
             ),
             SidebarItemForAdmin(
@@ -185,6 +188,7 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 9,
               onTap: () {
                 sidebarProvider.setSelectedIndex(9);
+                adminProvider.showAddCustomer = false;
                 adminProvider.refreshCustomerReport();
               }
             ),
@@ -400,7 +404,9 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () {
                 sidebarProvider.setSelectedIndex(1);
-                adminProvider.fetchAllPhoneOrdersForAdmin();
+                adminProvider.fetchAllRegions();
+                // adminProvider.fetchAllPhoneOrdersForAdmin();
+                adminProvider.fetchInitialPhoneOrdersAlgolia();
                 adminProvider.fetchAdminRoutes();
               },
             ),

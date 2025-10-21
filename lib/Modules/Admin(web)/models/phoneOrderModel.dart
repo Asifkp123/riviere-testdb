@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class PhoneOrderModelAdmin{
+  int serialNumber;
   String phoneOrderId;
   String customerId;
   String customerName;
@@ -35,7 +36,10 @@ class PhoneOrderModelAdmin{
   String orderByName;
   String orderByDesignation;
   int dsr;
-  PhoneOrderModelAdmin(this.phoneOrderId,this.customerId,this.customerName,
+  PhoneOrderModelAdmin(
+      this.serialNumber,
+      this.phoneOrderId,
+      this.customerId,this.customerName,
       this.customerCategory,this.customerPhone,this.phoneOrderStatus,this.region,
       this.regionId,this.buildingName,
       this.buildingNumber,

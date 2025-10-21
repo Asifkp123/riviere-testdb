@@ -638,7 +638,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
   Widget _buildPagination(BuildContext context) {
     return Consumer<PaginationProvider>(
       builder: (context, paginationProvider, child) {
-        final adminController = Provider.of<AdminWebProvider>(context);
+        final adminController = Provider.of<AdminWebProvider>(context,listen: false);
         final int totalItems = adminController.enquiryDocCount ?? 0;
         final int itemsPerPage = adminController.enquiryPageSize ?? 10;
         final int totalPages =

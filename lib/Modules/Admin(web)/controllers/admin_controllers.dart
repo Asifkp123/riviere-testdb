@@ -1457,6 +1457,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   void clearLocationScreen() {
     _selectedRegions = 'All';
     selectedBuildRoute = '';
@@ -1464,6 +1465,7 @@ class AdminProvider with ChangeNotifier {
     searchLocations();
     notifyListeners();
   }
+
 // Update getLocationsForAdmin to return Future
   Future<void> getLocationsForAdmin() async {
     try {
@@ -1570,7 +1572,7 @@ class AdminProvider with ChangeNotifier {
 
       dynamic countQuery = db.collection("LOCATIONS");
       dynamic query = db.collection("LOCATIONS");
-          // .limit(locationPageSize);
+      // .limit(locationPageSize);
 
       // ✅ REGION FILTER
       if (regionName.isNotEmpty && regionName != "All") {
@@ -1743,7 +1745,7 @@ class AdminProvider with ChangeNotifier {
     selectedBuildRoute = '';
 
     searchLocations();
-    fetchInitialLocations(region: '',route:selectedBuildRoute);
+    fetchInitialLocations(region: '', route: selectedBuildRoute);
     notifyListeners();
     // selectedRoute = ""; // Reset selected route to empty
     // filteredRoutes = [];
@@ -2383,7 +2385,8 @@ class AdminProvider with ChangeNotifier {
     fetchInitialLocations();
     notifyListeners();
   }
- void setSelectedLocationRoute(String route) {
+
+  void setSelectedLocationRoute(String route) {
     selectedBuildRoute = route;
     searchLocations();
     notifyListeners();
@@ -2835,16 +2838,20 @@ class AdminProvider with ChangeNotifier {
       print("Error adding staff details: $e");
     }
   }
+
   Future<bool> checkadminExist(String phone) async {
     print(phone + ' hhhh');
-    var D =
-    await db.collection("ADMINS").where("ADMIN_PHONE", isEqualTo: phone).get();
+    var D = await db
+        .collection("ADMINS")
+        .where("ADMIN_PHONE", isEqualTo: phone)
+        .get();
     if (D.docs.isNotEmpty) {
       return true;
     } else {
       return false;
     }
   }
+
   Future<void> addStaffDetails(BuildContext context, String addedBy) async {
     try {
       isStaffLoading = true;
@@ -2900,8 +2907,10 @@ class AdminProvider with ChangeNotifier {
       for (var doc in productsSnapshot.docs) {
         final p = doc.data();
         final name = p['PRODUCT_NAME']?.toString() ?? '';
-        if (name == 'Filled Five Gallon Bottle') filledBottleId = p['PRODUCT_ID'] ?? '';
-        if (name == 'Empty Five Gallon Bottle') emptyBottleId = p['PRODUCT_ID'] ?? '';
+        if (name == 'Filled Five Gallon Bottle')
+          filledBottleId = p['PRODUCT_ID'] ?? '';
+        if (name == 'Empty Five Gallon Bottle')
+          emptyBottleId = p['PRODUCT_ID'] ?? '';
       }
 
       // Base staff data
@@ -2922,12 +2931,10 @@ class AdminProvider with ChangeNotifier {
         "ADDED_BY": addedBy,
         "ADDED_TIME": timestampNow,
         "STATUS": "ACTIVE",
-        "SEARCHABLE_FIELD":
-            generateSearchKeywords(
-              staffNameController.text.trim(),
-              staffPhoneNumberController.text.trim(),
-              staffEmployeeIdController.text.trim(),
-
+        "SEARCHABLE_FIELD": generateSearchKeywords(
+          staffNameController.text.trim(),
+          staffPhoneNumberController.text.trim(),
+          staffEmployeeIdController.text.trim(),
         ),
       };
 
@@ -2959,11 +2966,11 @@ class AdminProvider with ChangeNotifier {
           .doc(staffId)
           .set(staffDetails, SetOptions(merge: true));
 
-         //admin section
+      //admin section
       if (_selectedJobRole == "Admin") {
         final Map<String, dynamic> adminData = {
           "ADMIN_NAME": staffNameController.text.trim(),
-          "ADMIN_PHONE":staffPhoneNumberController.text.trim(),
+          "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
           "ADMIN_ID": staffId,
           "ADDED_BY": addedBy,
           "STATUS": "ACTIVE",
@@ -2974,7 +2981,6 @@ class AdminProvider with ChangeNotifier {
             .doc(staffId)
             .set(adminData, SetOptions(merge: true));
       }
-
 
       //  create STOCKS for stockRoles
       if (stockRoles.contains(_selectedJobRole)) {
@@ -3062,11 +3068,12 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   List<String> generateSearchKeywords(
-      String name,
-      String phone,
-      String employeId,
-      ) {
+    String name,
+    String phone,
+    String employeId,
+  ) {
     List<String> keywords = [];
 
     String lowerCaseName = name.toLowerCase();
@@ -3085,6 +3092,7 @@ class AdminProvider with ChangeNotifier {
 
     return keywords;
   }
+
   ///commented on 15/10/2025 fro above new changed function
   // Future<void> addStaffDetails(BuildContext context) async {
   //   try {
@@ -3614,7 +3622,7 @@ class AdminProvider with ChangeNotifier {
 
   void setSelectedRouteForPhoneOrder(String route) {
     _selectedRouteNoPhoneOrder = route;
-    filterPhoneOrdersByCityAndStatus();
+    // filterPhoneOrdersByCityAndStatus();
     notifyListeners();
   }
 
@@ -3932,12 +3940,13 @@ class AdminProvider with ChangeNotifier {
   // Cache filter counts to avoid repeated queries
   DateTime? _lastCountFetch;
   static const _countCacheDuration = Duration(minutes: 5);
-void clearStaff(){
-  selectedRegionId="All";
-  selectedStatuss="Active";
-  selectedStaffRole="All";
-  notifyListeners();
-}
+  void clearStaff() {
+    selectedRegionId = "All";
+    selectedStatuss = "Active";
+    selectedStaffRole = "All";
+    notifyListeners();
+  }
+
   /// Initial fetch with optimized count queries
   Future<void> fetchStaffDetails({
     String? regionId,
@@ -3969,7 +3978,8 @@ void clearStaff(){
       countQuery = _applyFilters(countQuery);
 
       // get total count for filtered results ✅
-      final snapshotCount = await countQuery.count().get(source: AggregateSource.server);
+      final snapshotCount =
+          await countQuery.count().get(source: AggregateSource.server);
       staffDocCount = snapshotCount.count!;
 
       // first page
@@ -3991,7 +4001,7 @@ void clearStaff(){
     }
   }
 
-TextEditingController searchStaffController =TextEditingController();
+  TextEditingController searchStaffController = TextEditingController();
   Query _applyFilters(Query query) {
     if (selectedRegionId != 'All' && selectedRegionId!.isNotEmpty) {
       query = query.where("STAFF_REGION", isEqualTo: selectedRegionId);
@@ -4004,8 +4014,7 @@ TextEditingController searchStaffController =TextEditingController();
           isEqualTo: selectedStatuss == 'Active' ? 'ACTIVE' : 'VACATION');
     }
     // Search filter (optional)
-    final searchText =
-    searchStaffController.text.toLowerCase().trim();
+    final searchText = searchStaffController.text.toLowerCase().trim();
     if (searchText.isNotEmpty) {
       print(
         'Applying search filter: SEARCHABLE_FIELD arrayContains "$searchText"',
@@ -4017,11 +4026,13 @@ TextEditingController searchStaffController =TextEditingController();
 
     return query;
   }
-void staffClear(){
-  searchStaffController.clear();
-  fetchStaffDetails();
-  notifyListeners();
-}
+
+  void staffClear() {
+    searchStaffController.clear();
+    fetchStaffDetails();
+    notifyListeners();
+  }
+
   bool _shouldRefreshCounts() {
     if (_lastCountFetch == null) return true;
     return DateTime.now().difference(_lastCountFetch!) > _countCacheDuration;
@@ -4134,7 +4145,6 @@ void staffClear(){
       debugPrint('Error fetching next page: $e');
     }
   }
-
 
   Future<void> fetchStaffAtPage(int pageIndex) async {
     if (pageIndex < 0 || pageIndex >= (staffDocCount / staffPageSize).ceil()) {
@@ -5671,7 +5681,7 @@ void staffClear(){
         finalImageUrl = await uploadStaffImageToFirebase();
       } else {
         final staffDoc =
-        await db.collection("STAFF_DETAILS").doc(staffId).get();
+            await db.collection("STAFF_DETAILS").doc(staffId).get();
         if (staffDoc.exists) {
           finalImageUrl = staffDoc["STAFF_IMAGE"];
         }
@@ -5722,11 +5732,11 @@ void staffClear(){
           "STAFF_REGION_ID": regionId,
           "STAFF_REGION": _selectedRegion,
           "STAFF_REGION_UPPERCASE":
-          _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+              _selectedRegion.toUpperCase().replaceAll(' ', '_'),
           "STAFF_ROUTE": _selectedRoutes,
           "STAFF_ROUTE_ID": selectedRouteIds,
           "STAFF_ROUTE_LOWERCASE":
-          _selectedRoutes.map((r) => r.toLowerCase()).toList(),
+              _selectedRoutes.map((r) => r.toLowerCase()).toList(),
         });
       }
 
@@ -5814,7 +5824,7 @@ void staffClear(){
           }
 
           final productDocRef =
-          stockDocRef.collection('PRODUCTS').doc(productId);
+              stockDocRef.collection('PRODUCTS').doc(productId);
           currentBatch.set(
               productDocRef,
               {
@@ -6780,13 +6790,11 @@ void staffClear(){
   //   }
   // }
 
-
   Future<void> addProduct(
-      BuildContext context,
-      String addedBy,
-      String addedById,
-      )
-  async {
+    BuildContext context,
+    String addedBy,
+    String addedById,
+  ) async {
     try {
       isAddProductLoading = true;
       notifyListeners();
@@ -6823,7 +6831,6 @@ void staffClear(){
         };
       }
 
-
       final addProduct = {
         "PRODUCT_ID": productId,
         "PRODUCT_NAME": productNameController.text,
@@ -6835,9 +6842,8 @@ void staffClear(){
         "ADDED_BY_NAME": addedBy,
         "ADDED_TIME": DateTime.now(),
         "PRODUCT_PRICE": productPrices,
-        'SUB_CATEGORY_ID':'',
-        'SUB_CATEGORY_NAME':''
-
+        'SUB_CATEGORY_ID': '',
+        'SUB_CATEGORY_NAME': ''
       };
 
       await db
@@ -6845,7 +6851,8 @@ void staffClear(){
           .doc(productId)
           .set(addProduct, SetOptions(merge: true));
 
-      await updateStocksInBackground(productId, selectedCategoryId, productImageUrl);
+      await updateStocksInBackground(
+          productId, selectedCategoryId, productImageUrl);
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -6861,16 +6868,14 @@ void staffClear(){
       selectedProductImage = null;
       await getAllProducts();
       isAddProductLoading = false;
-      notifyListeners();      if (context.mounted) {
+      notifyListeners();
+      if (context.mounted) {
         await Future.delayed(const Duration(milliseconds: 500));
         if (context.mounted) {
           back(context);
           clearForm();
         }
       }
-
-
-
     } catch (e) {
       print("Error adding product: $e");
       if (context.mounted) {
@@ -6891,16 +6896,13 @@ void staffClear(){
   }
 
   Future<void> updateStocksInBackground(
-      String productId,
-      String selectedCategoryId,
-      String productImageUrl,
-      )
-  async {
+    String productId,
+    String selectedCategoryId,
+    String productImageUrl,
+  ) async {
     try {
-
       final stockSnapshot = await db.collection("STOCKS").get();
       final stockDocIds = stockSnapshot.docs.map((doc) => doc.id).toList();
-
 
       final regionProductData = {
         "NAME": productNameController.text,
@@ -6926,12 +6928,10 @@ void staffClear(){
         );
       }
       await batch.commit();
-
     } catch (e) {
       print("Background STOCKS update failed: $e");
     }
   }
-
 
   Future<void> addDefaultSubCategories() async {
     final mainCategoryId = "1739006945144";
@@ -7143,7 +7143,6 @@ void staffClear(){
 //     notifyListeners();
 //   }
 
-
   Future<void> pickProductImage(BuildContext context) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -7177,10 +7176,7 @@ void staffClear(){
         throw Exception("No product image selected");
       }
 
-      String fileName = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
 
       SettableMetadata metadata = SettableMetadata(
         contentType: 'image/jpeg',
@@ -7188,7 +7184,7 @@ void staffClear(){
 
       // Create a reference with the file name
       Reference ref =
-      FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+          FirebaseStorage.instance.ref().child("products/$fileName.jpg");
 
       // Upload with metadata
       UploadTask uploadTask = ref.putData(selectedProductImage!, metadata);
@@ -7213,7 +7209,7 @@ void staffClear(){
       }
 
       DocumentSnapshot productDoc =
-      await db.collection("PRODUCTS").doc(productId).get();
+          await db.collection("PRODUCTS").doc(productId).get();
       if (productDoc.exists) {
         String? oldImageUrl = productDoc["PRODUCT_IMAGE"];
         if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
@@ -7221,12 +7217,9 @@ void staffClear(){
         }
       }
 
-      String fileName = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
       Reference ref =
-      FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+          FirebaseStorage.instance.ref().child("products/$fileName.jpg");
 
       UploadTask uploadTask = ref.putData(
           selectedProductImage!, SettableMetadata(contentType: 'image/jpeg'));
@@ -7253,13 +7246,6 @@ void staffClear(){
     notifyListeners();
   }
 
-
-
-
-
-
-
-
 // get Product Details................
   List<ProductClass> fiveGallonList = [];
   List<ProductClass> petBottlesList = [];
@@ -7267,9 +7253,12 @@ void staffClear(){
   List<String> accessoriesNames = [];
   List<String> petBottlesNames = [];
   List<String> allProductsList = [];
-
+bool productLoading=false;
   Future<void> getAllProducts() async {
     try {
+      if(productLoading)return;
+      productLoading=true;
+      notifyListeners();
       // Clear existing lists
       fiveGallonList.clear();
       petBottlesList.clear();
@@ -7278,10 +7267,8 @@ void staffClear(){
       petBottlesNames.clear();
       allProductsList.clear();
 
-      // Fetch products from Firestore
       QuerySnapshot querySnapshot = await db.collection("PRODUCTS").get();
 
-      // Process each document
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         // for customerWeb......
@@ -7293,7 +7280,6 @@ void staffClear(){
         }
         allProductsList.add(data['PRODUCT_ID'] ?? '');
 
-        // Create ProductClass object using factory constructor
         ProductClass product = ProductClass.fromFirestore(data);
 
         if (product.productCategoryName == "Five Gallon Bottle") {
@@ -7309,6 +7295,7 @@ void staffClear(){
       print('Error fetching products: $e');
       // print('Total products: ${querySnapshot.docs.length}');
     }
+    productLoading=false;
     notifyListeners();
   }
 
@@ -7531,8 +7518,7 @@ void staffClear(){
       await getAllProducts();
       print("Product updated successfully!");
       if (context.mounted) {
-        await Future.delayed(
-            const Duration(seconds: 1));
+        await Future.delayed(const Duration(seconds: 1));
         if (context.mounted) {
           finish(context);
           finish(context);
@@ -7787,12 +7773,17 @@ void staffClear(){
     }
   }
 
-
   // clear product clear
   bool showAddProduct = false;
 
   void showAddProductScreen() {
     showAddProduct = true;
+    notifyListeners();
+  }
+  bool showAddCustomer = false;
+
+  void showAddCustomerScreen() {
+    showAddCustomer = true;
     notifyListeners();
   }
 
@@ -8552,7 +8543,8 @@ void staffClear(){
     };
 
     // Create NotificationClass instance
-    String formattedTime = DateTime.now().toString(); // You can format this as needed
+    String formattedTime =
+        DateTime.now().toString(); // You can format this as needed
     NotificationClass newNotification = NotificationClass(
       notificationId,
       notificationTitleController.text.trim(),
@@ -8648,25 +8640,29 @@ void staffClear(){
         List<String> regionIdsForNotification = [];
 
         if (map["NOTIFICATION_ROUTES"] is List) {
-          routesNameForNotification = List<String>.from(map["NOTIFICATION_ROUTES"]);
+          routesNameForNotification =
+              List<String>.from(map["NOTIFICATION_ROUTES"]);
         } else if (map["NOTIFICATION_ROUTES"] != null) {
           routesNameForNotification = [map["NOTIFICATION_ROUTES"].toString()];
         }
 
         if (map["NOTIFICATION_ROUTES_ID"] is List) {
-          routeIdsForNotification = List<String>.from(map["NOTIFICATION_ROUTES_ID"]);
+          routeIdsForNotification =
+              List<String>.from(map["NOTIFICATION_ROUTES_ID"]);
         } else if (map["NOTIFICATION_ROUTES_ID"] != null) {
           routeIdsForNotification = [map["NOTIFICATION_ROUTES_ID"].toString()];
         }
 
         if (map["NOTIFICATION_REGION"] is List) {
-          regionNameForNotification = List<String>.from(map["NOTIFICATION_REGION"]);
+          regionNameForNotification =
+              List<String>.from(map["NOTIFICATION_REGION"]);
         } else if (map["NOTIFICATION_REGION"] != null) {
           regionNameForNotification = [map["NOTIFICATION_REGION"].toString()];
         }
 
         if (map["NOTIFICATION_REGION_ID"] is List) {
-          regionIdsForNotification = List<String>.from(map["NOTIFICATION_REGION_ID"]);
+          regionIdsForNotification =
+              List<String>.from(map["NOTIFICATION_REGION_ID"]);
         } else if (map["NOTIFICATION_REGION_ID"] != null) {
           regionIdsForNotification = [map["NOTIFICATION_REGION_ID"].toString()];
         }
@@ -8697,7 +8693,6 @@ void staffClear(){
 
       // Only update filtered list if needed (apply your filters here)
       _filteredStaffListForNotification.addAll(newNotifications);
-
     } catch (e) {
       print("Error loading notifications: $e");
       _hasMore = false;
@@ -8909,14 +8904,14 @@ void staffClear(){
 
     // Update notificationList
     int existingIndex = notificationList.indexWhere(
-            (notification) => notification.notificationId == notificationId);
+        (notification) => notification.notificationId == notificationId);
     if (existingIndex != -1) {
       notificationList[existingIndex] = updatedNotification;
     }
 
     // Update filtered list if exists
     int filteredIndex = _filteredStaffListForNotification.indexWhere(
-            (notification) => notification.notificationId == notificationId);
+        (notification) => notification.notificationId == notificationId);
     if (filteredIndex != -1) {
       _filteredStaffListForNotification[filteredIndex] = updatedNotification;
     }
@@ -8927,10 +8922,10 @@ void staffClear(){
     // getNotification(isInitialLoad: true);
   }
 
-  bool deleteNotiBool=false;
+  bool deleteNotiBool = false;
   Future<void> deletedNotifications(
       String notificationId, BuildContext context) async {
-    deleteNotiBool=true;
+    deleteNotiBool = true;
     notifyListeners();
     var notificationData =
         await db.collection("NOTIFICATIONS").doc(notificationId).get();
@@ -8944,13 +8939,13 @@ void staffClear(){
         "DELETED_TIME": DateTime.now(),
       });
 
-      int index= notificationList.indexWhere((item) =>
-      item.notificationId == notificationId);
-      if(index!=-1){
-        notificationList.removeWhere((item) =>
-        item.notificationId == notificationId);
-        _filteredStaffListForNotification.removeWhere((item) =>
-        item.notificationId == notificationId);
+      int index = notificationList
+          .indexWhere((item) => item.notificationId == notificationId);
+      if (index != -1) {
+        notificationList
+            .removeWhere((item) => item.notificationId == notificationId);
+        _filteredStaffListForNotification
+            .removeWhere((item) => item.notificationId == notificationId);
       }
 
       notifyListeners();
@@ -8960,7 +8955,7 @@ void staffClear(){
           backgroundColor: Colors.green,
         ),
       );
-      deleteNotiBool=false;
+      deleteNotiBool = false;
       notifyListeners();
       finish(context);
 
@@ -9802,29 +9797,28 @@ void staffClear(){
   }
 
   void clearControllers(BuildContext context) {
-    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
     final mainProvider = Provider.of<MainProvider>(context, listen: false);
 
     // Clear text controllers
-    adminProvider.customerNameControllerForAddCustomer.clear();
-    adminProvider.mobileNumberControllerForAddCustomer.clear();
-    adminProvider.whatsappNumberControllerForAddCustomer.clear();
-    adminProvider.emailControllerForAddCustomer.clear();
-    adminProvider.streetNameControllerForAddCustomer.clear();
-    adminProvider.mainRoadControllerForAddCustomer.clear();
-    adminProvider.landMarkControllerForAddCustomer.clear();
-    adminProvider.buildingNameController.clear();
-    adminProvider.buildingNumberControllerForAddCustomer.clear();
-    adminProvider.floorControllerForAddCustomer.clear();
-    adminProvider.roomNumberControllerForAddCustomer.clear();
-    adminProvider.weeklyConsumptionControllerForAddCustomer.clear();
-    adminProvider.currentWeeklyConsumptionControllerForAddCustomer.clear();
-    adminProvider.numberOfDispenserControllerForAddCustomer.clear();
-    adminProvider.remarkControllerForAddCustomer.clear();
-    adminProvider.buildingLocationControllerForAddCustomer.clear();
-    adminProvider.bottlePrizeControllerForAddCustomer.clear();
-    adminProvider.currentSupplierController.clear();
-    adminProvider.locatrionControllerForAddCustomer.clear();
+    customerNameControllerForAddCustomer.clear();
+    mobileNumberControllerForAddCustomer.clear();
+    whatsappNumberControllerForAddCustomer.clear();
+    emailControllerForAddCustomer.clear();
+    streetNameControllerForAddCustomer.clear();
+    mainRoadControllerForAddCustomer.clear();
+    landMarkControllerForAddCustomer.clear();
+    buildingNameController.clear();
+    buildingNumberControllerForAddCustomer.clear();
+    floorControllerForAddCustomer.clear();
+    roomNumberControllerForAddCustomer.clear();
+    weeklyConsumptionControllerForAddCustomer.clear();
+    currentWeeklyConsumptionControllerForAddCustomer.clear();
+    numberOfDispenserControllerForAddCustomer.clear();
+    remarkControllerForAddCustomer.clear();
+    buildingLocationControllerForAddCustomer.clear();
+    bottlePrizeControllerForAddCustomer.clear();
+    currentSupplierController.clear();
+    locatrionControllerForAddCustomer.clear();
 
     // Reset checkbox states
     mainProvider.isBachelor = false;
@@ -9832,11 +9826,12 @@ void staffClear(){
     mainProvider.isSameAsMobile = false;
 
     // Reset selected values
-    adminProvider.updateCustomerType('');
-    adminProvider.updateRegionForAddRoute('');
-    adminProvider.updateRouteForAddCustomer('');
-    adminProvider.updateLocation('');
-    adminProvider.updateSupplier('');
+    updateCustomerType('');
+    updateRegionForAddRoute('');
+    updateRouteForAddCustomer('');
+    updateLocation('');
+    updateSupplier('');
+    notifyListeners();
   }
 
   Future<bool> isCustomerMobileExist(String mobile) async {
@@ -10919,74 +10914,74 @@ void staffClear(){
   DateTime? fromPhoneOrderDate;
   DateTime? toPhoneOrderDate;
 
-  void filterPhoneOrdersByCityAndStatus() {
-    filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
-      // Status filtering
-      final statusMatch = selectedStatus == "All" ||
-          (order.phoneOrderStatus?.trim().toUpperCase() ?? '') ==
-              selectedStatus.toUpperCase();
-
-      // Region filtering
-      final regionMatch = selectedCitys == "All" ||
-          (order.region?.trim().toLowerCase() ?? '') ==
-              selectedCitys.toLowerCase();
-
-      // Route filtering - FIXED: Handle empty string as null
-      bool routeMatch = _selectedRouteNoPhoneOrder == null ||
-          _selectedRouteNoPhoneOrder == "" ||
-          _selectedRouteNoPhoneOrder == "All" ||
-          order.route == _selectedRouteNoPhoneOrder;
-
-      // Date filtering - FIXED: Proper inclusive range
-      bool dateMatch = true;
-      if (fromPhoneOrderDate != null && toPhoneOrderDate != null) {
-        // Get order date without time (start of day)
-        final orderDate = DateTime(
-            order.dateTime.year, order.dateTime.month, order.dateTime.day);
-
-        // Normalize filter dates to start of day
-        final fromDate = DateTime(fromPhoneOrderDate!.year,
-            fromPhoneOrderDate!.month, fromPhoneOrderDate!.day);
-
-        final toDate = DateTime(toPhoneOrderDate!.year, toPhoneOrderDate!.month,
-            toPhoneOrderDate!.day);
-
-        // Inclusive range check: orderDate >= fromDate AND orderDate <= toDate
-        dateMatch = (orderDate.isAtSameMomentAs(fromDate) ||
-                orderDate.isAfter(fromDate)) &&
-            (orderDate.isAtSameMomentAs(toDate) || orderDate.isBefore(toDate));
-      } else if (fromPhoneOrderDate != null) {
-        // Only from date is set
-        final orderDate = DateTime(
-            order.dateTime.year, order.dateTime.month, order.dateTime.day);
-        final fromDate = DateTime(fromPhoneOrderDate!.year,
-            fromPhoneOrderDate!.month, fromPhoneOrderDate!.day);
-        dateMatch =
-            orderDate.isAtSameMomentAs(fromDate) || orderDate.isAfter(fromDate);
-      } else if (toPhoneOrderDate != null) {
-        // Only to date is set
-        final orderDate = DateTime(
-            order.dateTime.year, order.dateTime.month, order.dateTime.day);
-        final toDate = DateTime(toPhoneOrderDate!.year, toPhoneOrderDate!.month,
-            toPhoneOrderDate!.day);
-        dateMatch =
-            orderDate.isAtSameMomentAs(toDate) || orderDate.isBefore(toDate);
-      }
-
-      print('Order: ${order.customerName} - ${order.dateTime}');
-      print('Matches: '
-          'Status=$statusMatch (selected: $selectedStatus, order: ${order.phoneOrderStatus}), '
-          'Region=$regionMatch (selected: $selectedCitys, order: ${order.region}), '
-          'Route=$routeMatch (selected: "$_selectedRouteNoPhoneOrder", route: "${order.route}"), '
-          'Date=$dateMatch (order date: ${DateTime(order.dateTime.year, order.dateTime.month, order.dateTime.day)}, '
-          'from: $fromPhoneOrderDate, to: $toPhoneOrderDate)');
-
-      return statusMatch && regionMatch && dateMatch && routeMatch;
-    }).toList();
-
-    print('Filtered orders count: ${filterAdminPhoneOrdersList.length}');
-    notifyListeners();
-  }
+  // void filterPhoneOrdersByCityAndStatus() {
+  //   filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
+  //     // Status filtering
+  //     final statusMatch = selectedStatus == "All" ||
+  //         (order.phoneOrderStatus?.trim().toUpperCase() ?? '') ==
+  //             selectedStatus.toUpperCase();
+  //
+  //     // Region filtering
+  //     final regionMatch = selectedCitys == "All" ||
+  //         (order.region?.trim().toLowerCase() ?? '') ==
+  //             selectedCitys.toLowerCase();
+  //
+  //     // Route filtering - FIXED: Handle empty string as null
+  //     bool routeMatch = _selectedRouteNoPhoneOrder == null ||
+  //         _selectedRouteNoPhoneOrder == "" ||
+  //         _selectedRouteNoPhoneOrder == "All" ||
+  //         order.route == _selectedRouteNoPhoneOrder;
+  //
+  //     // Date filtering - FIXED: Proper inclusive range
+  //     bool dateMatch = true;
+  //     if (fromPhoneOrderDate != null && toPhoneOrderDate != null) {
+  //       // Get order date without time (start of day)
+  //       final orderDate = DateTime(
+  //           order.dateTime.year, order.dateTime.month, order.dateTime.day);
+  //
+  //       // Normalize filter dates to start of day
+  //       final fromDate = DateTime(fromPhoneOrderDate!.year,
+  //           fromPhoneOrderDate!.month, fromPhoneOrderDate!.day);
+  //
+  //       final toDate = DateTime(toPhoneOrderDate!.year, toPhoneOrderDate!.month,
+  //           toPhoneOrderDate!.day);
+  //
+  //       // Inclusive range check: orderDate >= fromDate AND orderDate <= toDate
+  //       dateMatch = (orderDate.isAtSameMomentAs(fromDate) ||
+  //               orderDate.isAfter(fromDate)) &&
+  //           (orderDate.isAtSameMomentAs(toDate) || orderDate.isBefore(toDate));
+  //     } else if (fromPhoneOrderDate != null) {
+  //       // Only from date is set
+  //       final orderDate = DateTime(
+  //           order.dateTime.year, order.dateTime.month, order.dateTime.day);
+  //       final fromDate = DateTime(fromPhoneOrderDate!.year,
+  //           fromPhoneOrderDate!.month, fromPhoneOrderDate!.day);
+  //       dateMatch =
+  //           orderDate.isAtSameMomentAs(fromDate) || orderDate.isAfter(fromDate);
+  //     } else if (toPhoneOrderDate != null) {
+  //       // Only to date is set
+  //       final orderDate = DateTime(
+  //           order.dateTime.year, order.dateTime.month, order.dateTime.day);
+  //       final toDate = DateTime(toPhoneOrderDate!.year, toPhoneOrderDate!.month,
+  //           toPhoneOrderDate!.day);
+  //       dateMatch =
+  //           orderDate.isAtSameMomentAs(toDate) || orderDate.isBefore(toDate);
+  //     }
+  //
+  //     print('Order: ${order.customerName} - ${order.dateTime}');
+  //     print('Matches: '
+  //         'Status=$statusMatch (selected: $selectedStatus, order: ${order.phoneOrderStatus}), '
+  //         'Region=$regionMatch (selected: $selectedCitys, order: ${order.region}), '
+  //         'Route=$routeMatch (selected: "$_selectedRouteNoPhoneOrder", route: "${order.route}"), '
+  //         'Date=$dateMatch (order date: ${DateTime(order.dateTime.year, order.dateTime.month, order.dateTime.day)}, '
+  //         'from: $fromPhoneOrderDate, to: $toPhoneOrderDate)');
+  //
+  //     return statusMatch && regionMatch && dateMatch && routeMatch;
+  //   }).toList();
+  //
+  //   print('Filtered orders count: ${filterAdminPhoneOrdersList.length}');
+  //   notifyListeners();
+  // }
 
 // Fixed date selection methods
   void selectFromDatePhoneOrder(BuildContext context) async {
@@ -11028,7 +11023,7 @@ void staffClear(){
       print("From date set to: $fromPhoneOrderDate");
 
       // Apply filters immediately
-      filterPhoneOrdersByCityAndStatus();
+      // filterPhoneOrdersByCityAndStatus();
     }
   }
 
@@ -11064,39 +11059,39 @@ void staffClear(){
       print("To date set to: $toPhoneOrderDate");
 
       // Apply filters
-      filterPhoneOrdersByCityAndStatus();
+      // filterPhoneOrdersByCityAndStatus();
     }
   }
 
   List<PhoneOrderModelAdmin> adminPhoneOrdersList = [];
   List<PhoneOrderModelAdmin> filterAdminPhoneOrdersList = [];
 
-  void searchPhoneOrders(String query) {
-    print('Searching for: $query');
-    if (query.isEmpty) {
-      // If search query is empty, restore the original list
-      filterAdminPhoneOrdersList =
-          List<PhoneOrderModelAdmin>.from(adminPhoneOrdersList);
-      print(
-          'Restored original list with ${filterAdminPhoneOrdersList.length} items');
-    } else {
-      // Filter the list based on the query
-      filterAdminPhoneOrdersList = adminPhoneOrdersList.where((enquiry) {
-        final customerName = enquiry.customerName?.toLowerCase() ?? '';
-        // Join customerPhone list into a single string for searching
-        final customerPhone = enquiry.customerPhone?.toLowerCase() ?? '';
-        final buildingName = enquiry.buildingName?.toLowerCase() ?? '';
-        final queryLower = query.toLowerCase();
-
-        return customerName.contains(queryLower) ||
-            customerPhone.contains(queryLower) ||
-            buildingName.contains(queryLower);
-      }).toList();
-      print(
-          'Filtered list to ${filterAdminPhoneOrdersList.length} items for query: $query');
-    }
-    notifyListeners(); // Update the UI
-  }
+  // void searchPhoneOrders(String query) {
+  //   print('Searching for: $query');
+  //   if (query.isEmpty) {
+  //     // If search query is empty, restore the original list
+  //     filterAdminPhoneOrdersList =
+  //         List<PhoneOrderModelAdmin>.from(adminPhoneOrdersList);
+  //     print(
+  //         'Restored original list with ${filterAdminPhoneOrdersList.length} items');
+  //   } else {
+  //     // Filter the list based on the query
+  //     filterAdminPhoneOrdersList = adminPhoneOrdersList.where((enquiry) {
+  //       final customerName = enquiry.customerName?.toLowerCase() ?? '';
+  //       // Join customerPhone list into a single string for searching
+  //       final customerPhone = enquiry.customerPhone?.toLowerCase() ?? '';
+  //       final buildingName = enquiry.buildingName?.toLowerCase() ?? '';
+  //       final queryLower = query.toLowerCase();
+  //
+  //       return customerName.contains(queryLower) ||
+  //           customerPhone.contains(queryLower) ||
+  //           buildingName.contains(queryLower);
+  //     }).toList();
+  //     print(
+  //         'Filtered list to ${filterAdminPhoneOrdersList.length} items for query: $query');
+  //   }
+  //   notifyListeners(); // Update the UI
+  // }
 
   bool isLoadingPhoneOrder = false;
   String _selectedStatus =
@@ -11114,7 +11109,7 @@ void staffClear(){
     fromPhoneOrderDate = null;
     toPhoneOrderDate = null;
     searchPhoneOrderController.clear();
-    fetchAllPhoneOrdersForAdmin();
+    // fetchAllPhoneOrdersForAdmin();
     print('Refreshing with selectedCityRegion: $selectedCitys');
     notifyListeners();
   }
@@ -11134,11 +11129,11 @@ void staffClear(){
     toPhoneOrderDate = null;
     searchPhoneOrderController.clear();
 
-    fetchAllPhoneOrdersForAdmin().then((_) {
-      print('Refreshing with selectedCityRegion: $selectedCitys');
-      isRefreshingPhoneOrders = false;
-      notifyListeners();
-    });
+    // fetchAllPhoneOrdersForAdmin().then((_) {
+    //   print('Refreshing with selectedCityRegion: $selectedCitys');
+    //   isRefreshingPhoneOrders = false;
+    //   notifyListeners();
+    // });
   }
 
   Future<void> fetchAndExportAllFilteredStaff(
@@ -11537,35 +11532,293 @@ void staffClear(){
   bool get isDownloading => _isDownloading;
   bool isRefreshingPhoneOrders = false;
 
-  fetchAllPhoneOrdersForAdmin() async {
-    if (isLoadingPhoneOrder) return;
-    print("Admin fetching phone orders for status: ");
-    isLoadingPhoneOrder = true;
-    adminPhoneOrdersList.clear();
-    filterAdminPhoneOrdersList.clear();
-    // notifyListeners(); // Show loader
+  // fetchAllPhoneOrdersForAdmin() async {
+  //   if (isLoadingPhoneOrder) return;
+  //   print("Admin fetching phone orders for status: ");
+  //   isLoadingPhoneOrder = true;
+  //   adminPhoneOrdersList.clear();
+  //   filterAdminPhoneOrdersList.clear();
+  //   // notifyListeners(); // Show loader
+  //
+  //   DateTime now = DateTime.now();
+  //   DateTime firstDate = DateTime(now.year, now.month, now.day);
+  //   DateTime endDate =
+  //       firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //
+  //   try {
+  //     final querySnapshot;
+  //     String dateField = "";
+  //
+  //     querySnapshot = await db
+  //         .collection("PHONE_ORDERS")
+  //         // .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
+  //         // .where(dateField, isGreaterThanOrEqualTo: firstDate)
+  //         .orderBy("ADDED_DATE", descending: true)
+  //         // .where(dateField, isLessThanOrEqualTo: endDate)
+  //         // .orderBy(dateField, descending: true)
+  //         .get();
+  //
+  //     print("Fetched ${querySnapshot.docs.length} orders");
+  //
+  //     for (var element in querySnapshot.docs) {
+  //       Map<dynamic, dynamic> map = element.data();
+  //
+  //       DateTime orderDate = map['ADDED_DATE'] != null
+  //           ? (map['ADDED_DATE'] as Timestamp).toDate()
+  //           : DateTime.now();
+  //
+  //       DateTime dateTime = map['ADDED_DATE'] != null
+  //           ? (map['ADDED_DATE'] as Timestamp).toDate()
+  //           : DateTime.now();
+  //       double customerPrice = 0.0;
+  //       var price = map["CUSTOMER_PRICE"];
+  //       if (price is int) {
+  //         customerPrice = price.toDouble();
+  //       } else if (price is double) {
+  //         customerPrice = price;
+  //       } else if (price is String) {
+  //         customerPrice = double.tryParse(price) ?? 0.0;
+  //       }
+  //
+  //       adminPhoneOrdersList.add(PhoneOrderModelAdmin(
+  //         0,
+  //         map["PHONE_ORDER_ID"] ?? "",
+  //         map["CUSTOMER_ID"] ?? "",
+  //         map["CUSTOMER_NAME"] ?? "",
+  //         map["CUSTOMER_CATEGORY"] ?? "",
+  //         map["CUSTOMER_PHONE"] ?? "",
+  //         map["PHONE_ORDER_STATUS"] ?? "",
+  //         map["REGION"] ?? "",
+  //         map["REGION_ID"] ?? "",
+  //         map["BUILDING_NAME"] ?? "",
+  //         map["BUILDING_NUMBER"] ?? "",
+  //         map["BUILDING_ID"] ?? "",
+  //         map["ROOM_NUMBER"] ?? "",
+  //         map["ROUTE_NUMBER"] ?? "",
+  //         map["FLOOR"] ?? "",
+  //         map["DELIVERY_TIME"] ?? "",
+  //         map["CUSTOMER_STATUS"] ?? "",
+  //         map["DND_STATUS"] ?? "",
+  //         orderDate,
+  //         map['FIVE_GALLON_BOTTLE'] ?? 0,
+  //         customerPrice,
+  //         map["REASON"] ?? '',
+  //         map["CANCELLATION_TYPE"] ?? '',
+  //         dateTime,
+  //         map["WHATSAPP"] ?? '',
+  //         map["LOCATION"] ?? '',
+  //         map["BUILDING_STREET"] ?? '',
+  //         map["EMAIL"] ?? '',
+  //         map["MAIN_ROAD"] ?? '',
+  //         map["ADDED_BY"] ?? '',
+  //         map["LATITUDE"]?.toString() ?? '',
+  //         map["LONGITUDE"]?.toString() ?? '',
+  //         map["ORDER_BY_NAME"]?.toString() ?? '',
+  //         map["ORDER_BY_DESIGNATION"]?.toString() ?? '',
+  //         map["DSR_BOTTLE"] ?? 0,
+  //       ));
+  //     }
+  //
+  //     filterAdminPhoneOrdersList = List.from(adminPhoneOrdersList);
+  //     print("Final list countssdddddd: ${filterAdminPhoneOrdersList.length}");
+  //   } catch (e) {
+  //     print("Error in admin fetcssssh: $e");
+  //   }
+  //
+  //   isLoadingPhoneOrder = false;
+  //   notifyListeners();
+  // }
 
-    DateTime now = DateTime.now();
-    DateTime firstDate = DateTime(now.year, now.month, now.day);
-    DateTime endDate =
-        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  int phoneOrderPageSize = 10;
+  int phoneOrderCurrentPageIndex = 0;
+  int phoneOrderTotalPages = 0;
+  int phoneOrderDocCount = 0;
+  bool isUsingAlgoliaForPhoneOrders = false;
+  bool isLoadingPhoneOrders = false;
+
+
+  void _processFetchedDataForPhoneOrders(List<PhoneOrderModelAdmin> results) {
+    adminPhoneOrdersList = results;
+    filterAdminPhoneOrdersList = List<PhoneOrderModelAdmin>.from(results);
+    notifyListeners();
+  }
+
+  void assignSerialNumbersToPhoneOrders(List<PhoneOrderModelAdmin> list,
+      {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNumber = start + i;
+    }
+  }
+
+  bool hasActivePhoneOrdersFilters({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      statusQuery,
+      fromDate,
+      toDate,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
+
+  Future<void> fetchInitialPhoneOrdersAlgolia({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingPhoneOrders = true;
+    notifyListeners();
 
     try {
-      final querySnapshot;
-      String dateField = "";
+      final hasFilters = hasActivePhoneOrdersFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
 
-      querySnapshot = await db
-          .collection("PHONE_ORDERS")
-          // .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
-          // .where(dateField, isGreaterThanOrEqualTo: firstDate)
-          .orderBy("ADDED_DATE", descending: true)
-          // .where(dateField, isLessThanOrEqualTo: endDate)
-          // .orderBy(dateField, descending: true)
-          .get();
+      if (!hasFilters) {
+        isUsingAlgoliaForPhoneOrders = false;
+        adminPhoneOrdersList.clear();
+        filterAdminPhoneOrdersList.clear();
+        phoneOrderCurrentPageIndex = 0;
+        phoneOrderTotalPages = 0;
+        phoneOrderDocCount = 0;
+        notifyListeners();
+        return;
+      }
 
-      print("Fetched ${querySnapshot.docs.length} orders");
+      isUsingAlgoliaForPhoneOrders = true;
+      phoneOrderCurrentPageIndex = 0;
 
-      for (var element in querySnapshot.docs) {
+      final results = await searchAllPhoneOrdersAlgolia(
+        page: 0,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      assignSerialNumbersToPhoneOrders(results, start: 1);
+      _processFetchedDataForPhoneOrders(results);
+    } catch (e, st) {
+      print("Error in fetchInitialPhoneOrdersAlgolia: $e\n$st");
+    } finally {
+      isLoadingPhoneOrders = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchPhoneOrdersAtPageAlgolia(
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? statusQuery,
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+    if (!isUsingAlgoliaForPhoneOrders) return;
+    if (pageIndex < 0 || pageIndex >= phoneOrderTotalPages) return;
+
+    isLoadingPhoneOrders = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllPhoneOrdersAlgolia(
+        page: pageIndex,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      assignSerialNumbersToPhoneOrders(
+        results,
+        start: pageIndex * phoneOrderPageSize + 1,
+      );
+
+      phoneOrderCurrentPageIndex = pageIndex;
+      _processFetchedDataForPhoneOrders(results);
+    } catch (e) {
+      print("Error fetching enquiries page $pageIndex: $e");
+    } finally {
+      isLoadingPhoneOrders = false;
+      notifyListeners();
+    }
+  }
+
+  Future<List<PhoneOrderModelAdmin>> searchAllPhoneOrdersAlgolia({
+    String? queryText,
+    String? routeQuery,
+    String? regionQuery,
+    String? addedByType,
+    String? salesExecutive,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      final filterableFields = {
+        'PHONE_ORDER_STATUS': (statusQuery == null || statusQuery.isEmpty) ? null : statusQuery,
+        'REGION_ID': (regionQuery == null || regionQuery == "All") ? null : regionQuery,
+      };
+      List<String> filtersList = [];
+
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+        );
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+        print(" No filters or queryText — skipping Algolia request.");
+        return [];
+      }
+
+      print("Algolia query: '${queryText?.trim()}'");
+      print("Algolia filters: $filters");
+
+      final searchParams = SearchForHits(
+        indexName: 'phoneOrder filters',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: phoneOrderPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      SearchResponses response = await _serviceAlgolia.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      phoneOrderDocCount = result['nbHits'] ?? hits.length;
+      phoneOrderTotalPages = result['nbPages'] ?? 1;
+      phoneOrderCurrentPageIndex = result['page'] ?? 0;
+
+      List<PhoneOrderModelAdmin> tempList = [];
+
+      for (final element in hits) {
         Map<dynamic, dynamic> map = element.data();
 
         DateTime orderDate = map['ADDED_DATE'] != null
@@ -11585,7 +11838,8 @@ void staffClear(){
           customerPrice = double.tryParse(price) ?? 0.0;
         }
 
-        adminPhoneOrdersList.add(PhoneOrderModelAdmin(
+        tempList.add(PhoneOrderModelAdmin(
+          0,
           map["PHONE_ORDER_ID"] ?? "",
           map["CUSTOMER_ID"] ?? "",
           map["CUSTOMER_NAME"] ?? "",
@@ -11623,15 +11877,19 @@ void staffClear(){
         ));
       }
 
-      filterAdminPhoneOrdersList = List.from(adminPhoneOrdersList);
-      print("Final list countssdddddd: ${filterAdminPhoneOrdersList.length}");
-    } catch (e) {
-      print("Error in admin fetcssssh: $e");
+      return tempList;
+    } catch (e, st) {
+      print("Algolia search error in phoneOrder: $e\n$st");
+      return [];
     }
-
-    isLoadingPhoneOrder = false;
-    notifyListeners();
   }
+
+
+  static final SearchClient _serviceAlgolia = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: 'fa77dd51ec0e3f0726e99214efdcb782',
+  );
+
 
   int selectedPhoneOrderStatusIndex = 0;
   int selectedCityIndex = 0;
@@ -11644,7 +11902,7 @@ void staffClear(){
     _selectedStatus = status.toUpperCase().trim(); // Use this consistently
 
     // Call main unified filter
-    filterPhoneOrdersByCityAndStatus();
+    // filterPhoneOrdersByCityAndStatus();
     notifyListeners();
   }
 
@@ -11655,48 +11913,48 @@ void staffClear(){
     toPhoneOrderDate = null;
     selectedCitys = city.trim(); // important
     _selectedRouteNoPhoneOrder = '';
-    filterPhoneOrders();
+    // filterPhoneOrders();
     notifyListeners(); // combined filter
   }
 
-  void filterPhoneOrdersByCityAndStatusOLD() {
-    filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
-      // final cityMatch = selectedCity == "All" ||
-      //     (order.region?.trim().toLowerCase() ?? '') == selectedCity.toLowerCase();
-      final statusMatch = selectedStatus == "All" ||
-          (order.phoneOrderStatus?.trim().toUpperCase() ?? '') ==
-              selectedStatus.toUpperCase();
-
-      final regionMatch = selectedCitys == "All" ||
-          (order.region?.trim().toLowerCase() ?? '') ==
-              selectedCitys.toLowerCase();
-      bool dateMatch = true;
-      if (fromPhoneOrderDate != null || toPhoneOrderDate != null) {
-        final orderDate = DateTime(
-            order.dateTime.year, order.dateTime.month, order.dateTime.day);
-        final fromDate = fromPhoneOrderDate ?? DateTime(2000);
-        final toDate = toPhoneOrderDate ?? DateTime(2101);
-        dateMatch =
-            orderDate.isAfter(fromDate.subtract(const Duration(days: 1))) &&
-                orderDate.isBefore(toDate.add(const Duration(days: 1)));
-      }
-      bool routeMatch = _selectedRouteNoPhoneOrder == null ||
-          order.route == _selectedRouteNoPhoneOrder;
-      print('Order: ${order.toString()}');
-      print('Matches: '
-          'Status=$statusMatch (selected: $selectedStatus, order: ${order.phoneOrderStatus}), '
-          'Region=$regionMatch (selected: $selectedCitys, order: ${order.region}), '
-          'Region=$routeMatch (selected: $selectedCitys, route: ${order.route}), '
-          'Date=$dateMatch (order: ${order.dateTime})');
-
-      return statusMatch && regionMatch && dateMatch && routeMatch;
-    }).toList();
-
-    print('Filtered orders count: ${filterAdminPhoneOrdersList.length}');
-    print(
-        'Filtered orders: ${filterAdminPhoneOrdersList.map((o) => o.toString()).toList()}');
-    notifyListeners();
-  }
+  // void filterPhoneOrdersByCityAndStatusOLD() {
+  //   filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
+  //     // final cityMatch = selectedCity == "All" ||
+  //     //     (order.region?.trim().toLowerCase() ?? '') == selectedCity.toLowerCase();
+  //     final statusMatch = selectedStatus == "All" ||
+  //         (order.phoneOrderStatus?.trim().toUpperCase() ?? '') ==
+  //             selectedStatus.toUpperCase();
+  //
+  //     final regionMatch = selectedCitys == "All" ||
+  //         (order.region?.trim().toLowerCase() ?? '') ==
+  //             selectedCitys.toLowerCase();
+  //     bool dateMatch = true;
+  //     if (fromPhoneOrderDate != null || toPhoneOrderDate != null) {
+  //       final orderDate = DateTime(
+  //           order.dateTime.year, order.dateTime.month, order.dateTime.day);
+  //       final fromDate = fromPhoneOrderDate ?? DateTime(2000);
+  //       final toDate = toPhoneOrderDate ?? DateTime(2101);
+  //       dateMatch =
+  //           orderDate.isAfter(fromDate.subtract(const Duration(days: 1))) &&
+  //               orderDate.isBefore(toDate.add(const Duration(days: 1)));
+  //     }
+  //     bool routeMatch = _selectedRouteNoPhoneOrder == null ||
+  //         order.route == _selectedRouteNoPhoneOrder;
+  //     print('Order: ${order.toString()}');
+  //     print('Matches: '
+  //         'Status=$statusMatch (selected: $selectedStatus, order: ${order.phoneOrderStatus}), '
+  //         'Region=$regionMatch (selected: $selectedCitys, order: ${order.region}), '
+  //         'Region=$routeMatch (selected: $selectedCitys, route: ${order.route}), '
+  //         'Date=$dateMatch (order: ${order.dateTime})');
+  //
+  //     return statusMatch && regionMatch && dateMatch && routeMatch;
+  //   }).toList();
+  //
+  //   print('Filtered orders count: ${filterAdminPhoneOrdersList.length}');
+  //   print(
+  //       'Filtered orders: ${filterAdminPhoneOrdersList.map((o) => o.toString()).toList()}');
+  //   notifyListeners();
+  // }
 
   // void filterPhoneOrdersByCityAndStatus() {
   //   filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
@@ -11716,30 +11974,30 @@ void staffClear(){
   //   notifyListeners();
   // }
 
-  void filterPhoneOrders() {
-    filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
-      print(order.region + "djgdlkfj");
-      final cityMatch = selectedCitys == "All" ||
-          order.region.toLowerCase() == selectedCitys.toLowerCase();
-      final statusMatch =
-          order.phoneOrderStatus.toLowerCase() == selectedStatus.toLowerCase();
-      return cityMatch && statusMatch;
-    }).toList();
+  // void filterPhoneOrders() {
+  //   filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
+  //     print(order.region + "djgdlkfj");
+  //     final cityMatch = selectedCitys == "All" ||
+  //         order.region.toLowerCase() == selectedCitys.toLowerCase();
+  //     final statusMatch =
+  //         order.phoneOrderStatus.toLowerCase() == selectedStatus.toLowerCase();
+  //     return cityMatch && statusMatch;
+  //   }).toList();
+  //
+  //   notifyListeners();
+  // }
 
-    notifyListeners();
-  }
-
-  void filterPhoneOrdersByStatus(String status) {
-    print(status + "fsahdgh");
-
-    filterAdminPhoneOrdersList = adminPhoneOrdersList
-        .where((order) =>
-            order.phoneOrderStatus.toString().toUpperCase() ==
-            status.toUpperCase())
-        .toList();
-    print(filterAdminPhoneOrdersList.length.toString() + "tefdfdgdg");
-    notifyListeners();
-  }
+  // void filterPhoneOrdersByStatus(String status) {
+  //   print(status + "fsahdgh");
+  //
+  //   filterAdminPhoneOrdersList = adminPhoneOrdersList
+  //       .where((order) =>
+  //           order.phoneOrderStatus.toString().toUpperCase() ==
+  //           status.toUpperCase())
+  //       .toList();
+  //   print(filterAdminPhoneOrdersList.length.toString() + "tefdfdgdg");
+  //   notifyListeners();
+  // }
 
   // void setSelectedStatus(String status) {
   //   _selectedStatus = status;
@@ -11764,38 +12022,38 @@ void staffClear(){
     return counts;
   }
 
-  void applyFilters() {
-    List<PhoneOrderModelAdmin> filteredList = adminPhoneOrdersList;
-
-    // Filter by city
-    if (selectedCity != "All") {
-      filteredList = filteredList
-          .where((order) =>
-              order.region.toLowerCase() == selectedCity.toLowerCase())
-          .toList();
-    }
-
-    // Filter by status
-    if (selectedStatus != "All") {
-      filteredList = filteredList
-          .where((order) =>
-              order.phoneOrderStatus.toLowerCase() ==
-              selectedStatus.toLowerCase())
-          .toList();
-    }
-
-    filterAdminPhoneOrdersList = filteredList;
-    print("Filtered list count: ${filterAdminPhoneOrdersList.length}");
-  }
+  // void applyFilters() {
+  //   List<PhoneOrderModelAdmin> filteredList = adminPhoneOrdersList;
+  //
+  //   // Filter by city
+  //   if (selectedCity != "All") {
+  //     filteredList = filteredList
+  //         .where((order) =>
+  //             order.region.toLowerCase() == selectedCity.toLowerCase())
+  //         .toList();
+  //   }
+  //
+  //   // Filter by status
+  //   if (selectedStatus != "All") {
+  //     filteredList = filteredList
+  //         .where((order) =>
+  //             order.phoneOrderStatus.toLowerCase() ==
+  //             selectedStatus.toLowerCase())
+  //         .toList();
+  //   }
+  //
+  //   filterAdminPhoneOrdersList = filteredList;
+  //   print("Filtered list count: ${filterAdminPhoneOrdersList.length}");
+  // }
 
   void setSelectedCity(String city) {
     _selectedCity = city; // Assuming you have this property
-    applyFilters();
+    // applyFilters();
     notifyListeners();
   }
 
   void updateFilters() {
-    applyFilters();
+    // applyFilters();
     notifyListeners();
   }
 
@@ -12113,10 +12371,12 @@ void staffClear(){
       print("Error fetching next route page: $e");
     }
   }
+
   void setCurrentPageIndex(int index) {
     routeCurrentPageIndex = index;
     notifyListeners();
   }
+
   Future<void> fetchRoutesAtPage(int pageIndex, {String? regionId}) async {
     if (pageIndex < 0 || pageIndex >= getTotalPages()) return;
 
@@ -13313,7 +13573,7 @@ void staffClear(){
       }
 
       filteradminPendingFocDetailsList = List.from(adminPendingFocDetailsList);
-      print("Final list count: ${adminPendingFocDetailsList.length}");
+      print("Final list countghjhj: ${adminPendingFocDetailsList.length}");
     } catch (e, stackTrace) {
       print("Error fetching FOC requests: $e");
       print("Stack trace: $stackTrace");
@@ -13374,7 +13634,7 @@ void staffClear(){
 
       filteradminApprovedFocDetailsList =
           List.from(adminApprovedFocDetailsList);
-      print("Final list count: ${adminApprovedFocDetailsList.length}");
+      print("Final list countnjdjn: ${adminApprovedFocDetailsList.length}");
     } catch (e, stackTrace) {
       print("Error fetching FOC requests: $e");
       print("Stack trace: $stackTrace");
@@ -15068,7 +15328,8 @@ void staffClear(){
     bulkChangeList = await fetchBulkChanges(region: selectedRegion);
     notifyListeners();
   }
-///fetch customer details report
+
+  ///fetch customer details report
   Future<void> fetchInitialCustomersDetailsReport({
     String? regionQuery,
     String? routeNumber,
@@ -15082,7 +15343,6 @@ void staffClear(){
       final hasFilters = hasActiveDetailsFilters(
         regionQuery: regionQuery,
         queryText: queryText,
-
         routeNumber: routeNumber,
         customerTypeQuery: customerTypeQuery,
       );
@@ -15103,12 +15363,11 @@ void staffClear(){
           routeNumber: routeNumber,
           customerTypeQuery: customerTypeQuery,
           queryText: queryText,
-
           page: 0,
         );
-        assignSerialNumbers(results, start: customersCurrentPageIndex * customersPageSize + 1);
+        assignSerialNumbers(results,
+            start: customersCurrentPageIndex * customersPageSize + 1);
         _processFetchedDataForCustomers(results);
-
       }
     } catch (e, st) {
       print("Error in fetchInitialCustomersReport: $e\n$st");
@@ -15119,12 +15378,12 @@ void staffClear(){
   }
 
   Future<void> fetchCustomersDetailsAtPage(
-      int pageIndex, {
-        String? regionQuery,
-        String? routeNumber,
-        String? customerTypeQuery,
-        String? queryText,
-      }) async {
+    int pageIndex, {
+    String? regionQuery,
+    String? routeNumber,
+    String? customerTypeQuery,
+    String? queryText,
+  }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
 
@@ -15138,7 +15397,6 @@ void staffClear(){
         routeNumber: routeNumber,
         customerTypeQuery: customerTypeQuery,
         queryText: queryText,
-
       );
       assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
       customersCurrentPageIndex = pageIndex;
@@ -15152,12 +15410,9 @@ void staffClear(){
     }
   }
 
-
-
   bool hasActiveDetailsFilters({
     String? regionQuery,
     String? queryText,
-
     String? routeNumber,
     String? customerTypeQuery,
   }) {
@@ -15167,6 +15422,7 @@ void staffClear(){
       customerTypeQuery,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
+
   ///
 
   ///date filter
@@ -19053,8 +19309,7 @@ void staffClear(){
           .orderBy("CREATED_AT", descending: true)
           .limit(serviceRequestPageSize);
 
-      Query<Map<String, dynamic>> countQuery =
-          db.collection("SERVICE_REQUEST");
+      Query<Map<String, dynamic>> countQuery = db.collection("SERVICE_REQUEST");
 
       if (selectedRegionForCustomerReport != null &&
           selectedRegionForCustomerReport != "Region") {
@@ -19107,7 +19362,8 @@ void staffClear(){
       if (serviceRequestSearchQuery.text.isNotEmpty) {
         final keyword = serviceRequestSearchQuery.text.toLowerCase();
         query = query.where('SEARCHABLE_FIELD', arrayContains: keyword);
-        countQuery = countQuery.where('SEARCHABLE_FIELD', arrayContains: keyword);
+        countQuery =
+            countQuery.where('SEARCHABLE_FIELD', arrayContains: keyword);
       }
 
       final snapshot = await query.get();
@@ -20635,7 +20891,6 @@ void staffClear(){
     }
   }
 
-
   void resetAllFilters(BuildContext context) async {
     searchRouteController.clear();
     resetRouteFilter();
@@ -20643,8 +20898,4 @@ void staffClear(){
     await fetchAdminRoutes();
     notifyListeners();
   }
-
-
-
-
 }
