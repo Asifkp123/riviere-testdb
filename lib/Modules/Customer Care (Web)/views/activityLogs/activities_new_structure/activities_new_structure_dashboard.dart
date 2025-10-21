@@ -908,6 +908,101 @@ class StatusSummaryBar extends StatelessWidget {
         String selectedCategory = provider.selectedCategory;
         Map<String, dynamic> counts = _getCountsForCategory(selectedCategory, provider);
 
+        // Special handling for On Vacation category
+        if (selectedCategory == 'On Vacation') {
+          return Container(
+            padding: const EdgeInsets.all(16),
+            color: Colors.white,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // On Vacation Container
+                Container(
+                  height: height/16.5,
+                  width: width/5,
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(
+                          child: Text_Widget(
+                            text: "On Vacation",
+                            fontSize: width/100,
+                            fontweight: FontWeight.w500,
+                          )
+                        ),
+                        sizedBoxWT30,
+                        Text_Widget(
+                          text: counts['onVacation'].toString(),
+                          fontSize: width/98,
+                          fontweight: FontWeight.w700,
+                          color: blue3F9D,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                // Download Button
+                Consumer<PendingTasksProvider>(
+                  builder: (context, pendingProvider, child) {
+                    return InkWell(
+                      onTap: () {
+                        print("Downloading...");
+                        pendingProvider.exportActivityReportToExcelForActivities(provider.selectedCategory, context);
+                      },
+                  child: Container(
+                    height: height/16.5,
+                    width: width/10,
+                    decoration: BoxDecoration(
+                      color: clFFFFFF,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 6,
+                          spreadRadius: -0.25,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          "assets/images/excel icon.png",
+                          scale: 4.5,
+                          color: const Color(0xff238D3E),
+                        ),
+                        sizedBoxWT5,
+                        Text_Widget(
+                          text: "Download",
+                          fontSize: width/108,
+                          fontweight: wt500,
+                          color: const Color(0xff238D3E),
+                        ),
+                      ],
+                    ),
+                  ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          );
+        }
+
         return Container(
           padding: const EdgeInsets.all(16),
           color: Colors.white,
@@ -1153,6 +1248,7 @@ class StatusSummaryBar extends StatelessWidget {
           'attending': 0,
           'showAttending': false,
           'pending': provider.ticketRaised_PendingCount,
+          'onVacation': 0,
         };
 
       case 'Phone Orders':
@@ -1166,6 +1262,7 @@ class StatusSummaryBar extends StatelessWidget {
           'rescheduled': provider.phoneOrders_RecheduledCount,
           'showCancelled': true,
           'showRescheduled': true,
+          'onVacation': 0,
         };
 
       case 'Location Shifted':
@@ -1175,6 +1272,7 @@ class StatusSummaryBar extends StatelessWidget {
           'attending': 0,
           'showAttending': false,
           'pending': provider.locationShifted_PendingCount,
+          'onVacation': 0,
         };
 
       case 'Return Product':
@@ -1184,6 +1282,7 @@ class StatusSummaryBar extends StatelessWidget {
           'attending': 0,
           'showAttending': false,
           'pending': provider.returnProduct_PendingCount,
+          'onVacation': 0,
         };
 
       case 'Service Request':
@@ -1193,6 +1292,7 @@ class StatusSummaryBar extends StatelessWidget {
           'attending': 0,
           'showAttending': false,
           'pending': provider.serviceRequest_PendingCount,
+          'onVacation': 0,
         };
 
       case 'New Customer':
@@ -1202,6 +1302,7 @@ class StatusSummaryBar extends StatelessWidget {
           'attending': 0,
           'showAttending': false,
           'pending': provider.newCustomer_PendingCount,
+          'onVacation': 0,
         };
 
       case 'New Connection':
@@ -1211,6 +1312,7 @@ class StatusSummaryBar extends StatelessWidget {
           'attending': 0,
           'showAttending': false,
           'pending': provider.newConnection_PendingCount,
+          'onVacation': 0,
         };
 
       case 'Other':
@@ -1223,6 +1325,7 @@ class StatusSummaryBar extends StatelessWidget {
           'attending': 0,
           'showAttending': false,
           'pending': 0,
+          'onVacation': category == 'On Vacation' ? provider.vacationCount : 0,
         };
     }
   }

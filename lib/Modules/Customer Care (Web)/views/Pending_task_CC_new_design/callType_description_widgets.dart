@@ -354,24 +354,26 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                         }
 
                         final selectedTask = pendingTasksProvider.pendingTaskList[val.selectedTaskIndex];
-                        print("pendingTasksProvider.pendingTaskList[val.selectedTaskIndex]");
-                        print(pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType);
-
-                        print("pendingTasksProvider.pendingTaskList[val.selectedTaskIndex]");
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Customer Message Section
-
-                            pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType == 'NEW_CONNECTION'?SizedBox():
-                            _buildCustomerMessageCard(selectedTask),
-                            const SizedBox(height: 10),
-                            // Phone Order Details Section
-                            _buildPhoneOrderDetailsCard(selectedTask,context),
-                            const SizedBox(height: 16),
-                            // Customer Details Section
-                            _buildCustomerDetailsCard(selectedTask),
-                          ],
+                        // print("pendingTasksProvider.pendingTaskList[val.selectedTaskIndex]");
+                        // print(pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType);
+                        //
+                        // print("pendingTasksProvider.pendingTaskList[val.selectedTaskIndex]");
+                        return SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Customer Message Section
+                          
+                              pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType == 'NEW_CONNECTION'?SizedBox():
+                              _buildCustomerMessageCard(selectedTask),
+                              const SizedBox(height: 10),
+                              // Phone Order Details Section
+                              _buildPhoneOrderDetailsCard(selectedTask,context),
+                              const SizedBox(height: 16),
+                              // Customer Details Section
+                              _buildCustomerDetailsCard(selectedTask),
+                            ],
+                          ),
                         );
                       },
                     ),
@@ -751,10 +753,10 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: _buildDetailItem('Room Number', _getSafeString(task.shiftedRoomNo))),
-                Expanded(child: _buildDetailItem('Bottles Carried During Shift', _getSafeString(task.dsrBottles))),
+                Expanded(child: _buildDetailItem('Bottles Carried During Shift', _getSafeString(task.dsrShift))),
                 Expanded(child: _buildDetailItem('Landmark', _getSafeString(task.shiftedLandmark))),
                 Expanded(child: _buildDetailItem('Shifting Date', _getSafeString(task.shiftedDate))),
-                Expanded(child: _buildDetailItem('Bottle needed in new location', '0')), // This might need to be mapped to a specific field
+                Expanded(child: _buildDetailItem('Bottle needed in new location', _getSafeString(task.requiredBottles.toString()))), // This might need to be mapped to a specific field
               ],
             ),
             const SizedBox(height: 16),
@@ -762,7 +764,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             // Third Row
             Row(
               children: [
-                Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
+                // Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
                 const Expanded(child: SizedBox()), // Empty space
                 const Expanded(child: SizedBox()), // Empty space
                 const Expanded(child: SizedBox()), // Empty space

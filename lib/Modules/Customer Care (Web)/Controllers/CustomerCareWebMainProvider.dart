@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:excel/excel.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTaskProviderNew.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'dart:html' as html;
 import 'package:universal_html/html.dart' as html;
@@ -419,6 +420,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'Image': 'assets/icons/onVactionBlkColor.jpg',
       'tab': 'MARK VACATION',
       'action': (CustomerCareWebMainProvider carePro) {
+        print("ithabeeeeee");
         carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("MARK VACATION");
       },
@@ -746,8 +748,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Provider and log updates (optional - can be made async to speed up)
       if (isEdit) {
         print("iiiiiiiiiiiiiiiiiiiiiiiiii  $phoneOrderId");
-        await pendingTasksProvider.fetchInitalPendingTasks('PHONEORDER', context);
-        await fetchInitalActivities("PHONEORDER");
+        await pendingTasksProvider.fetchInitalPendingTasks(selectedCategory, context);
+        // await fetchInitalActivities(selectedCategory);
       }
       activityLogsPro
           .fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
@@ -7207,6 +7209,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void fetchActivityRegions() {
+    print("asdasd");
     db.collection("REGIONS").get().then((snapshot) {
       if (snapshot.docs.isNotEmpty) {
         activityRegionList.clear();
@@ -11168,7 +11171,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void clearVacationData() {
-    vacationFromDate = DateTime.now(); // Set current date as default from date
+    vacationFromDate = DateTime.now().add(Duration(days: 1));
     vacationToDate = null;
     vacationNextDeliveryDate = null;
     vacationRemarkController.clear();
@@ -11525,7 +11528,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         PendingTasksProvider pendingTaskPro =
             Provider.of<PendingTasksProvider>(context, listen: false);
-        pendingTaskPro.fetchInitalPendingTasks("MARK VACATION", context);
+        pendingTaskPro.fetchInitalPendingTasks(selectedCategory, context);
       }
       print("here333333333333");
 
@@ -12489,6 +12492,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     final pendingTasksProvider =
         Provider.of<PendingTasksProvider>(context, listen: false);
+    final pendingTasksProviderNew =
+        Provider.of<PendingTaskProviderNew>(context, listen: false);
     Provider.of<ActivityLogsProvider>(context, listen: false);
 
     final selectedJobRoll = jobRollsList.firstWhere(
@@ -12544,11 +12549,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       await batch.commit();
+      print(selectedCategory);
+      print("selectedCategory");
       await pendingTasksProvider.fetchInitalPendingTasks(
-          "SERVICE_REQUEST", context);
+          pendingTasksProviderNew.selectedCategory, context);
 
       clearCustomerMessage();
       notifyListeners();
+      print("hrere reahced");
       return TicketResult(
           success: true, message: 'Service request updated successfully');
     } catch (e) {
@@ -19240,7 +19248,7 @@ bool  _isShiftLocationLoading = false;
       }
 
       // Fetch updated pending tasks
-      await pendingTaskPro.fetchInitalPendingTasks("NEW_CONNECTION", context);
+      await pendingTaskPro.fetchInitalPendingTasks(selectedCategory, context);
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -19402,6 +19410,10 @@ bool  _isShiftLocationLoading = false;
   int newConnection_CompletedCount = 0;
   int newConnection_PendingCount = 0;
   int newConnection_AllCount = 0;
+
+
+  int vacationCount = 0;
+
 
   Future<void> fetchAllActivitiesTicketRaisedCount() async {
     ticketRaised_ResolvedCount = 0;
@@ -19605,6 +19617,27 @@ print("returnProduct_PendingCount");
     newConnection_CompletedCount = results[0].count ?? 0;
     newConnection_PendingCount = results[1].count ?? 0;
     newConnection_AllCount = results[2].count ?? 0;
+    notifyListeners();
+  }
+
+  Future<void> fetchAllVacationCount() async {
+    print("cliledd");
+    vacationCount=0;
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'MARK VACATION')
+          // .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+
+    ]);
+
+    vacationCount = results[0].count ?? 0;
+print(vacationCount);
+print("vacationCountvacationCount");
     notifyListeners();
   }
 
@@ -19874,7 +19907,7 @@ print("returnProduct_PendingCount");
       if (docId != null && docId.isNotEmpty) {
         PendingTasksProvider pendingTaskPro =
             Provider.of<PendingTasksProvider>(context, listen: false);
-        pendingTaskPro.fetchInitalPendingTasks("PRODUCT RETURN", context);
+        pendingTaskPro.fetchInitalPendingTasks(selectedCategory, context);
       }
 
       markLoadingFun(false);
@@ -20158,6 +20191,8 @@ List<PreviousRouteModel> previousRouteList = [];
         break;
       case 'On Vacation':
         fetchActivityRegions();
+        fetchAllVacationCount();
+
         fetchInitalActivities("MARK VACATION");
         break;
       case 'Return Product':
