@@ -980,14 +980,19 @@ class PendingTaskProviderNew extends ChangeNotifier {
     provider.fetchComplaintCategories();
     provider.fetchServiceRequestDataToEdit(activity.id);
 
-    // Navigate to ServiceRequestForCustomerCare screen
-    callNext(
-      ServiceRequestForCustomerCare(
-        cusID: activity.customerId,
-        requestId: activity.id,
-      ),
-      context,
+    // Navigate to ServiceRequestForCustomerCare screen\\
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+
+        return   ServiceRequestForCustomerCare(
+          cusID: activity.customerId,
+          requestId: activity.id,
+        );
+      },
     );
+
 
     print("Service request edit initiated for: ${activity.id}");
   }

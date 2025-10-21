@@ -3265,6 +3265,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
 
       print("askmndkjansdkndjkwjndsnass");
+      DateTime now = DateTime.now();
 
       print(selectedExecutive.map((e) => e.agentID));
       print("selectedExecutive.map((e) => e.agentID)");
@@ -3275,6 +3276,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = FieldValue.serverTimestamp();
+      map["ADDED_BY_DATE"] =now;
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
       map["DATE"] = formattedDate;
       map["CUSTOMER_STATUS"] = "PENDING";
@@ -3452,14 +3454,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (selectedIndex == 0) {
         map["CALL_TYPE"] = "NEW CUSTOMER";
-        map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
-        map["CURRENT_WEEKLY_CONSUMPTION"] =
-            currentWeeklyConsumptionAmountController.text.trim();
+        map["CURRENT_WEEKLY_CONSUMPTION"] = int.tryParse(weeklyConsumptionController.text.trim()) ?? 0;
+        map["CURRENT_WEEKLY_CONSUMPTION"] =int.tryParse(weeklyConsumptionController.text.trim()) ?? 0;
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
         map["CURRENT_PRICE"] = previousAmountController.text.trim();
         map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
         map["BOTTLE_PRIZE"] = bottlePriceController.text.trim();
         map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text.trim();
+        map["ENQUIRY_STATUS"] = "SAVED";
+        map["ENQUIRY_DATE"] = DateTime.now();
+        map["ENQUIRY_ID"] = id;
+
+
 
         for (var product in selectedProductsForCC) {
           productsMap[product.productName ?? 'unknown'] = {
