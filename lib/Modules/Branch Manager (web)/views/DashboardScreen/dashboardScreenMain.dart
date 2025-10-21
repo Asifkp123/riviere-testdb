@@ -85,6 +85,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
+import '../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../Cashier(Web)/Views/credit_settlement_screen.dart';
 import '../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
@@ -118,6 +119,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
   }
 
   void _onSidebarIndexChanged() {
+    AdminProvider adminProvider = Provider.of<AdminProvider>(context, listen: false);
     DashboardScreenProviderForBM sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
     BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);

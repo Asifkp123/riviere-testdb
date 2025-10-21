@@ -4,18 +4,28 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../Constants/SizedBox.dart';
+import '../../../../Admin(web)/controllers/admin_controllers.dart';
 import 'Widgets/normalList Widgets.dart';
 
 Widget normalViewList(BuildContext context, BranchProvider branchValue) {
   final provider = Provider.of<DashboardScreenProviderForBM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-
+  final adminProvider = Provider.of<AdminProvider>(context, listen: false);
   return Consumer<BranchManagerSalesProvider>(
     builder: (context33,value,child) {
-      return MasonryGridView(
+      return
+        value.regionLoader?
+        Center(
+          child: SizedBox(
+              height: 50,
+              width: 50,
+              child: CircularProgressIndicator(color: Colors.blue,)),
+        ):
+        MasonryGridView(
         shrinkWrap: true,
         gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 1,
@@ -25,8 +35,15 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue) {
           final route = value.filterBranchRoutesList[index];
 
           return InkWell(
-            onTap: () {
+            onTap: () async {
               provider.showRouteDetailScreenForSales();
+              SharedPreferences prefs = await SharedPreferences.getInstance();
+              String regionID = prefs.getString('regionId') ?? '';
+              adminProvider.fetchStaffData(
+                regionID,
+                route.routeNo,
+              );
+              adminProvider.getBuildingDetailsRoutes(route.routeNo);
             },
             child: Container(
               margin: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
