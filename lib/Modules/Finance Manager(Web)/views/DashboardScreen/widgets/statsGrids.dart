@@ -226,7 +226,7 @@ class StatsGrid extends StatelessWidget {
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                   if(fromWhere=="BM"){
                     provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
-                    callNext(CouponBookSaleForCashier(fromWhere: 'BM',), context);
+                    callNext(CouponSaleForCashier(fromWhere: 'BM',), context);
                   }else{
                     if (selectedRegionId == "All") {
                       provider.fetchCouponSales(firstDate,endDate,);
@@ -312,22 +312,22 @@ class StatsGrid extends StatelessWidget {
                       // callNext(CouponBookSaleForCashier(fromWhere: 'BM',), context);
                     }else{
                       if (selectedRegionId == "All") {
-                        provider.fetchCouponSales(firstDate,endDate,);
+                        provider.fetchCouponSalesBook(firstDate,endDate,);
                       }else{
                         provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
                       }
 
-                      value2.showCouponSale();
+                      value2.showCouponBookSaleScreen();
                     }
 
                   },
                   child: StatCardForHeadCashier(
                     color: Color(0xFFF5F0FF),
-                    title: 'Sales By Coupon',
-                    count: provider.totalSalesCouponCount.toString(),
-                    amount: provider.totalSalesCouponAmount.toString(),
+                    title: 'Coupon Book Sale',
+                    count: provider.totalCouponBookSaleCount.toString(),
+                    amount: provider.totalCouponBookSaleAmount.toString(),
                     icon: "assets/finantialManager/couponbooksale.png",
-                    themeColor: violet13A2,
+                    themeColor: Colors.black,
                   ),
                 ),
                 // InkWell(

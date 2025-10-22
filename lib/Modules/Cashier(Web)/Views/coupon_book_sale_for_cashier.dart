@@ -14,9 +14,9 @@ import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
 
-class CouponBookSaleForCashier extends StatelessWidget {
+class CouponSaleForCashier extends StatelessWidget {
   String fromWhere;
-  CouponBookSaleForCashier({super.key,required this.fromWhere});
+  CouponSaleForCashier({super.key,required this.fromWhere});
 
 
   @override
@@ -247,7 +247,7 @@ class CouponBookSaleForCashier extends StatelessWidget {
                   Image.asset('assets/finantialManager/couponbooksale.png', scale: 4),
                   sizedBoxWT8,
                   Text(
-                    'Coupon Book Sale',
+                    'Coupon Sale',
                     style: GoogleFonts.poppins(
                         textStyle: TextStyle(
                             fontSize: 14,
