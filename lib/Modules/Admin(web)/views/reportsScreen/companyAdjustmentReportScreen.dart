@@ -11,16 +11,21 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/models/missing_adjustment_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'dart:math';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 
+import '../../../../Constants/report_section_widgets.dart';
+import '../../controllers/admin_controllers.dart';
+
 class CompanyAdjustmentReportScreen extends StatelessWidget {
   CompanyAdjustmentReportScreen({super.key});
 
   List<String> columnsForMissingAdjustment = [
+    'SL',
     'Region',
     'Route',
     'Date&Time',
@@ -36,619 +41,286 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context,listen: false);
-    final homeProvider = Provider.of<AdminProviderTwo>(context,listen: false);
     return Scaffold(
       backgroundColor: clFFFFFF,
-      body: SingleChildScrollView(
-        child: Consumer<ReportsProvider>(
-          builder: (context34,adminPro,child) {
-            return Container(
-              alignment: Alignment.centerLeft,
-              padding:
-              const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                boxShadow: [
-                  BoxShadow(
-                    color: cl000000.withValues(alpha: 0.12),
-                    spreadRadius: 0,
-                    blurRadius: 15,
-                    offset: const Offset(1, 4),
-                  ),
-                ],
+      body:Consumer3<ReportsProvider,DashboardScreenProviderForAdmin,AdminProvider>(
+          builder: (context34,adminPro,sidebarProvider,value,child) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                alignment: Alignment.centerLeft,
+                padding:
+                const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  boxShadow: [
+                    BoxShadow(
+                      color: cl000000.withValues(alpha: 0.12),
+                      spreadRadius: 0,
+                      blurRadius: 15,
+                      offset: const Offset(1, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    sidebarProvider.isReportSidebarVisible == false
+                        ? Container(
+                      height: 40,
+                      width: 40,
+                      decoration: BoxDecoration(
+                        color: whiteF4F5,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Center(
+                        child: InkWell(
+                            onTap: () {
+                              sidebarProvider
+                                  .toggleReportSidebarVisibility();
+                            },
+                            child: Image.asset(
+                              'assets/arrow-right-double.png',
+                              scale: 4,
+                            )),
+                      ),
+                    )
+                        : const SizedBox(),
+                    sizedBoxWT16,
+                    Text_Widget(
+                      text:  "Company Adjustment Report",
+                      fontSize: 22,
+                      fontweight: wt500,
+                    ),
+                  ],
+                ),
               ),
-              child: Consumer<AdminWebProvider>(
-                builder: (context, filterProvider, child) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Container(
-                        padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.1),
-                              spreadRadius: 1,
-                              blurRadius: 2,
-                              offset:
-                                  const Offset(0, 4), // changes position of shadow
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            sidebarProvider.isReportSidebarVisible == false
-                                ? Container(
-                                    height: 40,
-                                    width: 40,
-                                    decoration: BoxDecoration(
-                                      color: whiteF4F5,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Center(
-                                      child: InkWell(
-                                          onTap: () {
-                                            sidebarProvider
-                                                .toggleReportSidebarVisibility();
-                                          },
-                                          child: Image.asset(
-                                            'assets/arrow-right-double.png',
-                                            scale: 4,
-                                          )),
-                                    ),
-                                  )
-                                : SizedBox(),
-                            SizedBox(width: 16),
-                            Text_Widget(
-                              text: "Company Adjustment Report",
-                              fontSize: 22,
-                              fontweight: wt500,
-                            ),
-                          ],
-                        ),
-                      ),
-                      sizedBoxHT10,
-                      // Filter Chips
+              sizedBoxHT10,
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Container(
+            decoration: const BoxDecoration(
+            color: clFFFFFF,
+            ),
 
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 250,
-                              decoration: BoxDecoration(
-                                borderRadius: const BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                                // color: whiteFFFF,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    spreadRadius: 1,
-                                    blurRadius: 2,
-                                    offset: const Offset(
-                                        0, 1), // changes position of shadow
-                                  ),
-                                ],
-                              ),
-                              child: const TextField(
-                                decoration: InputDecoration(
-                                  fillColor: whiteFFFF,
-                                  filled: true,
-                                  hintText: 'Search Name,ID,Building Name',
-                                  prefixIcon: Padding(
-                                    padding: EdgeInsets.only(left: 10.0),
-                                    child: Icon(Icons.search),
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderSide: BorderSide(color: grey),
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(30.0),
-                                    ),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(color: grey),
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(30.0),
-                                    ),
-                                  ),
-                                  disabledBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(color: grey),
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(30.0),
-                                    ),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(30.0)),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            sizedBoxWT10,
-                            Expanded(
-                              flex: 14,
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    flex: 1,
-                                    child: InkWell(
-                                      onTap: () {
-                                        homeProvider.selectFromDate(context);
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 12),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(30),
-                                          color: Colors.white,
-                                          border: Border.all(color: Colors.grey),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.grey.withOpacity(0.5),
-                                              spreadRadius: 1,
-                                              blurRadius: 2,
-                                              offset: const Offset(0, 1),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceAround,
-                                          children: [
-                                            Text(
-                                              homeProvider
-                                                  .formattedSelectedFromDate,
-                                              style: TextStyle(
-                                                fontSize: 15,
-                                              ),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                            SizedBox(width: 5),
-                                            Icon(
-                                              Icons.calendar_month,
-                                              color: grey5454,
-                                              size: 24,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(width: 16.0),
-                                  Expanded(
-                                    flex: 1,
-                                    child: InkWell(
-                                      onTap: () {
-                                        homeProvider.selectToDate(context);
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 12),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(30),
-                                          color: Colors.white,
-                                          border: Border.all(color: Colors.grey),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.grey.withOpacity(0.5),
-                                              spreadRadius: 1,
-                                              blurRadius: 2,
-                                              offset: const Offset(0, 1),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceAround,
-                                          children: [
-                                            Text(
-                                              homeProvider.formattedSelectedToDate,
-                                              style: TextStyle(
-                                                fontSize: 15,
-                                              ),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                            SizedBox(width: 5),
-                                            Icon(
-                                              Icons.calendar_month,
-                                              color: grey5454,
-                                              size: 24,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(width: 16.0),
-                                  Expanded(
-                                      flex: 1,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(30),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.grey.withOpacity(0.5),
-                                              spreadRadius: 1,
-                                              blurRadius: 2,
-                                              offset: const Offset(0, 1),
-                                            ),
-                                          ],
-                                        ),
-                                        child: DropdownButtonExample(
-                                          options: [
-                                            'Selected Region',
-                                            'All',
-                                            'Dubai',
-                                            'Sharjah',
-                                            'Al Ain',
-                                            'Ajman',
-                                            'Abu Dhabi'
-                                          ],
-                                          initialValue: 'Selected Region',
-                                        ),
-                                      )),
-                                  SizedBox(width: 16.0),
-                                  Expanded(
-                                      flex: 1,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(30),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.grey.withOpacity(0.5),
-                                              spreadRadius: 1,
-                                              blurRadius: 2,
-                                              offset: const Offset(0, 1),
-                                            ),
-                                          ],
-                                        ),
-                                        child: CustomAutocomplete(
-                                          showTitle: false,
-                                          title: "",
-                                          hintText: "Select Route",
-                                          options: const [
-                                            '101',
-                                            '102',
-                                            '103',
-                                            '104',
-                                            '105',
-                                            '106'
-                                          ],
-                                          onSelected: (String selection) {},
-                                          borderRadius: 30,
-                                          borderColor: grey,
-                                        ),
-                                      )),
-                                ],
-                              ),
-                            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
 
-                            SizedBox(width: 10.0),
-                            // Expanded(flex: 2, child: SizedBox()),
-                            Row(
-                              children: [
-                                InkWell(
-                                  onTap: (){
-                                    adminPro.fetchInitialMissingAdjustment();
-                                  },
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                        vertical: 12, horizontal: 15),
-                                    decoration: BoxDecoration(
-                                        color: blue3F9D,
-                                        borderRadius: BorderRadius.circular(27)),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Icon(
-                                          Icons.search,
-                                          color: whiteFFFF,
-                                        ),
-                                        sizedBoxWT5,
-                                        Text_Widget(
-                                          text: 'Search',
-                                          fontSize: 15,
-                                          fontweight: FontWeight.w500,
-                                          color: whiteF4F4,
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 10.0),
-                                Container(
-                                    height: 50,
-                                    width: 50,
-                                    padding: EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(color: grey),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.replay,
-                                        size: 30,
-                                        color: black0000,
-                                      ),
-                                    )),
-                              ],
-                            ),
-                            sizedBoxWT10,
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 12),
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(30),
-                                  border: Border.all(color: blue3F9D)),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    'assets/icons/excel.png',
-                                    scale: 4,
-                                    color: blue3F9D,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      sizedBoxHT10,
-                      Padding(
-                        padding: const EdgeInsets.only(
-                            left: 16.0, bottom: 16.0, right: 16.0),
-                        child: Row(
-                          children: [
-                            Row(
-                              children: ['Missing Adjustment', 'Lost Adjustment']
-                                  .map((filter) {
-                                return Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 4),
-                                  child: InkWell(
-                                    onTap: () {
-                                      filterProvider
-                                          .setSelectedCompanyAdjustmentFilter(
-                                              filter);
-                                    },
-                                    child: Container(
-                                      height: 45,
-                                      // width: 100,
-                                      padding: const EdgeInsets.only(
-                                          top: 8, bottom: 8, left: 16, right: 16),
-                                      decoration: BoxDecoration(
-                                        color: filterProvider
-                                                    .selectedCompanyAdjustmentFilter ==
-                                                filter
-                                            ? const Color(0xFF3F9DE0)
-                                            : Colors.white,
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black.withOpacity(0.2),
-                                            blurRadius: 6,
-                                            spreadRadius: -0.25,
-                                            offset: const Offset(0, 4),
-                                          ),
-                                        ],
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            filter,
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              color: filterProvider
-                                                          .selectedCompanyAdjustmentFilter ==
-                                                      filter
-                                                  ? Colors.white
-                                                  : Colors.black,
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
+              children: [
+
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 16),
+                  child:LayoutBuilder(
+                    builder: (context, constraints) {
+                      return Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        alignment: WrapAlignment.start,
+                        crossAxisAlignment: WrapCrossAlignment.end,
+                        children: [
+                          CustomSearchField(
+
+                            width: sidebarProvider.isReportSidebarVisible?300:400,
+
+                            controller: adminPro.missingAdjustSearchController,
+                            hintText: 'Search Here',
+
+                          ),
+                          CustomFilterButton(
+
+                            text: adminPro.fromDate != null
+                                ? DateFormat('dd/MM/yyyy').format(adminPro.fromDate!)
+                                : "From Date",
+                            onTap: () => adminPro.selectFromDate(context),
+                            trailingIcon: Icons.calendar_month,
+                            iconColor: const Color(0xff545454),
+                            width: !sidebarProvider.isReportSidebarVisible?160:140,
+                          ),
+                          CustomFilterButton(
+                            text: adminPro.toDate != null
+                                ? DateFormat('dd/MM/yyyy').format(adminPro.toDate!)
+                                : "To Date",
+                            onTap: () => adminPro.selectToDate(context),
+                            trailingIcon: Icons.calendar_month,
+                            iconColor: const Color(0xff545454),
+                            width:!sidebarProvider.isReportSidebarVisible?140: 120,
+                          ),
+                          CustomDropdownButton(
+                            options: value.regionListForRepost,
+                            initialValue: value.selectedRegionForCustomerReport,
+                            hintText: "Region",
+                            width: !sidebarProvider.isReportSidebarVisible?160:130,
+                            onSelected: (String val) =>
+                                value.onRegionNewEnquiryChanged(val),
+                          ),
+                          CustomDropdownButton(
+                            width: 120,
+                            initialValue: adminPro.selectedRouteNoForReport,
+
+                            onChanged: (v) =>
+                                adminPro.setSelectedRouteForMissingReport(v),
+                            hintText: "Route",
+                            options: value.getRoutesByRegion(
+                                context, value.selectedRegionForCustomerReport),
+                            onSelected: (String? selection) {
+                              if (selection != null) {
+                                adminPro.setSelectedRouteForMissingReport(selection);
+                              }
+                            },
+                          ),
+                          CustomDropdownButton(
+                            width: 180,
+                            options: [
+                              'Product',
+                              'All',
+                              'Pet Bottles',
+                              'Five Gallon',
+                              'Hot & Cool Dispenser',
+                              'Bottle Rack',
+                              'Manual Pump',
+                              'Tissue',
+                              'Mini Water Dispenser'
+                            ],
+                            onSelected: (String? selection) {
+                              adminPro.setSelectedProduct(selection!);
+                            },
+                            initialValue: adminPro.selectProduct,
+                            hintText: 'Product',
+                          ),
+                          ...['Approved', 'Rejected'].map((filter) {
+                            final isSelected = adminPro.selectedMissingAdjustFilter == filter;
+
+                            return InkWell(
+                              onTap: () {
+                                adminPro.setSelectedMissingAdjustFilter(filter);
+                                adminPro.fetchInitialMissingAdjustment(
+                                    routeQuery: adminPro.selectedRouteNoForReport,
+                                    regionQuery: value.selectedRegionForCustomerReport,
+                                    quantity: adminPro.quantityController.text,
+                                    productCategory:  adminPro.selectProduct,
+                                    status: adminPro.selectedMissingAdjustFilter,
+                                    staff: value.selectedValueforreport,
+                                    toDate: adminPro.toDate,
+                                    fromDate: adminPro.fromDate,
+                                    queryText: adminPro.missingAdjustSearchController.text
                                 );
-                              }).toList(),
-                            ),
-                            sizedBoxHT10,
-                            Expanded(
-                                flex: 1,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.grey.withOpacity(0.5),
-                                        spreadRadius: 1,
-                                        blurRadius: 2,
-                                        offset: const Offset(0, 1),
-                                      ),
-                                    ],
+                              },
+                              child: Container(
+                                height:50,
+                                width: 206,
+                                decoration: BoxDecoration(
+                                  color: isSelected?blue8ED0:whiteF5F5,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  filter,
+                                  style: GoogleFonts.poppins(
+                                    color:isSelected?clFFFFFF:black1111,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                  child: DropdownButtonExample(
-                                    options: [
-                                      'Selected Product',
-                                      'All',
-                                      'Pet Bottles',
-                                      'Five Gallon',
-                                      'Hot & Cool Dispenser',
-                                      'Bottle Rack',
-                                      'Manual Pump',
-                                      'Tissue',
-                                      'Mini Water Dispenser'
-                                    ],
-                                    initialValue: 'Selected Product',
-                                  ),
-                                )),
-                            sizedBoxWT10,
-                            Expanded(
-                                flex: 1,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.grey.withOpacity(0.5),
-                                        spreadRadius: 1,
-                                        blurRadius: 2,
-                                        offset: const Offset(0, 1),
-                                      ),
-                                    ],
-                                  ),
-                                  child: TextField(
-                                    inputFormatters: [
-                                      FilteringTextInputFormatter.digitsOnly
-                                    ],
-                                    maxLength: 6,
-                                    decoration: InputDecoration(
-                                      fillColor: whiteFFFF,
-                                      filled: true,
-                                      hintText: 'Number of Bottles',
-                                      counterText: '',
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(30.0),
-                                        borderSide: BorderSide(color: Colors.grey),
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(30.0),
-                                        borderSide: BorderSide(color: Colors.grey),
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(30.0),
-                                        borderSide: BorderSide(color: Colors.grey),
-                                      ),
-                                    ),
-                                    keyboardType: TextInputType.phone,
-                                  ),
-                                )),
-                            sizedBoxWT10,
-                            Expanded(
-                                flex: 1,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.grey.withOpacity(0.5),
-                                        spreadRadius: 1,
-                                        blurRadius: 2,
-                                        offset: const Offset(0, 1),
-                                      ),
-                                    ],
-                                  ),
-                                  child: DropdownButtonExample(
-                                    options: [
-                                      'Customer Type',
-                                      'Residence Customer',
-                                      'Corporate customer',
-                                      'Watch Man',
-                                      'Shop',
-                                    ],
-                                    initialValue: 'Customer Type',
-                                  ),
-                                )),
-                            sizedBoxWT10,
-                            Expanded(
-                                flex: 1,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.grey.withOpacity(0.5),
-                                        spreadRadius: 1,
-                                        blurRadius: 2,
-                                        offset: const Offset(0, 1),
-                                      ),
-                                    ],
-                                  ),
-                                  child: DropdownButtonExample(
-                                    options: [
-                                      'Service Day',
-                                      'Monday',
-                                      'Tuesday',
-                                      'Wednesday',
-                                      'Thursday',
-                                      'Saturday',
-                                      'Sunday',
-                                    ],
-                                    initialValue: 'Service Day',
-                                  ),
-                                )),
-                            sizedBoxWT10,
-                            Expanded(
-                                flex: 1,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.grey.withOpacity(0.5),
-                                        spreadRadius: 1,
-                                        blurRadius: 2,
-                                        offset: const Offset(0, 1),
-                                      ),
-                                    ],
-                                  ),
-                                  child: DropdownButtonExample(
-                                    options: [
-                                      'Salesman',
-                                      'George King',
-                                      'Sarah Hall',
-                                      'Henry Scott',
-                                      'Laura Young',
-                                      'Irene Baker',
-                                      'Kevin Nelson',
-                                      'Jackie Perez',
-                                      'Louis Turner',
-                                      'Karen Roberts',
-                                      'Mark Phillips',
-                                      'Jackie Evans'
-                                    ],
-                                    initialValue: 'Salesman',
-                                  ),
-                                )),
-                          ],
-                        ),
-                      ),
-                      _buildDataTable(columnsForMissingAdjustment,
-                          convertMissingAdjustmentReportToRows(adminPro.filterMissingAdjustmentList), context),
-                      // Data Table
-                      // Padding(
-                      //   padding: const EdgeInsets.symmetric(horizontal: 16),
-                      //   child: _getTableForFilter(
-                      //       filterProvider.selectedCompanyAdjustmentFilter,
-                      //       context),
-                      // ),
+                                ),
+                              ),
+                            );
+                          }),
 
-                      // Padding(
-                      //   padding: const EdgeInsets.all(16),
-                      //   child: _buildPagination(
-                      //       filterProvider.selectedCompanyAdjustmentFilter ==
-                      //               'Missing Adjustment'
-                      //           ? rowsForMissingAdjustment
-                      //           : rowDataForLostAdjustment),
-                      // ),
-                    ],
-                  );
-                },
+                          Container(
+                            width: 130,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(25.79),
+                              color: clFFFFFF,
+                              border: Border.all(width: 0.86, color: Color(0xff9b9b9b)),
+                            ),
+                            child: TextField(
+
+                              style: GoogleFonts.poppins(
+                                fontWeight: FontWeight.w400,
+                                color: const Color(0xff111111),
+                                fontSize: 12.04,
+                              ),
+                              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                              maxLength: 6,
+                              controller: adminPro.quantityController,
+                              decoration: InputDecoration(
+                                fillColor: Colors.white,
+                                filled: true,
+                                hintText: 'Quantity',
+                                counterText: '',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(30.0),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                              keyboardType: TextInputType.phone,
+                            ),
+                          ),
+                          SizedBox(
+                            width: 180,
+                            child: CustomAutocompleteReportExample(
+                              initialValue: value.selectedValueforreport,
+                            ),
+                          ),
+
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SearchButton(
+                                  onTap: () => adminPro.fetchInitialMissingAdjustment(
+                                routeQuery: adminPro.selectedRouteNoForReport,
+                                regionQuery: value.selectedRegionForCustomerReport,
+                                quantity: adminPro.quantityController.text,
+                                productCategory:  adminPro.selectProduct,
+                                status: adminPro.selectedMissingAdjustFilter,
+                                staff: value.selectedValueforreport,
+                                toDate: adminPro.toDate,
+                                fromDate: adminPro.fromDate,
+                                queryText: adminPro.missingAdjustSearchController.text
+                              )),
+                              sizedBoxWT12,
+                              RefreshButton(onTap: () {
+                                adminPro.refreshMissingAdjustmentReport(value);
+                              }),
+                              sizedBoxWT12,
+                              ExcelDownloadButton(onTap: () {}),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+
+
+                ),
+
+                _buildDataTable(columnsForMissingAdjustment,
+                    convertMissingAdjustmentReportToRows(adminPro,adminPro.filterMissingAdjustmentList,currentPageIndex:adminPro.missingAdjustmentCurrentPageIndex,), context),
+              ],
+            ),
+
+                  ),
+                ),
               ),
-            );
-          }
-        ),
+              Consumer<AdminProvider>(builder: (context, va, child) {
+                return Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: va.isLoadingCustomers
+                        ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        color: blue0DED,
+                        // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                      ),
+                    )
+                        : PaginationMissingWidget());
+              }),
+
+            ],
+          );
+        }
       ),
     );
   }
@@ -726,19 +398,26 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
     );
   }
 
-
-  List<List<String>> convertMissingAdjustmentReportToRows(
-      List<MissingAdjustmentModel> reports,
-      ) {
+  List<List<String>> convertMissingAdjustmentReportToRows(ReportsProvider value,
+      List<MissingAdjustmentModel> reports, {
+        required int currentPageIndex, // Add this
+      }) {
     List<List<String>> rows = [];
 
+    // Starting serial number for this page
+    double startSerialNo = (currentPageIndex * value.missingAdjustmentPageSize) + 1;
+    int serialNo = startSerialNo as int;
+
     for (var report in reports) {
+      final routeNumbers = report.routeNumbers.join(', ');
+      final formattedDate = DateFormat('dd-MM-yyyy HH:mm').format(report.addedDate);
+
       if (report.otherProducts.isEmpty) {
-        // If no products, still add a row with empty product info
         rows.add([
+          serialNo.toString(),
           report.regionName,
-          report.routeNumbers.join(', '),
-          DateFormat('dd-MM-yyyy HH:mm').format(report.addedDate),
+          routeNumbers,
+          formattedDate,
           report.addedByName,
           '-', // Product
           '-', // Quantity
@@ -746,19 +425,22 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
           report.status,
           report.remark,
         ]);
+        serialNo++;
       } else {
         for (var product in report.otherProducts) {
           rows.add([
+            serialNo.toString(),
             report.regionName,
-            report.routeNumbers.join(', '),
-            DateFormat('dd-MM-yyyy HH:mm').format(report.addedDate),
+            routeNumbers,
+            formattedDate,
             report.addedByName,
             product.productName,
             product.quantity.toString(),
-            product.price.toString(),
+            (product.price * product.quantity).toStringAsFixed(2), // Total Amount
             report.status,
             report.remark,
           ]);
+          serialNo++;
         }
       }
     }
@@ -769,4 +451,74 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
 
 
 
+}
+
+class PaginationMissingWidget extends StatelessWidget {
+  const PaginationMissingWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer2<AdminProvider,ReportsProvider>(
+      builder: (context345, provider,reportsPro, child) {
+        return FirestorePaginationWidget(
+          totalDocCount: reportsPro.missingAdjustmentDocCount,
+          pageSize: reportsPro.missingAdjustmentPageSize,
+          currentPageIndex: reportsPro.missingAdjustmentCurrentPageIndex,
+          isLoading: reportsPro.isLoadingMissingAdjustment,
+          callType: '',
+          onPageSelected: (pageIndex, callType) {
+            reportsPro.fetchMissingAdjustmentAtPage(
+                pageIndex,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              queryText: reportsPro.missingAdjustSearchController.text,
+              fromDate: reportsPro.fromDate,
+              toDate: reportsPro.toDate,
+              routeQuery: reportsPro.selectedRouteNoForReport,
+              quantity: reportsPro.quantityController.text,
+              productCategory:  reportsPro.selectProduct,
+              status: reportsPro.selectedMissingAdjustFilter,
+              staff: provider.selectedValueforreport,
+
+
+            );
+          },
+          onPreviousPage: () {
+            reportsPro.fetchMissingAdjustmentAtPage(
+                reportsPro.missingAdjustmentCurrentPageIndex - 1,
+                regionQuery: provider.selectedRegionForCustomerReport,
+                queryText: reportsPro.missingAdjustSearchController.text,
+                fromDate: reportsPro.fromDate,
+                toDate: reportsPro.toDate,
+                routeQuery: reportsPro.selectedRouteNoForReport,
+              quantity: reportsPro.quantityController.text,
+              productCategory:  reportsPro.selectProduct,
+              status: reportsPro.selectedMissingAdjustFilter,
+              staff: provider.selectedValueforreport,
+
+            );
+          },
+          onNextPage: (callType) {
+            reportsPro.fetchMissingAdjustmentAtPage(
+                reportsPro.missingAdjustmentCurrentPageIndex + 1,
+                regionQuery: provider.selectedRegionForCustomerReport,
+                queryText: reportsPro.missingAdjustSearchController.text,
+                fromDate: reportsPro.fromDate,
+                toDate: reportsPro.toDate,
+                routeQuery: reportsPro.selectedRouteNoForReport,
+              quantity: reportsPro.quantityController.text,
+              productCategory:  reportsPro.selectProduct,
+              status: reportsPro.selectedMissingAdjustFilter,
+              staff: provider.selectedValueforreport,
+
+            );
+          },
+          selectedColor: const Color(0xFF3F9DFF),
+          unselectedColor: Colors.white,
+          borderColor: const Color(0xFF9B9B9B),
+          textColor: const Color(0xFF111111),
+          selectedTextColor: Colors.white,
+        );
+      },
+    );
+  }
 }

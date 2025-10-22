@@ -477,16 +477,21 @@ class _CustomAutocompleteNewState extends State<CustomAutocompleteNew> {
 class CustomSearchField extends StatelessWidget {
   final TextEditingController controller;
   final String hintText;
-   const CustomSearchField({
+  final double width;
+  final double height;
+    CustomSearchField({
     super.key,
     required this.controller,
     required this.hintText,
+     this.width = 250,
+     this.height = 50,
+
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 250,
+      width: width,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30.0),
         border: Border.all(
