@@ -5290,6 +5290,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   String selectedRegionForDSR = "All";
+  String selectedRegionNameForDSR = "All";
 
   void setSelectedRegionForDSR(String region) {
     selectedRegionForDSR = region;
@@ -11753,23 +11754,23 @@ bool productLoading=false;
         .orderBy("ADDED_DATE", descending: true)
         .limit(phoneOrderPageSize);
 
-    // if (statusQuery != null && statusQuery.isNotEmpty && statusQuery != "All") {
-    //   query = query.where("PHONE_ORDER_STATUS", isEqualTo: statusQuery);
-    // }
-    // if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "All") {
-    //   query = query.where("REGION", isEqualTo: regionQuery);
-    // }
-    // if (routeQuery != null && routeQuery.isNotEmpty) {
-    //   query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
-    // }
-    // if (fromDate != null && toDate != null) {
-    //   query = query
-    //       .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
-    //       .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
-    // }
-    // if (queryText != null && queryText.trim().isNotEmpty) {
-    //   query = query.where("SEARCHABLE_FIELD", arrayContains: queryText.toLowerCase().trim());
-    // }
+    if (selectedStatus != null && selectedStatus.isNotEmpty && selectedStatus != "All") {
+      query = query.where("PHONE_ORDER_STATUS", isEqualTo: selectedStatus);
+    }
+    if (selectedRegionForDSR != null && selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+      query = query.where("REGION", isEqualTo: selectedRegionForDSR);
+    }
+    if (selectedRouteNoForReport != null && selectedRouteNoForReport.isNotEmpty) {
+      query = query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
+    }
+    if (fromDate != null && toDate != null) {
+      query = query
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!))
+          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate!));
+    }
+    if (searchPhoneOrderController.text != null &&searchPhoneOrderController.text.trim().isNotEmpty) {
+      query = query.where("SEARCHABLE_FIELD", arrayContains: searchPhoneOrderController.text.toLowerCase().trim());
+    }
 
     if (phoneOrderLastDocument != null) {
       query = query.startAfterDocument(phoneOrderLastDocument!);

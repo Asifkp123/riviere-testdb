@@ -173,9 +173,37 @@ class FiltersContainer extends StatelessWidget {
               ),
               sizedBoxWT5,
               Expanded(
-                child: DateRangePickerRow(
-                  width: width,
-                  dateCtrl: dateCtrl,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: CustomDropdownButton(
+                        width:80,
+                        key: ValueKey(adminCtrl
+                            .selectedRegionForDSR),
+                        onChanged: (v) => adminCtrl
+                            .setSelectedRouteForCustomerReport(
+                            v ?? 'Route'),
+                        hintText: "Route",
+                        options: adminCtrl.getRoutesByRegion(
+                            context,
+                            adminCtrl
+                                .selectedRegionForDSR),
+                        onSelected: (String? selection) {
+                          if (selection != null) {
+                            adminCtrl
+                                .setSelectedRouteForCustomerReport(
+                                selection);
+                          }
+                        },
+                      ),
+                    ),
+                    Expanded(
+                      child: DateRangePickerRow(
+                        width: width,
+                        dateCtrl: dateCtrl,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -479,11 +507,7 @@ class PaginationBar extends StatelessWidget {
   void _fetchPage(int pageIdx, AdminProvider ctrl) {
     ctrl.fetchPhoneOrdersAtPage(
       pageIdx,
-      // regionQuery: ctrl.selectedRegionForDSR,
-      // queryText: ctrl.searchPhoneOrderController.text,
-      // fromDate: ctrl.fromDate,
-      // toDate: ctrl.toDate,
-      // statusQuery: ctrl.selectedStatus,
+
     );
   }
 

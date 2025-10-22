@@ -48,7 +48,11 @@ class RegionFilterBar extends StatelessWidget {
                     return regionButton(
                       label: region.regionName,
                       isSelected: selected,
-                      onTap: () => value.setSelectedRegionForDSR(region.regionID),
+                      onTap: () {
+
+                        value.setSelectedRegionForDSR(region.regionID);
+                        value. selectedRegionNameForDSR=region.regionName;
+                      },
                       count: selected ? value.filterAdminPhoneOrdersList.length : null,
                     );
                   },
@@ -249,6 +253,7 @@ class ActionButtonsRow extends StatelessWidget {
             toDate: prov.toDate,
             fromDate: prov.fromDate,
             regionQuery: prov.selectedRegionForDSR,
+            routeQuery: prov.selectedRouteNoForReport,
             queryText: prov.searchPhoneOrderController.text,
             statusQuery: prov.selectedStatus,
           ),);
