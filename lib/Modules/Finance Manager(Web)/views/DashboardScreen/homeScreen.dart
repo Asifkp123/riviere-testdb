@@ -6,9 +6,10 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManage
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customer_detail_screen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customers_screen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/payment_history.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/Views/couponBookDetailScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/companyAdjustmentDetailScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/corporateCustomerDetailScreen.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/couponBookDetailScreen.dart';
+// import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/couponBookDetailScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/dashboardSection.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/maintananceChargeDetailScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/penaltyDetailScreen.dart';
@@ -123,6 +124,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       ],
                     ),
                     Spacer(),
+            if (sidebarProvider.selectedIndex != 0) ...[
                     Container(
                       width: 200,
                       decoration: BoxDecoration(
@@ -186,7 +188,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ),
+                    ),],
                     SizedBox(width: 10),
                     if (sidebarProvider.selectedIndex == 2) ...[
                       Row(
@@ -456,7 +458,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                         : sidebarProvider.showCompanyAdjustmentDetailScreen ==
                                                     true &&
                                                 sidebarProvider.selectedIndex == 0
-                            ? CouponBookSaleForCashier(fromWhere: 'FINANCE',) /// coupon sale
+                            ? CouponSaleForCashier(fromWhere: 'FINANCE',) /// coupon sale
                                             : sidebarProvider.showPenaltyDetailScreen ==
                                                         true &&
                                                     sidebarProvider.selectedIndex ==
@@ -480,7 +482,11 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                             : sidebarProvider.showCouponBookSaleDetailScreen ==
                                                                         true &&
                                                                     sidebarProvider.selectedIndex == 0
-                                                                ? CouponBookSaleDetailScreen()
+                                                                ? CouponBookSaleDetailScreen(fromWhere: 'FINANCE',)/// coupon book sale
+                                                        : sidebarProvider.showCouponBookSaleDetailScreenFM ==
+                                                                    true &&
+                                                              sidebarProvider.selectedIndex == 1
+                                                           ? CouponBookSaleDetailScreen(fromWhere: 'FINANCE',)/// coupon book sale
                                                                 : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
                                                                     ? TotalSalesAmountForCashier(fromWhere: 'FINANCE',) /// total sale amount
                                                                     : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
@@ -489,7 +495,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                                             ? PaymentHistory(customer: sidebarProvider.selectedStaffForPaymentHisto!,)
                                                                             : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
                                                                                 ? CorporateCustomer2DetailScreenFinanace(
-                          customer: sidebarProvider.customer!,staffId: sidebarProvider.selectedStaffId!,staffJobRole: sidebarProvider.selectedJobRole!,)
+                                                                                customer: sidebarProvider.customer!,staffId: sidebarProvider.selectedStaffId!,staffJobRole: sidebarProvider.selectedJobRole!,)
                                                                                 : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
                                                                                     ? TotalSalesAmountForCashier(fromWhere: 'FINANCE',) /// total sale amount
                                                                                     : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
@@ -501,7 +507,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                                                                                  : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                      ? SalesByCreditCutomersForCashier(fromWhere: 'FINANCE')/// credit sale
                                                                                                     : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                       ? CouponBookSaleForCashier(fromWhere: 'FINANCE',)
+                                                                                                       ? CouponSaleForCashier(fromWhere: 'FINANCE',)
                                                                                                         : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
                                                                                                             ? CorporateCustomersForCashier(fromWhere: 'FINANCE')
                                                                                                             : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1

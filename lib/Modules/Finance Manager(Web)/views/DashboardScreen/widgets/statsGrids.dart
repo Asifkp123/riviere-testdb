@@ -226,7 +226,7 @@ class StatsGrid extends StatelessWidget {
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                   if(fromWhere=="BM"){
                     provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
-                    callNext(CouponBookSaleForCashier(fromWhere: 'BM',), context);
+                    callNext(CouponSaleForCashier(fromWhere: 'BM',), context);
                   }else{
                     if (selectedRegionId == "All") {
                       provider.fetchCouponSales(firstDate,endDate,);
@@ -301,6 +301,33 @@ class StatsGrid extends StatelessWidget {
                     count: provider.depositReturnedCount.toString(),
                     amount: provider.depositReturnedAmount.toString(),
                     color: const Color(0xFFEFF6FF), // light background
+                  ),
+                ),
+                InkWell(
+                  onTap: () {
+                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                    if(fromWhere=="BM"){
+                      // provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
+                      // callNext(CouponBookSaleForCashier(fromWhere: 'BM',), context);
+                    }else{
+                      if (selectedRegionId == "All") {
+                        provider.fetchCouponSalesBook(firstDate,endDate,);
+                      }else{
+                        provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
+                      }
+
+                      value2.showCouponBookSaleScreen();
+                    }
+
+                  },
+                  child: StatCardForHeadCashier(
+                    color: Color(0xFFF5F0FF),
+                    title: 'Coupon Book Sale',
+                    count: provider.totalCouponBookSaleCount.toString(),
+                    amount: provider.totalCouponBookSaleAmount.toString(),
+                    icon: "assets/finantialManager/couponbooksale.png",
+                    themeColor: Colors.black,
                   ),
                 ),
                 // InkWell(

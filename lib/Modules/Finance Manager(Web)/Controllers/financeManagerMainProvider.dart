@@ -1550,6 +1550,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   bool isSortAscending = true;
   bool hasInitialDataFetch = false;
   Future<void> fetchSettlementReport({String? regionId}) async {
+    print("cliked..............");
     try {
       hasInitialDataFetch = true;
       Query query = db
@@ -2614,6 +2615,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   bool hasInitialDataFetchCredit = false;
   List<SettlementReportClass> baseFilteredList = [];
   Future<void> fetchCreditSettlementReport({String? regionId}) async {
+    print("cliked credit");
     try {
       hasInitialDataFetchCredit = true;
       DateTime day = DateTime.now();
@@ -3747,6 +3749,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   double? salesByCreditInfo = 0.0;
   int? salesByCreditCountInfo = 0;
 
+
+
+
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
 
@@ -3780,6 +3785,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       salesByCreditCountInfo = 0;
       totalSalesCouponAmount = 0;
       totalSalesCouponCount = 0;
+       totalCouponBookSaleAmount = 0;
+       totalCouponBookSaleCount = 0;
 
       final results = await Future.wait([
         db
@@ -3896,6 +3903,21 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             .where("COUPON", isGreaterThan: 0)
             .count()
             .get(),
+
+        db.collection("BILLS")
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('COUPON_AMOUNT'))
+            .get(),
+        db.collection("BILLS")
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("COUPON_AMOUNT", isGreaterThan: 0)
+            .count()
+            .get(),
+
       ]);
 
 
@@ -3956,23 +3978,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       salesByCreditCountInfo = results[14].count ?? 0;
       totalSalesCouponAmount = results[15].getSum('COUPON') ?? 0;
       totalSalesCouponCount = results[16].count ?? 0;
+      totalCouponBookSaleAmount = results[17].getSum('COUPON_AMOUNT') ?? 0;
+      totalCouponBookSaleCount = results[18].count ?? 0;
 
-      cashierSalesReportAmountList = [
-        totalSalesAmount,
-        (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),
-        totalSalesByCashAmount,
-        totalSalesByCardAmount,
-        totalPenalty,
-        totalSalesByCorporateCustomers,
-      ];
-      cashierSalesReportCountList = [
-        0,
-        0,
-        totalSalesByCashAmountCount,
-        totalCountByCard,
-        totalPenaltyCount,
-        totalSalesByCorporateCustomersCount,
-      ];
 
 
       double totalReceivedDebug = (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
@@ -4292,6 +4300,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       salesByCreditCountInfo = 0;
       totalSalesCouponAmount = 0;
       totalSalesCouponCount = 0;
+      totalCouponBookSaleAmount = 0;
+      totalCouponBookSaleCount = 0;
+
 
       final results = await Future.wait([
         db
@@ -4423,6 +4434,22 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             .where("COUPON", isGreaterThan: 0)
             .count()
             .get(),
+
+        db.collection("BILLS")
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_ID", isEqualTo: staffId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('COUPON_AMOUNT'))
+            .get(),
+        db.collection("BILLS")
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_ID", isEqualTo: staffId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("COUPON_AMOUNT", isGreaterThan: 0)
+            .count()
+            .get(),
       ]);
 
 
@@ -4485,23 +4512,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       salesByCreditCountInfo = results[14].count ?? 0;
       totalSalesCouponAmount = results[15].getSum('COUPON') ?? 0;
       totalSalesCouponCount = results[16].count ?? 0;
-
-      cashierSalesReportAmountList = [
-        totalSalesAmount,
-        (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),
-        totalSalesByCashAmount,
-        totalSalesByCardAmount,
-        totalPenalty,
-        totalSalesByCorporateCustomers,
-      ];
-      cashierSalesReportCountList = [
-        0,
-        0,
-        totalSalesByCashAmountCount,
-        totalCountByCard,
-        totalPenaltyCount,
-        totalSalesByCorporateCustomersCount,
-      ];
+      totalCouponBookSaleAmount = results[17].getSum('COUPON_AMOUNT') ?? 0;
+      totalCouponBookSaleCount = results[18].count ?? 0;
 
 
       double totalReceivedDebug = (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
@@ -5732,6 +5744,53 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         .get();
 
     couponReportList.clear(); // clear old data
+
+
+    if (snapshot.docs.isNotEmpty) {
+      for (var element in snapshot.docs) {
+        Map<String, dynamic> map = element.data();
+        couponReportList.add(SalesReportModelForSe.fromMap(map));
+      }
+      notifyListeners();
+      print("ekjfewdlks");
+    } else {
+      print("No coupons found in this range.");
+    }
+
+  }
+  fetchCouponSalesBook(DateTime startDate, DateTime endDate,) async {
+    final snapshot = await db.collection("BILLS")
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .where("COUPON_AMOUNT", isGreaterThan: 0)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    couponReportList.clear();
+
+
+    if (snapshot.docs.isNotEmpty) {
+      for (var element in snapshot.docs) {
+        Map<String, dynamic> map = element.data();
+        couponReportList.add(SalesReportModelForSe.fromMap(map));
+      }
+      notifyListeners();
+      print("ekjfewdlks");
+    } else {
+      print("No coupons found in this range.");
+    }
+
+  }
+  fetchCouponSalesBookStaff(DateTime startDate, DateTime endDate,String staffId) async {
+    final snapshot = await db.collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: staffId)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .where("COUPON_AMOUNT", isGreaterThan: 0)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    couponReportList.clear();
 
 
     if (snapshot.docs.isNotEmpty) {

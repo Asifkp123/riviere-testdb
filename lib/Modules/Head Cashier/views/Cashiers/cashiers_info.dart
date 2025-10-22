@@ -606,7 +606,7 @@ class CashiersDetailsScreen extends StatelessWidget {
                             callNext(DepositReturn(fromWhere: 'HC'), context);
                           }else if (originalIndex == 9) {
                             cashierPro.fetchCouponSales(value.selectedStaffId!,startDate, endDate);
-                            callNext(CouponBookSaleForCashier(fromWhere: 'HC'), context);
+                            callNext(CouponSaleForCashier(fromWhere: 'HC'), context);
                           }
 
                         },

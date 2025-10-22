@@ -22,14 +22,14 @@ class FinanceSettlementTab extends StatelessWidget {
         builder: (context2, value2, child) {
       return Consumer<FinanceManagerProvider>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!value2.hasInitialDataFetch &&
-              value2.filteredSettlementReport.isEmpty &&
-              !value2.isLoading) {
-            print("Initial load - fetching all settlement data");
-            value2.fetchSettlementReport();
-          }
-        });
+        // WidgetsBinding.instance.addPostFrameCallback((_) {
+        //   if (!value2.hasInitialDataFetch &&
+        //       value2.filteredSettlementReport.isEmpty &&
+        //       !value2.isLoading) {
+        //     print("Initial load - fetching all settlement data");
+        //     value2.fetchSettlementReport();
+        //   }
+        // });
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -3166,7 +3166,8 @@ notifyAgreementPdf(bool value){
 
   Map<String, dynamic> productsMapToBills = {};
    Future<void> addDailySales(CustomerDetailsModel customerData, String key,String fromWhere,
-       String phoneOrderId,String fromShiftLocation) async {
+       String phoneOrderId,String fromShiftLocation)
+   async {
      try {
        productsMapToBills = {};
        final userData = await getUserData();

@@ -23,43 +23,6 @@ class StoreReportScreen extends StatelessWidget {
     );
   }
 
-  List<String> allColumns = [
-    'Date',
-    'Time',
-    'Particular',
-    'Inventory In',
-    'Inventory Out',
-    'Balance',
-  ];
-  List<List<String>> allRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-  ];
   List<String> inventoryInColumns = [
     'Date',
     'Time',
@@ -684,10 +647,6 @@ class StoreReportScreen extends StatelessWidget {
     List<String> currentColumns;
 
     switch (filter) {
-      case 'All':
-        currentColumns = allColumns;
-        currentRows = allRows;
-        break;
       case 'Inventory In':
         currentColumns = inventoryInColumns;
         currentRows = inventoryInRows;
@@ -706,8 +665,8 @@ class StoreReportScreen extends StatelessWidget {
         currentRows = routeRows;
         break;
       default:
-        currentColumns = allColumns;
-        currentRows = allRows;
+        currentColumns = inventoryInColumns;
+        currentRows = inventoryInRows;
     }
 
     return Column(
@@ -1088,10 +1047,7 @@ class StoreReportScreen extends StatelessWidget {
 
                   Padding(
                     padding: const EdgeInsets.all(16),
-                    child: _buildPagination(filterProvider.selectedFilter ==
-                            'All'
-                        ? allRows
-                        : filterProvider.selectedFilter == 'Inventory In'
+                    child: _buildPagination(filterProvider.selectedFilter == 'Inventory In'
                             ? inventoryInRows
                             : filterProvider.selectedFilter == 'Inventory Out'
                                 ? inventoryOutRows

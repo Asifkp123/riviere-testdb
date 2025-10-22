@@ -138,16 +138,19 @@ void _handleSidebarTap(
       case 3:
         financeProvider.resetRegionToAll();
         financeProviderM.resetTabToAll();
+        financeProvider.fetchSettlementReport();
         break;
 
       case 4:
         financeProvider.resetRegionToAll();
         financeProviderM.resetTabToAll();
+        financeProvider.fetchCreditSettlementReport();
         break;
 
       case 5:
         financeProvider.resetRegionToAll();
         financeProviderM.resetTabToAll();
+        financeProvider.fetchCorporateCustomer();
         break;
 
       default:
