@@ -21,7 +21,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final databaseWebProvider = Provider.of<AdminWebProvider>(context);
+    final databaseWebProvider = Provider.of<AdminWebProvider>(context,listen: false);
 
 
     return Scaffold(
@@ -70,56 +70,60 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
         sizedBoxWT5,
         Text_Widget(text: 'New Enquiry', fontSize: width / 58.18),
         Spacer(),
-        InkWell(
-          onTap: (){
-            final databaseProvider = Provider.of<AdminWebProvider>(context, listen: false);
+        Consumer<AdminProvider>(
+          builder: (context,adPro,_) {
+            return InkWell(
+              onTap: (){
+                final databaseProvider = Provider.of<AdminWebProvider>(context, listen: false);
 
-             callNext(EditEnquiryScreen(adminName:addedBy,isEditing:true,existingEnquiry: enquiry,), context);
-             databaseProvider.fetchAndAssignEnquiryData(enquiry.enquiryId);
-            print("dfhdkfjdfkgdkf"+databaseProvider.emailController.text+"delivery days"+ databaseProvider.deliveryDayList.length.toString());
+                 callNext(EditEnquiryScreen(adminName:addedBy,isEditing:true,existingEnquiry: enquiry,), context);
+                adPro.fetchSuppliers(enquiry.region);
+                 databaseProvider.fetchAndAssignEnquiryData(enquiry.enquiryId);
+                debugPrint("dfhdkfjdfkgdkf"+databaseProvider.emailController.text+"delivery days"+ databaseProvider.deliveryDayList.length.toString());
 
-
-          },
-          child: Container(
-            height: 50,
-            // width: 200,
-            padding: EdgeInsets.symmetric(
-                horizontal:
-                MediaQuery
-                    .of(context)
-                    .size
-                    .width / 106.6),
-            decoration: BoxDecoration(
-              color: blue3F9D,
-              borderRadius: BorderRadius.circular(30),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0xFF333333),
-                  offset: Offset(0, 4),
-                  blurRadius: 10,
-                  spreadRadius: -2,
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.edit,color: Colors.white,),
-                SizedBox(
-                    width: MediaQuery
+              },
+              child: Container(
+                height: 50,
+                // width: 200,
+                padding: EdgeInsets.symmetric(
+                    horizontal:
+                    MediaQuery
                         .of(context)
                         .size
-                        .width /
-                        300),
-                Text_Widget(
-                  text: "Edit",
-                  fontSize: 18,
-                  fontweight: wt500,
-                  color: whiteFFFF,
+                        .width / 106.6),
+                decoration: BoxDecoration(
+                  color: blue3F9D,
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0xFF333333),
+                      offset: Offset(0, 4),
+                      blurRadius: 10,
+                      spreadRadius: -2,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.edit,color: Colors.white,),
+                    SizedBox(
+                        width: MediaQuery
+                            .of(context)
+                            .size
+                            .width /
+                            300),
+                    Text_Widget(
+                      text: "Edit",
+                      fontSize: 18,
+                      fontweight: wt500,
+                      color: whiteFFFF,
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
         ),
       ],
     );
@@ -195,7 +199,8 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
       _buildInfoItem(label: 'Service Day', value:  displayValue(pro.serviceDayController.text)),
       _buildInfoItem(label: 'Region', value:displayValue(pro.regionController.text) ),
       _buildInfoItem(label: 'Main Road', value:displayValue(pro.mainRoadController.text) ),
-      _buildInfoItem(label: 'Previous Weekly Consumption', value: '-'),
+      _buildInfoItem(label: 'Previous Weekly Consumption', value: enquiry.previousWeeklyConsumption.toString()),
+      _buildInfoItem(label: 'Previous Price', value: enquiry.previousPrice.toString()),
       _buildInfoItem(label: 'Floor', value: displayValue(enquiry.floor)),
 
     ];

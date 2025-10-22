@@ -425,6 +425,7 @@ int selectedCustomerDsrBottles=0;
     }
     notifyListeners();
   }
+  bool isActivityLogsFilterActive = false;
 
   Future<void> applyInitalActivityLogs(String callType) async {
 
@@ -464,30 +465,46 @@ int selectedCustomerDsrBottles=0;
           "SEARCHABLE_FIELD",
           arrayContainsAny: [searchText],
         );
+        isActivityLogsFilterActive = true;
       }
 
       // Apply date range filters if they exist
       if (fromDate != null) {
-        collectionRef =
+        print("Applying search filter for:11111111");
+
+      collectionRef =
             collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        isActivityLogsFilterActive = true;
+
       }
       if (toDate != null) {
+        print("Applying search filter for:222222222");
+
         // Ensure toDate includes the full day by setting it to 23:59:59
         DateTime endOfDay =
         DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
         collectionRef =
             collectionRef.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        isActivityLogsFilterActive = true;
+
       }
 
       // Apply region filter if set
       // Apply region filter if set
       if (selectedPendingTaskRegion.value != null && selectedPendingTaskRegion.value!.isNotEmpty && selectedPendingTaskRegion.value != "Select Region") {
+
         collectionRef = collectionRef.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+        isActivityLogsFilterActive = true;
+        print("Applying search filter for:333333333333");
+
       }
 
       // Apply route filter if set
       if (selectedPendingTaskRoute.value != null && selectedPendingTaskRoute.value!.isNotEmpty && selectedPendingTaskRoute.value != "Select Route") {
         collectionRef = collectionRef.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+        isActivityLogsFilterActive = true;
+        print("Applying search filter for:4444444");
+
       }
 
 
@@ -2433,6 +2450,8 @@ notifyListeners();
             }}});
   }
   void resetAndFetchActivityLogProvider(String callType) {
+    isActivityLogsFilterActive = false;
+
     resetActivityLogsFilters();
     applyInitalActivityLogs(callType);
     // applyInitalActivityLogsAll();
@@ -2533,6 +2552,13 @@ notifyListeners();
   ];
 
 
+
+  void resetFilterActivityLogsFilters() {
+    isActivityLogsFilterActive = false;
+    toDate = null;
+    fromDate = null;
+notifyListeners();
+  }
 
   setSecondFilter(int index){
     selectedTabIndex= index;

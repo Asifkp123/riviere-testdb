@@ -3265,6 +3265,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
 
       print("askmndkjansdkndjkwjndsnass");
+      DateTime now = DateTime.now();
 
       print(selectedExecutive.map((e) => e.agentID));
       print("selectedExecutive.map((e) => e.agentID)");
@@ -3275,6 +3276,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = FieldValue.serverTimestamp();
+      map["ADDED_BY_DATE"] =now;
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
       map["DATE"] = formattedDate;
       map["CUSTOMER_STATUS"] = "PENDING";
@@ -3452,14 +3454,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (selectedIndex == 0) {
         map["CALL_TYPE"] = "NEW CUSTOMER";
-        map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
-        map["CURRENT_WEEKLY_CONSUMPTION"] =
-            currentWeeklyConsumptionAmountController.text.trim();
+        map["CURRENT_WEEKLY_CONSUMPTION"] = int.tryParse(weeklyConsumptionController.text.trim()) ?? 0;
+        map["CURRENT_WEEKLY_CONSUMPTION"] =int.tryParse(weeklyConsumptionController.text.trim()) ?? 0;
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
         map["CURRENT_PRICE"] = previousAmountController.text.trim();
         map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
         map["BOTTLE_PRIZE"] = bottlePriceController.text.trim();
         map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text.trim();
+        map["ENQUIRY_STATUS"] = "SAVED";
+        map["ENQUIRY_DATE"] = DateTime.now();
+        map["ENQUIRY_ID"] = id;
+
+
 
         for (var product in selectedProductsForCC) {
           productsMap[product.productName ?? 'unknown'] = {
@@ -3641,6 +3647,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customerDataForNewStructireHome = newCustomer.isNotEmpty
             ? newCustomer
             : customerDataForNewStructireHome;
+        fetchCustomerAfterAddNewCustomer(connectionAddedBy!, context);
+
       }
       print("mapppp");
       Customer cust = Customer.fromMap(map);
@@ -6358,6 +6366,121 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+
+
+
+  Future<List<Map<String, dynamic>>?> fetchCustomerAfterAddNewCustomer(
+      String addedID, BuildContext context) async {
+    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+    try {
+      errorMessage = '';
+      isLoadingCustomerData = true;
+      navLoginLoading(true);
+
+      notifyListeners();
+
+      // var queryDoc = await db
+      //     .collection("CUSTOMERS");
+      // .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
+      // .get();
+
+      var query;
+
+
+        query = db
+            .collection("CUSTOMERS")
+            .where("CUSTOMER_ID", isEqualTo: addedID);
+
+
+      var querySnapshot = await query.get();
+
+      customerDataForNewStructireHome = [];
+      Set<String> existingDocIds = {};
+
+      if (querySnapshot.docs.isNotEmpty) {
+        customerDataForNewStructireHome = querySnapshot.docs
+            .map((doc) {
+          var data = doc.data() as Map<String, dynamic>;
+          if (data.containsKey('CUSTOMER_PHONE') &&
+              data.containsKey('CUSTOMER_NAME')) {
+            existingDocIds.add(doc.id);
+            return data;
+          }
+          return null;
+        })
+            .whereType<Map<String, dynamic>>()
+            .toList();
+      }
+
+      if (customerDataForNewStructireHome.isNotEmpty) {
+        List<String> customerIds = customerDataForNewStructireHome
+            .map((customer) => customer['CUSTOMER_ID']?.toString() ?? '')
+            .where((id) => id.isNotEmpty)
+            .toList();
+
+        for (var i = 0; i < customerIds.length; i += 10) {
+          var chunk = customerIds.sublist(
+              i, i + 10 > customerIds.length ? customerIds.length : i + 10);
+
+          var connectionIdsQuerySnapshot = await db
+              .collection("CUSTOMERS")
+              .where("CONNECTION_IDS", arrayContainsAny: chunk)
+              .get();
+
+          if (connectionIdsQuerySnapshot.docs.isNotEmpty) {
+            customerDataForNewStructireHome.addAll(
+              connectionIdsQuerySnapshot.docs
+                  .where((doc) => !existingDocIds.contains(doc.id))
+                  .map((doc) {
+                var data = doc.data() as Map<String, dynamic>;
+                if (data.containsKey('CUSTOMER_PHONE') &&
+                    data.containsKey('CUSTOMER_NAME')) {
+                  existingDocIds.add(doc.id);
+                  return data;
+                }
+                return null;
+              })
+                  .whereType<Map<String, dynamic>>()
+                  .toList(),
+            );
+          }
+        }
+      }
+
+      if (customerDataForNewStructireHome.isNotEmpty) {
+        print("opopopopopopoopopo");
+        setSelectedIndexNewStructure(0);
+        pro.selectedCustomerID =
+            customerDataForNewStructireHome[0]['CUSTOMER_ID'] ?? '';
+        pro.selectedCustomerRegion =
+            customerDataForNewStructireHome[0]['REGION'] ?? '';
+        await fetchCustomerDetailsForExistingCus(pro.selectedCustomerID);
+      } else {
+        pro.selectedCustomerID = '';
+        setSelectedIndexNewStructure(-1);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Colors.red,
+            content: Text('No customers found for the provided data.'),
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+      // print("Fetched customer data length: ${customerDataForNewStructireHome.length}");
+      // print("Fetched customer data : ${customerDataForNewStructireHome}");
+      notifyListeners();
+      return customerDataForNewStructireHome;
+    } catch (e) {
+
+
+      notifyListeners();
+      return null;
+    } finally {
+      isLoadingCustomerData = false;
+
+      notifyListeners();
+    }
+  }
   /// customerdetails screen time
 
   String getGreetingMessage() {
