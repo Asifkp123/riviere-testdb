@@ -1,0 +1,377 @@
+
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Constants/report_section_widgets.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../controllers/admin_controllers.dart';
+
+class RegionFilterBar extends StatelessWidget {
+  final double width;
+  final AdminProvider adminCtrl;
+
+  const RegionFilterBar({
+    required this.width,
+    required this.adminCtrl,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, value, _) {
+        return Row(
+          children: [
+            regionButton(
+              label: 'All',
+              isSelected: value.selectedRegionForDSR == "All",
+              onTap: () => value.setSelectedRegionForDSR("All"),
+              count: value.filterAdminPhoneOrdersList.length,
+            ),
+            const SizedBox(width: 14,),
+
+            Expanded(
+              child: SizedBox(
+                height: 41,
+                child: ListView.separated(
+                  separatorBuilder: (context, index) => const SizedBox(width: 14,),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: value.allRegionsList.length,
+                  itemBuilder: (_, i) {
+                    final region = value.allRegionsList[i];
+                    final selected = value.selectedRegionForDSR == region.regionID;
+                    return regionButton(
+                      label: region.regionName,
+                      isSelected: selected,
+                      onTap: () {
+
+                        value.setSelectedRegionForDSR(region.regionID);
+                        value. selectedRegionNameForDSR=region.regionName;
+                      },
+                      count: selected ? value.filterAdminPhoneOrdersList.length : null,
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget regionButton({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+    int? count,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        height: 41,
+        padding: const EdgeInsets.symmetric(horizontal:16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          boxShadow:  [
+            BoxShadow(color: cl000000.withValues(alpha: 0.05), offset: Offset(0, 4), blurRadius: 4, spreadRadius: -1),
+            BoxShadow(color:  cl000000.withValues(alpha: 0.10), offset: Offset(0, 4), blurRadius: 4, spreadRadius: -1),
+          ],
+          border: Border.all(
+            color: isSelected ? blue3F9D : grey9B9B,
+            width: 1,
+          ),
+          color: isSelected ? blue3F9D : whiteFFFF,
+        ),
+        alignment: AlignmentGeometry.center,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                color: isSelected ? whiteFFFF : grey5454,
+                fontWeight: wt400,
+              ),
+            ),
+            if (count != null) ...[
+              const SizedBox(width: 8),
+              Container(
+                width: width / 41.23,
+                height: 22,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  color: const Color(0x26FFFFFF),
+                ),
+                child: Text(
+                  '$count',
+                  style: GoogleFonts.poppins(
+                    color: whiteFFFF,
+                    fontSize: 14,
+                    fontWeight: wt400,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+///date section
+class DateRangePickerRow extends StatelessWidget {
+  final double width;
+  final AdminProvider dateCtrl;
+
+  const DateRangePickerRow({
+    required this.width,
+    required this.dateCtrl,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: _datePicker('From Date', dateCtrl.fromDate, () => dateCtrl.selectFromDate(context))),
+        sizedBoxWT10,
+        Expanded(child: _datePicker('To Date', dateCtrl.toDate, () => dateCtrl.selectToDate(context))),
+      ],
+    );
+  }
+
+  Widget _datePicker(String hint, DateTime? selected, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 44,
+        padding: EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: grey9B9B),
+          boxShadow: const [
+            BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 4, spreadRadius: -1),
+            BoxShadow(color: Color(0x33000000), offset: Offset(0, 4), blurRadius: 4, spreadRadius: -1),
+          ],
+          color: Colors.white,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text_Widget(
+              text: selected != null ? DateFormat('dd/MM/yyyy').format(selected) : hint,
+              fontSize: 14,
+              fontweight: wt400,
+              color: grey5454,
+            ),
+            const Icon(Icons.calendar_month, size: 24, color: black1111),
+          ],
+        ),
+      ),
+    );
+  }
+}
+class StatusFilterBar extends StatelessWidget {
+  final AdminProvider adminCtrl;
+  final double width;
+
+  const StatusFilterBar({required this.adminCtrl, required this.width, super.key});
+
+  static const _statuses = ["PENDING", "COMPLETED", "CANCELLED", "RESCHEDULED"];
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 41,
+      child: Consumer<AdminProvider>(
+        builder: (_, provider, __) {
+          return ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: _statuses.length,
+            shrinkWrap: true,
+            itemBuilder: (_, i) {
+              final status = _statuses[i];
+              final selected = provider.selectedPhoneOrderStatusIndex == i;
+              return GestureDetector(
+                onTap: () => provider.setSelectedPhoneOrderStatusIndex(i, status),
+                child: Padding(
+                  padding: EdgeInsets.only(right:16),
+                  child: Container(
+                    height: 32,
+                    padding: EdgeInsets.symmetric(horizontal:5,vertical: 5),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: selected ? blue3F9D :greyF3F3,
+                    ),
+                    alignment: AlignmentGeometry.center,
+                    child: Text(
+                      status,
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: selected ? clFFFFFF : cl000000,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class ActionButtonsRow extends StatelessWidget {
+  final AdminProvider adminCtrl;
+  final double width;
+  final VoidCallback onRefresh;
+
+  const ActionButtonsRow({
+    required this.adminCtrl,
+    required this.width,
+    required this.onRefresh,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Consumer<AdminProvider>(builder: (_, prov, __) {
+          return SearchButton(
+            onTap: () => prov.fetchInitialPhoneOrders(
+            toDate: prov.toDate,
+            fromDate: prov.fromDate,
+            regionQuery: prov.selectedRegionForDSR,
+            routeQuery: prov.selectedRouteNoForReport,
+            queryText: prov.searchPhoneOrderController.text,
+            statusQuery: prov.selectedStatus,
+          ),);
+        }),
+        const SizedBox(width: 15),
+        RefreshButton(onTap: onRefresh),
+        const SizedBox(width: 15),
+        Consumer<AdminProvider>(builder: (_, ctrl, __) {
+          return InkWell(
+            onTap: ctrl.isDownloading
+                ? null
+                : () async {
+              try {
+                await ctrl.downloadFilteredPhoneordersAsExcel();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Excel file downloaded successfully!'),
+                    backgroundColor: Colors.green,
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Error downloading file: $e'),
+                    backgroundColor: Colors.red,
+                    duration: const Duration(seconds: 3),
+                  ),
+                );
+              }
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal:12, vertical: 8),
+              decoration: BoxDecoration(
+                color: ctrl.isDownloading ? Colors.grey : blue3F9D,
+                borderRadius: BorderRadius.circular(30),
+                boxShadow: ctrl.isDownloading
+                    ? []
+                    :  [
+                  BoxShadow(color: cl000000.withValues(alpha: 0.05), offset: Offset(0, 4), blurRadius: 4, spreadRadius: -1),
+                  BoxShadow(color: cl000000.withValues(alpha: 0.10),offset: Offset(0, 4), blurRadius: 4, spreadRadius: -1),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (ctrl.isDownloading)
+                    SizedBox(
+                      width: width / 53.33,
+                      height: width / 53.33,
+                      child: const CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(whiteFFFF),
+                      ),
+                    )
+                  else
+                    Image.asset("assets/images/excel icon.png", width: 24, height: 24),
+                  const SizedBox(width: 10),
+                  Text_Widget(
+                    text: ctrl.isDownloading ? "Downloading..." : "Download",
+                    fontSize:16,
+                    fontweight: wt500,
+                    color: greyF4F4,
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+}
+Widget buildTableHeader() {
+  final headers = [
+    {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
+    {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
+    {'icon': 'assets/icons/call.png', 'text': 'Phone'},
+    {'icon': 'assets/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
+    {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
+    {'icon': 'assets/images/bed.png', 'text': 'Room'},
+    {'icon': 'assets/images/location.png', 'text': 'Region'},
+    {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
+    {'icon': 'assets/icons/mage_building-b.png', 'text': 'Building No'},
+    {'icon': 'assets/icons/customer id.png', 'text': 'Customer ID'},
+    {'icon': 'assets/icons/price.png', 'text': 'Price'},
+  ];
+
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+    decoration: BoxDecoration(
+      color: clFFFFFF,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: whiteEBEB),
+    ),
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: headers.map((header) => Padding(
+          padding: const EdgeInsets.only(right: 10),
+          child: Row(
+            children: [
+              Image.asset(header['icon']!, width: 24),
+              const SizedBox(width: 5),
+              Text(
+                header['text']!,
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: cl000000,
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+          ),
+        )).toList(),
+      ),
+    ),
+  );
+}

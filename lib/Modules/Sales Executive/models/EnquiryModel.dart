@@ -620,6 +620,9 @@ class AdminEnquiryModel {
   String addedBy;
   String remark;
   String customerStatus;
+  int? previousWeeklyConsumption;
+  String? previousSupplier;
+  int? previousPrice;
 
   AdminEnquiryModel(
       this.serialNumber,
@@ -661,6 +664,9 @@ class AdminEnquiryModel {
       this.addedBy,
       this.remark,
       this.customerStatus,
+      this.previousWeeklyConsumption,
+      this.previousSupplier,
+      this.previousPrice,
       );
 
   // Dummy Data Constructor
@@ -703,7 +709,10 @@ class AdminEnquiryModel {
       "Dubai",
       "Near Mosque",
       "Ssasddd",
-      "",'Active'
+      "",'Active',
+      0,
+      "",
+      0,
     );
   }
 
@@ -755,7 +764,10 @@ class AdminEnquiryModel {
       order.region,
       order.location,
       order.salesexecutive,
-      '',order.customerStatus
+      '',order.customerStatus,
+     0,
+      "",
+      0,
     );
   }
 
@@ -797,7 +809,10 @@ class AdminEnquiryModel {
         order.region,
         order.location,
         order.salesexecutive,
-        '',''
+        '','',
+      0,
+      "",
+      0,
     );
   }
 
@@ -839,7 +854,10 @@ class AdminEnquiryModel {
         '',
         '',
         '',
-        '',''
+        '','',
+        0,
+      "",
+      0,
     );
   }
 
@@ -881,7 +899,10 @@ class AdminEnquiryModel {
         order.region ?? '',
         '',
         '',
-        '',''
+        '','',
+        0,
+      "",
+      0,
     );
   }
 
@@ -923,7 +944,10 @@ class AdminEnquiryModel {
         order.region ?? '',
         '',
         '',
-        '',''
+        '','',
+        0,
+        "",
+      0,
     );
   }
 
@@ -967,7 +991,11 @@ class AdminEnquiryModel {
         _parseString(map["REGION"]),
         _parseString(map["LAND_MARK"]),
         _parseString(map["ADDED_BY_NAME"]),
-        _parseString(map["REMARKS"]), _parseString(map["CUSTOMER_STATUS"])
+        _parseString(map["REMARKS"]),
+          _parseString(map["CUSTOMER_STATUS"]),
+          _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]),
+        _parseString(map["CURRENT_SUPPLIER"]),
+        _parseInt(map["CURRENT_PRICE"]),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -1010,7 +1038,10 @@ class AdminEnquiryModel {
         '',          // region
         '',          // landmark
         '',          // addedBy
-        '', ''         // remark
+        '', '',
+          0,
+        "",
+        0,
       );
     }
   }
