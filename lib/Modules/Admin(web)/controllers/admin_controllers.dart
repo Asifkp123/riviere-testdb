@@ -43,6 +43,7 @@ import '../models/phoneOrderModel.dart';
 import '../models/shifted_customers_model.dart';
 import '../views/routes/routeDetailScreen_for_admin.dart';
 import '../widgets/filter_buttons_for_admin.dart';
+import 'admin_web_controller.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 import 'package:universal_html/html.dart' as html;
 import 'dart:ui' as ui;
@@ -9045,8 +9046,16 @@ bool productLoading=false;
   List<SupplierModel> get suppliersList => _suppliersList;
   List<CustomerTypeModel> _customerTypes = [];
 
-  List<String> get customerTypeNames =>
-      _customerTypes.map((type) => type.custName).toList();
+  // List<String> get customerTypeNames =>
+  //     _customerTypes.map((type) => type.custName).toList();
+  final List<String> customerCategoryList = [
+    "Residence Customer",
+    "Watchman",
+    "Corporate Customer",
+    "Shop",
+  ];
+
+  List<String> get customerTypeNames => customerCategoryList;
   List<String> _jobRoles = [];
 
   List<String> get jobRoles => _jobRoles;
@@ -9498,8 +9507,10 @@ bool productLoading=false;
     notifyListeners();
   }
 
-  void updateSupplier(String newSupplier) {
+  void updateSupplier(String newSupplier,BuildContext context) {
+    final adWebPro = Provider.of<AdminWebProvider>(context, listen: false);
     _selectedSupplier = newSupplier;
+    adWebPro.currentSupplierController.text = newSupplier;
     notifyListeners();
   }
 
@@ -9513,9 +9524,11 @@ bool productLoading=false;
     notifyListeners();
   }
 
-  void updateCustomerType(String customerType) {
+  void updateCustomerType(String customerType,BuildContext context) {
+  final adWebPro = Provider.of<AdminWebProvider>(context, listen: false);
     _selectedCustomerType = customerType;
-    // notifyListeners();
+    adWebPro.customerTypeController.text = customerType;
+    notifyListeners();
   }
 
   void _filterLocations() {
@@ -9827,11 +9840,11 @@ bool productLoading=false;
     mainProvider.isSameAsMobile = false;
 
     // Reset selected values
-    updateCustomerType('');
+    updateCustomerType('',context);
     updateRegionForAddRoute('');
     updateRouteForAddCustomer('');
     updateLocation('');
-    updateSupplier('');
+    updateSupplier('',context);
     notifyListeners();
   }
 
@@ -10389,8 +10402,9 @@ bool productLoading=false;
 
   List<SupplierModel> currentSupplierList = [];
   List<SupplierModel> filteredCurrentSupplierList = [];
+  List<String> supplierNamesList = [];
 
-  fetchSuppliers() async {
+  fetchSuppliers(String region) async {
     print("iufhibhfdibhif");
     try {
       filteredCurrentSupplierList.clear();
@@ -10412,7 +10426,10 @@ bool productLoading=false;
             .where((supplier) => supplier.SupplierName.trim().isNotEmpty)
             .toList();
         print("iufhibhfdibhif" + filteredCurrentSupplierList.length.toString());
-
+        supplierNamesList = filteredCurrentSupplierList
+            .map((supplier) => supplier.SupplierName.trim())
+            .toSet()
+            .toList();
         notifyListeners();
       }
     } catch (error) {

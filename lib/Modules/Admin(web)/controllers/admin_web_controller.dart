@@ -64,6 +64,8 @@ class AdminWebProvider with ChangeNotifier {
   TextEditingController serviceDayController = TextEditingController();
   TextEditingController remarkController = TextEditingController();
   TextEditingController currentSupplierController = TextEditingController();
+  TextEditingController currentWeeklyConsumptionController = TextEditingController();
+  TextEditingController currentAmountController = TextEditingController();
   final List<String> daysOfWeek = [
     'Monday',
     'Tuesday',
@@ -165,7 +167,10 @@ class AdminWebProvider with ChangeNotifier {
     mainRoadController.text = map["MAIN_ROAD"] ?? "";
     serviceDayController.text = map["DELIVERY_DAY"] ?? "";
     remarkController.text = map["REMARKS"] ?? "";
-    currentSupplierController.text = map["CUSTOMER_STATUS"] ?? "";
+    // currentSupplierController.text = map["CUSTOMER_STATUS"] ?? "";
+    currentSupplierController.text = map["CURRENT_SUPPLIER"] ?? "";
+    currentWeeklyConsumptionController.text = (map["CURRENT_WEEKLY_CONSUMPTION"]??"").toString();
+    currentAmountController.text = (map["CURRENT_PRICE"]??"").toString();
     notifyListeners();
   }
 
@@ -480,6 +485,8 @@ class AdminWebProvider with ChangeNotifier {
   bool editLoader = false;
   Future<void> saveEditedEnquiry(
       BuildContext context, AdminEnquiryModel enquiry) async {
+    print(customerTypeController.text);
+    print('customerTypeController');
     editLoader = true;
     notifyListeners();
     final provider = Provider.of<AdminProvider>(context, listen: false);
@@ -519,6 +526,9 @@ class AdminWebProvider with ChangeNotifier {
       'DELIVERY_DAY': serviceDayController.text.trim(),
       'REMARKS': remarkController.text.trim(),
       'LAST_EDITED_AT': FieldValue.serverTimestamp(),
+      'CURRENT_WEEKLY_CONSUMPTION':int.tryParse(currentWeeklyConsumptionController.text.trim()) ?? 0,
+      'CURRENT_PRICE':int.tryParse(currentAmountController.text.trim()) ?? 0,
+      'CURRENT_SUPPLIER': currentSupplierController.text.trim(),
     };
 
     try {
@@ -526,7 +536,7 @@ class AdminWebProvider with ChangeNotifier {
           .collection('ENQUIRIES')
           .doc(docID)
           .update(dataToUpdate);
-      print('Enquiry $docID updated successfully.');
+      debugPrint('Enquiry $docID updated successfully.');
       // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Enquiry updated successfully")));
       providerweb.fetchInitialEnquiriesAlgolia(
           queryText: searchController.text,
@@ -625,7 +635,7 @@ class AdminWebProvider with ChangeNotifier {
           map["STREET_NAME"] ?? "",
           map["MAIN_ROAD"] ?? "",
           map["ADDED_BY_NAME"] ?? "",
-          "",
+          map["ADDED_BY_NAME"] ?? "",
           map["LATITUDE"] ?? "",
           map["LONGITUDE"] ?? "",
           map["ADDED_ADMIN_TYPE"] ?? "",
@@ -634,6 +644,9 @@ class AdminWebProvider with ChangeNotifier {
           map["ADDED_BY_NAME"] ?? "",
           map["REMARKS"] ?? "",
           map['CUSTOMER_STATUS'] ?? "",
+          _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]),
+          map['CURRENT_SUPPLIER']??"",
+          _parseInt(map["CURRENT_PRICE"]),
         ));
       }
 
@@ -1069,15 +1082,18 @@ class AdminWebProvider with ChangeNotifier {
           map["STREET_NAME"] ?? "",
           map["MAIN_ROAD"] ?? "",
           map["ADDED_BY_NAME"] ?? "",
-          "",
-          map["LATITUDE"] ?? "",
-          map["LONGITUDE"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          _parseDouble(map["LATITUDE"]),
+          _parseDouble(map["LONGITUDE"]),
           map["ADDED_ADMIN_TYPE"] ?? "",
           map["REGION"] ?? "",
           map["LAND_MARK"] ?? "",
           map["ADDED_BY_NAME"] ?? "",
           map["REMARKS"] ?? "",
           map["CUSTOMER_STATUS"] ?? "",
+          _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]),
+          map['CURRENT_SUPPLIER']??"",
+          _parseInt(map["CURRENT_PRICE"]),
         ));
       }
 
@@ -1087,7 +1103,20 @@ class AdminWebProvider with ChangeNotifier {
       return [];
     }
   }
-
+  static int _parseInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
+  }
+  static double _parseDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
   // Add methods to manage fromDate and toDate
   void selectFromDate(BuildContext context) async {
     DateTime? picked = await showDatePicker(
