@@ -10,14 +10,21 @@ import '../../../../Constants/myColors.dart';
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 
+import '../../Branch Controller/dashboardScreenProviderforBM.dart';
 import '../../Providers/branch_manager_provider.dart';
 
 class CurrentStatusScreenBm extends StatelessWidget {
-  CurrentStatusScreenBm({super.key});
+  final String? from;
+
+  const CurrentStatusScreenBm({
+    super.key,
+    this.from,
+  });
 
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
+    final value = Provider.of<DashboardScreenProviderForBM>(context);
     final providerrrrr = Provider.of<BranchManagerProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -55,6 +62,25 @@ class CurrentStatusScreenBm extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   child: Column(
                     children: [
+                      from == "route"?
+                      Row(
+                        children: [
+                          InkWell(
+                            onTap: () {
+                           value.backToPreviousScreen();
+                            },
+                            child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: 'Current Status',
+                            fontSize: 16,
+                            fontweight: wt600,
+                            color: black1111,
+                          ),
+                        ],
+                      ):SizedBox(),
+                      sizedBoxHT25,
                       Container(
                         padding: EdgeInsets.symmetric(
                             horizontal: width / 80, vertical: width / 80),
@@ -195,6 +221,62 @@ class CurrentStatusScreenBm extends StatelessWidget {
                                   ],
                                 ),
                               ),
+                              sizedBoxHT10,
+                              from == "route"?
+                              Container(
+                                color: Colors.transparent,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    providerrrrr.shortageItems.isEmpty
+                                        ? const SizedBox()
+                                        : Row(
+                                      children: [
+                                        Image.asset("assets/icons/shortege_Icon.png", scale: 2),
+                                        const SizedBox(width: 4),
+                                        Text_Widget(
+                                          text: "Shortage",
+                                          fontSize: 14,
+                                          color: black0000,
+                                          fontweight: FontWeight.w500,
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 16),
+                                    providerrrrr.shortageItems.isEmpty
+                                        ? const SizedBox()
+                                        : Text_Widget(
+                                      text: "Shortage Items ",
+                                      fontSize: 15,
+                                      color: Colors.black,
+                                      fontweight: FontWeight.w500,
+                                    ),
+                                    sizedBoxHT10,
+                                    providerrrrr.shortageItems.isEmpty
+                                        ? const SizedBox()
+                                        : Wrap(
+                                      spacing: 5,
+                                      runSpacing: 5,
+                                      children: providerrrrr.shortageItems.map((item) {
+                                        return Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(8),
+                                            color: const Color.fromARGB(255, 255, 232, 229),
+                                          ),
+                                          child: Text_Widget(
+                                            text: "${item['name']} : ${item['count']}",
+                                            fontSize: 14,
+                                            color: Colors.black,
+                                            fontweight: FontWeight.w500,
+                                          ),
+                                        );
+                                      }).toList(),
+                                    ),
+                                  ],
+                                ),
+                              ):SizedBox(),
+
                             ],
                           ),
                         ),

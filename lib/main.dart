@@ -555,7 +555,7 @@ class MyApp extends StatelessWidget {
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
             // home: SplashScreenForSE(),
-            // home: SplashScreenForDriver(),
+            home: SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
@@ -587,7 +587,7 @@ class MyApp extends StatelessWidget {
             //  home: AdvancedSearch(),
             //  home: HomeScreen_CustomerCare(),
             // home:LoginScreenForStoreManager(),
-            home:SplashScreenForFinanceManager(),
+            // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
           );
         });
