@@ -80,8 +80,8 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
     super.initState();
     sections = [
       NewEnquiresForAdmin(),
-      // ComingSoonScreen(),
-      PhoneOrdersHomeForAdmin(),
+      ComingSoonScreen(),
+      // PhoneOrdersHomeForAdmin(),
       RouteHomeScreenForAdmin(addedBy: widget.addedByName),
       StaffListPage(),
       CouponsScreen(),
