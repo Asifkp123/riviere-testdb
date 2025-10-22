@@ -373,7 +373,9 @@ class OrderCard extends StatelessWidget {
                       color: redFEBEB,
                       borderRadius: BorderRadius.circular(42),
                     ),
-                    alignment: AlignmentGeometry.center,
+                    // alignment: AlignmentGeometry.center,
+                    alignment: Alignment.center,
+
                     child: Text(
                       order.phoneOrderStatus,
                       style: GoogleFonts.poppins(fontSize:12, color: red30000, fontWeight: wt500),
