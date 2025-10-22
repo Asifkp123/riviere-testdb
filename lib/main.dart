@@ -16,6 +16,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Modules/Admin(web)/views/splashforAdmin.dart';
@@ -240,9 +241,8 @@ void main() async {
   }
 
   runApp(MultiProvider(providers: [
-    ChangeNotifierProvider(
-      create: (context) => PaginationProvider(),
-    ),
+    ChangeNotifierProvider(create: (context) => PaginationProvider(),),
+    ChangeNotifierProvider(create: (context) => ReportsProvider(),),
     ChangeNotifierProvider(
       create: (context) => MainProvider(),
     ),
@@ -573,7 +573,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',sa`lesmanRegion: '',),
             // home: const LoopScreen(),
-            // home: SplashScreenForAdmin(),
+            home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home: LoginScreenForCustomerCare(),
             //  home: SplashScreenForAdmin(),
@@ -587,7 +587,7 @@ class MyApp extends StatelessWidget {
             //  home: AdvancedSearch(),
             //  home: HomeScreen_CustomerCare(),
             // home:LoginScreenForStoreManager(),
-            home:SplashScreenForFinanceManager(),
+            // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
           );
         });
