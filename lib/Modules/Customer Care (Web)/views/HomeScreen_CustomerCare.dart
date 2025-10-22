@@ -1321,6 +1321,9 @@ Future<void> handleSearch(
         await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
         print("Navigating to ExistingCustomer_Details");
         print(activityLogPro.selectedCustomerRegion);
+
+
+
         callNext(
           ExistingCustomer_Details(
             customer: activityLogPro.selectedCustomerID,

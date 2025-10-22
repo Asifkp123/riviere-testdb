@@ -1550,6 +1550,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   bool isSortAscending = true;
   bool hasInitialDataFetch = false;
   Future<void> fetchSettlementReport({String? regionId}) async {
+    print("cliked..............");
     try {
       hasInitialDataFetch = true;
       Query query = db
@@ -2614,6 +2615,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   bool hasInitialDataFetchCredit = false;
   List<SettlementReportClass> baseFilteredList = [];
   Future<void> fetchCreditSettlementReport({String? regionId}) async {
+    print("cliked credit");
     try {
       hasInitialDataFetchCredit = true;
       DateTime day = DateTime.now();

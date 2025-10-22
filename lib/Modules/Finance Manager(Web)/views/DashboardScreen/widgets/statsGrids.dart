@@ -303,6 +303,33 @@ class StatsGrid extends StatelessWidget {
                     color: const Color(0xFFEFF6FF), // light background
                   ),
                 ),
+                InkWell(
+                  onTap: () {
+                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                    if(fromWhere=="BM"){
+                      // provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
+                      // callNext(CouponBookSaleForCashier(fromWhere: 'BM',), context);
+                    }else{
+                      if (selectedRegionId == "All") {
+                        provider.fetchCouponSales(firstDate,endDate,);
+                      }else{
+                        provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
+                      }
+
+                      value2.showCouponSale();
+                    }
+
+                  },
+                  child: StatCardForHeadCashier(
+                    color: Color(0xFFF5F0FF),
+                    title: 'Sales By Coupon',
+                    count: provider.totalSalesCouponCount.toString(),
+                    amount: provider.totalSalesCouponAmount.toString(),
+                    icon: "assets/finantialManager/couponbooksale.png",
+                    themeColor: violet13A2,
+                  ),
+                ),
                 // InkWell(
                 //   onTap: () {
                 //     value2.showMaintenanceChargeScreen();

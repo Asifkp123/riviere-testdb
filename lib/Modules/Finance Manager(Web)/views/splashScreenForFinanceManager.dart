@@ -42,13 +42,12 @@ class _SplashScreenForFinanceManager
     String? staffName = prefs.getString('staffName');
     String? staffId = prefs.getString('staffId');
     String? staffJobRole = prefs.getString('staffJobRole');
-
+print("Saved Job Role in Splash Screen FM: $staffJobRole");
+print("Saved Phone in Splash Screen FM: $savedPhone");
 
     if (savedPhone != null &&
         savedPhone.isNotEmpty &&
-        savedRegionId != null &&
-        savedRegionId.isNotEmpty &&
-        staffJobRole == "Finance Manager") {
+        staffJobRole == "Finance Manager"){
 
 
       final fmProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);

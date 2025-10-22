@@ -88,7 +88,9 @@ class RegionFilterBar extends StatelessWidget {
           ),
           color: isSelected ? blue3F9D : whiteFFFF,
         ),
-        alignment: AlignmentGeometry.center,
+        // alignment: AlignmentGeometry.center,
+        alignment: Alignment.center,
+
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -211,7 +213,9 @@ class StatusFilterBar extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                       color: selected ? blue3F9D :greyF3F3,
                     ),
-                    alignment: AlignmentGeometry.center,
+                    // alignment: AlignmentGeometry.center,
+                    alignment: Alignment.center,
+
                     child: Text(
                       status,
                       style: GoogleFonts.poppins(

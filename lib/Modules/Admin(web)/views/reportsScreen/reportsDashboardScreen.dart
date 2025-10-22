@@ -34,8 +34,8 @@ class ReportsDashboardScreen extends StatelessWidget {
     ),
     ServiceAgreementReportScreen(),
     ///comment for future
-        ComingSoonScreen(),
-    // CompanyAdjustmentReportScreen(),
+    //     ComingSoonScreen(),
+    CompanyAdjustmentReportScreen(),
     CustomerConsumptionReportScreen(),
     DepositReportScreen(),
     ShiftedCustomersReportScreen(),

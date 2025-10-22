@@ -65,8 +65,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               sizedBoxHT20,
-                              Consumer2<CustomerCareWebMainProvider, ActivityLogsProvider>(
-                                builder: (context1, carePro, logsPro, child) {
+                              Consumer3<CustomerCareWebMainProvider, ActivityLogsProvider,CustomerDetailsProvider>(
+                                builder: (context1, carePro, logsPro,careDetailsPro, child) {
                                   return SizedBox(
                                     width: width / 2.2,
                                     child: Wrap(
@@ -105,6 +105,11 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               customer['DSR_BOTTLES']??0,
 
                                             );
+
+                                            careDetailsPro.loadInHandProductData(logsPro.selectedCustomerID);
+                                            carePro.fetchLast3ConsumptionHistory(logsPro.selectedCustomerID);
+
+
                                             carePro.setSelectedIndexNewStructure(index);
                                             logsPro.fetchLastThreeActivityLogs(logsPro.selectedCustomerID);
                                             carePro.fetchCustomerDetailsForExistingCus(logsPro.selectedCustomerID);

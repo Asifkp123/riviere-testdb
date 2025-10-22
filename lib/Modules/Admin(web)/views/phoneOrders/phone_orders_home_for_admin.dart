@@ -179,7 +179,7 @@ class FiltersContainer extends StatelessWidget {
                       child: CustomDropdownButton(
                         width:80,
                         key: ValueKey(adminCtrl
-                            .selectedRegionForDSR),
+                            .selectedRegionNameForDSR),
                         onChanged: (v) => adminCtrl
                             .setSelectedRouteForCustomerReport(
                             v ?? 'Route'),
@@ -187,7 +187,7 @@ class FiltersContainer extends StatelessWidget {
                         options: adminCtrl.getRoutesByRegion(
                             context,
                             adminCtrl
-                                .selectedRegionForDSR),
+                                .selectedRegionNameForDSR),
                         onSelected: (String? selection) {
                           if (selection != null) {
                             adminCtrl
@@ -373,7 +373,9 @@ class OrderCard extends StatelessWidget {
                       color: redFEBEB,
                       borderRadius: BorderRadius.circular(42),
                     ),
-                    alignment: AlignmentGeometry.center,
+                    // alignment: AlignmentGeometry.center,
+                    alignment: Alignment.center,
+
                     child: Text(
                       order.phoneOrderStatus,
                       style: GoogleFonts.poppins(fontSize:12, color: red30000, fontWeight: wt500),
