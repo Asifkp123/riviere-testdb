@@ -1119,10 +1119,12 @@ class ExistingCustomer_Details extends StatelessWidget {
                       Column(
                         children: [
                           sizedBoxHT20,
-                          ProductStatus_widget(custId: customer,),
+                          // ProductStatus_widget(custId: customer,),
+                          ProductStatus_widget(custId: value123.selectedCustomerID,),
                           sizedBoxHT25,
                           //Service Agreements
-                          ServiceAgreementWidget(customerId: customer),
+                          // ServiceAgreementWidget(customerId: customer),
+                          ServiceAgreementWidget(customerId: value123.selectedCustomerID),
                           sizedBoxHT25,
                           // information
                           const ThreeDropDown_Containers(),
