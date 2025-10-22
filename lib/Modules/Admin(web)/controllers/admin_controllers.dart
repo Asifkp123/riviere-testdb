@@ -11139,6 +11139,7 @@ bool productLoading=false;
     print("Unique region count: ${regionList.map((r) => r.regionName).toSet().length}");
     setSelectedCityIndex(0, 'Pending');
     _selectedRouteNoPhoneOrder = '';
+    _selectedRouteNoForReport='';
     setSelectedPhoneOrderStatusIndex(0, 'Pending');
     _fromDate = null;
     _toDate = null;

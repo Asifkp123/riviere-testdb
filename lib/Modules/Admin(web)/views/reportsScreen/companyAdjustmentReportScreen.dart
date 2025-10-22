@@ -29,7 +29,7 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
     'Region',
     'Route',
     'Date&Time',
-    'Driver Name',
+    'Staff Name',
     'Product',
     'Quantity',
     'Amount',
