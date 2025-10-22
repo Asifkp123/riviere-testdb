@@ -123,6 +123,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                       ],
                     ),
                     Spacer(),
+            if (sidebarProvider.selectedIndex != 0) ...[
                     Container(
                       width: 200,
                       decoration: BoxDecoration(
@@ -186,7 +187,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ),
+                    ),],
                     SizedBox(width: 10),
                     if (sidebarProvider.selectedIndex == 2) ...[
                       Row(

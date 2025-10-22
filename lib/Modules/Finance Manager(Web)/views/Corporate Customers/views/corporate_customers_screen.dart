@@ -27,14 +27,14 @@ class CorporateCustomersScreen extends StatelessWidget {
         builder: (context2, value2, child) {
           return Consumer<FinanceManagerProvider>(builder: (context, value, child) {
             String selectedCategory = value.selectedTab;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!value2.hasInitialDataFetchCreditSettle &&
-                  value2.filteredCorporateCustomerList.isEmpty &&
-                  !value2.isLoading) {
-                print("Initial load - fetching all Credit settlement data");
-                value2.fetchCorporateCustomer();
-              }
-            });
+            // WidgetsBinding.instance.addPostFrameCallback((_) {
+            //   if (!value2.hasInitialDataFetchCreditSettle &&
+            //       value2.filteredCorporateCustomerList.isEmpty &&
+            //       !value2.isLoading) {
+            //     print("Initial load - fetching all Credit settlement data");
+            //     value2.fetchCorporateCustomer();
+            //   }
+            // });
 
             return SingleChildScrollView(
               child: Column(
