@@ -54,6 +54,7 @@ class DashboardScreenProvider with ChangeNotifier {
   bool? showCorporateCustomersDetailScreen;
   bool? showMaintenanceChargeDetailScreen;
   bool? showCouponBookSaleDetailScreen;
+  bool? showCouponBookSaleDetailScreenFM;
   bool? showTotalSalesAmountDetailScreen;
   bool? showTotalReceivedDetailScreen;
   bool? showCorporateCustomer2DetailScreen;
@@ -196,6 +197,10 @@ class DashboardScreenProvider with ChangeNotifier {
     showCouponBookSaleDetailScreen = true;
     notifyListeners();
   }
+  void showCouponBookSaleScreenFm() {
+    showCouponBookSaleDetailScreenFM = true;
+    notifyListeners();
+  }
 
   void showTotalSalesAmountScreen() {
     showTotalSalesAmountDetailScreen = true;
@@ -277,6 +282,8 @@ class DashboardScreenProvider with ChangeNotifier {
     showSalesByOnlineCouponDetailScreenHC = false;
     showSalesByCreditDetailScreenHC = false;
     showSalesByOfflineCouponDetailScreenHC = false;
+    showCouponBookSaleDetailScreen = false;
+    showCouponBookSaleDetailScreenFM = false;
     notifyListeners();
   }
 

@@ -640,18 +640,24 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                   //       count: provider.maintenanceChargeCount?.toString() ?? '0',
                   //       amount: provider.maintenanceChargeAmount?.toStringAsFixed(1) ?? '0'),
                   // ),
-                  // InkWell(
-                  //   onTap: () {
-                  //     value2.showCouponBookSaleScreen();
-                  //   },
-                  //   child: StatCard(
-                  //       color: Color(0xFFFDFAFE),
-                  //       icon: 'assets/icons/coupan.png',
-                  //       themeColor: Color(0xFF9913A2),
-                  //       title: 'Coupon Book Sale',
-                  //       count: provider.couponBookSaleCount?.toString() ?? '0',
-                  //       amount: '${provider.couponBookSaleAmount?.toStringAsFixed(1) ?? '0'} AED'),
-                  // ),
+                  InkWell(
+                    onTap: () {
+                      DateTime day = provider.selectedDateForCashier ?? DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                      String? staffId = provider.selectedStaffId;
+                      provider.fetchCouponSalesBookStaff(firstDate,endDate,staffId??'');
+                      value2.showCouponBookSaleScreenFm();
+                    },
+                    child: StatCard(
+                        color: Color(0xFFFDFAFE),
+                        icon: 'assets/icons/coupan.png',
+                        themeColor: Color(0xFF9913A2),
+                        title: 'Coupon Book Sale',
+                       count: provider.totalCouponBookSaleCount.toString(),
+                       amount: provider.totalCouponBookSaleAmount.toString(),
+                    ),
+                  ),
                              ],
                            );
                }
