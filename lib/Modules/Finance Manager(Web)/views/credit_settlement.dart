@@ -25,14 +25,14 @@ class CreditSettlement extends StatelessWidget {
         builder: (context2, value2, child) {
           return Consumer<FinanceManagerProvider>(builder: (context, value, child) {
             String selectedCategory = value.selectedTab;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!value2.hasInitialDataFetchCredit &&
-                  value2.filteredCreditReport.isEmpty &&
-                  !value2.isLoading) {
-                print("Initial load - fetching all Credit settlement data");
-                value2.fetchCreditSettlementReport();
-              }
-            });
+            // WidgetsBinding.instance.addPostFrameCallback((_) {
+            //   if (!value2.hasInitialDataFetchCredit &&
+            //       value2.filteredCreditReport.isEmpty &&
+            //       !value2.isLoading) {
+            //     print("Initial load - fetching all Credit settlement data");
+            //     value2.fetchCreditSettlementReport();
+            //   }
+            // });
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
