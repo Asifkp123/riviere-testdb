@@ -179,7 +179,7 @@ class FiltersContainer extends StatelessWidget {
                       child: CustomDropdownButton(
                         width:80,
                         key: ValueKey(adminCtrl
-                            .selectedRegionForDSR),
+                            .selectedRegionNameForDSR),
                         onChanged: (v) => adminCtrl
                             .setSelectedRouteForCustomerReport(
                             v ?? 'Route'),
@@ -187,7 +187,7 @@ class FiltersContainer extends StatelessWidget {
                         options: adminCtrl.getRoutesByRegion(
                             context,
                             adminCtrl
-                                .selectedRegionForDSR),
+                                .selectedRegionNameForDSR),
                         onSelected: (String? selection) {
                           if (selection != null) {
                             adminCtrl

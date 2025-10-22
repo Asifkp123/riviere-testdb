@@ -11133,18 +11133,15 @@ bool productLoading=false;
   }
 
   void refresh(BuildContext context) {
-    if (isRefreshingPhoneOrders) return; // Prevent re-entry
-
+    if (isRefreshingPhoneOrders) return;
     isRefreshingPhoneOrders = true;
     print("Region list length: ${regionList.length}");
-    print(
-        "Unique region count: ${regionList.map((r) => r.regionName).toSet().length}");
-
+    print("Unique region count: ${regionList.map((r) => r.regionName).toSet().length}");
     setSelectedCityIndex(0, 'Pending');
     _selectedRouteNoPhoneOrder = '';
     setSelectedPhoneOrderStatusIndex(0, 'Pending');
-    fromPhoneOrderDate = null;
-    toPhoneOrderDate = null;
+    _fromDate = null;
+    _toDate = null;
     searchPhoneOrderController.clear();
 
     // fetchAllPhoneOrdersForAdmin().then((_) {
