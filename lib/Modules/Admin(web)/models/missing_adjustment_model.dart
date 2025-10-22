@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class MissingAdjustmentModel {
   int? serialNo;
+  String missingAdjustmentId;
   String regionName;
   String regionId;
   List<String> routeIds;
@@ -19,6 +20,7 @@ class MissingAdjustmentModel {
   List<OtherProduct> otherProducts;
 
   MissingAdjustmentModel({
+    required this.missingAdjustmentId,
     required this.regionName,
     required this.regionId,
     required this.routeIds,
@@ -36,6 +38,7 @@ class MissingAdjustmentModel {
   factory MissingAdjustmentModel.fromMap(Map<String, dynamic> map) {
     try {
       return MissingAdjustmentModel(
+        missingAdjustmentId: _parseString(map["ID"]),
         regionName: _parseString(map["REGION_NAME"]),
         regionId: _parseString(map["REGION_ID"]),
         routeIds: _parseStringList(map["ROUTE_ID"]),
@@ -61,7 +64,7 @@ class MissingAdjustmentModel {
         addedDate: DateTime.now(),
         remark: '',
         status: '',
-        otherProducts: [],
+        otherProducts: [], missingAdjustmentId: '',
       );
     }
   }
@@ -105,6 +108,7 @@ class MissingAdjustmentModel {
 
   Map<String, dynamic> toMap() {
     return {
+      'ID': missingAdjustmentId,
       'REGION_NAME': regionName,
       'REGION_ID': regionId,
       'ROUTE_ID': routeIds,
