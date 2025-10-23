@@ -43,9 +43,9 @@ class ReportsDashboardScreen extends StatelessWidget {
     NewEnquiriesReportScreen(),
     // NewReferalsReportScreen(),
     ComingSoonScreen(),
-    ComingSoonScreen(),
+    // ComingSoonScreen(),
 
-    // ServiceReportScreen(),
+    ServiceReportScreen(),
     ComplaintsReportScreen(),
     // AccessoriesTrackingReportScreen(),
     ComingSoonScreen(),

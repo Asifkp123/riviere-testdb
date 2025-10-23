@@ -10,6 +10,7 @@ import '../../../Constants/myColors.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../Controllers/activityLogsProvider.dart';
+import '../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class Assigncheckboxforcustomer extends StatelessWidget {
   String from;
@@ -175,7 +176,14 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
                       provider. selectedAll = false;
                       provider.notifyListeners();
                       provider.selectOtherCallSingleRole(index);
-                      if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Sales Manager'){
+
+                      if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Sales Manager') {
+                        await provider.fetchRoutesData(context);
+                        // Show route selection alert
+                        showRouteSelectionAlert(context, provider);
+                      }
+
+                        if(provider.fetchOtherCallJobRolesList[index].jobRollName=='Sales Manager'){
                         await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
 
                         selectStaffList(context,'');
@@ -202,6 +210,9 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
 
                         selectStaffListShiftLocationSalesExecutive(context,'');
                       }
+
+
+
 
                       print("vmbjdd ${provider.jobRollsList[index].jobRollID}");// Call method to select only this role
                     }

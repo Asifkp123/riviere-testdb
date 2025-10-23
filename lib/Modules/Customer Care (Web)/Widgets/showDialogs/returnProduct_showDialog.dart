@@ -10,6 +10,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/activityLogsProvider.dart';
+import '../../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class ReturnProductShowDialog extends StatelessWidget {
   final String customerId, routeID, routeNo;
@@ -623,8 +624,12 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                 selectStaffListPhoneOrderSalesExecutive(context,'');
               }
               if(provider.fetchReturnJobRolesList[index].jobRollName == 'Route'){
-                await provider.getPreviousRoutes(custId);
-                selectPreviousRouteFromList(context);
+                // await provider.getPreviousRoutes(custId);
+                // selectPreviousRouteFromList(context);
+                // Fetch routes from ROUTES collection
+                await provider.fetchRoutesData(context);
+                // Show route selection alert
+                showRouteSelectionAlert(context, provider);
               }
               // else{
 
