@@ -1,0 +1,106 @@
+
+import 'package:flutter/foundation.dart';
+
+class CouponCustomersModel {
+  String billId;
+  DateTime addedDate;
+
+  String regionId;
+  String regionName;
+  String route;
+  String customerId;
+  String customerName;
+  String customerPhone;
+  String customerCategory;
+  String deliveryDay;
+  int dsrBottles;
+  int totalCouponBooks;
+  String couponId;
+  String couponName;
+
+  // Display helpers
+  int serialNo = 0;
+  bool isFirstForCustomer = true;
+
+  CouponCustomersModel({
+    required this.billId,
+    required this.addedDate,
+    required this.regionId,
+    required this.regionName,
+    required this.route,
+    required this.customerId,
+    required this.customerName,
+    required this.customerPhone,
+    required this.customerCategory,
+    required this.deliveryDay,
+    required this.dsrBottles,
+    required this.totalCouponBooks,
+    required this.couponId,
+    required this.couponName,
+  });
+
+  /// Convert Firestore/Algolia map into multiple CouponCustomersModel objects
+  static List<CouponCustomersModel> fromMap(Map<String, dynamic> map) {
+    List<CouponCustomersModel> couponList = [];
+    try {
+      final couponData = map['COUPON_DATA'];
+
+      // Shared fields
+      final String billId = _parseString(map['BILL_ID']);
+      final DateTime addedDate = map['ADDED_BY_DATE'] != null
+          ? DateTime.fromMillisecondsSinceEpoch(map['ADDED_BY_DATE'])
+          : DateTime.now();
+      final String regionId = _parseString(map['REGION_ID']);
+      final String regionName = _parseString(map['REGION']);
+      final String route = _parseString(map['ROUTE_NUMBER']);
+      final String customerId = _parseString(map['CUSTOMER_ID']);
+      final String customerName = _parseString(map['CUSTOMER_NAME']);
+      final String customerPhone = _parseString(map['CUSTOMER_PHONE']);
+      final String customerCategory = _parseString(map['CUSTOMER_CATEGORY']);
+      final String deliveryDay = _parseString(map['DELIVERY_DAY']);
+      final int dsrBottles = _parseInt(map['DSR_BOTTLES']);
+
+      if (couponData is Map && couponData.isNotEmpty) {
+        couponData.forEach((key, value) {
+          if (value is Map<String, dynamic>) {
+            couponList.add(
+              CouponCustomersModel(
+                billId: billId,
+                addedDate: addedDate,
+                regionId: regionId,
+                regionName: regionName,
+                route: route,
+                customerId: customerId,
+                customerName: customerName,
+                customerPhone: customerPhone,
+                customerCategory: customerCategory,
+                deliveryDay: deliveryDay,
+                dsrBottles: dsrBottles,
+                totalCouponBooks: couponData.length,
+                couponId: _parseString(value['COUPON_ID']),
+                couponName: _parseString(value['NAME']),
+              ),
+            );
+          }
+        });
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error in CouponCustomersModel.fromMap: $e\n$st");
+    }
+    return couponList;
+  }
+
+  static String _parseString(dynamic v) {
+    if (v == null) return '-';
+    if (v is String) return v;
+    return v.toString();
+  }
+
+  static int _parseInt(dynamic v) {
+    if (v == null) return 0;
+    if (v is int) return v;
+    if (v is double) return v.toInt();
+    if (v is String) return int.tryParse(v) ?? 0;
+    return 0;
+  }
+}
