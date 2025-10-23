@@ -928,54 +928,6 @@ class NewAgreementTable extends StatelessWidget {
 
 }
 
-// Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
-//   final List<String> productNames = [];
-//   final List<String> productQuantities = [];
-//
-//   /// Five Gallon (Deposit / Facility / Sales)
-//   if ((model.fiveGallonBottle?['DEPOSIT'] ?? 0) > 0) {
-//     productNames.add("Five Gallon - Deposit");
-//     productQuantities.add(model.fiveGallonBottle?['DEPOSIT'].toString() ?? "0");
-//   }
-//   if ((model.fiveGallonBottle?['FACILITY'] ?? 0) > 0) {
-//     productNames.add("Five Gallon - Facility");
-//     productQuantities.add(model.fiveGallonBottle?['FACILITY'].toString() ?? "0");
-//   }
-//   // if ((model.fiveGallonBottle?['TOTAL_COUNT'] ?? 0) > 0) {
-//   //   productNames.add("Five Gallon - Sales");
-//   //   productQuantities.add(model.fiveGallonBottle?['TOTAL_COUNT'].toString() ?? "0");
-//   // }
-//
-//   /// Other Products
-//   if ((model.products?['HOT_COOL_DISPENSER'] ?? 0) > 0) {
-//     productNames.add("Hot & Cool Dispenser");
-//     productQuantities.add(model.products?['HOT_COOL_DISPENSER'].toString() ?? "0");
-//   }
-//   if ((model.products?['BOTTLE_RACK'] ?? 0) > 0) {
-//     productNames.add("Bottle Rack");
-//     productQuantities.add(model.products?['BOTTLE_RACK'].toString() ?? "0");
-//   }
-//   if ((model.products?['MINI_DISPENSER'] ?? 0) > 0) {
-//     productNames.add("Mini Dispenser");
-//     productQuantities.add(model.products?['MINI_DISPENSER'].toString() ?? "0");
-//   }
-//
-//   return Padding(
-//     padding: const EdgeInsets.symmetric(vertical: 5),
-//     child: Column(
-//       crossAxisAlignment: CrossAxisAlignment.start,
-//       children: productNames.isEmpty
-//           ? [const Text("")]
-//           : List.generate(productNames.length, (i) {
-//         return Text("${productNames[i]} (${productQuantities[i]})",
-//           style: const TextStyle(
-//             color: Color(0xFF545454),
-//             fontSize: 14,
-//             fontWeight: FontWeight.w600),);
-//       }),
-//     ),
-//   );
-// }
 Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
   final List<String> productNames = [];
 

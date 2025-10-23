@@ -16,9 +16,9 @@ import '../../controllers/admin_controllers.dart';
 import '../../controllers/pagination_provider.dart';
 
 Widget allContent(BuildContext context, String selectedCity,) {
-  final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
-  final adminPro = Provider.of<AdminWebProvider>(context);
-  final paginationProvider = Provider.of<PaginationProvider>(context);
+  final provider = Provider.of<DashboardScreenProviderForAdmin>(context,listen: false);
+  final adminPro = Provider.of<AdminWebProvider>(context,listen: false);
+  final paginationProvider = Provider.of<PaginationProvider>(context,listen: false);
   // final paginatedData = paginationProvider.getPaginatedEnquiries(enquiries); // Use provided enquiries
   // print('Rendering allContent for city: $selectedCity, paginated enquiries: ${paginatedData.length}');
 
@@ -60,143 +60,147 @@ Widget allContent(BuildContext context, String selectedCity,) {
               var enquiry = adWebPro.filteradminEnquiriesList[index]; // Use paginated data
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: InkWell(
-                  onTap: () async {
+                child: Consumer2<AdminWebProvider,DashboardScreenProviderForAdmin>(
+                  builder: (context,adWebPro,dashBoPro,_) {
+                    return InkWell(
+                      onTap: () async {
 
-                    provider.setSelectedEnquiry(enquiry);
-                    provider.showEnquiryDetailScreen();
-                    adminPro.fetchDeliveryDays();
+                        dashBoPro.setSelectedEnquiry(enquiry);
+                        dashBoPro.showEnquiryDetailScreen();
+                        adWebPro.fetchDeliveryDays();
 
-                    await adminPro.fetchAndAssignEnquiryData(enquiry.enquiryId);
-                    print("dfhdkfjdfkgdkf"+adminPro.emailController.text+"delivery days"+ adminPro.deliveryDayList.length.toString());
+                        await adWebPro.fetchAndAssignEnquiryData(enquiry.enquiryId);
+                        print("dfhdkfjdfkgdkf"+adWebPro.emailController.text+"delivery days"+ adWebPro.deliveryDayList.length.toString());
 
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: whiteEBEB),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Image.asset('assets/icons/personWithCircle.png',
-                                      width: MediaQuery.of(context).size.width / 67.36),
-                                  sizedBoxWT10,
-                                  Text(enquiry.customerName,
-                                      style: GoogleFonts.poppins(
-                                          textStyle: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w500,
-                                              color: black0000))),
-                                ],
-                              ),
-                              sizedBoxHT10,
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Image.asset(
-                                          'assets/icons/buildingblackicon.png',
-                                          width: MediaQuery.of(context).size.width / 67.36),
-                                      sizedBoxWT10,
-                                      Text(enquiry.buildingName,
-                                          style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                  fontSize: 16,
-                                                  fontWeight: wt600,
-                                                  color: black1111))),
-                                    ],
-                                  ),
-                                  Row(
-                                    children: [
-                                      Image.asset(
-                                          'assets/icons/mage_building-b.png',
-                                          width: MediaQuery.of(context).size.width / 67.36),
-                                      sizedBoxWT3,
-                                      Text(enquiry.buildingNumber,
-                                          style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                  fontSize: 16,
-                                                  color: black1111))),
-                                      sizedBoxWT10,
-                                    ],
-                                  ),
-                                ],
-                              ),
-                              sizedBoxHT10,
-                              Row(
-                                children: _buildDetailsRow(MediaQuery.of(context).size.width, enquiry),
-                              ),
-                              sizedBoxHT10,
-                              Row(
-                                children: [
-                                  Text('Enquiry -',
-                                      style: GoogleFonts.poppins(
-                                          textStyle: TextStyle(
-                                              fontSize: 16,
-                                              color: grey5454,
-                                              fontWeight: FontWeight.w400))),
-                                  sizedBoxWT3,
-                                  Text(enquiry.salesman,
-                                      style: GoogleFonts.poppins(
-                                          textStyle: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w500))),
-                                ],
-                              ),
-                            ],
-                          ),
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: whiteEBEB),
                         ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(DateFormat('dd/MM/yyyy HH:mm:a').format(enquiry.enquiryDate),
-                                style: GoogleFonts.poppins(
-                                    textStyle: TextStyle(fontSize: 13, color: Colors.grey))),
-                            sizedBoxHT5,
-                            // Row(
-                            //   children: [
-                            //     InkWell(
-                            //         onTap:(){
-                            //           launchMaps(enquiry.customerLat,enquiry.customerLong);
-                            //         },
-                            //         child: Image.asset('assets/mapButton.png', scale: 3)),
-                            //     sizedBoxWT8,
-                            //     InkWell(
-                            //         onTap:(){
-                            //           whatsappLaunch(number: enquiry.whatsappNumber, message: '');
-                            //         },child: Image.asset('assets/whatsAppButton.png', scale: 3)),
-                            //     sizedBoxWT8,
-                            //     InkWell(
-                            //         onTap:(){
-                            //           // Convert List<String> to String for phone call
-                            //           String phoneNumber = enquiry.customerPhone.isNotEmpty ? enquiry.customerPhone[0] : '';
-                            //           launchUrl(Uri.parse("tel://$phoneNumber"));
-                            //         },child: Image.asset('assets/callButton.png', scale: 3)),
-                            //   ],
-                            // ),
-                            sizedBoxHT20,
-                            Text_Widget(
-                              text: enquiry.addedType,
-                              fontSize: 14,
-                              fontweight: wt400,
-                              color: black1111,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Image.asset('assets/icons/personWithCircle.png',
+                                          width: MediaQuery.of(context).size.width / 67.36),
+                                      sizedBoxWT10,
+                                      Text(enquiry.customerName,
+                                          style: GoogleFonts.poppins(
+                                              textStyle: TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: black0000))),
+                                    ],
+                                  ),
+                                  sizedBoxHT10,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Image.asset(
+                                              'assets/icons/buildingblackicon.png',
+                                              width: MediaQuery.of(context).size.width / 67.36),
+                                          sizedBoxWT10,
+                                          Text(enquiry.buildingName,
+                                              style: GoogleFonts.poppins(
+                                                  textStyle: TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight: wt600,
+                                                      color: black1111))),
+                                        ],
+                                      ),
+                                      Row(
+                                        children: [
+                                          Image.asset(
+                                              'assets/icons/mage_building-b.png',
+                                              width: MediaQuery.of(context).size.width / 67.36),
+                                          sizedBoxWT3,
+                                          Text(enquiry.buildingNumber,
+                                              style: GoogleFonts.poppins(
+                                                  textStyle: TextStyle(
+                                                      fontSize: 16,
+                                                      color: black1111))),
+                                          sizedBoxWT10,
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT10,
+                                  Row(
+                                    children: _buildDetailsRow(MediaQuery.of(context).size.width, enquiry),
+                                  ),
+                                  sizedBoxHT10,
+                                  Row(
+                                    children: [
+                                      Text('Enquiry -',
+                                          style: GoogleFonts.poppins(
+                                              textStyle: TextStyle(
+                                                  fontSize: 16,
+                                                  color: grey5454,
+                                                  fontWeight: FontWeight.w400))),
+                                      sizedBoxWT3,
+                                      Text(enquiry.salesman,
+                                          style: GoogleFonts.poppins(
+                                              textStyle: TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w500))),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
-                            sizedBoxHT5,
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(DateFormat('dd/MM/yyyy HH:mm:a').format(enquiry.enquiryDate),
+                                    style: GoogleFonts.poppins(
+                                        textStyle: TextStyle(fontSize: 13, color: Colors.grey))),
+                                sizedBoxHT5,
+                                // Row(
+                                //   children: [
+                                //     InkWell(
+                                //         onTap:(){
+                                //           launchMaps(enquiry.customerLat,enquiry.customerLong);
+                                //         },
+                                //         child: Image.asset('assets/mapButton.png', scale: 3)),
+                                //     sizedBoxWT8,
+                                //     InkWell(
+                                //         onTap:(){
+                                //           whatsappLaunch(number: enquiry.whatsappNumber, message: '');
+                                //         },child: Image.asset('assets/whatsAppButton.png', scale: 3)),
+                                //     sizedBoxWT8,
+                                //     InkWell(
+                                //         onTap:(){
+                                //           // Convert List<String> to String for phone call
+                                //           String phoneNumber = enquiry.customerPhone.isNotEmpty ? enquiry.customerPhone[0] : '';
+                                //           launchUrl(Uri.parse("tel://$phoneNumber"));
+                                //         },child: Image.asset('assets/callButton.png', scale: 3)),
+                                //   ],
+                                // ),
+                                sizedBoxHT20,
+                                Text_Widget(
+                                  text: enquiry.addedType,
+                                  fontSize: 14,
+                                  fontweight: wt400,
+                                  color: black1111,
+                                ),
+                                sizedBoxHT5,
+                              ],
+                            ),
                           ],
                         ),
-                      ],
-                    ),
-                  ),
+                      ),
+                    );
+                  }
                 ),
               );
                       },
