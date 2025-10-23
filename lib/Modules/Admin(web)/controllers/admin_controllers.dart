@@ -16072,7 +16072,6 @@ bool productLoading=false;
             .where((name) => name.isNotEmpty)
       ];
       notifyListeners();
-      print('Filtered Sale Man and  Executives: $salesExecutiveNames');
     } catch (e) {
       print('Error fetching filtered sales Man and executives: $e');
       salesExecutiveNames = [];
