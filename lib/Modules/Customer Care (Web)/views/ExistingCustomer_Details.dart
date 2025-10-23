@@ -1449,7 +1449,7 @@ class SelectableActionRow extends StatelessWidget {
     },
     {
       'iconAsset': 'assets/icons/wati.png', // Replace with your asset path
-      'label': 'WhatsApp',
+      'label': 'Wati',
     },
     {
       'iconAsset': 'assets/icons/mail.png', // Replace with your asset path
