@@ -2271,7 +2271,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _buildDetailItem('Status', activity.phoneOrderDeliveryStatus)),
+              Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
               Expanded(child: _buildDetailItem('Payment Status', activity.phoneOrderTransactionStatus)),
             ],
           ),
