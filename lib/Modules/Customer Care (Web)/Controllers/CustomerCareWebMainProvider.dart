@@ -12341,6 +12341,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       };
 
+      if (selectedPhoneOrderRouteId != null) {
+        ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
+      } else {
+        ticketData['ASSIGNED_ROUTE'] = selectedRole=="Route"?routeNumber:'';
+      }
+
+
       // Handle image upload to Firebase Storage
       if (compressedImage != null) {
         ticketData['image'] = Blob(compressedImage!);
@@ -15704,7 +15711,7 @@ bool  _isShiftLocationLoading = false;
       'ROLE': selectedRole,
       'ASSIGNED_TO': selectedRole,
       'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
-      'ASSIGNED_ROUTE': routeId,
+      // 'ASSIGNED_ROUTE': routeId,
       'CREATED_AT': FieldValue.serverTimestamp(),
       'CALL_TYPE': "SHIFT_LOCATION",
       'PAYMENT_TYPE': _radioVal,
@@ -15724,6 +15731,11 @@ bool  _isShiftLocationLoading = false;
 
 
     };
+    if (selectedPhoneOrderRouteId != null) {
+      ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
+    } else {
+      ticketData['ASSIGNED_ROUTE'] = routeId;
+    }
 
     // Optional shift details
     if (streetNameForShiftCustomerController.text.isNotEmpty) {
@@ -15910,6 +15922,12 @@ bool  _isShiftLocationLoading = false;
         updatedData['SHIFTED_ROUTE'] = routeNo;
         updatedData['ASSIGNED_ROUTE'] = routeId;
       }
+      if (selectedPhoneOrderRouteId != null) {
+        updatedData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
+      } else {
+        updatedData['ASSIGNED_ROUTE'] = routeId;
+      }
+
       if (compressedImage != null) {
         updatedData['image'] = Blob(compressedImage!);
       }
@@ -20016,6 +20034,12 @@ print("vacationCountvacationCount");
 
 
       };
+      if (selectedPhoneOrderRouteId != null) {
+        ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
+      } else {
+        ticketData['ASSIGNED_ROUTE'] = routeNo;
+      }
+
 
       if (compressedImage != null) {
         ticketData['image'] =

@@ -357,6 +357,9 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             // admin. clearselectedProducts();
                                             // admin. clearselectedProducts();
                                             // admin.getAllProducts();
+
+                                            value. selectedPhoneOrderRouteId ="";
+
                                             String status = admin.getCustomerStatus();
                                             if(status != 'PENDING'){
                                               admin.clearSelectedProducts();
@@ -703,6 +706,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       InkWell(
                                         onTap: () {
                                           String status = value.getCustomerStatus();
+                                          value. selectedPhoneOrderRouteId ="";
+
                                           if(status != 'PENDING'){
                                             value.clearShiftCustomer();
 
@@ -790,6 +795,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             return InkWell(
                                               onTap: () async {
                                                 String status = ccWebPro.getCustomerStatus();
+                                                value. selectedPhoneOrderRouteId ="";
+
                                                 if(status != 'PENDING'){
                                                   custDetailsPro.clearReturnProduct(context);
                                                   custDetailsPro.loadInHandProductData(value123.selectedCustomerID);

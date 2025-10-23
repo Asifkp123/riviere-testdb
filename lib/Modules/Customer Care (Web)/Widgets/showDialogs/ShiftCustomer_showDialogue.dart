@@ -19,6 +19,7 @@ import '../../../Admin(web)/models/adminModels.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../modalClass/Ticket.dart';
+import '../../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import '../AddotherProduct_DropDown.dart';
 import '../AssignCheckBoxForCustomer.dart';
 import '../route_dropdown_widget.dart';
@@ -1065,12 +1066,18 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                       provider. selectedAll = false;
                       provider.notifyListeners();
                       provider.selectSingleRoleShiftLocation(index);
-                      if(provider.fetchShiftLocationJobRolesList[index].jobRollName=='Sales Manager'){
-                        await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
-                        print("im seletceddddddd ");
+                        if(provider.fetchShiftLocationJobRolesList[index].jobRollName=='Route'){
+                          // Fetch routes from ROUTES collection
+                          await provider.fetchRoutesData(context);
+                          // Show route selection alert
+                          showRouteSelectionAlert(context, provider);
+                        }
+                     else   if(provider.fetchShiftLocationJobRolesList[index].jobRollName=='Sales Manager'){
+                          await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
+                          print("im seletceddddddd ");
 
-                        selectStaffListShiftLocation(context,'');
-                      }
+                          selectStaffListShiftLocation(context,'');
+                        }
 
                       print("vmbjdd "+provider.fetchShiftLocationJobRolesList[index].jobRollID.toString());// Call method to select only this role
                     }
@@ -1089,6 +1096,101 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
     );
   }
 }
+
+void showRouteSelectionAlertForShiftCustomer(BuildContext context, CustomerCareWebMainProvider provider) {
+  showDialog(
+    context: context,
+    builder: (context) {
+      String searchQuery = '';
+
+      return StatefulBuilder(
+        builder: (context, setState) {
+          // Filter routes based on search query
+          final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
+            final routeNumber = route['routeNumber']?.toString().toLowerCase() ?? '';
+            return routeNumber.contains(searchQuery.toLowerCase());
+          }).toList();
+
+          return AlertDialog(
+            title: const Text('Select Route'),
+            content: SizedBox(
+              width: 300,
+              height: 400,
+              child: Column(
+                children: [
+                  // Search TextField
+                  TextField(
+                    decoration: InputDecoration(
+                      hintText: 'Search route...',
+                      prefixIcon: const Icon(Icons.search),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                    ),
+                    onChanged: (value) {
+                      setState(() {
+                        searchQuery = value;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  // Routes List
+                  Expanded(
+                    child: provider.phoneOrderRoutesList.isEmpty
+                        ? const Center(child: CircularProgressIndicator())
+                        : filteredRoutes.isEmpty
+                        ? const Center(child: Text('No routes found'))
+                        : ListView.builder(
+                      itemCount: filteredRoutes.length,
+                      itemBuilder: (context, index) {
+                        final route = filteredRoutes[index];
+                        final routeNumber = route['routeNumber']?.toString() ?? 'N/A';
+                        final isSelected = provider.selectedPhoneOrderRouteId == routeNumber;
+
+                        return Container(
+                          margin: const EdgeInsets.symmetric(vertical: 2),
+                          decoration: BoxDecoration(
+                            color: isSelected ? Colors.blue.shade50 : Colors.transparent,
+                            borderRadius: BorderRadius.circular(8),
+                            border: isSelected ? Border.all(color: Colors.blue, width: 2) : null,
+                          ),
+                          child: ListTile(
+                            title: Text(
+                              'Route: $routeNumber',
+                              style: TextStyle(
+                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                color: isSelected ? Colors.blue : Colors.black,
+                              ),
+                            ),
+                            trailing: isSelected
+                                ? const Icon(Icons.check_circle, color: Colors.blue)
+                                : null,
+                            onTap: () {
+                              provider.selectedPhoneOrderRouteId = routeNumber;
+                              Navigator.pop(context);
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+}
+
 void selectStaffListShiftLocation(BuildContext context, String customer) {
   var height = MediaQuery.of(context).size.height;
 
