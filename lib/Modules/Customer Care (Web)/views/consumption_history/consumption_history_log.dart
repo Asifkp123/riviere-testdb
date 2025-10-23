@@ -55,7 +55,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                           )),),
                     const SizedBox(width: 10),
                     const Text_Widget(
-                      text: "Consumption Historysss",
+                      text: "Consumption History",
                       fontSize: 14,
                       fontweight: FontWeight.w600,
                       color: black1111,
@@ -162,176 +162,6 @@ class ConsumptionHistoryLog extends StatelessWidget {
                             ),
                             sizedBoxWT10,
 
-                            // Week Dropdown
-                            // Container(
-                            //   width: width / 9.3,
-                            //   height: 35,
-                            //   decoration: BoxDecoration(
-                            //     color: Colors.white,
-                            //     borderRadius: BorderRadius.circular(30),
-                            //     border: Border.all(color: Color(0xfff9B9B9B)),
-                            //   ),
-                            //   child: Padding(
-                            //     padding: const EdgeInsets.symmetric(horizontal: 10),
-                            //     child: Center(
-                            //       child: DropdownButtonHideUnderline(
-                            //         child: DropdownButton2<dynamic>(
-                            //           iconStyleData: IconStyleData(
-                            //             icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 123.42857),
-                            //           ),
-                            //           isExpanded: true,
-                            //           items: provider.dateRanges.map((item) {
-                            //             return DropdownMenuItem(
-                            //               value: item,
-                            //               child: Column(
-                            //                 crossAxisAlignment: CrossAxisAlignment.start,
-                            //                 children: [
-                            //                   Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
-                            //                   const Divider(color: clF2F2F2, thickness: 1),
-                            //                 ],
-                            //               ),
-                            //             );
-                            //           }).toList(),
-                            //           value: provider.dateRanges.contains(provider.selectedWeek)
-                            //               ? provider.selectedWeek
-                            //               : provider.dateRanges.isNotEmpty
-                            //               ? provider.dateRanges.first
-                            //               : null,
-                            //           onChanged: (value) {
-                            //             provider.selectCusWeekDate(value);
-                            //             provider.weekClear();
-                            //           },
-                            //           buttonStyleData: ButtonStyleData(width: width / 8),
-                            //           dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                            //           menuItemStyleData: MenuItemStyleData(height: height / 12),
-                            //           selectedItemBuilder: (context) {
-                            //             return provider.dateRanges.map((item) {
-                            //               return Container(
-                            //                 alignment: Alignment.centerLeft,
-                            //                 child: Text(
-                            //                   item,
-                            //                   style: GoogleFonts.poppins(
-                            //                     color: provider.selectedWeek == "Select Week" ? cl000000 : cl000000,
-                            //                     fontWeight: FontWeight.w500,
-                            //                     fontSize: width / 125,
-                            //                   ),
-                            //                 ),
-                            //               );
-                            //             }).toList();
-                            //           },
-                            //           onMenuStateChange: (isOpen) {},
-                            //         ),
-                            //       ),
-                            //     ),
-                            //   ),
-                            // ),
-                            // sizedBoxWT10,
-                            //
-                            // // Month Dropdown
-                            // Container(
-                            //   width: width / 9.3,
-                            //   height: 35,
-                            //   decoration: BoxDecoration(
-                            //     color: Colors.white,
-                            //     borderRadius: BorderRadius.circular(30),
-                            //     border: Border.all(color: Color(0xfff9B9B9B)),
-                            //   ),
-                            //   child: Padding(
-                            //     padding: const EdgeInsets.symmetric(horizontal: 10),
-                            //     child: Center(
-                            //       child: DropdownButtonHideUnderline(
-                            //         child: DropdownButton2<dynamic>(
-                            //           iconStyleData: IconStyleData(
-                            //             icon: Icon(Icons.keyboard_arrow_down_outlined, color: cl000000, size: width / 120),
-                            //           ),
-                            //           isExpanded: true,
-                            //           items: [
-                            //             "Select Month",
-                            //             "January",
-                            //             "February",
-                            //             "March",
-                            //             "April",
-                            //             "May",
-                            //             "June",
-                            //             "July",
-                            //             "August",
-                            //             "September",
-                            //             "October",
-                            //             "November",
-                            //             "December"
-                            //           ].map((item) {
-                            //             return DropdownMenuItem(
-                            //               value: item,
-                            //               child: Column(
-                            //                 crossAxisAlignment: CrossAxisAlignment.start,
-                            //                 children: [
-                            //                   Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
-                            //                   const Divider(color: clF2F2F2, thickness: 1),
-                            //                 ],
-                            //               ),
-                            //             );
-                            //           }).toList(),
-                            //           value: [
-                            //             "Select Month",
-                            //             "January",
-                            //             "February",
-                            //             "March",
-                            //             "April",
-                            //             "May",
-                            //             "June",
-                            //             "July",
-                            //             "August",
-                            //             "September",
-                            //             "October",
-                            //             "November",
-                            //             "December"
-                            //           ].contains(provider.selectedMonth)
-                            //               ? provider.selectedMonth
-                            //               : "Select Month",
-                            //           onChanged: (value) {
-                            //             provider.selectMonth(value);
-                            //             provider.monthClear();
-                            //           },
-                            //           buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
-                            //           dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                            //           menuItemStyleData: const MenuItemStyleData(),
-                            //           selectedItemBuilder: (context) {
-                            //             return [
-                            //               "Select Month",
-                            //               "January",
-                            //               "February",
-                            //               "March",
-                            //               "April",
-                            //               "May",
-                            //               "June",
-                            //               "July",
-                            //               "August",
-                            //               "September",
-                            //               "October",
-                            //               "November",
-                            //               "December"
-                            //             ].map((item) {
-                            //               return Container(
-                            //                 height: height / 18,
-                            //                 alignment: Alignment.centerLeft,
-                            //                 child: Text(
-                            //                   item,
-                            //                   style: GoogleFonts.poppins(
-                            //                     color: provider.selectedMonth == "Select Month" ? cl000000 : cl000000,
-                            //                     fontWeight: FontWeight.w500,
-                            //                     fontSize: width / 125,
-                            //                   ),
-                            //                 ),
-                            //               );
-                            //             }).toList();
-                            //           },
-                            //           onMenuStateChange: (isOpen) {},
-                            //         ),
-                            //       ),
-                            //     ),
-                            //   ),
-                            // ),
-                            // sizedBoxWT10,
                           ],
                         );
 
@@ -349,7 +179,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                         ),
                         onPressed: () async {
-                          print("search clicked...... provider.fromDate ${servPro.fromDate}");
+                          // print("search clicked...... provider.fromDate ${servPro.fromDate}");
                           // provider.filterConsumptionByDate(DateTimeRange(
                           //   start: servPro.fromDate!,
                           //   end: servPro.toDate ?? servPro.fromDate!,
@@ -512,11 +342,11 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                             child: Text("Payment Type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
                                           SizedBox(
-                                            width: width / 8,
+                                            width: width / 8.5,
                                             child: Text("Amount", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
                                           SizedBox(
-                                            width: width / 8,
+                                            width: width / 7,
                                             child: Text("Total Amount", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
                                           SizedBox(
@@ -579,7 +409,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   0: FixedColumnWidth(width / 12.5), // SL.No
                                                   1: FixedColumnWidth(width / 6), // Product
                                                   2: FixedColumnWidth(width / 8), // Quantity
-                                                  3 : FixedColumnWidth(width / 8), // Payment Type
+                                                  3 : FixedColumnWidth(width / 7.6), // Payment Type
                                                   4 : FixedColumnWidth(width / 8), // Amount
                                                   5 : FixedColumnWidth(width / 8), // Total Amount
                                                   6 : FixedColumnWidth(width / 8), // Date
@@ -602,8 +432,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   List<Map<String, dynamic>> productsList = [];
                                                   Map<String, dynamic> filledProductsList = {};
 
-
-                                                  //filled five gallon
+                                                    //filled five gallon
                                                   if(activity.filledFiveGallonCount !="" && activity.filledFiveGallonCount !='0'){
                                                     filledProductsList ={
                                                       'name': 'Filled Five Gallon Bottle',
@@ -676,6 +505,9 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                     }
                                                   }
 
+                                                  // Calculate row height based on number of products
+                                                  int totalProductCount = activity.productModel.length + (filledProductsList.isNotEmpty ? 1 : 0);
+                                                  double rowHeight = totalProductCount > 0 ? (totalProductCount * (height / 25)) : (height / 15);
 
                                                   // print("ioiuhjkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj $productsList");
 
@@ -683,13 +515,20 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                     decoration: BoxDecoration(color: colorRow),
                                                     children: [
 
-                                                      tableCellText("    ${startIndex + index + 1}", width, height, customHeight: height / 20),
+                                                      TableCell(
+                                                        child: Container(
+                                                          alignment: Alignment.centerLeft,
+                                                          height: rowHeight,
+                                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                          child: Text("    ${startIndex + index + 1}", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                                        ),
+                                                      ),
                                                       /// Products Column
                                                       TableCell(
                                                         child: Container(
                                                           width: width / 6,
                                                           alignment: Alignment.centerLeft,
-                                                          height: activity.productModel.isNotEmpty ? null : height,
+                                                          height: rowHeight,
                                                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                           child: activity.productModel.isNotEmpty
                                                               ? Column(
@@ -732,7 +571,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                         child: Container(
                                                           width: width / 8,
                                                           alignment: Alignment.centerLeft,
-                                                          height: activity.productModel.isNotEmpty ? null : height,
+                                                          height: rowHeight,
                                                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                           child: activity.productModel.isNotEmpty
                                                               ? Column(
@@ -766,13 +605,20 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           ),
                                                         ),
                                                       ),
-                                                      tableCellText(activity.paymentType, width, height), // Payment Type
+                                                      TableCell(
+                                                        child: Container(
+                                                          alignment: Alignment.centerLeft,
+                                                          height: rowHeight,
+                                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                          child: Text(activity.paymentType, style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135)),
+                                                        ),
+                                                      ),
                                                       /// Amount Column
                                                       TableCell(
                                                         child: Container(
                                                           width: width / 10,
                                                           alignment: Alignment.centerLeft,
-                                                          height: activity.productModel.isNotEmpty ? null : height,
+                                                          height: rowHeight,
                                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                           child: activity.productModel.isNotEmpty
                                                               ? Column(
@@ -821,9 +667,30 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           ),
                                                         ),
                                                       ),
-                                                      tableCellText(activity.totalAmount.toString(), width, height), // Date Of Order
-                                                      tableCellText(activity.date, width, height), // Date Of Order
-                                                      tableCellText(activity.time, width, height), // Time Of Order
+                                                      TableCell(
+                                                        child: Container(
+                                                          alignment: Alignment.centerLeft,
+                                                          height: rowHeight,
+                                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                          child: Text(activity.totalAmount.toString(), style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135)),
+                                                        ),
+                                                      ),
+                                                      TableCell(
+                                                        child: Container(
+                                                          alignment: Alignment.centerLeft,
+                                                          height: rowHeight,
+                                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                          child: Text(activity.date, style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135)),
+                                                        ),
+                                                      ),
+                                                      TableCell(
+                                                        child: Container(
+                                                          alignment: Alignment.centerLeft,
+                                                          height: rowHeight,
+                                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                          child: Text(activity.time, style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135)),
+                                                        ),
+                                                      ),
 
                                                     ],
                                                   );

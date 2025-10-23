@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
@@ -241,6 +241,42 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     isCallCenterSelected = value;
     notifyListeners();
   }
+
+
+  DateTime? selectedServiceRequestDate = DateTime.now(); // Initialize with today's date
+
+  void updateServiceRequestDate(DateTime newDate) {
+    selectedServiceRequestDate = newDate;
+    notifyListeners();
+  }
+
+  // Route selection for phone orders
+  List<Map<String, dynamic>> phoneOrderRoutesList = [];
+  String? selectedPhoneOrderRouteId;
+
+  Future<void> fetchRoutesData(BuildContext context) async {
+    try {
+      QuerySnapshot snapshot = await db.collection("ROUTES").get();
+      print("📋 Fetched ${snapshot.docs.length} routes from ROUTES collection");
+      
+      phoneOrderRoutesList = snapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        print("📋 Route ${doc.id} data: $data");
+        
+        return {
+          'routeId': doc.id,
+          'routeName': data?['ROUTE_NAME'] ?? data?['routeName'] ?? data?['name'] ?? 'Route ${doc.id}',
+          'routeNumber': data?['ROUTE_NO'] ?? doc.id,
+        };
+      }).toList();
+      
+      print("📋 Final routes list: $phoneOrderRoutesList");
+      notifyListeners();
+    } catch (e) {
+      print('❌ Error fetching routes: $e');
+    }
+  }
+
 
   double getCount(int index) {
     if (index >= 0 && index < selectedProductsForCC.length) {
@@ -680,7 +716,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
       if (selectedAgents.isEmpty && selectedExecutive.isEmpty) {
-        phoneOrderData['ASSIGNED_ROUTE'] = routeId;
+        if (selectedPhoneOrderRouteId != null) {
+          phoneOrderData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
+        } else {
+          phoneOrderData['ASSIGNED_ROUTE'] = routeId;
+        }
       } else {
         phoneOrderData['ASSIGNED_ROUTE'] = FieldValue.delete();
       }
@@ -850,8 +890,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // clear phone order field..........
 
   void clearPhoneOrder() {
-    print("🔴 clearPhoneOrder CALLED!");
-    print("🔴 Stack trace:");
+    print("ðŸ”´ clearPhoneOrder CALLED!");
+    print("ðŸ”´ Stack trace:");
     print(StackTrace.current);
     
     for (int i = 0; i < jobRollsList.length; i++) {
@@ -2115,9 +2155,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void clearSelectedProducts() {
-    print("🔴 clearSelectedProducts CALLED - About to filter to only Five Gallon Bottle!");
-    print("🔴 Current products: ${selectedProductsForCC.map((e) => e.productName).toList()}");
-    print("🔴 Stack trace:");
+    print("ðŸ”´ clearSelectedProducts CALLED - About to filter to only Five Gallon Bottle!");
+    print("ðŸ”´ Current products: ${selectedProductsForCC.map((e) => e.productName).toList()}");
+    print("ðŸ”´ Stack trace:");
     print(StackTrace.current);
     
     selectedProductsForCC
@@ -2125,7 +2165,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     isUrgentOrderSelected = false;
     notifyListeners();
     
-    print("🔴 After clear - products left: ${selectedProductsForCC.map((e) => e.productName).toList()}");
+    print("ðŸ”´ After clear - products left: ${selectedProductsForCC.map((e) => e.productName).toList()}");
   }
 
   void clearSelectedStaffIDs() {
@@ -2833,7 +2873,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //         Map<String, Map<String, dynamic>> facilityProductsMap = {};
 //         String plan = '';
 //
-// // 2. Fill them only if there’s input
+// // 2. Fill them only if thereâ€™s input
 //         if (miniDispenserSaleController.text.isNotEmpty) {
 //           final qty = int.tryParse(miniDispenserSaleController.text) ?? 0;
 //           saleProductsMap['Mini Water Dispenser'] = {
@@ -5580,7 +5620,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //
   //       // If you need to add it to a list (assuming customerDataList is accessible here)
   //       customerDataList.add(customer);
-  //       // 🔽 Add to recentSearches
+  //       // ðŸ”½ Add to recentSearches
   //       CustomerSearch search = CustomerSearch(
   //         customer.customerId,
   //         customer.customerName,
@@ -5694,7 +5734,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //
   //           // If you need to add it to a list (assuming customerDataList is accessible here)
   //           customerDataList.add(customer);
-  //           // 🔽 Add to recentSearches
+  //           // ðŸ”½ Add to recentSearches
   //           // CustomerSearch search = CustomerSearch(
   //           //   customer.customerId,
   //           //   customer.customerName,
@@ -5951,7 +5991,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       customerDataListForExistingCustomer.add(customer);
 
-      // 🔽 Add to recentSearches
+      // ðŸ”½ Add to recentSearches
       print("reached here1111");
 
       CustomerSearch search = CustomerSearch(
@@ -7491,7 +7531,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: "TICKET")
             .orderBy("CREATED_AT", descending: true)
-            .limit(activityPageSize); // 👈 set a small limit for testing pagination
+            .limit(activityPageSize); // ðŸ‘ˆ set a small limit for testing pagination
       }
       else {
         query = db
@@ -10623,7 +10663,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print("Document with key $key does not exist! Cannot update.");
         return; // Stop execution if the document does not exist
       } else {
-        print("✅ Existing Document Data: ${docSnapshot.data()}");
+        print("âœ… Existing Document Data: ${docSnapshot.data()}");
       }
       String formattedTime = DateFormat('h:mm a').format(DateTime.now());
       // Construct updated data
@@ -10745,13 +10785,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //        db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
 //       pendingTasksProvider.fetchInitalPendingTasks(callType,context);
 //
-//       print("✅ Ticket updated successfully");
+//       print("âœ… Ticket updated successfully");
 //       return {
 //         'message': 'Ticket updated successfully',
 //         'success': true,
 //       };
 //     } catch (e) {
-//       print("❌ Failed to update ticket: $e");
+//       print("âŒ Failed to update ticket: $e");
 //       return {
 //         'message': 'Failed to update ticket: $e',
 //         'success': false,
@@ -12301,6 +12341,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       };
 
+      if (selectedPhoneOrderRouteId != null) {
+        ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
+      } else {
+        ticketData['ASSIGNED_ROUTE'] = selectedRole=="Route"?routeNumber:'';
+      }
+
+
       // Handle image upload to Firebase Storage
       if (compressedImage != null) {
         ticketData['image'] = Blob(compressedImage!);
@@ -12529,6 +12576,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         'SEARCHABLE_FIELD': prefixes.toList(),
         'SELECTED_CHANNEL': selectedActionLabel,
+        'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
+
+
+
 
       };
 
@@ -12641,6 +12692,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': messageController.text,
         'UPDATED_AT': FieldValue.serverTimestamp(),
+        'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
+
       };
 
       // Perform Firestore writes in a batch for efficiency
@@ -13824,12 +13877,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
     try {
-      // 🔹 Get counts first
+      // ðŸ”¹ Get counts first
 
 
       await _fetchFilteredCountsBranchWise();
       print(' WKFMLKRMFLKERMF '+selectedStatus.toString());
-      // 🔹 Base query (for branch)
+      // ðŸ”¹ Base query (for branch)
       firestore.Query baseQuery = db
           .collection('CUSTOMERS')
           .where("REGION_ID", isEqualTo: regionID)
@@ -14026,7 +14079,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
 
     if (pageIndex < customerPages.length) {
-      // 🔹 Already cached
+      // ðŸ”¹ Already cached
       customerCurrentPageIndex = pageIndex;
       await _processCustomers(customerPages[pageIndex], pageIndex);
       _isLoading = false;
@@ -14035,7 +14088,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     try {
-      // 🔹 Load missing pages until target page is reached
+      // ðŸ”¹ Load missing pages until target page is reached
       for (int i = customerPages.length; i <= pageIndex; i++) {
         await fetchNextCustomersBranchWise(context, from);
       }
@@ -14045,10 +14098,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         await _processCustomers(customerPages[pageIndex], pageIndex);
       }
 
-      // 🔹 Refresh filtered counts
+      // ðŸ”¹ Refresh filtered counts
       await _fetchFilteredCountsBranchWise();
     } catch (e) {
-      print("❌ Customer pagination error: $e");
+      print("âŒ Customer pagination error: $e");
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -14056,9 +14109,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchNextCustomersBranchWise(BuildContext context, String from) async {
-    print("➡️ fetchNextCustomersBranchWise called | lastDocument = $customerLastDocument");
+    print("âž¡ï¸ fetchNextCustomersBranchWise called | lastDocument = $customerLastDocument");
 
-    // 🧠 Prevent duplicate fetch when already on the last page
+    // ðŸ§  Prevent duplicate fetch when already on the last page
     if (customerLastDocument == null && customerPages.isNotEmpty) return;
 
     final prefs = await SharedPreferences.getInstance();
@@ -14067,7 +14120,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    // 🔹 Determine selected status
+    // ðŸ”¹ Determine selected status
     String? selectedStatus;
     switch (_selectedStatusForFilterActiveCustomer) {
       case 'ACTIVE':
@@ -14088,13 +14141,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       firestore.Query baseQuery;
 
       if (from == 'BRANCH_MANAGER') {
-        print('📍 Branch Manager Mode');
+        print('ðŸ“ Branch Manager Mode');
         baseQuery = db.collection('CUSTOMERS').where('REGION_ID', isEqualTo: regionID);
       } else {
         baseQuery = db.collection('CUSTOMERS');
       }
 
-      // 🔹 Pagination query
+      // ðŸ”¹ Pagination query
       firestore.Query queryPaginated = baseQuery
           .orderBy("ADDED_DATE", descending: true)
           .startAfterDocument(customerLastDocument!)
@@ -14102,14 +14155,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final snapshot = await queryPaginated.get();
 
-      print("📄 Next page snapshot.docs.isNotEmpty = ${snapshot.docs.isNotEmpty}");
+      print("ðŸ“„ Next page snapshot.docs.isNotEmpty = ${snapshot.docs.isNotEmpty}");
 
       if (snapshot.docs.isNotEmpty) {
         customerPages.add(snapshot.docs);
         customerLastDocument = snapshot.docs.last;
       }
     } catch (e) {
-      print("❌ Error fetching next customers page: $e");
+      print("âŒ Error fetching next customers page: $e");
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -14458,7 +14511,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             break;
         }
 
-        // 🔹 Null-safe CustomerDetails creation
+        // ðŸ”¹ Null-safe CustomerDetails creation
         CustomerDetails customer = CustomerDetails(
           slNO: startSerialNumber + i,
           customerId: doc.id,
@@ -14649,9 +14702,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       print(
-          '✅ Added prefix-based SEARCHABLE_FIELD to $updatedCount customers.');
+          'âœ… Added prefix-based SEARCHABLE_FIELD to $updatedCount customers.');
     } catch (e) {
-      print('❌ Error adding searchable prefixes: $e');
+      print('âŒ Error adding searchable prefixes: $e');
     }
   }
 
@@ -14876,7 +14929,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        routeDetailsList.clear(); // ✅ Clear old data
+        routeDetailsList.clear(); // âœ… Clear old data
 
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
@@ -14892,7 +14945,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           ));
         }
 
-        notifyListeners(); // ✅ Notify UI updates
+        notifyListeners(); // âœ… Notify UI updates
       } else {
         print("No routes found in Firestore.");
       }
@@ -15658,7 +15711,7 @@ bool  _isShiftLocationLoading = false;
       'ROLE': selectedRole,
       'ASSIGNED_TO': selectedRole,
       'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
-      'ASSIGNED_ROUTE': routeId,
+      // 'ASSIGNED_ROUTE': routeId,
       'CREATED_AT': FieldValue.serverTimestamp(),
       'CALL_TYPE': "SHIFT_LOCATION",
       'PAYMENT_TYPE': _radioVal,
@@ -15678,6 +15731,11 @@ bool  _isShiftLocationLoading = false;
 
 
     };
+    if (selectedPhoneOrderRouteId != null) {
+      ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
+    } else {
+      ticketData['ASSIGNED_ROUTE'] = routeId;
+    }
 
     // Optional shift details
     if (streetNameForShiftCustomerController.text.isNotEmpty) {
@@ -15742,7 +15800,7 @@ bool  _isShiftLocationLoading = false;
         .doc(key)
         .set(ticketData, SetOptions(merge: true));
 
-    // ✅ Update the route history AFTER ticket is saved
+    // âœ… Update the route history AFTER ticket is saved
     await updateCustomerRoutes(
       pro.selectedCustomerID,
       routeId,
@@ -15807,7 +15865,7 @@ bool  _isShiftLocationLoading = false;
 
       Map<String, dynamic> customerData =
           customerDoc.data() as Map<String, dynamic>;
-      // print("✅ Previous Data:");
+      // print("âœ… Previous Data:");
       // customerData.forEach((key, value) {
       //   print("  $key: $value");
       // });
@@ -15816,7 +15874,7 @@ bool  _isShiftLocationLoading = false;
         'PAYMENT_TYPE': _radioVal,
         'ASSIGNED_TO': selectedRole,
       };
-      // print("\n✏️ Updated Data:");
+      // print("\nâœï¸ Updated Data:");
       // updatedData.forEach((key, value) {
       //   print("  $key: $value");
       // });
@@ -15864,6 +15922,12 @@ bool  _isShiftLocationLoading = false;
         updatedData['SHIFTED_ROUTE'] = routeNo;
         updatedData['ASSIGNED_ROUTE'] = routeId;
       }
+      if (selectedPhoneOrderRouteId != null) {
+        updatedData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
+      } else {
+        updatedData['ASSIGNED_ROUTE'] = routeId;
+      }
+
       if (compressedImage != null) {
         updatedData['image'] = Blob(compressedImage!);
       }
@@ -15900,7 +15964,7 @@ bool  _isShiftLocationLoading = false;
         'REGION_ID': customerData['REGION_ID'] ?? '-',
         'DOC_ID': key,
       };
-      // print("\n📦 Final Merged Ticket Data to Update:");
+      // print("\nðŸ“¦ Final Merged Ticket Data to Update:");
       // fullTicketData.forEach((key, value) {
       //   print("  $key: $value");
       // });
@@ -16467,10 +16531,10 @@ bool  _isShiftLocationLoading = false;
       
       // DON'T clear selectedProductsForCC when editing a phone order!
       if (_isEditingPhoneOrder) {
-        print("🟡 getAllProducts - Preserving selectedProductsForCC (${selectedProductsForCC.length} products - EDIT MODE)");
+        print("ðŸŸ¡ getAllProducts - Preserving selectedProductsForCC (${selectedProductsForCC.length} products - EDIT MODE)");
       } else {
         selectedProductsForCC.clear(); // Clear to avoid duplicates
-        print("🟢 getAllProducts - Cleared selectedProductsForCC (new order mode)");
+        print("ðŸŸ¢ getAllProducts - Cleared selectedProductsForCC (new order mode)");
       }
       
       allProductNames.clear();
@@ -16522,7 +16586,7 @@ bool  _isShiftLocationLoading = false;
         }
       }
 
-      // ❌ Remove product named "Empty Five Gallon Bottle"
+      // âŒ Remove product named "Empty Five Gallon Bottle"
       selectedProductsForCC.removeWhere(
         (product) =>
             product.productName.trim().toLowerCase() ==
@@ -16565,7 +16629,7 @@ bool  _isShiftLocationLoading = false;
       // Force update the controller text to match the quantity (don't check if empty)
       final correctQuantity = selectedProductsForCC[i].quantity.toStringAsFixed(0);
       selectedProductsForCC[i].proQuantity.text = correctQuantity;
-      print("✅ FORCE SET Product ${i}: ${selectedProductsForCC[i].productName}, Quantity: ${selectedProductsForCC[i].quantity}, Controller text NOW: '${selectedProductsForCC[i].proQuantity.text}'");
+      print("âœ… FORCE SET Product ${i}: ${selectedProductsForCC[i].productName}, Quantity: ${selectedProductsForCC[i].quantity}, Controller text NOW: '${selectedProductsForCC[i].proQuantity.text}'");
     }
     
     messageController.text = item.customerMessage;
@@ -16622,14 +16686,14 @@ bool  _isShiftLocationLoading = false;
     notifyListeners();
     
     // Final verification that all data is set
-    print("🟢 updatePhoneOrder COMPLETE - Final state:");
-    print("🟢   _selectedDate: $_selectedDate");
-    print("🟢   messageController: ${messageController.text}");
-    print("🟢   _radioVal: $_radioVal");
-    print("🟢   isUrgentOrderSelected: $isUrgentOrderSelected");
-    print("🟢   selectedProductsForCC count: ${selectedProductsForCC.length}");
+    print("ðŸŸ¢ updatePhoneOrder COMPLETE - Final state:");
+    print("ðŸŸ¢   _selectedDate: $_selectedDate");
+    print("ðŸŸ¢   messageController: ${messageController.text}");
+    print("ðŸŸ¢   _radioVal: $_radioVal");
+    print("ðŸŸ¢   isUrgentOrderSelected: $isUrgentOrderSelected");
+    print("ðŸŸ¢   selectedProductsForCC count: ${selectedProductsForCC.length}");
     if (selectedProductsForCC.isNotEmpty && selectedProductsForCC.length > 2) {
-      print("🟢   Five Gallon Bottle controller: '${selectedProductsForCC[2].proQuantity.text}'");
+      print("ðŸŸ¢   Five Gallon Bottle controller: '${selectedProductsForCC[2].proQuantity.text}'");
     }
   }
 
@@ -18672,16 +18736,16 @@ bool  _isShiftLocationLoading = false;
   //       }
   //       print(selectedProductsForCC.map((e) => e.productName,));
   //       notifyListeners();
-  //       print("✅ Data fetched successfully for edit");
+  //       print("âœ… Data fetched successfully for edit");
   //       print("Mobile Numbers: $fetchedMobileNumbers");
   //       print("WhatsApp Numbers: $fetchedWhatsAppNumbers");
   //       print("Selected WhatsApp Indexes: $selectedWhatsAppIndexes");
   //       print("Same as Mobile: $isSameAsMobileNumber");
   //     } else {
-  //       print("⚠️ Document does not exist");
+  //       print("âš ï¸ Document does not exist");
   //     }
   //   } catch (e) {
-  //     print("❌ Error fetching data: $e");
+  //     print("âŒ Error fetching data: $e");
   //   }
   // }
   // Future<void> fetchDataForEdit(BuildContext context, String documentId) async {
@@ -18778,17 +18842,17 @@ bool  _isShiftLocationLoading = false;
   //       }
   //
   //       provider.notifyListeners();
-  //       print("✅ Data fetched successfully for edit");
+  //       print("âœ… Data fetched successfully for edit");
   //       print("Mobile Numbers: ${provider.fetchedMobileNumbers}");
   //       print("WhatsApp Numbers: ${provider.fetchedWhatsAppNumbers}");
   //       print("Selected WhatsApp Indexes: ${provider.selectedWhatsAppIndexes}");
   //       print("Same as Mobile: ${provider.isSameAsMobileNumber}");
   //       print("Selected Products: ${provider.selectedProductsForCC.map((p) => p.productName).toList()}");
   //     } else {
-  //       print("⚠️ Document does not exist");
+  //       print("âš ï¸ Document does not exist");
   //     }
   //   } catch (e) {
-  //     print("❌ Error fetching data: $e");
+  //     print("âŒ Error fetching data: $e");
   //   }
   // }
   Future<void> fetchDataForEdit(BuildContext context, String documentId) async {
@@ -19093,12 +19157,12 @@ bool  _isShiftLocationLoading = false;
           print(
               "Post-update existingAccessoriesList: ${salesProvider.existingAccessoriesList.map((p) => '${p.productName}: Sale=${p.productSaleQuantity.text}, Facility=${p.productFacilityQuantity.text}, SalesCount=${p.salesCount}, Plans=${p.plans}, IsSelected=${p.isSelected}').toList()}");
         } else {
-          print("⚠️ No PRODUCTS data found or accessoriesListNew is empty");
+          print("âš ï¸ No PRODUCTS data found or accessoriesListNew is empty");
           salesProvider.existingAccessoriesList = [];
         }
 
         salesProvider.notifyListeners();
-        print("✅ Data fetched successfully for edit");
+        print("âœ… Data fetched successfully for edit");
         print("Mobile Numbers: ${provider.fetchedMobileNumbers}");
         print("WhatsApp Numbers: ${provider.fetchedWhatsAppNumbers}");
         print("Selected WhatsApp Indexes: ${provider.selectedWhatsAppIndexes}");
@@ -19108,10 +19172,10 @@ bool  _isShiftLocationLoading = false;
         print(
             "Final Accessory Products: ${salesProvider.existingAccessoriesList.map((p) => '${p.productName}: Sale=${p.productSaleQuantity.text}, Facility=${p.productFacilityQuantity.text}, SalesCount=${p.salesCount}, Plans=${p.plans}, IsSelected=${p.isSelected}').toList()}");
       } else {
-        print("⚠️ Document does not exist");
+        print("âš ï¸ Document does not exist");
       }
     } catch (e) {
-      print("❌ Error fetching data: $e");
+      print("âŒ Error fetching data: $e");
     }
   }
 
@@ -19159,7 +19223,7 @@ bool  _isShiftLocationLoading = false;
         );
 
         if (match.productName.isNotEmpty) {
-          print("✅ Match found for key = $key");
+          print("âœ… Match found for key = $key");
 
           // Set custom quantity fields
           value['${key.toString().trim()}_sale'] =
@@ -19265,7 +19329,7 @@ bool  _isShiftLocationLoading = false;
     setIsSubmitting(true);
     PendingTasksProvider pendingTaskPro =
         Provider.of<PendingTasksProvider>(context, listen: false);
-    print("✅ Data fetched successfully");
+    print("âœ… Data fetched successfully");
     try {
       Map<String, dynamic> map = {};
 
@@ -19385,7 +19449,7 @@ bool  _isShiftLocationLoading = false;
 
       return true;
     } catch (e) {
-      print("❌ Error submitting data: $e");
+      print("âŒ Error submitting data: $e");
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -19470,7 +19534,7 @@ bool  _isShiftLocationLoading = false;
       isLoadingComplaints = false;
       notifyListeners();
     } catch (e) {
-      print("❌ Error fetching complaint categories: $e");
+      print("âŒ Error fetching complaint categories: $e");
       complaintList = [];
       isLoadingComplaints = false;
       notifyListeners();
@@ -19970,6 +20034,12 @@ print("vacationCountvacationCount");
 
 
       };
+      if (selectedPhoneOrderRouteId != null) {
+        ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
+      } else {
+        ticketData['ASSIGNED_ROUTE'] = routeNo;
+      }
+
 
       if (compressedImage != null) {
         ticketData['image'] =
@@ -20190,12 +20260,12 @@ print("vacationCountvacationCount");
 
       // Commit the batch
       await batch.commit();
-      print("✅ Processed $processed docs so far...");
+      print("âœ… Processed $processed docs so far...");
 
       lastDoc = snapshot.docs.last;
     }
 
-    print("🎉 Migration finished. Total processed: $processed");
+    print("ðŸŽ‰ Migration finished. Total processed: $processed");
   }
 
 List<PreviousRouteModel> previousRouteList = [];
@@ -20397,3 +20467,4 @@ List<PreviousRouteModel> previousRouteList = [];
   // }
 
 }
+

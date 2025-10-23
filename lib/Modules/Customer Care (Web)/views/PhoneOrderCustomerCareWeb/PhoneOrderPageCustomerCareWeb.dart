@@ -710,7 +710,7 @@ class _PhoneOrderPageCustomerCareWebState extends State<PhoneOrderPage_CustomerC
                                       );
                                     }
                                     else {
-                                      print("isEdit    ${widget.isEdit}");
+                                      // print("isEdit    ${widget.isEdit}");
                                       value.addCustomerPhoneOrder(widget.isEdit, widget.docID, widget.cusID, context, widget.routeId, widget.cusDsrBottles);
                                     }
                                   }
@@ -762,6 +762,101 @@ class _PhoneOrderPageCustomerCareWebState extends State<PhoneOrderPage_CustomerC
   }
 }
 
+// Route selection alert function
+void showRouteSelectionAlert(BuildContext context, CustomerCareWebMainProvider provider) {
+  showDialog(
+    context: context,
+    builder: (context) {
+      String searchQuery = '';
+      
+      return StatefulBuilder(
+        builder: (context, setState) {
+          // Filter routes based on search query
+          final filteredRoutes = provider.phoneOrderRoutesList.where((route) {
+            final routeNumber = route['routeNumber']?.toString().toLowerCase() ?? '';
+            return routeNumber.contains(searchQuery.toLowerCase());
+          }).toList();
+
+          return AlertDialog(
+            title: const Text('Select Route'),
+            content: Container(
+              width: 300,
+              height: 400,
+              child: Column(
+                children: [
+                  // Search TextField
+                  TextField(
+                    decoration: InputDecoration(
+                      hintText: 'Search route...',
+                      prefixIcon: const Icon(Icons.search),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                    ),
+                    onChanged: (value) {
+                      setState(() {
+                        searchQuery = value;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  // Routes List
+                  Expanded(
+                    child: provider.phoneOrderRoutesList.isEmpty
+                        ? const Center(child: CircularProgressIndicator())
+                        : filteredRoutes.isEmpty
+                            ? const Center(child: Text('No routes found'))
+                            : ListView.builder(
+                                itemCount: filteredRoutes.length,
+                                itemBuilder: (context, index) {
+                                  final route = filteredRoutes[index];
+                                  final routeNumber = route['routeNumber']?.toString() ?? 'N/A';
+                                  final isSelected = provider.selectedPhoneOrderRouteId == routeNumber;
+                                  
+                                  return Container(
+                                    margin: const EdgeInsets.symmetric(vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: isSelected ? Colors.blue.shade50 : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: isSelected ? Border.all(color: Colors.blue, width: 2) : null,
+                                    ),
+                                    child: ListTile(
+                                      title: Text(
+                                        'Route: $routeNumber',
+                                        style: TextStyle(
+                                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                          color: isSelected ? Colors.blue : Colors.black,
+                                        ),
+                                      ),
+                                      trailing: isSelected 
+                                        ? const Icon(Icons.check_circle, color: Colors.blue)
+                                        : null,
+                                      onTap: () {
+                                        provider.selectedPhoneOrderRouteId = routeNumber;
+                                        Navigator.pop(context);
+                                      },
+                                    ),
+                                  );
+                                },
+                              ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+}
+
 class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
   String routeId,routeNo;
    AssigncheckboxforcustomerPhoneOrder({super.key,required this.routeId,required this.routeNo});
@@ -809,7 +904,14 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
 
               provider.selectSingleRolePhoneOrder(index);
 
-               if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Sales Executive'){
+if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Route'){
+  // Fetch routes from ROUTES collection
+  await provider.fetchRoutesData(context);
+  // Show route selection alert
+  showRouteSelectionAlert(context, provider);
+}
+
+              else if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Sales Executive'){
                 print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
                 print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
                 print(routeId);

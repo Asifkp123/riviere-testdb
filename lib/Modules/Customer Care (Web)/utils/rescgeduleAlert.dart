@@ -118,7 +118,7 @@ class _Reschedule_ShowDialogState extends State<Reschedule_ShowDialog> {
                 TextField(
                   controller: _messageController,
                   decoration: InputDecoration(
-                    labelText: "Customer Message",
+                    labelText: "Reason for Reschedule",
                     labelStyle: const TextStyle(color: grey5454),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),

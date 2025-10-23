@@ -1,6 +1,7 @@
 import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:algolia_client_search/algolia_client_search.dart';
 
 import '../models/missing_adjustment_model.dart';
 import 'admin_controllers.dart';
@@ -8,8 +9,8 @@ import 'admin_controllers.dart';
 class ReportsProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
-
 ///
+
 ///
 
 ///missing adjustment report section
