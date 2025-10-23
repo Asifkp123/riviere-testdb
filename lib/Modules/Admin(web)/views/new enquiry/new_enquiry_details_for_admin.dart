@@ -21,7 +21,6 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final databaseWebProvider = Provider.of<AdminWebProvider>(context,listen: false);
 
 
     return Scaffold(
@@ -43,12 +42,16 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  children: [
-                    _buildHeader(width, context),
-                    sizedBoxHT20,
-                    _buildCustomerDetailsCard(context, controller.isExpanded,enquiry,databaseWebProvider),
-                  ],
+                child: Consumer2<AdminProvider,AdminWebProvider>(
+                  builder: (context,adPro,adWebPro,_) {
+                    return Column(
+                      children: [
+                        _buildHeader(width, context),
+                        sizedBoxHT20,
+                        _buildCustomerDetailsCard(context, adPro.isExpanded,enquiry,adWebPro),
+                      ],
+                    );
+                  }
                 ),
               ),
             );
@@ -177,7 +180,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
       ),
       _buildInfoItem(label: 'Street Name',value:displayValue(pro.streetNameController.text) ),
       _buildInfoItem(label: 'Building Number', value: displayValue(pro.buildingNamesController.text)),
-      _buildInfoItem(label: 'Previous Supplier', value: '-'),
+      _buildInfoItem(label: 'Previous Supplier', value: displayValue(pro.currentSupplierController.text)),
       enquiry.addedType=='salesman'?_buildInfoItem(label: 'Salesman', value:displayValue(enquiry.salesman)):
       enquiry.addedType=='sales executive'?_buildInfoItem(label: 'Sales Executive', value:displayValue(enquiry.salesexecutive)):SizedBox(),
 

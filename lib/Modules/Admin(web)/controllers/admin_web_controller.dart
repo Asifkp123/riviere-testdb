@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 import 'package:universal_html/html.dart';
 
@@ -59,6 +60,7 @@ class AdminWebProvider with ChangeNotifier {
   TextEditingController regionController = TextEditingController();
   TextEditingController locationController = TextEditingController();
   TextEditingController buildingNamesController = TextEditingController();
+  TextEditingController buildingLocationController = TextEditingController();
   TextEditingController landmarkController = TextEditingController();
   TextEditingController mainRoadController = TextEditingController();
   TextEditingController serviceDayController = TextEditingController();
@@ -120,6 +122,8 @@ class AdminWebProvider with ChangeNotifier {
   }
 
   List<String> customerPhoneList = [];
+
+  bool isLoadingEnquiry = false;
   Future<void> fetchAndAssignEnquiryData(String enquiryId) async {
     final doc = await FirebaseFirestore.instance
         .collection("ENQUIRIES")
@@ -163,6 +167,7 @@ class AdminWebProvider with ChangeNotifier {
     regionController.text = map["REGION"] ?? "";
     locationController.text = map["LOCATION"] ?? "";
     buildingNamesController.text = map["BUILDING_NAME"] ?? "";
+    buildingLocationController.text = map["BUILDING_LOCATION"] ?? "";
     landmarkController.text = map["LAND_MARK"] ?? "";
     mainRoadController.text = map["MAIN_ROAD"] ?? "";
     serviceDayController.text = map["DELIVERY_DAY"] ?? "";
@@ -489,7 +494,7 @@ class AdminWebProvider with ChangeNotifier {
     print('customerTypeController');
     editLoader = true;
     notifyListeners();
-    final provider = Provider.of<AdminProvider>(context, listen: false);
+    final dashBoPro = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     final providerweb = Provider.of<AdminWebProvider>(context, listen: false);
     final docID = enquiry.enquiryId;
 
@@ -521,6 +526,7 @@ class AdminWebProvider with ChangeNotifier {
       'REGION': regionController.text.trim(),
       'LOCATION': locationController.text.trim(),
       'BUILDING_NAME': buildingNamesController.text.trim(),
+      'BUILDING_LOCATION': buildingLocationController.text.trim(),
       'LAND_MARK': landmarkController.text.trim(),
       'MAIN_ROAD': mainRoadController.text.trim(),
       'DELIVERY_DAY': serviceDayController.text.trim(),
@@ -538,18 +544,55 @@ class AdminWebProvider with ChangeNotifier {
           .update(dataToUpdate);
       debugPrint('Enquiry $docID updated successfully.');
       // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Enquiry updated successfully")));
-      providerweb.fetchInitialEnquiriesAlgolia(
-          queryText: searchController.text,
-          fromDate: fromEnquiryDate ??
-              DateTime.now().subtract(Duration(
-                  hours: DateTime.now().hour,
-                  minutes: DateTime.now().minute,
-                  seconds: DateTime.now().second)),
-          toDate: toEnquiryDate ?? DateTime.now(),
-          regionQuery: selectedCityRegion,
-          addedByType: selectedEnquiryBy,
-          salesExecutive: selectedExecutive,
-          statusQuery: 'SAVED');
+      final index = filteradminEnquiriesList.indexWhere((e) => e.enquiryId == docID);
+      if (index != -1) {
+        filteradminEnquiriesList[index] = AdminEnquiryModel(
+          filteradminEnquiriesList[index].serialNumber,
+          docID,
+          customerTypeController.text.trim(),
+          buildingNamesController.text.trim(),
+          filteradminEnquiriesList[index].buildingId,
+          enqcustomerNameController.text.trim(),
+          customerPhones,
+          filteradminEnquiriesList[index].customerId,
+          filteradminEnquiriesList[index].route,
+          buildingNumbersController.text.trim(),
+          buildingLocationController.text.trim(),
+          filteradminEnquiriesList[index].dndStatus,
+          filteradminEnquiriesList[index].recentlyAdded,
+          filteradminEnquiriesList[index].vacationStatus,
+          filteradminEnquiriesList[index].enquiryStatus,
+          filteradminEnquiriesList[index].followUpStatus,
+          roomNumberController.text.trim(),
+          floorController.text.trim(),
+          int.tryParse(requiredBottlesController.text.trim()) ?? 0,
+          int.tryParse(requiredBottlesController.text.trim()) ?? 0,
+          double.tryParse(customerPriceController.text.trim()) ?? 0.0,
+          DateTime.now(),
+          filteradminEnquiriesList[index].followUpDate,
+          whatsappNumberController.text.trim(),
+          serviceDayController.text.trim(),
+          emailController.text.trim(),
+          locationController.text.trim(),
+          streetNameController.text.trim(),
+          mainRoadController.text.trim(),
+          filteradminEnquiriesList[index].addedBy,
+          filteradminEnquiriesList[index].addedBy,
+          filteradminEnquiriesList[index].customerLat,
+          filteradminEnquiriesList[index].customerLong,
+          filteradminEnquiriesList[index].addedType,
+          regionController.text.trim(),
+          landmarkController.text.trim(),
+          filteradminEnquiriesList[index].addedBy,
+          remarkController.text.trim(),
+          filteradminEnquiriesList[index].customerStatus,
+          int.tryParse(currentWeeklyConsumptionController.text.trim()) ?? 0,
+          currentSupplierController.text.trim(),
+          int.tryParse(currentAmountController.text.trim()) ?? 0,
+        );
+        notifyListeners();
+      }
+      dashBoPro.backToPreviousScreen();
       editLoader = false;
       notifyListeners();
       finish(context);

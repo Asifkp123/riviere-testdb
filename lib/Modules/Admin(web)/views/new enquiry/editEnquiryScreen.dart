@@ -213,6 +213,13 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     const SizedBox(width: 16),
       Consumer<SalesExecutiveProvider>(
         builder: (context1,saleExPro,_) {
+          String? initialPrevious = widget.isEditing
+              ? widget.existingEnquiry!.previousSupplier!.trim().toLowerCase()
+              : null;
+
+          List<String> supplierNamesListNormalized =
+          databaseProvider.supplierNamesList.map((e) => e.trim().toLowerCase()).toList();
+
           return Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,12 +244,12 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
                     focusNode: databaseProvider.currentSupplierFocusNode,
                     nextFocusNode: databaseProvider.routeFocusNode,
                     options: databaseProvider.supplierNamesList,
-                    initialValue: widget.isEditing
-                        ? widget.existingEnquiry!.previousSupplier
+                    initialValue: supplierNamesListNormalized.contains(initialPrevious)
+                        ? widget.existingEnquiry!.previousSupplier!.trim().toLowerCase()
                         : null,
                     onSelected: (String? selected) {
                       if (selected != null) {
-                        databaseProvider.updateSupplier(selected,context);
+                        databaseProvider.updateSupplier(selected.trim(), context);
                       }
                     },
                   ),

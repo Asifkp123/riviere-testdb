@@ -10427,7 +10427,7 @@ bool productLoading=false;
             .toList();
         print("iufhibhfdibhif" + filteredCurrentSupplierList.length.toString());
         supplierNamesList = filteredCurrentSupplierList
-            .map((supplier) => supplier.SupplierName.trim())
+            .map((supplier) => supplier.SupplierName.trim().toLowerCase())
             .toSet()
             .toList();
         notifyListeners();
@@ -19489,12 +19489,12 @@ bool productLoading=false;
     notifyListeners();
 
     try {
-      Query query = FirebaseFirestore.instance
+      Query query = db
           .collection("SERVICE_REQUEST")
           .orderBy("CREATED_AT", descending: true)
           .limit(serviceRequestPageSize);
 
-      Query<Map<String, dynamic>> countQuery = db.collection("SERVICE_REQUEST");
+      Query<Map<String, dynamic>> countQuery = db.collection("SERVICE_REQUEST").orderBy("CREATED_AT", descending: true);
 
       if (selectedRegionForCustomerReport != null &&
           selectedRegionForCustomerReport != "Region") {
@@ -19564,14 +19564,16 @@ bool productLoading=false;
 
       final countSnapshot = await countQuery.count().get();
       serviceRequestDocCount = countSnapshot.count!;
+
     } catch (e) {
-      debugPrint("❌ Error fetching service requests: $e");
+      debugPrint("Error fetching service requests: $e");
     } finally {
       isLoadingServiceRequest = false;
       notifyListeners();
     }
-    print(serviceRequestReportList.length);
-    print("dsghdfgvdfv");
+    // print(serviceRequestDocCount);
+    // print(serviceRequestReportList.length);
+    // print("dsghdfgvdfv");
   }
 
   Future<void> fetchNextServiceRequests() async {
