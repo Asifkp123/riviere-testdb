@@ -125,6 +125,96 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                               width: 16,
                             ),
                             Text_Widget(
+                              text: 'Service Request Date',
+                              fontSize: font14,
+                              color: const Color(0xfff545454),
+                              fontweight: wt400,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 10,
+                        ),
+                        Consumer<CustomerCareWebMainProvider>(
+                          builder: (context, provider, child) {
+                            return InkWell(
+                              onTap: () async {
+                                DateTime? pickedDate = await showDatePicker(
+                                  context: context,
+                                  initialDate: DateTime.now(),
+                                  firstDate: DateTime.now(),
+                                  lastDate: DateTime(2101),
+                                );
+                                if (pickedDate != null) {
+                                  provider.updateServiceRequestDate(pickedDate);
+                                }
+                              },
+                              child: Container(
+                                width: width / 3.5,
+                                height: 45,
+                                padding: const EdgeInsets.symmetric(vertical: 13),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xffF4F4F4),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        provider.selectedServiceRequestDate != null
+                                            ? "${provider.selectedServiceRequestDate!.day}/${provider.selectedServiceRequestDate!.month}/${provider.selectedServiceRequestDate!.year}"
+                                            : "Select Date",
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                      GestureDetector(
+                                        onTap: () async {
+                                          DateTime? pickedDate = await showDatePicker(
+                                            context: context,
+                                            initialDate: DateTime.now(),
+                                            firstDate: DateTime.now(),
+                                            lastDate: DateTime(2101),
+                                          );
+                                          if (pickedDate != null) {
+                                            provider.updateServiceRequestDate(pickedDate);
+                                          }
+                                        },
+                                        child: const Icon(
+                                          Icons.calendar_month,
+                                          color: Colors.black,
+                                          size: 18,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(width: 1),
+                  ],
+                ),
+                sizedBoxHT10,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const SizedBox(
+                              width: 16,
+                            ),
+                            Text_Widget(
                               text: 'Service ',
                               fontSize: font11,
                               color: grey5454,
@@ -413,6 +503,18 @@ print("clickedddddd222222");
                                     content: Text(jobRoleError),
                                     backgroundColor: Colors.red,
                                     duration: const Duration(seconds: 2),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              // Check if service request date is selected (should always be set to today by default)
+                              if (value34.selectedServiceRequestDate == null) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Please select a service request date"),
+                                    backgroundColor: Colors.red,
+                                    duration: Duration(seconds: 2),
                                   ),
                                 );
                                 return;

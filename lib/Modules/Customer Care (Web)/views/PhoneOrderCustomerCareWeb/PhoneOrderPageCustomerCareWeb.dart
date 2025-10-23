@@ -762,6 +762,43 @@ class _PhoneOrderPageCustomerCareWebState extends State<PhoneOrderPage_CustomerC
   }
 }
 
+// Route selection alert function
+void showRouteSelectionAlert(BuildContext context, CustomerCareWebMainProvider provider) {
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Select Route'),
+      content: Container(
+        width: 300,
+        height: 400,
+        child: provider.phoneOrderRoutesList.isEmpty
+            ? const Center(child: CircularProgressIndicator())
+            : ListView.builder(
+                itemCount: provider.phoneOrderRoutesList.length,
+                itemBuilder: (context, index) {
+                  final route = provider.phoneOrderRoutesList[index];
+                  print("🎯 Displaying route $index: $route");
+                  return ListTile(
+                    title: Text('Route: ${route['routeNumber']?.toString() ?? 'N/A'}'),
+                    // subtitle: Text('Route: ${route['routeNumber']?.toString() ?? 'N/A'}'),
+                    onTap: () {
+                      provider.selectedPhoneOrderRouteId = route['routeNumber']?.toString();
+                      Navigator.pop(context);
+                    },
+                  );
+                },
+              ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+      ],
+    ),
+  );
+}
+
 class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
   String routeId,routeNo;
    AssigncheckboxforcustomerPhoneOrder({super.key,required this.routeId,required this.routeNo});
@@ -806,10 +843,19 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
             value: provider.fetchPhoneOrderJobRolesList[index].isJobRollSelected,
             activeColor: blue8ED0,
             onChanged: (bool? newValue) async {
-
+print(newValue);
+print("newValuenewValuenewValue");
               provider.selectSingleRolePhoneOrder(index);
 
-               if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Sales Executive'){
+if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Route'){
+  print("Route selected");
+  // Fetch routes from ROUTES collection
+  await provider.fetchRoutesData(context);
+  // Show route selection alert
+  showRouteSelectionAlert(context, provider);
+}
+
+              else if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Sales Executive'){
                 print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
                 print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
                 print(routeId);
