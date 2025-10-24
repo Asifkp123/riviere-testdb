@@ -1491,47 +1491,53 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                       ],
                     ),
 
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text_Widget(
-                              text: 'Sales Executive', fontSize: width / 120),
-                          InkWell(
+                    Consumer<AdminProvider>(
+                      builder: (context,adPro,_) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                  text: 'Sales Executive', fontSize: width / 120),
+                              InkWell(
 
-                              onTap: () {
-                                callNext(AddSalesExecutiveForRoutePage(jobRole:'Sales Executive',addedByPhone: widget.addedByPhone,
-                                  addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
-                              },
+                                  onTap: () {
+                                    print(widget.addedByName+"nmasdfafdfdfs");
+                                    adPro.clearStaffField();
+                                    callNext(AddSalesExecutiveForRoutePage(jobRole:'Sales Executive',addedByPhone: widget.addedByPhone,
+                                      addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
+                                  },
 
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: width / 106, vertical: height / 400),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(width / 64),
-                                  border: Border.all(color: blue3F9D)),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    CupertinoIcons.add_circled,
-                                    color: blue3F9D,
-                                    size: width / 128,
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: width / 106, vertical: height / 400),
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(width / 64),
+                                      border: Border.all(color: blue3F9D)),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        CupertinoIcons.add_circled,
+                                        color: blue3F9D,
+                                        size: width / 128,
+                                      ),
+                                      SizedBox(
+                                        width: width / 384,
+                                      ),
+                                      Text_Widget(
+                                        text: 'Add',
+                                        fontSize: width / 137,
+                                        color: blue3F9D,
+                                      )
+                                    ],
                                   ),
-                                  SizedBox(
-                                    width: width / 384,
-                                  ),
-                                  Text_Widget(
-                                    text: 'Add',
-                                    fontSize: width / 137,
-                                    color: blue3F9D,
-                                  )
-                                ],
-                              ),
-                            ),
-                          )
-                        ],
-                      ),
+                                ),
+                              )
+                            ],
+                          ),
+                        );
+                      }
                     ),
 
                     Consumer<AdminProvider>(
@@ -1667,8 +1673,8 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                         ),
                                         InkWell(
                                             onTap: () {
-
-                                              showChangeRouteDialog(context,id,widget.route.regionID,widget.route.routeNo,);
+                                              value.clearStaffField();
+                                              showChangeRouteDialog(context,id,widget.route.regionID,widget.route.routeNo,'salesExecutive',);
 
                                               print("staff id"+id);
                                             },
@@ -1794,41 +1800,46 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                       }
                     ),
 
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(text: 'Salesmen', fontSize: width / 120),
-                        InkWell(
-                          onTap: () {
-                            callNext(AddSalesManForRoutePage(jobRole:'Salesman',addedByPhone: widget.addedByPhone,
-                                addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
-                          },
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: width / 106, vertical: height / 400),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(width / 64),
-                                border: Border.all(color: blue3F9D)),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  CupertinoIcons.add_circled,
-                                  color: blue3F9D,
-                                  size: width / 128,
+                    Consumer<AdminProvider>(
+                      builder: (context,adPro,_) {
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(text: 'Salesmen', fontSize: width / 120),
+                            InkWell(
+                              onTap: () {
+                                adPro.clearStaffField();
+                                callNext(AddSalesManForRoutePage(jobRole:'Salesman',addedByPhone: widget.addedByPhone,
+                                    addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: width / 106, vertical: height / 400),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(width / 64),
+                                    border: Border.all(color: blue3F9D)),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      CupertinoIcons.add_circled,
+                                      color: blue3F9D,
+                                      size: width / 128,
+                                    ),
+                                    SizedBox(
+                                      width: width / 384,
+                                    ),
+                                    Text_Widget(
+                                      text: 'Add',
+                                      fontSize: width / 137,
+                                      color: blue3F9D,
+                                    )
+                                  ],
                                 ),
-                                SizedBox(
-                                  width: width / 384,
-                                ),
-                                Text_Widget(
-                                  text: 'Add',
-                                  fontSize: width / 137,
-                                  color: blue3F9D,
-                                )
-                              ],
-                            ),
-                          ),
-                        )
-                      ],
+                              ),
+                            )
+                          ],
+                        );
+                      }
                     ),
                     sizedBoxHT10,
 
@@ -1962,7 +1973,8 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                         ),
                                         InkWell(
                                             onTap: () {
-                                              showChangeRouteDialog(context,id,widget.route.regionID,widget.route.routeNo,);
+                                              value.clearStaffField();
+                                              showChangeRouteDialog(context,id,widget.route.regionID,widget.route.routeNo,'salesMan',);
                                               print("staff id"+id);
                                             },
                                             child: Container(
@@ -2149,42 +2161,47 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         );
                       }
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(text: 'Driver', fontSize: width / 120),
-                        InkWell(
-                          onTap: () {
-                            callNext(AddDriverForRoutePage(jobRole:'Driver',
-                              addedByPhone: widget.addedByPhone,
-                              addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
-                          },
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: width / 106, vertical: height / 400),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(width / 64),
-                                border: Border.all(color: blue3F9D)),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  CupertinoIcons.add_circled,
-                                  color: blue3F9D,
-                                  size: width / 128,
+                    Consumer<AdminProvider>(
+                      builder: (context,adPro,_) {
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(text: 'Driver', fontSize: width / 120),
+                            InkWell(
+                              onTap: () {
+                                adPro.clearStaffField();
+                                callNext(AddDriverForRoutePage(jobRole:'Driver',
+                                  addedByPhone: widget.addedByPhone,
+                                  addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: width / 106, vertical: height / 400),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(width / 64),
+                                    border: Border.all(color: blue3F9D)),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      CupertinoIcons.add_circled,
+                                      color: blue3F9D,
+                                      size: width / 128,
+                                    ),
+                                    SizedBox(
+                                      width: width / 384,
+                                    ),
+                                    Text_Widget(
+                                      text: 'Add',
+                                      fontSize: width / 137,
+                                      color: blue3F9D,
+                                    )
+                                  ],
                                 ),
-                                SizedBox(
-                                  width: width / 384,
-                                ),
-                                Text_Widget(
-                                  text: 'Add',
-                                  fontSize: width / 137,
-                                  color: blue3F9D,
-                                )
-                              ],
-                            ),
-                          ),
-                        )
-                      ],
+                              ),
+                            )
+                          ],
+                        );
+                      }
                     ),
                     sizedBoxHT10,
                     Consumer<AdminProvider>(
@@ -2316,7 +2333,8 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                         ),
                                         InkWell(
                                             onTap: () {
-                                              showChangeRouteDialog(context,id,widget.route.regionID,widget.route.routeNo,);
+                                              value.clearStaffField();
+                                              showChangeRouteDialog(context,id,widget.route.regionID,widget.route.routeNo,'driver',);
                                               print("staff id"+id);
                                               // callNext(EditSalesExecutiveForRoute(),
                                               //     context);

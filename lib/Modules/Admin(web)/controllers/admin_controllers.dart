@@ -2689,14 +2689,18 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> addStaffDetailsFromRoute(
     BuildContext context,
+    String routeNo,
     String regionId,
-    String addedByname,
-    String addedbyid,
-    String addedphone,
   ) async {
     try {
       isStaffLoading = true;
       notifyListeners();
+      final prefs = await SharedPreferences.getInstance();
+
+      String? addedById = prefs.getString('adminId');
+      String? addedByName = prefs.getString('adminName');
+      String? addedByPhone = prefs.getString('adminPhone');
+
       // Upload image first
       staffImageUrl = await uploadStaffImageToFirebase();
       String staffId = DateTime.now().millisecondsSinceEpoch.toString();
@@ -2745,7 +2749,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_ROUTE_ID": selectedRouteIds,
         "CREDIT_LIMIT": 1000,
         "ACTIVE_CUSTOMER": "YES",
-        "ADDED_BY": addedByname,
+        "ADDED_BY": addedByName,
         "ADDED_TIME": DateTime.now(),
         "STATUS": "ACTIVE",
       };
@@ -2821,10 +2825,8 @@ class AdminProvider with ChangeNotifier {
           backgroundColor: Colors.green,
         ),
       );
-      fetchAdminRoutes();
-
-      clearStaffField();
-      //
+      // fetchAdminRoutes();
+      fetchStaffData(regionId,routeNo);
       finish(context);
 
       isStaffLoading = false;
@@ -5691,6 +5693,7 @@ class AdminProvider with ChangeNotifier {
     staffEmiratesIdController.clear();
     _selectedRegion = '';
     _selectedJobRole = '';
+    selectedSection = '';
     _selectedRoutes.clear();
     isSameAsMobileTwo = false;
     selectedStaffImage = null;
@@ -16397,6 +16400,7 @@ String _searchQuery='';
 
   Future<void> replaceStaffRoute(
     BuildContext context,
+    String staffType,
     String staffId,
     String fromRouteNo, // route you came from (to remove)
     String toRouteNo, // newly selected route (to add)
@@ -16457,6 +16461,7 @@ String _searchQuery='';
         "STAFF_REGION": regionName,
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION_UPPERCASE": regionName.toUpperCase().replaceAll(' ', '_'),
+        if (staffType.toLowerCase() == 'salesman') "SECTION": selectedSection,
       }, SetOptions(merge: true));
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -16516,6 +16521,8 @@ String _searchQuery='';
       print("Failed to update route: $e");
     }
   }
+
+
 
   double totalProductSalesAdmin = 0;
 
