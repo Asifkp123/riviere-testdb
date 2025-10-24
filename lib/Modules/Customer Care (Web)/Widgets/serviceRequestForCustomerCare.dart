@@ -238,18 +238,25 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(14),
                                 color: whiteFFFF,
                               ),
-                              child:DropDownButton_Widget(
-                                width:width/4,
-                                label: 'Select Complaint',
-                                items: value199.complaintList,
-                                initialValue: value199.selectedComplaintForComplaintForm, // ✅ important
-                                onChanged: (String? selectedItem) {
-                                  if (selectedItem != null) {
-                                    value199.complaintSelection(selectedItem);
-                                  }
+                              child: Builder(
+                                builder: (context) {
+                                  print('Service Dropdown Debug:');
+                                  print('selectedComplaintForComplaintForm: ${value199.selectedComplaintForComplaintForm}');
+                                  print('complaintList length: ${value199.complaintList.length}');
+                                  print('complaintList: ${value199.complaintList}');
+                                  return DropDownButton_Widget(
+                                    width:width/4,
+                                    label: 'Select Complaint',
+                                    items: value199.complaintList,
+                                    initialValue: value199.selectedComplaintForComplaintForm, // ✅ important
+                                    onChanged: (String? selectedItem) {
+                                      if (selectedItem != null) {
+                                        value199.complaintSelection(selectedItem);
+                                      }
+                                    },
+                                  );
                                 },
                               ),
-
                             );
                           },
                         ),

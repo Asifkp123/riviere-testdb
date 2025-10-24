@@ -129,7 +129,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                             height: 80,
                             padding: const EdgeInsets.all(16),
                             child: Consumer<AdminProvider>(
-                              builder: (context, value, child) {
+                              builder: (context456, value, child) {
                                 final selectedRegion = value.selectedRegions;
                                 var width = MediaQuery.of(context).size.width;
 
@@ -274,7 +274,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                                                           ),
                                                           child: Center(
                                                             child: Text(
-                                                              '${item.routesCount}',
+                                                              item.routesCount,
                                                               style: GoogleFonts.poppins(
                                                                 fontSize: 15,
                                                                 color: whiteFFFF,
@@ -404,14 +404,125 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                   // allRegionsList
                   sizedBoxHT10,
                   Expanded(
-                    child: getContentForSelectedCategory(
+                    child: abuDhabiContent(
                       context,
-                      selectedCategory.selectedCity,
-                      width,addedBy
+                      // selectedCategory.selectedRegions,
+                      addedBy
                     ),
                   ),
-                  if (adminProvider.getTotalPages() > 1 && !adminProvider.isLoadingRoutes)
-                    paginationControls(adminProvider)            ],
+                  Consumer<AdminProvider>(
+                    builder: (context, va, _) {
+                      if(va.routeDocCount <= 0){
+                        return SizedBox();
+                      }
+                      int totalPages = (va.routeDocCount / va.routePageSize).ceil();
+                      if (totalPages < 1) totalPages = 1;
+                      int startPage = (va.routeCurrentPageIndex - 4).clamp(1, totalPages);
+                      int endPage = (startPage + 9).clamp(startPage, totalPages);
+
+                      return Container(
+                        width: width,
+                        height:60,
+                        padding: EdgeInsets.only(left: width / 185),
+                        decoration: BoxDecoration(
+                          color: clFFFFFF,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              offset: const Offset(0, -4),
+                              blurRadius: 10,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            SizedBox(width: width / 10),
+                            Row(
+                              children: [
+                                SizedBox(
+                                  height: width / 50,
+                                  width: width / 50,
+                                  child: ElevatedButton(
+                                    onPressed: va.isLoadingRoutes || va.routeCurrentPageIndex <= 0
+                                        ? null
+                                        : () => va.fetchRoutesAtPage(va.routeCurrentPageIndex - 1,regionId: va.selectedRegions),
+                                    style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
+                                    child: Icon(
+                                      Icons.arrow_back_ios_new_rounded,
+                                      color: cl000000,
+                                      size: width / 142.51,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                if (va.isLoadingRoutes)
+                                  const Padding(
+                                    padding: EdgeInsets.symmetric(horizontal: 20),
+                                    child: SizedBox(
+                                      width: 25,
+                                      height: 25,
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  )
+                                else
+                                  Row(
+                                    children: [
+                                      for (int i = startPage; i <= endPage; i++)
+                                        InkWell(
+                                          onTap: () => va.fetchRoutesAtPage(i - 1,regionId: va.selectedRegions),
+                                          child: Container(
+                                            margin: EdgeInsets.symmetric(horizontal: width / 350),
+                                            padding: EdgeInsets.all(width / 220),
+                                            decoration: BoxDecoration(
+                                              border: Border.all(
+                                                strokeAlign: 0.5,
+                                                color: va.routeCurrentPageIndex + 1 == i
+                                                    ? grey5454
+                                                    : Colors.transparent,
+                                                width: 0.5,
+                                              ),
+                                              borderRadius: BorderRadius.circular(5.0),
+                                            ),
+                                            child: Text(
+                                              '$i',
+                                              style: TextStyle(
+                                                color: va.routeCurrentPageIndex + 1 == i ? cl000000 : grey5454,
+                                                fontSize: width / 125,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                const SizedBox(width: 10),
+                                SizedBox(
+                                  height: width / 50,
+                                  width: width / 50,
+                                  child: ElevatedButton(
+                                    onPressed: va.isLoadingRoutes ||
+                                        (va.routeCurrentPageIndex + 1) >= totalPages
+                                        ? null
+                                        : () => va.fetchRoutesAtPage(va.routeCurrentPageIndex + 1,regionId: va.selectedRegions),
+                                    style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
+                                    child: Icon(
+                                      Icons.arrow_forward_ios_rounded,
+                                      color: cl000000,
+                                      size: width / 142.51,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(width: width / 10),
+                          ],
+                        ),
+                      );
+                    },
+                  )
+                ],
               );
             }
           ),
@@ -442,7 +553,6 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
 }
 
 Widget abuDhabiContent(BuildContext context,String addedBy) {
-  final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
   final adminProvider = Provider.of<AdminProvider>(context, listen: false);
   final paginatedRoutes = adminProvider.filteradminViewRoutesList;
   final width = MediaQuery.of(context).size.width;
@@ -450,8 +560,8 @@ Widget abuDhabiContent(BuildContext context,String addedBy) {
   DateTime day = DateTime.now();
   DateTime firstDate = DateTime(day.year, day.month, day.day);
   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-  return Consumer<AdminProvider>(
-    builder: (context, value, child) {
+  return Consumer2<AdminProvider,DashboardScreenProviderForAdmin>(
+    builder: (context56, value,provider, child) {
       if (value.isLoadingRoutes) {
         return const Center(
           child: Padding(
@@ -489,7 +599,7 @@ Widget abuDhabiContent(BuildContext context,String addedBy) {
                //
                //  provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
                //  adminProvider. getbuildingsnames(routeData.routeNo,routeData.regionID);
-              provider.showRouteScreen(routeData);
+              // provider.showRouteScreen(routeData);
 
 
 

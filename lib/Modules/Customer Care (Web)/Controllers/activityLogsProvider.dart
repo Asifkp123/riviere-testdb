@@ -1475,6 +1475,9 @@ int selectedCustomerDsrBottles=0;
             returnDate,
           data["remark"]?.toString() ??"-",
           data["SELECTED_CHANNEL"]?.toString() ??"-",
+            data["ORDERED_PRODUCTS"] ?? {}
+
+
 
 
         ));

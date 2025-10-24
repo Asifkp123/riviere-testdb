@@ -129,14 +129,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         List<String> regionRoutes = await rValue
                             .getRoutesByRegionCC(context, region.regionName);
                         rValue.fetchCoupons();
-                        rValue.updateProductPricesForRegion(
-                            region.regionName, adminProvider);
+                        rValue.updateProductPricesForRegion(region.regionName, adminProvider);
                         rValue.addDefaultFiveGallonBottle(
                             region.regionName, adminProvider);
-                        salesProvider
-                            .fetchPetBottlesAndAccessories(region.regionName);
-                        rValue.getRoutesByRegionCCForRoute(
-                            context, region.regionName);
+                        salesProvider.fetchPetBottlesAndAccessories(region.regionName);
+                        rValue.getRoutesByRegionCCForRoute(context, region.regionName);
                       },
                       borderRadius: BorderRadius.circular(18),
                       child: Container(
