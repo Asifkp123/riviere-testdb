@@ -8,30 +8,21 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
-// import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:developer';
 import '../../../Constants/my_functions.dart';
-import '../../../Models/bulk_change_model.dart';
 import '../../../Providers/MainProvider.dart';
-import '../../Customer Care (Web)/Controllers/activityLogsProvider.dart';
-import '../../Customer Care (Web)/modalClass/Ticket.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
-import '../../Sales Executive/models/routessModel.dart';
 import '../../SalesManager/modalClass/MissingAndExcessModel.dart';
-import '../../SalesManager/modalClass/modalClass.dart';
 import '../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../Salesman/models/salesDetailsModel.dart';
 import '../models/RoutesModel.dart';
@@ -41,7 +32,6 @@ import '../models/daily_sales_report_model.dart';
 import '../models/new_enquiry_report_model.dart';
 import '../models/phoneOrderModel.dart';
 import '../models/shifted_customers_model.dart';
-import '../views/routes/routeDetailScreen_for_admin.dart';
 import '../widgets/filter_buttons_for_admin.dart';
 import 'admin_web_controller.dart';
 import 'dashboardScreenControllerForAdmin.dart';
@@ -4135,7 +4125,7 @@ class AdminProvider with ChangeNotifier {
           .startAfterDocument(staffLastDocument!)
           .limit(staffPageSize);
 
-      query = _applyFilters(query); // ✅ keep same filters always
+      query = _applyFilters(query);
 
       final snapshot = await query.get();
 
@@ -4179,57 +4169,7 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> goToPage(int pageIndex) async {
-    if (pageIndex < 0 || pageIndex >= getTotalStaffPages()) return;
 
-    isStaffLoading = true;
-    notifyListeners();
-
-    try {
-      if (pageIndex < staffPages.length) {
-        staffCurrentPageIndex = pageIndex;
-        await _processStaffDocs(staffPages[pageIndex]);
-      } else {
-        while (staffPages.length <= pageIndex && staffLastDocument != null) {
-          await fetchNextStaffPage();
-          if (staffPages.isNotEmpty && staffPages.last.isEmpty) break;
-        }
-
-        if (pageIndex < staffPages.length) {
-          staffCurrentPageIndex = pageIndex;
-          await _processStaffDocs(staffPages[pageIndex]);
-        }
-      }
-    } catch (e) {
-      debugPrint('Error navigating to page: $e');
-    } finally {
-      isStaffLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> goToNextStaffPage() async {
-    if (canGoToNextStaffPage()) {
-      await goToPage(staffCurrentPageIndex + 1);
-    }
-  }
-
-  Future<void> goToPreviousStaffPage() async {
-    if (canGoToPreviousStaffPage()) {
-      await goToPage(staffCurrentPageIndex - 1);
-    }
-  }
-
-  bool canGoToNextStaffPage() {
-    return staffCurrentPageIndex < getTotalStaffPages() - 1;
-  }
-
-  bool canGoToPreviousStaffPage() => staffCurrentPageIndex > 0;
-
-  int getTotalStaffPages() {
-    if (staffDocCount == 0) return 0;
-    return (staffDocCount / staffPageSize).ceil();
-  }
 
   /// Filter change handler
   void onFilterChanged(
@@ -4432,150 +4372,8 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchStaffPageAtexist(int pageIndex) async {
-    if (pageIndex < 0 || pageIndex >= getTotalStaffPages()) return;
 
-    _isLoading = true;
-    isStaffLoading = true;
-    notifyListeners();
 
-    try {
-      if (pageIndex < staffPages.length) {
-        staffCurrentPageIndex = pageIndex;
-        await _processStaffDocs(staffPages[pageIndex]);
-      } else {
-        while (staffPages.length <= pageIndex && staffLastDocument != null) {
-          await fetchNextStaffPage();
-          if (staffPages.isNotEmpty && staffPages.last.isEmpty) break;
-        }
-
-        if (pageIndex < staffPages.length) {
-          staffCurrentPageIndex = pageIndex;
-          await _processStaffDocs(staffPages[pageIndex]);
-        }
-      }
-    } catch (e) {
-      print("Error paging staff: $e");
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> goToPreviousStaffPageexist() async {
-    if (canGoToPreviousStaffPage()) {
-      await fetchStaffPageAt(staffCurrentPageIndex - 1);
-    }
-  }
-
-  Future<void> goToNextStaffPageexist() async {
-    if (canGoToNextStaffPage()) {
-      await fetchStaffPageAt(staffCurrentPageIndex + 1);
-    }
-  }
-
-// Helper functions to get counts for UI
-  int getStaffRoleCountexist(String role) {
-    return staffRoleCounts[role] ?? 0;
-  }
-
-  int getRegionCountexist(String regionId) {
-    return regionCounts[regionId] ?? 0;
-  }
-
-// Function to handle filter changes
-//   Future<void> onFilterChanged(
-//       {String? newRegionId, String? newStaffRole}) async {
-//     if (newRegionId != null) {
-//       selectedRegionIds = newRegionId;
-//     }
-//     if (newStaffRole != null) {
-//       selectedStaffRole = newStaffRole;
-//     }
-//
-//     // Refresh data with new filters
-//     await fetchStaffDetails(
-//       regionId: selectedRegionIds.isEmpty ? null : selectedRegionIds,
-//       staffRole: selectedStaffRole == 'All' ? null : selectedStaffRole,
-//     );
-//   }
-
-// Your existing _processStaffDocs function remains the same
-//   Future<void> _processStaffDocs(List<DocumentSnapshot> docs) async {
-//     addStaffDetailsList.clear();
-//
-//     for (var element in docs) {
-//       Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-//
-//       List<String> routes = [];
-//       List<String> routeIds = [];
-//
-//       if (map["STAFF_ROUTE"] is List) {
-//         routes = List<String>.from(map["STAFF_ROUTE"]);
-//       } else if (map["STAFF_ROUTE"] != null) {
-//         routes = [map["STAFF_ROUTE"].toString()];
-//       }
-//
-//       if (map["STAFF_ROUTE_ID"] is List) {
-//         routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
-//       } else if (map["STAFF_ROUTE_ID"] != null) {
-//         routeIds = [map["STAFF_ROUTE_ID"].toString()];
-//       }
-//
-//       String addedDate = '';
-//       if (map['ADDED_TIME'] is Timestamp) {
-//         addedDate = DateFormat('dd-MM-yyyy')
-//             .format((map['ADDED_TIME'] as Timestamp).toDate());
-//       }
-//
-//       String vacationFrom = '', vacationTo = '';
-//       if (map['VACATION_FROM'] is Timestamp) {
-//         vacationFrom = DateFormat('dd-MM-yyyy')
-//             .format((map['VACATION_FROM'] as Timestamp).toDate());
-//       }
-//       if (map['VACATION_TO'] is Timestamp) {
-//         vacationTo = DateFormat('dd-MM-yyyy')
-//             .format((map['VACATION_TO'] as Timestamp).toDate());
-//       }
-//
-//       String lat = map['STAFF_LATITUDE']?.toString() ?? '';
-//       String long = map['STAFF_LONGITUDE']?.toString() ?? '';
-//       String phone = map['STAFF_PHONE_NUMBER']?.toString() ?? '';
-//       String emiratesId = map['STAFF_EMIRATES_ID']?.toString() ?? '';
-//
-//       StaffDetailsClass staff = StaffDetailsClass(
-//         map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-//         map['SECTION'] ?? '',
-//         map['TRANSFER_TO_ROUTE_ID'] ?? '',
-//         map["STAFF_JOB_ROLE"] ?? '',
-//         map["STAFF_ID"] ?? '',
-//         map["STAFF_REGION"] ?? '',
-//         map["STAFF_REGION_ID"] ?? '',
-//         map["STAFF_EMPLOYEE_ID"] ?? '',
-//         emiratesId,
-//         map["STAFF_NAME"] ?? '',
-//         map["STAFF_IMAGE_BASE64"] ?? '',
-//         phone,
-//         map["STAFF_WHATSAPP_NUMBER"] ?? '',
-//         lat,
-//         long,
-//         routes,
-//         routeIds,
-//         map["ACTIVE_CUSTOMER"] ?? '',
-//         map['VACATION_STATUS'] ?? '',
-//         addedDate,
-//         vacationFrom,
-//         vacationTo,
-//         isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
-//         map['CREDIT_LIMIT'] ?? 0,
-//       );
-//
-//       addStaffDetailsList.add(staff);
-//     }
-//
-//     filteredStaffList = [...addStaffDetailsList];
-//     notifyListeners();
-//   }
 
   Future<void> downloadFilteredStaffAsExcel() async {
     final excel = Excel.createExcel();
@@ -4719,107 +4517,9 @@ class AdminProvider with ChangeNotifier {
   //   }
   // }
 
-  Future<void> fetchStaffPageAt(int pageIndex) async {
-    if (pageIndex < 0 || pageIndex >= getTotalStaffPages()) {
-      print("Invalid page index: $pageIndex");
-      return;
-    }
 
-    _isLoading = true;
-    isStaffLoading = true;
-    notifyListeners();
 
-    try {
-      if (pageIndex < staffPages.length) {
-        // Page already exists, just navigate to it
-        staffCurrentPageIndex = pageIndex;
-        await _processStaffDocs(staffPages[pageIndex]);
-        print("Navigated to existing page: $pageIndex");
-      } else {
-        // Need to fetch more pages
-        while (staffPages.length <= pageIndex && staffLastDocument != null) {
-          await fetchNextStaffPage();
 
-          // Check if we got empty results (no more pages)
-          if (staffPages.isNotEmpty && staffPages.last.isEmpty) {
-            print("No more pages available");
-            break;
-          }
-        }
-
-        if (pageIndex < staffPages.length) {
-          staffCurrentPageIndex = pageIndex;
-          await _processStaffDocs(staffPages[pageIndex]);
-          print("Fetched and navigated to page: $pageIndex");
-        } else {
-          print("Could not fetch page: $pageIndex");
-        }
-      }
-    } catch (e) {
-      print("Error paging staff: $e");
-    } finally {
-      _isLoading = false;
-      isStaffLoading = false;
-      notifyListeners();
-    }
-  }
-
-// // Fixed next page function
-//   Future<void> goToNextStaffPage() async {
-//     print("Going to next staff page...");
-//     print("Current page: $staffCurrentPageIndex");
-//     print("Can go to next: ${canGoToNextStaffPage()}");
-//
-//     if (canGoToNextStaffPage()) {
-//       await fetchStaffPageAt(staffCurrentPageIndex + 1);
-//     } else {
-//       print("Cannot go to next page");
-//     }
-//   }
-//
-// // Fixed previous page function
-//   Future<void> goToPreviousStaffPage() async {
-//     print("Going to previous staff page...");
-//     print("Current page: $staffCurrentPageIndex");
-//     print("Can go to previous: ${canGoToPreviousStaffPage()}");
-//
-//     if (canGoToPreviousStaffPage()) {
-//       await fetchStaffPageAt(staffCurrentPageIndex - 1);
-//     } else {
-//       print("Cannot go to previous page");
-//     }
-//   }
-//
-// // Fixed helper functions - ensure consistent naming
-//   int getStaffRoleCount(String role) {
-//     return staffRoleCounts[role] ?? 0;
-//   }
-//
-// // FIXED: Use consistent variable name
-//   int getRegionCount(String regionId) {
-//     return regionCount[regionId] ??
-//         0; // Make sure this matches your declaration
-//   }
-//
-// // Add these helper functions for debugging
-//   bool canGoToNextStaffPage() {
-//     // Can go to next if we have more pages cached OR if we might have more data to fetch
-//     return staffCurrentPageIndex < staffPages.length - 1 ||
-//         (staffLastDocument != null &&
-//             staffCurrentPageIndex < getTotalStaffPages() - 1);
-//   }
-//
-//   bool canGoToPreviousStaffPage() {
-//     return staffCurrentPageIndex > 0;
-//   }
-//
-// // Add this method to calculate total pages more accurately
-//   int getTotalStaffPages() {
-//     if (staffDocCount == 0) return 0;
-//     return (staffDocCount / staffPageSize).ceil();
-//   }
-
-// Fixed filter counts fetch - ensure consistent variable names
   Future<void> _fetchAllFilterCounts() async {
     try {
       await _getAvailableFilters();
@@ -5024,106 +4724,10 @@ class AdminProvider with ChangeNotifier {
   // }
   ///
 
-  int getTotalStaffPagesexis() => (staffDocCount / staffPageSize).ceil();
 
-  bool canGoToPreviousStaffPageexist() => staffCurrentPageIndex > 0;
 
-  bool canGoToNextStaffPageexist() =>
-      staffCurrentPageIndex < getTotalStaffPages() - 1;
 
-  // Future<void> goToPreviousStaffPage({String? regionId, String? staffRole}) async {
-  //   if (canGoToPreviousStaffPage()) {
-  //     await fetchStaffPageAt(
-  //       staffCurrentPageIndex - 1,
-  //       regionId: regionId,
-  //       staffRole: staffRole,
-  //     );
-  //   }
-  // }
-  ///
 
-  // Future<void> goToNextStaffPage({String? regionId, String? staffRole}) async {
-  //   if (canGoToNextStaffPage()) {
-  //     await fetchStaffPageAt(
-  //       staffCurrentPageIndex + 1,
-  //       regionId: regionId,
-  //       staffRole: staffRole,
-  //     );
-  //   }
-  // }
-  ///
-  // Future<void> _processStaffDocs(List<DocumentSnapshot> docs) async {
-  //   addStaffDetailsList.clear();
-  //
-  //   for (var element in docs) {
-  //     Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-  //
-  //     List<String> routes = [];
-  //     List<String> routeIds = [];
-  //
-  //     if (map["STAFF_ROUTE"] is List) {
-  //       routes = List<String>.from(map["STAFF_ROUTE"]);
-  //     } else if (map["STAFF_ROUTE"] != null) {
-  //       routes = [map["STAFF_ROUTE"].toString()];
-  //     }
-  //
-  //     if (map["STAFF_ROUTE_ID"] is List) {
-  //       routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
-  //     } else if (map["STAFF_ROUTE_ID"] != null) {
-  //       routeIds = [map["STAFF_ROUTE_ID"].toString()];
-  //     }
-  //
-  //     String addedDate = '';
-  //     if (map['ADDED_TIME'] is Timestamp) {
-  //       addedDate = DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate());
-  //     }
-  //
-  //     String vacationFrom = '', vacationTo = '';
-  //     if (map['VACATION_FROM'] is Timestamp) {
-  //       vacationFrom = DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate());
-  //     }
-  //     if (map['VACATION_TO'] is Timestamp) {
-  //       vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
-  //     }
-  //     String lat = map['STAFF_LATITUDE']?.toString() ?? '';
-  //     String long = map['STAFF_LONGITUDE']?.toString() ?? '';
-  //     String phone = map['STAFF_PHONE_NUMBER']?.toString() ?? '';
-  //     String emiratesId = map['STAFF_EMIRATES_ID']?.toString() ?? '';
-  //     StaffDetailsClass staff = StaffDetailsClass(
-  //       map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-  //       map['SECTION'] ?? '',
-  //       map['TRANSFER_TO_ROUTE_ID'] ?? '',
-  //       map["STAFF_JOB_ROLE"] ?? '',
-  //       map["STAFF_ID"] ?? '',
-  //       map["STAFF_REGION"] ?? '',
-  //       map["STAFF_REGION_ID"] ?? '',
-  //       map["STAFF_EMPLOYEE_ID"] ?? '',
-  //       emiratesId,
-  //       map["STAFF_NAME"] ?? '',
-  //       map["STAFF_IMAGE_BASE64"] ?? '',
-  //       phone,
-  //       map["STAFF_WHATSAPP_NUMBER"] ?? '',
-  //       lat,
-  //       long,
-  //       routes,
-  //       routeIds,
-  //       map["ACTIVE_CUSTOMER"] ?? '',
-  //       map['VACATION_STATUS'] ?? '',
-  //       addedDate,
-  //       vacationFrom,
-  //       vacationTo,
-  //       isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
-  //       map['CREDIT_LIMIT'] ?? 0,
-  //     );
-  //
-  //     addStaffDetailsList.add(staff);
-  //   }
-  //
-  //   filteredStaffList = [...addStaffDetailsList];
-  //   notifyListeners();
-  // }
-  ///
-  // String selectedRegionIds = '';
 
   // Employee Tab...........
   String? _selectedEmployee = "All"; // default
@@ -12488,10 +12092,14 @@ bool productLoading=false;
   int routeCurrentPageIndex = 0;
   DocumentSnapshot? routeLastDocument;
   int _totalRouteDocCount = 0;
-
   int get totalRouteDocCount => _totalRouteDocCount;
   int routeDocCount = 0;
   final int routePageSize = 5;
+
+  void setCurrentPageIndex(int index) {
+    routeCurrentPageIndex = index;
+    notifyListeners();
+  }
   Future<void> fetchAdminRoutes({String? regionId}) async {
     isLoadingRoutes = true;
     notifyListeners();
@@ -12522,15 +12130,16 @@ bool productLoading=false;
         print("✅ Total route count: $_totalRouteDocCount");
       }
 
-      final docs = dataSnap.docs;
-      if (docs.isNotEmpty) {
-        routePages = [docs];
+      final snapshot = await baseQuery.limit(routePageSize).get();
+      if (snapshot.docs.isNotEmpty) {
+        routePages = [snapshot.docs];
         routeCurrentPageIndex = 0;
-        routeLastDocument = docs.last;
+        routeLastDocument = snapshot.docs.last;
 
-        await _processRouteDocs(docs, isFirstPage: true);
+        await _processRouteDocs(snapshot.docs, );
       } else {
         adminViewRoutesList.clear();
+        filteradminViewRoutesList.clear();
       }
     } catch (e, stackTrace) {
       if (kDebugMode) {
@@ -12562,14 +12171,12 @@ bool productLoading=false;
       if (snapshot.docs.isNotEmpty) {
         routePages.add(snapshot.docs);
         routeLastDocument = snapshot.docs.last;
-        if (kDebugMode) {
-          print("Fetched next page: ${snapshot.docs.length} routes");
+        if (routeCurrentPageIndex == routePages.length - 1) {
+          _processRouteDocs(snapshot.docs);
         }
-      } else {
-        if (kDebugMode) {
-          print("️ No more routes found for next page.");
-        }
+
       }
+
     } catch (e, stackTrace) {
       if (kDebugMode) {
         print(" Error fetching next route page: $e");
@@ -12578,24 +12185,15 @@ bool productLoading=false;
       }
     }
   }
-
-
-
-  void setCurrentPageIndex(int index) {
-    routeCurrentPageIndex = index;
-    notifyListeners();
-  }
   Future<void> fetchRoutesAtPage(int pageIndex, {String? regionId}) async {
-    if (pageIndex < 0 || pageIndex >= getTotalPages()) {
+    if (pageIndex < 0 || pageIndex >= (routeDocCount / routePageSize).ceil()) {
       if (kDebugMode) {
         print("️ Invalid page index: $pageIndex");
       }
       return;
     }
 
-    if (routeCurrentPageIndex == pageIndex && adminViewRoutesList.isNotEmpty) {
-      return;
-    }
+
 
     isLoadingRoutes = true;
     notifyListeners();
@@ -12603,23 +12201,21 @@ bool productLoading=false;
     try {
       if (pageIndex < routePages.length) {
         routeCurrentPageIndex = pageIndex;
-        await _processRouteDocs(routePages[pageIndex], isFirstPage: false);
+        await _processRouteDocs(routePages[pageIndex], );
+        isLoadingRoutes = false;
+        notifyListeners();
         return;
       }
-
-      while (routePages.length <= pageIndex && routeLastDocument != null) {
+      for (int i = routePages.length; i <= pageIndex; i++) {
         await fetchNextRoutes(regionId: regionId);
-        if (routePages.isEmpty || routePages.last.isEmpty) break;
       }
+
 
       if (pageIndex < routePages.length) {
         routeCurrentPageIndex = pageIndex;
-        await _processRouteDocs(routePages[pageIndex], isFirstPage: false);
-      } else {
-        if (kDebugMode) {
-          print("Requested page not available yet.");
-        }
+        await _processRouteDocs(routePages[pageIndex],);
       }
+
     } catch (e, stackTrace) {
       if (kDebugMode) {
         print(" Route pagination error: $e");
@@ -12632,142 +12228,13 @@ bool productLoading=false;
     }
   }
 
-  // Future<void> fetchAdminRoutes({String? regionId}) async {
-  //   isLoadingRoutes = true;
-  //   notifyListeners();
-  //
-  //   try {
-  //     // Reset pagination state
-  //     routePages.clear();
-  //     routeCurrentPageIndex = 0;
-  //     routeLastDocument = null;
-  //
-  //     Query baseQuery =
-  //         db.collection('ROUTES').orderBy('ADDED_DATE', descending: true);
-  //
-  //     // Create count query first (without limit)
-  //     Query countQuery = baseQuery;
-  //     if (regionId != null && regionId.isNotEmpty) {
-  //       countQuery = countQuery.where('REGION_ID', isEqualTo: regionId);
-  //     }
-  //
-  //     // Get total count for pagination FIRST
-  //     final countSnap = await countQuery.count().get();
-  //     routeDocCount = countSnap.count ?? 0;
-  //     _totalRouteDocCount = countSnap.count ?? 0;
-  //     print("Total route count: $routeDocCount");
-  //
-  //     // Now add limit for actual data query
-  //     Query dataQuery = countQuery.limit(routePageSize);
-  //
-  //     final snapshot = await dataQuery.get();
-  //     print("First page docs fetched: ${snapshot.docs.length}");
-  //
-  //     if (snapshot.docs.isNotEmpty) {
-  //       routePages = [snapshot.docs];
-  //       routeCurrentPageIndex = 0;
-  //       routeLastDocument = snapshot.docs.last;
-  //       await _processRouteDocs(snapshot.docs, isFirstPage: true);
-  //     } else {
-  //       adminViewRoutesList.clear();
-  //     }
-  //   } catch (e) {
-  //     print("Error fetching initial routes: $e");
-  //   } finally {
-  //     isLoadingRoutes = false;
-  //     notifyListeners();
-  //   }
-  // }
-  //
-  // Future<void> fetchNextRoutes({String? regionId}) async {
-  //   if (routeLastDocument == null) return;
-  //
-  //   try {
-  //     Query baseQuery = db
-  //         .collection('ROUTES')
-  //         .orderBy('ADDED_DATE', descending: true)
-  //         .startAfterDocument(routeLastDocument!)
-  //         .limit(routePageSize);
-  //
-  //     if (regionId != null && regionId.isNotEmpty) {
-  //       baseQuery = baseQuery.where('REGION_ID', isEqualTo: regionId);
-  //     }
-  //
-  //     final snapshot = await baseQuery.get();
-  //
-  //     if (snapshot.docs.isNotEmpty) {
-  //       routePages.add(snapshot.docs);
-  //       routeLastDocument = snapshot.docs.last;
-  //     }
-  //   } catch (e) {
-  //     print("Error fetching next route page: $e");
-  //   }
-  // }
-  //
-  // Future<void> fetchRoutesAtPage(int pageIndex, {String? regionId}) async {
-  //   if (pageIndex < 0 || pageIndex >= getTotalPages()) return;
-  //
-  //   isLoadingRoutes = true;
-  //   notifyListeners();
-  //
-  //   try {
-  //     // If we already have this page cached, use it
-  //     if (pageIndex < routePages.length) {
-  //       routeCurrentPageIndex = pageIndex;
-  //       await _processRouteDocs(routePages[pageIndex], isFirstPage: false);
-  //     } else {
-  //       // Need to fetch more pages
-  //       while (routePages.length <= pageIndex && routeLastDocument != null) {
-  //         await fetchNextRoutes(regionId: regionId);
-  //
-  //         // Break if no more documents
-  //         if (routePages.length > 0 && routePages.last.isEmpty) {
-  //           break;
-  //         }
-  //       }
-  //
-  //       // Now process the requested page if available
-  //       if (pageIndex < routePages.length) {
-  //         routeCurrentPageIndex = pageIndex;
-  //         await _processRouteDocs(routePages[pageIndex], isFirstPage: false);
-  //       }
-  //     }
-  //   } catch (e) {
-  //     print("Route pagination error: $e");
-  //   } finally {
-  //     isLoadingRoutes = false;
-  //     notifyListeners();
-  //   }
-  // }
 
-  int getTotalPages() {
-    return (routeDocCount / routePageSize).ceil();
-  }
 
-// Helper methods for navigation
-  bool canGoToPreviousPage() {
-    return routeCurrentPageIndex > 0;
-  }
 
-  bool canGoToNextPage() {
-    return routeCurrentPageIndex < getTotalPages() - 1;
-  }
 
-  Future<void> goToPreviousPage({String? regionId}) async {
-    if (canGoToPreviousPage()) {
-      await fetchRoutesAtPage(routeCurrentPageIndex - 1, regionId: regionId);
-    }
-  }
 
-  Future<void> goToNextPage({String? regionId}) async {
-    if (canGoToNextPage()) {
-      await fetchRoutesAtPage(routeCurrentPageIndex + 1, regionId: regionId);
-    }
-  }
   Future<void> _processRouteDocs(
-      List<DocumentSnapshot> docs, {
-        bool isFirstPage = false,
-      }) async {
+      List<DocumentSnapshot> docs,) async {
     if (kDebugMode) {
       print("Processing ${docs.length} documents for page display");
     }
