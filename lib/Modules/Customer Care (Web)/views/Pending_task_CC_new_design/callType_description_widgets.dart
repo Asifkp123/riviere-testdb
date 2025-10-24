@@ -2315,23 +2315,23 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   List<Widget> _buildLocationShiftDetails(ActivityModel task) {
     return [
       const SizedBox(height: 16),
-      Row(
+      const Row(
         children: [
-          Expanded(child: _buildDetailItem('Shift Date', _getSafeString(task.shiftedDate))),
-          Expanded(child: _buildDetailItem('New Region', _getSafeString(task.shiftedRegion))),
-          Expanded(child: _buildDetailItem('New Route', _getSafeString(task.shiftedRoute))),
-          Expanded(child: _buildDetailItem('New Building', _getSafeString(task.shiftedBuildingName))),
-          Expanded(child: _buildDetailItem('Shift Status', _getSafeString(task.shiftedStatus))),
+          // Expanded(child: _buildDetailItem('Shift Date', _getSafeString(task.shiftedDate))),
+          // Expanded(child: _buildDetailItem('New Region', _getSafeString(task.shiftedRegion))),
+          // Expanded(child: _buildDetailItem('New Route', _getSafeString(task.shiftedRoute))),
+          // Expanded(child: _buildDetailItem('New Building', _getSafeString(task.shiftedBuildingName))),
+          // Expanded(child: _buildDetailItem('Shift Status', _getSafeString(task.shiftedStatus))),
         ],
       ),
       const SizedBox(height: 16),
-      Row(
+      const Row(
         children: [
-          Expanded(child: _buildDetailItem('New Floor', _getSafeString(task.shiftedFloor))),
-          Expanded(child: _buildDetailItem('New Room', _getSafeString(task.shiftedRoomNo))),
-          Expanded(child: _buildDetailItem('New Street', _getSafeString(task.shiftedStreet))),
-          Expanded(child: _buildDetailItem('New Landmark', _getSafeString(task.shiftedLandmark))),
-          const Expanded(child: SizedBox()),
+          // Expanded(child: _buildDetailItem('New Floor', _getSafeString(task.shiftedFloor))),
+          // Expanded(child: _buildDetailItem('New Room', _getSafeString(task.shiftedRoomNo))),
+          // Expanded(child: _buildDetailItem('New Street', _getSafeString(task.shiftedStreet))),
+          // Expanded(child: _buildDetailItem('New Landmark', _getSafeString(task.shiftedLandmark))),
+          Expanded(child: SizedBox()),
         ],
       ),
     ];
