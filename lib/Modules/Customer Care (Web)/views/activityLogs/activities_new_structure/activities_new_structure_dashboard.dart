@@ -2085,7 +2085,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
   Widget _buildCustomerMessageCard(ActivityModel activity) {
     IconData icon;
     Color iconColor;
-    
+    String? assetIcon;
+
     switch (getActivityType(activity.callType)) {
       case 'Phone Orders':
         icon = Icons.shopping_cart;
@@ -2106,6 +2107,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
       case 'Return Product':
         icon = Icons.inventory_2_outlined;
         iconColor = Colors.green[700]!;
+        break;
+        case 'On Vacation':
+          icon = Icons.beach_access;
+          assetIcon = 'assets/icons/vacation_white.png';
+          iconColor = Colors.yellow[700]!;
         break;
       default:
         icon = Icons.info_outline;
@@ -2128,7 +2134,14 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               color: iconColor.withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(
+            child: assetIcon != null
+                ? Image.asset(
+              assetIcon,
+              width: 20,
+              height: 20,
+              color: iconColor,
+            )
+                : Icon(
               icon,
               color: iconColor,
               size: 20,
@@ -2179,11 +2192,52 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         return _buildReturnProductDetailsCard(activity);
       case 'Service Request':
         return _buildServiceRequestDetailsCard(activity);
+      case 'On Vacation ':
+        return _buildOnVacation(activity);
       default:
         return _buildGenericDetailsCard(activity);
     }
   }
-
+  Widget _buildOnVacation(ActivityModel activity) {
+    return Container(
+      padding: const EdgeInsets.only(bottom: 16),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey, width: 0.2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Activity Details',
+            style: GoogleFonts.poppins(
+              color:black1111,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Vacation Start Date', activity.vacationFromDate)),
+              Expanded(child: _buildDetailItem('Vacation End Date', activity.vacationToDate)),
+              Expanded(child: _buildDetailItem('Next Delivery Date', activity.customerNextDeliveryDate)),
+              Expanded(child: _buildDetailItem('Added By', activity.agentName)),
+              // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+            ],
+          ),
+          // const SizedBox(height: 12),
+          // Row(
+          //   children: [
+          //     Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
+          //     Expanded(child: _buildDetailItem('Added By', activity.agentName)),
+          //   ],
+          // ),
+        ],
+      ),
+    );
+  }
   Widget _buildPhoneOrderDetailsCard(ActivityModel activity) {
     return Container(
       padding: const EdgeInsets.only(bottom: 16),
@@ -2271,7 +2325,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _buildDetailItem('Status', activity.phoneOrderDeliveryStatus)),
+              Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
               Expanded(child: _buildDetailItem('Payment Status', activity.phoneOrderTransactionStatus)),
             ],
           ),
@@ -2505,17 +2559,20 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(child: _buildDetailItem('Call Type', getActivityType(activity.callType))),
+              Expanded(child: _buildDetailItem('Vacation Start Date', activity.vacationFromDate)),
+              Expanded(child: _buildDetailItem('Vacation End Date', activity.vacationToDate)),
+              Expanded(child: _buildDetailItem('Next Delivery Date', activity.customerNextDeliveryDate)),
+              Expanded(child: _buildDetailItem('Added By', activity.agentName)),
               // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
-              Expanded(child: _buildDetailItem('Added By', activity.agentName)),
-            ],
-          ),
+          // const SizedBox(height: 12),
+          // Row(
+          //   children: [
+          //     Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
+          //     Expanded(child: _buildDetailItem('Added By', activity.agentName)),
+          //   ],
+          // ),
         ],
       ),
     );

@@ -8,6 +8,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBarItem.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -597,6 +598,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
+    final reportsPro = Provider.of<ReportsProvider>(context, listen: false);
     final custCare =
         Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
@@ -766,7 +768,10 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'Coupon Customers Report',
               selected: sidebarProvider.selectedReportIndex == 12,
-              onTap: () => sidebarProvider.setSelectedReportIndex(12),
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(12);
+                reportsPro.refreshCouponCustomerReport(adminPro);
+              }
             ),
             ReportSidebarItemForAdmin(
               label: 'Coupon Redemption Report',

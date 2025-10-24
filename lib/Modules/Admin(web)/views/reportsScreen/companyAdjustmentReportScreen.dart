@@ -284,7 +284,9 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                                 adminPro.refreshMissingAdjustmentReport(value);
                               }),
                               sizedBoxWT12,
-                              ExcelDownloadButton(onTap: () {}),
+                              ExcelDownloadButton(onTap: () {
+                                adminPro.downloadFilteredMissingAdjustmentAsExcelWeb(adminPro.filterMissingAdjustmentList, adminPro.fromDate, adminPro.toDate);
+                              }),
                             ],
                           ),
                         ],
@@ -303,10 +305,10 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              Consumer<AdminProvider>(builder: (context, va, child) {
+              Consumer<ReportsProvider>(builder: (context, va, child) {
                 return Padding(
                     padding: const EdgeInsets.all(16),
-                    child: va.isLoadingCustomers
+                    child: va.isLoadingCouponCustomer
                         ? const SizedBox(
                       width: 24,
                       height: 24,

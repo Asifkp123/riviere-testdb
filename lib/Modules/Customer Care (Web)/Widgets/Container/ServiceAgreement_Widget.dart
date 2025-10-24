@@ -27,6 +27,8 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
   void initState() {
     super.initState();
     if(widget.customerId != null && widget.customerId.isNotEmpty){
+      print(widget.customerId);
+      print("widget.customerId");
       WidgetsBinding.instance.addPostFrameCallback((_) {
         context
             .read<CustomerCareWebProvider>()
@@ -34,6 +36,20 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
       });
     }
 
+  }
+
+  @override
+  void didUpdateWidget(ServiceAgreementWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Check if customerId has changed
+    if (oldWidget.customerId != widget.customerId) {
+      print("Customer ID changed from ${oldWidget.customerId} to ${widget.customerId}");
+      if(widget.customerId != null && widget.customerId.isNotEmpty){
+        context
+            .read<CustomerCareWebProvider>()
+            .loadCustomerAgreements(widget.customerId);
+      }
+    }
   }
 
   Color _getAgreementTypeColor(String type) {

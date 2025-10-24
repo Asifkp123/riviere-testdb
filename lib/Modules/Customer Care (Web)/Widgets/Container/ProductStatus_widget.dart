@@ -19,6 +19,8 @@ class ProductStatus_widget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(custId);
+    print("custIdcustId");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer2<CustomerCareWebMainProvider,ActivityLogsProvider>(

@@ -532,6 +532,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                     );
                   },
                 ),
+                const SizedBox(width: 20,),
                 Expanded(
                   flex: 1,
                   child: Selector<ServiceAgreementProvider,
@@ -570,8 +571,9 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                                 padding:
                                 const EdgeInsets.symmetric(vertical: 10),
                                 decoration: BoxDecoration(
-                                  color:
-                                  isFilterActive ? blue3F9D : clr818181,
+                                  // color: isFilterActive ? blue3F9D : clr818181,
+                                  color: servicePro.isAgreementFilterBool?blue3F9D:Colors.grey,
+
                                   borderRadius: BorderRadius.circular(27),
                                 ),
                                 alignment: Alignment.center,

@@ -716,6 +716,9 @@ class ServiceAgreementProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  bool isServiceAgreementFilterApplied=false;
+
   Future<void> applyInitialPendingFilter(
       String callType, String fromWhere, BuildContext context) async {
     print("callType: $callType");

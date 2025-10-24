@@ -3187,6 +3187,7 @@ notifyAgreementPdf(bool value){
          double grandTotalAmount = salesDetailsGrandTotal;
          await db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
            "PHONE_ORDER_STATUS":"COMPLETED",
+           "PHONE_ORDER_PAYMENT_STATUS":"COMPLETED",
            "COMPLETED_BY_DATE":DateTime.now(),
            "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
            "COMPLETED_BY_ID":userData["userId"] ?? "",
@@ -3197,6 +3198,7 @@ notifyAgreementPdf(bool value){
          },SetOptions(merge: true));
          await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set({
            "PHONE_ORDER_STATUS":"COMPLETED",
+           "PHONE_ORDER_PAYMENT_STATUS":"COMPLETED",
            "COMPLETED_BY_DATE":DateTime.now(),
            "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
            "COMPLETED_BY_ID":userData["userId"] ?? "",
@@ -3208,6 +3210,7 @@ notifyAgreementPdf(bool value){
 
          await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set({
            "PHONE_ORDER_STATUS":"COMPLETED",
+           "PHONE_ORDER_PAYMENT_STATUS":"COMPLETED",
            "COMPLETED_BY_DATE":DateTime.now(),
            "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
            "COMPLETED_BY_ID":userData["userId"] ?? "",

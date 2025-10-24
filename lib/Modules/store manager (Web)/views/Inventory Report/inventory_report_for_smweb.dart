@@ -252,7 +252,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
       // print('Debug: Assigned serial number ${i + 1} to DocIndex: ${uniqueDocIndexes[i]}');
     }
 
-    // Debug: Serial number mapping
     // print('Debug: Final DocIndex to Serial Number mapping:');
     docIndexToSerialNumber.forEach((key, value) {
       // print('Debug: DocIndex "$key" -> Serial Number: $value');
