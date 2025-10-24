@@ -1143,7 +1143,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   focusNode:
                                       _customerFormData.buildingLocationFocus,
                                   nextFocus: _customerFormData.streetNameFocus,
-                                  isRequired: true,
+                                  isRequired: false,
                                   onTap: () async {
                                     await mapPro.clearMapControllers();
                                     callNext(

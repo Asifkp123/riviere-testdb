@@ -958,6 +958,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           value. fetchFiveGallonBottlePrice(value.regionList.first.regionName);
                                           value. fetchBottlePriceCalculation("0");
                                           adPro.getSuppliers();
+                                          value.getCoupenProducts(region);
 
                                           adPro.currentSupplierController.clear();
                                           callNext(

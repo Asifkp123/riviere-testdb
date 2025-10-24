@@ -2194,6 +2194,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         return _buildServiceRequestDetailsCard(activity);
       case 'On Vacation ':
         return _buildOnVacation(activity);
+        case 'New Connection':
+        return _buildNewConnection(activity);
       default:
         return _buildGenericDetailsCard(activity);
     }
@@ -2224,6 +2226,46 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(child: _buildDetailItem('Vacation End Date', activity.vacationToDate)),
               Expanded(child: _buildDetailItem('Next Delivery Date', activity.customerNextDeliveryDate)),
               Expanded(child: _buildDetailItem('Added By', activity.agentName)),
+              // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+            ],
+          ),
+          // const SizedBox(height: 12),
+          // Row(
+          //   children: [
+          //     Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
+          //     Expanded(child: _buildDetailItem('Added By', activity.agentName)),
+          //   ],
+          // ),
+        ],
+      ),
+    );
+  }
+  Widget _buildNewConnection(ActivityModel activity) {
+    return Container(
+      padding: const EdgeInsets.only(bottom: 16),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey, width: 0.2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Activity Details',
+            style: GoogleFonts.poppins(
+              color:black1111,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Vasdsada', activity.vacationFromDate)),
+              Expanded(child: _buildDetailItem('Vacasdasd', activity.vacationToDate)),
+              Expanded(child: _buildDetailItem('Nesda', activity.customerNextDeliveryDate)),
+              Expanded(child: _buildDetailItem('Added asdadsaBy', activity.agentName)),
               // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
           ),
