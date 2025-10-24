@@ -224,7 +224,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                                               onTap: () async {
                                                 value.clearRoutePagination();
                                                 value.setSelectedLocRegions(item.regionName, context);
-                                                await value.fetchAdminRoutes(regionId: item.regionID);
+                                                await value.fetchAdminRoutes();
                                               },
                                               child: Container(
                                                 height: 41,
@@ -446,7 +446,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                                   child: ElevatedButton(
                                     onPressed: va.isLoadingRoutes || va.routeCurrentPageIndex <= 0
                                         ? null
-                                        : () => va.fetchRoutesAtPage(va.routeCurrentPageIndex - 1,regionId: va.selectedRegions),
+                                        : () => va.fetchRoutesAtPage(va.routeCurrentPageIndex - 1),
                                     style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
                                     child: Icon(
                                       Icons.arrow_back_ios_new_rounded,
@@ -470,7 +470,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                                     children: [
                                       for (int i = startPage; i <= endPage; i++)
                                         InkWell(
-                                          onTap: () => va.fetchRoutesAtPage(i - 1,regionId: va.selectedRegions),
+                                          onTap: () => va.fetchRoutesAtPage(i - 1,),
                                           child: Container(
                                             margin: EdgeInsets.symmetric(horizontal: width / 350),
                                             padding: EdgeInsets.all(width / 220),
@@ -504,7 +504,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                                     onPressed: va.isLoadingRoutes ||
                                         (va.routeCurrentPageIndex + 1) >= totalPages
                                         ? null
-                                        : () => va.fetchRoutesAtPage(va.routeCurrentPageIndex + 1,regionId: va.selectedRegions),
+                                        : () => va.fetchRoutesAtPage(va.routeCurrentPageIndex + 1),
                                     style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
                                     child: Icon(
                                       Icons.arrow_forward_ios_rounded,
@@ -590,7 +590,7 @@ Widget abuDhabiContent(BuildContext context, String addedBy) {
               // provider.fetchServiceAgreementsForSalesManager(routeData.regionName, routeData.routeNo, firstDate, endDate);
               // provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
               // adminProvider.getbuildingsnames(routeData.routeNo, routeData.regionID);
-              // provider.showRouteScreen(routeData);
+              provider.showRouteScreen(routeData);
             },
             child: Container(
               decoration: BoxDecoration(
