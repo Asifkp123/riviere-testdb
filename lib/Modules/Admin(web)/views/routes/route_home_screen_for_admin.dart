@@ -563,10 +563,18 @@ Widget abuDhabiContent(BuildContext context, String addedBy) {
 
           return InkWell(
             onTap: () async {
-              // provider.fetchServiceAgreementsForSalesManager(routeData.regionName, routeData.routeNo, firstDate, endDate);
-              // provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
-              // adminProvider.getbuildingsnames(routeData.routeNo, routeData.regionID);
+              provider.fetchServiceAgreementsForSalesManager(routeData.regionName, routeData.routeNo, firstDate, endDate);
+              provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
+              value.getbuildingsnames(routeData.routeNo, routeData.regionID);
               provider.showRouteScreen(routeData);
+              value.getBuildingDetailsRoutes(
+                  provider.selectedRoute!.routeNo);
+              value.fetchStaffData(
+                provider.selectedRoute!.regionID,
+                provider.selectedRoute!.routeNo,
+              );
+              value.selectedFromDateMA!= DateTime.now();
+              value.selectedToDateMA!= DateTime.now();
             },
             child: Container(
               decoration: BoxDecoration(
