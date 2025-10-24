@@ -155,12 +155,12 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         }
         if (sidebarProvider.showRouteDetail == true) {
           print(' RFJIROFJROFRF ');
-          adminProvider.getBuildingDetailsRoutes(
-              sidebarProvider.selectedRoute!.routeNo);
-          adminProvider.fetchStaffData(
-            sidebarProvider.selectedRoute!.regionID,
-            sidebarProvider.selectedRoute!.routeNo,
-          );
+          // adminProvider.getBuildingDetailsRoutes(
+          //     sidebarProvider.selectedRoute!.routeNo);
+          // adminProvider.fetchStaffData(
+          //   sidebarProvider.selectedRoute!.regionID,
+          //   sidebarProvider.selectedRoute!.routeNo,
+          // );
           return RouteDetailScreenForAdmin(
             addedByName: widget.addedByName,
             addedById: widget.addedById,
