@@ -3973,8 +3973,7 @@ class AdminProvider with ChangeNotifier {
       countQuery = _applyFilters(countQuery);
 
       // get total count for filtered results ✅
-      final snapshotCount =
-          await countQuery.count().get(source: AggregateSource.server);
+      final snapshotCount = await countQuery.count().get(source: AggregateSource.server);
       staffDocCount = snapshotCount.count!;
 
       // first page
@@ -12100,100 +12099,84 @@ bool productLoading=false;
     routeCurrentPageIndex = index;
     notifyListeners();
   }
-  Future<void> fetchAdminRoutes({String? regionId}) async {
+  Future<void> fetchAdminRoutes() async {
     isLoadingRoutes = true;
     notifyListeners();
 
     try {
+      // Reset pagination
       routePages.clear();
       routeCurrentPageIndex = 0;
       routeLastDocument = null;
 
-      final baseCollection = db.collection('ROUTES');
+      Query baseQuery = db.collection("ROUTES").orderBy("ADDED_DATE", descending: true);
 
-      Query baseQuery = baseCollection.orderBy('ADDED_DATE', descending: true);
-      if (regionId != null && regionId.isNotEmpty) {
-        baseQuery = baseQuery.where('REGION_ID', isEqualTo: regionId);
-      }
+      baseQuery = _applyRouteFilters(baseQuery);
 
-      final results = await Future.wait([
-        baseQuery.count().get(),
-        baseQuery.limit(routePageSize).get(),
-      ]);
-
-      final countSnap = results[0] as AggregateQuerySnapshot;
-      final dataSnap = results[1] as QuerySnapshot;
-
-      _totalRouteDocCount = countSnap.count ?? 0;
+      Query countSnap =  db.collection("ROUTES");
+      countSnap = _applyRouteFilters(countSnap);
+      final snapshotCount = await countSnap.count().get(source: AggregateSource.server);
+      _totalRouteDocCount = snapshotCount.count!;
       routeDocCount = _totalRouteDocCount;
-      if (kDebugMode) {
-        print("✅ Total route count: $_totalRouteDocCount");
-      }
 
+      if (kDebugMode) print("✅ Total route count: $_totalRouteDocCount");
+
+      // Fetch first page
       final snapshot = await baseQuery.limit(routePageSize).get();
+
       if (snapshot.docs.isNotEmpty) {
         routePages = [snapshot.docs];
         routeCurrentPageIndex = 0;
         routeLastDocument = snapshot.docs.last;
-
-        await _processRouteDocs(snapshot.docs, );
+        await _processRouteDocs(snapshot.docs);
       } else {
         adminViewRoutesList.clear();
         filteradminViewRoutesList.clear();
       }
-    } catch (e, stackTrace) {
-      if (kDebugMode) {
-        print(" Error fetching initial routes: $e");
-        print(stackTrace);
-
-      }
+    } catch (e, st) {
+      debugPrint("❌ Error fetching routes: $e\n$st");
     } finally {
       isLoadingRoutes = false;
       notifyListeners();
     }
   }
+
+  /// Fetch next page
   Future<void> fetchNextRoutes({String? regionId}) async {
     if (routeLastDocument == null) return;
 
     try {
       Query query = db
-          .collection('ROUTES')
-          .orderBy('ADDED_DATE', descending: true)
+          .collection("ROUTES")
+          .orderBy("ADDED_DATE", descending: true)
           .startAfterDocument(routeLastDocument!)
           .limit(routePageSize);
 
-      if (regionId != null && regionId.isNotEmpty) {
-        query = query.where('REGION_ID', isEqualTo: regionId);
-      }
+      query = _applyRouteFilters(query);
+
 
       final snapshot = await query.get();
 
       if (snapshot.docs.isNotEmpty) {
         routePages.add(snapshot.docs);
         routeLastDocument = snapshot.docs.last;
+
+        // Only process if we are viewing this new page
         if (routeCurrentPageIndex == routePages.length - 1) {
-          _processRouteDocs(snapshot.docs);
+          await _processRouteDocs(snapshot.docs);
         }
-
       }
-
-    } catch (e, stackTrace) {
-      if (kDebugMode) {
-        print(" Error fetching next route page: $e");
-        print(stackTrace);
-
-      }
+    } catch (e, st) {
+      debugPrint("❌ Error fetching next route page: $e\n$st");
     }
   }
-  Future<void> fetchRoutesAtPage(int pageIndex, {String? regionId}) async {
+
+  /// Navigate to specific page
+  Future<void> fetchRoutesAtPage(int pageIndex,) async {
     if (pageIndex < 0 || pageIndex >= (routeDocCount / routePageSize).ceil()) {
-      if (kDebugMode) {
-        print("️ Invalid page index: $pageIndex");
-      }
+      debugPrint("⚠️ Invalid route page index: $pageIndex");
       return;
     }
-
-
 
     isLoadingRoutes = true;
     notifyListeners();
@@ -12201,50 +12184,55 @@ bool productLoading=false;
     try {
       if (pageIndex < routePages.length) {
         routeCurrentPageIndex = pageIndex;
-        await _processRouteDocs(routePages[pageIndex], );
-        isLoadingRoutes = false;
+        await _processRouteDocs(routePages[pageIndex]);
+        isLoadingRoutes = true;
         notifyListeners();
+
         return;
       }
-      for (int i = routePages.length; i <= pageIndex; i++) {
-        await fetchNextRoutes(regionId: regionId);
-      }
 
+      for (int i = routePages.length; i <= pageIndex; i++) {
+        await fetchNextRoutes();
+      }
 
       if (pageIndex < routePages.length) {
         routeCurrentPageIndex = pageIndex;
-        await _processRouteDocs(routePages[pageIndex],);
+        await _processRouteDocs(routePages[pageIndex]);
       }
-
-    } catch (e, stackTrace) {
-      if (kDebugMode) {
-        print(" Route pagination error: $e");
-        print(stackTrace);
-
-      }
+    } catch (e, st) {
+      debugPrint("❌ Error paginating routes: $e\n$st");
     } finally {
       isLoadingRoutes = false;
       notifyListeners();
     }
   }
+  Query _applyRouteFilters(Query query) {
+    if (_selectedRegions != 'All' && _selectedRegions!.isNotEmpty) {
+      query = query.where("REGION_ID", isEqualTo: _selectedRegions);
+    }
 
+    // // Search filter (optional)
+    // final searchText = searchStaffController.text.toLowerCase().trim();
+    // if (searchText.isNotEmpty) {
+    //   print(
+    //     'Applying search filter: SEARCHABLE_FIELD arrayContains "$searchText"',
+    //   );
+    //   query = query.where("SEARCHABLE_FIELD", arrayContains: searchText);
+    // } else {
+    //   print('No search filter applied');
+    // }
 
-
-
-
-
-  Future<void> _processRouteDocs(
-      List<DocumentSnapshot> docs,) async {
+    return query;
+  }
+  /// Process route documents
+  Future<void> _processRouteDocs(List<DocumentSnapshot> docs) async {
     if (kDebugMode) {
-      print("Processing ${docs.length} documents for page display");
+      print("📦 Processing ${docs.length} route documents...");
     }
 
     adminViewRoutesList.clear();
 
     if (docs.isEmpty) {
-      if (kDebugMode) {
-        print("No documents to process");
-      }
       filteradminViewRoutesList.clear();
       notifyListeners();
       return;
@@ -12292,18 +12280,12 @@ bool productLoading=false;
       filteradminViewRoutesList = List.from(adminViewRoutesList);
 
       if (kDebugMode) {
-        print("✅ Final adminViewRoutesList length: ${adminViewRoutesList.length}");
-        print("✅ Final filteradminViewRoutesList length: ${filteradminViewRoutesList.length}");
-
+        print("✅ adminViewRoutesList: ${adminViewRoutesList.length}");
       }
 
       notifyListeners();
-    } catch (e, stackTrace) {
-      if (kDebugMode) {
-        print(" Error processing route documents: $e");
-        print(stackTrace);
-
-      }
+    } catch (e, st) {
+      debugPrint("❌ Error processing route docs: $e\n$st");
     }
   }
 
