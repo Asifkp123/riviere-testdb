@@ -1686,6 +1686,96 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                         ),
                       ],
                     ),
+                    Text(
+                      "Delivery Day",
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF545454),
+                        height: 0,
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Container(
+                          height: 50,
+                          width: 495,
+                          margin: const EdgeInsets.symmetric(vertical: 15),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: InkWell(
+                            onTap: () async {
+                              final selectedDay = await showDialog<String>(
+                                context: context,
+                                builder: (context) {
+                                  return AlertDialog(
+                                    title: const Text("Select Delivery Day"),
+                                    content: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        for (final day in [
+                                          "Monday",
+                                          "Tuesday",
+                                          "Wednesday",
+                                          "Thursday",
+                                          "Friday",
+                                          "Saturday",
+                                          "Sunday",
+                                        ])
+                                          ListTile(
+                                            title: Text(day),
+                                            onTap: () => Navigator.pop(context, day),
+                                          ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              );
+
+                              if (selectedDay != null) {
+                                final provider = Provider.of<CustomerCareWebMainProvider>(
+                                  context,
+                                  listen: false,
+                                );
+                                provider.setDeliveryDay(selectedDay);
+                              }
+                            },
+                            child: Center(
+                              child: Consumer<CustomerCareWebMainProvider>(
+                                builder: (context, provider, _) {
+                                  return Text(
+                                    provider.selectedDeliveryDay ?? "Select Delivery Day",
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.black,
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        SizedBox(
+                          width: 495,
+                          child: Expanded(
+                            child: _buildFormField(
+                              controller: log.landMarkController,
+                              // _customerFormData.streetNameController,
+                              label: "Landmark",
+                              hint: "Enter Landmark",
+                              focusNode: _customerFormData.landMarkFocusNew,
+                              nextFocus: _customerFormData.mainRoadFocus,
+                            ),
+                          ),
+                        ),
+
+                      ],
+                    ),
 
                     Text_Widget(
                       text: "Current Supplier",

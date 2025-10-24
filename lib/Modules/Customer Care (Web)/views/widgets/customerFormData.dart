@@ -41,6 +41,7 @@ class CustomerFormData {
   final FocusNode whatsappNumberFocus = FocusNode();
   final FocusNode emailFocus = FocusNode();
   final FocusNode streetNameFocus = FocusNode();
+  final FocusNode landMarkFocusNew = FocusNode();
   final FocusNode landmarkFocus = FocusNode();
   final FocusNode buildingNameFocus = FocusNode();
   final FocusNode buildingNumberFocus = FocusNode();
