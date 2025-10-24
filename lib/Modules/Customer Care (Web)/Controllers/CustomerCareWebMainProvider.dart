@@ -358,6 +358,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void clearSelectedImage() {
     selectedServiceImage = null;
+    selectedReturnProductImage = null;
     notifyListeners();
   }
 
@@ -1094,12 +1095,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController mobileNumberController = TextEditingController();
   TextEditingController whatsAppNumberController = TextEditingController();
   TextEditingController streetNameController = TextEditingController();
+  TextEditingController landMarkController = TextEditingController();
   TextEditingController currentWeeklyConsumptionAmountController =
       TextEditingController();
   TextEditingController mainRoadController = TextEditingController();
   TextEditingController weeklyConsumptionController = TextEditingController();
   TextEditingController bottlePriceController = TextEditingController();
-  TextEditingController landMarkController = TextEditingController();
   TextEditingController noOfDispenserController = TextEditingController();
   TextEditingController emailController = TextEditingController();
   TextEditingController remarkController = TextEditingController();
@@ -3274,11 +3275,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //   }
 //
 
+
+  String? get deliveryDay => selectedDeliveryDay;
+
+  void setDeliveryDay(String day) {
+    _selectedDeliveryDay = day;
+    notifyListeners();
+  }
+
   Future<void> addNewCustomerForCC(
       BuildContext context,
       String? connectionAddedBy,
       String fromWhere,
-      List<ExistingProductModel> existingAccessoriesList) async {
+      List<ExistingProductModel> existingAccessoriesList)
+  async {
     print("Starting addNewCustomerForCC $connectionAddedBy");
     print(
         "customerMobileNumbers.isNotEmpty?customerMobileNumbers[0]:mobileNumberController.text.trim();");
@@ -3315,14 +3325,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       print("askmndkjansdkndjkwjndsnass");
       DateTime now = DateTime.now();
-
+      String formattedTime = DateFormat('h:mm a').format(now);
       print(selectedExecutive.map((e) => e.agentID));
       print("selectedExecutive.map((e) => e.agentID)");
       // 'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
 
       map["CUSTOMER_ID"] = id;
       map["SELECTED_CHANNEL"] = selectedActionLabel;
-
+      map["TIME"] = formattedTime;
     map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE"] =now;
@@ -3467,8 +3477,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         WriteBatch batch = db.batch();
         batch.set(
-          db.collection("CUSTOMERS").doc(connectionAddedBy),
-          {
+          db.collection("CUSTOMERS").doc(connectionAddedBy), {
             "CONNECTION_IDS": FieldValue.arrayUnion([id])
           },
           SetOptions(merge: true),
@@ -3488,10 +3497,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (designationID == selectedJobRoll.jobRollID) {
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
           print(id);
-          await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
         } else {
           print("Added to CUSTOMER_CARE_LOGS");
           await db
@@ -3534,7 +3540,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["NUMBER_OF_BOTTLES"] =
               int.tryParse(customerfocController.text.trim()) ?? 0;
         }
-      } else if (selectedIndex == 1) {
+      }
+      else if (selectedIndex == 1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
@@ -3611,7 +3618,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "DEPOSIT_PRICE": fiveGallonBottlePrice ?? 0.0,
           "FACILITY_PRICE": waterPrice ?? 0.0,
         };
-      } else if (selectedIndex == -1) {
+      }
+      else if (selectedIndex == -1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "NEW_CONNECTION";
@@ -3639,7 +3647,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           };
           plan = 'Sale';
         }
-        print("minidispensor");
+        print("minidispensor11111111111111111111");
         if (miniDispenserFacilityController.text.trim().isNotEmpty) {
           final qty =
               int.tryParse(miniDispenserFacilityController.text.trim()) ?? 0;
@@ -3706,14 +3714,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       if (selectedIndex == 0) {
-        await db
-            .collection("ENQUIRIES")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
-        await db
-            .collection("FOC_REQUESTS")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
+        await db.collection("ENQUIRIES").doc(id).set(map, SetOptions(merge: true));
+        await db.collection("FOC_REQUESTS").doc(id).set(map, SetOptions(merge: true));
       } else {
         await db
             .collection("CUSTOMERS")
@@ -3723,36 +3725,30 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("jobroll");
       print("selectedIndexselectedIndex");
       print(selectedIndex);
+      print("designationID: $designationID");
+      print("selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
       if (selectedIndex == 0) {
         if (designationID == selectedJobRoll.jobRollID) {
+          print("designationID == selectedJobRoll.jobRollID");
+          print("designationID: $designationID");
+          print("selectedJobRoll.jobRollID: ${selectedJobRoll.jobRollID}");
           print("Added to CUSTOMER_CARE_PENDING_TASKS");
-          await db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
         } else {
           print("Added to CUSTOMER_CARE_LOGS.............");
           print("Added to CUSTOMER_CARE_LOGS");
           // map["CUSTOMER_ID"] = connectionAddedBy;
           map["ROUTE"] = _selectedRoutes ?? "";
-          await db
-              .collection("CUSTOMER_CARE_LOGS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
 
-          db
-              .collection("CUSTOMER_LOGS")
-              .doc(id)
-              .set(map, SetOptions(merge: true));
+          db.collection("CUSTOMER_LOGS").doc(id).set(map, SetOptions(merge: true));
           pro.fetchLastThreeActivityLogs(connectionAddedBy!);
         }
-      } else {
+      }
+      else {
         map["CUSTOMER_ID"] = connectionAddedBy;
         map["ROUTE"] = _selectedRoutes ?? "";
-        await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(id)
-            .set(map, SetOptions(merge: true));
+        await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
       }
 
       db.collection("CUSTOMER_LOGS").doc(id).set(map, SetOptions(merge: true));
@@ -4103,7 +4099,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "DEPOSIT_PRICE": fiveGallonBottlePrice ?? 0.0,
           "FACILITY_PRICE": waterPrice ?? 0.0,
         };
-      } else if (selectedIndex == -1) {
+      }
+      else if (selectedIndex == -1) {
+        print("selectedIndexis -1................");
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "NEW_CONNECTION";
@@ -4402,7 +4400,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _selectedLocations = "";
     _selectedBuildingName = "";
     _buildingId = "";
-
     // Reset checkboxes
 
     // _isDoNotDistrub = false;
@@ -11648,6 +11645,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'REGION_ID': customerData['REGION_ID'] ?? '',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
+        'LOCATION': customerData['LOCATION'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'ADDED_BY_ID': forwardedById,
         'ADDED_BY_DESIGNATION': designationID,
@@ -15743,6 +15742,8 @@ bool  _isShiftLocationLoading = false;
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
       'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0,
+      'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? 0,
+      'LAND_MARK': customerData['LAND_MARK'] ?? 0,
       'ADDED_BY_NAME': forwardedByName,
       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
