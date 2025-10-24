@@ -2192,7 +2192,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
       case 'Return Product':
         return _buildReturnProductDetailsCard(activity);
       case 'Service Request':
-        return _buildServiceRequestDetailsCard(activity);
+        return _buildServiceRequestDetailsCard(activity, context);
       case 'On Vacation ':
         return _buildOnVacation(activity);
       default:
@@ -2534,7 +2534,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     );
   }
 
-  Widget _buildServiceRequestDetailsCard(ActivityModel activity) {
+  Widget _buildServiceRequestDetailsCard(ActivityModel activity, BuildContext context) {
     return Container(
       padding: const EdgeInsets.only(bottom: 16),
       decoration: const BoxDecoration(
@@ -2554,19 +2554,88 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          
+          // First Row: Complaint Category, Added Agent, Assigned to, View Image
           Row(
             children: [
-              Expanded(child: _buildDetailItem('Issue', activity.mainIssue)),
-              // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+              Expanded(child: _buildDetailItem('Complaint Category', activity.mainIssue)),
+              Expanded(child: _buildDetailItem('Added Agent', activity.agentName)),
+              Expanded(child: _buildDetailItem('Assigned to', activity.assignedTo)),
+              // View Image Button
+              if (activity.photo != null)
+                Expanded(
+                  child: InkWell(
+                    onTap: () => _showImageViewer(context, activity.photo!, activity.id),
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                        color: Color(0xffDBF3FF)
+                      ),
+                      width: 181,
+                      height: 41,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.image,
+                            color: Color(0xff2C3F9D),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'View Image',
+                            style: GoogleFonts.poppins(
+                              color: const Color(0xff2C3F9D),
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Expanded(child: _buildDetailItem('Image', 'No image')),
             ],
           ),
-          const SizedBox(height: 12),
-          Row(
+          const SizedBox(height: 16),
+          
+          // Complaint Brief Section (full width)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
-              Expanded(child: _buildDetailItem('Attending By', activity.attentingBy)),
+              Text(
+                'Complaint Brief',
+                style: GoogleFonts.poppins(
+                  color: black5454,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                activity.complaintBrief.isNotEmpty
+                    ? activity.complaintBrief
+                    : 'No complaint brief available',
+                style: GoogleFonts.poppins(
+                  color: black1111,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
             ],
           ),
+          const SizedBox(height: 16),
+          
+          // // Second Row: Attending By
+          // Row(
+          //   children: [
+          //     Expanded(child: _buildDetailItem('Attending By', activity.attentingBy)),
+          //     const Expanded(child: SizedBox()),
+          //     const Expanded(child: SizedBox()),
+          //     const Expanded(child: SizedBox()),
+          //   ],
+          // ),
         ],
       ),
     );
@@ -2662,8 +2731,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(
               child: _buildDetailItem(
-                'Delivery Date',
-                _formatDateSafely(activity.phoneOrderDeliveryDate),
+                'Delivery Day',
+                _formatDateSafely(activity.customerDeliveryDay),
               ),
             ),
 
@@ -2834,3 +2903,4 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     );
   }
 }
+

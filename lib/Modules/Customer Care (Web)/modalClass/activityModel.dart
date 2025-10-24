@@ -681,7 +681,7 @@ class ActivityModel {
       formattedTime,
       map["BUILDING_NAME"]?.toString() ?? "-",
       map["CUSTOMER_CATEGORY"]?.toString() ?? "-",
-      map["DELIVARY_DAY"]?.toString() ?? "-",
+      map["DELIVERY_DAY"]?.toString() ?? "-",
       map["FLOOR"]?.toString() ?? "-",
       map["ROOM_NUMBER"]?.toString() ?? "-",
       formattedVacationFromDate,
