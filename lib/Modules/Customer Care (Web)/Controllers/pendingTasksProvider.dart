@@ -2604,6 +2604,9 @@ print("pro.selectedComplaintType");
         returnDate,
         map["remark"]?.toString() ?? "-",
         map["SELECTED_CHANNEL"]?.toString() ??"-",
+          map["ORDERED_PRODUCTS"] ?? {}
+
+
 
       ));
     }

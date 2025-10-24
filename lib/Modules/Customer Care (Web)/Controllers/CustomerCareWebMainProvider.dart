@@ -139,6 +139,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String regionForProductPriceChange='';
+
+  void updateRegionForProductPriceChange(String region) {
+    regionForProductPriceChange = region;
+    notifyListeners();
+  }
+
 // delivery date picker.....
   DateTime? _selectedDate;
 
@@ -9417,6 +9424,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           returnDate,
           map["remark"]?.toString() ??"-",
           map["SELECTED_CHANNEL"]?.toString() ??"-",
+            map["ORDERED_PRODUCTS"] ?? {}
+
 
         ));
       } catch (e, stacktrace) {
@@ -12641,6 +12650,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       messageController.text = data['CUSTOMER_MESSAGE'] ?? '';
       briefTheComplaintCT.text = data['COMPLAINT_BRIEF'] ?? '';
       selectedComplaintForComplaintForm = data['MAIN_ISSUE'] ?? '';
+      
+      print('Service Request Data Loaded:');
+      print('MAIN_ISSUE: ${data['MAIN_ISSUE']}');
+      print('selectedComplaintForComplaintForm: $selectedComplaintForComplaintForm');
 
       // Set selected job role
       final role = data['ROLE'] ?? '';
@@ -12651,6 +12664,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Set assigned agents if needed
       final List assignedIds = data['ASSIGNED_STAFF_ID'] ?? [];
       // selectedAgents = allAgentsList.where((a) => assignedIds.contains(a.agentID)).toList();
+
+      // Load the image if it exists
+      if (data['image'] != null) {
+        try {
+          Blob imageBlob = data['image'] as Blob;
+          selectedServiceImage = Uint8List.fromList(imageBlob.bytes);
+          compressedImage = selectedServiceImage; // Set compressed image as well
+          print('Service request image loaded successfully');
+        } catch (e) {
+          print('Error loading service request image: $e');
+          selectedServiceImage = null;
+          compressedImage = null;
+        }
+      } else {
+        selectedServiceImage = null;
+        compressedImage = null;
+        print('No image found for this service request');
+      }
 
       notifyListeners();
     } catch (e) {
@@ -12695,6 +12726,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
 
       };
+
+      // Add image if it exists (either existing or newly uploaded)
+      if (compressedImage != null) {
+        ticketData['image'] = Blob(compressedImage!);
+        print('Image included in service request update');
+      }
 
       // Perform Firestore writes in a batch for efficiency
       final batch = db.batch();
@@ -15731,6 +15768,24 @@ bool  _isShiftLocationLoading = false;
 
 
     };
+
+
+    Map<String, Map<String, dynamic>> convertProductsToMap(
+        List<SelectedProduct> products) {
+      return {
+        for (var product in products)
+          product.productID ?? 'unknown': {
+            'NAME': product.productName ?? '',
+            'PRICE': product.productPrice ?? 0.0,
+            'TOTAL_PRICE': product.priceForFirebase ?? 0.0,
+            'CATEGORY': product.productCategory ?? '',
+            'QUANTITY': product.quantity ?? 0,
+          }
+      };
+    }
+
+    ticketData['ORDERED_PRODUCTS'] = convertProductsToMap(selectedProductsForCC);
+
     if (selectedPhoneOrderRouteId != null) {
       ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
     } else {
@@ -15931,6 +15986,22 @@ bool  _isShiftLocationLoading = false;
       if (compressedImage != null) {
         updatedData['image'] = Blob(compressedImage!);
       }
+
+      Map<String, Map<String, dynamic>> convertProductsToMap(
+          List<SelectedProduct> products) {
+        return {
+          for (var product in products)
+            product.productID ?? 'unknown': {
+              'NAME': product.productName ?? '',
+              'PRICE': product.productPrice ?? 0.0,
+              'TOTAL_PRICE': product.priceForFirebase ?? 0.0,
+              'CATEGORY': product.productCategory ?? '',
+              'QUANTITY': product.quantity ?? 0,
+            }
+        };
+      }
+
+      updatedData['ORDERED_PRODUCTS'] = convertProductsToMap(selectedProductsForCC);
 
       /// Update in CUSTOMERS
       await db

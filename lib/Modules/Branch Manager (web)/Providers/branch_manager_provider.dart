@@ -1108,6 +1108,8 @@ selectedRouteForVacationCustomer(String route){
           returnDate,
           map["remark"]?.toString() ??"-",
           map["SELECTED_CHANNEL"]?.toString() ??"-",
+          map["ORDERED_PRODUCTS"] ??[],
+
 
         ));
       } catch (e, stacktrace) {
