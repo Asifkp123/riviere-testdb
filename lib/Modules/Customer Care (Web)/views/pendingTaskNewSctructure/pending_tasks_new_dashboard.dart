@@ -442,98 +442,6 @@ class LeftSidebar extends StatelessWidget {
     );
   }
 
-  // Widget _buildMenuItem({
-  //   required String  icon,
-  //   required String title,
-  //   required int count,
-  //   bool isSelected = false,
-  //   required VoidCallback onTap,
-  // }) {
-  //   return Consumer<PendingTaskProviderNew>(
-  //     builder: (context, provider, child) {
-  //       return InkWell(
-  //         onTap: onTap,
-  //         child: AnimatedContainer(
-  //           duration: const Duration(milliseconds: 300),
-  //           curve: Curves.easeInOut,
-  //           width: provider.isCollapsed ? 104 : 210,
-  //           height: 45,
-  //           margin: const EdgeInsets.symmetric(horizontal: 8),
-  //           padding: EdgeInsets.symmetric(horizontal: provider.isCollapsed ? 8 : 8),
-  //           decoration: BoxDecoration(
-  //             color: isSelected ? Colors.blue[600] : Colors.transparent,
-  //             borderRadius: BorderRadius.circular(6),
-  //           ),
-  //           child: Row(
-  //             children: [
-  //               // Icon (always visible)
-  //               Image.asset(
-  //                 icon,
-  //                 width: 20,
-  //                 height: 20,
-  //                 color: isSelected ? Colors.white : Colors.white,
-  //               ),
-  //
-  //               // Spacing
-  //               AnimatedContainer(
-  //                 duration: const Duration(milliseconds: 300),
-  //                 width: provider.isCollapsed ? 8 : 8,
-  //               ),
-  //
-  //               // Title text with fade transition
-  //               if (!provider.isCollapsed)
-  //                 Expanded(
-  //                   child: AnimatedOpacity(
-  //                     duration: const Duration(milliseconds: 300),
-  //                     opacity: provider.isCollapsed ? 0 : 1,
-  //                     child: Text(
-  //                       title,
-  //                       style: GoogleFonts.poppins(
-  //                         color: isSelected ? Colors.white : Colors.white,
-  //                         fontSize: 13,
-  //                         fontWeight: isSelected ? FontWeight.w400 : FontWeight.normal,
-  //                       ),
-  //                       overflow: TextOverflow.ellipsis,
-  //                     ),
-  //                   ),
-  //                 ),
-  //
-  //               // Spacer when collapsed
-  //               if (provider.isCollapsed && !isSelected)
-  //                 const Expanded(child: SizedBox()),
-  //
-  //               // Count (always visible)
-  //               Container(
-  //                 padding: EdgeInsets.symmetric(
-  //                   horizontal: provider.isCollapsed ? 4 : 6,
-  //                   vertical: provider.isCollapsed ? 1 : 2,
-  //                 ),
-  //                 decoration: BoxDecoration(
-  //                   color: isSelected ? Colors.grey : Colors.grey,
-  //                   borderRadius: BorderRadius.circular(provider.isCollapsed ? 8 : 10),
-  //                   // border: Border.all(
-  //                   //   color: isSelected ? Colors.red[300]! : Colors.red[200]!,
-  //                   //   width: 1,
-  //                   // ),
-  //                 ),
-  //                 child: Text(
-  //                   count.toString(),
-  //                   style: GoogleFonts.poppins(
-  //                     color: Colors.white,
-  //                     fontSize: provider.isCollapsed ? 10 : 11,
-  //                     fontWeight: FontWeight.bold,
-  //                   ),
-  //                 ),
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
-
-
   Widget _buildMenuItem({
     required String  icon,
     required String title,
@@ -594,9 +502,6 @@ class LeftSidebar extends StatelessWidget {
                 if (provider.isCollapsed && !isSelected)
                   const Expanded(child: SizedBox()),
 
-                if (!provider.isCollapsed)
-                  const SizedBox(width: 8),
-
                 // Count (always visible)
                 Container(
                   padding: EdgeInsets.symmetric(
@@ -606,6 +511,10 @@ class LeftSidebar extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isSelected ? Colors.grey : Colors.grey,
                     borderRadius: BorderRadius.circular(provider.isCollapsed ? 8 : 10),
+                    // border: Border.all(
+                    //   color: isSelected ? Colors.red[300]! : Colors.red[200]!,
+                    //   width: 1,
+                    // ),
                   ),
                   child: Text(
                     count.toString(),
