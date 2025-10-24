@@ -55,6 +55,7 @@ class AdminWebProvider with ChangeNotifier {
   TextEditingController floorController = TextEditingController();
   TextEditingController roomNumberController = TextEditingController();
   TextEditingController requiredBottlesController = TextEditingController();
+  TextEditingController focBottlesController = TextEditingController();
   TextEditingController customerPriceController = TextEditingController();
   TextEditingController customerTypeController = TextEditingController();
   TextEditingController regionController = TextEditingController();
@@ -68,6 +69,10 @@ class AdminWebProvider with ChangeNotifier {
   TextEditingController currentSupplierController = TextEditingController();
   TextEditingController currentWeeklyConsumptionController = TextEditingController();
   TextEditingController currentAmountController = TextEditingController();
+  TextEditingController followUpController = TextEditingController();
+
+  DateTime? followUpDate;
+
   final List<String> daysOfWeek = [
     'Monday',
     'Tuesday',
@@ -155,6 +160,14 @@ class AdminWebProvider with ChangeNotifier {
     phoneNumber4Controller.text =
         customerPhoneList.length > 3 ? customerPhoneList[3] : '';
 
+    if (map["FOLLOW_UP_DATE"] != null) {
+      Timestamp ts = map["FOLLOW_UP_DATE"];
+      followUpDate = ts.toDate();
+      followUpController.text = DateFormat('dd-MM-yyyy').format(followUpDate!);
+    } else {
+      followUpDate = null;
+      followUpController.text = '';
+    }
     whatsappNumberController.text = map["WHATSAPP_NUMBER"] ?? "";
     emailController.text = map["EMAIL_ID"] ?? "";
     streetNameController.text = map["STREET_NAME"] ?? "";
@@ -162,6 +175,7 @@ class AdminWebProvider with ChangeNotifier {
     floorController.text = map["FLOOR"] ?? "";
     roomNumberController.text = map["ROOM_NUMBER"] ?? "";
     requiredBottlesController.text = (map["REQUIRED_BOTTLES"] ?? "").toString();
+    focBottlesController.text = (map["REQUIRED_BOTTLES"] ?? "").toString();
     customerPriceController.text = (map["CUSTOMER_PRICE"] ?? "").toString();
     customerTypeController.text = map["CUSTOMER_CATEGORY"] ?? "";
     regionController.text = map["REGION"] ?? "";
@@ -176,6 +190,24 @@ class AdminWebProvider with ChangeNotifier {
     currentSupplierController.text = map["CURRENT_SUPPLIER"] ?? "";
     currentWeeklyConsumptionController.text = (map["CURRENT_WEEKLY_CONSUMPTION"]??"").toString();
     currentAmountController.text = (map["CURRENT_PRICE"]??"").toString();
+    String dndStatus = map["DND_STATUS"]??"NO";
+
+    dndStatus == "NO"?isDndStatusActive = false:isDndStatusActive = true;
+    print(isDndStatusActive);
+    print(dndStatus);
+    print("dsvhbjvdjhvdj");
+    notifyListeners();
+  }
+
+  void setFollowUpDate(DateTime date) {
+    followUpDate = date;
+    followUpController.text = DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+  bool isDndStatusActive=false;
+  setFollowupNotRequired(bool value){
+    isDndStatusActive=value;
     notifyListeners();
   }
 
@@ -535,6 +567,9 @@ class AdminWebProvider with ChangeNotifier {
       'CURRENT_WEEKLY_CONSUMPTION':int.tryParse(currentWeeklyConsumptionController.text.trim()) ?? 0,
       'CURRENT_PRICE':int.tryParse(currentAmountController.text.trim()) ?? 0,
       'CURRENT_SUPPLIER': currentSupplierController.text.trim(),
+      "FOLLOW_UP_DATE": followUpDate != null ? Timestamp.fromDate(followUpDate!) : null,
+      'DND_STATUS':isDndStatusActive?"YES":"NO"
+
     };
 
     try {

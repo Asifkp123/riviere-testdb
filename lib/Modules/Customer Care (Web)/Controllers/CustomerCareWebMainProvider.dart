@@ -656,6 +656,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // -- Build phone order data
       final Map<String, dynamic> phoneOrderData = {
         'DELIVERY_DATE': formattedDate,
+         'PHONE_ORDER_PAYMENT_STATUS':"PENDING",
         'DELIVERY_DATE_MILLIES': selectedDate,
         'PRODUCTS': convertProductsToMap(selectedProductsForCC),
         'PRODUCTS_IDS': convertProductsId(selectedProductsForCC),
@@ -717,6 +718,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'VIEWED_BY': null,
         'SEARCHABLE_FIELD': prefixes.toList(),
         'SELECTED_CHANNEL': selectedActionLabel,
+
 
 
       };

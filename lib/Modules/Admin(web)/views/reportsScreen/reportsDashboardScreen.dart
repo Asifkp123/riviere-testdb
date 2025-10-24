@@ -49,13 +49,14 @@ class ReportsDashboardScreen extends StatelessWidget {
     ComplaintsReportScreen(),
     // AccessoriesTrackingReportScreen(),
     ComingSoonScreen(),
-    ComingSoonScreen(),
+    CouponCustomersReport(),
     ComingSoonScreen(),
     ComingSoonScreen(),
     ComingSoonScreen(),
     // ComingSoonScreen(),
+    // ComingSoonScreen(),
 
-    // CouponCustomersReport(),
+
     // CouponRedemptionReport(),
     // CouponIssueReport(),
     // DSRClearanceReportScreen(),

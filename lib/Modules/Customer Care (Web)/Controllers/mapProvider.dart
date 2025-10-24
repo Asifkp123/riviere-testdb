@@ -6,6 +6,10 @@ import 'package:geocoding/geocoding.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+
 class MapProvider with ChangeNotifier {
   GoogleMapController? _mapController;
   final TextEditingController _searchController = TextEditingController();
@@ -33,6 +37,13 @@ class MapProvider with ChangeNotifier {
 
   MapProvider() {
     _initializeMap();
+  }
+
+  setCustomerAddressAddress(String address,BuildContext context){
+    final adWebPro = Provider.of<AdminWebProvider>(context, listen: false);
+    _address = address;
+    adWebPro.buildingLocationController.text = address;
+    notifyListeners();
   }
 
   setSelectedAddress(String address){
