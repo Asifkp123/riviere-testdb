@@ -2251,7 +2251,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Phone Order Details',
+            'Phone order Details',
             style: GoogleFonts.poppins(
               color:black1111,
               fontWeight: FontWeight.w600,
@@ -2260,79 +2260,234 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Products Section
-          if (activity.productModel.isNotEmpty) ...[
-            Text(
-              'Products',
-              style: GoogleFonts.poppins(
-                color:black5454,
-                fontWeight: FontWeight.w500,
-                fontSize: 14,
-              ),
-            ),
-            const SizedBox(height: 8),
-            ...activity.productModel.map((product) => Container(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
-                color: Colors.grey[50],
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    product.productName,
-                    style: GoogleFonts.poppins(
-                      color:black1111,
-                      fontWeight: FontWeight.w400,
-                      fontSize: 14,
-                    ),
-                  ),
-                  Text(
-                    'Qty: ${product.quantity}',
-                    style: GoogleFonts.poppins(
-                      color:black5454,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-            )).toList(),
-            const SizedBox(height: 16),
-          ],
-
-          // Order Details Row
+          // Multi-column layout for phone order details
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Left Column: Products List
               Expanded(
-                child: _buildDetailItem(
-                  'Delivery Date',
-                  _formatDateSafely(activity.phoneOrderDeliveryDate),
+                child: Container(
+                  padding: const EdgeInsets.only(right: 16),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      right: BorderSide(color: Colors.grey, width: 0.2),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Products',
+                        style: GoogleFonts.poppins(
+                          color: black5454,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ..._buildPhoneOrderProductNames(activity),
+                    ],
+                  ),
                 ),
               ),
-
-              Expanded(child: _buildDetailItem('Payment Type', activity.paymentType)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: _buildDetailItem('Urgent Order', activity.urgentOrder ? 'Yes' : 'No')),
-              Expanded(child: _buildDetailItem('Added By', activity.agentName)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
-              Expanded(child: _buildDetailItem('Payment Status', activity.phoneOrderTransactionStatus)),
+              
+              // Middle-Left Column: Quantities
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      right: BorderSide(color: Colors.grey, width: 0.2),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Quantity',
+                        style: GoogleFonts.poppins(
+                          color: black5454,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ..._buildPhoneOrderProductQuantities(activity),
+                    ],
+                  ),
+                ),
+              ),
+              
+              // Middle-Right Column: Delivery Details
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      right: BorderSide(color: Colors.grey, width: 0.2),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildDetailItem('Delivery Date', _formatDeliveryDate(activity.phoneOrderDeliveryDate)),
+                      const SizedBox(height: 16),
+                      _buildDetailItem('Urgent Order', activity.urgentOrder ? 'Yes' : 'No'),
+                      const SizedBox(height: 16),
+                      _buildDetailItem('Added Agent', activity.agentName),
+                    ],
+                  ),
+                ),
+              ),
+              
+              // Right Column: Payment Details
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.only(left: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildDetailItem('Payment Type', activity.paymentType),
+                      const SizedBox(height: 16),
+                      _buildDetailItem('Assigned to', activity.assignedTo),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         ],
       ),
     );
+  }
+  
+  // Helper method to build product names for phone orders
+  List<Widget> _buildPhoneOrderProductNames(ActivityModel activity) {
+    List<Widget> productNames = [];
+    
+    // First try ordered products list
+    if (activity.orderedProductsList != null && activity.orderedProductsList!.isNotEmpty) {
+      activity.orderedProductsList!.forEach((productId, productData) {
+        if (productData is Map) {
+          String productName = productData['NAME']?.toString() ?? 'Unknown Product';
+          productNames.add(
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Text(
+                productName,
+                style: GoogleFonts.poppins(
+                  color: black1111,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          );
+        }
+      });
+    }
+    // Then try productModel
+    else if (activity.productModel.isNotEmpty) {
+      for (var product in activity.productModel) {
+        productNames.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: Text(
+              product.productName,
+              style: GoogleFonts.poppins(
+                color: black1111,
+                fontWeight: FontWeight.w500,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        );
+      }
+    }
+    
+    if (productNames.isEmpty) {
+      productNames.add(
+        Text(
+          'No products',
+          style: GoogleFonts.poppins(
+            color: black5454,
+            fontSize: 14,
+          ),
+        ),
+      );
+    }
+    
+    return productNames;
+  }
+  
+  // Helper method to build product quantities for phone orders
+  List<Widget> _buildPhoneOrderProductQuantities(ActivityModel activity) {
+    List<Widget> quantities = [];
+    
+    // First try ordered products list
+    if (activity.orderedProductsList != null && activity.orderedProductsList!.isNotEmpty) {
+      activity.orderedProductsList!.forEach((productId, productData) {
+        if (productData is Map) {
+          String quantity = productData['QUANTITY']?.toString() ?? '0';
+          quantities.add(
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Text(
+                quantity,
+                style: GoogleFonts.poppins(
+                  color: black1111,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          );
+        }
+      });
+    }
+    // Then try productModel
+    else if (activity.productModel.isNotEmpty) {
+      for (var product in activity.productModel) {
+        quantities.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: Text(
+              product.quantity.toString(),
+              style: GoogleFonts.poppins(
+                color: black1111,
+                fontWeight: FontWeight.w500,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        );
+      }
+    }
+    
+    if (quantities.isEmpty) {
+      quantities.add(
+        Text(
+          '-',
+          style: GoogleFonts.poppins(
+            color: black5454,
+            fontSize: 14,
+          ),
+        ),
+      );
+    }
+    
+    return quantities;
+  }
+  
+  // Helper method to format delivery date for phone orders
+  String _formatDeliveryDate(String dateString) {
+    if (dateString.isEmpty || dateString == '-' || dateString == 'null') return '-';
+    try {
+      final date = DateTime.parse(dateString);
+      return '${date.day} ${_getMonthName(date.month)} ${date.year}';
+    } catch (e) {
+      return dateString;
+    }
   }
 
   Widget _buildTicketDetailsCard(ActivityModel activity,BuildContext context) {
@@ -2947,7 +3102,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
   }
 
   Widget _buildCustomerDetailsCard(ActivityModel activity) {
-    print(activity);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -3004,7 +3158,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
 
             Expanded(child: _buildDetailItem('DSR Bottles', activity.dsrBottles)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Location', activity.location)),
           ],
         ),
       ],
