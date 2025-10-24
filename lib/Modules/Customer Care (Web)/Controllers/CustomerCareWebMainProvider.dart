@@ -15726,6 +15726,8 @@ bool  _isShiftLocationLoading = false;
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
       'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0,
+      'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? 0,
+      'LAND_MARK': customerData['LAND_MARK'] ?? 0,
       'ADDED_BY_NAME': forwardedByName,
       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
