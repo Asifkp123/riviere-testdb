@@ -210,7 +210,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                             child: Column(
                               children: [
                                 InkWell(
-                                  onTap: () => mainPro.selectFromDateMA(context),
+                                  onTap: () => mainPro.selectFromDate(context),
                                   child: AnimatedContainer(
                                     duration: const Duration(milliseconds: 300),
                                     width: width / 10,
@@ -255,7 +255,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                   height: height / 60,
                                 ),
                                 InkWell(
-                                  onTap: () => mainPro.selectToDateMA(context),
+                                  onTap: () => mainPro.selectToDate(context),
                                   child: AnimatedContainer(
                                     duration: const Duration(milliseconds: 300),
                                     width: width / 10,

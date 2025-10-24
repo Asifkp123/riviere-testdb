@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/report_section_widgets.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
@@ -299,40 +300,61 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Consumer<AdminProvider>(
-                            builder: (context, value, child) {
-                            return SizedBox(
-                              width: 210,
-                              height: 50,// Adjust width as needed
-                              child: CustomAutocomplete(
-                                key: ValueKey(
-                                    value.selectedRegions),
-                              onChanged: (val) {
-                             if (val == '') {
-                                 value.resetRouteFilter();
-                                      }
-                                 },
-                                showTitle: false,
-                                title: "",
-                                hintText: "Select Routes",
-                                hintTextSize: 16,
-                                options: value.getRoutesByRegion(
-                                    context,
-                                    value.selectedRegions),
-                                onSelected: (String? selection) {
-                                  if (selection != null) {
-                                    value.filterWithRouteNo(
-                                        selection);
-                                    print('Selected Route: $selection');
-                                  }
-                                },
-                                borderRadius: 30,
-                                borderColor: grey9B9B,
-                                showShadow: true,
-                              ),
-                            );
-                          }
+                        CustomDropdownButton(
+                          width:110,
+                          key: ValueKey(adminProvider
+                              .selectedRegions),
+                          initialValue: adminProvider.selectedRouteNoForReport,
+                          onChanged: (v) => adminProvider
+                              .setSelectedRouteForRoutes(
+                              v ?? 'Route'),
+                          hintText: "Route",
+                          options: adminProvider.getRoutesByRegion(
+                              context,
+                              adminProvider
+                                  .selectedRegions),
+                          onSelected: (String? selection) {
+                            if (selection != null) {
+                              adminProvider
+                                  .setSelectedRouteForRoutes(
+                                  selection);
+                            }
+                          },
                         ),
+                        // Consumer<AdminProvider>(
+                        //     builder: (context, value, child) {
+                        //     return SizedBox(
+                        //       width: 210,
+                        //       height: 50,// Adjust width as needed
+                        //       child: CustomAutocomplete(
+                        //         key: ValueKey(
+                        //             value.selectedRegions),
+                        //       onChanged: (val) {
+                        //      if (val == '') {
+                        //          value.resetRouteFilter();
+                        //               }
+                        //          },
+                        //         showTitle: false,
+                        //         title: "",
+                        //         hintText: "Select Routes",
+                        //         hintTextSize: 16,
+                        //         options: value.getRoutesByRegion(
+                        //             context,
+                        //             value.selectedRegions),
+                        //         onSelected: (String? selection) {
+                        //           if (selection != null) {
+                        //             value.filterWithRouteNo(
+                        //                 selection);
+                        //             print('Selected Route: $selection');
+                        //           }
+                        //         },
+                        //         borderRadius: 30,
+                        //         borderColor: grey9B9B,
+                        //         showShadow: true,
+                        //       ),
+                        //     );
+                        //   }
+                        // ),
                         sizedBoxWT10,
                         InkWell(
                           onTap: () {
@@ -349,53 +371,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                             child: const Icon(Icons.replay, color: Colors.white),
                           ),
                         ),
-                        /// Route Dropdown
-                        // Consumer<AdminProvider>(
-                        //   builder: (context, value, child) {
-                        //     List<String> routeOptions = [];
-                        //     final selectedRegion = value.selectedRegions.trim().toLowerCase();
-                        //     print(selectedRegion+"region selected");
-                        //     if (selectedRegion.isNotEmpty) {
-                        //       if (selectedRegion == 'All') {
-                        //         // Show all routes from the full list
-                        //         routeOptions = value.adminViewRoutesList
-                        //             .map((e) => 'Route ${e.routeNo}')
-                        //             .toSet()
-                        //             .toList();
-                        //       } else {
-                        //         // Show only routes from the selected region
-                        //         routeOptions = value.adminViewRoutesList
-                        //             .where((e) => e.regionName.trim().toLowerCase() == selectedRegion)
-                        //             .map((e) => 'Route ${e.routeNo}')
-                        //             .toSet()
-                        //             .toList();
-                        //       }
-                        //     }
-                        //
-                        //     return SizedBox(
-                        //       width: 160,
-                        //       child: CustomAutocomplete(
-                        //         onChanged: (val) {
-                        //           if (val == '') {
-                        //             value.resetRouteFilter();
-                        //           }
-                        //         },
-                        //         height: 44,
-                        //         title: "",
-                        //         hintText: "Select Routes",
-                        //         options: routeOptions,
-                        //         onSelected: (String selection) {
-                        //           final actualRouteNo = selection.replaceFirst('Route ', '');
-                        //           value.filterWithRouteNo(actualRouteNo);
-                        //         },
-                        //         borderRadius: 30,
-                        //         borderColor: grey9B9B,
-                        //         showShadow: true,
-                        //         showTitle: false,
-                        //       ),
-                        //     );
-                        //   },
-                        // ),
+
 
                       ],
                     ),
@@ -587,10 +563,18 @@ Widget abuDhabiContent(BuildContext context, String addedBy) {
 
           return InkWell(
             onTap: () async {
-              // provider.fetchServiceAgreementsForSalesManager(routeData.regionName, routeData.routeNo, firstDate, endDate);
-              // provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
-              // adminProvider.getbuildingsnames(routeData.routeNo, routeData.regionID);
+              provider.fetchServiceAgreementsForSalesManager(routeData.regionName, routeData.routeNo, firstDate, endDate);
+              provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
+              value.getbuildingsnames(routeData.routeNo, routeData.regionID);
               provider.showRouteScreen(routeData);
+              value.getBuildingDetailsRoutes(
+                  provider.selectedRoute!.routeNo);
+              value.fetchStaffData(
+                provider.selectedRoute!.regionID,
+                provider.selectedRoute!.routeNo,
+              );
+              value.selectedFromDateMA!= DateTime.now();
+              value.selectedToDateMA!= DateTime.now();
             },
             child: Container(
               decoration: BoxDecoration(
