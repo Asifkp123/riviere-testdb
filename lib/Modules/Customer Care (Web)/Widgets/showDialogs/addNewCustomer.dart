@@ -129,14 +129,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         List<String> regionRoutes = await rValue
                             .getRoutesByRegionCC(context, region.regionName);
                         rValue.fetchCoupons();
-                        rValue.updateProductPricesForRegion(
-                            region.regionName, adminProvider);
+                        rValue.updateProductPricesForRegion(region.regionName, adminProvider);
                         rValue.addDefaultFiveGallonBottle(
                             region.regionName, adminProvider);
-                        salesProvider
-                            .fetchPetBottlesAndAccessories(region.regionName);
-                        rValue.getRoutesByRegionCCForRoute(
-                            context, region.regionName);
+                        salesProvider.fetchPetBottlesAndAccessories(region.regionName);
+                        rValue.getRoutesByRegionCCForRoute(context, region.regionName);
                       },
                       borderRadius: BorderRadius.circular(18),
                       child: Container(
@@ -1241,6 +1238,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 focusNode: _customerFormData.emailFocus,
                                 nextFocus: _customerFormData.routeFocus,
                                 keyboardType: TextInputType.emailAddress,
+                                  isRequired: false
                               ),
                             ],
                           ),
@@ -1354,14 +1352,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       color: Color(0xFF545454),
                                     ),
                                   ),
-                                  Text(
-                                    ' *',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.red,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
+                                  // Text(
+                                  //   ' *',
+                                  //   style: TextStyle(
+                                  //     fontSize: 12,
+                                  //     color: Colors.red,
+                                  //     fontWeight: FontWeight.bold,
+                                  //   ),
+                                  // ),
                                 ],
                               ),
                               const SizedBox(
@@ -2259,6 +2257,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                       hint: "Enter any additional notes",
                       focusNode: _customerFormData.remarkFocus,
                       nextFocus: null,
+                        isRequired: false
                     ),
                     const SizedBox(height: 16),
                     Text_Widget(

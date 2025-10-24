@@ -4,6 +4,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'dart:typed_data';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -2064,7 +2065,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             const SizedBox(height: 16),
 
                             // Call Type Specific Details Section
-                            _buildCallTypeDetailsCard(selectedActivity),
+                            _buildCallTypeDetailsCard(selectedActivity,context),
                             const SizedBox(height: 16),
 
                             // Customer Details Section
@@ -2085,7 +2086,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
   Widget _buildCustomerMessageCard(ActivityModel activity) {
     IconData icon;
     Color iconColor;
-    
+    String? assetIcon;
+
     switch (getActivityType(activity.callType)) {
       case 'Phone Orders':
         icon = Icons.shopping_cart;
@@ -2106,6 +2108,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
       case 'Return Product':
         icon = Icons.inventory_2_outlined;
         iconColor = Colors.green[700]!;
+        break;
+        case 'On Vacation':
+          icon = Icons.beach_access;
+          assetIcon = 'assets/icons/vacation_white.png';
+          iconColor = Colors.yellow[700]!;
         break;
       default:
         icon = Icons.info_outline;
@@ -2128,7 +2135,14 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               color: iconColor.withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(
+            child: assetIcon != null
+                ? Image.asset(
+              assetIcon,
+              width: 20,
+              height: 20,
+              color: iconColor,
+            )
+                : Icon(
               icon,
               color: iconColor,
               size: 20,
@@ -2164,7 +2178,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     );
   }
 
-  Widget _buildCallTypeDetailsCard(ActivityModel activity) {
+  Widget _buildCallTypeDetailsCard(ActivityModel activity,BuildContext context) {
     String callType = getActivityType(activity.callType);
     
     // Return different detail cards based on call type
@@ -2172,18 +2186,59 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
       case 'Phone Orders':
         return _buildPhoneOrderDetailsCard(activity);
       case 'Tickets Raised':
-        return _buildTicketDetailsCard(activity);
+        return _buildTicketDetailsCard(activity,context);
       case 'Location Shifted':
         return _buildLocationShiftedDetailsCard(activity);
       case 'Return Product':
         return _buildReturnProductDetailsCard(activity);
       case 'Service Request':
         return _buildServiceRequestDetailsCard(activity);
+      case 'On Vacation ':
+        return _buildOnVacation(activity);
       default:
         return _buildGenericDetailsCard(activity);
     }
   }
-
+  Widget _buildOnVacation(ActivityModel activity) {
+    return Container(
+      padding: const EdgeInsets.only(bottom: 16),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey, width: 0.2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Activity Details',
+            style: GoogleFonts.poppins(
+              color:black1111,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(child: _buildDetailItem('Vacation Start Date', activity.vacationFromDate)),
+              Expanded(child: _buildDetailItem('Vacation End Date', activity.vacationToDate)),
+              Expanded(child: _buildDetailItem('Next Delivery Date', activity.customerNextDeliveryDate)),
+              Expanded(child: _buildDetailItem('Added By', activity.agentName)),
+              // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+            ],
+          ),
+          // const SizedBox(height: 12),
+          // Row(
+          //   children: [
+          //     Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
+          //     Expanded(child: _buildDetailItem('Added By', activity.agentName)),
+          //   ],
+          // ),
+        ],
+      ),
+    );
+  }
   Widget _buildPhoneOrderDetailsCard(ActivityModel activity) {
     return Container(
       padding: const EdgeInsets.only(bottom: 16),
@@ -2280,7 +2335,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     );
   }
 
-  Widget _buildTicketDetailsCard(ActivityModel activity) {
+  Widget _buildTicketDetailsCard(ActivityModel activity,BuildContext context) {
     return Container(
       padding: const EdgeInsets.only(bottom: 16),
       decoration: const BoxDecoration(
@@ -2310,14 +2365,48 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           Row(
             children: [
               Expanded(child: _buildDetailItem('Complaint Brief', activity.complaintBrief)),
-              // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+              // Ticket Image Button
+              if (activity.photo != null)
+                Expanded(
+                  child: InkWell(
+                    onTap: () => _showImageViewer(context, activity.photo!, activity.id),
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                        color: Color(0xffDBF3FF)
+                      ),
+                      width: 181,
+                      height: 41,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.image,
+                            color: Color(0xff2C3F9D),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'View Image',
+                            style: GoogleFonts.poppins(
+                              color: const Color(0xff2C3F9D),
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Expanded(child: _buildDetailItem('Leave Image', 'No image')),
             ],
           ),
           const SizedBox(height: 12),
           Row(
             children: [
               Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
-              Expanded(child: _buildDetailItem('Complaint Status', activity.complaintStatus)),
+              // Expanded(child: _buildDetailItem('Complaint Status', activity.complaintStatus)),
             ],
           ),
         ],
@@ -2467,7 +2556,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(child: _buildDetailItem('Issue', activity.issue)),
+              Expanded(child: _buildDetailItem('Issue', activity.mainIssue)),
               // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
           ),
@@ -2505,17 +2594,20 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(child: _buildDetailItem('Call Type', getActivityType(activity.callType))),
+              Expanded(child: _buildDetailItem('Vacation Start Date', activity.vacationFromDate)),
+              Expanded(child: _buildDetailItem('Vacation End Date', activity.vacationToDate)),
+              Expanded(child: _buildDetailItem('Next Delivery Date', activity.customerNextDeliveryDate)),
+              Expanded(child: _buildDetailItem('Added By', activity.agentName)),
               // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
-              Expanded(child: _buildDetailItem('Added By', activity.agentName)),
-            ],
-          ),
+          // const SizedBox(height: 12),
+          // Row(
+          //   children: [
+          //     Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
+          //     Expanded(child: _buildDetailItem('Added By', activity.agentName)),
+          //   ],
+          // ),
         ],
       ),
     );
@@ -2625,5 +2717,120 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     } catch (e) {
       return '-';
     }
+  }
+
+  // Image viewer method
+  void _showImageViewer(BuildContext context, Uint8List imageBytes, String ticketId) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          child: Container(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width * 0.9,
+              maxHeight: MediaQuery.of(context).size.height * 0.9,
+            ),
+            child: Stack(
+              children: [
+                // Image container
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.3),
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: InteractiveViewer(
+                      panEnabled: true,
+                      boundaryMargin: const EdgeInsets.all(20),
+                      minScale: 0.5,
+                      maxScale: 4.0,
+                      child: Image.memory(
+                        imageBytes,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            width: 400,
+                            height: 300,
+                            color: Colors.grey[200],
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.error_outline,
+                                  size: 64,
+                                  color: Colors.grey[400],
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'Failed to load image',
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.grey[600],
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Close button
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.7),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.close,
+                        color: Colors.white,
+                        size: 24,
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                ),
+
+                // Ticket ID overlay
+                Positioned(
+                  bottom: 10,
+                  left: 10,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.7),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Text(
+                      'Ticket ID: $ticketId',
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }

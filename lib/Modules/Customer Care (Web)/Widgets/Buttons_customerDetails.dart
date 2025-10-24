@@ -83,12 +83,12 @@ class Buttons_customerDetails extends StatelessWidget {
               /****** remove sizedbox********/
               InkWell(
                 onTap: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) {
-                      return ShiftCustomer_showDialogue(cusID: custID,region: region, routeId: '',);
-                    },
-                  );
+                  // showDialog(
+                  //   context: context,
+                  //   builder: (context) {
+                  //     return ShiftCustomer_showDialogue(cusID: custID,region: region, routeId: '',);
+                  //   },
+                  // );
                 },
                 child: Container(
                   height: height / 14,

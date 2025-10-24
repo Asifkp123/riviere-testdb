@@ -48,8 +48,8 @@ class ExistingCustomer_Details extends StatelessWidget {
       },
       child: Scaffold(
         backgroundColor: whiteF7F7,
-        body: Consumer2<CustomerCareWebMainProvider,ActivityLogsProvider>(
-          builder: (context2,value,value123,child) {
+        body: Consumer3<CustomerCareWebMainProvider,ActivityLogsProvider,AdminProvider>(
+          builder: (context2,value,value123,adminPro,child) {
             return Column(
               children: [
                 const appbarWithblue(),
@@ -707,6 +707,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         onTap: () {
                                           String status = value.getCustomerStatus();
                                           value. selectedPhoneOrderRouteId ="";
+                                          value.clearSelectedProducts();
 
                                           if(status != 'PENDING'){
                                             value.clearShiftCustomer();
@@ -715,7 +716,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             value. selectedAll = false;
                                             value. regionName = 'Dubai'; // Reses='Dubai';
                                             value.selectRegion(0);
-                                            value.getRoutesByRegionCCForRoute(context, 'Dubai');
+                                            value.getCoupenProducts(region);
+
+                                            value.getRoutesByRegionCCForRoute(context, region);
+                                            value.updateProductPricesForRegion(region, adminPro);
 
                                             value.fetchDSRbottle(customer);
                                             value.fetchShiftLocationJobRoles();
@@ -1449,7 +1453,7 @@ class SelectableActionRow extends StatelessWidget {
     },
     {
       'iconAsset': 'assets/icons/wati.png', // Replace with your asset path
-      'label': 'WhatsApp',
+      'label': 'Wati',
     },
     {
       'iconAsset': 'assets/icons/mail.png', // Replace with your asset path

@@ -247,6 +247,7 @@ class ActivityModel {
   DateTime? returnDate;
   String remarks;
   String selectedChannel; // Call, WhatsApp, Mail, App, Other
+  final Map<String, dynamic>? orderedProductsList; // ORDERED_PRODUCTS from database
 
   ActivityModel(
       this.sl,
@@ -344,6 +345,7 @@ class ActivityModel {
       this.returnDate,
       this.remarks,
       this.selectedChannel,
+      this.orderedProductsList,
     );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1, String? docId}) {
@@ -623,6 +625,13 @@ class ActivityModel {
       }
     }
 
+    // Handle ORDERED_PRODUCTS
+    Map<String, dynamic>? orderedProductsList;
+    if (map["ORDERED_PRODUCTS"] != null && map["ORDERED_PRODUCTS"] is Map) {
+      orderedProductsList = Map<String, dynamic>.from(map["ORDERED_PRODUCTS"]);
+      print("ORDERED_PRODUCTS found: $orderedProductsList");
+    }
+
     // Handle other fields with null safety
     String calledStatus = map["CALLED_STATUS"]?.toString() ?? "-";
     String calledBy = map["CALLED_BY"]?.toString() ?? "-";
@@ -749,6 +758,7 @@ class ActivityModel {
       returnDate,
       map["remark"]?.toString() ??"-",
       map["SELECTED_CHANNEL"]?.toString() ??"Call", // Default to "Call" if not specified
+      orderedProductsList,
     );
   }
 

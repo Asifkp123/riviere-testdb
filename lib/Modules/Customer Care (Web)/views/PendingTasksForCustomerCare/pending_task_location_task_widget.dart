@@ -856,7 +856,8 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
                                                                                   cusID: activity.customerId,
                                                                                   docId: activity.id,
                                                                                   isEditing: true,
-                                                                                  region: activity.customerRegion!, routeId: activity.assignedRoute,
+                                                                                  region: activity.customerRegion!,
+                                                                                  routeId: activity.assignedRoute,
                                                                                 );
                                                                               },
                                                                             );
