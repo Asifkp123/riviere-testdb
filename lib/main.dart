@@ -581,7 +581,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForCashier(),
             // home: LoginScreenForHC(),
             //  home: const SplashScreen(),
-             home: const SplashScreenForBranchManager(),
+             home: const SplashScreen(),
 
             //  home:  ResponsiveListDetailApp(),
             //  home:  const PendingTasksDashboard(),

@@ -358,6 +358,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void clearSelectedImage() {
     selectedServiceImage = null;
+    selectedReturnProductImage = null;
     notifyListeners();
   }
 

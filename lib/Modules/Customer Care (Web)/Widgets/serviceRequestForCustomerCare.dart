@@ -273,7 +273,8 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                             onTap: () {
                               value12.pickTicketImage(context, "service_request", "", 0);
                             },
-                            child: Stack(
+                            child:
+                            Stack(
                               children: [
                                 Container(
                                   padding: const EdgeInsets.symmetric(vertical: 10),
