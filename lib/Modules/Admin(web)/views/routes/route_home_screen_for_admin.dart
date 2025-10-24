@@ -406,7 +406,6 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                   Expanded(
                     child: abuDhabiContent(
                       context,
-                      // selectedCategory.selectedRegions,
                       addedBy
                     ),
                   ),
@@ -552,16 +551,15 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
   }
 }
 
-Widget abuDhabiContent(BuildContext context,String addedBy) {
-  final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-  final paginatedRoutes = adminProvider.filteradminViewRoutesList;
+Widget abuDhabiContent(BuildContext context, String addedBy) {
   final width = MediaQuery.of(context).size.width;
 
-  DateTime day = DateTime.now();
-  DateTime firstDate = DateTime(day.year, day.month, day.day);
-  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-  return Consumer2<AdminProvider,DashboardScreenProviderForAdmin>(
-    builder: (context56, value,provider, child) {
+  final DateTime day = DateTime.now();
+  final DateTime firstDate = DateTime(day.year, day.month, day.day);
+  final DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+  return Consumer2<AdminProvider, DashboardScreenProviderForAdmin>(
+    builder: (context56, value, provider, child) {
       if (value.isLoadingRoutes) {
         return const Center(
           child: Padding(
@@ -571,7 +569,7 @@ Widget abuDhabiContent(BuildContext context,String addedBy) {
         );
       }
 
-      if (paginatedRoutes.isEmpty) {
+      if (value.filteradminViewRoutesList.isEmpty) {
         return const Center(
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: 50),
@@ -580,125 +578,125 @@ Widget abuDhabiContent(BuildContext context,String addedBy) {
         );
       }
 
-      return ListView.builder(
+      return ListView.separated(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        itemCount: paginatedRoutes.length, // ✅ No +1 here
+        itemCount:value.filteradminViewRoutesList.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
-          final routeData = paginatedRoutes[index];
+          final routeData = value.filteradminViewRoutesList[index];
 
           return InkWell(
             onTap: () async {
-
-
-
-
-
-               //   provider.fetchServiceAgreementsForSalesManager(routeData.regionName, routeData.routeNo,firstDate,endDate);
-               //
-               // // print("Starting fetchTodayDeliveriesCount...");
-               //
-               //  provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
-               //  adminProvider. getbuildingsnames(routeData.routeNo,routeData.regionID);
+              // provider.fetchServiceAgreementsForSalesManager(routeData.regionName, routeData.routeNo, firstDate, endDate);
+              // provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
+              // adminProvider.getbuildingsnames(routeData.routeNo, routeData.regionID);
               // provider.showRouteScreen(routeData);
-
-
-
-
-
-
-
-          },
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.grey.shade200),
-                ),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: [
-                            _buildInfoItem(
-                              icon: 'assets/icons/routeIcon.png',
-                              label: 'Route ${routeData.routeNo}',
-                              width: width,
-                            ),
-                            _buildInfoItem(
-                              icon: 'assets/images/location.png',
-                              label: routeData.regionName,
-                              width: width,
-                            ),
-                            _buildInfoItem(
-                              icon: 'assets/icons/buildingblackicon.png',
-                              label: 'Buildings',
-                              value: routeData.buildingCountList.length.toString(),
-                              width: width,
-                            ),
-                            _buildInfoItem(
-                              icon: 'assets/icons/personWithCircle.png',
-                              label: 'Customers',
-                              value: routeData.customersCountList.length.toString(),
-                              width: width,
-                            ),
-                            const Spacer(),
-                            Row(
-                              children: [
-                                IconButton(
-                                  onPressed: () {
-                                    showDialog(
-                                      context: context,
-                                      builder: (context) => AlertDialog(
-                                        title: const Text('Delete Route'),
-                                        content: const Text(
-                                            'Are you sure you want to delete this route?'),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () {
-                                              adminProvider.deleteRoute(routeData.routID);
-                                              Navigator.of(context).pop();
-                                            },
-                                            child: const Text('Delete'),
-                                          ),
-                                          TextButton(
-                                            onPressed: () =>
-                                                Navigator.of(context).pop(),
-                                            child: const Text('Cancel'),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                  icon: const Icon(Icons.delete),
+            },
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade200),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.05),
+                    blurRadius: 5,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          _buildInfoItem(
+                            icon: 'assets/icons/routeIcon.png',
+                            label: 'Route ${routeData.routeNo}',
+                            width: width,
+                          ),
+                          _buildInfoItem(
+                            icon: 'assets/images/location.png',
+                            label: routeData.regionName,
+                            width: width,
+                          ),
+                          _buildInfoItem(
+                            icon: 'assets/icons/buildingblackicon.png',
+                            label: 'Buildings',
+                            value: routeData.buildingCountList.length.toString(),
+                            width: width,
+                          ),
+                          _buildInfoItem(
+                            icon: 'assets/icons/personWithCircle.png',
+                            label: 'Customers',
+                            value: routeData.customersCountList.length.toString(),
+                            width: width,
+                          ),
+                          const Spacer(),
+                          Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.delete),
+                                onPressed: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => AlertDialog(
+                                      title: const Text('Delete Route'),
+                                      content: const Text(
+                                          'Are you sure you want to delete this route?'),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () {
+                                            value.deleteRoute(routeData.routID);
+                                            back(context);
+                                          },
+                                          child: const Text('Delete'),
+                                        ),
+                                        TextButton(
+                                          onPressed: () => back(context),
+                                          child: const Text('Cancel'),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                              InkWell(
+                                onTap: () {
+                                  value.routeDetailsForEditing(routeData.routID);
+                                  callNext(
+                                    AddRoutesScreen(
+                                      addedBy: addedBy,
+                                      from: "edit",
+                                      routeId: routeData.routID,
+                                    ),
+                                    context,
+                                  );
+                                },
+                                child: const Icon(
+                                  Icons.edit,
+                                  color: Colors.blue,
+                                  size: 25,
                                 ),
-                                InkWell(
-                                  onTap: (){
-                                    adminProvider.routeDetailsForEditing(routeData.routID);
-                                    // print("jbjsnjn"+routeData.routID);
-                                    callNext(AddRoutesScreen(addedBy: addedBy,from: "edit",routeId: routeData.routID,), context);
-
-                                  },
-                                    child: Icon(Icons.edit,color: Colors.blue,size: 25,)),
-                              ],
-                            ),
-                          ],
-                        ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-                    _buildStaffRow('Driver', routeData.driversList),
-                    _buildStaffRow('Salesman', routeData.salesmanList),
-                    _buildStaffRow('Sales Executive', routeData.salesExecutiveList),
-                  ],
-                ),
+                  ),
+                  _buildStaffRow('Driver', routeData.driversList),
+                  _buildStaffRow('Salesman', routeData.salesmanList),
+                  _buildStaffRow('Sales Executive', routeData.salesExecutiveList),
+                ],
               ),
             ),
           );
@@ -707,6 +705,7 @@ Widget abuDhabiContent(BuildContext context,String addedBy) {
     },
   );
 }
+
 
 // Helper method to build staff rows (reduces code duplication)
 Widget _buildStaffRow(String title, List<dynamic> staffList) {
@@ -788,162 +787,7 @@ Widget _buildStaffRow(String title, List<dynamic> staffList) {
   );
 }
 
-TableRow _buildTableRow(
-  String label1,
-  String value1,
-  String label2,
-  String value2,
-) {
-  TextStyle labelStyle = GoogleFonts.poppins(
-      textStyle: const TextStyle(
-    fontSize: 12,
-    fontWeight: FontWeight.w400,
-    color: Colors.black54,
-  ));
-  TextStyle valueStyle = GoogleFonts.poppins(
-      textStyle: const TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w500,
-    color: Colors.black,
-  ));
 
-  return TableRow(
-    children: [
-      Expanded(
-        child: Row(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(label1, style: labelStyle),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Container(
-                height: 33,
-                decoration: BoxDecoration(
-                    color: whiteFAFA, borderRadius: BorderRadius.circular(18)),
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 8, top: 6, bottom: 6),
-                  child: Text(value1, style: valueStyle),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      sizedBoxWT3,
-      Expanded(
-        child: Row(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(label2, style: labelStyle),
-            ),
-            Container(
-              height: 33,
-              decoration: BoxDecoration(
-                  color: whiteFAFA, borderRadius: BorderRadius.circular(18)),
-              child: Padding(
-                padding: const EdgeInsets.only(left: 8, top: 6, bottom: 6),
-                child: Text(value2, style: valueStyle),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-Widget _buildPageButton({
-  String? text,
-  IconData? icon,
-  bool isSelected = false,
-  VoidCallback? onPressed,
-}) {
-  print('Building page button: text=$text, isSelected=$isSelected');
-  return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 4.0),
-    child: GestureDetector(
-      onTap: onPressed,
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: isSelected ? blue3F9D : whiteFFFF,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: grey9B9B),
-        ),
-        child: Center(
-          child: text != null
-              ? Text_Widget(
-            text: text,
-            fontSize: 16,
-            fontweight: FontWeight.w500,
-            color: isSelected ? whiteFFFF : black1111,
-          )
-              : Icon(
-            icon,
-            color: isSelected ? whiteFFFF : black1111,
-            size: 24,
-          ),
-        ),
-      ),
-    ),
-  );
-}
 
-Widget paginationControls(AdminProvider adminProvider) {
-  final totalPages = adminProvider.getTotalPages();
-  final currentIndex = adminProvider.routeCurrentPageIndex;
-
-  return Container(
-    color: Colors.white,
-    padding: const EdgeInsets.symmetric(vertical: 12),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _buildPageButton(
-          icon: Icons.chevron_left,
-          isSelected: false,
-          onPressed: adminProvider.canGoToPreviousPage()
-              ? () async {
-            // instant UI feedback
-            adminProvider.setCurrentPageIndex(currentIndex - 1);
-            Future.microtask(() => adminProvider.goToPreviousPage());
-          }
-              : null,
-        ),
-        const SizedBox(width: 8),
-
-        // limit visible buttons for better performance (only show nearby pages)
-        for (int i = 0; i < totalPages; i++)
-          if (i >= currentIndex - 2 && i <= currentIndex + 2)
-            _buildPageButton(
-              text: (i + 1).toString(),
-              isSelected: i == currentIndex,
-              onPressed: () async {
-                if (i != currentIndex) {
-                  // give instant visual change before fetching
-                  adminProvider.setCurrentPageIndex(i);
-                  Future.microtask(() => adminProvider.fetchRoutesAtPage(i));
-                }
-              },
-            ),
-
-        const SizedBox(width: 8),
-        _buildPageButton(
-          icon: Icons.chevron_right,
-          isSelected: false,
-          onPressed: adminProvider.canGoToNextPage()
-              ? () async {
-            adminProvider.setCurrentPageIndex(currentIndex + 1);
-            Future.microtask(() => adminProvider.goToNextPage());
-          }
-              : null,
-        ),
-      ],
-    ),
-  );
-}
 
 
