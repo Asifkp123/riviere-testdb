@@ -2512,7 +2512,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             children: [
               Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
               Expanded(child: _buildDetailItem('Bottles Carried During Shift', activity.dsrBottles)),
-              Expanded(child: _buildDetailItem('Landmark', activity.customerLandmark ?? '-')),
+              Expanded(child: _buildDetailItem('Landmark', activity.landMark ?? '-')),
               Expanded(child: _buildDetailItem('Return Date', _formatDateSafely(activity.returnDate?.toString() ?? '-'))),
               Expanded(child: _buildDetailItem('Bottle needed in new location', activity.requiredBottles?.toString() ?? '0')),
             ],
