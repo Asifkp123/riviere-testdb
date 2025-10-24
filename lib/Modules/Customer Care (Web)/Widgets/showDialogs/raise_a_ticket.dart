@@ -235,6 +235,13 @@ class raise_a_ticket extends StatelessWidget {
                           if (provider.editTicketLoading) return; // Prevent multiple taps
 
                           if (provider.validateForm()) {
+                            // Get the current sub detail issue from provider
+                            String currentSubDetailIssue = '';
+                            if (provider.chosenComplaint != null && 
+                                provider.selectedSubOptionDetails[provider.chosenComplaint]?.isNotEmpty == true) {
+                              currentSubDetailIssue = provider.selectedSubOptionDetails[provider.chosenComplaint]!.first;
+                            }
+                            
                             final result = await provider.updateTicket(
                               context: context,
                               id: id,
@@ -244,9 +251,9 @@ class raise_a_ticket extends StatelessWidget {
                               // assignedTo: provider.getSelectedAssignedRoles(),
                               imageBytes: provider.selectedTicetImage,
                               callType: 'TICKET',
-                              mainIssue: mainIssue,
-                              subIssue: subIssue,
-                              subDetailIssue: subDetailsIssue,
+                              mainIssue: provider.chosenComplaint ?? '',
+                              subIssue: provider.selectedSubOption ?? '',
+                              subDetailIssue: currentSubDetailIssue,
 
                             );
 

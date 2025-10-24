@@ -975,10 +975,10 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   // Service Request edit flow - using ServiceRequestForCustomerCare
-  void _handleServiceRequestEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
-    // Fetch complaint categories and service request data for editing
-    provider.fetchComplaintCategories();
-    provider.fetchServiceRequestDataToEdit(activity.id);
+  void _handleServiceRequestEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
+    // Fetch complaint categories first, then service request data for editing
+    await provider.fetchComplaintCategories();
+    await provider.fetchServiceRequestDataToEdit(activity.id);
 
     // Navigate to ServiceRequestForCustomerCare screen\\
 

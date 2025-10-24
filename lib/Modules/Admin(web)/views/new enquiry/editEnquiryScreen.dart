@@ -1,16 +1,24 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
 import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_for_add_customer.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../GoogleMapLocation/locationPickerWeb.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/showBottomSheerCustom.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Customer Care (Web)/Controllers/mapProvider.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
+import '../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
@@ -62,7 +70,7 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     // databaseProvider.remarkController = TextEditingController(text: enquiry?.remark ?? '');
   }
 
-  Widget buildTextField(String label, TextEditingController controller) {
+  Widget buildTextField(String label, TextEditingController controller,) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -87,6 +95,53 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
               border: InputBorder.none,
               hintText: label == "Customer Name" ? "Rahman ali" : "",
             ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget buildTextDateField(String label, TextEditingController controller,) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 8.0),
+          child: Text(
+            label,
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Color(0xFFF5F5F5),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Consumer<AdminWebProvider>(
+            builder: (context,adWebPro,_) {
+              return TextField(
+                readOnly: true,
+                onTap: () async {
+                  DateTime? pickedDate = await showDatePicker(
+                    context: context,
+                    initialDate: adWebPro.followUpDate ?? DateTime.now(),
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2100),
+                  );
+                  if (pickedDate != null) {
+                    adWebPro.setFollowUpDate(pickedDate);
+                  }
+                },
+                controller: controller,
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  hintText: label == "Customer Name" ? "Rahman ali" : "",
+                ),
+              );
+            }
           ),
         ),
       ],
@@ -140,7 +195,7 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Customer Type',
+                  ' Customer Type',
                   style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                 ),
                 const SizedBox(height: 4),
@@ -153,7 +208,10 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
                   ),
                 child: CustomDropdownForAddCustomer(
                   title: '',
+                  backgroundColor:  Color(0xFFF5F5F5),
+                  borderColor: Color(0xFFF5F5F5),
                   showTitle: false,
+                  hintTextColor: cl000000,
                   hintText: 'Customer Type',
                   focusNode: databaseProvider.customerTypeFocusNode,
                   nextFocusNode: databaseProvider.routeFocusNode,
@@ -205,7 +263,24 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
           )),
 
         ],
-      ):SizedBox(),
+      ):
+      Row(
+        children: [
+          Expanded(
+            child: buildTextField("Building Number", databaseWebProvider.buildingNumbersController),
+          ),
+          const SizedBox(width: 15),
+          Expanded(
+            child: buildTextField("Floor", databaseWebProvider.floorController),
+          ),
+          const SizedBox(width: 15),
+          Expanded(
+            child: buildTextField("Room Number", databaseWebProvider.roomNumberController),
+          ),
+
+        ],
+      ),
+      const SizedBox(height: 16),
     // Row 4: WhatsApp Number, Email
     Row(
     children: [
@@ -225,7 +300,7 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Customer Type',
+                  ' Previous Supplier',
                   style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                 ),
                 const SizedBox(height: 4),
@@ -239,7 +314,10 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
                   child:
                   CustomDropdownForAddCustomer(
                     title: '',
+                    backgroundColor:  Color(0xFFF5F5F5),
+                    borderColor: Color(0xFFF5F5F5),
                     showTitle: false,
+                    hintTextColor: cl000000,
                     hintText: 'Previous Supplier',
                     focusNode: databaseProvider.currentSupplierFocusNode,
                     nextFocusNode: databaseProvider.routeFocusNode,
@@ -333,7 +411,11 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     ],
     ),
 
-    const SizedBox(height: 16),
+    // const SizedBox(height: 16),
+    //   databaseWebProvider.customerTypeController.text=="Watchman"?
+    //   Expanded(child: buildTextField("FOC Bottles", databaseWebProvider.requiredBottlesController)):SizedBox(),
+
+      const SizedBox(height: 16),
     // Row 9: Building Name, Landmark
     Row(
     children: [
@@ -346,31 +428,100 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     // Row 10: Main Road, Service Day
     Row(
     children: [
-      Expanded(child: buildTextField(" Building location", databaseProvider.buildingNumberController)),
+      Consumer2<MapProvider,AdminWebProvider>(
+        builder: (context2,mapPro,adWebPro,_) {
+          return Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ' Building location',
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                ),
+                const SizedBox(height: 4),
+                InkWell(
+                  onTap: (){
+                    callNext(
+                      DetailedMapWebScreen(
+                        onLocationPicked: (LatLng location, String address) {
+                          print('Picked location: $location, Address: $address');
+                          Future.delayed(const Duration(seconds: 1),(){
+                            mapPro.setCustomerAddressAddress(address,context);
+                          });
+
+                        },
+                      ),
+                      context,
+                    );
+                  },
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: Color(0xFFF5F5F5),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            adWebPro.buildingLocationController.text.isEmpty
+                                ? "Building location"
+                                : adWebPro.buildingLocationController.text,
+                            style: TextStyle(
+                              color: adWebPro.buildingLocationController.text.isEmpty
+                                  ? Colors.grey
+                                  : Colors.black,
+                              fontSize: 14,
+                            ),
+                          ),
+                          Container(
+                            height: 35,
+                              width: 35,
+                              child: Image.asset('assets/icons/map.png')),
+                        ],
+                      ),
+                    ),
+                ),
+              ],
+            ),
+          );
+        }
+      ),
     const SizedBox(width: 16),
 
       Expanded(
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Color(0xFFF5F5F5),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: TextFormField(
-            controller: databaseWebProvider.serviceDayController,
-            decoration: InputDecoration(
-
-              border: InputBorder.none,
-              hintText: "Delivery day",
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              ' Service Day',
+              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
             ),
-            onTap: (){
-              databaseWebProvider.setSelectedDeliveryDay();
-              showWeekBottomSheetService(context,databaseWebProvider.serviceDayController.text);
-            },
-            readOnly: true,
+            const SizedBox(height: 4),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Color(0xFFF5F5F5),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: TextFormField(
+                controller: databaseWebProvider.serviceDayController,
+                decoration: InputDecoration(
 
-          ),
+                  border: InputBorder.none,
+                  hintText: "Delivery day",
+                ),
+                onTap: (){
+                  databaseWebProvider.setSelectedDeliveryDay();
+                  showWeekBottomSheetService(context,databaseWebProvider.serviceDayController.text);
+                },
+                readOnly: true,
+
+              ),
+            ),
+          ],
         ),
       ),
 
@@ -384,6 +535,54 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     Expanded(child: buildTextField("Street Name", databaseWebProvider.streetNameController)),
       SizedBox(width: 16,),
       Expanded(child: buildTextField("Remarks", databaseWebProvider.remarkController)),
+
+    ],
+    ),
+
+      const SizedBox(height: 16),
+
+      Row(
+    children: [
+    Expanded(child: buildTextDateField("Follow Up Date", databaseWebProvider.followUpController,)),
+      SizedBox(width: 16,),
+      Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                ' Service Day',
+                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+              ),
+              const SizedBox(height: 4),
+              Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 8,horizontal: 10),
+                      decoration: BoxDecoration(
+              color: Color(0xFFF5F5F5),
+              borderRadius: BorderRadius.circular(14),
+                      ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.do_not_disturb_on,
+                        color: Colors.red,
+                        size: 25,
+                      ),
+                      const SizedBox(width: 5),
+                      Text_Widget(
+                          text: 'Do Not Disturb',
+                          fontSize: font12)
+                    ],
+                  ),
+                  EnableSwitchDnd(),
+                ],
+              ),
+                    ),
+            ],
+          )),
 
     ],
     ),
@@ -541,4 +740,82 @@ void showWeekBottomSheetService(BuildContext context, String weekController) {
       });
     },
   );
+}
+
+class EnableSwitchDnd extends StatefulWidget {
+  // final CustomerDetailsModel customerData;
+  EnableSwitchDnd({super.key,});
+
+  @override
+  _EnableSwitchDndState createState() => _EnableSwitchDndState();
+}
+class _EnableSwitchDndState extends State<EnableSwitchDnd> {
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminWebProvider>(
+        builder: (context23,provider,child) {
+          return Transform.scale(
+            scale: 0.68,
+            child: Switch(
+              value:provider.isDndStatusActive,
+              onChanged: (val) async {
+                if (val) {
+                  final confirmed = await showDialog<bool>(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) => AlertDialog(
+                      backgroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      content: Text(
+                        'Are you sure you want to mark this enquiry as "Follow-Up Not Required"?\n\nThis means no further follow-up will be taken.',style:GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                              fontSize: font14,
+                              fontWeight: wt400,
+                              color: Colors.black)),),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(_, false),
+                          child:  Text('Cancel',style:GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  fontSize: font16,
+                                  fontWeight: wt500,
+                                  color: Colors.blue))),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(_, true),
+                          child:  Text('Yes',style:GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  fontSize: font16,
+                                  fontWeight: wt500,
+                                  color: Colors.red))),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (confirmed != true) return;
+                }
+                // provider.setDndStatus(val);
+                provider.setFollowupNotRequired(val);
+                // provider.updateNotRequiredFollowup(widget.customerData);
+                // finish(context);
+              },
+              activeColor: whiteFFFF, // Color when the switch is on
+              inactiveThumbColor: whiteFFFF, // Color of the thumb when off
+              inactiveTrackColor: grey9F9F, // Color of the track when off
+              trackColor: WidgetStateProperty.resolveWith<Color?>(
+                    (Set<WidgetState> states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return red30000; // Color of the track when on
+                  }
+                  return grey9F9F; // Color of the track when off
+                },
+              ),
+            ),
+          );
+        }
+    );
+  }
 }

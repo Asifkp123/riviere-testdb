@@ -86,6 +86,7 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 0,
               onTap: () {
                 sidebarProvider.setSelectedIndex(0);
+                sidebarProvider.backToPreviousScreen();
                 adminProvider.setSelectedLocRegions('All', context);
                 if (!adminWebProvider.isLoadingEnquiries) {
                   adminWebProvider.refresh();
@@ -110,7 +111,6 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 2,
               onTap: () {
                 sidebarProvider.setSelectedIndex(2);
-                adminProvider.fetchAllRegions();
                 adminProvider.fetchAdminRoutes();
               },
             ),
@@ -394,6 +394,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 0,
               onTap: () {
                 sidebarProvider.setSelectedIndex(0);
+                sidebarProvider.backToPreviousScreen();
                 adminProvider.setSelectedLocRegions('All', context);
                 if (!adminWebProvider.isLoadingEnquiries) {
                   adminWebProvider.refresh();

@@ -389,7 +389,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                 children: [
                                   // Customer Message Section
 
-                                  pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType == 'NEW_CONNECTION'?SizedBox():
+                                  pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType == 'NEW_CONNECTION'?const SizedBox():
                                   _buildCustomerMessageCard(selectedTask),
                                   const SizedBox(height: 10),
                                   // Phone Order Details Section
@@ -486,7 +486,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Spacer(),
+                    const Spacer(),
                     Expanded(
                       flex: 1,
 
@@ -746,7 +746,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
     );
   }
 
-  Widget _buildShiftLocationDetailsLayout(ActivityModel task, BuildContext context) {
+  Widget  _buildShiftLocationDetailsLayout(ActivityModel task, BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -789,17 +789,71 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             const SizedBox(height: 16),
 
             // Third Row
-            Row(
+            const Row(
               children: [
                 // Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
-                const Expanded(child: SizedBox()), // Empty space
-                const Expanded(child: SizedBox()), // Empty space
-                const Expanded(child: SizedBox()), // Empty space
-                const Expanded(child: SizedBox()), // Empty space
+                Expanded(child: SizedBox()), // Empty space
+                Expanded(child: SizedBox()), // Empty space
+                Expanded(child: SizedBox()), // Empty space
+                Expanded(child: SizedBox()), // Empty space
               ],
             ),
           ],
         ),
+
+        const SizedBox(height: 24),
+
+        // Products Section for SHIFT_LOCATION
+        if (task.orderedProductsList != null && task.orderedProductsList!.isNotEmpty) ...[
+          Text(
+            'Ordered Products',
+            style: GoogleFonts.poppins(
+              color: black1111,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.grey[50],
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.grey[300]!),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Products',
+                      style: GoogleFonts.poppins(
+                        color: black5454,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 14,
+                      ),
+                    ),
+                    Text(
+                      'Quantity',
+                      style: GoogleFonts.poppins(
+                        color: black5454,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 14,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                // Display ordered products
+                ..._buildOrderedProductsRows(task.orderedProductsList!),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -1945,6 +1999,43 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
     );
   }
 
+  // New method to build ordered products rows from ORDERED_PRODUCTS database field
+  List<Widget> _buildOrderedProductsRows(Map<String, dynamic> orderedProductsList) {
+    List<Widget> rows = [];
+
+    try {
+      print('Building ordered products rows from: $orderedProductsList');
+
+      // Iterate through the ordered products map
+      orderedProductsList.forEach((productId, productData) {
+        if (productData is Map) {
+          String productName = productData['NAME']?.toString() ?? 'Unknown Product';
+          String category = productData['CATEGORY']?.toString() ?? '';
+          String quantity = productData['QUANTITY']?.toString() ?? '0';
+          String price = productData['PRICE']?.toString() ?? '0';
+          String totalPrice = productData['TOTAL_PRICE']?.toString() ?? '0';
+
+          // Display product with category if available
+          String displayName = category.isNotEmpty ? '$productName ($category)' : productName;
+
+          rows.add(_buildOrderRow(displayName, quantity));
+
+          print('Added product: $displayName, Quantity: $quantity');
+        }
+      });
+    } catch (e) {
+      print('Error building ordered products rows: $e');
+      rows.add(_buildOrderRow('Error loading products', 'N/A'));
+    }
+
+    // If no products found, show a message
+    if (rows.isEmpty) {
+      rows.add(_buildOrderRow('No products available', 'N/A'));
+    }
+
+    return rows;
+  }
+
   // Helper methods to extract real data from ActivityModel
   String _getOrderDetailsTitle(String callType) {
     switch (callType.toUpperCase()) {
@@ -1975,8 +2066,12 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
     // Handle different call types
     switch (task.callType.toUpperCase()) {
       case 'PHONEORDER':
-      // Display products from productModel
-        if (task.productModel.isNotEmpty) {
+      // First try to display from orderedProductsList (ORDERED_PRODUCTS from database)
+        if (task.orderedProductsList != null && task.orderedProductsList!.isNotEmpty) {
+          rows.addAll(_buildOrderedProductsRows(task.orderedProductsList!));
+        }
+        // Then fallback to productModel
+        else if (task.productModel.isNotEmpty) {
           for (var product in task.productModel) {
             rows.add(_buildOrderRow(
               product.productName,
@@ -1984,7 +2079,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             ));
           }
         } else {
-          // Fallback to individual product fields if productModel is empty
+          // Final fallback to individual product fields if productModel is empty
           if (task.fiveGallon.isNotEmpty && task.fiveGallon != '0') {
             rows.add(_buildOrderRow('Five Gallon Bottle', task.fiveGallon));
           }
@@ -2022,14 +2117,36 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         }
         break;
 
+      case 'SHIFT_LOCATION':
+      // First try to display from orderedProductsList (ORDERED_PRODUCTS from database)
+        if (task.orderedProductsList != null && task.orderedProductsList!.isNotEmpty) {
+          rows.addAll(_buildOrderedProductsRows(task.orderedProductsList!));
+        }
+        // Then fallback to individual product fields
+        else {
+          if (task.requiredBottles > 0) {
+            rows.add(_buildOrderRow('Required Bottles', task.requiredBottles.toString()));
+          }
+          if (task.dsrBottles.isNotEmpty && task.dsrBottles != '0') {
+            rows.add(_buildOrderRow('DSR Bottles', task.customerDsrBottles.toString()));
+          }
+        }
+        break;
+
       case 'NEW CUSTOMER':
       case 'NEW_CONNECTION':
-      // Display required bottles
-        if (task.requiredBottles > 0) {
-          rows.add(_buildOrderRow('Required Bottles', task.requiredBottles.toString()));
+      // First try to display from orderedProductsList (ORDERED_PRODUCTS from database)
+        if (task.orderedProductsList != null && task.orderedProductsList!.isNotEmpty) {
+          rows.addAll(_buildOrderedProductsRows(task.orderedProductsList!));
         }
-        if (task.dsrBottles.isNotEmpty && task.dsrBottles != '0') {
-          rows.add(_buildOrderRow('DSR Bottles', task.customerDsrBottles.toString()));
+        // Then fallback to individual product fields
+        else {
+          if (task.requiredBottles > 0) {
+            rows.add(_buildOrderRow('Required Bottles', task.requiredBottles.toString()));
+          }
+          if (task.dsrBottles.isNotEmpty && task.dsrBottles != '0') {
+            rows.add(_buildOrderRow('DSR Bottles', task.customerDsrBottles.toString()));
+          }
         }
         break;
 
