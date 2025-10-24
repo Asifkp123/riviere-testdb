@@ -12207,8 +12207,11 @@ bool productLoading=false;
     }
   }
   Query _applyRouteFilters(Query query) {
-    if (_selectedRegions != 'All' && _selectedRegions!.isNotEmpty) {
-      query = query.where("REGION_ID", isEqualTo: _selectedRegions);
+    if (selectedRegions != 'All' && selectedRegions!.isNotEmpty) {
+      query = query.where("REGION_NAME", isEqualTo: selectedRegions);
+    }
+    if (selectedRouteNoForReport != 'All' &&selectedRouteNoForReport != 'Route' && selectedRouteNoForReport!.isNotEmpty) {
+      query = query.where("ROUTE_NO", isEqualTo: selectedRouteNoForReport);
     }
 
     // // Search filter (optional)
@@ -15475,6 +15478,12 @@ String _searchQuery='';
 
   void setSelectedRouteForCustomerReport(String route) {
     _selectedRouteNoForReport = route;
+    notifyListeners();
+  }
+
+ void setSelectedRouteForRoutes(String route) {
+    _selectedRouteNoForReport = route;
+    fetchAdminRoutes();
     notifyListeners();
   }
 
@@ -20624,9 +20633,8 @@ String _searchQuery='';
   }
 
   void resetAllFilters(BuildContext context) async {
-    searchRouteController.clear();
-    resetRouteFilter();
-    setSelectedLocRegions("All", context);
+    _selectedRegions="All";
+    _selectedRouteNoForReport="";
     await fetchAdminRoutes();
     notifyListeners();
   }
