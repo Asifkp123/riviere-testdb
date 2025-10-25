@@ -3399,6 +3399,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_CATEGORY"] = customerCategory;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase();
       map["CALLED_STATUS"] = "Pending";
+      map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
+      map["remark"] = remarkController.text.trim();
+
+
 
       print("convertttt");
       // Convert selected products to Firestore-compatible map
@@ -3463,6 +3467,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, dynamic> customerData =
             customerDoc.data() as Map<String, dynamic>;
         map["CALL_TYPE"] = "NEW_CONNECTION";
+        map["REQUIRED_BOTTLES"] = noOfDispenserController.text.trim();
 
         map["NEW_CONNECTION_ADDED_TO"] = id;
         map["NEW_CONNECTION_ADDED_BY"] = connectionAddedBy;

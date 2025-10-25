@@ -1140,7 +1140,6 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   }
 
   Widget _buildNewConnectionDetailsLayout(ActivityModel task, BuildContext context) {
-    print(task);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1193,9 +1192,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Email', _getSafeString(task.email))),
             Expanded(child: _buildDetailItem('Current Consumption', task.requiredBottles.toString())),
-            Expanded(child: _buildDetailItem('Current Amount', task.customerPrice != null ? '${task.customerPrice} AED' : 'N/A')),
-            Expanded(child: _buildDetailItem('DND Status', task.dndStatus ?? 'N/A')),
-            Expanded(child: _buildDetailItem('Current Supplier', task.currentSupplier)),
+            Expanded(child: _buildDetailItem('Current Amount', task.customerPrice != null && task.customerPrice != 0 ? '${task.customerPrice} AED' : 'N/A')),
+            Expanded(child: _buildDetailItem('DND Status', task.dndStatus != null && task.dndStatus != '-' ? task.dndStatus! : 'N/A')),
+            Expanded(child: _buildDetailItem('Current Supplier', _getSafeString(task.currentSupplier))),
           ],
         ),
         const SizedBox(height: 16),
@@ -2285,7 +2284,10 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
   // Helper method to safely get string values
   String _getSafeString(String? value) {
-    return (value?.isNotEmpty == true) ? value! : 'N/A';
+    if (value == null || value.isEmpty || value.trim() == '-') {
+      return 'N/A';
+    }
+    return value;
   }
 
   // Build call type specific details
