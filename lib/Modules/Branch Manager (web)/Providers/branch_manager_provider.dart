@@ -23,6 +23,7 @@ import '../../Customer Care (Web)/modalClass/modals.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:universal_html/html.dart' as web_file;
 
+import '../../Finance Manager(Web)/model/modelClass.dart';
 import '../../Head Cashier/model/modelClass.dart';
 import '../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../Models/calss.dart';
@@ -1895,9 +1896,44 @@ selectedRouteForVacationCustomer(String route){
   void resetAndFetchPendingTaskProvider() {
     print("cliked............");
     resetPendingFilters();
+    fetchRegionsForSettlement();
     fetchSettlements(isRefresh: true,);
     fetchTotalDocCount();
   }
+
+
+  /// region filtter ....
+
+  List<RegionModelForFc> regionsListForFM = [];
+  bool isRegionsLoading = false;
+  String selectedRegionTab = 'All';
+  void selectRegionTab(String tab) {
+    selectedRegionTab = tab;
+    notifyListeners();
+  }
+
+
+
+
+  Future<void> fetchRegionsForSettlement() async {
+    try {
+      isRegionsLoading = true;
+      notifyListeners();
+
+      QuerySnapshot snapshot = await db.collection('REGIONS').get();
+      regionsListForFM = snapshot.docs
+          .map((doc) => RegionModelForFc.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      isRegionsLoading = false;
+      notifyListeners();
+    } catch (e) {
+      isRegionsLoading = false;
+      print('Error fetching regions: $e');
+      notifyListeners();
+    }
+  }
+
   final TextEditingController searchController = TextEditingController();
 
   void resetPendingFilters() {
@@ -1944,7 +1980,7 @@ selectedRouteForVacationCustomer(String route){
       return CashierSettlement.fromMap(doc.data() as Map<String, dynamic>, doc.id);
     }).toList());
   }
-  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber,String? from}) async {
+  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber,String? from, String? regionId,}) async {
     if (_isLoading && !isRefresh) return;
     print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
 
@@ -1990,7 +2026,9 @@ selectedRouteForVacationCustomer(String route){
         userRegionId = prefs.getString('regionId');
       }
 
-      if (userRegionId != null && userRegionId.isNotEmpty) {
+      if (regionId != null && regionId.isNotEmpty) {
+        query = query.where('REGION_ID', isEqualTo: regionId);
+      } else if (userRegionId != null && userRegionId.isNotEmpty) {
         query = query.where('REGION_ID', isEqualTo: userRegionId);
       }
 
@@ -5952,10 +5990,9 @@ selectedRouteForVacationCustomer(String route){
       orElse: () => cashierList.first,
     );
 
-    notifyListeners();
-
     print("Selected Cashier: $cashierName (ID: $cashierId)");
     fetchCashierSettlementData(cashierId,startDate,endDate);
+    notifyListeners();
   }
   void clearSelectedCashier() {
     selectedCashierName = null;
@@ -6264,7 +6301,7 @@ selectedRouteForVacationCustomer(String route){
   }
 
 
-/// date filtter ....
+  /// date filtter ....
 
     DateTime? _selectedBMDate;
   String displayBMDate = "Today";
@@ -6324,9 +6361,6 @@ selectedRouteForVacationCustomer(String route){
 
   /// pdf and excell downlode ...............
 
-  /// ============================================
-  /// EXCEL DOWNLOAD - CASHIER BASED
-  /// ============================================
   Future<void> downloadSettlementExcel(BuildContext context) async {
     // Validation - Only check cashier
     if (selectedCashierId == null) {
@@ -6533,12 +6567,7 @@ selectedRouteForVacationCustomer(String route){
       );
     }
   }
-
-  /// ============================================
-  /// PDF DOWNLOAD - CASHIER BASED
-  /// ============================================
   Future<void> downloadSettlementPDF(BuildContext context) async {
-    // Validation - Only check cashier
     if (selectedCashierId == null) {
       showDialog(
         context: context,
@@ -6977,5 +7006,143 @@ selectedRouteForVacationCustomer(String route){
       );
     }
   }
+
+  /// fetch route pending completed ...
+
+  int totalRouteCount = 0;
+  int completedCount = 0;
+  int pendingCount = 0;
+  int _completedSettlementCount = 0;
+  int _pendingSettlementCount = 0;
+  int get completedSettlementCount => _completedSettlementCount;
+  int get pendingSettlementCount => _pendingSettlementCount;
+  int settlementCount=0;
+  double _toDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is int) return value.toDouble();
+    if (value is double) return value;
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+  Future fetchHeadCashierRoutesByRegion(String regionId) async {
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_ID", isEqualTo:regionId)
+          .get();
+
+      totalRouteCount = querySnapshot.docs.length;
+      completedCount = 0;
+      pendingCount = 0;
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+
+        String routeNo = data["ROUTE_NO"] ?? "";
+        String region = data["REGION_NAME"] ?? "";
+        DateTime addedDate = data['ADDED_DATE'] is Timestamp
+            ? (data['ADDED_DATE'] as Timestamp).toDate()
+            : DateTime.now();
+
+        String salesmanName = '';
+        double creditAmount = 0;
+        String cashierName = '';
+        double cashReceived = 0;
+
+        final cashSnap = await db
+            .collection("CASHIER_SETTLEMENT")
+            .where("ROUTE_NUMBER", arrayContains: routeNo)
+            .get();
+
+        if (cashSnap.docs.isNotEmpty) {
+          final cashData = cashSnap.docs.first.data();
+          creditAmount = _toDouble(cashData["PENDING_AMOUNT"]);
+          cashReceived = _toDouble(cashData["CASH_RECEIVED"]);
+          salesmanName = cashData['STAFF_NAME'] ?? "";
+          cashierName = cashData['CASHIER'] ?? "";
+
+          if (creditAmount > 0) {
+            pendingCount++;
+          } else {
+            completedCount++;
+          }
+        } else {
+          pendingCount++;
+        }
+
+      }
+
+
+      print("Total: $totalRouteCount | Completed: $completedCount | Pending: $pendingCount");
+
+      selectedActivityRoute.value = null;
+      notifyListeners();
+    } catch (e) {
+      // print("Error fetching route details for region $region.toString(): $e");
+    }
+  }
+  Future<void> fetchSettlementCountForDate(DateTime startDate, DateTime endDate,String regionId)
+  async {
+    try {
+      final result = await fetchSettlementCountsByRegionAndDate(
+        startDate: startDate,
+        endDate: endDate,
+        regionId: regionId,
+      );
+
+      _completedSettlementCount = result['settlementCount']!;
+      _pendingSettlementCount = result['pendingSettlementCount']!;
+
+      print("Updated completedSettlementCount: $_completedSettlementCount");
+      print("Updated pendingSettlementCount: $_pendingSettlementCount");
+
+      notifyListeners();
+    } catch (e) {
+      print("Error in fetchSettlementCountForDate: $e");
+      _completedSettlementCount = 0;
+      _pendingSettlementCount = 0;
+      notifyListeners();
+    }
+  }
+  Future<Map<String, int>> fetchSettlementCountsByRegionAndDate({required DateTime startDate, required DateTime endDate, required String regionId,})
+  async {
+
+    if (regionId == null || regionId.isEmpty) {
+      return {'settlementCount': 0, 'pendingSettlementCount': 0};
+    }
+
+    try {
+      final querySnapshot = await db
+          .collection("CASHIER_SETTLEMENT")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          .get();
+      final uniqueRouteNumbers = <dynamic>{};
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+        final routeField = data['ROUTE_NUMBER'];
+        if (routeField != null) {
+          if (routeField is List) {
+            uniqueRouteNumbers.addAll(routeField);
+          } else {
+            uniqueRouteNumbers.add(routeField);
+          }
+        }
+      }
+
+      int settlementCount = uniqueRouteNumbers.length;
+      int pendingSettlementCount = totalRouteCount - settlementCount;
+      return {
+        'settlementCount': settlementCount,
+        'pendingSettlementCount': pendingSettlementCount,
+      };
+    } catch (e) {
+      print("Error fetching settlement counts for region $regionId: $e");
+      return {'settlementCount': 0, 'pendingSettlementCount': 0};
+    }
+  }
+
 
 }

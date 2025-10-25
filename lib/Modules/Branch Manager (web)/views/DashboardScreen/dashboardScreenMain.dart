@@ -199,8 +199,9 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
        branchProvider.fetchHeadCashiers();
         break;
       case 22:
-        // branchProvider.resetAndFetchPendingTaskProvider();
-        fmPro.fetchSettlementReport();
+        branchProvider.fetchRegionsForSettlement();
+        branchProvider.fetchSettlements(isRefresh: true);
+        branchProvider.fetchTotalDocCount();
         break;
 
         case 23:
@@ -257,7 +258,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       StatsGrid(fromWhere: "BM",selectedDate: DateTime.now(),selectedRegionId: widget.regionId,),
       // DashboardScreenForAccInBM(),
       HeadCashierScreenBM(),
-      FinanceSettlementTab(),/// settlement report
+      SettlementreportBranch(),/// settlement report
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
       CreditsettlementBranch(),
       CorporateCustomersScreen(),

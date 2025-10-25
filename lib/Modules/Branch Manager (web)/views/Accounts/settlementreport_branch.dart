@@ -21,11 +21,12 @@ class SettlementreportBranch extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<BranchManagerProvider>(context, listen: false);
-      provider.fetchSettlements(isRefresh: true);
-      provider.fetchTotalDocCount();
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   final provider = Provider.of<BranchManagerProvider>(context, listen: false);
+    //   provider.fetchRegions();
+    //   provider.fetchSettlements(isRefresh: true);
+    //   provider.fetchTotalDocCount();
+    // });
 
     return WillPopScope(
       onWillPop: () async => false,
@@ -52,6 +53,28 @@ class SettlementreportBranch extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
           child: Column(
             children: [
+
+              Consumer<BranchManagerProvider>(
+                builder: (context, provider, child) {
+                  if (provider.isRegionsLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  List<String> regionTabs = ['All'];
+                  regionTabs.addAll(
+                      provider.regionsListForFM.map((region) => region.regionName).toList()
+                  );
+
+                  return CustomTabBarForBranch(
+                    tabs: regionTabs,
+                    onTabChanged: (selectedTab) {
+                      print("Selected tab: $selectedTab");
+                    },
+                    initialTab: 'All',
+                  );
+                },
+              ),
+              SizedBox(height: height / 30),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
                 height: height / 10,
@@ -1366,6 +1389,103 @@ class PaginationForSettlementWidget extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.0),
       child: Text("...", style: TextStyle(fontSize: 14)),
+    );
+  }
+}
+
+
+
+class CustomTabBarForBranch extends StatelessWidget {
+  final List<String> tabs;
+  final Function(String) onTabChanged;
+  final String initialTab;
+
+  const CustomTabBarForBranch({
+    super.key,
+    required this.tabs,
+    required this.onTabChanged,
+    this.initialTab = 'All',
+  });
+
+  BoxDecoration _buildContainerDecoration({
+    required BuildContext context,
+    required bool isSelected,
+  }) {
+    return BoxDecoration(
+      color: isSelected ? blue3F9D : whiteFFFF,
+      border: Border.all(color: isSelected ? blue3F9D : grey9B9B),
+      borderRadius: BorderRadius.circular(30),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.1),
+          offset: const Offset(0, 1),
+          blurRadius: 3,
+          spreadRadius: -0.25,
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<BranchManagerProvider>(
+      builder: (context, provider, child) {
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: tabs.map((tab) {
+              bool isSelected = provider.selectedRegionTab == tab;
+              return GestureDetector(
+                onTap: () {
+                  provider.selectRegionTab(tab);
+
+                  if (tab == "All") {
+                    provider.fetchSettlements(isRefresh: true);
+                  } else {
+                    String? regionId;
+                    for (var region in provider.regionsListForFM) {
+                      if (region.regionName == tab) {
+                        regionId = region.regionId;
+                        break;
+                      }
+                    }
+
+                    if (regionId != null) {
+                      provider.fetchSettlements(
+                        isRefresh: true,
+                        regionId: regionId,
+                      );
+                    } else {
+                      print("Region not found: $tab");
+                      provider.fetchSettlements(isRefresh: true);
+                    }
+                  }
+
+                  onTabChanged(tab);
+                },
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  // padding: const EdgeInsets.symmetric(
+                  //   horizontal: 10,
+                  //   vertical: 10,
+                  // ),
+                  decoration: _buildContainerDecoration(
+                    context: context,
+                    isSelected: isSelected,
+                  ),
+                  child: Text_Widget(
+                    text: tab,
+                    fontSize: 14,
+                    fontweight: wt400,
+                    color: isSelected ? whiteFFFF : black0000,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        );
+      },
     );
   }
 }

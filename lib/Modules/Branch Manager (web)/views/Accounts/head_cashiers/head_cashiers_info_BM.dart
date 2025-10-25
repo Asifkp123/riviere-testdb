@@ -11,6 +11,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Admin(web)/models/adminModels.dart';
+import '../../../../Head Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
 import '../../../Providers/branch_manager_provider.dart';
 
 class HeadCashiersInfo extends StatelessWidget {
@@ -379,17 +380,17 @@ class HeadCashiersInfo extends StatelessWidget {
                   // ),
                   Row(
                     children: [
-                      InkWell(
-                        onTap: () {
-                          // provider.backToPreviousHeadCashierTabSubScreen();
-                          // value.clearDropdownData();
-                        },
-                        child: const Icon(
-                          Icons.arrow_back_ios_new,
-                          color: grey4F4F,
-                          size: 18,
-                        ),
-                      ),
+                      // InkWell(
+                      //   onTap: () {
+                      //     // provider.backToPreviousHeadCashierTabSubScreen();
+                      //     // value.clearDropdownData();
+                      //   },
+                      //   child: const Icon(
+                      //     Icons.arrow_back_ios_new,
+                      //     color: grey4F4F,
+                      //     size: 18,
+                      //   ),
+                      // ),
                       SizedBox(width: width / 21),
                       Container(
                         decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
@@ -481,11 +482,10 @@ class HeadCashiersInfo extends StatelessWidget {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                                  value: value.selectedCashierId?.isNotEmpty == true
-                                      ? value.selectedCashierId
-                                      : null,
+                                  value: value.selectedCashierId,
                                   onChanged: value.cashierList.isNotEmpty
                                       ? (newValue) {
+                                    print("Selected Cashier ID: $newValue");
                                     DateTime day = DateTime.now();
                                     DateTime startDate = DateTime(day.year, day.month, day.day);
                                     DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
@@ -499,6 +499,8 @@ class HeadCashiersInfo extends StatelessWidget {
                                       startDate,
                                       endDate,
                                     );
+                                    // Verify
+                                    print("After set - ID: ${value.selectedCashierId}");
                                   }
                                       : null,
                                   dropdownColor: Colors.white,
@@ -601,7 +603,7 @@ class HeadCashiersInfo extends StatelessWidget {
                       Center(
                         child: InkWell(
                           onTap: () {
-                            if (value.selectedStaffName?.isNotEmpty ?? false) {
+                            if (value.selectedCashierName?.isNotEmpty ?? false) {
                               value.downloadSettlementPDF(context);
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
@@ -640,7 +642,7 @@ class HeadCashiersInfo extends StatelessWidget {
                       Center(
                         child: InkWell(
                           onTap: () {
-                            if (value.selectedStaffName?.isNotEmpty ?? false) {
+                            if (value.selectedCashierName?.isNotEmpty ?? false) {
                               value.downloadSettlementExcel(context);
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
@@ -678,58 +680,35 @@ class HeadCashiersInfo extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT20,
-                  GridView.builder(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      // childAspectRatio: 5,
-                      mainAxisExtent: 90,
-                      crossAxisSpacing: 14,
-                      crossAxisCount: 3,
-                      mainAxisSpacing: 14,
-                    ),
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: names.length,
-                    shrinkWrap: true,
-                    itemBuilder: (BuildContext context, int index) {
-                      return Container(
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(18),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.2),
-                                spreadRadius: 2,
-                                blurRadius: 13.5,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text_Widget(
-                                  text: names[index],
-                                  fontSize: 14,
-                                  fontweight: wt500,
-                                  color:
-                                      index == 2 ? Colors.red : Colors.black),
-                              sizedBoxHT8,
-                              Text_Widget(
-                                  text: count[index],
-                                  fontSize: 21,
-                                  fontweight: wt600,
-                                  color:
-                                      index == 2 ? Colors.red : Colors.black),
-                            ],
-                          ));
+                  Consumer<BranchManagerProvider>(
+                    builder: (context, cashierMainPro, child) {
+                      // print("UI: completedSettlementCount = ${cashierMainPro.completedSettlementCount}");
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(child: StatusCard(title: 'Total Routes', count: cashierMainPro.totalRouteCount)),
+                          sizedBoxWT15,
+                          Expanded(child: StatusCard(title: 'Closed', count: cashierMainPro.completedSettlementCount)),
+                          sizedBoxWT15,
+                          Expanded(child: StatusCard(title: 'Pending Routes', count: cashierMainPro.pendingSettlementCount)),
+                        ],);
                     },
                   ),
                   sizedBoxHT25,
                   Consumer<BranchManagerProvider>(
                     builder: (context, value, child) {
-                      return GridView.builder(
+                      return value.selectedCashierId == null || value.selectedCashierId!.isEmpty
+                          ? Center(
+                        child: Text(
+                          "Select a cashier first",
+                          style: TextStyle(
+                            color: Colors.grey.shade700,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      )
+                          :GridView.builder(
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisSpacing: 14,
                           crossAxisCount: 3,
@@ -896,21 +875,21 @@ class HeadCashiersInfo extends StatelessWidget {
                                             children: [
                                               Text_Widget(
                                                 text: index == 2
-                                                    ? "${value.totalSalesByCashAmount?.toStringAsFixed(2) ?? '0'}"
+                                                    ? "${value.totalSalesByCashAmount?.toStringAsFixed(1) ?? '0'}"
                                                     : index == 3
-                                                    ? "${value.totalSalesByCardAmount?.toStringAsFixed(2) ?? '0'}"
+                                                    ? "${value.totalSalesByCardAmount?.toStringAsFixed(1) ?? '0'}"
                                                     : index == 4
-                                                    ? "${value.totalPenalty?.toStringAsFixed(2) ?? '0'}"
+                                                    ? "${value.totalPenalty?.toStringAsFixed(1) ?? '0'}"
                                                     : index == 5
-                                                    ? "${value.totalSalesByCorporateCustomers?.toStringAsFixed(2) ?? '0'}"
+                                                    ? "${value.totalSalesByCorporateCustomers?.toStringAsFixed(1) ?? '0'}"
                                                     : index == 6
-                                                    ? "${value.shortageAmount?.toStringAsFixed(2) ?? '0'}"
+                                                    ? "${value.shortageAmount?.toStringAsFixed(1) ?? '0'}"
                                                     : index == 7
-                                                    ? "${value.totalSaleCreditAmount?.toStringAsFixed(2) ?? '0'}"
+                                                    ? "${value.totalSaleCreditAmount?.toStringAsFixed(1) ?? '0'}"
                                                     : index == 8
-                                                    ? "${value.depositReturnedAmount?.toStringAsFixed(2) ?? '0'}"
+                                                    ? "${value.depositReturnedAmount?.toStringAsFixed(1) ?? '0'}"
                                                     : index == 9
-                                                    ? "${value.totalSalesCouponAmount?.toStringAsFixed(2) ?? '0'}"
+                                                    ? "${value.totalSalesCouponAmount?.toStringAsFixed(1) ?? '0'}"
                                                     : "0",
                                                 fontSize: 24,
                                                 fontweight: wt600,

@@ -67,7 +67,12 @@ class HeadCashierScreenBM extends StatelessWidget {
 
 
                   return InkWell(
-                    onTap: () {
+                    onTap: () async{
+                      DateTime day = DateTime.now();
+                      DateTime startDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                       value.fetchHeadCashierRoutesByRegion(item.staffRegionId);
+                       value.fetchSettlementCountForDate(startDate, endDate, item.staffRegionId);
                       value.clearSelectedCashier();
                       value.fetchAllCashiers(item.staffRegionId);
                       provider.showHeadCashierInfo(item);
