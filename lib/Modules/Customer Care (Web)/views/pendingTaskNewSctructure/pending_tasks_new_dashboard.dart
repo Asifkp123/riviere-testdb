@@ -923,35 +923,10 @@ class StatusSummaryBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Only show Completed container if not Phone Orders or Return Product
-              if (selectedCategory != 'Phone Orders' && selectedCategory != 'Return Product') ...[
-                Container(
+              Expanded(
+                child: Container(
                   height: height/16.5,
-                  width: width/5,
-                  decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(8)
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Center(child: Text_Widget(text: "Completed", fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
-                        sizedBoxWT30,
-                        Text_Widget(text: completedCount.toString(), fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
-                      ],
-                    ),
-                  ),
-                ),
-                sizedBoxWT5,
-              ],
-              // Total Container (only for Phone Orders)
-              if (selectedCategory == 'Phone Orders') ...[
-                Container(
-                  height: height/16.5,
-                  width: width/6,
+                  // width: width/6,
                   decoration: BoxDecoration(
                       color: blueF3FF,
                       borderRadius: BorderRadius.circular(8)
@@ -969,54 +944,88 @@ class StatusSummaryBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                sizedBoxWT5,
-              ],
+              ),
+              sizedBoxWT5,
+
+              // // Total Container (only for Phone Orders)
+              // if (selectedCategory == 'Phone Orders') ...[
+
+              // ],
               // Pending Container
-              Container(
-                height: height/16.5,
-                width: width/6,
-                decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(8)
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Center(child: Text_Widget(text: "Pending",fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
-                      sizedBoxWT30,
-                      Text_Widget(text: pendingCount.toString() , fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
-                    ],
+              Expanded(
+                child: Container(
+                  height: height/16.5,
+                  // width: width/6,
+                  decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(child: Text_Widget(text: "Pending",fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
+                        sizedBoxWT30,
+                        Text_Widget(text: pendingCount.toString() , fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
+                      ],
+                    ),
                   ),
                 ),
               ),
               sizedBoxWT5,
 
               // Attending Container
-              Container(
-                height: height/16.5,
-                width: width/6,
-                decoration: BoxDecoration(
-                  color: blueF3FF,
-                  borderRadius: BorderRadius.circular(8)
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Center(child: Text_Widget(text: "Attending", fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
-                      sizedBoxWT30,
-                      Text_Widget(text: attendingCount.toString(), fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
-                    ],
+              Expanded(
+                child: Container(
+                  height: height/16.5,
+                  // width: width/6,
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(child: Text_Widget(text: "Attending", fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
+                        sizedBoxWT30,
+                        Text_Widget(text: attendingCount.toString(), fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
+                      ],
+                    ),
                   ),
                 ),
               ),
               sizedBoxWT5,
-              
+              // Only show Completed container if not Phone Orders or Return Product
+              if (selectedCategory != 'Phone Orders' && selectedCategory != 'Return Product') ...[
+                Expanded(
+                  child: Container(
+                    height: height/16.5,
+                    // width: width/5,
+                    decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Center(child: Text_Widget(text: "Completed", fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
+                          sizedBoxWT30,
+                          Text_Widget(text: completedCount.toString(), fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                sizedBoxWT5,
+              ],
 
 
               
@@ -1078,6 +1087,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': provider.ticketRaised_ResolvedCount,
           'attending': provider.ticketRaised_AttendingCount,
           'pending': provider.ticketRaised_PendingCount,
+          'total': provider.ticketRaised_AttendingCount + provider.ticketRaised_PendingCount+provider.ticketRaised_ResolvedCount,
+
         };
         
       case 'Phone Orders':
@@ -1093,6 +1104,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': provider.locationShifted_VerifiedCount,
           'attending': provider.locationShifted_AttentingCount,
           'pending': provider.locationShifted_PendingCount,
+          'total': provider.locationShifted_VerifiedCount + provider.locationShifted_AttentingCount+provider.locationShifted_PendingCount,
+
         };
         
       case 'Return Product':
@@ -1100,6 +1113,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': 0, // No completed status for Return Product
           'attending': provider.returnProduct_AttentingCount,
           'pending': provider.returnProduct_PendingCount,
+          'total': provider.returnProduct_AttentingCount + provider.returnProduct_PendingCount,
+
         };
         
       case 'Service Request':
@@ -1107,6 +1122,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': provider.serviceRequest_ResolvedCount,
           'attending': provider.serviceRequest_AttendingCount,
           'pending': provider.serviceRequest_PendingCount,
+          'total': provider.serviceRequest_ResolvedCount + provider.serviceRequest_AttendingCount+provider.serviceRequest_PendingCount,
+
         };
         
       case 'New Customer':
@@ -1114,6 +1131,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': provider.newCustomer_ActiveCount,
           'attending': provider.newCustomer_AttendingCount,
           'pending': provider.newCustomer_PendingCount,
+          'total': provider.newCustomer_ActiveCount + provider.newCustomer_AttendingCount+provider.newCustomer_PendingCount,
+
         };
         
       case 'New Connection':
@@ -1121,6 +1140,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': 0, // No completed count available
           'attending': provider.newConnection_AttentingCount,
           'pending': provider.newConnection_PendingCount,
+          'total': provider.newConnection_AttentingCount + provider.newConnection_PendingCount,
+
         };
         
       case 'Call Back':
@@ -1128,6 +1149,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': provider.callBack_ResolvedCount,
           'attending': provider.callBack_AttendinglCount,
           'pending': provider.callBack_PendingCount,
+          'total': provider.callBack_ResolvedCount + provider.callBack_AttendinglCount+provider.callBack_PendingCount,
+
         };
         
       case 'Other':
@@ -1135,6 +1158,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': 0, // No completed count available
           'attending': provider.otherCall_AttentingCount,
           'pending': provider.otherCall_PendingCount,
+          'total': provider.otherCall_AttentingCount + provider.otherCall_PendingCount,
+
         };
         
       case 'Cancelled Orders':
@@ -1148,8 +1173,32 @@ class StatusSummaryBar extends StatelessWidget {
       case 'All':
         // For 'All', show totals across all call types (excluding Phone Orders and Return Product completed)
         return {
+          'total':(provider.ticketRaised_ResolvedCount +
+              provider.callBack_ResolvedCount +
+              provider.newCustomer_ActiveCount +
+              provider.locationShifted_VerifiedCount +
+              provider.serviceRequest_ResolvedCount)+(provider.ticketRaised_AttendingCount +
+              provider.callBack_AttendinglCount +
+              provider.phoneOrders_AttendingCount +
+              provider.locationShifted_AttentingCount +
+              provider.newCustomer_AttendingCount +
+              provider.serviceRequest_AttendingCount +
+              provider.otherCall_AttentingCount +
+              provider.returnProduct_AttentingCount +
+              provider.newConnection_AttentingCount)+(provider.ticketRaised_PendingCount +
+              provider.callBack_PendingCount +
+              provider.phoneOrders_PendingCount +
+              provider.locationShifted_PendingCount +
+              provider.newCustomer_PendingCount +
+              provider.serviceRequest_PendingCount +
+              provider.otherCall_PendingCount +
+              provider.returnProduct_PendingCount +
+              provider.newConnection_PendingCount) ,
+
           'completed': provider.ticketRaised_ResolvedCount + 
                        provider.callBack_ResolvedCount + 
+                       provider.newCustomer_ActiveCount +
+                       provider.locationShifted_VerifiedCount +
                        provider.serviceRequest_ResolvedCount,
                        // Removed returnProduct_CompletedCount - Return Product has no completed status
           'attending': provider.ticketRaised_AttendingCount + 
@@ -1296,7 +1345,6 @@ class TasksListPanel extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 12),
-
                               // Task Content
                               Expanded(
                           child: Column(
@@ -1535,14 +1583,10 @@ class TasksListPanel extends StatelessWidget {
                                   ],
                                 ),
                               ),
-
                               const SizedBox(width: 16),
-
                               // Assignee
                               taskProvider.buildAssigneeChip((task.agentName?.isNotEmpty == true) ? task.agentName! : ""),
-
                               const SizedBox(width: 12),
-
                               // Status Button - wrapped to prevent InkWell interference
                               GestureDetector(
                                 onTap: () {
@@ -1550,11 +1594,10 @@ class TasksListPanel extends StatelessWidget {
                                 },
                                 child: taskProvider.buildStatusChangeDialog(task.calledStatus, task.id, task.callType, context),
                               ),
-
                               const SizedBox(width: 12),
 
                               // Edit Button - wrapped to prevent InkWell interference
-                              GestureDetector(
+                             ( task.phoneOrderDeliveryStatus=="Rescheduled"|| task.phoneOrderDeliveryStatus=="CANCELLED")?SizedBox():   GestureDetector(
                                 onTap: () {}, // Empty onTap to prevent parent InkWell from handling
                                 child: taskProvider.buildEditButton(task, context),
                               ),

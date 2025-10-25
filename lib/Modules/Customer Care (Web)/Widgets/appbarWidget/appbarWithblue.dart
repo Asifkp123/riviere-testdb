@@ -278,6 +278,7 @@ class appbarWithblue extends StatelessWidget {
                     sizedBoxWT15,
                   ],
                 ),
+                SizedBox(height: 16,)
               ],
             ),
           ),
