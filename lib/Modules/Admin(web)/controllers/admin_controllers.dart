@@ -356,7 +356,7 @@ class AdminProvider with ChangeNotifier {
   DateTime? selectedFromDateMA;
   DateTime? selectedToDateMA;
 
-  Future<void> selectFromDateMA(BuildContext context) async {
+  Future<void> selectFromDateMA(BuildContext context,) async {
     final dateProvider = Provider.of<AdminProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -369,7 +369,7 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> selectToDateMA(BuildContext context) async {
+  Future<void> selectToDateMA(BuildContext context,) async {
     final dateProvider = Provider.of<AdminProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -381,6 +381,9 @@ class AdminProvider with ChangeNotifier {
       dateProvider.adminToDateMA(picked);
     }
   }
+
+  String regionIdDynamic = '';
+  String routeNoDynamic = '';
 
   void adminFromDateMA(DateTime? date) {
     selectedFromDateMA = date;
@@ -2293,6 +2296,8 @@ class AdminProvider with ChangeNotifier {
           capitalizeFirstLetter(buildingNameController.text.trim()),
       "BUILDING_NUMBER": buildingNumberController.text,
       "STREET_NAME": buildingStreetNameController.text,
+      "LATITUDE": double.tryParse(buildingLatitudeController.text) ?? 0.0,
+      "LONGITUDE": double.tryParse(buildingLongitudeController.text) ?? 0.0,
       "ADDED_BY": "Admin",
       "ADDED_DATE": DateTime.now(),
       "SECTION": selectedSection
@@ -12495,7 +12500,7 @@ bool productLoading=false;
   List<dynamic> Salesman = [];
 
   Future<void> fetchStaffData(String regionId, String routeNo) async {
-    drivers = await getStaffNamesByRole('', "Driver", routeNo);
+    drivers = await getStaffNamesByRole(regionId, "Driver", routeNo);
     SalesExecutive =
         await getStaffNamesByRole(regionId, "Sales Executive", routeNo);
     Salesman = await getStaffNamesByRole(regionId, "Salesman", routeNo);
@@ -12508,9 +12513,9 @@ bool productLoading=false;
       ) async {
     try {
       // Debug logs (only for development)
-      debugPrint('$regionId  KRFMKRFRFR ');
-      debugPrint('$role  FMERLKMFLERF ');
-      debugPrint('$routeno  OIEJRFOERJF ');
+      debugPrint('$regionId  DRIVIERBFHFJJD ');
+      debugPrint('$role  FGHDGFUHHJU ');
+      debugPrint('$routeno  JFHFJSNSBDDJJD ');
 
       final staffSnapshot = await db
           .collection('STAFF_DETAILS')
@@ -12920,6 +12925,18 @@ bool productLoading=false;
       print("Error fetching service agreements: $e");
       serviceAgreementsByAdmin.clear();
       notifyListeners();
+    }
+  }
+
+  void applyDateFilter(String regionId,String routeNo,String agreementType) {
+    if (selectedFromDateMA != null && selectedToDateMA != null) {
+      fetchServiceAgreementsForAdmin(
+        regionId,
+        routeNo,
+        agreementType,
+        selectedFromDateMA!,
+        selectedToDateMA!,
+      );
     }
   }
 
@@ -16578,11 +16595,11 @@ String _searchQuery='';
       }
 
       // Get route ID.... and store database to list array.........
-      String selectedRouteIds = '';
+      String selectedRouteNo = '';
       for (String routeNo in _selectedRoutes) {
         for (RouteDetails route in routeDetailsList) {
           if (route.routeNo == routeNo) {
-            selectedRouteIds = route.routeId;
+            selectedRouteNo = route.routeNo;
             break;
           }
         }
@@ -16590,18 +16607,21 @@ String _searchQuery='';
       final docRef = db.collection("BUILDINGS").doc(buidingId);
 
       await docRef.set({
-        "ROUTE_NUMBER": selectedRouteIds,
+        "ROUTE_NUMBER": selectedRouteNo,
         "REGION": _selectedRegion,
         "REGION_ID": regionId,
       }, SetOptions(merge: true));
 
+
+      buildingDetailsList.removeWhere((building) => building.buildingId == buidingId);
       changeRoute = false;
-      getBuildingDetailsRoutes(selectedRouteIds);
+      getBuildingDetailsRoutes(selectedRouteNo);
       finish(context); // ✅ Close the alert/dialog
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Route updated successfully')),
       );
+      notifyListeners();
     } catch (e) {
       print("Failed to update route: $e");
     }
@@ -17046,6 +17066,9 @@ String _searchQuery='';
 
   void addPendingChange(
       String buildingId, String newSection, String route, String region) {
+    print(buildingId);
+    print(newSection);
+    print('newSection');
     pendingChanges[buildingId] = {
       'section': newSection,
       'route': route,
@@ -17061,13 +17084,17 @@ String _searchQuery='';
         .where('BUILDING_ID', isEqualTo: buildingId)
         .get();
 
+    print(buildingId);
+    print(newSection);
+    print('buildingId');
     if (querySnapshot.docs.isNotEmpty) {
       final docId = querySnapshot.docs.first.id;
 
       await db.collection('BUILDINGS').doc(docId).update({
         'SECTION': newSection,
       });
-
+      clearPendingChanges();
+      notifyListeners();
       // print("Building section updated successfully.");
       // refreshBuildingSettings(routeNumber,regionId);
     } else {
