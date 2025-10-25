@@ -595,6 +595,9 @@ class AddSalesExecutiveForRoutePage extends StatelessWidget {
                                 child: ElevatedButton(
                                   autofocus: true,
                                   onPressed: () async {
+                                    if(staffValue.isStaffLoading){
+                                      return;
+                                    }
                                     if (staffValue.staffEmployeeIdController.text.isEmpty ||
                                         staffValue.staffEmiratesIdController.text.isEmpty ||
                                         staffValue.staffNameController.text.isEmpty ||
@@ -641,7 +644,7 @@ class AddSalesExecutiveForRoutePage extends StatelessWidget {
                                         return;
                                       }
 
-
+                                      await staffValue.addStaffDetailsFromRoute(context,route.routeNo,route.regionID,);
 
 
                                     }

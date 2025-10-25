@@ -473,13 +473,13 @@ class LeftSidebar extends StatelessWidget {
                   height: 20,
                   color: isSelected ? Colors.white : Colors.white,
                 ),
-                
+
                 // Spacing
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   width: provider.isCollapsed ? 8 : 8,
                 ),
-                
+
                 // Title text with fade transition
                 if (!provider.isCollapsed)
                   Expanded(
@@ -497,15 +497,15 @@ class LeftSidebar extends StatelessWidget {
                       ),
                     ),
                   ),
-                
+
                 // Spacer when collapsed
                 if (provider.isCollapsed && !isSelected)
                   const Expanded(child: SizedBox()),
-                
+
                 // Count (always visible)
                 Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: provider.isCollapsed ? 4 : 6, 
+                    horizontal: provider.isCollapsed ? 4 : 6,
                     vertical: provider.isCollapsed ? 1 : 2,
                   ),
                   decoration: BoxDecoration(
@@ -923,8 +923,8 @@ class StatusSummaryBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Only show Completed container if not Phone Orders
-              if (selectedCategory != 'Phone Orders') ...[
+              // Only show Completed container if not Phone Orders or Return Product
+              if (selectedCategory != 'Phone Orders' && selectedCategory != 'Return Product') ...[
                 Container(
                   height: height/16.5,
                   width: width/5,
@@ -1096,7 +1096,7 @@ class StatusSummaryBar extends StatelessWidget {
         
       case 'Return Product':
         return {
-          'completed': provider.returnProduct_CompletedCount,
+          'completed': 0, // No completed status for Return Product
           'attending': provider.returnProduct_AttentingCount,
           'pending': provider.returnProduct_PendingCount,
         };
@@ -1145,12 +1145,12 @@ class StatusSummaryBar extends StatelessWidget {
         };
         
       case 'All':
-        // For 'All', show totals across all call types (excluding Phone Orders completed)
+        // For 'All', show totals across all call types (excluding Phone Orders and Return Product completed)
         return {
           'completed': provider.ticketRaised_ResolvedCount + 
                        provider.callBack_ResolvedCount + 
-                       provider.serviceRequest_ResolvedCount +
-                       provider.returnProduct_CompletedCount,
+                       provider.serviceRequest_ResolvedCount,
+                       // Removed returnProduct_CompletedCount - Return Product has no completed status
           'attending': provider.ticketRaised_AttendingCount + 
                        provider.callBack_AttendinglCount + 
                        provider.phoneOrders_AttendingCount +

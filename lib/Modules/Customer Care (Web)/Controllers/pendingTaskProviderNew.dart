@@ -564,7 +564,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     } else if (newStatus == "Completed" && 
                callType.toUpperCase() != 'PHONEORDER' && 
                callType.toUpperCase() != 'SHIFT_LOCATION' && 
-               callType.toUpperCase() != 'PRODUCT_RETURN' &&
+               callType.toUpperCase() != 'PRODUCT RETURN' &&
                callType.toUpperCase() != 'OTHERCALL' &&
                callType.toUpperCase() != 'NEW_CUSTOMER' &&
                callType.toUpperCase() != 'SERVICE_REQUEST' &&
@@ -607,7 +607,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
       case 'SHIFT_LOCATION':
         await pendingTasksProvider.changeCallingStatusForShiftLocation(newStatus, docId, context);
         break;
-      case 'PRODUCT_RETURN':
+      case 'PRODUCT RETURN':
         await pendingTasksProvider.changeCallingStatusForOtherCall(newStatus, docId, context);
         break;
       case 'NEW_CONNECTION':
@@ -655,7 +655,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
           case 'SHIFT_LOCATION':
             await pendingTasksProvider.fetchAllPendingTaskLocationShiftedCount();
             break;
-          case 'PRODUCT_RETURN':
+          case 'PRODUCT RETURN':
             await pendingTasksProvider.fetchAllPendingReturnProductCount();
             break;
           case 'NEW_CONNECTION':
@@ -685,7 +685,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
         // For most call types, only show Pending and Attending options
         if (callType.toUpperCase() == 'PHONEORDER' || 
             callType.toUpperCase() == 'SHIFT_LOCATION' || 
-            callType.toUpperCase() == 'PRODUCT_RETURN' ||
+            callType.toUpperCase() == 'PRODUCT RETURN' ||
             callType.toUpperCase() == 'OTHERCALL' ||
             callType.toUpperCase() == 'NEW_CUSTOMER' ||
             callType.toUpperCase() == 'SERVICE_REQUEST' ||

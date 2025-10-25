@@ -32,7 +32,7 @@ void showAddSalesExicutiveDialog(
       context: context,
       builder: (BuildContext context) {
         return Dialog(
-          insetPadding: EdgeInsets.symmetric(horizontal: 15),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20.0),
           ),
@@ -57,7 +57,7 @@ void showAddSalesExicutiveDialog(
                   Container(
                     decoration: BoxDecoration(
                       borderRadius:   BorderRadius.circular(30),
-                      boxShadow: [BoxShadow(
+                      boxShadow: [const BoxShadow(
                         color: whiteEBEB,
                         spreadRadius:-5,
                         blurRadius:1,
@@ -79,7 +79,7 @@ void showAddSalesExicutiveDialog(
                       return Container(
                         width: 630,
                         padding: const EdgeInsets.all(8),
-                        margin: EdgeInsets.only(bottom: 10),
+                        margin: const EdgeInsets.only(bottom: 10),
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(14),
@@ -97,7 +97,7 @@ void showAddSalesExicutiveDialog(
                                     width: 90,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(17),
-                                      image: DecorationImage(
+                                      image: const DecorationImage(
                                         image: AssetImage("assets/images/Ahsan.png"),
                                         fit: BoxFit.cover,
                                       ),
@@ -108,7 +108,7 @@ void showAddSalesExicutiveDialog(
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text_Widget(
+                                        const Text_Widget(
                                           text: "Ahsan Abdullah",
                                           fontSize: 14,
                                           fontweight: FontWeight.w500,
@@ -307,7 +307,7 @@ void showAddSalesExicutiveDialog(
       });
 }
 
-void showChangeRouteDialog(BuildContext context,String staffId,String regionId,String routeNo) {
+void showChangeRouteDialog(BuildContext context,String staffId,String regionId,String routeNo,String from) {
   showDialog(
     context: context,
     barrierDismissible: false,
@@ -450,7 +450,44 @@ void showChangeRouteDialog(BuildContext context,String staffId,String regionId,S
               ),
 
               sizedBoxHT20,
-              const DropDownButton_Widget(items: ['Salesman A',' 102Salesman B','Salesman B','Salesman C','Salesman D'],label: 'Change Route',title: 'Building Section',),
+              from == 'salesMan'? Consumer<AdminProvider>(
+                  builder: (context, staffValue, child) {
+                    return Container(
+                      height: 59,
+                      width: double.infinity,
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 3),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child:DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: staffValue.selectedSection.isNotEmpty
+                              ? staffValue.selectedSection
+                              : null,
+                          hint: const Text("Select Section",
+                              style: TextStyle(color: Colors.black)),
+                          items: staffValue.sectionOptions.map((section) {
+                            return DropdownMenuItem<String>(
+                              value: section,
+                              child: Text(section,
+                                  style: const TextStyle(
+                                      fontSize: 16, color: Colors.black)),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            staffValue.updateSection(value!);
+                          },
+                          icon: const Icon(Icons.keyboard_arrow_down_outlined,
+                              color: Colors.black),
+                          isExpanded: true,
+                        ),
+                      ),
+
+                    );
+                  }
+              ):const SizedBox(),
               sizedBoxHT20,
               Consumer<AdminProvider>(
                 builder: (context,value,child) {
@@ -469,7 +506,7 @@ void showChangeRouteDialog(BuildContext context,String staffId,String regionId,S
                           showLoader: value.changeRoute,
                           onPressed: () async {
                             value.changeRoute=true;
-                            await value.replaceStaffRoute(context, staffId,routeNo, value.selectedRoutes.first);
+                            await value.replaceStaffRoute(context,from,staffId,routeNo, value.selectedRoutes.first);
                             value.changeRoute=false;
                             value.fetchStaffData(regionId,routeNo);
 

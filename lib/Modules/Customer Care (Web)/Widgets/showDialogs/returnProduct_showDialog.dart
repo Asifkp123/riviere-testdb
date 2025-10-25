@@ -69,7 +69,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                             provider.clearReturnControllers();
                             finish(context);
                           },
-                          child: Icon(
+                          child: const Icon(
                             Icons.cancel,
                             color: Colors.black,
                             size: 25,
@@ -173,7 +173,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              SizedBox(height: 20),
+                              const SizedBox(height: 20),
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, value12, child) {
                                   return value12.selectedReturnProductImage != null
@@ -182,18 +182,47 @@ class ReturnProductShowDialog extends StatelessWidget {
                                       value12.pickTicketImage(context, "return_product", docId ?? "", 0);
                                     },
                                     child: Center(
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(vertical: 10),
-                                        height: height / 4,
-                                        width: 400,
-                                        decoration: BoxDecoration(
-                                          color: blueDBF3,
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                        child: Image.memory(
-                                          value12.selectedReturnProductImage!,
-                                          fit: BoxFit.contain,
-                                        ),
+                                      child: Stack(
+                                        children: [
+
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(vertical: 10),
+                                            height: height / 4,
+                                            width: 400,
+                                            decoration: BoxDecoration(
+                                              color: blueDBF3,
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: Image.memory(
+                                              value12.selectedReturnProductImage!,
+                                              fit: BoxFit.contain,
+                                            ),
+                                          ),
+
+                                          Positioned(
+                                            top: 4,
+                                            right: 4,
+                                            child: InkWell(
+                                              onTap: () {
+                                                value12.clearSelectedImage(); // <-- you need to implement this in your provider
+                                              },
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  color: Colors.black54,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                                padding: const EdgeInsets.all(4),
+                                                child: const Icon(
+                                                  Icons.close,
+                                                  size: 18,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+
+                                        ],
+
                                       ),
                                     ),
                                   )
@@ -228,7 +257,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                               custPro.inHandProductIsLoading
                                   ? Container(
                                 height: 100,
-                                child: Center(
+                                child: const Center(
                                   child: CircularProgressIndicator(
                                     color: blue3F9D,
                                   ),
@@ -236,7 +265,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                               )
                                   : custPro.inHandProductData.isEmpty
                                   ? Container(
-                                padding: EdgeInsets.all(20),
+                                padding: const EdgeInsets.all(20),
                                 child: Text_Widget(
                                   text: "No products in hand",
                                   fontSize: font10,
@@ -250,8 +279,8 @@ class ReturnProductShowDialog extends StatelessWidget {
                                       (custPro.inHandProductData['fiveGallonBottle']['deposit']['net'] > 0 ||
                                           custPro.inHandProductData['fiveGallonBottle']['facility']['net'] > 0))
                                     Container(
-                                      margin: EdgeInsets.only(bottom: 10),
-                                      padding: EdgeInsets.all(12),
+                                      margin: const EdgeInsets.only(bottom: 10),
+                                      padding: const EdgeInsets.all(12),
                                       decoration: BoxDecoration(
                                         color: whiteFFFF,
                                         borderRadius: BorderRadius.circular(12),
@@ -274,7 +303,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                             fontweight: wt600,
                                             color: grey9B9B,
                                           ),
-                                          SizedBox(width: 10),
+                                          const SizedBox(width: 10),
                                           Container(
                                             width: 80,
                                             height: 35,
@@ -294,7 +323,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                                   fontSize: font16,
                                                   color: grey9B9B,
                                                 ),
-                                                contentPadding: EdgeInsets.only(left: 8, right: 8, bottom: 15),
+                                                contentPadding: const EdgeInsets.only(left: 8, right: 8, bottom: 15),
                                               ),
                                               style: TextStyle(
                                                 fontSize: font16,
@@ -320,11 +349,11 @@ class ReturnProductShowDialog extends StatelessWidget {
                                       final productData = entry.value;
                                       final totalCount = (productData['totalCount'] ?? 0.0);
 
-                                      if (totalCount <= 0) return SizedBox.shrink();
+                                      if (totalCount <= 0) return const SizedBox.shrink();
 
                                       return Container(
-                                        margin: EdgeInsets.only(bottom: 10),
-                                        padding: EdgeInsets.all(12),
+                                        margin: const EdgeInsets.only(bottom: 10),
+                                        padding: const EdgeInsets.all(12),
                                         decoration: BoxDecoration(
                                           color: whiteFFFF,
                                           borderRadius: BorderRadius.circular(12),
@@ -346,7 +375,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                               fontweight: wt600,
                                               color: grey9B9B,
                                             ),
-                                            SizedBox(width: 10),
+                                            const SizedBox(width: 10),
                                             Container(
                                               width: 80,
                                               height: 35,
@@ -367,7 +396,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                                     fontSize: font16,
                                                     color: grey9B9B,
                                                   ),
-                                                  contentPadding: EdgeInsets.only(left: 8, right: 8, bottom: 15),
+                                                  contentPadding: const EdgeInsets.only(left: 8, right: 8, bottom: 15),
                                                 ),
                                                 style: TextStyle(
                                                   fontSize: font16,
@@ -407,7 +436,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                           color: whiteFFFF,
                                           borderRadius: BorderRadius.circular(25),
                                           boxShadow: [
-                                            BoxShadow(
+                                            const BoxShadow(
                                               color: Colors.black12,
                                               blurStyle: BlurStyle.outer,
                                               blurRadius: 5,
@@ -427,7 +456,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    SizedBox(width: 15),
+                                    const SizedBox(width: 15),
                                     Consumer<CustomerCareWebMainProvider>(
                                       builder: (context1, value10, child) {
                                         return InkWell(
@@ -522,7 +551,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                             decoration: BoxDecoration(
                                               color: blue3F9D,
                                               boxShadow: [
-                                                BoxShadow(
+                                                const BoxShadow(
                                                   color: Colors.black12,
                                                   blurStyle: BlurStyle.outer,
                                                   blurRadius: 5,
@@ -591,7 +620,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                   ],
                 ],
               ),
-            SizedBox(height: 10,),
+            const SizedBox(height: 10,),
             Text_Widget(
               text: provider.selectedPreviousRoute!=null?
               "${provider.selectedPreviousRoute!.route} - ${provider.selectedPreviousRoute!.region} (${provider.selectedPreviousRoute!.status})" : "",
@@ -789,10 +818,10 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
 
                             // Send selected agents logic
                           },
-                          child: CircleAvatar(
+                          child: const CircleAvatar(
                             backgroundColor: Colors.indigo,
                             radius: 22,
-                            child: const Icon(Icons.send, color: Colors.white),
+                            child: Icon(Icons.send, color: Colors.white),
                           ),
                         ),
                       ],
@@ -928,10 +957,10 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
 
                             // Send selected agents logic
                           },
-                          child: CircleAvatar(
+                          child: const CircleAvatar(
                             backgroundColor: Colors.indigo,
                             radius: 22,
-                            child: const Icon(Icons.send, color: Colors.white),
+                            child: Icon(Icons.send, color: Colors.white),
                           ),
                         ),
                       ],

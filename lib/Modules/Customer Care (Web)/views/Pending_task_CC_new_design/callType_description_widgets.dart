@@ -258,7 +258,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                               fontSize: 12,
                                                             ),
                                                           ),
-
+                                                          const SizedBox(width: 65),
                                                           const Icon(
                                                               Icons.access_time_rounded,
                                                               color: black5454, size: 14),
@@ -302,7 +302,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                             onTap: () {},
                                                             child: taskProvider.buildEditButton(task, context),
                                                           ),
-                                                          const SizedBox(width: 12),
+                                                          const SizedBox(width: 80),
 
                                                           // Status Button
                                                           GestureDetector(
@@ -908,7 +908,19 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildDetailItem('Return Date', _getReturnDate(task)),
+                Row(
+                  children: [
+                    _buildDetailItem('Return Date', _getReturnDate(task)),
+
+                    // const SizedBox(width: 8),
+                    Spacer(),
+
+                    _buildDetailItem('Added Agent', _getAgentName(task)),
+                    const SizedBox(width: 50),
+
+
+                  ],
+                ),
                 const SizedBox(height: 16),
 
                 // View Image button
@@ -944,6 +956,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                             fontSize: 14,
                           ),
                         ),
+
+
+
                       ],
                     ),
                   ),
@@ -951,7 +966,6 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                     : _buildDetailItem('Image', 'No image'),
 
                 const SizedBox(height: 16),
-                _buildDetailItem('Added Agent', _getAgentName(task)),
               ],
             ),
           ),
@@ -2317,23 +2331,23 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   List<Widget> _buildLocationShiftDetails(ActivityModel task) {
     return [
       const SizedBox(height: 16),
-      Row(
+      const Row(
         children: [
-          Expanded(child: _buildDetailItem('Shift Date', _getSafeString(task.shiftedDate))),
-          Expanded(child: _buildDetailItem('New Region', _getSafeString(task.shiftedRegion))),
-          Expanded(child: _buildDetailItem('New Route', _getSafeString(task.shiftedRoute))),
-          Expanded(child: _buildDetailItem('New Building', _getSafeString(task.shiftedBuildingName))),
-          Expanded(child: _buildDetailItem('Shift Status', _getSafeString(task.shiftedStatus))),
+          // Expanded(child: _buildDetailItem('Shift Date', _getSafeString(task.shiftedDate))),
+          // Expanded(child: _buildDetailItem('New Region', _getSafeString(task.shiftedRegion))),
+          // Expanded(child: _buildDetailItem('New Route', _getSafeString(task.shiftedRoute))),
+          // Expanded(child: _buildDetailItem('New Building', _getSafeString(task.shiftedBuildingName))),
+          // Expanded(child: _buildDetailItem('Shift Status', _getSafeString(task.shiftedStatus))),
         ],
       ),
       const SizedBox(height: 16),
-      Row(
+      const Row(
         children: [
-          Expanded(child: _buildDetailItem('New Floor', _getSafeString(task.shiftedFloor))),
-          Expanded(child: _buildDetailItem('New Room', _getSafeString(task.shiftedRoomNo))),
-          Expanded(child: _buildDetailItem('New Street', _getSafeString(task.shiftedStreet))),
-          Expanded(child: _buildDetailItem('New Landmark', _getSafeString(task.shiftedLandmark))),
-          const Expanded(child: SizedBox()),
+          // Expanded(child: _buildDetailItem('New Floor', _getSafeString(task.shiftedFloor))),
+          // Expanded(child: _buildDetailItem('New Room', _getSafeString(task.shiftedRoomNo))),
+          // Expanded(child: _buildDetailItem('New Street', _getSafeString(task.shiftedStreet))),
+          // Expanded(child: _buildDetailItem('New Landmark', _getSafeString(task.shiftedLandmark))),
+          Expanded(child: SizedBox()),
         ],
       ),
     ];
@@ -2359,9 +2373,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
       const SizedBox(height: 16),
       Row(
         children: [
-          Expanded(child: _buildDetailItem('Return Status', _getSafeString(task.returnStatus))),
-          Expanded(child: _buildDetailItem('Return Date', task.returnDate?.toString().split(' ')[0] ?? 'N/A')),
-          Expanded(child: _buildDetailItem('Assigned Route', _getSafeString(task.assignedRoute))),
+          // Expanded(child: _buildDetailItem('Return Status', _getSafeString(task.returnStatus))),
+          // Expanded(child: _buildDetailItem('Return Date', task.returnDate?.toString().split(' ')[0] ?? 'N/A')),
+          // Expanded(child: _buildDetailItem('Assigned Route', _getSafeString(task.assignedRoute))),
           // Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
           const Expanded(child: SizedBox()),
         ],
