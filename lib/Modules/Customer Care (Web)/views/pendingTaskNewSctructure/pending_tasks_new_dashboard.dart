@@ -1315,87 +1315,221 @@ class TasksListPanel extends StatelessWidget {
                                     const SizedBox(height: 8),
 
                                     // Task Details Row
-                              Row(
-                                children: [
-                                        // Task ID
-                                        Text(
+                              // Row(
+                              //   children: [
+                              //           // Task ID
+                              //           Text(
+                              //             "#${task.id}",
+                              //       style: GoogleFonts.poppins(
+                              //               color: Colors.grey[600],
+                              //         fontWeight: FontWeight.w500,
+                              //               fontSize: 13,
+                              //             ),
+                              //           ),
+                              //           const SizedBox(width: 24),
+                              //
+                              //           // Call Type
+                              //           Text(
+                              //             taskProvider.getDisplayCallType(task.callType),
+                              //       style: GoogleFonts.poppins(
+                              //               color: Colors.grey[600],
+                              //         fontWeight: FontWeight.w400,
+                              //               fontSize: 13,
+                              //             ),
+                              //           ),
+                              //           const SizedBox(width: 24),
+                              //
+                              //           // Channel Icon
+                              //           Image.asset(
+                              //             _getChannelIcon(task.selectedChannel),
+                              //             width: 16,
+                              //             height: 16,
+                              //             color: Colors.grey[600]
+                              //           ),
+                              //           const SizedBox(width: 4),
+                              //           Text(
+                              //             task.selectedChannel.isNotEmpty ? task.selectedChannel : "Call",
+                              //             style: GoogleFonts.poppins(
+                              //               color: Colors.grey[600],
+                              //               fontWeight: FontWeight.w400,
+                              //               fontSize: 13,
+                              //             ),
+                              //           ),
+                              //           const SizedBox(width: 24),
+                              //
+                              //           // Agent Name
+                              //           Icon(Icons.person, size: 16, color: Colors.grey[600]),
+                              //           const SizedBox(width: 4),
+                              //           Text(
+                              //             (task.customerName?.isNotEmpty == true) ? task.customerName! : "N/A",
+                              //       style: GoogleFonts.poppins(
+                              //               color: Colors.grey[600],
+                              //         fontWeight: FontWeight.w400,
+                              //               fontSize: 13,
+                              //             ),
+                              //           ),
+                              //           const SizedBox(width: 24),
+                              //
+                              //           // Date
+                              //           Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                              //           const SizedBox(width: 4),
+                              //           Text(
+                              //             task.date,
+                              //             style: GoogleFonts.poppins(
+                              //               color: Colors.grey[600],
+                              //               fontWeight: FontWeight.w400,
+                              //               fontSize: 13,
+                              //             ),
+                              //           ),
+                              //           const SizedBox(width: 24),
+                              //
+                              //           // Time
+                              //           Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
+                              //           const SizedBox(width: 4),
+                              //           Text(
+                              //             task.time,
+                              //   style: GoogleFonts.poppins(
+                              //               color: Colors.grey[600],
+                              //     fontWeight: FontWeight.w400,
+                              //               fontSize: 13,
+                              //             ),
+                              //           ),
+                              //         ],
+                              //       ),
+                              LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final totalWidth = constraints.maxWidth;
+
+                                  final idWidth = totalWidth * 0.19;
+                                  final callTypeWidth = totalWidth * 0.16;
+                                  final channelWidth = totalWidth * 0.08;
+                                  final agentWidth = totalWidth * 0.16;
+                                  final dateWidth = totalWidth * 0.12;
+                                  final timeWidth = totalWidth * 0.10;
+
+                                  return Row(crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      SizedBox(
+                                        width: idWidth,
+                                        child: Text(
                                           "#${task.id}",
-                                    style: GoogleFonts.poppins(
+                                          style: GoogleFonts.poppins(
                                             color: Colors.grey[600],
-                                      fontWeight: FontWeight.w500,
+                                            fontWeight: FontWeight.w500,
                                             fontSize: 13,
                                           ),
                                         ),
-                                        const SizedBox(width: 24),
+                                      ),
+                                      SizedBox(width: totalWidth * 0.01),
 
-                                        // Call Type
-                                        Text(
+                                      SizedBox(
+                                        width: callTypeWidth,
+                                        child: Text(
                                           taskProvider.getDisplayCallType(task.callType),
-                                    style: GoogleFonts.poppins(
-                                            color: Colors.grey[600],
-                                      fontWeight: FontWeight.w400,
-                                            fontSize: 13,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 24),
-
-                                        // Channel Icon
-                                        Image.asset(
-                                          _getChannelIcon(task.selectedChannel),
-                                          width: 16,
-                                          height: 16,
-                                          color: Colors.grey[600]
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          task.selectedChannel.isNotEmpty ? task.selectedChannel : "Call",
                                           style: GoogleFonts.poppins(
                                             color: Colors.grey[600],
                                             fontWeight: FontWeight.w400,
                                             fontSize: 13,
                                           ),
                                         ),
-                                        const SizedBox(width: 24),
-
-                                        // Agent Name
-                                        Icon(Icons.person, size: 16, color: Colors.grey[600]),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          (task.customerName?.isNotEmpty == true) ? task.customerName! : "N/A",
-                                    style: GoogleFonts.poppins(
-                                            color: Colors.grey[600],
-                                      fontWeight: FontWeight.w400,
-                                            fontSize: 13,
-                                          ),
+                                      ),
+                                      SizedBox(width: totalWidth * 0.01),
+                                      SizedBox(
+                                        width: channelWidth,
+                                        child: Row(
+                                          children: [
+                                            Image.asset(
+                                              _getChannelIcon(task.selectedChannel),
+                                              width: 16,
+                                              height: 16,
+                                              color: Colors.grey[600],
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                task.selectedChannel.isNotEmpty
+                                                    ? task.selectedChannel
+                                                    : "Call",
+                                                // overflow: TextOverflow.ellipsis,
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.grey[600],
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                        const SizedBox(width: 24),
-
-                                        // Date
-                                        Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          task.date,
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.grey[600],
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 13,
-                                          ),
+                                      ),
+                                      SizedBox(width: totalWidth * 0.01),
+                                      SizedBox(
+                                        width: agentWidth,
+                                        child: Row(
+                                          children: [
+                                            Icon(Icons.person, size: 16, color: Colors.grey[600]),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                (task.customerName?.isNotEmpty == true)
+                                                    ? task.customerName!
+                                                    : "N/A",
+                                                // overflow: TextOverflow.ellipsis,
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.grey[600],
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                        const SizedBox(width: 24),
-
-                                        // Time
-                                        Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          task.time,
-                                style: GoogleFonts.poppins(
-                                            color: Colors.grey[600],
-                                  fontWeight: FontWeight.w400,
-                                            fontSize: 13,
-                                          ),
+                                      ),
+                                      SizedBox(width: totalWidth * 0.01),
+                                      SizedBox(
+                                        width: dateWidth,
+                                        child: Row(
+                                          children: [
+                                            Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                task.date,
+                                                // overflow: TextOverflow.ellipsis,
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.grey[600],
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                      SizedBox(width: totalWidth * 0.01),
+                                      SizedBox(
+                                        width: timeWidth,
+                                        child: Row(
+                                          children: [
+                                            Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                task.time,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.grey[600],
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
                                   ],
                                 ),
                               ),
@@ -1455,7 +1589,7 @@ String _getChannelIcon(String channel) {
   print("channelchannel");
   switch (channel.toLowerCase()) {
     case 'call':
-      return 'assets/icons/laptop-phone-sync.png';
+      return 'assets/call_icon_customer_care.png';
     case 'whatsApp':
       return 'assets/icons/wati.png';
     case 'mail':

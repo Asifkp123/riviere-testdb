@@ -386,14 +386,16 @@ class PendingTaskProviderNew extends ChangeNotifier {
     Color backgroundColor;
     Color textColor;
     Color borderColor;
-    IconData icon;
+    IconData? icon;
+    Image? image;
 
     switch (status.toLowerCase()) {
       case 'pending':
         backgroundColor = Colors.orange[50]!;
         textColor = Colors.orange[700]!;
         borderColor = Colors.orange[200]!;
-        icon = Icons.pending;
+        icon=null;
+        image =const Image(image: AssetImage("assets/pending_icon.png",),height: 15,width: 15,);
         break;
       case 'attending':
         backgroundColor = Colors.purple[50]!;
@@ -424,7 +426,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: textColor),
+         (icon==null&&image!=null)?image: Icon(icon, size: 14, color: textColor),
           const SizedBox(width: 4),
           Text(
             status,
@@ -694,7 +696,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
                 value: 'Pending',
                 child: Row(
                   children: [
-                    Icon(Icons.pending, size: 16, color: Colors.orange[700]),
+                    Image(image: AssetImage("assets/pending_icon.png",),height: 15,width: 15,),
                     const SizedBox(width: 8),
                     Text('Mark as Pending'),
                   ],
@@ -725,7 +727,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
                 value: 'Pending',
                 child: Row(
                   children: [
-                    Icon(Icons.pending, size: 16, color: Colors.orange[700]),
+                    Image(image: AssetImage("assets/pending_icon.png",),height: 15,width: 15,),
+
                     const SizedBox(width: 8),
                     Text('Mark as Pending'),
                   ],
