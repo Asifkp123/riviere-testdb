@@ -938,16 +938,62 @@ class StatusSummaryBar extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Center(child: Text_Widget(text: "Completed", fontSize: width/100, fontweight: FontWeight.w500)),
+                        Center(child: Text_Widget(text: "Completed", fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
                         sizedBoxWT30,
-                        Text_Widget(text: completedCount.toString(), fontSize: width/98, fontweight: FontWeight.w700, color: blue3F9D),
+                        Text_Widget(text: completedCount.toString(), fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
                       ],
                     ),
                   ),
                 ),
                 sizedBoxWT5,
               ],
-              
+              // Total Container (only for Phone Orders)
+              if (selectedCategory == 'Phone Orders') ...[
+                Container(
+                  height: height/16.5,
+                  width: width/6,
+                  decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(child: Text_Widget(text: "Total",fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
+                        sizedBoxWT30,
+                        Text_Widget(text: totalCount.toString(),  fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
+                      ],
+                    ),
+                  ),
+                ),
+                sizedBoxWT5,
+              ],
+              // Pending Container
+              Container(
+                height: height/16.5,
+                width: width/6,
+                decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(8)
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Center(child: Text_Widget(text: "Pending",fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
+                      sizedBoxWT30,
+                      Text_Widget(text: pendingCount.toString() , fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
+                    ],
+                  ),
+                ),
+              ),
+              sizedBoxWT5,
+
               // Attending Container
               Container(
                 height: height/16.5,
@@ -962,62 +1008,17 @@ class StatusSummaryBar extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Center(child: Text_Widget(text: "Attending", fontSize: width/100, fontweight: FontWeight.w500)),
+                      Center(child: Text_Widget(text: "Attending", fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
                       sizedBoxWT30,
-                      Text_Widget(text: attendingCount.toString(), fontSize: width/98, fontweight: FontWeight.w700, color: blue3F9D),
+                      Text_Widget(text: attendingCount.toString(), fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
                     ],
                   ),
                 ),
               ),
               sizedBoxWT5,
               
-              // Pending Container
-              Container(
-                height: height/16.5,
-                width: width/6,
-                decoration: BoxDecoration(
-                  color: blueF3FF,
-                  borderRadius: BorderRadius.circular(8)
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Center(child: Text_Widget(text: "Pending", fontSize: width/100, fontweight: FontWeight.w500)),
-                      sizedBoxWT30,
-                      Text_Widget(text: pendingCount.toString(), fontSize: width/98, fontweight: FontWeight.w700, color: blue3F9D),
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxWT5,
-              
-              // Total Container (only for Phone Orders)
-              if (selectedCategory == 'Phone Orders') ...[
-                Container(
-                  height: height/16.5,
-                  width: width/6,
-                  decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(8)
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Center(child: Text_Widget(text: "Total", fontSize: width/100, fontweight: FontWeight.w500)),
-                        sizedBoxWT30,
-                        Text_Widget(text: totalCount.toString(), fontSize: width/98, fontweight: FontWeight.w700, color: blue3F9D),
-                      ],
-                    ),
-                  ),
-                ),
-                sizedBoxWT5,
-              ],
+
+
               
               // Download button
               InkWell(
@@ -1400,7 +1401,7 @@ class TasksListPanel extends StatelessWidget {
                                 builder: (context, constraints) {
                                   final totalWidth = constraints.maxWidth;
 
-                                  final idWidth = totalWidth * 0.19;
+                                  final idWidth = totalWidth * 0.05;
                                   final callTypeWidth = totalWidth * 0.16;
                                   final channelWidth = totalWidth * 0.14;
                                   final agentWidth = totalWidth * 0.16;
@@ -1412,7 +1413,7 @@ class TasksListPanel extends StatelessWidget {
                                       SizedBox(
                                         width: idWidth,
                                         child: Text(
-                                          "#${task.id}",
+                                          "#${task.sl}",
                                           style: GoogleFonts.poppins(
                                             color: Colors.grey[600],
                                             fontWeight: FontWeight.w500,
