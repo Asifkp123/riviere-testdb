@@ -923,101 +923,111 @@ class StatusSummaryBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              Expanded(
+                child: Container(
+                  height: height/16.5,
+                  // width: width/6,
+                  decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(child: Text_Widget(text: "Total",fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
+                        sizedBoxWT30,
+                        Text_Widget(text: totalCount.toString(),  fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              sizedBoxWT5,
+
+              // // Total Container (only for Phone Orders)
+              // if (selectedCategory == 'Phone Orders') ...[
+
+              // ],
+              // Pending Container
+              Expanded(
+                child: Container(
+                  height: height/16.5,
+                  // width: width/6,
+                  decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(child: Text_Widget(text: "Pending",fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
+                        sizedBoxWT30,
+                        Text_Widget(text: pendingCount.toString() , fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              sizedBoxWT5,
+
+              // Attending Container
+              Expanded(
+                child: Container(
+                  height: height/16.5,
+                  // width: width/6,
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(child: Text_Widget(text: "Attending", fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
+                        sizedBoxWT30,
+                        Text_Widget(text: attendingCount.toString(), fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              sizedBoxWT5,
               // Only show Completed container if not Phone Orders or Return Product
               if (selectedCategory != 'Phone Orders' && selectedCategory != 'Return Product') ...[
-                Container(
-                  height: height/16.5,
-                  width: width/5,
-                  decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(8)
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Center(child: Text_Widget(text: "Completed", fontSize: width/100, fontweight: FontWeight.w500)),
-                        sizedBoxWT30,
-                        Text_Widget(text: completedCount.toString(), fontSize: width/98, fontweight: FontWeight.w700, color: blue3F9D),
-                      ],
+                Expanded(
+                  child: Container(
+                    height: height/16.5,
+                    // width: width/5,
+                    decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Center(child: Text_Widget(text: "Completed", fontSize: width/100, fontweight: FontWeight.w400,color: grey5454,)),
+                          sizedBoxWT30,
+                          Text_Widget(text: completedCount.toString(), fontSize: width/98, fontweight: FontWeight.w600, color: blue3F9D),
+                        ],
+                      ),
                     ),
                   ),
                 ),
                 sizedBoxWT5,
               ],
-              
-              // Attending Container
-              Container(
-                height: height/16.5,
-                width: width/6,
-                decoration: BoxDecoration(
-                  color: blueF3FF,
-                  borderRadius: BorderRadius.circular(8)
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Center(child: Text_Widget(text: "Attending", fontSize: width/100, fontweight: FontWeight.w500)),
-                      sizedBoxWT30,
-                      Text_Widget(text: attendingCount.toString(), fontSize: width/98, fontweight: FontWeight.w700, color: blue3F9D),
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxWT5,
-              
-              // Pending Container
-              Container(
-                height: height/16.5,
-                width: width/6,
-                decoration: BoxDecoration(
-                  color: blueF3FF,
-                  borderRadius: BorderRadius.circular(8)
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Center(child: Text_Widget(text: "Pending", fontSize: width/100, fontweight: FontWeight.w500)),
-                      sizedBoxWT30,
-                      Text_Widget(text: pendingCount.toString(), fontSize: width/98, fontweight: FontWeight.w700, color: blue3F9D),
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxWT5,
-              
-              // Total Container (only for Phone Orders)
-              if (selectedCategory == 'Phone Orders') ...[
-                Container(
-                  height: height/16.5,
-                  width: width/6,
-                  decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(8)
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Center(child: Text_Widget(text: "Total", fontSize: width/100, fontweight: FontWeight.w500)),
-                        sizedBoxWT30,
-                        Text_Widget(text: totalCount.toString(), fontSize: width/98, fontweight: FontWeight.w700, color: blue3F9D),
-                      ],
-                    ),
-                  ),
-                ),
-                sizedBoxWT5,
-              ],
+
+
               
               // Download button
               InkWell(
@@ -1077,6 +1087,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': provider.ticketRaised_ResolvedCount,
           'attending': provider.ticketRaised_AttendingCount,
           'pending': provider.ticketRaised_PendingCount,
+          'total': provider.ticketRaised_AttendingCount + provider.ticketRaised_PendingCount+provider.ticketRaised_ResolvedCount,
+
         };
         
       case 'Phone Orders':
@@ -1092,6 +1104,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': provider.locationShifted_VerifiedCount,
           'attending': provider.locationShifted_AttentingCount,
           'pending': provider.locationShifted_PendingCount,
+          'total': provider.locationShifted_VerifiedCount + provider.locationShifted_AttentingCount+provider.locationShifted_PendingCount,
+
         };
         
       case 'Return Product':
@@ -1099,6 +1113,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': 0, // No completed status for Return Product
           'attending': provider.returnProduct_AttentingCount,
           'pending': provider.returnProduct_PendingCount,
+          'total': provider.returnProduct_AttentingCount + provider.returnProduct_PendingCount,
+
         };
         
       case 'Service Request':
@@ -1106,6 +1122,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': provider.serviceRequest_ResolvedCount,
           'attending': provider.serviceRequest_AttendingCount,
           'pending': provider.serviceRequest_PendingCount,
+          'total': provider.serviceRequest_ResolvedCount + provider.serviceRequest_AttendingCount+provider.serviceRequest_PendingCount,
+
         };
         
       case 'New Customer':
@@ -1113,6 +1131,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': provider.newCustomer_ActiveCount,
           'attending': provider.newCustomer_AttendingCount,
           'pending': provider.newCustomer_PendingCount,
+          'total': provider.newCustomer_ActiveCount + provider.newCustomer_AttendingCount+provider.newCustomer_PendingCount,
+
         };
         
       case 'New Connection':
@@ -1120,6 +1140,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': 0, // No completed count available
           'attending': provider.newConnection_AttentingCount,
           'pending': provider.newConnection_PendingCount,
+          'total': provider.newConnection_AttentingCount + provider.newConnection_PendingCount,
+
         };
         
       case 'Call Back':
@@ -1127,6 +1149,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': provider.callBack_ResolvedCount,
           'attending': provider.callBack_AttendinglCount,
           'pending': provider.callBack_PendingCount,
+          'total': provider.callBack_ResolvedCount + provider.callBack_AttendinglCount+provider.callBack_PendingCount,
+
         };
         
       case 'Other':
@@ -1134,6 +1158,8 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': 0, // No completed count available
           'attending': provider.otherCall_AttentingCount,
           'pending': provider.otherCall_PendingCount,
+          'total': provider.otherCall_AttentingCount + provider.otherCall_PendingCount,
+
         };
         
       case 'Cancelled Orders':
@@ -1147,8 +1173,32 @@ class StatusSummaryBar extends StatelessWidget {
       case 'All':
         // For 'All', show totals across all call types (excluding Phone Orders and Return Product completed)
         return {
+          'total':(provider.ticketRaised_ResolvedCount +
+              provider.callBack_ResolvedCount +
+              provider.newCustomer_ActiveCount +
+              provider.locationShifted_VerifiedCount +
+              provider.serviceRequest_ResolvedCount)+(provider.ticketRaised_AttendingCount +
+              provider.callBack_AttendinglCount +
+              provider.phoneOrders_AttendingCount +
+              provider.locationShifted_AttentingCount +
+              provider.newCustomer_AttendingCount +
+              provider.serviceRequest_AttendingCount +
+              provider.otherCall_AttentingCount +
+              provider.returnProduct_AttentingCount +
+              provider.newConnection_AttentingCount)+(provider.ticketRaised_PendingCount +
+              provider.callBack_PendingCount +
+              provider.phoneOrders_PendingCount +
+              provider.locationShifted_PendingCount +
+              provider.newCustomer_PendingCount +
+              provider.serviceRequest_PendingCount +
+              provider.otherCall_PendingCount +
+              provider.returnProduct_PendingCount +
+              provider.newConnection_PendingCount) ,
+
           'completed': provider.ticketRaised_ResolvedCount + 
                        provider.callBack_ResolvedCount + 
+                       provider.newCustomer_ActiveCount +
+                       provider.locationShifted_VerifiedCount +
                        provider.serviceRequest_ResolvedCount,
                        // Removed returnProduct_CompletedCount - Return Product has no completed status
           'attending': provider.ticketRaised_AttendingCount + 
@@ -1245,7 +1295,7 @@ class TasksListPanel extends StatelessWidget {
                 itemCount: pendingTasksProvider.pendingTaskList.length,
                 itemBuilder: (context, index) {
                   final task = pendingTasksProvider.pendingTaskList[index];
-                  print("Building task item: id=${task.id}, status=${task.calledStatus}, callType=${task.callType}");
+                  print("Building task item: id=${task.id}, status=${task.calledStatus},type=${task.phoneOrderDeliveryStatus}, callType=${task.callType}");
                   return Consumer<PendingTaskProviderNew>(
                     builder: (context,taskProvider,child) {
                       return InkWell(
@@ -1266,28 +1316,28 @@ class TasksListPanel extends StatelessWidget {
                             children: [
                               // Task Icon
                               Container(
-                                width: 40,
-                                height: 40,
+                                width: 45,
+                                height: 45,
                                 decoration: BoxDecoration(
-                                  color: taskProvider.getColorForCallType(task.callType).withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(8),
+                                  color: taskProvider.getColorForCallType(task.callType,task).withOpacity(0.1),
+                                shape: BoxShape.circle,
                                 ),
                                 child: Padding(
                                   padding: const EdgeInsets.all(8.0),
                                   child: ColorFiltered(
                                     colorFilter: ColorFilter.mode(
-                                      taskProvider.getColorForCallType(task.callType),
+                                      taskProvider.getColorForCallType(task.callType,task),
                                       BlendMode.srcIn,
                                     ),
                                     child: Image.asset(
-                                      taskProvider.getIconForCallType(task.callType),
+                                      taskProvider.getIconForCallType(task.callType,task),
                                       width: 24,
                                       height: 24,
                                       errorBuilder: (context, error, stackTrace) {
                                         return Icon(
                                           Icons.help_outline,
                                           size: 24,
-                                          color: taskProvider.getColorForCallType(task.callType),
+                                          color: taskProvider.getColorForCallType(task.callType,task),
                                         );
                                       },
                                     ),
@@ -1295,7 +1345,6 @@ class TasksListPanel extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 12),
-
                               // Task Content
                               Expanded(
                           child: Column(
@@ -1315,98 +1364,229 @@ class TasksListPanel extends StatelessWidget {
                                     const SizedBox(height: 8),
 
                                     // Task Details Row
-                              Row(
-                                children: [
-                                        // Task ID
-                                        Text(
-                                          "#${task.id}",
-                                    style: GoogleFonts.poppins(
+                              // Row(
+                              //   children: [
+                              //           // Task ID
+                              //           Text(
+                              //             "#${task.id}",
+                              //       style: GoogleFonts.poppins(
+                              //               color: Colors.grey[600],
+                              //         fontWeight: FontWeight.w500,
+                              //               fontSize: 13,
+                              //             ),
+                              //           ),
+                              //           const SizedBox(width: 24),
+                              //
+                              //           // Call Type
+                              //           Text(
+                              //             taskProvider.getDisplayCallType(task.callType),
+                              //       style: GoogleFonts.poppins(
+                              //               color: Colors.grey[600],
+                              //         fontWeight: FontWeight.w400,
+                              //               fontSize: 13,
+                              //             ),
+                              //           ),
+                              //           const SizedBox(width: 24),
+                              //
+                              //           // Channel Icon
+                              //           Image.asset(
+                              //             _getChannelIcon(task.selectedChannel),
+                              //             width: 16,
+                              //             height: 16,
+                              //             color: Colors.grey[600]
+                              //           ),
+                              //           const SizedBox(width: 4),
+                              //           Text(
+                              //             task.selectedChannel.isNotEmpty ? task.selectedChannel : "Call",
+                              //             style: GoogleFonts.poppins(
+                              //               color: Colors.grey[600],
+                              //               fontWeight: FontWeight.w400,
+                              //               fontSize: 13,
+                              //             ),
+                              //           ),
+                              //           const SizedBox(width: 24),
+                              //
+                              //           // Agent Name
+                              //           Icon(Icons.person, size: 16, color: Colors.grey[600]),
+                              //           const SizedBox(width: 4),
+                              //           Text(
+                              //             (task.customerName?.isNotEmpty == true) ? task.customerName! : "N/A",
+                              //       style: GoogleFonts.poppins(
+                              //               color: Colors.grey[600],
+                              //         fontWeight: FontWeight.w400,
+                              //               fontSize: 13,
+                              //             ),
+                              //           ),
+                              //           const SizedBox(width: 24),
+                              //
+                              //           // Date
+                              //           Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                              //           const SizedBox(width: 4),
+                              //           Text(
+                              //             task.date,
+                              //             style: GoogleFonts.poppins(
+                              //               color: Colors.grey[600],
+                              //               fontWeight: FontWeight.w400,
+                              //               fontSize: 13,
+                              //             ),
+                              //           ),
+                              //           const SizedBox(width: 24),
+                              //
+                              //           // Time
+                              //           Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
+                              //           const SizedBox(width: 4),
+                              //           Text(
+                              //             task.time,
+                              //   style: GoogleFonts.poppins(
+                              //               color: Colors.grey[600],
+                              //     fontWeight: FontWeight.w400,
+                              //               fontSize: 13,
+                              //             ),
+                              //           ),
+                              //         ],
+                              //       ),
+                              LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final totalWidth = constraints.maxWidth;
+
+                                  final idWidth = totalWidth * 0.05;
+                                  final callTypeWidth = totalWidth * 0.16;
+                                  final channelWidth = totalWidth * 0.14;
+                                  final agentWidth = totalWidth * 0.16;
+                                  final dateWidth = totalWidth * 0.12;
+                                  final timeWidth = totalWidth * 0.10;
+
+                                  return Row(crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      SizedBox(
+                                        width: idWidth,
+                                        child: Text(
+                                          "#${task.sl}",
+                                          style: GoogleFonts.poppins(
                                             color: Colors.grey[600],
-                                      fontWeight: FontWeight.w500,
+                                            fontWeight: FontWeight.w500,
                                             fontSize: 13,
                                           ),
                                         ),
-                                        const SizedBox(width: 24),
+                                      ),
+                                      SizedBox(width:16),
 
-                                        // Call Type
-                                        Text(
+                                      SizedBox(
+                                        width: callTypeWidth,
+                                        child: Text(
                                           taskProvider.getDisplayCallType(task.callType),
-                                    style: GoogleFonts.poppins(
-                                            color: Colors.grey[600],
-                                      fontWeight: FontWeight.w400,
-                                            fontSize: 13,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 24),
-
-                                        // Channel Icon
-                                        Image.asset(
-                                          _getChannelIcon(task.selectedChannel),
-                                          width: 16,
-                                          height: 16,
-                                          color: Colors.grey[600]
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          task.selectedChannel.isNotEmpty ? task.selectedChannel : "Call",
                                           style: GoogleFonts.poppins(
                                             color: Colors.grey[600],
                                             fontWeight: FontWeight.w400,
                                             fontSize: 13,
                                           ),
                                         ),
-                                        const SizedBox(width: 24),
-
-                                        // Agent Name
-                                        Icon(Icons.person, size: 16, color: Colors.grey[600]),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          (task.customerName?.isNotEmpty == true) ? task.customerName! : "N/A",
-                                    style: GoogleFonts.poppins(
-                                            color: Colors.grey[600],
-                                      fontWeight: FontWeight.w400,
-                                            fontSize: 13,
-                                          ),
+                                      ),
+                                      SizedBox(width:16),
+                                      Container(alignment: Alignment.centerLeft,
+                                        width: channelWidth,
+                                        child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                          children: [
+                                            Image.asset(
+                                              _getChannelIcon(task.selectedChannel),
+                                              width: 16,
+                                              height: 16,
+                                              color: Colors.grey[600],
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                task.selectedChannel.isNotEmpty
+                                                    ? task.selectedChannel
+                                                    : "Call",
+                                                // overflow: TextOverflow.ellipsis,
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.grey[600],
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                        const SizedBox(width: 24),
-
-                                        // Date
-                                        Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          task.date,
-                                          style: GoogleFonts.poppins(
-                                            color: Colors.grey[600],
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 13,
-                                          ),
+                                      ),
+                                      SizedBox(width:16),
+                                      Container(alignment: Alignment.centerLeft,
+                                        width: agentWidth,
+                                        child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                          children: [
+                                            Icon(Icons.person, size: 16, color: Colors.grey[600]),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                (task.customerName?.isNotEmpty == true)
+                                                    ? task.customerName!
+                                                    : "N/A",
+                                                // overflow: TextOverflow.ellipsis,
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.grey[600],
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                        const SizedBox(width: 24),
-
-                                        // Time
-                                        Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          task.time,
-                                style: GoogleFonts.poppins(
-                                            color: Colors.grey[600],
-                                  fontWeight: FontWeight.w400,
-                                            fontSize: 13,
-                                          ),
+                                      ),
+                                      SizedBox(width:16),
+                                      Container(alignment: Alignment.centerLeft,
+                                        width: dateWidth,
+                                        child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                          children: [
+                                            Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                task.date,
+                                                // overflow: TextOverflow.ellipsis,
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.grey[600],
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                      SizedBox(width:16),
+                                      Container(alignment: Alignment.centerLeft,
+                                        width: timeWidth,
+                                        child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                          children: [
+                                            Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                task.time,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.grey[600],
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
                                   ],
                                 ),
                               ),
-
                               const SizedBox(width: 16),
-
                               // Assignee
                               taskProvider.buildAssigneeChip((task.agentName?.isNotEmpty == true) ? task.agentName! : ""),
-
                               const SizedBox(width: 12),
-
                               // Status Button - wrapped to prevent InkWell interference
                               GestureDetector(
                                 onTap: () {
@@ -1414,11 +1594,10 @@ class TasksListPanel extends StatelessWidget {
                                 },
                                 child: taskProvider.buildStatusChangeDialog(task.calledStatus, task.id, task.callType, context),
                               ),
-
                               const SizedBox(width: 12),
 
                               // Edit Button - wrapped to prevent InkWell interference
-                              GestureDetector(
+                             ( task.phoneOrderDeliveryStatus=="Rescheduled"|| task.phoneOrderDeliveryStatus=="CANCELLED")?SizedBox():   GestureDetector(
                                 onTap: () {}, // Empty onTap to prevent parent InkWell from handling
                                 child: taskProvider.buildEditButton(task, context),
                               ),
@@ -1455,7 +1634,7 @@ String _getChannelIcon(String channel) {
   print("channelchannel");
   switch (channel.toLowerCase()) {
     case 'call':
-      return 'assets/icons/laptop-phone-sync.png';
+      return 'assets/call_icon_customer_care.png';
     case 'whatsApp':
       return 'assets/icons/wati.png';
     case 'mail':

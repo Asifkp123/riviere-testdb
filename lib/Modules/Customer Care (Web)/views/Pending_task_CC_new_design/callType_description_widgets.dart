@@ -80,7 +80,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           height: screenHeight,
           color: clF2F2F2,
           child: Padding(
-            padding: const EdgeInsets.only(left: 8.0, right: 8, top: 8),
+            padding: const EdgeInsets.only(left: 8.0, right: 8,top: 8 ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -165,18 +165,18 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                           height: 40,
                                           margin: const EdgeInsets.only(right: 12),
                                           decoration: BoxDecoration(
-                                            color: val.getColorForCallType(task.callType).withOpacity(0.1),
+                                            color: val.getColorForCallType(task.callType,task).withOpacity(0.1),
                                             borderRadius: BorderRadius.circular(8),
                                           ),
                                           child: Padding(
                                             padding: const EdgeInsets.all(8.0),
                                             child: ColorFiltered(
                                               colorFilter: ColorFilter.mode(
-                                                val.getColorForCallType(task.callType),
+                                                val.getColorForCallType(task.callType,task),
                                                 BlendMode.srcIn,
                                               ),
                                               child: Image.asset(
-                                                val.getIconForCallType(task.callType),
+                                                val.getIconForCallType(task.callType,task),
                                                 width: 24,
                                                 height: 24,
                                                 errorBuilder: (context, error, stackTrace) {
@@ -185,7 +185,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                     size: 24,
                                                     color: isSelected
                                                         ? Colors.white
-                                                        : val.getColorForCallType(task.callType),
+                                                        : val.getColorForCallType(task.callType,task),
                                                   );
                                                 },
                                               ),
@@ -225,7 +225,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                         mainAxisAlignment: MainAxisAlignment
                                                             .spaceBetween,
                                                         children: [
-                                                          Text("#${task.id}",
+                                                          Text("#${index+1}",
                                                             style: GoogleFonts.poppins(
                                                               color: black5454,
                                                               fontWeight: FontWeight
@@ -321,7 +321,6 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
                                                     ],
                                                   ),
-                                                  const SizedBox(width: 50),
                                                 ],
                                               )
                                             ],
@@ -344,6 +343,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                   child: Consumer<PendingTaskProviderNew>(
                     builder: (context11, val, child) {
                       return Container(
+                        height: screenHeight-8,
+
                         color: clFFFFFF,
                         padding: const EdgeInsets.only(top: 10, left: 12),
                         child: Consumer<PendingTasksProvider>(
@@ -433,22 +434,22 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                   return Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: taskProvider.getColorForCallType(task.callType).withOpacity(0.1),
+                      color: taskProvider.getColorForCallType(task.callType,task).withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
-                        taskProvider.getColorForCallType(task.callType),
+                        taskProvider.getColorForCallType(task.callType,task,),
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
-                        taskProvider.getIconForCallType(task.callType),
+                        taskProvider.getIconForCallType(task.callType,task),
                         width: 20,
                         height: 20,
                         errorBuilder: (context, error, stackTrace) {
                           return Icon(
                             Icons.help_outline,
-                            color: taskProvider.getColorForCallType(task.callType),
+                            color: taskProvider.getColorForCallType(task.callType,task),
                             size: 20,
                           );
                         },
@@ -1168,7 +1169,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Row 3: Building Number, Floor Number, Room Number, Building Location, Street Name
         Row(
           children: [
-            // Expanded(child: _buildDetailItem('Building Number', _getSafeString(task.no))),
+            Expanded(child: _buildDetailItem('Building Number', _getSafeString(task.buildingNumber))),
             Expanded(child: _buildDetailItem('Floor Number', _getSafeString(task.customerFloorNo))),
             Expanded(child: _buildDetailItem('Room Number', _getSafeString(task.customerRoomNo))),
             Expanded(
@@ -1188,11 +1189,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Row 4: Email, Current Consumption, Current Amount, DND Status, Current Supplier
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Email',"" )), // Using phone as email placeholder
+            Expanded(child: _buildDetailItem('Email', _getSafeString(task.email))),
             Expanded(child: _buildDetailItem('Current Consumption', task.requiredBottles.toString())),
-            // Expanded(child: _buildDetailItem('Current Amount',"" )), // Placeholder - not in model
-            Expanded(child: _buildDetailItem('DND Status', 'On')), // Placeholder - not in model
-            // Expanded(child: _buildDetailItem('Current Supplier',"" )), // Placeholder - not in model
+            Expanded(child: _buildDetailItem('Current Amount', task.customerPrice != 0 ? '${task.customerPrice} AED' : 'N/A')),
+            Expanded(child: _buildDetailItem('DND Status', _getSafeString(task.dndStatus))),
+            Expanded(child: _buildDetailItem('Current Supplier', _getSafeString(task.currentSupplier))),
           ],
         ),
         const SizedBox(height: 16),
@@ -1200,7 +1201,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Row 5: Remarks, Added Agent, View Image Button
         Row(
           children: [
-            // Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
+            Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
             Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
             Expanded(
               child: task.photo != null
@@ -2282,7 +2283,10 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
   // Helper method to safely get string values
   String _getSafeString(String? value) {
-    return (value?.isNotEmpty == true) ? value! : 'N/A';
+    if (value == null || value.isEmpty || value.trim() == '-') {
+      return 'N/A';
+    }
+    return value;
   }
 
   // Build call type specific details

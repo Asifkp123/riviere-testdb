@@ -95,7 +95,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   border: Border.all(width: 1, color: Colors.black12),
                                   borderRadius: BorderRadius.circular(14),
-                                  color: greyF4F4,
+                                  color: clFFFFFF,
                                 ),
                                 child: Padding(
                                   padding: const EdgeInsets.only(left: 10, top: 7),
@@ -104,7 +104,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                     children: [
                                       Text_Widget(
                                         text: "Customer Message",
-                                        fontSize: font10,
+                                        fontSize: font14,
                                         fontweight: wt400,
                                         color: Colors.black,
                                       ),
@@ -112,6 +112,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                         controller: provider.messageController,
                                         // readOnly: true,
                                         decoration: textFieldDecoration.copyWith(
+
                                           contentPadding: const EdgeInsets.only(top: 5),
                                         ),
                                         style: TextStyle(
@@ -189,7 +190,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                             height: height / 4,
                                             width: 400,
                                             decoration: BoxDecoration(
-                                              color: whiteF4F4,
+                                              color: blueDBF3,
                                               borderRadius: BorderRadius.circular(12),
                                             ),
                                             child: Image.memory(
@@ -222,7 +223,6 @@ class ReturnProductShowDialog extends StatelessWidget {
 
                                         ],
 
-
                                       ),
                                     ),
                                   )
@@ -236,7 +236,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                         height: height / 15,
                                         width: width,
                                         decoration: BoxDecoration(
-                                          color: whiteFFFF,
+                                          color: blueDBF3,
                                           borderRadius: BorderRadius.circular(12),
                                         ),
                                         child: Align(

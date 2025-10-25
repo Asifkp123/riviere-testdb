@@ -111,7 +111,7 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 2,
               onTap: () {
                 sidebarProvider.setSelectedIndex(2);
-                adminProvider.fetchAdminRoutes();
+                adminProvider.resetAllFilters(context);
               },
             ),
             SidebarItemForAdmin(
@@ -209,6 +209,7 @@ class SidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(11);
                 adminProvider.getComplaintCategory();
+                adminProvider.clearComplaintCategory();
               },
             ),
             SidebarItemForAdmin(

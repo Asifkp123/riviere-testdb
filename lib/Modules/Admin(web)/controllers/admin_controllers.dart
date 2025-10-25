@@ -950,46 +950,73 @@ class AdminProvider with ChangeNotifier {
   ///Add customer type--------------------------------------------------------------------------
 
   TextEditingController customerNameController = TextEditingController();
+  bool isLoadingCustomer = false;
 
-  void addCustomerType(BuildContext context, String from, String oldId) {
-    String id = oldId;
-    HashMap<String, Object> custType = HashMap();
-    if (from == "NEW") {
-      id = DateTime.now().microsecondsSinceEpoch.toString();
-      custType["CUSTOMER_ID"] = "C" + id;
-      custType["ADDED_DATE"] = DateTime.now();
+  Future<void> addCustomerType(BuildContext context, String from, String oldId) async {
+    bool isNew = from == "NEW";
+    String id = isNew ? DateTime.now().microsecondsSinceEpoch.toString() : oldId;
+
+    try {
+      // Show loader
+      isLoadingCustomer = true;
+      notifyListeners();
+
+      // Prepare customer data
+      final custType = <String, Object>{
+        "CUSTOMER_NAME": customerNameController.text.trim(),
+        "ADDED_BY": "",
+        if (isNew) ...{
+          "CUSTOMER_ID": "C$id",
+          "ADDED_DATE": DateTime.now(),
+        },
+      };
+
+      // Save or update Firestore document
+      await db.collection("CUSTOMER_TYPES").doc(id).set(custType, SetOptions(merge: true));
+
+      // If editing, log the changes
+      if (!isNew) {
+        final logData = <String, Object>{
+          "EDITED_BY": "",
+          "EDITED_TIME": DateTime.now(),
+        };
+
+        await db
+            .collection("CUSTOMER_TYPES")
+            .doc(oldId)
+            .collection("LOGS")
+            .doc(DateTime.now().microsecondsSinceEpoch.toString())
+            .set(logData, SetOptions(merge: true));
+      }
+
+      // Success message
+      final message = isNew ? "Successfully added" : "Edited successfully";
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+
+      // Refresh data
+      await getCustomerType();
+    } catch (e) {
+      // Error handling
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error: $e"),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      isLoadingCustomer = false;
+      notifyListeners();
     }
-
-    custType["CUSTOMER_NAME"] = customerNameController.text;
-    custType["ADDED_BY"] = "";
-    db
-        .collection("CUSTOMER_TYPES")
-        .doc(id)
-        .set(custType, SetOptions(merge: true));
-
-    if (from == "NEW") {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text("Successfully Added"),
-        backgroundColor: Colors.green,
-      ));
-    } else {
-      HashMap<String, Object> logmap = HashMap();
-      logmap["EDITED_BY"] = "";
-      logmap["EDITED_TIME"] = DateTime.now();
-      db
-          .collection("CUSTOMER_TYPES")
-          .doc(oldId)
-          .collection("LOGS")
-          .doc(id)
-          .set(logmap, SetOptions(merge: true));
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text("Edited successfully"),
-        backgroundColor: Colors.green,
-      ));
-    }
-    getCustomerType();
-    notifyListeners();
   }
+
 
   ///get customer types
   List<CustomerTypeModel> customerTypeList = [];
@@ -1056,16 +1083,10 @@ class AdminProvider with ChangeNotifier {
 
   ///edit customer
   String? editingCustomerId; //editing an existing region or adding a new one.
-  void editCustomerType(BuildContext context, String custId) {
-    db.collection("CUSTOMER_TYPES").doc(custId).get().then(
-      (value) {
-        Map<dynamic, dynamic> cust = value.data() as Map;
-        if (value.exists) {
-          customerNameController.text = cust["CUSTOMER_NAME"].toString();
-          editingCustomerId = custId;
-        }
-      },
-    );
+  void editCustomerType(CustomerTypeModel item) {
+    customerNameController.text = item.custName;
+    editingCustomerId = item.custId;
+
   }
 
   ///Supplier------------------------------------------------------------
@@ -1710,8 +1731,7 @@ class AdminProvider with ChangeNotifier {
   void setSelectedLocRegions(String region, BuildContext context) {
     _selectedRegions = region;
     filteredRoutes = getRouteNumbers(context, region);
-    selectedRoute = "";
-    if (kDebugMode) {
+    _selectedRouteNoForReport="";    if (kDebugMode) {
       print(_selectedRegions + "region name");
       print(filteredLocationsModelList.length.toString() + "countddd name");
 
@@ -7476,113 +7496,182 @@ bool productLoading=false;
   ///-----------ADD COMPLAINT CATEGORY--------------------------------------------------
 
   TextEditingController complaintNameController = TextEditingController();
+  void addComplaintCategory(
+      BuildContext context, bool isNew, String oldId, String addedBy) {
+    final id = (isNew || oldId.isEmpty)
+        ? DateTime.now().microsecondsSinceEpoch.toString()
+        : oldId;
 
-  void addComplaintCategory(BuildContext context, String from, String oldId) {
-    String id = oldId;
-    HashMap<String, Object> complaint = HashMap();
-    if (from == "NEW") {
-      id = DateTime.now().microsecondsSinceEpoch.toString();
-      complaint["COMPLAINT_ID"] = "C" + id;
-      complaint["ADDED_DATE"] = DateTime.now();
-    }
+    final now = DateTime.now();
 
-    complaint["COMPLAINT"] = complaintNameController.text;
-    complaint["ADDED_BY"] = "";
-    db
-        .collection("COMPLAINT_CATEGORY")
-        .doc(id)
-        .set(complaint, SetOptions(merge: true));
+    final newComplaint = ComplaintModel(
+      id,
+      complaintNameController.text.trim(),
+      false,
+    );
 
-    if (from == "NEW") {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text("Successfully Added"),
-        backgroundColor: Colors.green,
-      ));
+    final complaintData = {
+      "COMPLAINT_ID": id,
+      "COMPLAINT": complaintNameController.text.trim(),
+      "ADDED_DATE": now,
+      "ADDED_BY": addedBy,
+    };
+
+    if (isNew) {
+      complaintCategoryList.insert(0, newComplaint);
+      notifyListeners();
+
+      db.collection("COMPLAINT_CATEGORY").doc(id).set(complaintData,SetOptions(merge: true));
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text_Widget(
+            text: "Successfully Added",
+            color: clFFFFFF,
+            fontSize: 16,
+          ),
+          backgroundColor: Colors.green,
+        ),
+      );
     } else {
-      HashMap<String, Object> logmap = HashMap();
-      logmap["EDITED_BY"] = "";
-      logmap["EDITED_TIME"] = DateTime.now();
-      db
-          .collection("COMPLAINT_CATEGORY")
-          .doc(oldId)
-          .collection("LOGS")
-          .doc(id)
-          .set(logmap, SetOptions(merge: true));
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text("Edited successfully"),
-        backgroundColor: Colors.green,
-      ));
+      final index = complaintCategoryList.indexWhere((c) => c.complaintId == oldId);
+      if (index != -1) {
+        complaintCategoryList[index] = ComplaintModel(
+          complaintCategoryList[index].complaintId,
+          complaintNameController.text.trim(),
+          complaintCategoryList[index].selected,
+        );
+        notifyListeners();
+      }
+
+      // ✅ Update in Firestore
+      db.collection("COMPLAINT_CATEGORY").doc(oldId).set(complaintData, SetOptions(merge: true));
+
+      // ✅ Log edit
+      final log = {
+        "EDITED_BY": addedBy,
+        "EDITED_TIME": now,
+      };
+      db.collection("COMPLAINT_CATEGORY").doc(oldId).collection("LOGS").doc(id).set(log);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text_Widget(
+            text: "Edited successfully",
+            color: clFFFFFF,
+            fontSize: 16,
+          ),
+          backgroundColor: Colors.green,
+        ),
+      );
     }
-    getComplaintCategory();
-    notifyListeners();
   }
+
+
+
+
 
   ///get complaint category
   List<ComplaintModel> complaintCategoryList = [];
 
   Future<void> getComplaintCategory() async {
-    db
-        .collection("COMPLAINT_CATEGORY")
-        .orderBy("ADDED_DATE", descending: true)
-        .get()
-        .then(
-      (value) {
-        if (value.docs.isNotEmpty) {
-          complaintCategoryList.clear();
-          for (var element in value.docs) {
-            Map<String, dynamic> complaint = element.data();
-            complaintCategoryList.add(ComplaintModel(
-                element.id, complaint["COMPLAINT"].toString() ?? "", false));
-          }
-          notifyListeners();
-        }
-      },
-    );
+    try {
+      final querySnapshot = await db
+          .collection("COMPLAINT_CATEGORY")
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        complaintCategoryList.clear();
+        notifyListeners();
+        return;
+      }
+
+      complaintCategoryList = querySnapshot.docs.map((doc) {
+        final data = doc.data();
+        return ComplaintModel(
+          data["COMPLAINT_ID"]?.toString() ?? doc.id,
+          data["COMPLAINT"]?.toString() ?? "",
+          false,
+        );
+      }).toList();
+
+      notifyListeners();
+    } catch (e, stackTrace) {
+      debugPrint("Error fetching complaint categories: $e");
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
+
 
   ///clear complaint category
   void clearComplaintCategory() {
     complaintNameController.clear();
+    editingComplaintId = "";
+    notifyListeners();
   }
 
   ///delete complaint category type
 
   Future<void> deleteComplaintCategory(
-      BuildContext context, String complaintId) async {
+      BuildContext context,
+      String complaintId,
+      String addedBy,
+      ) async {
     try {
-      DocumentSnapshot value =
-          await db.collection("COMPLAINT_CATEGORY").doc(complaintId).get();
+      complaintCategoryList.removeWhere((item) => item.complaintId == complaintId);
 
-      if (value.exists) {
-        Map<String, dynamic> delRegions =
-            Map<String, dynamic>.from(value.data() as Map);
-        delRegions["DELETED_BY"] = "";
-        delRegions["DELETED_TIME"] = DateTime.now();
+      final docRef = db.collection("COMPLAINT_CATEGORY").doc(complaintId);
+      final snapshot = await docRef.get();
 
-        await db
-            .collection("DELETED_COMPLAINT_CATEGORY")
-            .doc(complaintId)
-            .set(delRegions);
-        await db.collection("COMPLAINT_CATEGORY").doc(complaintId).delete();
-
-        // Remove the item from the local list
-        complaintCategoryList
-            .removeWhere((item) => item.complaintId == complaintId);
-
-        // Clear any selected complaint if it was the deleted one
-        if (selectedComplaintId == complaintId) {
-          selectedComplaintId = null;
-        }
-
-        notifyListeners();
-
-        // Refresh the list from Firebase
-        await getComplaintCategory();
+      if (!snapshot.exists) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Complaint not found"),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
       }
-    } catch (e) {
-      print("Error deleting complaint category: $e");
+
+      final data = Map<String, dynamic>.from(snapshot.data() ?? {});
+      data["DELETED_BY"] = addedBy;
+      data["DELETED_TIME"] = DateTime.now();
+
+      await db
+          .collection("DELETED_COMPLAINT_CATEGORY")
+          .doc(complaintId)
+          .set(data);
+
+      await docRef.delete();
+      if (selectedComplaintId == complaintId) {
+        selectedComplaintId = null;
+      }
+      notifyListeners();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Complaint deleted successfully"),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      notifyListeners();
+    } catch (e, stackTrace) {
+      debugPrint("Error deleting complaint category: $e");
+      debugPrintStack(stackTrace: stackTrace);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Failed to delete complaint"),
+          backgroundColor: Colors.red,
+        ),
+      );
+
+      notifyListeners();
     }
   }
+
+
 
   String? selectedComplaintId;
 
@@ -7596,17 +7685,11 @@ bool productLoading=false;
   }
 
   ///edit complaint category
-  String? editingComplaintId; //editing an existing region or adding a new one.
-  void editComplaintCategory(BuildContext context, String complaintId) {
-    db.collection("COMPLAINT_CATEGORY").doc(complaintId).get().then(
-      (value) {
-        Map<dynamic, dynamic> complaint = value.data() as Map;
-        if (value.exists) {
-          complaintNameController.text = complaint["COMPLAINT"].toString();
-          editingComplaintId = complaintId;
-        }
-      },
-    );
+  String? editingComplaintId;
+  void editComplaintCategory(ComplaintModel item) {
+    complaintNameController.text = item.complaintName;
+    editingComplaintId =item.complaintId;
+    notifyListeners();
   }
 
   /// ------------------------ADD OFFER----------------------------------
@@ -12316,6 +12399,8 @@ bool productLoading=false;
   }
 
   void clearRoutePagination() {
+    _selectedRouteNoForReport="";
+
     routePages.clear();
     routeCurrentPageIndex = 0;
     routeLastDocument = null;
@@ -20667,9 +20752,12 @@ String _searchQuery='';
   }
 
   void resetAllFilters(BuildContext context) async {
-    _selectedRegions="All";
-    _selectedRouteNoForReport="";
-    await fetchAdminRoutes();
-    notifyListeners();
+    // if((_selectedRegions!="All"&&_selectedRegions!="")&&_selectedRouteNoForReport!=''){
+      _selectedRegions="All";
+      _selectedRouteNoForReport="";
+      await fetchAdminRoutes();
+      notifyListeners();
+    // }
+
   }
 }
