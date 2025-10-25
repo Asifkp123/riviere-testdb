@@ -742,6 +742,7 @@ class _IconDropDownState extends State<IconDropDown> {
               width: 180,
               padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
+                color: clFFFFFF,
                 border: Border.all(color: Colors.grey.shade400, width: 1),
                 borderRadius: BorderRadius.circular(30),
               ),

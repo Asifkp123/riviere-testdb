@@ -811,7 +811,6 @@ class LostServiceAgreementScreen extends StatelessWidget {
       "Sale Type",
       "Penalty Amount",
 
-      "Remarks",
       "Pdf"
     ];
 
@@ -852,7 +851,6 @@ class LostServiceAgreementScreen extends StatelessWidget {
                     13: FixedColumnWidth(150),
                     14: FixedColumnWidth(150),
                     15: FixedColumnWidth(150),
-                    16: FixedColumnWidth(150),
 
                     // for (int i = 1; i < headings.length; i++)
                     //   i: i == 2? const FixedColumnWidth(200) :const FixedColumnWidth(150),
@@ -928,7 +926,6 @@ class LostServiceAgreementScreen extends StatelessWidget {
                         prodSaleType,//saleType,
                         "${agreement.totalPrice} AED",
 
-                        agreement.remark,
                         "Download",
                       ];
 
