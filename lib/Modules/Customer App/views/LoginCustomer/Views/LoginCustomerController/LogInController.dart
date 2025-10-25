@@ -775,7 +775,7 @@ LoginProvider(){
           print("Admin found for phone: $phone");
           var userDatas = adminDoc.docs.first.data();
           adminPhone = phone;
-          adminName = userDatas['NAME']?.toString() ?? "";
+          adminName = userDatas['ADMIN_NAME']?.toString() ?? "";
           adminId = adminDoc.docs.first.id.toString();
           debugPrint(
             "Admin Username: $adminName, Phone: $adminPhone, ID: $adminId",
@@ -783,9 +783,9 @@ LoginProvider(){
           notifyListeners();
 
           final SharedPreferences pref = await SharedPreferences.getInstance();
-          await pref.setString("ADMIN_PHONE", phone);
+          await pref.setString("adminPhone", phone);
           await pref.setString('adminName', adminPhone);
-          await pref.setString('adminDocId', adminId);
+          await pref.setString('adminId', adminId);
           adWebPro.fetchInitialEnquiriesAlgolia(
               fromDate: adWebPro.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
               toDate: adWebPro.toEnquiryDate ?? DateTime.now(),

@@ -473,13 +473,13 @@ class LeftSidebar extends StatelessWidget {
                   height: 20,
                   color: isSelected ? Colors.white : Colors.white,
                 ),
-                
+
                 // Spacing
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   width: provider.isCollapsed ? 8 : 8,
                 ),
-                
+
                 // Title text with fade transition
                 if (!provider.isCollapsed)
                   Expanded(
@@ -497,15 +497,15 @@ class LeftSidebar extends StatelessWidget {
                       ),
                     ),
                   ),
-                
+
                 // Spacer when collapsed
                 if (provider.isCollapsed && !isSelected)
                   const Expanded(child: SizedBox()),
-                
+
                 // Count (always visible)
                 Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: provider.isCollapsed ? 4 : 6, 
+                    horizontal: provider.isCollapsed ? 4 : 6,
                     vertical: provider.isCollapsed ? 1 : 2,
                   ),
                   decoration: BoxDecoration(

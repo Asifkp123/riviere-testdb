@@ -258,7 +258,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                               fontSize: 12,
                                                             ),
                                                           ),
-
+                                                          const SizedBox(width: 65),
                                                           const Icon(
                                                               Icons.access_time_rounded,
                                                               color: black5454, size: 14),
@@ -302,7 +302,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                             onTap: () {},
                                                             child: taskProvider.buildEditButton(task, context),
                                                           ),
-                                                          const SizedBox(width: 12),
+                                                          const SizedBox(width: 80),
 
                                                           // Status Button
                                                           GestureDetector(
