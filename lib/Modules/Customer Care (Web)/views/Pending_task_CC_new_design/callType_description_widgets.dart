@@ -80,7 +80,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           height: screenHeight,
           color: clF2F2F2,
           child: Padding(
-            padding: const EdgeInsets.only(left: 8.0, right: 8, top: 8),
+            padding: const EdgeInsets.only(left: 8.0, right: 8,top: 8 ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -344,6 +344,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                   child: Consumer<PendingTaskProviderNew>(
                     builder: (context11, val, child) {
                       return Container(
+                        height: screenHeight-8,
+
                         color: clFFFFFF,
                         padding: const EdgeInsets.only(top: 10, left: 12),
                         child: Consumer<PendingTasksProvider>(
