@@ -939,7 +939,90 @@ class CreateBuildingScreen extends StatelessWidget {
                 ),
                 sizedBoxHT10,
                 from == "routescreen"
-                    ? const SizedBox()
+                    ? Row(
+                      children: [
+                        Expanded(
+                                          child: Column(
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: '   Latitude',
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                ),
+                                // Text(
+                                //   ' *',
+                                //   style: TextStyle(color: Colors.red),
+                                // )
+                              ],
+                            ),
+                          ),
+                          sizedBoxHT5,
+                          Container(
+                            child: TextField(
+                              keyboardType: TextInputType.number,
+                              controller:
+                              addBuilding.buildingLatitudeController,
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: greyEBEB,
+                                border: OutlineInputBorder(
+                                    borderSide: BorderSide.none,
+                                    borderRadius:
+                                    BorderRadius.circular(8)),
+                                hintText: 'Enter Latitude',
+                              ),
+                            ),
+                          ),
+                        ],
+                                          ),
+                                        ),
+                        sizedBoxWT15,
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Row(
+                                  children: [
+                                    Text_Widget(
+
+                                      text: '   Longitude',
+                                      fontSize: 12,
+                                      fontweight: wt400,
+                                    ),
+                                    // Text(
+                                    //   ' *',
+                                    //   style: TextStyle(color: Colors.red),
+                                    // )
+                                  ],
+                                ),
+                              ),
+                              sizedBoxHT5,
+                              Container(
+                                child: TextField(
+                                  keyboardType: TextInputType.number,
+                                  controller:
+                                  addBuilding.buildingLongitudeController,
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: greyEBEB,
+                                    border: OutlineInputBorder(
+                                        borderSide: BorderSide.none,
+                                        borderRadius:
+                                        BorderRadius.circular(8)),
+                                    hintText: 'Enter Longitude',
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    )
                     : Row(
                         children: [
                           Expanded(
@@ -1092,7 +1175,8 @@ class CreateBuildingScreen extends StatelessWidget {
                 sizedBoxHT10,
                 from == "routescreen"
                     ? const SizedBox()
-                    : Row(
+                    :
+                Row(
                         children: [
                           Expanded(
                             child: Column(
@@ -1350,9 +1434,10 @@ class CreateBuildingScreen extends StatelessWidget {
                 ),
 
                 //section dropdown
-                from == "routescreen"
-                    ? const SizedBox()
-                    : Consumer<AdminProvider>(
+                // from == "routescreen"
+                //     ? const SizedBox()
+                //     :
+                Consumer<AdminProvider>(
                         builder: (context, staffValue, child) {
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

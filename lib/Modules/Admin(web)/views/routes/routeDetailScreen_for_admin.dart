@@ -1337,11 +1337,13 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         SizedBox(
                           width: width / 100,
                         ),
-                        Consumer<DashboardScreenProviderForAdmin>(
-                          builder: (context,provider,__) {
+                        Consumer2<DashboardScreenProviderForAdmin,AdminProvider>(
+                          builder: (context,provider,adPro,__) {
                             return Expanded(
                               child: InkWell(
                                 onTap: () {
+                                  adPro.regionIdDynamic = widget.route.regionID;
+                                  adPro.routeNoDynamic = widget.route.routeNo;
                                   provider.showServiceAgreementScreen(widget.route.routeNo,widget.route.regionID);
                                 },
                                 child: Container(

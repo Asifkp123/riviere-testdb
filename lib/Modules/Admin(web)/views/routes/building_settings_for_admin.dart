@@ -93,6 +93,10 @@ class BuildingSettingsForAdmin extends StatelessWidget {
                   children: sectionAList.map((customer) {
                     final number = int.tryParse(customer.buildingNumber) ?? 0;
                     final name =(customer.buildingName) ?? '';
+                    final id = customer.buildingId;
+                    // print("dsjhbfhbsdfhgh");
+                    // print(name);
+                    // print(id);
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Dismissible(
@@ -123,8 +127,10 @@ class BuildingSettingsForAdmin extends StatelessWidget {
                               ),
                             );
                             if (confirm == true) {
+                              print(id);
+                              print("cxcvjnjnjc");
                               val.addPendingChange(
-                                  customer.buildingId, targetSection,customer.routeNumber,customer.regionId);
+                                  id, targetSection,customer.routeNumber,customer.regionId);
 
                               // await val.updateBuildingSection(customer.buildingId, customer.routeNumber, targetSection);
                               val.setSection(
@@ -357,7 +363,7 @@ class BuildingSettingsForAdmin extends StatelessWidget {
                 final route = entry.value['route'] ?? '';
                 final region = entry.value['region'] ?? '';
 
-                await val.updateBuildingSection(buildingId, route, region, section);
+                val.updateBuildingSection(buildingId, route, region, section);
 
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -367,7 +373,7 @@ class BuildingSettingsForAdmin extends StatelessWidget {
                 );
               }
 
-              val.clearPendingChanges();
+              // val.clearPendingChanges();
               provider.backToRoutScreen();
             },
           ),
