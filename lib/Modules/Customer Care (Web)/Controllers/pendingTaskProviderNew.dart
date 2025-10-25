@@ -265,12 +265,12 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
 
   // Method to get icon asset path for call types
-  String getIconForCallType(String callType) {
+  String getIconForCallType(String callType,ActivityModel item) {
     switch (callType.toUpperCase()) {
       case 'TICKET':
         return 'assets/icons/ticketRaiseBlackColor.png';
       case 'PHONEORDER':
-        return 'assets/icons/phoneoRDERbLACKcOLOR.png';
+        return item.phoneOrderDeliveryStatus=="Rescheduled"?"assets/icons/reschedule.png":item.phoneOrderDeliveryStatus=="CANCELLED"?'assets/cancelled_icon.png':'assets/icons/phoneoRDERbLACKcOLOR.png';
       case 'SHIFT_LOCATION':
         return 'assets/icons/locationShiftedBlbColor.jpg';
       case 'OTHERCALL':
@@ -295,12 +295,12 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   // Method to get color for call types
-  Color getColorForCallType(String callType) {
+  Color getColorForCallType(String callType,ActivityModel item) {
     switch (callType.toUpperCase()) {
       case 'TICKET':
         return Colors.orange[600]!;
       case 'PHONEORDER':
-        return Colors.blue[600]!;
+        return item.phoneOrderDeliveryStatus=="CANCELLED"?Color(0xffFFCC00):Color(0xff0066FF);
       case 'SHIFT_LOCATION':
         return Colors.green[600]!;
       case 'OTHERCALL':

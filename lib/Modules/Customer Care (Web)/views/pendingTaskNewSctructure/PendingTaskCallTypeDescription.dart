@@ -112,18 +112,18 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                       height: 40,
                                       margin: const EdgeInsets.only(right: 12),
                                       decoration: BoxDecoration(
-                                        color: val.getColorForCallType(task.callType).withOpacity(0.1),
+                                        color: val.getColorForCallType(task.callType,task).withOpacity(0.1),
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: Padding(
                                         padding: const EdgeInsets.all(8.0),
                                         child: ColorFiltered(
                                           colorFilter: ColorFilter.mode(
-                                            val.getColorForCallType(task.callType),
+                                            val.getColorForCallType(task.callType,task),
                                             BlendMode.srcIn,
                                           ),
                                           child: Image.asset(
-                                            val.getIconForCallType(task.callType),
+                                            val.getIconForCallType(task.callType,task),
                                             width: 24,
                                             height: 24,
                                             errorBuilder: (context, error, stackTrace) {
@@ -132,7 +132,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                 size: 24,
                                                 color: isSelected
                                                     ? Colors.white
-                                                    : val.getColorForCallType(task.callType),
+                                                    : val.getColorForCallType(task.callType,task),
                                               );
                                             },
                                           ),
@@ -344,22 +344,22 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                   return Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: taskProvider.getColorForCallType(task.callType).withOpacity(0.1),
+                      color: taskProvider.getColorForCallType(task.callType,task).withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
-                        taskProvider.getColorForCallType(task.callType),
+                        taskProvider.getColorForCallType(task.callType,task),
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
-                        taskProvider.getIconForCallType(task.callType),
+                        taskProvider.getIconForCallType(task.callType,task),
                         width: 20,
                         height: 20,
                         errorBuilder: (context, error, stackTrace) {
                           return Icon(
                             Icons.help_outline,
-                            color: taskProvider.getColorForCallType(task.callType),
+                            color: taskProvider.getColorForCallType(task.callType,task),
                             size: 20,
                           );
                         },
