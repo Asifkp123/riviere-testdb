@@ -27,7 +27,19 @@ class PendingTasksProvider with ChangeNotifier {
     getRegionsForAdmin();
   }
 
-
+  // Helper function to safely parse int from dynamic values
+  int _parseToInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) {
+      final parsed = int.tryParse(value);
+      if (parsed != null) return parsed;
+      final parsedDouble = double.tryParse(value);
+      if (parsedDouble != null) return parsedDouble.toInt();
+    }
+    return 0;
+  }
 
   ValueNotifier<String?> selectedPendingTaskRegion = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedPendingTaskRoute = ValueNotifier<String?>(null);
@@ -2506,9 +2518,6 @@ print("pro.selectedComplaintType");
         }
       }
 
-      print(map["CURRENT_SUPPLIER"]);
-      print("mapCURRENT_SUPPLIER");
-
       int serialNumber = startSerialNumber + i;
 
       pendingTaskList.add(ActivityModel(
@@ -2563,7 +2572,7 @@ print("pro.selectedComplaintType");
         formattedNextDeliveryDate,
         imageBytes,
         map["PAYMENT_TYPE"]?.toString() ?? "-",
-        map["REQUIRED_BOTTLES"]?.toInt() ?? 0,
+        _parseToInt(map["REQUIRED_BOTTLES"]),
         map["NEW_REGION"]?.toString() ?? "-",
         map["NEW_ROUTE"]?.toString() ?? "-",
         map["NEW_CUSTOMERCATEGORY"]?.toString() ?? "-",
@@ -2610,7 +2619,7 @@ print("pro.selectedComplaintType");
           map["ORDERED_PRODUCTS"] ?? {},
         map["BUILDING_NUMBER"]?.toString() ??"-",
         map["EMAIL_ID"]?.toString() ??"-",
-        map["CUSTOMER_PRICE"] ??0,
+        _parseToInt(map["CUSTOMER_PRICE"]),
         map["DND_STATUS"]?.toString() ?? "-",
         map["CURRENT_SUPPLIER"]?.toString() ?? "-",
 
