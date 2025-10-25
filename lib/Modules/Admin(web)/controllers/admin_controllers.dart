@@ -947,46 +947,73 @@ class AdminProvider with ChangeNotifier {
   ///Add customer type--------------------------------------------------------------------------
 
   TextEditingController customerNameController = TextEditingController();
+  bool isLoadingCustomer = false;
 
-  void addCustomerType(BuildContext context, String from, String oldId) {
-    String id = oldId;
-    HashMap<String, Object> custType = HashMap();
-    if (from == "NEW") {
-      id = DateTime.now().microsecondsSinceEpoch.toString();
-      custType["CUSTOMER_ID"] = "C" + id;
-      custType["ADDED_DATE"] = DateTime.now();
+  Future<void> addCustomerType(BuildContext context, String from, String oldId) async {
+    bool isNew = from == "NEW";
+    String id = isNew ? DateTime.now().microsecondsSinceEpoch.toString() : oldId;
+
+    try {
+      // Show loader
+      isLoadingCustomer = true;
+      notifyListeners();
+
+      // Prepare customer data
+      final custType = <String, Object>{
+        "CUSTOMER_NAME": customerNameController.text.trim(),
+        "ADDED_BY": "",
+        if (isNew) ...{
+          "CUSTOMER_ID": "C$id",
+          "ADDED_DATE": DateTime.now(),
+        },
+      };
+
+      // Save or update Firestore document
+      await db.collection("CUSTOMER_TYPES").doc(id).set(custType, SetOptions(merge: true));
+
+      // If editing, log the changes
+      if (!isNew) {
+        final logData = <String, Object>{
+          "EDITED_BY": "",
+          "EDITED_TIME": DateTime.now(),
+        };
+
+        await db
+            .collection("CUSTOMER_TYPES")
+            .doc(oldId)
+            .collection("LOGS")
+            .doc(DateTime.now().microsecondsSinceEpoch.toString())
+            .set(logData, SetOptions(merge: true));
+      }
+
+      // Success message
+      final message = isNew ? "Successfully added" : "Edited successfully";
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+
+      // Refresh data
+      await getCustomerType();
+    } catch (e) {
+      // Error handling
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error: $e"),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      isLoadingCustomer = false;
+      notifyListeners();
     }
-
-    custType["CUSTOMER_NAME"] = customerNameController.text;
-    custType["ADDED_BY"] = "";
-    db
-        .collection("CUSTOMER_TYPES")
-        .doc(id)
-        .set(custType, SetOptions(merge: true));
-
-    if (from == "NEW") {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text("Successfully Added"),
-        backgroundColor: Colors.green,
-      ));
-    } else {
-      HashMap<String, Object> logmap = HashMap();
-      logmap["EDITED_BY"] = "";
-      logmap["EDITED_TIME"] = DateTime.now();
-      db
-          .collection("CUSTOMER_TYPES")
-          .doc(oldId)
-          .collection("LOGS")
-          .doc(id)
-          .set(logmap, SetOptions(merge: true));
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text("Edited successfully"),
-        backgroundColor: Colors.green,
-      ));
-    }
-    getCustomerType();
-    notifyListeners();
   }
+
 
   ///get customer types
   List<CustomerTypeModel> customerTypeList = [];
@@ -1053,16 +1080,10 @@ class AdminProvider with ChangeNotifier {
 
   ///edit customer
   String? editingCustomerId; //editing an existing region or adding a new one.
-  void editCustomerType(BuildContext context, String custId) {
-    db.collection("CUSTOMER_TYPES").doc(custId).get().then(
-      (value) {
-        Map<dynamic, dynamic> cust = value.data() as Map;
-        if (value.exists) {
-          customerNameController.text = cust["CUSTOMER_NAME"].toString();
-          editingCustomerId = custId;
-        }
-      },
-    );
+  void editCustomerType(CustomerTypeModel item) {
+    customerNameController.text = item.custName;
+    editingCustomerId = item.custId;
+
   }
 
   ///Supplier------------------------------------------------------------

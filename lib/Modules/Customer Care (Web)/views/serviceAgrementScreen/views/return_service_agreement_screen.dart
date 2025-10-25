@@ -884,7 +884,6 @@ class _ReturnServiceAgreementScreenState
         "Return Amount",
         "Date of Agreement",
         "Time of Agreement",
-        "Remarks",
         "Pdf"
       ];
 
@@ -926,8 +925,7 @@ class _ReturnServiceAgreementScreenState
                       11: FixedColumnWidth(120), // Return Amount
                       12: FixedColumnWidth(120), // Date of Agreement
                       13: FixedColumnWidth(120), // Time of Agreement
-                      14: FixedColumnWidth(120), // Remarks
-                      15: FixedColumnWidth(100), // Pdf
+                      14: FixedColumnWidth(100), // Pdf
                     },
                     children: [
                       _buildTableRow(headings, isHeading: true),
@@ -952,7 +950,9 @@ class _ReturnServiceAgreementScreenState
                         final productSaleType = <String>[];
 
                         if(saleType.isNotEmpty) {
-                          productSaleType.add(saleType);
+                          productSaleType.addAll(saleType.split(','));
+
+
                         }
 
                         if (agreement.fiveGallonBottle != null &&
@@ -969,13 +969,16 @@ class _ReturnServiceAgreementScreenState
                           agreement.products!.forEach((_, product) {
                             productNames.add(product['NAME'] ?? '');
                             productQuantities.add(product['QUANTITY']?.toString() ?? '0');
-                            productSaleType.add(product['PLAN']?.toString().toUpperCase() ?? '');
+                            final plan = product['PLAN']?.toString().toUpperCase() ?? '';
+                            if (plan.isNotEmpty) {
+                              productSaleType.addAll(plan.split(','));
+                            }
                           });
                         }
 
-                        final productType = productNames.join("\n");
-                        final productQty = productQuantities.join("\n");
-                        final prodSaleType = productSaleType.join("\n");
+                        final productType = productNames.join("\n\n");
+                        final productQty = productQuantities.join("\n\n");
+                        final prodSaleType = productSaleType.join("\n\n");
 
                         // Serial Number continues across pages
                         final serialNumber =
@@ -1002,7 +1005,6 @@ class _ReturnServiceAgreementScreenState
                           "${agreement.totalPrice.abs()} AED",
                           formattedDate,
                           formattedTime,
-                          agreement.remark,
                           "Download",
                         ];
 

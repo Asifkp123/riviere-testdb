@@ -110,9 +110,9 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       AddBuildingScreen(),
       ///commented for future
 
-      ComingSoonScreen(),
+      // ComingSoonScreen(),
 
-      // AddCustomerTypeScreen(),
+      AddCustomerTypeScreen(),
       AddJobRollScreen(addedByName: widget.addedByName),
       ComingSoonScreen(),
 

@@ -110,7 +110,6 @@ class CancelServiceAgreementScreenNew extends StatelessWidget {
       "Sale Type",
       "Return Amount",
 
-      "Remarks",
       "Pdf"
     ];
 
@@ -151,7 +150,6 @@ class CancelServiceAgreementScreenNew extends StatelessWidget {
                     13: FixedColumnWidth(150),
                     14: FixedColumnWidth(150),
                     15: FixedColumnWidth(150),
-                    16: FixedColumnWidth(150),
 
                     // for (int i = 1; i < headings.length; i++)
                     //   i: i == 2? const FixedColumnWidth(200) :const FixedColumnWidth(150),
@@ -226,7 +224,6 @@ class CancelServiceAgreementScreenNew extends StatelessWidget {
                         prodSaleType,//saleType,
                         "${agreement.totalPrice.abs()} AED",
 
-                        agreement.remark,
                         "Download",
                       ];
 
