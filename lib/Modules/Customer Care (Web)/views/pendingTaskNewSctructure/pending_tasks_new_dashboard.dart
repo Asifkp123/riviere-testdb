@@ -1245,7 +1245,7 @@ class TasksListPanel extends StatelessWidget {
                 itemCount: pendingTasksProvider.pendingTaskList.length,
                 itemBuilder: (context, index) {
                   final task = pendingTasksProvider.pendingTaskList[index];
-                  print("Building task item: id=${task.id}, status=${task.calledStatus}, callType=${task.callType}");
+                  print("Building task item: id=${task.id}, status=${task.calledStatus},type=${task.phoneOrderDeliveryStatus}, callType=${task.callType}");
                   return Consumer<PendingTaskProviderNew>(
                     builder: (context,taskProvider,child) {
                       return InkWell(
@@ -1266,28 +1266,28 @@ class TasksListPanel extends StatelessWidget {
                             children: [
                               // Task Icon
                               Container(
-                                width: 40,
-                                height: 40,
+                                width: 45,
+                                height: 45,
                                 decoration: BoxDecoration(
-                                  color: taskProvider.getColorForCallType(task.callType).withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(8),
+                                  color: taskProvider.getColorForCallType(task.callType,task).withOpacity(0.1),
+                                shape: BoxShape.circle,
                                 ),
                                 child: Padding(
                                   padding: const EdgeInsets.all(8.0),
                                   child: ColorFiltered(
                                     colorFilter: ColorFilter.mode(
-                                      taskProvider.getColorForCallType(task.callType),
+                                      taskProvider.getColorForCallType(task.callType,task),
                                       BlendMode.srcIn,
                                     ),
                                     child: Image.asset(
-                                      taskProvider.getIconForCallType(task.callType),
+                                      taskProvider.getIconForCallType(task.callType,task),
                                       width: 24,
                                       height: 24,
                                       errorBuilder: (context, error, stackTrace) {
                                         return Icon(
                                           Icons.help_outline,
                                           size: 24,
-                                          color: taskProvider.getColorForCallType(task.callType),
+                                          color: taskProvider.getColorForCallType(task.callType,task),
                                         );
                                       },
                                     ),
@@ -1402,7 +1402,7 @@ class TasksListPanel extends StatelessWidget {
 
                                   final idWidth = totalWidth * 0.19;
                                   final callTypeWidth = totalWidth * 0.16;
-                                  final channelWidth = totalWidth * 0.08;
+                                  final channelWidth = totalWidth * 0.14;
                                   final agentWidth = totalWidth * 0.16;
                                   final dateWidth = totalWidth * 0.12;
                                   final timeWidth = totalWidth * 0.10;
@@ -1425,7 +1425,7 @@ class TasksListPanel extends StatelessWidget {
                                       SizedBox(
                                         width: callTypeWidth,
                                         child: Text(
-                                          taskProvider.getDisplayCallType(task.callType),
+                                          taskProvider.getDisplayCallType(task.callType)+"ertttttedrrrrrrrrrrrrrrrrrrrrrrrr",
                                           style: GoogleFonts.poppins(
                                             color: Colors.grey[600],
                                             fontWeight: FontWeight.w400,
@@ -1434,9 +1434,10 @@ class TasksListPanel extends StatelessWidget {
                                         ),
                                       ),
                                       SizedBox(width: totalWidth * 0.01),
-                                      SizedBox(
+                                      Container(alignment: Alignment.centerLeft,
                                         width: channelWidth,
-                                        child: Row(
+                                        child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                          crossAxisAlignment: CrossAxisAlignment.center,
                                           children: [
                                             Image.asset(
                                               _getChannelIcon(task.selectedChannel),
@@ -1462,9 +1463,9 @@ class TasksListPanel extends StatelessWidget {
                                         ),
                                       ),
                                       SizedBox(width: totalWidth * 0.01),
-                                      SizedBox(
+                                      Container(alignment: Alignment.centerLeft,
                                         width: agentWidth,
-                                        child: Row(
+                                        child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                           children: [
                                             Icon(Icons.person, size: 16, color: Colors.grey[600]),
                                             const SizedBox(width: 4),
@@ -1485,9 +1486,9 @@ class TasksListPanel extends StatelessWidget {
                                         ),
                                       ),
                                       SizedBox(width: totalWidth * 0.01),
-                                      SizedBox(
+                                      Container(alignment: Alignment.centerLeft,
                                         width: dateWidth,
-                                        child: Row(
+                                        child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                           children: [
                                             Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
                                             const SizedBox(width: 4),
@@ -1506,9 +1507,9 @@ class TasksListPanel extends StatelessWidget {
                                         ),
                                       ),
                                       SizedBox(width: totalWidth * 0.01),
-                                      SizedBox(
+                                      Container(alignment: Alignment.centerLeft,
                                         width: timeWidth,
-                                        child: Row(
+                                        child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                           children: [
                                             Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
                                             const SizedBox(width: 4),
