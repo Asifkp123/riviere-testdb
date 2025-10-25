@@ -196,7 +196,7 @@ class HeadCashierMainProvider with ChangeNotifier {
       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       // -----------------------------
-      // 1️⃣ Fetch CASHIER_SETTLEMENT
+      //  Fetch CASHIER_SETTLEMENT
       // -----------------------------
       final QuerySnapshot cashierSettlementDocs = await FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
@@ -229,11 +229,11 @@ class HeadCashierMainProvider with ChangeNotifier {
           'TOTAL_SALES_AMOUNT': settlementData['TOTAL_SALES_AMOUNT'] ?? 0.0,
         });
 
-        print("💰 CASHIER_SETTLEMENT Doc ${settlementData['DOC_ID'] ?? 'unknown'}: CASH_RECEIVED = $cashReceived");
+        print(" CASHIER_SETTLEMENT Doc ${settlementData['DOC_ID'] ?? 'unknown'}: CASH_RECEIVED = $cashReceived");
       }
 
       // -----------------------------
-      // 2️⃣ Fetch CREDIT_SETTLEMENT for same staff
+      // Fetch CREDIT_SETTLEMENT for same staff
       // -----------------------------
       final QuerySnapshot creditSettlementDocs = await FirebaseFirestore.instance
           .collection('CREDIT_SETTLEMENT')
@@ -242,7 +242,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      print("💡 Cashier $cashierId: CREDIT_SETTLEMENT docs fetched = ${creditSettlementDocs.docs.length}");
+      print("Cashier $cashierId: CREDIT_SETTLEMENT docs fetched = ${creditSettlementDocs.docs.length}");
 
       for (var doc in creditSettlementDocs.docs) {
         Map<String, dynamic> creditData = doc.data() as Map<String, dynamic>;

@@ -21,7 +21,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/corporat
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/corporateCustomer/payment_history.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/creditsettlement_branch.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/headCashierScreen_BM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/head_cashiers_info.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/head_cashiers_info_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/total_recieved_amount_all.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/total_sales_amount_for_head_cashiers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/companyAdjustmentDetailScreenHC.dart';
@@ -92,6 +92,7 @@ import '../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../../Finance Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
+import '../../../Finance Manager(Web)/views/finance_settlement_report.dart';
 import '../../Branch Controller/branchProvider.dart';
 import '../../Providers/branch_manager_provider.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
@@ -192,9 +193,16 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         print('jdddddddddddddddddddd ${widget.regionId} ');
         fmPro.fetchSalesCountAndAmountsByRegion(firstDate,endDate,widget.regionId);
         break;
-      case 22:
-        branchProvider.resetAndFetchPendingTaskProvider();
+        case 21:
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+       branchProvider.fetchHeadCashiers();
         break;
+      case 22:
+        // branchProvider.resetAndFetchPendingTaskProvider();
+        fmPro.fetchSettlementReport();
+        break;
+
         case 23:
           CashierProvider cashierProvider =
           Provider.of<CashierProvider>(context,
@@ -210,7 +218,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         case 26:
         branchProvider.fetchRoutesBm();
         case 28:
-        branchProvider.getAllStoreOperators();
+        branchProvider.fetchStoreOperators();
         case 27:
           branchProvider. calculateTotalPages();
           branchProvider.calculateTotalPagesInvetry('Inventory In');
@@ -249,14 +257,14 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       StatsGrid(fromWhere: "BM",selectedDate: DateTime.now(),selectedRegionId: widget.regionId,),
       // DashboardScreenForAccInBM(),
       HeadCashierScreenBM(),
-      SettlementreportBranch(),/// settlement report
+      FinanceSettlementTab(),/// settlement report
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
       CreditsettlementBranch(),
       CorporateCustomersScreen(),
       CurrentStatusScreenBm(),
       BranchRouteScreenBm(),
       InventoryscreenTabbar(),
-      StoreOperatorsScreenBranch(),
+      StoreOperatorsScreenBranch(),//28
 
       // AddBuildingScreen(),
       // AddRoutesScreen(),
@@ -400,7 +408,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showCouponBookSaleDetailScreenHC == true)
             return CouponBookSaleDetailScreenHC();
           if (sidebarProvider.showHeadCashierInfoScreen == true)
-            return HeadCashiersInfo();
+            return HeadCashiersInfo(staff: sidebarProvider.selectedStaff!);
           return sections[21];
         case 24:
           if (sidebarProvider.showPaymentHistoryScreen == true)

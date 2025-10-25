@@ -685,9 +685,7 @@ print("route  "+route );
   int totalCreditCustomerCount = 0;
   double depositReturnedAmountNew = 0.0;
   int depositReturnedCount = 0;
-  Future<void> fetchSeOrRouteSalesReport(
-      String userId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired=false})
+  Future<void> fetchSeOrRouteSalesReport(String userId, DateTime startDate, DateTime endDate, {bool isSalesmenRequired=false})
   async {
 print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
