@@ -1192,8 +1192,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Email', _getSafeString(task.email))),
             Expanded(child: _buildDetailItem('Current Consumption', task.requiredBottles.toString())),
-            Expanded(child: _buildDetailItem('Current Amount', task.customerPrice != null && task.customerPrice != 0 ? '${task.customerPrice} AED' : 'N/A')),
-            Expanded(child: _buildDetailItem('DND Status', task.dndStatus != null && task.dndStatus != '-' ? task.dndStatus! : 'N/A')),
+            Expanded(child: _buildDetailItem('Current Amount', task.customerPrice != 0 ? '${task.customerPrice} AED' : 'N/A')),
+            Expanded(child: _buildDetailItem('DND Status', _getSafeString(task.dndStatus))),
             Expanded(child: _buildDetailItem('Current Supplier', _getSafeString(task.currentSupplier))),
           ],
         ),
