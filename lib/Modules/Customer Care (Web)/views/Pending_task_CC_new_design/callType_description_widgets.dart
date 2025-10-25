@@ -54,6 +54,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
@@ -2177,26 +2178,55 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
     return rows;
   }
-
   String _getDeliveryDate(ActivityModel task) {
+    String? rawDate;
+
     switch (task.callType.toUpperCase()) {
       case 'PHONEORDER':
-        return task.phoneOrderDeliveryDate.isNotEmpty
-            ? task.phoneOrderDeliveryDate
-            : 'Not specified';
+        rawDate = task.phoneOrderDeliveryDate;
+        break;
       case 'NEW CUSTOMER':
       case 'NEW_CONNECTION':
-        return task.deliveryDate.isNotEmpty
-            ? task.deliveryDate
-            : 'Not specified';
+        rawDate = task.deliveryDate;
+        break;
       case 'SHIFT_LOCATION':
-        return task.shiftedDate.isNotEmpty
-            ? task.shiftedDate
-            : 'Not specified';
+        rawDate = task.shiftedDate;
+        break;
       default:
         return 'N/A';
     }
+
+    if (rawDate == null || rawDate.isEmpty) {
+      return 'Not specified';
+    }
+
+    try {
+      final parsedDate = DateTime.parse(rawDate);
+      final formattedDate = DateFormat('d MMMM yyyy').format(parsedDate);
+      return formattedDate;
+    } catch (e) {
+      return rawDate;
+    }
   }
+  // String _getDeliveryDate(ActivityModel task) {
+  //   switch (task.callType.toUpperCase()) {
+  //     case 'PHONEORDER':
+  //       return task.phoneOrderDeliveryDate.isNotEmpty
+  //           ? task.phoneOrderDeliveryDate
+  //           : 'Not specified';
+  //     case 'NEW CUSTOMER':
+  //     case 'NEW_CONNECTION':
+  //       return task.deliveryDate.isNotEmpty
+  //           ? task.deliveryDate
+  //           : 'Not specified';
+  //     case 'SHIFT_LOCATION':
+  //       return task.shiftedDate.isNotEmpty
+  //           ? task.shiftedDate
+  //           : 'Not specified';
+  //     default:
+  //       return 'N/A';
+  //   }
+  // }
 
   String _getUrgentOrderStatus(ActivityModel task) {
     switch (task.callType.toUpperCase()) {
