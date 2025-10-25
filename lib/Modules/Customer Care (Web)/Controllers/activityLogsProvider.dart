@@ -1475,7 +1475,14 @@ int selectedCustomerDsrBottles=0;
             returnDate,
           data["remark"]?.toString() ??"-",
           data["SELECTED_CHANNEL"]?.toString() ??"-",
-            data["ORDERED_PRODUCTS"] ?? {}
+            data["ORDERED_PRODUCTS"] ?? {},
+          data["BUILDING_NUMBER"]?.toString() ??"-",
+          data["EMAIL_ID"]?.toString() ??"-",
+          data["CUSTOMER_PRICE"] ??0,
+
+          data["DND_STATUS"]?.toString() ?? "-",
+          data["CURRENT_SUPPLIER"]?.toString() ?? "-",
+
 
 
 

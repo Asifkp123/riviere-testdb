@@ -3508,6 +3508,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       if (selectedIndex == 0) {
+        print(currentSupplierController.text);
+        print("currentSupplierController.text");
         map["CALL_TYPE"] = "NEW CUSTOMER";
         map["CURRENT_WEEKLY_CONSUMPTION"] = int.tryParse(weeklyConsumptionController.text.trim()) ?? 0;
         map["CURRENT_WEEKLY_CONSUMPTION"] =int.tryParse(weeklyConsumptionController.text.trim()) ?? 0;
@@ -9423,7 +9425,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           returnDate,
           map["remark"]?.toString() ??"-",
           map["SELECTED_CHANNEL"]?.toString() ??"-",
-            map["ORDERED_PRODUCTS"] ?? {}
+            map["ORDERED_PRODUCTS"] ?? {},
+          map["BUILDING_NUMBER"]?.toString() ??"-",
+          map["EMAIL_ID"]?.toString() ??"-",
+          map["CUSTOMER_PRICE"] ??0,
+          map["DND_STATUS"]?.toString() ?? "-",
+          map["CURRENT_SUPPLIER"]?.toString() ?? "-",
+
+
+
 
 
         ));

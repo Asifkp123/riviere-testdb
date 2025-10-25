@@ -2506,6 +2506,9 @@ print("pro.selectedComplaintType");
         }
       }
 
+      print(map["CURRENT_SUPPLIER"]);
+      print("mapCURRENT_SUPPLIER");
+
       int serialNumber = startSerialNumber + i;
 
       pendingTaskList.add(ActivityModel(
@@ -2604,7 +2607,16 @@ print("pro.selectedComplaintType");
         returnDate,
         map["remark"]?.toString() ?? "-",
         map["SELECTED_CHANNEL"]?.toString() ??"-",
-          map["ORDERED_PRODUCTS"] ?? {}
+          map["ORDERED_PRODUCTS"] ?? {},
+        map["BUILDING_NUMBER"]?.toString() ??"-",
+        map["EMAIL_ID"]?.toString() ??"-",
+        map["CUSTOMER_PRICE"] ??0,
+        map["DND_STATUS"]?.toString() ?? "-",
+        map["CURRENT_SUPPLIER"]?.toString() ?? "-",
+
+
+
+
 
 
 
