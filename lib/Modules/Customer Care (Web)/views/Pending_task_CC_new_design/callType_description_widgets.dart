@@ -321,7 +321,6 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
                                                     ],
                                                   ),
-                                                  const SizedBox(width: 50),
                                                 ],
                                               )
                                             ],
