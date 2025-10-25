@@ -1400,15 +1400,14 @@ class TasksListPanel extends StatelessWidget {
                                 builder: (context, constraints) {
                                   final totalWidth = constraints.maxWidth;
 
-                                  // Divide available width into proportional column widths
-                                  final idWidth = totalWidth * 0.18;
+                                  final idWidth = totalWidth * 0.19;
                                   final callTypeWidth = totalWidth * 0.16;
                                   final channelWidth = totalWidth * 0.08;
                                   final agentWidth = totalWidth * 0.16;
                                   final dateWidth = totalWidth * 0.12;
                                   final timeWidth = totalWidth * 0.10;
 
-                                  return Row(
+                                  return Row(crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       SizedBox(
                                         width: idWidth,

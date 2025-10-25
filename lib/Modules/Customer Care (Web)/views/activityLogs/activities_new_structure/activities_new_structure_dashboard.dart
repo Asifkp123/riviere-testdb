@@ -1743,7 +1743,8 @@ class TaskListItem extends StatelessWidget {
   Widget _buildStatusDisplay(ActivityModel task) {
     Color backgroundColor;
     Color textColor;
-    IconData icon;
+    IconData? icon;
+    Image? image;
     String status = "";
 
     switch (getActivityType(task.callType)) {
@@ -1782,7 +1783,7 @@ class TaskListItem extends StatelessWidget {
       case 'PENDING':
         backgroundColor = const Color(0xffFFF5CC);
         textColor = const Color(0xffE5B800);
-        icon = Icons.warning;
+        image =Image(image: AssetImage("assets/pending_icon.png",),height: 15,width: 15,);
         break;
       case 'ATTENDING':
         backgroundColor = Colors.purple[100]!;
@@ -1820,7 +1821,7 @@ class TaskListItem extends StatelessWidget {
               color: textColor,
               shape: BoxShape.circle,
             ),
-            child: Icon(
+            child:(icon==null&&image!=null)?image: Icon(
               icon,
               size: 10,
               color: Colors.white,
