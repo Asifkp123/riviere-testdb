@@ -1140,6 +1140,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   }
 
   Widget _buildNewConnectionDetailsLayout(ActivityModel task, BuildContext context) {
+    print(task);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1170,7 +1171,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Row 3: Building Number, Floor Number, Room Number, Building Location, Street Name
         Row(
           children: [
-            // Expanded(child: _buildDetailItem('Building Number', _getSafeString(task.no))),
+            Expanded(child: _buildDetailItem('Building Number', _getSafeString(task.buildingNumber))),
             Expanded(child: _buildDetailItem('Floor Number', _getSafeString(task.customerFloorNo))),
             Expanded(child: _buildDetailItem('Room Number', _getSafeString(task.customerRoomNo))),
             Expanded(
@@ -1190,11 +1191,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Row 4: Email, Current Consumption, Current Amount, DND Status, Current Supplier
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Email',"" )), // Using phone as email placeholder
+            Expanded(child: _buildDetailItem('Email', _getSafeString(task.email))),
             Expanded(child: _buildDetailItem('Current Consumption', task.requiredBottles.toString())),
-            // Expanded(child: _buildDetailItem('Current Amount',"" )), // Placeholder - not in model
-            Expanded(child: _buildDetailItem('DND Status', 'On')), // Placeholder - not in model
-            // Expanded(child: _buildDetailItem('Current Supplier',"" )), // Placeholder - not in model
+            Expanded(child: _buildDetailItem('Current Amount', task.customerPrice != null ? '${task.customerPrice} AED' : 'N/A')),
+            Expanded(child: _buildDetailItem('DND Status', task.dndStatus ?? 'N/A')),
+            Expanded(child: _buildDetailItem('Current Supplier', task.currentSupplier)),
           ],
         ),
         const SizedBox(height: 16),
@@ -1202,7 +1203,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Row 5: Remarks, Added Agent, View Image Button
         Row(
           children: [
-            // Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
+            Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
             Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
             Expanded(
               child: task.photo != null

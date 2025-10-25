@@ -248,6 +248,13 @@ class ActivityModel {
   String remarks;
   String selectedChannel; // Call, WhatsApp, Mail, App, Other
   final Map<String, dynamic>? orderedProductsList; // ORDERED_PRODUCTS from database
+  String buildingNumber;
+  String email;
+  int customerPrice;
+  String dndStatus;
+  String currentSupplier;
+
+
 
   ActivityModel(
       this.sl,
@@ -346,7 +353,14 @@ class ActivityModel {
       this.remarks,
       this.selectedChannel,
       this.orderedProductsList,
-    );
+  this. buildingNumber,
+  this. email,
+  this. customerPrice,
+  this. dndStatus,
+  this. currentSupplier,
+
+
+  );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map, {int sl = 1, String? docId}) {
     // Debug logging for all fields
@@ -759,12 +773,31 @@ class ActivityModel {
       map["remark"]?.toString() ??"-",
       map["SELECTED_CHANNEL"]?.toString() ??"Call", // Default to "Call" if not specified
       orderedProductsList,
+      map["BUILDING_NUMBER"]?.toString() ??"-",
+      map["EMAIL_ID"]?.toString() ??"-",
+      map["CUSTOMER_PRICE"] ??0,
+      map["DND_STATUS"]?.toString() ??"-",
+      map["CURRENT_SUPPLIER"]?.toString() ??"-",
+
+
+
     );
   }
 
   @override
   String toString() {
-    return 'ActivityModel(sl: $sl, id: $id, callType: $callType, complaintBrief: $complaintBrief, createdAt: $createdAt, customerId: $customerId, customerMessage: $customerMessage, customerName: $customerName, customerPhoneNumber: $customerPhoneNumber, customerRegion: $customerRegion, customerRoute: $customerRoute, date: $date, forwardedById: $forwardedById, agentName: $agentName, issue: $issue, role: $role, time: $time, customerBuildingName: $customerBuildingName, customerCategory: $customerCategory, customerDeliveryDay: $customerDeliveryDay, customerFloorNo: $customerFloorNo, customerRoomNo: $customerRoomNo, vacationFromDate: $vacationFromDate, vacationToDate: $vacationToDate, vacationToDate_dateTime: $vacationToDate_dateTime, assignedTo: $assignedTo, deliveryDay: $deliveryDay, dsrShift: $dsrShift, landMark: $landMark, shiftedDate: $shiftedDate, shiftedBuildingName: $shiftedBuildingName, shiftedBuildingNumber: $shiftedBuildingNumber, shiftedFloor: $shiftedFloor, shiftedLandmark: $shiftedLandmark, shiftedRoomNo: $shiftedRoomNo, shiftedStreet: $shiftedStreet, shiftedRegion: $shiftedRegion, shiftedRoute: $shiftedRoute, dsrBottles: $dsrBottles, location: $location, streetName: $streetName, mainRoad: $mainRoad, fiveGallon: $fiveGallon, minidispenser: $minidispenser, bottleRack: $bottleRack, hotcoolDispenser: $hotcoolDispenser, deliveryDate: $deliveryDate, customerStatus: $customerStatus, customerNextDeliveryDate: $customerNextDeliveryDate, photo: $photo, paymentType: $paymentType, requiredBottles: $requiredBottles, newRegion: $newRegion, newRoute: $newRoute, newCustomerCategory: $newCustomerCategory, newBuildingName: $newBuildingName, newCustomerName: $newCustomerName, productModel: $productModel, urgentOrder: $urgentOrder, phoneOrderDeliveryDate: $phoneOrderDeliveryDate, calledStatus: $calledStatus, calledBy: $calledBy, calledDate: $calledDate, calledTime: $calledTime, subIssue: $subIssue, subDetailIssue: $subDetailIssue, mainIssue: $mainIssue, createdDateTime: $createdDateTime, phoneOrderDeliveryStatus: $phoneOrderDeliveryStatus, phoneOrderTransactionStatus: $phoneOrderTransactionStatus, customerMainPhoneNumber: $customerMainPhoneNumber, shiftingLocation: $shiftingLocation, cancellationReason: $cancellationReason, shiftedLocLat: $shiftedLocLat, shiftedLocLong: $shiftedLocLong, shiftedStatus: $shiftedStatus, addedByRegion: $addedByRegion, addedByRoute: $addedByRoute, addedByCustomerType: $addedByCustomerType, addedByCustomerName: $addedByCustomerName, addedByBuildingName: $addedByBuildingName, vacationStatus: $vacationStatus, complaintStatus: $complaintStatus, rescheduledDate: $rescheduledDate, customerDsrBottles: $customerDsrBottles, attentingBy: $attentingBy, cancelledOrderStatus: $cancelledOrderStatus, assignedRoute: $assignedRoute, returnStatus: $returnStatus, productReturnData: $productReturnData, otherCallStatus: $otherCallStatus, transactionImage: $transactionImage, returnDate: $returnDate, remarks: $remarks)';
+    return 'ActivityModel(s'
+        'currentSupplier $currentSupplier'
+        '$sl, id: $id, callType: $callType, complaintBrief: $complaintBrief, createdAt: $createdAt, customerId: $customerId, customerMessage: $customerMessage, customerName: $customerName, customerPhoneNumber: $customerPhoneNumber, customerRegion: $customerRegion, customerRoute: $customerRoute, date: $date, forwardedById: $forwardedById, agentName: $agentName, issue: $issue, role: $role, time: $time, '
+        'customerBuildingName: $customerBuildingName, customerCategory: $customerCategory, customerDeliveryDay: $customerDeliveryDay,'
+        ' customerFloorNo: $customerFloorNo, customerRoomNo: $customerRoomNo, vacationFromDate: $vacationFromDate, vacationToDate: $vacationToDate,'
+        ' vacationToDate_dateTime: $vacationToDate_dateTime, assignedTo: $assignedTo, deliveryDay: $deliveryDay, dsrShift: $dsrShift, landMark: $landMark, shiftedDate: $shiftedDate, '
+        'shiftedBuildingName: $shiftedBuildingName, shiftedBuildingNumber: $shiftedBuildingNumber, shiftedFloor: $shiftedFloor, shiftedLandmark: $shiftedLandmark, shiftedRoomNo: $shiftedRoomNo, shiftedStreet: $shiftedStreet, shiftedRegion: $shiftedRegion, '
+        'shiftedRoute: $shiftedRoute, dsrBottles: $dsrBottles, location: $location,'
+        ' streetName: $streetName, mainRoad: $mainRoad, fiveGallon: $fiveGallon, minidispenser: $minidispenser, bottleRack: $bottleRack,'
+        ' hotcoolDispenser: $hotcoolDispenser, deliveryDate: $deliveryDate, customerStatus: $customerStatus, customerNextDeliveryDate: $customerNextDeliveryDate,'
+        ' photo: $photo, paymentType: $paymentType, requiredBottles: $requiredBottles, newRegion: $newRegion, newRoute: $newRoute, newCustomerCategory: $newCustomerCategory, '
+        'newBuildingName: $newBuildingName, newCustomerName: $newCustomerName, productModel: $productModel, urgentOrder: $urgentOrder, phoneOrderDeliveryDate: $phoneOrderDeliveryDate, calledStatus: $calledStatus, calledBy: $calledBy, calledDate: $calledDate, calledTime: $calledTime, subIssue: $subIssue, subDetailIssue: $subDetailIssue, mainIssue: $mainIssue, createdDateTime: $createdDateTime, phoneOrderDeliveryStatus: $phoneOrderDeliveryStatus, phoneOrderTransactionStatus: $phoneOrderTransactionStatus, customerMainPhoneNumber: $customerMainPhoneNumber, shiftingLocation: $shiftingLocation, cancellationReason: $cancellationReason, shiftedLocLat: $shiftedLocLat, shiftedLocLong: $shiftedLocLong, shiftedStatus: $shiftedStatus, addedByRegion: $addedByRegion, addedByRoute: $addedByRoute, addedByCustomerType: $addedByCustomerType, addedByCustomerName: $addedByCustomerName, addedByBuildingName: $addedByBuildingName, vacationStatus: $vacationStatus, complaintStatus: $complaintStatus, rescheduledDate: $rescheduledDate, customerDsrBottles: $customerDsrBottles, attentingBy: $attentingBy, cancelledOrderStatus: $cancelledOrderStatus, assignedRoute: $assignedRoute, returnStatus: $returnStatus, productReturnData: $productReturnData, otherCallStatus: $otherCallStatus, transactionImage: $transactionImage, returnDate: $returnDate, remarks: $remarks)';
   }
 }
 
