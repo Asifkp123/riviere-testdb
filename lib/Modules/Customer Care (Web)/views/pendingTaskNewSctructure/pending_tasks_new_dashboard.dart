@@ -1401,7 +1401,7 @@ class TasksListPanel extends StatelessWidget {
                                 builder: (context, constraints) {
                                   final totalWidth = constraints.maxWidth;
 
-                                  final idWidth = totalWidth * 0.19;
+                                  final idWidth = totalWidth * 0.05;
                                   final callTypeWidth = totalWidth * 0.16;
                                   final channelWidth = totalWidth * 0.14;
                                   final agentWidth = totalWidth * 0.16;
@@ -1413,7 +1413,7 @@ class TasksListPanel extends StatelessWidget {
                                       SizedBox(
                                         width: idWidth,
                                         child: Text(
-                                          "#${task.id}",
+                                          "#${task.sl}",
                                           style: GoogleFonts.poppins(
                                             color: Colors.grey[600],
                                             fontWeight: FontWeight.w500,
