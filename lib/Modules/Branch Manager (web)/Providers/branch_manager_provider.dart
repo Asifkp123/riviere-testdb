@@ -45,6 +45,17 @@ class BranchManagerProvider extends ChangeNotifier{
 
   TextEditingController activityBranchSearchController = TextEditingController();
 
+  int _parseToInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) {
+      final parsed = int.tryParse(value);
+      return parsed ?? 0;
+    }
+    return 0;
+  }
+
   List<NewProduct> accessoriesBranchListNew = [];
   List<NewProduct> petBottlesListNew = [];
   List<NewProduct> fiveGallonListNew = [];
@@ -1064,7 +1075,7 @@ selectedRouteForVacationCustomer(String route){
           formattedNextDeliveryDate,
           imageBytes,
           map["PAYMENT_TYPE"] ?? "-",
-          map["REQUIRED_BOTTLES"] ?? 0,
+          _parseToInt(map["REQUIRED_BOTTLES"]),
           map["NEW_REGION"] ?? "-",
           map["NEW_ROUTE"] ?? "-",
           map["NEW_CUSTOMERCATEGORY"] ?? "-",
@@ -1114,6 +1125,8 @@ selectedRouteForVacationCustomer(String route){
           map["CUSTOMER_PRICE"] ??0,
           map["DND_STATUS"]?.toString() ?? "-",
           map["CURRENT_SUPPLIER"]?.toString() ?? "-",
+          map["ADDED_BY_DSR"] ??0,
+
 
 
 

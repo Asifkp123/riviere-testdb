@@ -373,6 +373,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void clearSelectedImage() {
     selectedServiceImage = null;
     selectedReturnProductImage = null;
+    selectedNewConnectionImage = null;
     notifyListeners();
   }
 
@@ -3303,14 +3304,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String fromWhere,
       List<ExistingProductModel> existingAccessoriesList)
   async {
-    print("Starting addNewCustomerForCC $connectionAddedBy");
-    print(
-        "customerMobileNumbers.isNotEmpty?customerMobileNumbers[0]:mobileNumberController.text.trim();");
-    print(customerMobileNumbers);
-    print(currentSupplierController.text.trim());
-    print("currentSupplierController.text.trim()1111111111111");
-    print('..........................');
-    print("${mobileNumberController.text}");
+
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
     try {
@@ -3352,6 +3346,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE"] =now;
+      map["ADDED_DATE"] =now;
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
       map["DATE"] = formattedDate;
       map["CUSTOMER_STATUS"] = "PENDING";
@@ -3374,6 +3369,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["EMAIL_ID_LOWERCASE"] = emailController.text.trim().toLowerCase();
       map["REMARKS"] = remarkController.text.trim();
       map["ADDED_BY_NAME"] = userName ?? "Unknown";
+      map["ADDED_BY_DSR"] = userName ?? "Unknown";
       map["ADDED_ADMIN_TYPE"] = "Customer Care";
       map["REGION"] = regionName ?? "";
       map["REGION_ID"] = regionId ?? "";
@@ -3492,6 +3488,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             customerData["CUSTOMER_CATEGORY"] ?? "";
         map["ADDED_BY_CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? "";
         map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? "";
+        map["ADDED_BY_DSR"] = customerData["DSR_BOTTLES"] ?? "";
         map['CALL_TYPE_STATUS'] = 'PENDING';
         map['DOC_ID'] = id;
         map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim().isEmpty ? '-' : currentSupplierController.text.trim();
@@ -9422,7 +9419,7 @@ print("currentSupplierController.text");
             formattedNextDeliveryDate,
             imageBytes,
             map["PAYMENT_TYPE"] ?? "-",
-            map["REQUIRED_BOTTLES"] ?? 0,
+            _parseToInt(map["REQUIRED_BOTTLES"]),
             map["NEW_REGION"] ?? "-",
             map["NEW_ROUTE"] ?? "-",
             map["NEW_CUSTOMERCATEGORY"] ?? "-",
@@ -9472,6 +9469,8 @@ print("currentSupplierController.text");
           _parseToInt(map["CUSTOMER_PRICE"]),
           map["DND_STATUS"]?.toString() ?? "-",
           map["CURRENT_SUPPLIER"]?.toString() ?? "-",
+          map["ADDED_BY_DSR"] ??0,
+
 
 
 

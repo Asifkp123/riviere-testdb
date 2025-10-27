@@ -30,6 +30,17 @@ class ActivityLogsProvider with ChangeNotifier {
 
   }
 
+  int _parseToInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) {
+      final parsed = int.tryParse(value);
+      return parsed ?? 0;
+    }
+    return 0;
+  }
+
   TextEditingController activityLogsSearchController = TextEditingController();
 
   String? selectedActivityComplaintt;
@@ -1429,7 +1440,7 @@ int selectedCustomerDsrBottles=0;
           formattedNextDeliveryDate,
           imageBytes,
           data["PAYMENT_TYPE"]?.toString() ?? "-",
-          data["REQUIRED_BOTTLES"] ?? 0,
+          _parseToInt(data["REQUIRED_BOTTLES"]),
           data["NEW_REGION"]?.toString() ?? "-",
           data["NEW_ROUTE"]?.toString() ?? "-",
           data["NEW_CUSTOMERCATEGORY"]?.toString() ?? "-",
@@ -1482,6 +1493,8 @@ int selectedCustomerDsrBottles=0;
 
           data["DND_STATUS"]?.toString() ?? "-",
           data["CURRENT_SUPPLIER"]?.toString() ?? "-",
+          data["ADDED_BY_DSR"] ??0,
+
 
 
 

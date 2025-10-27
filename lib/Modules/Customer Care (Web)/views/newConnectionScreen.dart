@@ -1820,27 +1820,53 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                         Consumer<CustomerCareWebMainProvider>(
                           builder: (context, value12, child) {
                             return value12.selectedNewConnectionImage != null
-                                ? GestureDetector(
-                                    onTap: () {
-                                      value12.pickTicketImage(
-                                          context, "new_connection", "", 0);
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 10),
-                                      height: height / 4,
-                                      width: width / 4,
-                                      // width: formElementWidth,
-                                      decoration: BoxDecoration(
-                                        color: whiteF4F4,
-                                        borderRadius: BorderRadius.circular(12),
+                                ? Stack(
+                                  children: [
+                                    GestureDetector(
+                                        onTap: () {
+                                          value12.pickTicketImage(
+                                              context, "new_connection", "", 0);
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 10),
+                                          height: height / 4,
+                                          width: width / 4,
+                                          // width: formElementWidth,
+                                          decoration: BoxDecoration(
+                                            color: whiteF4F4,
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: Image.memory(
+                                            value12.selectedNewConnectionImage!,
+                                            fit: BoxFit.contain,
+                                          ),
+                                        ),
                                       ),
-                                      child: Image.memory(
-                                        value12.selectedNewConnectionImage!,
-                                        fit: BoxFit.contain,
+                                    Positioned(
+                                      top: 4,
+                                      right: 4,
+                                      child: InkWell(
+                                        onTap: () {
+                                          value12.clearSelectedImage(); // <-- you need to implement this in your provider
+                                        },
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: Colors.black54,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          padding: const EdgeInsets.all(4),
+                                          child: const Icon(
+                                            Icons.close,
+                                            size: 18,
+                                            color: Colors.white,
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                  )
+
+                                  ],
+                                )
                                 : InkWell(
                                     onTap: () {
                                       value12.pickTicketImage(

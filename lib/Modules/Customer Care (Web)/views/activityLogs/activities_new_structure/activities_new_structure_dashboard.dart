@@ -2197,7 +2197,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
       case 'On Vacation ':
         return _buildOnVacation(activity);
         case 'New Connection':
-        return _buildNewConnection(activity);
+        return _buildNewConnection(activity,context);
       default:
         return _buildGenericDetailsCard(activity);
     }
@@ -2242,46 +2242,166 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
       ),
     );
   }
-  Widget _buildNewConnection(ActivityModel activity) {
-    return Container(
-      padding: const EdgeInsets.only(bottom: 16),
-      decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Colors.grey, width: 0.2),
+  Widget _buildNewConnection(ActivityModel task, BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+                Text(
+                  'New Connection Details',
+                  style: GoogleFonts.poppins(
+                    color:black1111,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 16),
+        // Row 1: Region, Route, Location, Customer Type, Customer Name
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Region', _getSafeString(task.customerRegion))),
+            Expanded(child: _buildDetailItem('Route', _getSafeString(task.customerRoute))),
+            Expanded(child: _buildDetailItem('Location', _getSafeString(task.location))),
+            Expanded(child: _buildDetailItem('Customer Type', _getSafeString(task.customerCategory))),
+            Expanded(child: _buildDetailItem('Customer Name', _getSafeString(task.customerName))),
+          ],
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Activity Details',
-            style: GoogleFonts.poppins(
-              color:black1111,
-              fontWeight: FontWeight.w600,
-              fontSize: 16,
+        const SizedBox(height: 16),
+
+        // Row 2: Mobile Number, WhatsApp Number, Service Day, Required Bottles, Building Name
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Mobile Number', _getSafeString(task.customerMainPhoneNumber))),
+            Expanded(child: _buildDetailItem('WhatsApp Number', _getSafeString(task.customerMainPhoneNumber))),
+            Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.deliveryDay))),
+            Expanded(child: _buildDetailItem('Required Bottles', task.requiredBottles.toString())),
+            Expanded(child: _buildDetailItem('Building Name', _getSafeString(task.customerBuildingName))),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Row 3: Building Number, Floor Number, Room Number, Building Location, Street Name
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Building Number', _getSafeString(task.buildingNumber))),
+            Expanded(child: _buildDetailItem('Floor Number', _getSafeString(task.customerFloorNo))),
+            Expanded(child: _buildDetailItem('Room Number', _getSafeString(task.customerRoomNo))),
+            Expanded(
+              child: InkWell(
+                onTap: () {
+                  // Handle building location click - could open map or show more details
+                  print('Building location clicked: ${task.location}');
+                },
+                child: _buildDetailItem('Building Location', _getSafeString(task.location), isClickable: true),
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(child: _buildDetailItem('Vasdsada', activity.vacationFromDate)),
-              Expanded(child: _buildDetailItem('Vacasdasd', activity.vacationToDate)),
-              Expanded(child: _buildDetailItem('Nesda', activity.customerNextDeliveryDate)),
-              Expanded(child: _buildDetailItem('Added asdadsaBy', activity.agentName)),
-              // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
-            ],
-          ),
-          // const SizedBox(height: 12),
-          // Row(
-          //   children: [
-          //     Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
-          //     Expanded(child: _buildDetailItem('Added By', activity.agentName)),
-          //   ],
-          // ),
-        ],
-      ),
+            Expanded(child: _buildDetailItem('Street Name', _getSafeString(task.streetName))),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Row 4: Email, Current Consumption, Current Amount, DND Status, Current Supplier
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Email', _getSafeString(task.email))),
+            Expanded(child: _buildDetailItem('Current Consumption', task.requiredBottles.toString())),
+            Expanded(child: _buildDetailItem('Current Amount', task.customerPrice != 0 ? '${task.customerPrice} AED' : 'N/A')),
+            Expanded(child: _buildDetailItem('DND Status', _getSafeString(task.dndStatus))),
+            Expanded(child: _buildDetailItem('Current Supplier', _getSafeString(task.currentSupplier))),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Row 5: Remarks, Added Agent, View Image Button
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
+            Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
+            Expanded(
+              child: task.photo != null
+                  ? InkWell(
+                onTap: () {
+                  try {
+                    _showImageViewer(context, task.photo!, task.id);
+                  } catch (e) {
+                    print('Error showing image viewer: $e');
+                  }
+                },
+                child: Container(
+                  decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                      color: Color(0xffDBF3FF)
+                  ),
+                  width: 181,
+                  height: 41,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.image,
+                        color: Color(0xff2C3F9D),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'View Image',
+                        style: GoogleFonts.poppins(
+                          color: const Color(0xff2C3F9D),
+                          fontWeight: FontWeight.w500,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+                  : _buildDetailItem('Image', 'No image'),
+            ),
+          ],
+        ),
+      ],
     );
   }
+
+  // Widget _buildNewConnection(ActivityModel activity) {
+  //   return Container(
+  //     padding: const EdgeInsets.only(bottom: 16),
+  //     decoration: const BoxDecoration(
+  //       border: Border(
+  //         bottom: BorderSide(color: Colors.grey, width: 0.2),
+  //       ),
+  //     ),
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         Text(
+  //           'Activity Details',
+  //           style: GoogleFonts.poppins(
+  //             color:black1111,
+  //             fontWeight: FontWeight.w600,
+  //             fontSize: 16,
+  //           ),
+  //         ),
+  //         const SizedBox(height: 16),
+  //         Row(
+  //           children: [
+  //             Expanded(child: _buildDetailItem('Vasdsada', activity.vacationFromDate)),
+  //             Expanded(child: _buildDetailItem('Vacasdasd', activity.vacationToDate)),
+  //             Expanded(child: _buildDetailItem('Nesda', activity.customerNextDeliveryDate)),
+  //             Expanded(child: _buildDetailItem('Added asdadsaBy', activity.agentName)),
+  //             // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
+  //           ],
+  //         ),
+  //         // const SizedBox(height: 12),
+  //         // Row(
+  //         //   children: [
+  //         //     Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
+  //         //     Expanded(child: _buildDetailItem('Added By', activity.agentName)),
+  //         //   ],
+  //         // ),
+  //       ],
+  //     ),
+  //   );
+  // }
+
   Widget _buildPhoneOrderDetailsCard(ActivityModel activity) {
     return Container(
       padding: const EdgeInsets.only(bottom: 16),
@@ -3367,3 +3487,17 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
   }
 }
 
+// Helper method to safely get string values
+String _getSafeString(String? value) {
+  if (value == null || value.isEmpty || value.trim() == '-') {
+    return 'N/A';
+  }
+  return value;
+}
+
+
+String _getAgentName(ActivityModel task) {
+  return task.agentName.isNotEmpty
+      ? task.agentName
+      : 'Unassigned';
+}
