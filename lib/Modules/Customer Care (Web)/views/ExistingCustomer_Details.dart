@@ -1449,7 +1449,7 @@ void markStorageDialog(BuildContext context, String customer) {
 class SelectableActionRow extends StatelessWidget {
   final List<Map<String, dynamic>> _actions = [
     {
-      'iconAsset': 'assets/icons/laptop-phone-sync.png', // Replace with your asset path
+      'iconAsset': 'assets/call_icon_customer_care.png', // Replace with your asset path
       'label': 'Call',
     },
     {

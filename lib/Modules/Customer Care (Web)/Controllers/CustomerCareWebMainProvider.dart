@@ -107,6 +107,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     initRecentSearches();
   }
 
+  // Helper function to safely parse int from dynamic values
+  int _parseToInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) {
+      final parsed = int.tryParse(value);
+      if (parsed != null) return parsed;
+      final parsedDouble = double.tryParse(value);
+      if (parsedDouble != null) return parsedDouble.toInt();
+    }
+    return 0;
+  }
+
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
 // customer message controller...........
@@ -689,7 +703,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_ID': activityLogsPro.selectedCustomerID,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'REGION_ID': customerData['REGION_ID'] ?? '',
-        'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0,
+        'CUSTOMER_PRICE': _parseToInt(customerData['CUSTOMER_PRICE']),
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
@@ -3399,6 +3413,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_CATEGORY"] = customerCategory;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase();
       map["CALLED_STATUS"] = "Pending";
+      map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
+      map["remark"] = remarkController.text.trim();
+
+
 
       print("convertttt");
       // Convert selected products to Firestore-compatible map
@@ -3463,6 +3481,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, dynamic> customerData =
             customerDoc.data() as Map<String, dynamic>;
         map["CALL_TYPE"] = "NEW_CONNECTION";
+        map["REQUIRED_BOTTLES"] = noOfDispenserController.text.trim();
 
         map["NEW_CONNECTION_ADDED_TO"] = id;
         map["NEW_CONNECTION_ADDED_BY"] = connectionAddedBy;
@@ -3508,6 +3527,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       if (selectedIndex == 0) {
+        print(currentSupplierController.text);
+        print("currentSupplierController.text");
         map["CALL_TYPE"] = "NEW CUSTOMER";
         map["CURRENT_WEEKLY_CONSUMPTION"] = int.tryParse(weeklyConsumptionController.text.trim()) ?? 0;
         map["CURRENT_WEEKLY_CONSUMPTION"] =int.tryParse(weeklyConsumptionController.text.trim()) ?? 0;
@@ -9423,7 +9444,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           returnDate,
           map["remark"]?.toString() ??"-",
           map["SELECTED_CHANNEL"]?.toString() ??"-",
-            map["ORDERED_PRODUCTS"] ?? {}
+            map["ORDERED_PRODUCTS"] ?? {},
+          map["BUILDING_NUMBER"]?.toString() ??"-",
+          map["EMAIL_ID"]?.toString() ??"-",
+          _parseToInt(map["CUSTOMER_PRICE"]),
+          map["DND_STATUS"]?.toString() ?? "-",
+          map["CURRENT_SUPPLIER"]?.toString() ?? "-",
+
+
+
 
 
         ));
@@ -12152,7 +12181,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
           'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? 0,
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
-        'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0,
+        'CUSTOMER_PRICE': _parseToInt(customerData['CUSTOMER_PRICE']),
         'LAND_MARK': customerData['LAND_MARK'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': prefixes.toList(),
@@ -15741,7 +15770,7 @@ bool  _isShiftLocationLoading = false;
       'REGION_ID': customerData['REGION_ID'] ?? '-',
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
-      'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0,
+      'CUSTOMER_PRICE': _parseToInt(customerData['CUSTOMER_PRICE']),
       'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? 0,
       'LAND_MARK': customerData['LAND_MARK'] ?? 0,
       'ADDED_BY_NAME': forwardedByName,

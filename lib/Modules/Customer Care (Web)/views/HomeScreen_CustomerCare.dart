@@ -881,7 +881,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                   ),
                                                 ),
                                               ),
-                                              const SizedBox(height: 20,),
+                                              sizedBoxWT10,
                                               InkWell(
                                                 onTap: () async {
                                                   // print("calledsdfw2222");

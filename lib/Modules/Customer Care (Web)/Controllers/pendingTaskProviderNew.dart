@@ -265,12 +265,12 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
 
   // Method to get icon asset path for call types
-  String getIconForCallType(String callType) {
+  String getIconForCallType(String callType,ActivityModel item) {
     switch (callType.toUpperCase()) {
       case 'TICKET':
         return 'assets/icons/ticketRaiseBlackColor.png';
       case 'PHONEORDER':
-        return 'assets/icons/phoneoRDERbLACKcOLOR.png';
+        return item.phoneOrderDeliveryStatus=="Rescheduled"?"assets/icons/reschedule.png":item.phoneOrderDeliveryStatus=="CANCELLED"?'assets/cancelled_icon.png':'assets/icons/phoneoRDERbLACKcOLOR.png';
       case 'SHIFT_LOCATION':
         return 'assets/icons/locationShiftedBlbColor.jpg';
       case 'OTHERCALL':
@@ -295,12 +295,12 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   // Method to get color for call types
-  Color getColorForCallType(String callType) {
+  Color getColorForCallType(String callType,ActivityModel item) {
     switch (callType.toUpperCase()) {
       case 'TICKET':
         return Colors.orange[600]!;
       case 'PHONEORDER':
-        return Colors.blue[600]!;
+        return item.phoneOrderDeliveryStatus=="CANCELLED"?Color(0xffFFCC00):Color(0xff0066FF);
       case 'SHIFT_LOCATION':
         return Colors.green[600]!;
       case 'OTHERCALL':
@@ -386,14 +386,16 @@ class PendingTaskProviderNew extends ChangeNotifier {
     Color backgroundColor;
     Color textColor;
     Color borderColor;
-    IconData icon;
+    IconData? icon;
+    Image? image;
 
     switch (status.toLowerCase()) {
       case 'pending':
         backgroundColor = Colors.orange[50]!;
         textColor = Colors.orange[700]!;
         borderColor = Colors.orange[200]!;
-        icon = Icons.pending;
+        icon=null;
+        image =const Image(image: AssetImage("assets/pending_icon.png",),height: 15,width: 15,);
         break;
       case 'attending':
         backgroundColor = Colors.purple[50]!;
@@ -424,7 +426,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: textColor),
+         (icon==null&&image!=null)?image: Icon(icon, size: 14, color: textColor),
           const SizedBox(width: 4),
           Text(
             status,
@@ -562,7 +564,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     } else if (newStatus == "Completed" && 
                callType.toUpperCase() != 'PHONEORDER' && 
                callType.toUpperCase() != 'SHIFT_LOCATION' && 
-               callType.toUpperCase() != 'PRODUCT_RETURN' &&
+               callType.toUpperCase() != 'PRODUCT RETURN' &&
                callType.toUpperCase() != 'OTHERCALL' &&
                callType.toUpperCase() != 'NEW_CUSTOMER' &&
                callType.toUpperCase() != 'SERVICE_REQUEST' &&
@@ -605,7 +607,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
       case 'SHIFT_LOCATION':
         await pendingTasksProvider.changeCallingStatusForShiftLocation(newStatus, docId, context);
         break;
-      case 'PRODUCT_RETURN':
+      case 'PRODUCT RETURN':
         await pendingTasksProvider.changeCallingStatusForOtherCall(newStatus, docId, context);
         break;
       case 'NEW_CONNECTION':
@@ -653,7 +655,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
           case 'SHIFT_LOCATION':
             await pendingTasksProvider.fetchAllPendingTaskLocationShiftedCount();
             break;
-          case 'PRODUCT_RETURN':
+          case 'PRODUCT RETURN':
             await pendingTasksProvider.fetchAllPendingReturnProductCount();
             break;
           case 'NEW_CONNECTION':
@@ -683,7 +685,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
         // For most call types, only show Pending and Attending options
         if (callType.toUpperCase() == 'PHONEORDER' || 
             callType.toUpperCase() == 'SHIFT_LOCATION' || 
-            callType.toUpperCase() == 'PRODUCT_RETURN' ||
+            callType.toUpperCase() == 'PRODUCT RETURN' ||
             callType.toUpperCase() == 'OTHERCALL' ||
             callType.toUpperCase() == 'NEW_CUSTOMER' ||
             callType.toUpperCase() == 'SERVICE_REQUEST' ||
@@ -694,7 +696,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
                 value: 'Pending',
                 child: Row(
                   children: [
-                    Icon(Icons.pending, size: 16, color: Colors.orange[700]),
+                    Image(image: AssetImage("assets/pending_icon.png",),height: 15,width: 15,),
                     const SizedBox(width: 8),
                     Text('Mark as Pending'),
                   ],
@@ -725,7 +727,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
                 value: 'Pending',
                 child: Row(
                   children: [
-                    Icon(Icons.pending, size: 16, color: Colors.orange[700]),
+                    Image(image: AssetImage("assets/pending_icon.png",),height: 15,width: 15,),
+
                     const SizedBox(width: 8),
                     Text('Mark as Pending'),
                   ],

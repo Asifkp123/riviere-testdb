@@ -112,7 +112,7 @@ class AddCustomerTypeScreen extends StatelessWidget {
                                               ),
                                               onPressed: () {
                                                 custValue.editCustomerType(
-                                                    context, customer.custId);
+                                                    customer);
                                               },
                                               icon: Image.asset(
                                                   "assets/icons/editbutton.png",
@@ -176,43 +176,52 @@ class AddCustomerTypeScreen extends StatelessWidget {
                     ),
                     SizedBox(
                       height: 50,
-                      child: FloatingActionButton(
-                        backgroundColor: whiteFFFF,
-                        onPressed: () {
-                          if (custValue.customerNameController.text.trim().isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text_Widget(text: "Customer type cannot be empty!",fontSize: 14,color: whiteFFFF,fontweight: FontWeight.w400,),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                            return;
+                      child: Consumer<AdminProvider>(
+                        builder: (context345,adminPro,child) {
+                          if (adminPro.isLoadingCustomer) {
+                            return const Center(child: SizedBox(height:24,width:24,child: CircularProgressIndicator(
+                              color: blue3F9D,
+                            )));
                           }
-                          if (custValue.editingCustomerId?.isNotEmpty ??
-                              false) {
-                            custValue.addCustomerType(context, "EDIT",
-                                custValue.editingCustomerId ?? "");
-                          } else {
-                            custValue.addCustomerType(context, "NEW", "");
-                          }
+                          return FloatingActionButton(
+                            backgroundColor: whiteFFFF,
+                            onPressed: adminPro.isLoadingCustomer?null: () {
+                              if (custValue.customerNameController.text.trim().isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text_Widget(text: "Customer type cannot be empty!",fontSize: 14,color: whiteFFFF,fontweight: FontWeight.w400,),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                                return;
+                              }
+                              if (adminPro.editingCustomerId?.isNotEmpty ??
+                                  false) {
+                                adminPro.addCustomerType(context, "EDIT",
+                                    adminPro.editingCustomerId ?? "");
+                              } else {
+                                adminPro.addCustomerType(context, "NEW", "");
+                              }
 
-                          custValue.clearCustomerType();
-                          custValue.editingCustomerId = "";
-                        },
-                        shape: CircleBorder(side: BorderSide(color: blue3F9D)),
-                        child: (custValue.editingCustomerId != null &&
-                                custValue.editingCustomerId!.isNotEmpty)
-                            ? Text_Widget(
-                                text: "Save",
-                                fontSize: 14,
-                                fontweight: FontWeight.w500,
-                                color: violet3F9D,
-                              )
-                            : Icon(
-                                color: blue3F9D,
-                                Icons.add,
-                                size: 30,
-                              ),
+                              adminPro.clearCustomerType();
+                              adminPro.editingCustomerId = "";
+                            },
+                            shape: CircleBorder(side: BorderSide(color: blue3F9D)),
+                            child: (adminPro.editingCustomerId != null &&
+                                adminPro.editingCustomerId!.isNotEmpty)
+                                ? Text_Widget(
+                                    text: "Save",
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                    color: violet3F9D,
+                                  )
+                                : Icon(
+                                    color: blue3F9D,
+                                    Icons.add,
+                                    size: 30,
+                                  ),
+                          );
+                        }
                       ),
                     )
                   ],

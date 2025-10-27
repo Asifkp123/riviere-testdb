@@ -117,7 +117,7 @@ class _SplashScreenForAdminState extends State<SplashScreenForAdmin> {
   /// Handles localDB + delayed navigation safely
   Future<void> _initializeSplash() async {
     prefs = await SharedPreferences.getInstance();
-    final user = prefs.getString("ADMIN_PHONE");
+    final user = prefs.getString("adminPhone");
 
     // Add a short delay for splash effect
     await Future.delayed(const Duration(seconds: 3));

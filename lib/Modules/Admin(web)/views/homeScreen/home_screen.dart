@@ -96,12 +96,12 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       CustomerScreen(
           adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       ReportsDashboardScreen(),
+      ComplaintCategoryScreen(addedBy: widget.addedByName,), //11
 
       ComingSoonScreen(),
       ComingSoonScreen(),
-      ComingSoonScreen(),
+      // ComingSoonScreen(),
       ///commented for future
-      // ComplaintCategoryScreen(), //11
       // RefferalScreen(),
       // DispenserQRCodeScreen(),
       AddRoutesScreen(addedBy: widget.addedByName, from: '', routeId: ''),
@@ -110,9 +110,9 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       AddBuildingScreen(),
       ///commented for future
 
-      ComingSoonScreen(),
+      // ComingSoonScreen(),
 
-      // AddCustomerTypeScreen(),
+      AddCustomerTypeScreen(),
       AddJobRollScreen(addedByName: widget.addedByName),
       ComingSoonScreen(),
 

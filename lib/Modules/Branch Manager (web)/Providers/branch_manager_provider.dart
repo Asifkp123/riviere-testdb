@@ -1116,6 +1116,14 @@ selectedRouteForVacationCustomer(String route){
           map["remark"]?.toString() ??"-",
           map["SELECTED_CHANNEL"]?.toString() ??"-",
           map["ORDERED_PRODUCTS"] ??[],
+          map["BUILDING_NUMBER"]?.toString() ??"-",
+          map["EMAIL_ID"]?.toString() ??"-",
+          map["CUSTOMER_PRICE"] ??0,
+          map["DND_STATUS"]?.toString() ?? "-",
+          map["CURRENT_SUPPLIER"]?.toString() ?? "-",
+
+
+
 
 
         ));

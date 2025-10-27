@@ -3,149 +3,104 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
-
-import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../widgets/alertBox/confirmDeleteBox.dart';
 
 class ComplaintCategoryScreen extends StatelessWidget {
+  String addedBy;
+   ComplaintCategoryScreen({super.key,required this.addedBy});
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: whiteFFFF,
-      body: Padding(
-        padding: const EdgeInsets.only(left: 10.0),
-        child: Consumer<AdminProvider>(builder: (context, value, child) {
-          return Container(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: EdgeInsets.symmetric(vertical: 20, horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.1),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset:
-                            const Offset(0, 4), // changes position of shadow
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Text_Widget(
-                        text: "Complaints Category",
-                        fontSize: 22,
-                        fontweight: wt500,
-                        color: black1111,
-                      ),
-                    ],
-                  ),
+    return Container(
+      decoration: BoxDecoration(color: clFFFFFF, boxShadow: [
+      BoxShadow(
+          spreadRadius: -4,
+          color: Color(0xff0C0C0D).withValues(alpha: 0.05),
+          offset: Offset(0, 4),
+          blurRadius: 4),
+      BoxShadow(
+          spreadRadius: -8,
+          color: Color(0xff0C0C0D).withValues(alpha: 0.10),
+          offset: Offset(0, 16),
+          blurRadius: 16),
+    ]),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Consumer<AdminProvider>(builder: (context34, value, child) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text_Widget(
+                  text: "Complaints Category",
+                  fontSize: 22,
+                  fontweight: wt500,
+                  color: black1111,
                 ),
-                Container(
-                  padding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      return Wrap(
-                        spacing: 16, // Space between containers horizontally
-                        runSpacing: 16, // Space between rows
-                        children: value.complaintCategoryList.map((complaint) {
+              ),
+              const SizedBox(
+                height: 26,
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: LayoutBuilder(
+                  builder: (context3, constraints) {
+                    return Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      crossAxisAlignment: WrapCrossAlignment.start,
+                      children: [
+                        ...value.complaintCategoryList.map((complaint) {
                           bool isSelected = value.selectedComplaintId ==
                               complaint.complaintId;
                           return GestureDetector(
-                            onTap: () {
-                              value.toggleComplaintSelection(
-                                  complaint.complaintId);
-                            },
+                            onTap: () => value.toggleComplaintSelection(
+                                complaint.complaintId),
                             child: Container(
-                              width: (complaint.complaintName.length * 10)
-                                  .clamp(250, constraints.maxWidth * 0.8)
-                                  .toDouble(),
-                              // Dynamically adjust width, ensuring a max limit
-                              height: 60,
+                              width: 210,
+                              alignment: Alignment.center,
+                              height: 48,
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 12, horizontal: 10),
                               decoration: BoxDecoration(
                                 color: blueF3FF,
                                 borderRadius: BorderRadius.circular(4),
                               ),
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 10),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Flexible(
+
                                     child: Text(
                                       complaint.complaintName,
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                        fontFamily:
-                                            GoogleFonts.poppins().fontFamily,
-                                      ),
+                                      style: GoogleFonts.poppins(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                          color: black1111),
                                       overflow: TextOverflow.ellipsis,
-                                      softWrap: true,
                                     ),
                                   ),
                                   if (isSelected)
                                     Row(
                                       children: [
-                                        sizedBoxWT5,
-                                        Opacity(
-                                          opacity: isSelected ? 1 : 0,
-                                          child: Container(
-                                            height: 35,
-                                            width: 35,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              border:
-                                                  Border.all(color: black1111),
-                                            ),
-                                            child: IconButton(
-                                              style: IconButton.styleFrom(
-                                                backgroundColor: whiteFFFF,
-                                              ),
-                                              onPressed: () {
-                                                value.editComplaintCategory(
-                                                    context,
-                                                    complaint.complaintId);
-                                              },
-                                              icon: Image.asset(
-                                                  "assets/icons/editbutton.png",
-                                                  scale: 4),
-                                            ),
-                                          ),
+                                        const SizedBox(width: 5),
+                                        _buildActionButton(
+                                          icon: "assets/icons/editbutton.png",
+                                          onPressed: () =>
+                                              value.editComplaintCategory(complaint),
                                         ),
-                                        sizedBoxWT5,
-                                        Opacity(
-                                          opacity: isSelected ? 1 : 0,
-                                          child: Container(
-                                            height: 35,
-                                            width: 35,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              border:
-                                                  Border.all(color: black1111),
-                                            ),
-                                            child: IconButton(
-                                              style: IconButton.styleFrom(
-                                                backgroundColor: whiteFFFF,
-                                              ),
-                                              onPressed: () {
-                                                showDeleteConfirmationDialog(
-                                                    context,
-                                                    complaint.complaintId,
-                                                    "deleteComplaint",'');
-                                              },
-                                              icon: Image.asset(
-                                                  "assets/icons/deletebutton.png",
-                                                  scale: 4),
-                                            ),
-                                          ),
+                                        const SizedBox(width: 5),
+                                        _buildActionButton(
+                                          icon: "assets/icons/deletebutton.png",
+                                          onPressed: () =>
+                                              showDeleteConfirmationDialog(
+                                                  context,
+                                                  complaint.complaintId,
+                                                  "deleteComplaint",
+                                                  addedBy),
                                         ),
                                       ],
                                     ),
@@ -154,76 +109,115 @@ class ComplaintCategoryScreen extends StatelessWidget {
                             ),
                           );
                         }).toList(),
-                      );
-                    },
-                  ),
-                ),
-                Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
-                      width: 300,
-                      child: TextField(
-                        controller: value.complaintNameController,
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: greyF4F5,
-                          border:
-                              OutlineInputBorder(borderSide: BorderSide.none),
-                          hintText: 'Enter New Category',
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      height: 50,
-                      child: FloatingActionButton(
-                        backgroundColor: whiteFFFF,
-                        onPressed: () {
-                          if (value.complaintNameController.text
-                              .trim()
-                              .isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content:
-                                    Text_Widget(text: "Complaint category cannot be empty!", fontSize: 14,color: whiteFFFF,fontweight: FontWeight.w400,),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                            return;
-                          }
-                          if (value.editingComplaintId?.isNotEmpty ?? false) {
-                            value.addComplaintCategory(context, "EDIT",
-                                value.editingComplaintId ?? "");
-                          } else {
-                            value.addComplaintCategory(context, "NEW", "");
-                          }
 
-                          value.clearComplaintCategory();
-                          value.editingComplaintId = "";
-                        },
-                        shape: CircleBorder(side: BorderSide(color: blue3F9D)),
-                        child: (value.editingComplaintId != null &&
-                                value.editingComplaintId!.isNotEmpty)
-                            ? Text_Widget(
-                                text: "Save",
-                                fontSize: 14,
-                                fontweight: FontWeight.w500,
-                                color: violet3F9D,
-                              )
-                            : Icon(
-                                color: blue3F9D,
-                                Icons.add,
-                                size: 30,
+                        SizedBox(
+                          width: 290,
+                          height: 48,
+                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  style: GoogleFonts.poppins(
+                                  fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: black1111),
+                                  controller: value.complaintNameController,
+                                  decoration:  InputDecoration(
+                                    filled: true,
+                                    fillColor: greyF4F5,
+                                    hintText: 'Enter New Category',
+                                    hintStyle: GoogleFonts.poppins(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w400,
+                                        color: grey5D5D),
+                                    border:InputBorder.none
+                                  ),
+                                ),
                               ),
-                      ),
-                    )
-                  ],
+                              const SizedBox(width: 8),
+                              Consumer<AdminProvider>(
+                                builder: (context45,adminPro,child) {
+                                  return SizedBox(
+                                    height: 48,
+                                    child: FloatingActionButton(
+                                      backgroundColor: clFFFFFF,
+                                      onPressed: () {
+                                        if (value.complaintNameController.text
+                                            .trim()
+                                            .isEmpty) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              content: Text_Widget(
+                                                text:
+                                                    "Complaint category cannot be empty!",
+                                                fontSize: 14,
+                                                color: whiteFFFF,
+                                                fontweight: FontWeight.w400,
+                                              ),
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
+                                          return;
+                                        }
+
+                                        if (adminPro.editingComplaintId?.isNotEmpty ?? false) {
+
+                                          adminPro.addComplaintCategory(context, false, adminPro.editingComplaintId!, addedBy);
+                                        } else {
+                                          adminPro.addComplaintCategory(context, true, "", addedBy);
+                                        }
+                                        adminPro.clearComplaintCategory();
+
+                                      },
+                                      shape: const CircleBorder(
+
+                                          side: BorderSide(color: blue3F9D)),
+                                      child: (adminPro.editingComplaintId != null &&
+                                          adminPro.editingComplaintId!.isNotEmpty)
+                                          ? const Text_Widget(
+                                              text: "Save",
+                                              fontSize: 14,
+                                              fontweight: FontWeight.w500,
+                                              color: violet3F9D,
+                                            )
+                                          :  const Icon(
+                                      Icons.add,
+                                              size: 30,
+                                              color: blue3F9D,
+                                            ),
+                                    ),
+                                  );
+                                }
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
-              ],
-            ),
+              ),
+            ],
           );
         }),
       ),
     );
   }
+}
+
+Widget _buildActionButton(
+    {required String icon, required VoidCallback onPressed}) {
+  return GestureDetector(
+    onTap: onPressed,
+    child: Container(
+      height: 35,
+      width: 35,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: black1111),
+      ),
+      child:  Image.asset(icon, scale: 4),
+    ),
+  );
 }

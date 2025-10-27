@@ -279,46 +279,51 @@ class PendingDetailsCardWidget extends StatelessWidget {
 
   Widget _buildDeliveryButton(double width, double height,
       BuildContext context,String buildingId) {
-    return InkWell(
-      onTap: () {
-        if (shareToDriveButtonName == "Change Route") {
-          showChangeDayOrRouteDialog(context,buildingId);
-        }
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 5),
-        height: height / 28,
-        decoration: BoxDecoration(
-          color: shareToDriveButtonColor ?? whiteFFFF,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.transparent),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset(
-              "assets/icons/shareDeliverIcon (2).png",
-              color: shareToDriveButtonIconColor ?? blue3F9D,
-              scale: 3,
+    return Consumer<AdminProvider>(
+      builder: (context,adPro,_) {
+        return InkWell(
+          onTap: () {
+            if (shareToDriveButtonName == "Change Route") {
+              adPro.clearStaffField();
+              showChangeDayOrRouteDialog(context,buildingId);
+            }
+          },
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            height: height / 28,
+            decoration: BoxDecoration(
+              color: shareToDriveButtonColor ?? whiteFFFF,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.transparent),
             ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  "assets/icons/shareDeliverIcon (2).png",
+                  color: shareToDriveButtonIconColor ?? blue3F9D,
+                  scale: 3,
+                ),
 
-            Padding(
-              padding: const EdgeInsets.only(left: 4),
-              child: Text(
-                shareToDriveButtonName ?? "Share to Drive",
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    color: shareToDriveButtonTextColor ?? blue3F9D,
-                    fontWeight: wt500,
-                    fontSize: font14,
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Text(
+                    shareToDriveButtonName ?? "Share to Drive",
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: shareToDriveButtonTextColor ?? blue3F9D,
+                        fontWeight: wt500,
+                        fontSize: font14,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      }
     );
   }
 
@@ -459,6 +464,45 @@ class PendingDetailsCardWidget extends StatelessWidget {
                             );
                           },
                         ),
+                      );
+                    }
+                ),
+                sizedBoxHT10,
+                Consumer<AdminProvider>(
+                    builder: (context, staffValue, child) {
+                      return Container(
+                        height: 59,
+                        width: double.infinity,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child:DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: staffValue.selectedSection.isNotEmpty
+                                ? staffValue.selectedSection
+                                : null,
+                            hint: const Text("Select Section",
+                                style: TextStyle(color: Colors.black)),
+                            items: staffValue.sectionOptions.map((section) {
+                              return DropdownMenuItem<String>(
+                                value: section,
+                                child: Text(section,
+                                    style: const TextStyle(
+                                        fontSize: 16, color: Colors.black)),
+                              );
+                            }).toList(),
+                            onChanged: (value) {
+                              staffValue.updateSection(value!);
+                            },
+                            icon: const Icon(Icons.keyboard_arrow_down_outlined,
+                                color: Colors.black),
+                            isExpanded: true,
+                          ),
+                        ),
+
                       );
                     }
                 ),

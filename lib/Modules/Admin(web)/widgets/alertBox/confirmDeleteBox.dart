@@ -65,7 +65,7 @@ void showDeleteConfirmationDialog(
                   value.deleteSupplierForAdmin(context, id);
                   back(context);
                 } else if (from == "deleteComplaint") {
-                  value.deleteComplaintCategory(context, id);
+                  value.deleteComplaintCategory(context, id,addedBy);
                   back(context);
                 }
                 else if (from == "deleteZone") {
