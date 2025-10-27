@@ -128,8 +128,8 @@ class FilterButtons extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
-    final dashboardProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
-    final adminProvider = Provider.of<AdminProvider>(context);
+    final dashboardProvider = Provider.of<DashboardScreenProviderForAdmin>(context,listen: false);
+    final adminProvider = Provider.of<AdminProvider>(context,listen: false);
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -138,7 +138,7 @@ class FilterButtons extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: categories.map((category) {
           final count = adminProvider.filterserviceAgreementsByAdmin
-              .where((agreement) => agreement.agreementType == category)
+              .where((agreement) => agreement.agreementType == category.toUpperCase())
               .length;
           return Padding(
             padding: const EdgeInsets.only(right: 8),
