@@ -13022,7 +13022,7 @@ bool productLoading=false;
 
       totalRountCount = countSnapshot.count.toString(); // ✅ No re-declaration
 
-      print('📄 Total documents: $totalRountCount ');
+      // print('📄 Total documents: $totalRountCount ');
       notifyListeners();
     } catch (e) {
       print('❌ Error getting document count: $e');

@@ -2391,21 +2391,21 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
       const SizedBox(height: 16),
       Row(
         children: [
-          Expanded(child: _buildDetailItem('Required Bottles', task.requiredBottles.toString())),
-          Expanded(child: _buildDetailItem('Customer DSR Bottles', task.customerDsrBottles.toString())),
-          Expanded(child: _buildDetailItem('New Region', _getSafeString(task.newRegion))),
-          Expanded(child: _buildDetailItem('New Route', _getSafeString(task.newRoute))),
-          Expanded(child: _buildDetailItem('New Customer Type', _getSafeString(task.newCustomerCategory))),
+          // Expanded(child: _buildDetailI/tem('Required Bottles', task.requiredBottles.toString())),
+          // Expanded(child: _buildDetailItem('Customer DSR Bottles', task.customerDsrBottles.toString())),
+          // Expanded(child: _buildDetailItem('New Region', _getSafeString(task.newRegion))),
+          // Expanded(child: _buildDetailItem('New Route', _getSafeString(task.newRoute))),
+          // Expanded(child: _buildDetailItem('New Customer Type', _getSafeString(task.newCustomerCategory))),
         ],
       ),
       const SizedBox(height: 16),
       Row(
         children: [
-          Expanded(child: _buildDetailItem('New Building Name', _getSafeString(task.newBuildingName))),
-          Expanded(child: _buildDetailItem('New Customer Name', _getSafeString(task.newCustomerName))),
-          Expanded(child: _buildDetailItem('Added By Region', _getSafeString(task.addedByRegion))),
-          Expanded(child: _buildDetailItem('Added By Route', _getSafeString(task.addedByRoute))),
-          const Expanded(child: SizedBox()),
+          // Expanded(child: _buildDetailItem('New Building Name', _getSafeString(task.newBuildingName))),
+          // Expanded(child: _buildDetailItem('New Customer Name', _getSafeString(task.newCustomerName))),
+          // Expanded(child: _buildDetailItem('Added By Region', _getSafeString(task.addedByRegion))),
+          // Expanded(child: _buildDetailItem('Added By Route', _getSafeString(task.addedByRoute))),
+          // const Expanded(child: SizedBox()),
         ],
       ),
     ];
