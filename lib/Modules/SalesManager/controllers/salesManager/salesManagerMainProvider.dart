@@ -46,6 +46,17 @@ class SalesManagerMainProvider with ChangeNotifier {
     // fetchAssignedShiftLocationRequests();
   }
 
+  int _parseToInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) {
+      final parsed = int.tryParse(value);
+      return parsed ?? 0;
+    }
+    return 0;
+  }
+
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   /// home controllers
@@ -1590,8 +1601,8 @@ print("dfbuybrgrebyue : $regionId");
             (map["FOLLOWUP_STATUS"] ?? '').toString(),
             (map["ROOM_NUMBER"] ?? '').toString(),
             (map["FLOOR"] ?? '').toString(),
-            map["REQUIRED_BOTTLES"] ?? 0,
-            map["DSR_BOTTLES"] ?? 0,
+            _parseToInt(map["REQUIRED_BOTTLES"]),
+            _parseToInt(map["DSR_BOTTLES"]),
             (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
             enquiryDate,
             followUpDate,followedUpDate,
@@ -7674,8 +7685,8 @@ bool isDeliveryLoading = false;
           map["FOLLOWUP_STATUS"] ?? "",
           map["ROOM_NUMBER"] ?? "",
           map["FLOOR"] ?? "",
-          map["REQUIRED_BOTTLES"] ?? 0,
-          map["DSR_BOTTLES"] ?? 0,
+          _parseToInt(map["REQUIRED_BOTTLES"]),
+          _parseToInt(map["DSR_BOTTLES"]),
           (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
           (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
           (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
@@ -7921,8 +7932,8 @@ bool isDeliveryLoading = false;
               map["FOLLOWUP_STATUS"] ?? '',
               map["ROOM_NUMBER"] ?? '',
               map["FLOOR"] ?? '',
-              map["REQUIRED_BOTTLES"] ?? 0,
-              map["DSR_BOTTLES"] ?? 0,
+              _parseToInt(map["REQUIRED_BOTTLES"]),
+              _parseToInt(map["DSR_BOTTLES"]),
               (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
               enquiryDate,
               followUpDate,followedUpDate,

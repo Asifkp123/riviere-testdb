@@ -253,6 +253,7 @@ class ActivityModel {
   int customerPrice;
   String dndStatus;
   String currentSupplier;
+  int addedCustomerDsr;
 
 
 
@@ -358,6 +359,8 @@ class ActivityModel {
   this. customerPrice,
   this. dndStatus,
   this. currentSupplier,
+  this. addedCustomerDsr,
+
 
 
   );
@@ -666,6 +669,7 @@ class ActivityModel {
     String addedByCustomerType = map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-";
     String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
     String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
+    int addedByDsr = map["ADDED_BY_DSR"] ?? 0;
     String cancelledOrderStatus = map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
 
     print(phoneOrderTransactionStatus+"asdadwdq2e1q2e12e12");
@@ -778,6 +782,8 @@ class ActivityModel {
       map["CUSTOMER_PRICE"] ??0,
       map["DND_STATUS"]?.toString() ??"-",
       map["CURRENT_SUPPLIER"]?.toString() ??"-",
+      map["ADDED_BY_DSR"] ??0,
+
 
 
 

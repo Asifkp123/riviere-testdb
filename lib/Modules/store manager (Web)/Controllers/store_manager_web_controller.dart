@@ -11018,7 +11018,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       int? totalDocs = countSnapshot.count;
       totalPageStoremanager = (totalDocs! / perPageLimit).ceil();
 
-      print('📄 Total documents: $totalDocs → Total pages: $totalPageStoremanager');
+      // print('📄 Total documents: $totalDocs → Total pages: $totalPageStoremanager');
       notifyListeners();
     } catch (e) {
       print('❌ Error getting document count: $e');
