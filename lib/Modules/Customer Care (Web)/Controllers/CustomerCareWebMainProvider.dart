@@ -1126,6 +1126,47 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController currentSupplierNewController = TextEditingController();
   TextEditingController CustomerPriceController = TextEditingController();
 
+  // Corporate customer fields
+  TextEditingController companyNameController = TextEditingController();
+  TextEditingController authorityNameController = TextEditingController();
+  TextEditingController designationController = TextEditingController();
+  TextEditingController authorityNumberController = TextEditingController();
+  bool isCreditCustomer = false;
+  void toggleCreditCustomer(bool value) {
+    isCreditCustomer = value;
+    notifyListeners();
+  }
+  TextEditingController creditLimitController = TextEditingController();
+  List<String> paymentModeOptions = [
+    'Cash',
+    'Card',
+    'Bank Transfer',
+  ];
+  List<String> paymentTermOptions = [
+    '1 month',
+    '2 months',
+    '3 months',
+    '4 months',
+    '5 months',
+    '6 months',
+    '7 months',
+    '8 months',
+    '9 months',
+    '10 months',
+    '11 months',
+    '12 months',
+  ];
+  String? selectedPaymentMode;
+  String? selectedPaymentTerm;
+  void setPaymentMode(String mode) {
+    selectedPaymentMode = mode;
+    notifyListeners();
+  }
+  void setPaymentTerm(String term) {
+    selectedPaymentTerm = term;
+    notifyListeners();
+  }
+
   TextEditingController customerServiceDayController = TextEditingController();
 
   // bool _isDoNotDistrub = false;
@@ -3412,6 +3453,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String customerCategory = selectedCustomerType ?? "Unknown";
       map["CUSTOMER_CATEGORY"] = customerCategory;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase();
+      // Corporate and credit-related fields
+      final bool isCorporate = customerCategory == "Corporate Customer" ||
+          customerCategory == "Corporate" ||
+          customerCategory == "CORPORATE";
+      map["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+      if (isCorporate) {
+        map["AUTHORITY_NAME"] = authorityNameController.text.trim();
+        map["AUTHORITY_NUMBER"] = authorityNumberController.text.trim();
+        map["DESIGNATION"] = designationController.text.trim();
+        if (isCreditCustomer) {
+          map["CREDIT_LIMIT"] = creditLimitController.text.trim();
+          map["PAYMENT_MODE"] = selectedPaymentMode ?? "";
+          map["PAYMENT_TERM"] = selectedPaymentTerm ?? "";
+        }
+      }
       map["CALLED_STATUS"] = "Pending";
       map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
       map["remark"] = remarkController.text.trim();
