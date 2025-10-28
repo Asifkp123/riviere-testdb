@@ -1,14 +1,13 @@
-import 'dart:async';
 
+import 'dart:convert';
+import 'dart:typed_data';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
-import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/salesManager_Alert_Screen.dart';
-import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -18,10 +17,7 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Salesman/controllers/serviceAgreementController.dart';
-import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../Customers/widgets/CustomCustomersTabBar.dart';
-import 'assignToRoute_Screen.dart';
 class AssignedToMeScreen extends StatelessWidget {
   String addedById;
   String addedByName;
@@ -137,6 +133,8 @@ Widget pending(BuildContext context, String addedById,
                   ],
                 ),
                 child: Column(
+                  // mainAxisAlignment: MainAxisAlignment.start,
+                  // crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -453,7 +451,7 @@ Widget pending(BuildContext context, String addedById,
                     ),
 
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.only(bottom: 10),
                       child: Row(
                         children: [
                           Image.asset(
@@ -476,6 +474,49 @@ Widget pending(BuildContext context, String addedById,
                         ],
                       ),
                     ),
+                    if (task.complaintBrief != null && task.complaintBrief!.trim().isNotEmpty) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          children: [
+                            Text(
+                              "Customer Message -",
+                              style: GoogleFonts.poppins(
+                                color: Colors.grey,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                task.complaintBrief!,
+                                style: GoogleFonts.poppins(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                ),
+                                maxLines: null,
+                                softWrap: true,
+                                overflow: TextOverflow.visible,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ] else ...[
+                      const SizedBox(),
+                    ],
+
+
+
                     // const SizedBox(height: 16),
                     // task.callTypeStatus == "REQUESTED"
                     //     ? SizedBox()
@@ -542,17 +583,119 @@ Widget pending(BuildContext context, String addedById,
                     //   ),
                     // ),
 
-                    const SizedBox(height: 16),
+                    if (task.photo != null) ...[
+                      const SizedBox(height: 12),
+
+                      GestureDetector(
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            barrierDismissible: true,
+                            builder: (context) {
+                              return Dialog(
+                                backgroundColor: Colors.transparent,
+                                insetPadding: const EdgeInsets.all(16),
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Positioned.fill(
+                                      child: BackdropFilter(
+                                        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                                        child: Container(
+                                          color: transparent
+                                        ),
+                                      ),
+                                    ),
+
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(16),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: Colors.transparent,
+                                          borderRadius: BorderRadius.circular(16),
+                                        ),
+                                        padding: const EdgeInsets.all(8),
+                                        child: Image.memory(
+                                          task.photo! as Uint8List,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (context, error, stackTrace) {
+                                            return Center(
+                                              child: Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Icon(
+                                                    Icons.broken_image,
+                                                    size: 50,
+                                                    color: Colors.grey[400],
+                                                  ),
+                                                  const SizedBox(height: 8),
+                                                  Text(
+                                                    'Image loading failed',
+                                                    style: TextStyle(
+                                                      color: Colors.grey[600],
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ),
+
+                                    // 🔹 Close button (Top-right)
+                                    Positioned(
+                                      top: 10,
+                                      right: 10,
+                                      child: GestureDetector(
+                                        onTap: () => Navigator.pop(context),
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withOpacity(0.6),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          padding: const EdgeInsets.all(6),
+                                          child: const Icon(
+                                            Icons.close,
+                                            color: Colors.white,
+                                            size: 20,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          );
+                        },
+
+                        // 🔹 Show “Image” text before tap
+                        child: Text(
+                          'Image',
+                          style: TextStyle(
+                            color: Colors.blueAccent,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
+
+
+                    const SizedBox(height: 20),
                     task.callTypeStatus=="REQUESTED"?
                     const SizedBox():
                     isThisTaskUpdating ?
                     const CircularProgressIndicator():
                     /// Case handled by sales manager
-                    task.callType == "TICKET" &&
-                        task.mainIssue != "Replacement" &&
-                        task.mainIssue != "Other" &&
-                        task.mainIssue != "Equipment Issue"?
-                    const SizedBox():
+                    // task.callType == "TICKET" &&
+                    //     task.mainIssue != "Replacement" &&
+                    //     task.mainIssue != "Other" &&
+                    //     task.mainIssue != "Equipment Issue"?
+                    // const SizedBox():
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -581,6 +724,7 @@ Widget pending(BuildContext context, String addedById,
                               color: Colors.white,
                             ),
                             const SizedBox(width: 8),
+
                             Text(
                               "Assign Task ",
                               style: GoogleFonts.poppins(
@@ -603,7 +747,60 @@ Widget pending(BuildContext context, String addedById,
   );
 }
 
+Widget _buildImageWidget(String imageByteString) {
+  try {
+    final imageBytes = base64Decode(imageByteString);
 
+    return Image.memory(
+      imageBytes,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) {
+        return Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.broken_image,
+                size: 50,
+                color: Colors.grey[400],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Image loading failed',
+                style: TextStyle(
+                  color: Colors.grey[600],
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  } catch (e) {
+    // Error ഉണ്ടായാൽ placeholder കാണിക്കുക
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 50,
+            color: Colors.grey[400],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Invalid image format',
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 Widget _getContentForSelectedCategoryForSalesManagerRouter(
     String category, BuildContext context,String addedById,
     String addedByName,

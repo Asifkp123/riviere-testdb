@@ -1293,6 +1293,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
             map["CREDIT_LIMIT"]??"",
             map["PAYMENT_MODE"]??"",
             map["PAYMENT_TERM"]??"",
+            map["CURRENT_SUPPLIER"]??"",
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
@@ -7625,7 +7626,7 @@ void selectCoupon(String couponId) {
 
         // "PRODUCT RETURN"
       ]).where("REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_STAFF_ID', arrayContains: userId)
+          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
           .where("CALLED_STATUS", isEqualTo: "Pending")
           .get();
     }
@@ -7675,7 +7676,7 @@ void selectCoupon(String couponId) {
 
         // "PRODUCT RETURN"
       ]).where("REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_STAFF_ID', arrayContains: userId)
+          .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
           .where("CALLED_STATUS", isEqualTo: "Completed")
           .get();
     }
