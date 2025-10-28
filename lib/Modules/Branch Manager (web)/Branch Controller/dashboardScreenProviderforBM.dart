@@ -112,6 +112,7 @@ class DashboardScreenProviderForBM with ChangeNotifier {
   bool? showSalesmanActive;
   bool? showSalesmanVacation;
   bool? showSalesmanLeave;
+  bool? showSalesExecutiveCurrentStatus;
   bool? showDriverActive;
   bool? showDriverVacation;
   bool? showDriverLeave;
@@ -204,6 +205,13 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 
   void showSalesmanLeaveDetailScreen() {
     showSalesmanLeave = true;
+    notifyListeners();
+  }
+
+  void showSalesExecutiveCurrentStatusScreen() {
+    showSalesExecutiveCurrentStatus = true;
+    print(showSalesExecutiveCurrentStatus);
+    print("showSalesExecutiveCurrentStatus");
     notifyListeners();
   }
 
@@ -492,6 +500,7 @@ class DashboardScreenProviderForBM with ChangeNotifier {
     showSalesExecutiveVacation = false;
     showSalesExecutiveActive = false;
     showSalesmanLeave = false;
+    showSalesExecutiveCurrentStatus = false;
     showSalesmanVacation = false;
     showSalesmanActive = false;
     showMissingAdjustment = false;

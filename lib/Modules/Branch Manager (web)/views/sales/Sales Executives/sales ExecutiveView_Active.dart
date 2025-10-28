@@ -349,8 +349,8 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                                         // Right Side Containers
                                         Expanded(
                                             flex: 1,
-                                            child: Consumer2<BranchManagerSalesProvider,BranchManagerProvider>(
-                                              builder: (context222,salesPro,branchManagerPro,child) {
+                                            child: Consumer3<BranchManagerSalesProvider,BranchManagerProvider,DashboardScreenProviderForBM>(
+                                              builder: (context222,salesPro,branchManagerPro,dashBoardPro,child) {
                                                 return GridView(
                                                   physics: NeverScrollableScrollPhysics(),  // ✅ Add this
                                                   shrinkWrap: true,
@@ -451,6 +451,7 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                                                         context,
                                                             () async {
                                                           await branchManagerPro.fetchStockStatusForSalesExecutive(salesPro.bmSalesExcecutiveData.id);
+                                                          // dashBoardPro.showSalesExecutiveCurrentStatusScreen();
                                                           callNext(CurrentStatusScreenBm(from: "route",), context);
                                                         }),
                                                   ],
