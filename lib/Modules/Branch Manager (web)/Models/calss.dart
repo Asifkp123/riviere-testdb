@@ -56,3 +56,27 @@ class RouteClassBm {
   }
 
 }
+
+
+class HeadCashierData {
+  final String cashierId;
+  final String cashierRegionId;
+  final String cashierName;
+  final String cashierPhone;
+  final double totalCashReceived;
+  final List<Map<String, dynamic>> transactions;
+
+  HeadCashierData({
+    required this.cashierId,
+    required this.cashierRegionId,
+    required this.cashierName,
+    required this.cashierPhone,
+    required this.totalCashReceived,
+    required this.transactions,
+  });
+
+  @override
+  String toString() {
+    return 'CashierData(cashierId: $cashierId, cashierName: $cashierName, totalCashReceived: $totalCashReceived)';
+  }
+}

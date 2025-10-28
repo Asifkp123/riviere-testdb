@@ -233,19 +233,19 @@ class ActiveCustomersScreen extends StatelessWidget {
                                   onPressed: () {
                                     provider.setActiveCusJoinedAllDateClear();
                                   },
-                                  child: const Text("Clear"),
+                                  child: const Text("Cancel"),
                                 ),
                               ],
                             ),
                           );
                         },
                         child: Container(
-                          height: 40,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
                           decoration: BoxDecoration(
-                            border: Border.all(color: grey9B9B),
-                            borderRadius: BorderRadius.circular(30),
-                          ),
+                              border: Border.all(color: grey),
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(30)),
+                          height: 40,
                           child: Row(
                             children: [
                               const Icon(Icons.calendar_today, size: 16, color: Colors.grey),

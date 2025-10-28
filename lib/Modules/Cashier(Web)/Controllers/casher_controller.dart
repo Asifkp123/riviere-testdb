@@ -685,9 +685,7 @@ print("route  "+route );
   int totalCreditCustomerCount = 0;
   double depositReturnedAmountNew = 0.0;
   int depositReturnedCount = 0;
-  Future<void> fetchSeOrRouteSalesReport(
-      String userId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired=false})
+  Future<void> fetchSeOrRouteSalesReport(String userId, DateTime startDate, DateTime endDate, {bool isSalesmenRequired=false})
   async {
 print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
@@ -2199,11 +2197,88 @@ bool isLoadingDailySettlement=false;
         };
         await db.collection('CREDIT_SETTLEMENT').doc(millisEpoch).set(creditData);
       }
+
+      await updateStaffBillsWithSettlementInfo(
+        staffId: searchStaffId,
+        cashierId: cashierId,
+        cashierName: cashierName,
+        settlementDate: now,
+      );
+
       notifyLoader(false);
       finish(context);
       finish(context);
     } catch (e) {
       print("❌ Error adding settlement report: $e");
+    }
+  }
+
+
+  Future<void> updateStaffBillsWithSettlementInfo({
+    required String staffId,
+    required String cashierId,
+    required String cashierName,
+    required DateTime settlementDate,
+  }) async {
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add( Duration(hours: 23, seconds: 59, minutes: 59));
+
+      final settlementData = {
+        'SETTLED_BY': cashierId,
+        'SETTLED_BY_NAME': cashierName,
+        'SETTLED_DATE': settlementDate,
+      };
+
+      final db = FirebaseFirestore.instance;
+
+      await Future.wait([
+        db.collection('BILLS')
+            .where('ADDED_BY_ID', isEqualTo: staffId)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get()
+            .then((snapshot) {
+          final batch = db.batch();
+          for (var doc in snapshot.docs) {
+            batch.set(doc.reference, settlementData, SetOptions(merge: true));
+          }
+          return batch.commit();
+        }),
+
+
+        db.collection('SERVICE_AGREEMENTS')
+            .where('ADDED_BY_ID', isEqualTo: staffId)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get()
+            .then((snapshot) {
+          final batch = db.batch();
+          for (var doc in snapshot.docs) {
+            batch.set(doc.reference, settlementData, SetOptions(merge: true));
+          }
+          return batch.commit();
+        }),
+
+
+        db.collection('SHORTAGE_OR_EXCESS')
+            .where('ADDED_BY', isEqualTo: staffId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get()
+            .then((snapshot) {
+          final batch = db.batch();
+          for (var doc in snapshot.docs) {
+            batch.set(doc.reference, settlementData, SetOptions(merge: true));
+          }
+          return batch.commit();
+        }),
+      ]);
+
+      print('Merged successfully!');
+    } catch (e) {
+      print('Error: $e');
     }
   }
 

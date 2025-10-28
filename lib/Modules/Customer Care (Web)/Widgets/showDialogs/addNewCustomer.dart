@@ -1179,7 +1179,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 return buildFormField(
                                     controller: log.noOfDispenserController,
                                     // _customerFormData  .numberOfDispenseController,
-                                    label: "Required Bottles",
+                                    label: "DSR Bottle",
                                     hint: "Enter number of bottles",
                                     focusNode: _customerFormData
                                         .numberofDispenserFocus,
@@ -1352,14 +1352,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       color: Color(0xFF545454),
                                     ),
                                   ),
-                                  // Text(
-                                  //   ' *',
-                                  //   style: TextStyle(
-                                  //     fontSize: 12,
-                                  //     color: Colors.red,
-                                  //     fontWeight: FontWeight.bold,
-                                  //   ),
-                                  // ),
+                                  Text(
+                                    ' *',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.red,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ],
                               ),
                               const SizedBox(
@@ -1642,6 +1642,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                             Color(0xFF545454),
                                                       ),
                                                     ),
+                                                    const Text(
+                                                      ' *',
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        color: Colors.red,
+                                                        fontWeight: FontWeight.bold,
+                                                      ),
+                                                    ),
                                                   ],
                                                 ),
                                               ),
@@ -1736,13 +1744,21 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 child: Row(
                                                   children: [
                                                     Text(
-                                                      'Previous Amount',
+                                                      'Current Price',
                                                       style: TextStyle(
                                                         fontSize: 12,
                                                         fontWeight:
                                                         FontWeight.w500,
                                                         color:
                                                         Color(0xFF545454),
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      ' *',
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        color: Colors.red,
+                                                        fontWeight: FontWeight.bold,
                                                       ),
                                                     ),
                                                   ],
@@ -1976,13 +1992,25 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 },
                               ),
                //
-                              const Text(
-                                "Location",
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: Color(0xFF545454),
-                                ),
+                              Row(
+                                children: [
+                                  const Text(
+                                    "Location",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Color(0xFF545454),
+                                    ),
+                                  ),
+                                  const Text(
+                                    ' *',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.red,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(
                                 height: 2,
@@ -1997,6 +2025,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       .routeController.text.isNotEmpty;
 
                                   return KeyboardAutocompleteTextFieldNew(
+
                                     hint: 'Select Location',
                                     nextFocusNode:
                                         _customerFormData.buildingLocationFocus,
@@ -2073,7 +2102,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 //     .buildingNumberController,
                                 label: "Building Number",
                                 hint: "Number",
-                                isRequired: false,
+                                isRequired: true,
                                 focusNode:
                                     _customerFormData.buildingNumberFocus,
                                 nextFocus: _customerFormData.floorFocus,
@@ -2179,6 +2208,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   children: [
                                     Expanded(
                                       child: buildFormField(
+                                        isRequired: false,
                                         controller: log.fiveGallonDepositController,
                                         // _customerFormData
                                         //     .buildingNumberController,
@@ -2193,6 +2223,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: buildFormField(
+                                        isRequired: false,
                                         controller:
                                             log.fiveGallonFacilityController,
                                         // _customerFormData.floorController,
@@ -2259,37 +2290,38 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                       nextFocus: null,
                         isRequired: false
                     ),
-                    const SizedBox(height: 16),
-                    Text_Widget(
-                      text: "Current Supplier",
-                      fontSize: font11,
-                      color: grey5454,
-                      fontweight: wt400,
-                    ),
-                    sizedBoxHT5,
-                    Consumer<AdminProvider>(
-                      builder: (context, databaseProvider, child) {
-                        final suppliers = databaseProvider.getSupplierNames();
-
-                        print("Suppliers in UI: $suppliers");
-
-                        return KeyboardAutocompleteTextFieldNew(
-                          controller: log.currentSupplierController,
-                          options: suppliers.isEmpty ? [] : suppliers,
-                          hint: "Select Supplier",
-
-                          focusNode: _customerFormData.currentSupplierFocus,
-                          nextFocusNode: _customerFormData.currentSupplierFocus,
-                          onOptionSelected: (String selection) {
-                            log.currentSupplierController.text = selection;
-                            FocusScope.of(context).requestFocus(
-                              _customerFormData.currentSupplierFocus,
-                            );
-                          },
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 16),
+                    // const SizedBox(height: 10),
+                    ///commented on 27/10/2025(from qa )
+                    //                  Text_Widget(
+                    //                       text: "Current Supplier",
+                    //                       fontSize: font11,
+                    //                       color: grey5454,
+                    //                       fontweight: wt400,
+                    //                     ),
+                    // sizedBoxHT5,
+                    // Consumer<AdminProvider>(
+                    //   builder: (context, databaseProvider, child) {
+                    //     final suppliers = databaseProvider.getSupplierNames();
+                    //
+                    //     print("Suppliers in UI: $suppliers");
+                    //
+                    //     return KeyboardAutocompleteTextFieldNew(
+                    //       controller: log.currentSupplierController,
+                    //       options: suppliers.isEmpty ? [] : suppliers,
+                    //       hint: "Select Supplier",
+                    //
+                    //       focusNode: _customerFormData.currentSupplierFocus,
+                    //       nextFocusNode: _customerFormData.currentSupplierFocus,
+                    //       onOptionSelected: (String selection) {
+                    //         log.currentSupplierController.text = selection;
+                    //         FocusScope.of(context).requestFocus(
+                    //           _customerFormData.currentSupplierFocus,
+                    //         );
+                    //       },
+                    //     );
+                    //   },
+                    // ),
+                    const SizedBox(height: 10),
 
                     // Order section
                     Container(
@@ -3002,8 +3034,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   final validationResult = validateForm(
                                       selectedRegion: _selectedRegion,
                                       customerType: log.selectedCustomerType,
-                                      customerName:
-                                          log.customerNameController.text,
+                                      customerName: log.customerNameController.text,
                                       mobileNumbers: log.customerMobileNumbers,
                                       whatsappNumbers: log.whatsappNumbers,
                                       route: log.routeController.text,
@@ -3013,6 +3044,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       buildingNumber:
                                           log.buildingNumberController.text,
                                       floor: log.floorController.text,
+                                     previousWeeklyConception: log
+                                         .weeklyConsumptionController.text,
+                                      previousAmount: log.previousAmountController.text,
                                       room: log.roomController.text,
                                       assignTo: log.jobRollsList,
                                       log: log);
@@ -3776,6 +3810,8 @@ Map<String, dynamic> validateForm(
     required String buildingNumber,
     required String floor,
     required String room,
+    required String previousWeeklyConception,
+    required String previousAmount,
     required List<JobRolls> assignTo,
     required CustomerCareWebMainProvider log}) {
   final Map<String, dynamic> validationResult = {
@@ -3795,6 +3831,7 @@ Map<String, dynamic> validateForm(
     validationResult['errors']['customerType'] =
         'Please select a customer type';
   }
+
 
   // Validate Customer Name
   if (customerName.trim().isEmpty) {
@@ -3873,7 +3910,16 @@ Map<String, dynamic> validateForm(
     validationResult['isValid'] = false;
     validationResult['errors']['room'] = 'Room is required';
   }
-
+  if (previousWeeklyConception.isEmpty) {
+    validationResult['isValid'] = false;
+    validationResult['errors']['previousWeeklyConception'] =
+    'previousWeeklyConception is required';
+  }
+  if (previousAmount.isEmpty) {
+    validationResult['isValid'] = false;
+    validationResult['errors']['currentPrice'] =
+    'Current Price is required';
+  }
   if (log.selectedIndex == 0) {
     if (!assignTo.any((e) => e.isJobRollSelected)) {
       validationResult['isValid'] = false;
