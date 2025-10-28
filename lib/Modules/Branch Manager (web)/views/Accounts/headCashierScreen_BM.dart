@@ -45,7 +45,7 @@ class HeadCashierScreenBM extends StatelessWidget {
                     crossAxisCount: 2,
                     crossAxisSpacing: 24,
                     mainAxisSpacing: 24,
-                    mainAxisExtent: 172),
+                    mainAxisExtent: 120),
                 shrinkWrap: true,
                 itemCount: value.headCashierList.length,
                 //physics: NeverScrollableScrollPhysics(),
@@ -101,8 +101,8 @@ class HeadCashierScreenBM extends StatelessWidget {
                       child: Row(
                         children: [
                           Container(
-                            width: 160,
-                            height: 156,
+                            width: 70,
+                            height: 70,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
                             ),
@@ -151,7 +151,7 @@ class HeadCashierScreenBM extends StatelessWidget {
                                       )
                                     ],
                                   ),
-                                  sizedBoxHT8,
+                                  sizedBoxHT5,
                                   Row(
                                     children: [
                                       Text_Widget(

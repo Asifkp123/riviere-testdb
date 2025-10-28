@@ -2136,6 +2136,197 @@ DateTime selectedDateForCashier=DateTime.now();
     corporatesCustomerLoader = false;
     notifyListeners();
   }
+  void fetchCorporateCustomerBm(DateTime startDate, DateTime endDate,String regionId) async {
+    print("regionid............"+regionId);
+    DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
+    DateTime end = DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
+
+    print("Querying from $start to $end");
+
+    try {
+      corporatesCustomerModelList.clear();
+      filteredCorporateCustomerList.clear();
+      corporatesCustomerLoader = true;
+      notifyListeners();
+
+      final snapshot = await db
+          .collection("ENQUIRIES")
+          .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
+          .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
+          .where('REGION_ID', isEqualTo: regionId)
+      // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
+      // .where('ADDED_BY_DATE', isLessThan:  end)
+          .orderBy('HEAD_CASHIER_APPROVAL_DATE', descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        List<String> customerIds = [];
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+          if (customerId.isNotEmpty) {
+            customerIds.add(customerId);
+          }
+        }
+        Map<String, Map<String, dynamic>> allBillsData = await fetchAmountDsrDate(customerIds);
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data();
+          String customerId = map["CUSTOMER_ID"]?.toString() ?? '';
+
+          Map<String, dynamic> billsData = allBillsData[customerId] ?? {
+            'grandTotal': 0.0,
+            'dsrBottles': 0,
+            'lastServiceDate': null,
+            'dueDate': 'No Due Date',
+          };
+
+          List<FiveGallonBottleModel> bottleList = [];
+          if (map["FIVE_GALLON_BOTTLE"] is Map) {
+            var item = map["FIVE_GALLON_BOTTLE"] as Map;
+
+            double parseToDouble(dynamic value) {
+              if (value == null) return 0.0;
+              if (value is double) return value;
+              if (value is int) return value.toDouble();
+              if (value is String) return double.tryParse(value) ?? 0.0;
+              return 0.0;
+            }
+
+            bottleList.add(
+              FiveGallonBottleModel(
+                parseToDouble(item["DEPOSIT_COUNT"]),
+                parseToDouble(item["DEPOSIT_PRICE"]),
+                parseToDouble(item["FACILITY_COUNT"]),
+                parseToDouble(item["FACILITY_PRICE"]),
+                billsData['dsrBottles'].toDouble(),
+                billsData['grandTotal'],
+              ),
+            );
+          }
+
+          DateTime timestamp = DateTime.now();
+          if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
+            timestamp = (map["timestamp"] as Timestamp).toDate();
+          } else {
+            // print("Warning: 'timestamp' field is missing or invalid for document ${element.id}");
+          }
+
+          DateTime followUpDate = DateTime.now();
+          if (map["FOLLOW_UP_DATE"] != null && map["FOLLOW_UP_DATE"] is Timestamp) {
+            followUpDate = (map["FOLLOW_UP_DATE"] as Timestamp).toDate();
+          } else {
+            // print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
+          }
+
+          // double totalAmount = 0.0;
+          // if (map["TOTAL_AMOUNT"] != null) {
+          //   totalAmount = double.parse(map["TOTAL_AMOUNT"].toString());
+          // }
+
+          DateTime? paymentUpdatedDate;
+          if (map["PAYMENT_UPDATED_DATE"] != null && map["PAYMENT_UPDATED_DATE"] is Timestamp) {
+            paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
+          } else {
+            // print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
+          }
+
+          DateTime? lastServiceDate;
+          if (map["LAST_SERVICE_DATE"] != null && map["LAST_SERVICE_DATE"] is Timestamp) {
+            lastServiceDate = (map["LAST_SERVICE_DATE"] as Timestamp).toDate();
+          }
+
+          double safeParseDouble(dynamic value) {
+            if (value == null) return 0.0;
+            if (value is double) return value;
+            if (value is int) return value.toDouble();
+            if (value is String) return double.tryParse(value) ?? 0.0;
+            return 0.0;
+          }
+
+          int safeParseInt(dynamic value) {
+            if (value == null) return 0;
+            if (value is int) return value;
+            if (value is double) return value.toInt();
+            if (value is String) return int.tryParse(value) ?? 0;
+            return 0;
+          }
+
+          double totalAmount = 0.0;
+          if (bottleList.isNotEmpty) {
+            totalAmount = bottleList[0].totalPrice;
+          } else {
+            totalAmount = billsData['grandTotal'];
+          }
+
+          corporatesCustomerModelList.add(
+            CorporateCustomerModel(
+              element.id,
+              map["EMAIL_ID"]?.toString() ?? '',
+              map["ADDED_BY_ID"]?.toString() ?? '',
+              map["ADDED_BY_NAME"]?.toString() ?? '',
+              map["ADDED_BY_PHONE"]?.toString() ?? '',
+              map["ADDED_BY_DATE"]?.toString() ?? '',
+              map["ADDED_BY_ADMIN_TYPE"]?.toString() ?? '',
+              map["DESIGNATION"]?.toString() ?? '',
+              map["AUTHORITY_NAME"]?.toString() ?? '',
+              map["CUSTOMER_STATUS"]?.toString() ?? '',
+              map["CUSTOMER_NAME"]?.toString() ?? '',
+              map["CUSTOMER_PHONE"]?.toString() ?? '',
+              map["CUSTOMER_CATEGORY"]?.toString() ?? '',
+              map["DSR_BOTTLES"]?.toString() ?? '',
+              map["BUILDING_NAME"]?.toString() ?? '',
+              map["BUILDING_NUMBER"]?.toString() ?? '',
+              timestamp,
+              bottleList,
+              map["EMAIL_ID"]?.toString() ?? '',
+              map["CUSTOMER_BACHELOR"]?.toString() ?? '',
+              map["CUSTOMER_EXISTING_CUSTOMER"]?.toString() ?? '',
+              map["WHATSAPP_NUMBER"]?.toString() ?? '',
+              map["REGION"]?.toString() ?? '',
+              map["REGION_ID"]?.toString() ?? '',
+              map["ROUTE_NUMBER"]?.toString() ?? '',
+              map["STREET_NAME"]?.toString() ?? '',
+              map["MAIN_ROAD"]?.toString() ?? '',
+              map["LAND_MARK"]?.toString() ?? '',
+              map["FLOOR"]?.toString() ?? '',
+              map["ROOM_NUMBER"]?.toString() ?? '',
+              map["DND_STATUS"]?.toString() ?? '',
+              map["REMARKS"]?.toString() ?? '',
+              map["DELIVERY_DAY"]?.toString() ?? '',
+              map["LOCATION"]?.toString() ?? '',
+              safeParseDouble(map["CUSTOMER_PRICE"]),
+              billsData['grandTotal'],
+              safeParseDouble(map["CURRENT_WEEKLY_CONSUMPTION"]),
+              safeParseDouble(map["CURRENT_PRIZE"]),
+              safeParseDouble(map["LATITUDE"]),
+              safeParseDouble(map["LONGITUDE"]),
+              map["BUILDING_LOCATION"]?.toString() ?? '',
+              map["CURRENT_SUPPLIER"]?.toString() ?? '',
+              followUpDate,
+              totalAmount,
+              map["CUSTOMER_ID"]?.toString() ?? '',
+              map["PAYMENT_STATUS"]?.toString() ?? '',
+              paymentUpdatedDate,
+              map["PAYMENT_MODE"]?.toString() ?? '',
+              billsData['grandTotal'],
+              billsData['dsrBottles'],
+              billsData['lastServiceDate'],
+              billsData['dueDate'],
+              map["REGION_ID"]?.toString() ?? '',
+            ),
+          );
+        }
+        filteredCorporateCustomerList = corporatesCustomerModelList;
+        notifyListeners();
+      } else {
+        print("No corporate customers found in this date range.");
+      }
+    } catch (e) {
+      print("Error fetching data: $e");
+    }
+    corporatesCustomerLoader = false;
+    notifyListeners();
+  }
 
 
   /// fetch payment History ........

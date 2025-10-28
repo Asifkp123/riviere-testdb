@@ -33,12 +33,12 @@ class SettlementreportBranch extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: whiteFFFF,
-          leading: InkWell(
-            onTap: () {
-              back(context);
-            },
-            child: const Icon(Icons.keyboard_arrow_left_sharp),
-          ),
+          // leading: InkWell(
+          //   onTap: () {
+          //     back(context);
+          //   },
+          //   child: const Icon(Icons.keyboard_arrow_left_sharp),
+          // ),
           title: Text(
             "Settlement Report",
             style: GoogleFonts.poppins(
@@ -54,26 +54,26 @@ class SettlementreportBranch extends StatelessWidget {
           child: Column(
             children: [
 
-              Consumer<BranchManagerProvider>(
-                builder: (context, provider, child) {
-                  if (provider.isRegionsLoading) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-
-                  List<String> regionTabs = ['All'];
-                  regionTabs.addAll(
-                      provider.regionsListForFM.map((region) => region.regionName).toList()
-                  );
-
-                  return CustomTabBarForBranch(
-                    tabs: regionTabs,
-                    onTabChanged: (selectedTab) {
-                      print("Selected tab: $selectedTab");
-                    },
-                    initialTab: 'All',
-                  );
-                },
-              ),
+              // Consumer<BranchManagerProvider>(
+              //   builder: (context, provider, child) {
+              //     if (provider.isRegionsLoading) {
+              //       return const Center(child: CircularProgressIndicator());
+              //     }
+              //
+              //     List<String> regionTabs = ['All'];
+              //     regionTabs.addAll(
+              //         provider.regionsListForFM.map((region) => region.regionName).toList()
+              //     );
+              //
+              //     return CustomTabBarForBranch(
+              //       tabs: regionTabs,
+              //       onTabChanged: (selectedTab) {
+              //         print("Selected tab: $selectedTab");
+              //       },
+              //       initialTab: 'All',
+              //     );
+              //   },
+              // ),
               SizedBox(height: height / 30),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
@@ -1466,10 +1466,10 @@ class CustomTabBarForBranch extends StatelessWidget {
                 },
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 4),
-                  // padding: const EdgeInsets.symmetric(
-                  //   horizontal: 10,
-                  //   vertical: 10,
-                  // ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
+                  ),
                   decoration: _buildContainerDecoration(
                     context: context,
                     isSelected: isSelected,

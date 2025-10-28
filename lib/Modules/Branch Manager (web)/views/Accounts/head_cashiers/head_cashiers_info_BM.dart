@@ -10,7 +10,17 @@ import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../Constants/my_functions.dart';
 import '../../../../Admin(web)/models/adminModels.dart';
+import '../../../../Cashier(Web)/Views/corporate_ customers_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/coupon_book_sale_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/penalty_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/sales_by_card_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/sales_by_creditCustomers.dart';
+import '../../../../Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
+import '../../../../Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
+import '../../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../../../Head Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
 import '../../../Providers/branch_manager_provider.dart';
 
@@ -67,6 +77,7 @@ class HeadCashiersInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
+    // final fm = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
     final value = Provider.of<BranchManagerProvider>(context, listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -146,538 +157,300 @@ class HeadCashiersInfo extends StatelessWidget {
                   const SizedBox(
                     height: 20,
                   ),
-                  // Row(
-                  //   children: [
-                  //     Container(
-                  //       decoration: BoxDecoration(
-                  //           borderRadius: BorderRadius.circular(10)),
-                  //       child: Image.asset(
-                  //         "assets/images/ariffkhanimage.png",
-                  //         scale: 16,
-                  //       ),
-                  //     ),
-                  //     sizedBoxWT8,
-                  //     Column(
-                  //       children: [
-                  //         Text_Widget(
-                  //           text: "Arif Khan",
-                  //           fontSize: 14,
-                  //           fontweight: FontWeight.w500,
-                  //           color: Colors.black,
-                  //         ),
-                  //         sizedBoxHT5,
-                  //         Text_Widget(
-                  //           text: "EMP ID : 1244",
-                  //           fontSize: 10,
-                  //           fontweight: FontWeight.w400,
-                  //           color: grey5454,
-                  //         )
-                  //       ],
-                  //     ),
-                  //     SizedBox(
-                  //       width: width / 24,
-                  //     ),
-                  //     Container(
-                  //       width: width / 6.2,
-                  //       decoration: BoxDecoration(
-                  //         borderRadius: BorderRadius.circular(30),
-                  //         border: Border.all(color: grey9B9B),
-                  //         boxShadow: [
-                  //           BoxShadow(
-                  //             color: Colors.black.withOpacity(0.1),
-                  //             blurRadius: 4,
-                  //             offset: const Offset(0, 2),
-                  //           ),
-                  //           BoxShadow(
-                  //             color: Colors.black.withOpacity(0.2),
-                  //             blurRadius: 6,
-                  //             spreadRadius: -0.25,
-                  //             offset: const Offset(0, 4),
-                  //           ),
-                  //         ],
-                  //       ),
-                  //       child: TextField(
-                  //         decoration: InputDecoration(
-                  //           prefixIcon: Icon(
-                  //             Icons.search,
-                  //             color: grey9B9B,
-                  //             size: width / 70,
-                  //           ),
-                  //           hintText: "Search Route",
-                  //           hintStyle: TextStyle(
-                  //               color: grey9B9B, fontSize: width / 125),
-                  //           filled: true,
-                  //           fillColor: Colors.white,
-                  //           border: OutlineInputBorder(
-                  //             borderRadius: BorderRadius.circular(30),
-                  //             borderSide: BorderSide.none,
-                  //           ),
-                  //         ),
-                  //       ),
-                  //     ),
-                  //     SizedBox(
-                  //       width: width / 98,
-                  //     ),
-                  //     ElevatedButton(
-                  //       style: ElevatedButton.styleFrom(
-                  //         elevation: 0,
-                  //         padding: EdgeInsets.zero,
-                  //         shape: RoundedRectangleBorder(
-                  //           borderRadius: BorderRadius.circular(30),
-                  //         ),
-                  //       ),
-                  //       onPressed: () {},
-                  //       child: Container(
-                  //         width: width / 10.5,
-                  //         height: height / 17,
-                  //         decoration: BoxDecoration(
-                  //           color: blue3F9D,
-                  //           borderRadius: BorderRadius.circular(28),
-                  //           boxShadow: [
-                  //             BoxShadow(
-                  //               color: Colors.black.withOpacity(0.1),
-                  //               blurRadius: 4,
-                  //               offset: const Offset(0, 2),
-                  //             ),
-                  //             BoxShadow(
-                  //               color: Colors.black.withOpacity(0.2),
-                  //               blurRadius: 6,
-                  //               spreadRadius: -0.25,
-                  //               offset: const Offset(0, 4),
-                  //             ),
-                  //           ],
-                  //         ),
-                  //         child: Row(
-                  //           mainAxisAlignment: MainAxisAlignment.center,
-                  //           children: [
-                  //             Text_Widget(
-                  //               text: "Search",
-                  //               fontSize: width / 118,
-                  //               fontweight: wt500,
-                  //               color: Colors.white,
-                  //             ),
-                  //             sizedBoxWT5,
-                  //             Icon(
-                  //               Icons.search,
-                  //               color: whiteFFFF,
-                  //               size: width / 50,
-                  //             ),
-                  //           ],
-                  //         ),
-                  //       ),
-                  //     ),
-                  //     SizedBox(
-                  //       width: width / 98,
-                  //     ),
-                  //     Consumer<MainProvider>(builder: (context, value, child) {
-                  //       return ElevatedButton(
-                  //         style: ElevatedButton.styleFrom(
-                  //           elevation: 0,
-                  //           padding: EdgeInsets.zero,
-                  //           shape: RoundedRectangleBorder(
-                  //             borderRadius: BorderRadius.circular(30),
-                  //           ),
-                  //         ),
-                  //         onPressed: () {
-                  //           value.selectCusFromDate(context);
-                  //         },
-                  //         child: Container(
-                  //           width: width / 9.3,
-                  //           height: height / 17,
-                  //           decoration: BoxDecoration(
-                  //             color: Colors.white,
-                  //             borderRadius: BorderRadius.circular(30),
-                  //             border: Border.all(color: Color(0xFF9B9B9B)),
-                  //             boxShadow: [
-                  //               BoxShadow(
-                  //                 color: Colors.black.withOpacity(0.1),
-                  //                 blurRadius: 4,
-                  //                 offset: const Offset(0, 2),
-                  //               ),
-                  //               BoxShadow(
-                  //                 color: Colors.black.withOpacity(0.2),
-                  //                 blurRadius: 6,
-                  //                 spreadRadius: -0.25,
-                  //                 offset: const Offset(0, 4),
-                  //               ),
-                  //             ],
-                  //           ),
-                  //           child: Row(
-                  //             mainAxisAlignment: MainAxisAlignment.center,
-                  //             children: [
-                  //               Text_Widget(
-                  //                 text: "Today  |",
-                  //                 fontSize: width / 118,
-                  //                 fontweight: FontWeight.w500,
-                  //               ),
-                  //               SizedBox(width: 8),
-                  //               Icon(Icons.calendar_month_outlined,
-                  //                   color: Colors.black, size: width / 70),
-                  //             ],
-                  //           ),
-                  //         ),
-                  //       );
-                  //     }),
-                  //     SizedBox(
-                  //       width: width / 98,
-                  //     ),
-                  //     Center(
-                  //       child: InkWell(
-                  //         onTap: () {},
-                  //         child: Container(
-                  //           width: 44,
-                  //           height: 44,
-                  //           decoration: BoxDecoration(
-                  //             color: Colors.white,
-                  //             borderRadius: BorderRadius.circular(8),
-                  //             boxShadow: [
-                  //               BoxShadow(
-                  //                 color: Colors.black.withOpacity(0.2),
-                  //                 offset: Offset(0, 4),
-                  //                 blurRadius: 8,
-                  //                 spreadRadius: 0,
-                  //               ),
-                  //             ],
-                  //           ),
-                  //           child: Center(
-                  //               child: Image.asset(
-                  //             "assets/images/vscode-icons_file-type-pdf2.png",
-                  //             scale: 4,
-                  //           )),
-                  //         ),
-                  //       ),
-                  //     ),
-                  //     SizedBox(
-                  //       width: width / 98,
-                  //     ),
-                  //     Center(
-                  //       child: InkWell(
-                  //         onTap: () {},
-                  //         child: Container(
-                  //           width: 44,
-                  //           height: 44,
-                  //           decoration: BoxDecoration(
-                  //             color: Colors.white,
-                  //             borderRadius: BorderRadius.circular(8),
-                  //             boxShadow: [
-                  //               BoxShadow(
-                  //                 color: Colors.black.withOpacity(0.2),
-                  //                 offset: Offset(0, 4),
-                  //                 blurRadius: 8,
-                  //                 spreadRadius: 0,
-                  //               ),
-                  //             ],
-                  //           ),
-                  //           child: Center(
-                  //               child: Image.asset(
-                  //             "assets/images/vscode-icons_file-type-excel.png",
-                  //             scale: 4,
-                  //           )),
-                  //         ),
-                  //       ),
-                  //     ),
-                  //   ],
-                  // ),
-                  Row(
-                    children: [
-                      // InkWell(
-                      //   onTap: () {
-                      //     // provider.backToPreviousHeadCashierTabSubScreen();
-                      //     // value.clearDropdownData();
-                      //   },
-                      //   child: const Icon(
-                      //     Icons.arrow_back_ios_new,
-                      //     color: grey4F4F,
-                      //     size: 18,
-                      //   ),
-                      // ),
-                      SizedBox(width: width / 21),
-                      Container(
-                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-                        child: staff?.staffImage != null && staff!.staffImage.isNotEmpty
-                            ? Image.network(
-                          "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staff?.staffImage}",
-                          width: 50,
-                          height: 50,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Image.asset(
+                  Consumer< FinanaceManagerMainProvider>(
+                      builder: (context,fmpro, child) {
+                      return Row(
+                        children: [
+                          SizedBox(width: width / 21),
+                          Container(
+                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+                            child: staff?.staffImage != null && staff!.staffImage.isNotEmpty
+                                ? Image.network(
+                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staff?.staffImage}",
+                              width: 50,
+                              height: 50,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Image.asset(
+                                  "assets/person.png",
+                                  width: 50,
+                                  height: 50,
+                                  fit: BoxFit.cover,
+                                );
+                              },
+                              loadingBuilder: (context, child, loadingProgress) {
+                                if (loadingProgress == null) return child;
+                                return Center(
+                                  child: CircularProgressIndicator(
+                                    value: loadingProgress.expectedTotalBytes != null
+                                        ? loadingProgress.cumulativeBytesLoaded /
+                                        loadingProgress.expectedTotalBytes!
+                                        : null,
+                                  ),
+                                );
+                              },
+                            )
+                                : Image.asset(
                               "assets/person.png",
                               width: 50,
                               height: 50,
                               fit: BoxFit.cover,
-                            );
-                          },
-                          loadingBuilder: (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return Center(
-                              child: CircularProgressIndicator(
-                                value: loadingProgress.expectedTotalBytes != null
-                                    ? loadingProgress.cumulativeBytesLoaded /
-                                    loadingProgress.expectedTotalBytes!
-                                    : null,
-                              ),
-                            );
-                          },
-                        )
-                            : Image.asset(
-                          "assets/person.png",
-                          width: 50,
-                          height: 50,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      sizedBoxWT8,
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: staff?.staffName ?? 'No Name',
-                            fontSize: 14,
-                            fontweight: FontWeight.w500,
-                            color: Colors.black,
+                            ),
                           ),
-                          sizedBoxHT5,
-                          Text_Widget(
-                            text: "EMP ID :${staff?.staffEmployeeId ?? 'No EMP ID'}",
-                            fontSize: 10,
-                            fontweight: FontWeight.w400,
-                            color: grey5454,
+                          sizedBoxWT8,
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(
+                                text: staff?.staffName ?? 'No Name',
+                                fontSize: 14,
+                                fontweight: FontWeight.w500,
+                                color: Colors.black,
+                              ),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                text: "EMP ID :${staff?.staffEmployeeId ?? 'No EMP ID'}",
+                                fontSize: 10,
+                                fontweight: FontWeight.w400,
+                                color: grey5454,
+                              ),
+                            ],
+                          ),
+                          SizedBox(width: width / 24),
+                          // Second Dropdown
+                          Expanded(
+                            child: Consumer<BranchManagerProvider>(
+                              builder: (context, value, child) {
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(30),
+                                    border: Border.all(color: Colors.grey.shade400),
+                                  ),
+                                  child: value.isLoadingCashiers
+                                      ? const Center(
+                                    child: CircularProgressIndicator(),
+                                  )
+                                      : DropdownButtonHideUnderline(
+                                    child: DropdownButton<String>(
+                                      isExpanded: true,
+                                      icon: const Icon(
+                                        Icons.arrow_drop_down,
+                                        color: Colors.grey,
+                                        size: 24,
+                                      ),
+                                      hint: Text(
+                                        value.selectedCashierName?.isNotEmpty == true
+                                            ? value.selectedCashierName!
+                                            : "Select Cashier...",
+                                        style: const TextStyle(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      value: value.selectedCashierId,
+                                      onChanged: value.cashierList.isNotEmpty
+                                          ? (newValue) {
+                                        print("Selected Cashier ID: $newValue");
+                                        DateTime day = DateTime.now();
+                                        DateTime startDate = DateTime(day.year, day.month, day.day);
+                                        DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                        final selectedCashier = value.cashierList.firstWhere(
+                                              (item) => item.staffId == newValue,
+                                        );
+
+                                        value.setSelectedCashier(
+                                          selectedCashier.staffName,
+                                          selectedCashier.staffId,
+                                          startDate,
+                                          endDate,
+                                          context
+                                        );
+                                        // Verify
+                                        print("After set - ID: ${value.selectedCashierId}");
+                                      }
+                                          : null,
+                                      dropdownColor: Colors.white,
+                                      items: value.cashierList.map<DropdownMenuItem<String>>((cashier) {
+                                        return DropdownMenuItem<String>(
+                                          value: cashier.staffId,
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  cashier.staffName,
+                                                  style: const TextStyle(
+                                                    color: Colors.black,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                '(${cashier.staffEmployeeId})',
+                                                style: TextStyle(
+                                                  color: Colors.grey.shade600,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      }).toList(),
+                                      menuMaxHeight: 200,
+                                      alignment: AlignmentDirectional.centerStart,
+                                      focusColor: Colors.transparent,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+
+                          SizedBox(width: width / 98),
+                          Consumer<BranchManagerProvider>(
+                            builder: (context, value, child) {
+                              return ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  elevation: 0,
+                                  padding: EdgeInsets.zero,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(30),
+                                  ),
+                                ),
+                                onPressed: () {
+                                  value.selectDateForBranchManager(context);
+                                },
+                                child: Container(
+                                  width: width / 9.3,
+                                  height: height / 17,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(30),
+                                    border: Border.all(color: Color(0xFF9B9B9B)),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.1),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.2),
+                                        blurRadius: 6,
+                                        spreadRadius: -0.25,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        value.displayBMDate,
+                                        style: TextStyle(
+                                          fontSize: width / 118,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Icon(
+                                          Icons.calendar_month_outlined,
+                                          color: Colors.black,
+                                          size: width / 70
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          SizedBox(width: width / 98),
+                          Center(
+                            child: InkWell(
+                              onTap: () {
+                                if (value.selectedCashierName?.isNotEmpty ?? false) {
+                                  fmpro.downloadSettlementPDF(context);
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text("Please select a staff member first"),
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 8,
+                                      spreadRadius: 0,
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Image.asset(
+                                    "assets/images/vscode-icons_file-type-pdf2.png",
+                                    scale: 4,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: width / 98),
+                          Center(
+                            child: InkWell(
+                              onTap: () {
+                                if (value.selectedCashierName?.isNotEmpty ?? false) {
+                                  fmpro.downloadSettlementExcel(context);
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text("Please select a staff member first"),
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 8,
+                                      spreadRadius: 0,
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Image.asset(
+                                    "assets/images/vscode-icons_file-type-excel.png",
+                                    scale: 4,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ],
-                      ),
-                      SizedBox(width: width / 24),
-                      // Second Dropdown
-                      Expanded(
-                        child: Consumer<BranchManagerProvider>(
-                          builder: (context, value, child) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Colors.grey.shade400),
-                              ),
-                              child: value.isLoadingCashiers
-                                  ? const Center(
-                                child: CircularProgressIndicator(),
-                              )
-                                  : DropdownButtonHideUnderline(
-                                child: DropdownButton<String>(
-                                  isExpanded: true,
-                                  icon: const Icon(
-                                    Icons.arrow_drop_down,
-                                    color: Colors.grey,
-                                    size: 24,
-                                  ),
-                                  hint: Text(
-                                    value.selectedCashierName?.isNotEmpty == true
-                                        ? value.selectedCashierName!
-                                        : "Select Cashier...",
-                                    style: const TextStyle(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 14,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  value: value.selectedCashierId,
-                                  onChanged: value.cashierList.isNotEmpty
-                                      ? (newValue) {
-                                    print("Selected Cashier ID: $newValue");
-                                    DateTime day = DateTime.now();
-                                    DateTime startDate = DateTime(day.year, day.month, day.day);
-                                    DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                                    final selectedCashier = value.cashierList.firstWhere(
-                                          (item) => item.staffId == newValue,
-                                    );
-
-                                    value.setSelectedCashier(
-                                      selectedCashier.staffName,
-                                      selectedCashier.staffId,
-                                      startDate,
-                                      endDate,
-                                    );
-                                    // Verify
-                                    print("After set - ID: ${value.selectedCashierId}");
-                                  }
-                                      : null,
-                                  dropdownColor: Colors.white,
-                                  items: value.cashierList.map<DropdownMenuItem<String>>((cashier) {
-                                    return DropdownMenuItem<String>(
-                                      value: cashier.staffId,
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              cashier.staffName,
-                                              style: const TextStyle(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            '(${cashier.staffEmployeeId})',
-                                            style: TextStyle(
-                                              color: Colors.grey.shade600,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  }).toList(),
-                                  menuMaxHeight: 200,
-                                  alignment: AlignmentDirectional.centerStart,
-                                  focusColor: Colors.transparent,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-
-                      SizedBox(width: width / 98),
-                      Consumer<BranchManagerProvider>(
-                        builder: (context, value, child) {
-                          return ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              elevation: 0,
-                              padding: EdgeInsets.zero,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                            ),
-                            onPressed: () {
-                              value.selectDateForBranchManager(context);
-                            },
-                            child: Container(
-                              width: width / 9.3,
-                              height: height / 17,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Color(0xFF9B9B9B)),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.1),
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    blurRadius: 6,
-                                    spreadRadius: -0.25,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    value.displayBMDate,
-                                    style: TextStyle(
-                                      fontSize: width / 118,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  SizedBox(width: 8),
-                                  Icon(
-                                      Icons.calendar_month_outlined,
-                                      color: Colors.black,
-                                      size: width / 70
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      SizedBox(width: width / 98),
-                      Center(
-                        child: InkWell(
-                          onTap: () {
-                            if (value.selectedCashierName?.isNotEmpty ?? false) {
-                              value.downloadSettlementPDF(context);
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text("Please select a staff member first"),
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                            }
-                          },
-                          child: Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(8),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  offset: Offset(0, 4),
-                                  blurRadius: 8,
-                                  spreadRadius: 0,
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Image.asset(
-                                "assets/images/vscode-icons_file-type-pdf2.png",
-                                scale: 4,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: width / 98),
-                      Center(
-                        child: InkWell(
-                          onTap: () {
-                            if (value.selectedCashierName?.isNotEmpty ?? false) {
-                              value.downloadSettlementExcel(context);
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text("Please select a staff member first"),
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                            }
-                          },
-                          child: Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(8),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  offset: Offset(0, 4),
-                                  blurRadius: 8,
-                                  spreadRadius: 0,
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Image.asset(
-                                "assets/images/vscode-icons_file-type-excel.png",
-                                scale: 4,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                      );
+                    }
                   ),
                   sizedBoxHT20,
                   Consumer<BranchManagerProvider>(
@@ -695,9 +468,10 @@ class HeadCashiersInfo extends StatelessWidget {
                     },
                   ),
                   sizedBoxHT25,
-                  Consumer<BranchManagerProvider>(
-                    builder: (context, value, child) {
-                      return value.selectedCashierId == null || value.selectedCashierId!.isEmpty
+                  Consumer2<BranchManagerProvider, FinanaceManagerMainProvider>(
+                    builder: (context, value, fm, child) {
+                      return
+                        value.selectedCashierId == null || value.selectedCashierId!.isEmpty
                           ? Center(
                         child: Text(
                           "Select a cashier first",
@@ -708,7 +482,8 @@ class HeadCashiersInfo extends StatelessWidget {
                           ),
                         ),
                       )
-                          :GridView.builder(
+                          :
+                      GridView.builder(
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisSpacing: 14,
                           crossAxisCount: 3,
@@ -719,40 +494,82 @@ class HeadCashiersInfo extends StatelessWidget {
                         itemCount: headname.length, // 10 items
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context, int index) {
-                          double receviedAmount = (value.totalSalesByCashAmount + value.totalSalesByCardAmount) - value.depositReturnedAmount.abs();
+                          double receviedAmount = (fm.totalSalesByCashAmount + fm.totalSalesByCardAmount+fm.shortageAmount) - fm.depositReturnedAmount.abs();
                           return InkWell(
-                            // onTap: () async {
-                            //   // Your navigation logic
-                            //   if (index == 0) {
-                            //     // Total Sales
-                            //   } else if (index == 1) {
-                            //     // Cash Received
-                            //   } else if (index == 2) {
-                            //     // Sales By Cash
-                            //     await value.fetchCustomersByPaymentType(staffId, 'CASH');
-                            //   } else if (index == 3) {
-                            //     // Sales By Card
-                            //     await value.fetchCustomersByPaymentType(staffId, 'CARD');
-                            //   } else if (index == 4) {
-                            //     // Bottle Loss
-                            //     await value.fetchCustomersByPaymentType(staffId, 'LOST');
-                            //   } else if (index == 5) {
-                            //     // Corporate Customers
-                            //     await value.fetchCustomersByPaymentType(staffId, 'CREDIT');
-                            //   } else if (index == 6) {
-                            //     // Shortage
-                            //     await value.fetchShortageOrExcess(staffId, 'Shortage');
-                            //   } else if (index == 7) {
-                            //     // Sales By Credit
-                            //     await value.fetchCustomersCredit(staffId, startDate, endDate);
-                            //   } else if (index == 8) {
-                            //     // Deposit Return
-                            //     await value.fetchDepositReturns(staffId, 'BM');
-                            //   } else if (index == 9) {
-                            //     // Sales By Coupon
-                            //     await value.fetchCouponSales(staffId, startDate, endDate);
-                            //   }
-                            // },
+                            onTap: () async {
+                              // Your navigation logic
+                              if (index == 0) {
+                                // Total Sales Amount
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                fm.fetchTotalProductsFromTotalSalesForBMCashier(firstDate,endDate,value.selectedCashierId??'');
+                                callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
+                              } else if (index == 1) {
+                                // Total Recieved Amount
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                fm.fetchCustomersByCashReceivedForBMCash(firstDate,endDate,value.selectedCashierId??'');
+                                callNext(TotalReceivedAmountForCashier(fromWhere: 'BM',), context);
+                              } else if (index == 2) {
+                                // Sales By Cash
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'CASH',value.selectedCashierId??'');
+                                callNext(SalesByCashForCashier(fromWhere: 'BM',), context);
+                              } else if (index == 3) {
+                                // Sales By Card
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'CARD',value.selectedCashierId??'');
+                                callNext(SalesByCardForCashier(fromWhere: 'BM',), context);
+                              } else if (index == 4) {
+                                // Bottle Loss
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'LOST',value.selectedCashierId??'');
+                                callNext(BottleLossForCashier(fromWhere: 'BM',), context);
+                              } else if (index == 5) {
+                                // Corporate Customers
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                fm.fetchCustomersByPaymentTypeForBMCash(firstDate,endDate,'CREDIT',value.selectedCashierId??'');
+                                callNext(CorporateCustomersForCashier(fromWhere: 'BM',), context);
+                              } else if (index == 6) {
+                                // Shortage
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                fm.fetchShortageOrExcessForBMCash(firstDate,endDate,'Shortage',value.selectedCashierId??'');
+                                callNext(shortageExcess(fromWhere: 'BM',dataType: 'Shortage',), context);
+                              } else if (index == 7) {
+                                // Sales By Credit
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                fm.fetchCustomersCreditForBMCash(firstDate,endDate,value.selectedCashierId??'');
+                                callNext( SalesByCreditCutomersForCashier(fromWhere: 'BM'), context);
+                              } else if (index == 8) {
+                                // Deposit Return
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                fm.fetchDepositReturnsForBMCash(firstDate,endDate,value.selectedCashierId??'');
+                                callNext( DepositReturn(fromWhere: 'BM'), context);
+                              } else if (index == 9) {
+                                // Sales By Coupon
+                                DateTime selectedDate = value.selectedDateForBM ?? DateTime.now();
+                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
+                                fm.fetchCouponSalesForBMCash(firstDate,endDate,value.selectedCashierId??'');
+                                callNext(CouponSaleForCashier(fromWhere: 'BM',), context);
+                              }
+                            },
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                               decoration: BoxDecoration(
@@ -777,7 +594,7 @@ class HeadCashiersInfo extends StatelessWidget {
                                 children: [
                                   Text_Widget(
                                     text: index == 0
-                                        ? "${value.totalSalesAmount ?? 0} AED"
+                                        ? "${fm.totalSalesAmount ?? 0} AED"
                                         : "${receviedAmount} AED",
                                     fontSize: 32,
                                     fontweight: wt800,
@@ -825,21 +642,21 @@ class HeadCashiersInfo extends StatelessWidget {
                                         children: [
                                           Text_Widget(
                                             text: index == 2
-                                                ? "${value.totalSalesByCashAmountCount ?? 0}"
+                                                ? "${fm.totalSalesByCashAmountCount ?? 0}"
                                                 : index == 3
-                                                ? "${value.totalCountByCard ?? 0}"
+                                                ? "${fm.totalCountByCard ?? 0}"
                                                 : index == 4
-                                                ? "${value.totalPenaltyCount ?? 0}"
+                                                ? "${fm.totalPenaltyCount ?? 0}"
                                                 : index == 5
-                                                ? "${value.totalSalesByCorporateCustomersCount ?? 0}"
+                                                ? "${fm.totalSalesByCorporateCustomersCount ?? 0}"
                                                 : index == 6
-                                                ? "${value.shortageCount ?? 0}"
+                                                ? "${fm.shortageCount ?? 0}"
                                                 : index == 7
-                                                ? "${value.totalSaleCreditCount ?? 0}"
+                                                ? "${fm.salesByCreditCountInfo ?? 0}"
                                                 : index == 8
-                                                ? "${value.depositReturnedCount ?? 0}"
+                                                ? "${fm.depositReturnedCount ?? 0}"
                                                 : index == 9
-                                                ? "${value.totalSalesCouponCount ?? 0}"
+                                                ? "${fm.totalSalesCouponCount ?? 0}"
                                                 : "0",
                                             fontSize: 24,
                                             fontweight: wt600,
@@ -875,21 +692,21 @@ class HeadCashiersInfo extends StatelessWidget {
                                             children: [
                                               Text_Widget(
                                                 text: index == 2
-                                                    ? "${value.totalSalesByCashAmount?.toStringAsFixed(1) ?? '0'}"
+                                                    ? "${fm.totalSalesByCashAmount?.toStringAsFixed(1) ?? '0'}"
                                                     : index == 3
-                                                    ? "${value.totalSalesByCardAmount?.toStringAsFixed(1) ?? '0'}"
+                                                    ? "${fm.totalSalesByCardAmount?.toStringAsFixed(1) ?? '0'}"
                                                     : index == 4
-                                                    ? "${value.totalPenalty?.toStringAsFixed(1) ?? '0'}"
+                                                    ? "${fm.totalPenalty?.toStringAsFixed(1) ?? '0'}"
                                                     : index == 5
-                                                    ? "${value.totalSalesByCorporateCustomers?.toStringAsFixed(1) ?? '0'}"
+                                                    ? "${fm.totalSalesByCorporateCustomers?.toStringAsFixed(1) ?? '0'}"
                                                     : index == 6
-                                                    ? "${value.shortageAmount?.toStringAsFixed(1) ?? '0'}"
+                                                    ? "${fm.shortageAmount?.toStringAsFixed(1) ?? '0'}"
                                                     : index == 7
-                                                    ? "${value.totalSaleCreditAmount?.toStringAsFixed(1) ?? '0'}"
+                                                    ? "${fm.salesByCreditInfo?.toStringAsFixed(1) ?? '0'}"
                                                     : index == 8
-                                                    ? "${value.depositReturnedAmount?.toStringAsFixed(1) ?? '0'}"
+                                                    ? "${fm.depositReturnedAmount?.toStringAsFixed(1) ?? '0'}"
                                                     : index == 9
-                                                    ? "${value.totalSalesCouponAmount?.toStringAsFixed(1) ?? '0'}"
+                                                    ? "${fm.totalSalesCouponAmount?.toStringAsFixed(1) ?? '0'}"
                                                     : "0",
                                                 fontSize: 24,
                                                 fontweight: wt600,

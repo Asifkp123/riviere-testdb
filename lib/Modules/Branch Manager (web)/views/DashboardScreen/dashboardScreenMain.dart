@@ -93,6 +93,8 @@ import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dar
 import '../../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../../Finance Manager(Web)/views/DashboardScreen/widgets/statsGrids.dart';
 import '../../../Finance Manager(Web)/views/finance_settlement_report.dart';
+import '../../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
+import '../../../Head Cashier/views/Corporate Customers/views/corporate_customers_screen.dart';
 import '../../Branch Controller/branchProvider.dart';
 import '../../Providers/branch_manager_provider.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
@@ -126,6 +128,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
     BranchProvider branchController = Provider.of<BranchProvider>(context,listen: false);
     final mainProvider = Provider.of<MainProvider>(context, listen: false);
+    final hc = Provider.of<HeadCashierMainProvider>(context, listen: false);
     final fmPro=  Provider.of<FinanaceManagerMainProvider>(context, listen: false);
     // final branchController = Provider.of<BranchProvider>(context);
     int index = sidebarProvider.selectedIndex;
@@ -197,11 +200,22 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         DateTime day = DateTime.now();
         DateTime firstDate = DateTime(day.year, day.month, day.day);
        branchProvider.fetchHeadCashiers();
+        branchProvider.clearSelectedCashier();
+        // sidebarProvider.showHeadCashierInfoScreen = false;
         break;
       case 22:
         branchProvider.fetchRegionsForSettlement();
         branchProvider.fetchSettlements(isRefresh: true);
-        branchProvider.fetchTotalDocCount();
+        // branchProvider.fetchTotalDocCount();
+        break;
+        case 24:
+          DateTime day = DateTime.now();
+          DateTime firstDate = DateTime(day.year, day.month, day.day);
+          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+          hc.fetchCorporateCustomerBm(firstDate,endDate,widget.regionId);
+          hc.clearFiltersForPaymentStatus();
+          hc.clearSearchForCop();
         break;
 
         case 23:
@@ -261,7 +275,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       SettlementreportBranch(),/// settlement report
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
       CreditsettlementBranch(),
-      CorporateCustomersScreen(),
+      CorporateCustomersScreenBm(),
       CurrentStatusScreenBm(),
       BranchRouteScreenBm(),
       InventoryscreenTabbar(),
