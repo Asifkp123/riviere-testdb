@@ -6226,5 +6226,133 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
+  Future<void> fetchStockStatusForSalesExecutive(String salesExecutiveId) async {
+    print("Fetching  stock ...");
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String regionID = prefs.getString('regionId').toString();
+      isLoadingCurrent = true;
+      notifyListeners();
+      QuerySnapshot warehouseSnapshot = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: salesExecutiveId)
+          .where("REGION_ID", isEqualTo: regionID)
+          .get();
+
+      if (warehouseSnapshot.docs.isEmpty) {
+        errorMessage = "Warehouse not found for your region";
+        isLoadingCurrent = false;
+        notifyListeners();
+        return;
+      }
+
+      try {
+        String routeId = warehouseSnapshot.docs.first.id;
+        Map<String, dynamic> warehouseData =
+        warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
+
+        fiveGallonData['filled'] =
+            warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+        fiveGallonData['empty'] =
+            warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+
+        await fetchDamageStockForSalesExecutive(routeId);
+        notifyListeners();
+        await _setupProductsSubscriptionForSalesExecutive(routeId);
+      } catch (e) {
+        print("Error processing warehouse stock data: $e");
+        errorMessage = "Error processing warehouse stock data: $e";
+        isLoadingCurrent = false;
+        notifyListeners();
+      }
+
+      errorMessage = "";
+      isLoadingCurrent = false;
+      notifyListeners();
+    } catch (e) {
+      print("Error setting up real-time stock listener: $e");
+      errorMessage = "Error setting up stock monitoring: $e";
+      isLoadingCurrent = false;
+      notifyListeners();
+    }
+  }
+  Future<void> _setupProductsSubscriptionForSalesExecutive(String routeId) async {
+    QuerySnapshot productsSnapshot = await db
+        .collection("STOCKS")
+        .doc(routeId)
+        .collection("PRODUCTS")
+        .get();
+
+    petBottlesData.clear();
+    accessoriesData.clear();
+    othersData.clear();
+
+    for (var productDoc in productsSnapshot.docs) {
+      Map<String, dynamic> productData =
+      productDoc.data() as Map<String, dynamic>;
+
+      String productId = productData['PRODUCT_ID'] ?? '';
+      String productName = productData['NAME'] ?? '';
+      String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+      String productImage = productData['PRODUCT_IMAGE'] ?? '';
+      int stock = productData['STOCK'] ?? 0;
+
+      Map<String, dynamic> productInfo = {
+        'productId': productId,
+        'productName': productName,
+        'quantity': stock,
+        'category': productCategory,
+        'imageUrl': productImage,
+      };
+
+      if (productCategory == "Pet Bottles") {
+        petBottlesData[productId] = productInfo;
+      } else if (productCategory == "Accessories") {
+        accessoriesData[productId] = productInfo;
+      } else if (productCategory == "Others") {
+        othersData[productId] = productInfo;
+      }
+    }
+
+    print(
+        "Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
+    notifyListeners();
+  }
+  Future<void> fetchDamageStockForSalesExecutive(String salesExecutiveId) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String regionID = prefs.getString('regionId').toString();
+
+
+      QuerySnapshot damageSnapshot = await db
+          .collection('MARK_DAMAGE')
+          .where('REGION_ID', isEqualTo:regionID)
+          .where('ADDED_BY', isEqualTo:salesExecutiveId)
+          .get();
+
+      int totalDamagedFilled = 0;
+      int totalDamagedEmpty = 0;
+
+      for (final damageDoc in damageSnapshot.docs) {
+        final damageData = damageDoc.data() as Map<String, dynamic>;
+
+        final damagedFilledQty =
+        (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        totalDamagedFilled += damagedFilledQty;
+
+        final damagedEmptyQty =
+        (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        totalDamagedEmpty += damagedEmptyQty;
+      }
+
+      fiveGallonData['damaged'] = totalDamagedFilled + totalDamagedEmpty;
+
+      print("Damage Stock Updated: ${fiveGallonData['damaged']}");
+      notifyListeners();
+    } catch (e) {
+      print("Error setting up damage stock: $e");
+      fiveGallonData['damaged'] = 0;
+    }
+  }
 
 }

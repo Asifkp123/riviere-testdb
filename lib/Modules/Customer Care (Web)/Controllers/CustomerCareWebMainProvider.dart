@@ -3716,13 +3716,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               (double.tryParse(bottlePriceController.text.trim()) ?? 0.0) *
                   (_bottleCountNewForm?.toDouble() ?? 0.0),
         };
-        
+
         // Handle image upload for NEW_CONNECTION
         if (compressedImage != null) {
           map['image'] = Blob(compressedImage!);
           print('New connection image added to database');
         }
-        
+
         print("addd");
         await db
             .collection("CUSTOMERS")
@@ -4206,13 +4206,13 @@ print("currentSupplierController.text");
               (double.tryParse(bottlePriceController.text.trim()) ?? 0.0) *
                   (_bottleCountNewForm?.toDouble() ?? 0.0),
         };
-        
+
         // Handle image upload for NEW_CONNECTION in addExistingCustomerForAdmin
         if (compressedImage != null) {
           map['image'] = Blob(compressedImage!);
           print('New connection image added to database (addExistingCustomerForAdmin)');
         }
-        
+
         print("addd");
         await db
             .collection("CUSTOMERS")
@@ -13968,6 +13968,9 @@ print("currentSupplierController.text");
         break;
       case 'INACTIVE':
         selectedStatus = 'INACTIVE';
+
+        case 'VACATION':
+        selectedStatus = 'VACATION';
         break;
     }
     print(_selectedStatusForFilterActiveCustomer);
@@ -14042,6 +14045,7 @@ print("currentSupplierController.text");
 
       int activeCount = 0;
       int inactiveCount = 0;
+      int vacationCount = 0;
 
 
 
@@ -14057,9 +14061,16 @@ print("currentSupplierController.text");
               .get();
           inactiveCount = inactiveQuery.count ?? 0;
 
+          final vacationQuery = await countBaseQuery
+              .where('CUSTOMER_STATUS', isEqualTo: 'VACATION')
+              .count()
+              .get();
+          vacationCount = vacationQuery.count ?? 0;
+
       counts = {
         'ACTIVE': activeCount,
         'INACTIVE': inactiveCount,
+        'VACATION': vacationCount,
       };
 
       print("Filtered counts Branch Wise : $counts");
