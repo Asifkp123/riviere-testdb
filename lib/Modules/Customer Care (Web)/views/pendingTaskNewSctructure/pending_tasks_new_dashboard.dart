@@ -1085,7 +1085,7 @@ class StatusSummaryBar extends StatelessWidget {
       builder: (context, taskProvider, pendingProvider, child) {
         // Get the currently selected category
         String selectedCategory = taskProvider.selectedCategory;
-        
+
         // Map category to appropriate status counts
         Map<String, int> statusCounts = _getStatusCountsForCategory(selectedCategory, pendingProvider);
         
@@ -1209,8 +1209,11 @@ class StatusSummaryBar extends StatelessWidget {
               
               // Download button
               InkWell(
-                onTap: () {
-                  print("dowmloadddd..");
+                onTap: () async {
+                  // print("dowmloadddd..");
+                  // await pendingProvider.setPendingTaskTypeForDownload(selectedCategory);
+                  print(selectedCategory);
+                  print("fdbhjbhjfda");
                   pendingProvider.exportActivityReportToExcel(selectedCategory,context);
                 },
                 child: Container(

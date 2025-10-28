@@ -14,10 +14,10 @@ import '../../Head Cashier/model/modelClass.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../model/modelClass.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:universal_html/html.dart' as html;
+// import 'package:universal_html/html.dart' as html;
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as excel;
-import 'dart:html' as html;
-import 'package:universal_html/html.dart' as html;
+// import 'dart:html' as html;
+// import 'package:universal_html/html.dart' as html;
 class FinanaceManagerMainProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -6993,21 +6993,21 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
     try {
       final bytes = excel.save();
-      if (bytes != null) {
-        final blob = html.Blob(
-            [bytes],
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        );
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download",
-              "cashier_settlement_${bm.selectedCashierName}_${DateFormat('dd_MM_yyyy').format(bm.selectedBMDate ?? DateTime.now())}.xlsx")
-          ..style.display = 'none';
-        html.document.body?.children.add(anchor);
-        anchor.click();
-        html.document.body?.children.remove(anchor);
-        html.Url.revokeObjectUrl(url);
-      }
+      // if (bytes != null) {
+      //   final blob = html.Blob(
+      //       [bytes],
+      //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      //   );
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //   final anchor = html.AnchorElement(href: url)
+      //     ..setAttribute("download",
+      //         "cashier_settlement_${bm.selectedCashierName}_${DateFormat('dd_MM_yyyy').format(bm.selectedBMDate ?? DateTime.now())}.xlsx")
+      //     ..style.display = 'none';
+      //   html.document.body?.children.add(anchor);
+      //   anchor.click();
+      //   html.document.body?.children.remove(anchor);
+      //   html.Url.revokeObjectUrl(url);
+      // }
     } catch (e) {
       print('Error downloading Excel: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -7436,18 +7436,18 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
     try {
       final bytes = await pdf.save();
-      final blob = html.Blob([bytes], 'application/pdf');
-      final url = html.Url.createObjectUrlFromBlob(blob);
-
-      final anchor = html.AnchorElement(href: url)
-        ..setAttribute("download",
-            "cashier_settlement_${bm.selectedCashierName}_${DateFormat('dd_MM_yyyy').format(bm.selectedBMDate ?? DateTime.now())}.pdf")
-        ..style.display = 'none';
-
-      html.document.body?.children.add(anchor);
-      anchor.click();
-      html.document.body?.children.remove(anchor);
-      html.Url.revokeObjectUrl(url);
+      // final blob = html.Blob([bytes], 'application/pdf');
+      // final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      // final anchor = html.AnchorElement(href: url)
+      //   ..setAttribute("download",
+      //       "cashier_settlement_${bm.selectedCashierName}_${DateFormat('dd_MM_yyyy').format(bm.selectedBMDate ?? DateTime.now())}.pdf")
+      //   ..style.display = 'none';
+      //
+      // html.document.body?.children.add(anchor);
+      // anchor.click();
+      // html.document.body?.children.remove(anchor);
+      // html.Url.revokeObjectUrl(url);
     } catch (e) {
       print('Error generating PDF: $e');
       ScaffoldMessenger.of(context).showSnackBar(

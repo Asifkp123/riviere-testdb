@@ -1429,7 +1429,7 @@ if(addedType=="Continue"){
       enquiryCustomerMainRoadCt.text,
       '',
       '',0,0,loginJobRole!,region,enquiryCustomerLandmarkCt.text,'',enquiryCustomerRemarkCt.text,enquiryCustomerBuildingSectionCt.text,
-        enquiryCustomerCreditLimitCt.text,paymentMode,paymentTerm
+        enquiryCustomerCreditLimitCt.text,paymentMode,paymentTerm,paymentTerm
     );
 if(fromWhere == "NEW"){
   if (filterEnquiriesList.isEmpty || filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
@@ -1962,7 +1962,7 @@ if(fromWhere == "NEW"){
       enquiryCustomerMainRoadCt.text,
       '',
           '',0,0,userData["job_role"] ?? "",region,enquiryCustomerLandmarkCt.text,'',enquiryCustomerRemarkCt.text,enquiryCustomerBuildingSectionCt.text,
-        enquiryCustomerCreditLimitCt.text,paymentMode,paymentTerm
+        enquiryCustomerCreditLimitCt.text,paymentMode,paymentTerm,paymentTerm,
 
     );
     if(fromWhere == "NEW"){
@@ -4219,6 +4219,7 @@ homeListLoaderOn(){
           map["CREDIT_LIMIT"]??"",
           map["PAYMENT_MODE"]??"",
           map["PAYMENT_TERM"]??"",
+          map["CURRENT_SUPPLIER"]??"",
         ));
       }
 
@@ -4665,6 +4666,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["SECTION"]??"",map["CREDIT_LIMIT"]??"",
           map["PAYMENT_MODE"]??"",
           map["PAYMENT_TERM"]??"",
+          map["CURRENT_SUPPLIER"]??"",
         ));
       }
       filterCustomersList = List<EnquiryModel>.from(customersList);
@@ -4999,6 +5001,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
             map["CREDIT_LIMIT"] ?? "",
             map["PAYMENT_MODE"] ?? "",
             map["PAYMENT_TERM"] ?? "",
+            map["CURRENT_SUPPLIER"] ?? "",
           ));
         }
       }

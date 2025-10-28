@@ -14255,6 +14255,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
       case 'INACTIVE':
         selectedStatus = 'INACTIVE';
+
+        case 'VACATION':
+        selectedStatus = 'VACATION';
         break;
     }
     print(_selectedStatusForFilterActiveCustomer);
@@ -14330,6 +14333,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       int activeCount = 0;
       int inactiveCount = 0;
+      int vacationCount = 0;
 
 
 
@@ -14345,9 +14349,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .get();
       inactiveCount = inactiveQuery.count ?? 0;
 
+          final vacationQuery = await countBaseQuery
+              .where('CUSTOMER_STATUS', isEqualTo: 'VACATION')
+              .count()
+              .get();
+          vacationCount = vacationQuery.count ?? 0;
+
       counts = {
         'ACTIVE': activeCount,
         'INACTIVE': inactiveCount,
+        'VACATION': vacationCount,
       };
 
       print("Filtered counts Branch Wise : $counts");

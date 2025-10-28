@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 
@@ -257,6 +258,7 @@ class CustomerCareTaskClass {
   String? shiftingDate;
   String? shiftingLocation;
   String? callTypeStatus;
+  Uint8List? photo;
 
   CustomerCareTaskClass({
     required this.addedAdminType,
@@ -358,6 +360,7 @@ class CustomerCareTaskClass {
     this.shiftingDate,
     this.shiftingLocation,
     this.callTypeStatus,
+    this.photo,
   });
   String get formattedDate {
     try {
@@ -391,7 +394,6 @@ class CustomerCareTaskClass {
     }
     return date;
   }
-
   String get formattedTime {
     try {
       DateTime? parsedTime;
@@ -435,11 +437,25 @@ class CustomerCareTaskClass {
     }
     return time;
   }
-
   String get formattedDateTime {
     return '$formattedDate $formattedTime';
   }
+
+
   factory CustomerCareTaskClass.fromJson(Map<String, dynamic> json) {
+
+    Uint8List? imageBytes;
+    if (json['image'] != null) {
+      try {
+        if (json['image'] is Blob) {
+          imageBytes = (json['image'] as Blob).bytes as Uint8List?;
+        }
+      } catch (e) {
+        print("Error handling image data: $e");
+      }
+    }
+
+
     return CustomerCareTaskClass(
       addedAdminType: json['ADDED_ADMIN_TYPE'] ?? '-',
       addedByName: json['ADDED_BY_NAME'] ?? '-',
@@ -564,6 +580,7 @@ class CustomerCareTaskClass {
       shiftingDate: json['SHIFTING_DATE']?.toString() ?? '-',
       shiftingLocation: json['SHIFTING_LOCATION'] ?? '-',
       callTypeStatus: json['CALL_TYPE_STATUS'] ?? '-',
+      photo: imageBytes,
     );
   }
 
@@ -667,6 +684,7 @@ class CustomerCareTaskClass {
       'SHIFTED_STREET_NAME': shiftedStreetName,
       'SHIFTING_DATE': shiftingDate,
       'SHIFTING_LOCATION': shiftingLocation,
+      'image':photo,
     };
   }
 }
