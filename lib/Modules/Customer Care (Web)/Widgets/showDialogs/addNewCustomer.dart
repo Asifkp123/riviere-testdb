@@ -701,8 +701,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    CustomerCareWebMainProvider log =
-        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
     return KeyboardListener(
       autofocus: true,
       focusNode: formFocusNode,
@@ -769,7 +768,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
               padding: const EdgeInsets.all(16.0),
               child: Form(
                 key: _formKey,
-                child: Column(
+                child: Consumer<CustomerCareWebMainProvider>(
+                  builder: (context,log,child) {
+                    return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Header
@@ -922,12 +923,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             children: [
                               buildFormField(
                                   controller: log.customerNameController,
-                                  label: "Customer Name",
-                                  hint: "Enter customer name",
-                                  focusNode:
-                                      _customerFormData.customerNameFocus,
-                                  nextFocus:
-                                      _customerFormData.mobileNumberFocus,
+                                      label:log.selectedCustomerType == "Corporate Customer"? "Company Name" : "Customer Name",
+                                      hint:log.selectedCustomerType == "Corporate Customer"? "Enter company name" : "Enter customer name",
+                                      focusNode: log.selectedCustomerType == "Corporate Customer"
+                                          ? _customerFormData.companyNameFocus
+                                          : _customerFormData.customerNameFocus,
+                                      nextFocus: log.selectedCustomerType == "Corporate Customer"
+                                          ? _customerFormData.authorityNameFocus
+                                          : _customerFormData.mobileNumberFocus,
                                   isRequired: true,
                                   keyboardType: TextInputType.number),
                               Consumer<MobileNumberProvider>(
@@ -1040,6 +1043,125 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       },
                                     );
                                   }),
+                                      Consumer<CustomerCareWebMainProvider>(
+                                          builder: (context, pro, child) {
+                                            print(pro.selectedCustomerType);
+                                            print("pro.selectedCustomerType");
+                                        final bool isCorporate =
+                                            pro.selectedCustomerType ==
+                                                "Corporate Customer" ||
+                                                pro.selectedCustomerType ==
+                                                    "Corporate" ||
+                                                pro.selectedCustomerType ==
+                                                    "CORPORATE";
+                                        return isCorporate
+                                            ? Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  const SizedBox(height: 14),
+                                                  Container(
+                                                    height: 50,
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                            horizontal: 16),
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.white,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              12),
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .spaceBetween,
+                                                      children: [
+                                                        const Text(
+                                                          "Credit Customer",
+                                                          style: TextStyle(
+                                                              fontSize: 13,
+                                                              fontWeight:
+                                                                  FontWeight.w500),
+                                                        ),
+                                                        Switch(
+                                                          value:
+                                                              pro.isCreditCustomer,
+                                                          onChanged: (v) => pro
+                                                              .toggleCreditCustomer(
+                                                                  v),
+                                                          activeColor:
+                                                              Color(0xFF3F9DD1),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 14),
+                                                  buildFormField(
+                                                    controller: pro
+                                                        .authorityNameController,
+                                                    label: "Authority Name",
+                                                    hint:
+                                                        "Enter authority name",
+                                                    focusNode: _customerFormData.authorityNameFocus,
+                                                    nextFocus: _customerFormData.authorityNumberFocus,
+                                                    isRequired: true,
+                                                  ),
+                                               const SizedBox(height: 14),
+                                               buildFormField(
+                                                 controller:
+                                                     pro.authorityNumberController,
+                                                 label: "Authority Number",
+                                                 hint: "Enter authority number",
+                                                 focusNode: _customerFormData.authorityNumberFocus,
+                                                 nextFocus: _customerFormData.designationFocus,
+                                                 isRequired: true,
+                                                 keyboardType: TextInputType.number,
+                                                 isNumeric: true,
+                                               ),
+                                                  const SizedBox(height: 14),
+                                                  buildFormField(
+                                                    controller:
+                                                        pro.designationController,
+                                                    label: "Designation",
+                                                    hint: "Enter designation",
+                                                    focusNode: _customerFormData.designationFocus,
+                                                    nextFocus: pro.isCreditCustomer
+                                                        ? _customerFormData.creditLimitFocus
+                                                        : _customerFormData.numberofDispenserFocus,
+                                                    isRequired: true,
+                                                  ),
+                                                  // Credit-only inputs
+                                                  if (pro.isCreditCustomer) ...[
+                                                    const SizedBox(height: 14),
+                                                    buildFormField(
+                                                      controller: pro.creditLimitController,
+                                                      label: "Credit Limit",
+                                                      hint: "Enter credit limit",
+                                                      focusNode: _customerFormData.creditLimitFocus,
+                                                      isRequired: true,
+                                                      keyboardType: TextInputType.number,
+                                                      isNumeric: true,
+                                                    ),
+                                                    const SizedBox(height: 14),
+                                                    buildDropdown(
+                                                      label: 'Payment Mode',
+                                                      options: pro.paymentModeOptions,
+                                                      value: pro.selectedPaymentMode ?? pro.paymentModeOptions.first,
+                                                      onChanged: (v) { if (v!=null) pro.setPaymentMode(v); },
+                                                      isRequired: true,
+                                                    ),
+                                                    buildDropdown(
+                                                      label: 'Payment Term',
+                                                      options: pro.paymentTermOptions,
+                                                      value: pro.selectedPaymentTerm ?? pro.paymentTermOptions.first,
+                                                      onChanged: (v) { if (v!=null) pro.setPaymentTerm(v); },
+                                                      isRequired: true,
+                                                    ),
+                                                  ],
+                                                ],
+                                              )
+                                            : const SizedBox();
+                                      })
                                 ],
                               ),
                               Consumer<CustomerCareWebMainProvider>(
@@ -3079,6 +3201,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                       ),
                     ),
                   ],
+                    );
+                  }
                 ),
               ),
             ),
@@ -3481,9 +3605,29 @@ class MobileNumberForm extends StatelessWidget {
             buildFormField(
               context,
               controller: provider.mobileController,
-              // label: 'Primary Mobile Number',
-                label: !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty?'Primary Mobile Number':getMobileLabelText(provider.mobileNumbers.length),
-                hint: !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty?'Enter mobile number':getMobileHintText(provider.mobileNumbers.length),
+              // dynamic label/hint based on corporate selection
+                label: (() {
+                  final isCorporate = context.read<CustomerCareWebMainProvider>().selectedCustomerType == "Corporate Customer" ||
+                      context.read<CustomerCareWebMainProvider>().selectedCustomerType == "Corporate" ||
+                      context.read<CustomerCareWebMainProvider>().selectedCustomerType == "CORPORATE";
+                  if (isCorporate) {
+                    return 'Company Primary Number';
+                  }
+                  return !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
+                      ? 'Primary Mobile Number'
+                      : getMobileLabelText(provider.mobileNumbers.length);
+                })(),
+                hint: (() {
+                  final isCorporate = context.read<CustomerCareWebMainProvider>().selectedCustomerType == "Corporate Customer" ||
+                      context.read<CustomerCareWebMainProvider>().selectedCustomerType == "Corporate" ||
+                      context.read<CustomerCareWebMainProvider>().selectedCustomerType == "CORPORATE";
+                  if (isCorporate) {
+                    return 'Enter company primary number';
+                  }
+                  return !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
+                      ? 'Enter mobile number'
+                      : getMobileHintText(provider.mobileNumbers.length);
+                })(),
               focusNode: _mobileFocus,
               isRequired: true,
               onAddPressed: () {
@@ -3925,6 +4069,44 @@ Map<String, dynamic> validateForm(
       validationResult['isValid'] = false;
       validationResult['errors']['Assigned'] = 'Assigned to is required';
     }
+  }
+
+  // Enforce corporate-only fields
+  final bool isCorporate = customerType == "Corporate Customer" ||
+      customerType == "Corporate" ||
+      customerType == "CORPORATE";
+  if (isCorporate) {
+    if (log.companyNameController.text.trim().isEmpty) {
+      validationResult['isValid'] = false;
+      validationResult['errors']['companyName'] = 'Company name is required';
+    }
+    if (log.authorityNameController.text.trim().isEmpty) {
+      validationResult['isValid'] = false;
+      validationResult['errors']['authorityName'] = 'Authority name is required';
+    }
+    if (log.authorityNumberController.text.trim().isEmpty) {
+      validationResult['isValid'] = false;
+      validationResult['errors']['authorityNumber'] = 'Authority number is required';
+    }
+    if (log.designationController.text.trim().isEmpty) {
+      validationResult['isValid'] = false;
+      validationResult['errors']['designation'] = 'Designation is required';
+    }
+    if (log.isCreditCustomer) {
+      if (log.creditLimitController.text.trim().isEmpty) {
+        validationResult['isValid'] = false;
+        validationResult['errors']['creditLimit'] = 'Credit limit is required';
+      }
+      if ((log.selectedPaymentMode ?? '').isEmpty) {
+        validationResult['isValid'] = false;
+        validationResult['errors']['paymentMode'] = 'Payment mode is required';
+      }
+      if ((log.selectedPaymentTerm ?? '').isEmpty) {
+        validationResult['isValid'] = false;
+        validationResult['errors']['paymentTerm'] = 'Payment term is required';
+      }
+    }
+    // primary number: per approval, do NOT add separate controller; only relabel
   }
 
   return validationResult;
