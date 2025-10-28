@@ -254,6 +254,10 @@ class ActivityModel {
   String dndStatus;
   String currentSupplier;
   int addedCustomerDsr;
+  String addedCustomerID;
+  String addedCustomerMobileNumber;
+  String addedCustomerFloorNumber;
+  String addedCustomerRoomNumber;
 
 
 
@@ -360,6 +364,10 @@ class ActivityModel {
   this. dndStatus,
   this. currentSupplier,
   this. addedCustomerDsr,
+  this. addedCustomerID,
+  this. addedCustomerMobileNumber,
+  this. addedCustomerFloorNumber,
+  this. addedCustomerRoomNumber
 
 
 
@@ -783,6 +791,10 @@ class ActivityModel {
       map["DND_STATUS"]?.toString() ??"-",
       map["CURRENT_SUPPLIER"]?.toString() ??"-",
       map["ADDED_BY_DSR"] ??0,
+      map["NEW_CONNECTION_ADDED_BY"]?.toString() ??"-",
+      map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
+      map["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
+      map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
 
 
 
