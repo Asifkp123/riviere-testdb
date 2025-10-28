@@ -232,6 +232,11 @@ class DashboardScreenProviderForBM with ChangeNotifier {
     notifyListeners();
   }
 
+  void makeScreenFalse() {
+    showRouteDetailForSales = false;
+    notifyListeners();
+  }
+
   void showPhoneOrderScreen() {
     showPhoneOrder = true;
     notifyListeners();
