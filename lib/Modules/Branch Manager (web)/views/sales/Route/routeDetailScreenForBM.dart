@@ -1,19 +1,17 @@
 import 'dart:developer';
-
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/datePickerHeaderSection.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/graphSection.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Widgets/pendingDetailsCardGM.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
@@ -178,45 +176,87 @@ class RouteDetailScreenForBM extends StatelessWidget {
 
 
                         return InkWell(
-                            onTap: () async {
-                              // Extract data from person map
-                              final id = person['id'] ?? '';
-                              final name = person['name'] ?? '';
-                              final empID = person['empid'] ?? '';
-                              final phoneNumber = person['phone'] ?? '';
-                              final routeNo = (person['routes'] != null && person['routes'].isNotEmpty)
-                                  ? person['routes'][0].toString()
-                                  : '';
-                              final emiratesID = person['emaratedID'] ?? '';
-                              final regionID = person['region_id'] ?? '';
-                              final regionName = person['regionName'] ?? '';
-                              final jobRole = person['jobRole'] ?? '';
-                              final base64Image = person['image'] ?? '';
+                          onTap: () async {
+                            // Extract data from person map
+                            final id = person['id'] ?? '';
+                            final name = person['name'] ?? '';
+                            final empID = person['empid'] ?? '';
+                            final phoneNumber = person['phone'] ?? '';
+                            final routeNo = (person['routes'] != null && person['routes'].isNotEmpty)
+                                ? person['routes'][0].toString()
+                                : '';
+                            final emiratesID = person['emaratedID'] ?? '';
+                            final regionID = person['region_id'] ?? '';
+                            final regionName = person['regionName'] ?? '';
+                            final jobRole = person['jobRole'] ?? '';
 
-                              final selectedExecutive = BranchWiseExcecutiveModel(
-                                id.toString(),
-                                name,
-                                empID,
-                                phoneNumber,
-                                routeNo,
-                                emiratesID,
-                                regionID,
-                                regionName,
-                                jobRole,
-                                base64Image: base64Image,
-                              );
+                            log('LKRMFKRLFR $person');
 
-                              // Prepare date range
-                              final DateTime day = DateTime.now();
-                              final DateTime firstDate = DateTime(day.year, day.month, day.day);
-                              final DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              provider.makeScreenFalse();
-                              // Fetch data and navigate
-                              salesExecutiveProvider.fetchEnquiries(id, "SAVED", regionID, routeNo, firstDate, endDate);
-                              provider.showSalesExecutiveActiveDetailScreen();
-                              bmSalesProvider.setBMSelectedExcecutiveData(selectedExecutive);
+                            // Image handling
+                            final imageField = person['image'];
+                            final imageBytesField = person['imageBytes'];
 
-                            },
+                            String? base64Image;
+
+                            // 🟢 Case 1: If imageBytes exist → convert to base64
+                            if (imageBytesField != null && imageBytesField is List) {
+                              try {
+                                final Uint8List uint8List = Uint8List.fromList(List<int>.from(imageBytesField));
+                                base64Image = base64Encode(uint8List);
+                              } catch (e) {
+                                print("⚠️ Error encoding imageBytes: $e");
+                                base64Image = null;
+                              }
+                            }
+                            // 🟢 Case 2: If `image` is already base64 (not a URL)
+                            else if (imageField != null &&
+                                imageField is String &&
+                                !imageField.startsWith('http') &&
+                                imageField.isNotEmpty) {
+                              base64Image = imageField;
+                            }
+                            // 🟢 Case 3: If `image` is a Firebase Storage URL
+                            else if (imageField != null &&
+                                imageField is String &&
+                                imageField.startsWith('http')) {
+                              base64Image = imageField; // will be handled as URL in model
+                            } else {
+                              base64Image = null;
+                            }
+
+                            // ✅ Create Executive Model
+                            final selectedExecutive = BranchWiseExcecutiveModel(
+                              id.toString(),
+                              name,
+                              empID,
+                              phoneNumber,
+                              routeNo,
+                              emiratesID,
+                              regionID,
+                              regionName,
+                              jobRole,
+                              base64Image: base64Image,
+                            );
+
+                            // ✅ Prepare date range
+                            final DateTime day = DateTime.now();
+                            final DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            final DateTime endDate =
+                            firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+                            // ✅ Navigation and data fetch
+                            provider.makeScreenFalse();
+                            salesExecutiveProvider.fetchEnquiries(
+                              id,
+                              "SAVED",
+                              regionID,
+                              routeNo,
+                              firstDate,
+                              endDate,
+                            );
+                            provider.showSalesExecutiveActiveDetailScreen();
+                            bmSalesProvider.setBMSelectedExcecutiveData(selectedExecutive);
+                          },
                         child: Container(
                             padding: const EdgeInsets.all(8),
                             margin: EdgeInsets.only(bottom: 10),
@@ -327,35 +367,6 @@ class RouteDetailScreenForBM extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                      InkWell(
-                                          onTap: () {
-                                          },
-                                          child: Container(
-                                            padding: EdgeInsets.symmetric(
-                                                horizontal: width / 106,
-                                                vertical: height / 400),
-                                            decoration: BoxDecoration(
-                                                borderRadius:
-                                                BorderRadius.circular(width / 64),
-                                                color: blueF3FF),
-                                            child: Row(
-                                              children: [
-                                                Icon(
-                                                  Icons.change_circle_outlined,
-                                                  color: blue3F9D,
-                                                  size: width / 128,
-                                                ),
-                                                SizedBox(
-                                                  width: width / 384,
-                                                ),
-                                                Text_Widget(
-                                                  text: 'Change',
-                                                  fontSize: width / 137,
-                                                  color: blue3F9D,
-                                                )
-                                              ],
-                                            ),
-                                          )),
                                     ],
                                   ),
                                   sizedBoxHT10,
@@ -584,36 +595,6 @@ class RouteDetailScreenForBM extends StatelessWidget {
                                         ],
                                       ),
                                     ),
-                                    InkWell(
-                                        onTap: () {
-
-                                        },
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: width / 106,
-                                              vertical: height / 400),
-                                          decoration: BoxDecoration(
-                                              borderRadius:
-                                              BorderRadius.circular(width / 64),
-                                              color: blueF3FF),
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                Icons.change_circle_outlined,
-                                                color: blue3F9D,
-                                                size: width / 128,
-                                              ),
-                                              SizedBox(
-                                                width: width / 384,
-                                              ),
-                                              Text_Widget(
-                                                text: 'Change',
-                                                fontSize: width / 137,
-                                                color: blue3F9D,
-                                              )
-                                            ],
-                                          ),
-                                        )),
                                   ],
                                 ),
                                 sizedBoxHT10,
@@ -903,35 +884,6 @@ class RouteDetailScreenForBM extends StatelessWidget {
                                         ],
                                       ),
                                     ),
-                                    InkWell(
-                                        onTap: () {
-                                        },
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: width / 106,
-                                              vertical: height / 400),
-                                          decoration: BoxDecoration(
-                                              borderRadius:
-                                              BorderRadius.circular(width / 64),
-                                              color: blueF3FF),
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                Icons.change_circle_outlined,
-                                                color: blue3F9D,
-                                                size: width / 128,
-                                              ),
-                                              SizedBox(
-                                                width: width / 384,
-                                              ),
-                                              Text_Widget(
-                                                text: 'Change',
-                                                fontSize: width / 137,
-                                                color: blue3F9D,
-                                              )
-                                            ],
-                                          ),
-                                        )),
                                   ],
                                 ),
                                 sizedBoxHT10,
