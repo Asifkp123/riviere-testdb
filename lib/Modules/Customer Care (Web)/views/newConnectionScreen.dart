@@ -1762,15 +1762,13 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                         const SizedBox(width: 16),
                         SizedBox(
                           width: 495,
-                          child: Expanded(
-                            child: _buildFormField(
-                              controller: log.landMarkController,
-                              // _customerFormData.streetNameController,
-                              label: "Landmark",
-                              hint: "Enter Landmark",
-                              focusNode: _customerFormData.landMarkFocusNew,
-                              nextFocus: _customerFormData.mainRoadFocus,
-                            ),
+                          child: _buildFormField(
+                            controller: log.landMarkController,
+                            // _customerFormData.streetNameController,
+                            label: "Landmark",
+                            hint: "Enter Landmark",
+                            focusNode: _customerFormData.landMarkFocusNew,
+                            nextFocus: _customerFormData.mainRoadFocus,
                           ),
                         ),
 
@@ -3037,49 +3035,48 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                               ? const CircularProgressIndicator(
                                                             color: Colors.blue,
                                                           )
-                                                              : Expanded(
-                                                            child: PrimaryButton_Widget(
-                                                                text: 'Submit',
-                                                                onPressed: () async {
-                                                                  print(  value100.selectedCustomerID);
-                                                                  print(  "value100.selectedCustomerID");
+                                                              : PrimaryButton_Widget(width: formElementWidth / 2,
 
-                                                                  final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+                                                                  text: 'Submit',
+                                                                  onPressed: () async {
+                                                                    print(  value100.selectedCustomerID);
+                                                                    print(  "value100.selectedCustomerID");
 
-
-                                                                  await log.updateMobileNumbers(mobPro.mobileNumbers, mobPro.selectedWhatsAppIndexes, [mobPro.manualWhatsappNumber ?? '']);
+                                                                    final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
 
 
+                                                                    await log.updateMobileNumbers(mobPro.mobileNumbers, mobPro.selectedWhatsAppIndexes, [mobPro.manualWhatsappNumber ?? '']);
 
-                                                                  final validationResult = validateForm(
-                                                                      mobileNumbers: log.customerMobileNumbers,
-                                                                      whatsappNumbers: log.whatsappNumbers,
-                                                                      log: log);
-                                                                  print("jkhkjkhkjwweewe validationResult = $validationResult mobileNumberController.text = ${log.mobileNumberController.text}");
-                                                                  if (validationResult['isValid']){
-                                                                    if (_formKey.currentState!.validate()) {
-                                                                      log.addNewCustomerForCC(
-                                                                          context,
-                                                                          value100.selectedCustomerID,
-                                                                          "New Connection",
-                                                                          []);
 
-                                                                      // Handle form submission
+
+                                                                    final validationResult = validateForm(
+                                                                        mobileNumbers: log.customerMobileNumbers,
+                                                                        whatsappNumbers: log.whatsappNumbers,
+                                                                        log: log);
+                                                                    print("jkhkjkhkjwweewe validationResult = $validationResult mobileNumberController.text = ${log.mobileNumberController.text}");
+                                                                    if (validationResult['isValid']){
+                                                                      if (_formKey.currentState!.validate()) {
+                                                                        log.addNewCustomerForCC(
+                                                                            context,
+                                                                            value100.selectedCustomerID,
+                                                                            "New Connection",
+                                                                            []);
+
+                                                                        // Handle form submission
+                                                                      }
                                                                     }
-                                                                  }
-                                                                  else {
-                                                                    validationResult['errors']
-                                                                        .forEach((field, error) {
-                                                                      ScaffoldMessenger.of(context)
-                                                                          .showSnackBar(
-                                                                        SnackBar(content: Text(error)),
-                                                                      );
-                                                                    });
-                                                                  }
+                                                                    else {
+                                                                      validationResult['errors']
+                                                                          .forEach((field, error) {
+                                                                        ScaffoldMessenger.of(context)
+                                                                            .showSnackBar(
+                                                                          SnackBar(content: Text(error)),
+                                                                        );
+                                                                      });
+                                                                    }
 
-                                                                  print("Clicked submit");
-                                                                }),
-                                                          );
+                                                                    print("Clicked submit");
+                                                                  });
                                                         }),
                                                   ],
                                                 ),

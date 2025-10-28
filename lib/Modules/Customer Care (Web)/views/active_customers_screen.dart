@@ -15,6 +15,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
+import '../../Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 import '../Widgets/appbarWidget/navigation_row_widget.dart';
 
 class ActiveCustomersScreen extends StatelessWidget {
@@ -170,29 +171,30 @@ class ActiveCustomersScreen extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            InkWell(
-                              onTap: (){
-                                if(provider.searchCustomerCtrl.text.isNotEmpty) {
-                                  provider.setSearchQuery(provider.searchCustomerCtrl.text);
-                                  provider.fetchInitialCustomers();
-                                }
-                              },
-                              child: Container(
-                                // margin: EdgeInsets.only(top: 10),
-                                width: 35,
-                                height: 35,
-                                // padding: EdgeInsets.all(5),
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: blue3F9D,
-                                ),
-                                alignment: Alignment.center,
-                                child: const Icon(
-                                  Icons.search,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            )
+                            ///commented on 28/10/2025
+                            // InkWell(
+                            //   onTap: (){
+                            //     if(provider.searchCustomerCtrl.text.isNotEmpty) {
+                            //       provider.setSearchQuery(provider.searchCustomerCtrl.text);
+                            //       provider.fetchInitialCustomers();
+                            //     }
+                            //   },
+                            //   child: Container(
+                            //     // margin: EdgeInsets.only(top: 10),
+                            //     width: 35,
+                            //     height: 35,
+                            //     // padding: EdgeInsets.all(5),
+                            //     decoration: const BoxDecoration(
+                            //       shape: BoxShape.circle,
+                            //       color: blue3F9D,
+                            //     ),
+                            //     alignment: Alignment.center,
+                            //     child: const Icon(
+                            //       Icons.search,
+                            //       color: Colors.white,
+                            //     ),
+                            //   ),
+                            // )
                           ],
                         ),
                       ),
@@ -407,7 +409,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                               items: [
                                 'Selected Status',
                                 'ACTIVE',
-                                'ON VACATION',
+                                'VACATION',
                                 'INACTIVE',
                               ].map((status) {
                                 return DropdownMenuItem<String>(
@@ -419,7 +421,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                                 return [
                                   'Selected Status',
                                   'ACTIVE',
-                                  'ON VACATION',
+                                  'VACATION',
                                   'INACTIVE',
                                 ].map((item) {
                                   return Container(
@@ -451,9 +453,14 @@ class ActiveCustomersScreen extends StatelessWidget {
                       const SizedBox(width: 10.0),
                       InkWell(
                         onTap: () {
-                          provider.setSearchQuery(provider.searchCustomerCtrl.text);
-                          // provider.getFilteredCustomers([]);
-                          provider.fetchInitialCustomers();
+                          provider.fetchInitialCustomersReport(
+                            queryText: provider.searchCustomerCtrl.text,
+                            toDate: provider.selectedToDate,
+                            fromDate: provider.selectedFromDate,
+                            regionQuery: provider.selectedCustomerRegion,
+                            routeNumber: provider.selectedCustomerRoute,
+                            statusQuery: provider.selectedStatusForFilterActiveCustomer
+                          );
                         }, //extraProvider.searchAgreements(),
                         child: Container(
                           height: 40,
@@ -466,10 +473,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              // Icon(
-                              //   Icons.search,
-                              //   color: whiteFFFF,
-                              // ),
+
                               sizedBoxWT5,
                               const Text_Widget(
                                 text: 'Apply',
@@ -839,230 +843,75 @@ class ActiveCustomersScreen extends StatelessWidget {
               Consumer<CustomerCareWebMainProvider>(
                   builder: (context, categoryProvider, child) {
                   return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Container(
-                        height: height / 15,
-                        width: width / 5,
-                        decoration: BoxDecoration(
-                            color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text_Widget(
-                                text: "Total Customers",
-                                fontSize: width / 138,
-                                fontweight: FontWeight.w500,
-                              ),
-                              // sizedBoxHT5,
-                              sizedBoxWT15,
-                              Text_Widget(
-                                // text: categoryProvider.totalCustomers.toString(),
-                                text: categoryProvider.customerDocCount.toString(),
-                                fontSize: width / 98,
-                                fontweight: FontWeight.w700,
-                                color: blue3F9D,
-                              ),
-                            ],
-                          ),
-                        ),
+                      buildCountBox(
+                        height: height ,
+                        width: width ,
+                        title: "Total Customers",
+                        value: categoryProvider.customersDocCount.toString(),
+                        backgroundColor: blueF3FF,
+                        textColor: blue3F9D,
                       ),
                       sizedBoxWT5,
-                      Container(
-                        // height: height / 12.5,
-                        height: height / 15,
-                        width: width / 5,
-                        decoration: BoxDecoration(
-                            color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text_Widget(
-                                text: "Active",
-                                fontSize: width / 138,
-                                fontweight: FontWeight.w500,
-                              ),
-                              // sizedBoxHT5,
-                              sizedBoxWT15,
-                              Text_Widget(
-                                text: categoryProvider.counts != null
-                                    ? (categoryProvider.counts['ACTIVE']?.toString() ?? '0')
-                                    : '0',
-                                fontSize: width / 98,
-                                fontweight: FontWeight.w700,
-                                color: blue3F9D,
-                              ),
-                            ],
-                          ),
-                        ),
+                      buildCountBox(
+                        height: height ,
+                        width: width ,
+                        title: "Active",
+                        value: categoryProvider.customerCounts['ACTIVE']?.toString() ?? '0',
+                        backgroundColor: blueF3FF,
+                        textColor: blue3F9D,
                       ),
                       sizedBoxWT5,
-                      Container(
-                        height: height / 15,
-                        width: width / 5,
-                        decoration: BoxDecoration(
-                            color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text_Widget(
-                                text: "On Vacation",
-                                fontSize: width / 138,
-                                fontweight: FontWeight.w500,
-                              ),
-                              // sizedBoxHT5,
-                              sizedBoxWT15,
-                              Text_Widget(
-                                text: categoryProvider.counts != null
-                                    ? (categoryProvider.counts['VACATION']?.toString() ?? '0')
-                                    : '0',
-                                // text: categoryProvider.onVacationCustomers.toString(),
-                                fontSize: width / 98,
-                                fontweight: FontWeight.w700,
-                                color: blue3F9D,
-                              ),
-                            ],
-                          ),
-                        ),
+                      buildCountBox(
+                        height: height ,
+                        width: width ,
+                        title: "On Vacation",
+                        value: categoryProvider.customerCounts['VACATION']?.toString() ?? '0',
+                        backgroundColor: blueF3FF,
+                        textColor: blue3F9D,
                       ),
                       sizedBoxWT5,
-                      Container(
-                        height: height / 15,
-                        width: width / 5,
-                        decoration: BoxDecoration(
-                            color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text_Widget(
-                                text: "Inactive",
-                                fontSize: width / 138,
-                                fontweight: FontWeight.w500,
-                              ),
-                              // sizedBoxHT5,
-                              sizedBoxWT15,
-                              Text_Widget(
-                                // text: categoryProvider.notActiveCustomers.toString(),
-                                text: categoryProvider.counts != null
-                                    ? (categoryProvider.counts['INACTIVE']?.toString() ?? '0')
-                                    : '0',
-                                fontSize: width / 98,
-                                fontweight: FontWeight.w700,
-                                color: blue3F9D,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      // sizedBoxWT5,
-                      // Container(
-                      //   height: height / 15,
-                      //   width: width / 6.2,
-                      //   decoration: BoxDecoration(
-                      //       color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                      //   child: Padding(
-                      //     padding: const EdgeInsets.all(5),
-                      //     child: Row(
-                      //       mainAxisAlignment: MainAxisAlignment.start,
-                      //       crossAxisAlignment: CrossAxisAlignment.center,
-                      //       children: [
-                      //         Text_Widget(
-                      //           text: "Deactivated",
-                      //           fontSize: width / 138,
-                      //           fontweight: FontWeight.w500,
-                      //         ),
-                      //         // sizedBoxHT5,
-                      //         sizedBoxWT15,
-                      //         Text_Widget(
-                      //           text: categoryProvider.counts != null
-                      //               ? (categoryProvider.counts['DEACTIVATED']?.toString() ?? '0')
-                      //               : '0',
-                      //           // text: categoryProvider.deactivatedCustomers.toString(),
-                      //
-                      //           fontSize: width / 98,
-                      //           fontweight: FontWeight.w700,
-                      //           color: blue3F9D,
-                      //         ),
-                      //       ],
-                      //     ),
-                      //   ),
-                      // ),
-                      sizedBoxWT5,
-                      InkWell(
-                        onTap: () {
-                          // Get filtered customers and export to Excel
-                         List<CustomerDetails>  filteredCustomers = provider.getFilteredCustomers(provider.customerList);
-                          provider.exportCustomersToExcel(filteredCustomers);
-                        },
-                        child: Container(
-                          height: height / 15,
-                          width: width / 7.5,
-                          decoration: BoxDecoration(
-                            color: blue3F9D,
-                            borderRadius: BorderRadius.circular(28),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                blurRadius: 6,
-                                spreadRadius: -0.25,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                "assets/images/excel icon.png",
-                                scale: 4.5,
-                              ),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: "Download Excel",
-                                fontSize: width / 108,
-                                fontweight: wt500,
-                                color: Colors.white,
-                              ),
-                            ],
-                          ),
-                        ),
+                      buildCountBox(
+                        height: height ,
+                        width: width ,
+                        title: "Inactive",
+                        value: categoryProvider.customerCounts['INACTIVE']?.toString() ?? '0',
+                        backgroundColor: blueF3FF,
+                        textColor: blue3F9D,
                       ),
                     ],
                   );
-                }
+
+                  }
               ),
               sizedBoxHT8,
               Flexible(
                 fit: FlexFit.tight,
-                child: provider.isLoading?
+                child: provider.isLoadingCustomers?
                     const Center(
                       child: CircularProgressIndicator(
                         color: blue0DED,
                       ),
                     ):
-                provider.customerList.isEmpty
+                provider.filterCustomersReportList.isEmpty
                     ? const Center(child: Text("No customers found"))
                     // : _buildActiveCustomerTable(provider.getFilteredCustomers(provider.customerList), context),
-                    : _buildActiveCustomerTable(provider.customerList, context),
+                    : _buildActiveCustomerTable(provider.filterCustomersReportList, context),
               ),
-              const PaginationForActiveCustomerTaskWidget()
+              Consumer<CustomerCareWebMainProvider>(builder: (context, va, child) {
+                return Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: va.isLoadingCustomers
+                        ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        color: blue0DED,
+                        // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                      ),
+                    )
+                        : PaginationCustomerCareWidget());
+              }),
               // Container(
               //   padding: EdgeInsets.symmetric(vertical: 8.0),
               //   color: Colors.blueGrey[50],
@@ -1097,7 +946,7 @@ class ActiveCustomersScreen extends StatelessWidget {
 
   // Update the Consumer<MainProvider> part in the table:
   Widget _buildActiveCustomerTable(
-      List<CustomerDetails> customers, BuildContext context) {
+      List<CustomerReportModel> customers, BuildContext context) {
     final extraProvider = Provider.of<CustomerCareWebMainProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -1145,9 +994,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                     final customer = customers[index];
 
                     final formattedJoinedDate = customer.addedDate != null
-                        ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
-                            "${customer.addedDate!.month.toString().padLeft(2, '0')}/"
-                            "${customer.addedDate!.year}"
+                        ? customer.addedDate!
                         : "";
 
                     final formattedFollowUpDate = customer.followUpDate != null
@@ -1163,24 +1010,23 @@ class ActiveCustomersScreen extends StatelessWidget {
                         : "";
 
                     final List<String> rowData = [
-                      // (index + 1).toString(),
-                      customer.slNO.toString(),
+                      customer.serialNo.toString(),
                       customer.region,
-                      customer.routeNumber,
+                      customer.route,
                       customer.customerName,
                       customer.customerId,
                       formattedJoinedDate,
-                      customer.mobilenumber,
+                      customer.customerPhone,
                       customer.serviceDay,
                       // "Monday",
-                      customer.dsrBottleCount.toString(),
+                      customer.dsrBottles.toString(),
                       customer.location,
                       customer.buildingName,
                       customer.floor,
                       customer.roomNumber,
                       formattedEnquiryDate,
                       formattedFollowUpDate,
-                      customer.status,
+                      customer.customerStatus,
                     ];
 
                     return _buildTableRow(rowData,
@@ -1196,12 +1042,48 @@ class ActiveCustomersScreen extends StatelessWidget {
       ],
     );
   }
+  Widget buildCountBox({
+    required double height,
+    required double width,
+    required String title,
+    required String value,
+    Color backgroundColor = const Color(0xFFF3F9FF), // blueF3FF
+    Color textColor = const Color(0xFF3F9DFF), // blue3F9D
+  }) {
+    return Container(
+      height: height / 15,
+      width: width / 5,
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      padding: const EdgeInsets.all(5),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text_Widget(
+            text: title,
+            fontSize: width / 138,
+            fontweight: FontWeight.w500,
+          ),
+          SizedBox(width: width / 80), // replaces sizedBoxWT15
+          Text_Widget(
+            text: value,
+            fontSize: width / 98,
+            fontweight: FontWeight.w700,
+            color: textColor,
+          ),
+        ],
+      ),
+    );
+  }
 
   TableRow _buildTableRow(
     List<String> cells, {
     required bool isHeading,
     bool isOddRow = false,
-    CustomerDetails? customer,
+        CustomerReportModel? customer,
         required double width,
         required double height
   }) {
@@ -1262,6 +1144,64 @@ class ActiveCustomersScreen extends StatelessWidget {
           child: content,
         );
       }).toList(),
+    );
+  }
+}
+class PaginationCustomerCareWidget extends StatelessWidget {
+  const PaginationCustomerCareWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context, provider, child) {
+        return FirestorePaginationWidget(
+          totalDocCount: provider.customersDocCount,
+          pageSize: provider.customersPageSize,
+          currentPageIndex: provider.customersCurrentPageIndex,
+          isLoading: provider.isLoadingCustomers,
+          callType: '',
+          onPageSelected: (pageIndex, callType) {
+            provider.fetchCustomersReportAtPage(
+                pageIndex,
+                queryText: provider.searchCustomerCtrl.text,
+                toDate: provider.selectedToDate,
+                fromDate: provider.selectedFromDate,
+                regionQuery: provider.selectedCustomerRegion,
+                routeNumber: provider.selectedCustomerRoute,
+                statusQuery: provider.selectedStatusForFilterActiveCustomer
+            );
+          },
+          onPreviousPage: () {
+            provider.fetchCustomersReportAtPage(
+                provider.customersCurrentPageIndex - 1,
+                queryText: provider.searchCustomerCtrl.text,
+                toDate: provider.selectedToDate,
+                fromDate: provider.selectedFromDate,
+                regionQuery: provider.selectedCustomerRegion,
+                routeNumber: provider.selectedCustomerRoute,
+                statusQuery: provider.selectedStatusForFilterActiveCustomer
+
+            );
+          },
+          onNextPage: (callType) {
+            provider.fetchCustomersReportAtPage(
+                provider.customersCurrentPageIndex + 1,
+                queryText: provider.searchCustomerCtrl.text,
+                toDate: provider.selectedToDate,
+                fromDate: provider.selectedFromDate,
+                regionQuery: provider.selectedCustomerRegion,
+                routeNumber: provider.selectedCustomerRoute,
+                statusQuery: provider.selectedStatusForFilterActiveCustomer
+
+            );
+          },
+          selectedColor: const Color(0xFF3F9DFF),
+          unselectedColor: Colors.white,
+          borderColor: const Color(0xFF9B9B9B),
+          textColor: const Color(0xFF111111),
+          selectedTextColor: Colors.white,
+        );
+      },
     );
   }
 }
