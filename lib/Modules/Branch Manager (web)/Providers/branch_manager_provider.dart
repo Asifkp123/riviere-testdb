@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:month_picker_dialog/month_picker_dialog.dart';
+import 'package:pdf/pdf.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,9 +23,16 @@ import '../../Customer Care (Web)/modalClass/modals.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:universal_html/html.dart' as web_file;
 
+import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
+import '../../Finance Manager(Web)/model/modelClass.dart';
+import '../../Head Cashier/model/modelClass.dart';
 import '../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../Models/calss.dart';
 import '../views/CRM/Model/vacationCustomer_model.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:path_provider/path_provider.dart';
+import 'dart:typed_data';
+import 'package:universal_html/html.dart' as html;
 
 class BranchManagerProvider extends ChangeNotifier{
 
@@ -1910,9 +1918,44 @@ selectedRouteForVacationCustomer(String route){
   void resetAndFetchPendingTaskProvider() {
     print("cliked............");
     resetPendingFilters();
+    fetchRegionsForSettlement();
     fetchSettlements(isRefresh: true,);
     fetchTotalDocCount();
   }
+
+
+  /// region filtter ....
+
+  List<RegionModelForFc> regionsListForFM = [];
+  bool isRegionsLoading = false;
+  String selectedRegionTab = 'All';
+  void selectRegionTab(String tab) {
+    selectedRegionTab = tab;
+    notifyListeners();
+  }
+
+
+
+
+  Future<void> fetchRegionsForSettlement() async {
+    try {
+      isRegionsLoading = true;
+      notifyListeners();
+
+      QuerySnapshot snapshot = await db.collection('REGIONS').get();
+      regionsListForFM = snapshot.docs
+          .map((doc) => RegionModelForFc.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      isRegionsLoading = false;
+      notifyListeners();
+    } catch (e) {
+      isRegionsLoading = false;
+      print('Error fetching regions: $e');
+      notifyListeners();
+    }
+  }
+
   final TextEditingController searchController = TextEditingController();
 
   void resetPendingFilters() {
@@ -1959,8 +2002,12 @@ selectedRouteForVacationCustomer(String route){
       return CashierSettlement.fromMap(doc.data() as Map<String, dynamic>, doc.id);
     }).toList());
   }
-  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber,String? from}) async {
-    if (_isLoading && !isRefresh) return;
+  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber,String? from, String? regionId,}) async {
+    // if (_isLoading && !isRefresh) return;
+    if (_isLoading) {
+      print("Already loading, skipping...");
+      return;
+    }
     print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
 
     _isLoading = true;
@@ -2005,7 +2052,9 @@ selectedRouteForVacationCustomer(String route){
         userRegionId = prefs.getString('regionId');
       }
 
-      if (userRegionId != null && userRegionId.isNotEmpty) {
+      if (regionId != null && regionId.isNotEmpty) {
+        query = query.where('REGION_ID', isEqualTo: regionId);
+      } else if (userRegionId != null && userRegionId.isNotEmpty) {
         query = query.where('REGION_ID', isEqualTo: userRegionId);
       }
 
@@ -5424,7 +5473,7 @@ selectedRouteForVacationCustomer(String route){
   /// fetch storeOperators........
   List<StaffDetailsClass> storeOperators = [];
   List<StaffDetailsClass> filteredOperators = [];
-  Future<void> getAllStoreOperators() async {
+  Future<void> fetchStoreOperators() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffRegionId = prefs.getString('regionId');
@@ -5633,5 +5682,545 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
+
+
+    /// fetch head cashier...........
+
+    List<StaffDetailsClass> headCashierList = [];
+    String searchText = '';
+    bool isLoadingHead = false;
+    Future<void> fetchHeadCashiers() async {
+    print("Fetching head cashiers...");
+    try {
+      isLoadingHead = true;
+      notifyListeners();
+
+      headCashierList.clear();
+
+      final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: "Head Cashier")
+          .get();
+
+      print("Found ${staffSnapshot.docs.length} head cashiers");
+
+      for (var doc in staffSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        String addedDate = "";
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            Timestamp timestamp = data['ADDED_TIME'] as Timestamp;
+            addedDate = timestamp.toDate().toString();
+          } else {
+            addedDate = data['ADDED_TIME'].toString();
+          }
+        }
+
+        String vacationFrom = '';
+        String vacationTo = '';
+
+        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy')
+              .format((data['VACATION_FROM'] as Timestamp).toDate());
+        }
+
+        if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+          vacationTo = DateFormat('dd-MM-yyyy')
+              .format((data['VACATION_TO'] as Timestamp).toDate());
+        }
+
+        String staffLatitude = '';
+        if (data['STAFF_LATITUDE'] != null) {
+          if (data['STAFF_LATITUDE'] is String) {
+            staffLatitude = data['STAFF_LATITUDE'];
+          } else if (data['STAFF_LATITUDE'] is double) {
+            staffLatitude = data['STAFF_LATITUDE'].toString();
+          } else if (data['STAFF_LATITUDE'] is int) {
+            staffLatitude = data['STAFF_LATITUDE'].toString();
+          }
+        }
+
+        String staffLongitude = '';
+        if (data['STAFF_LONGITUDE'] != null) {
+          if (data['STAFF_LONGITUDE'] is String) {
+            staffLongitude = data['STAFF_LONGITUDE'];
+          } else if (data['STAFF_LONGITUDE'] is double) {
+            staffLongitude = data['STAFF_LONGITUDE'].toString();
+          } else if (data['STAFF_LONGITUDE'] is int) {
+            staffLongitude = data['STAFF_LONGITUDE'].toString();
+          }
+        }
+
+        dynamic creditLimit = 0;
+        if (data['CREDIT_LIMIT'] != null) {
+          if (data['CREDIT_LIMIT'] is int) {
+            creditLimit = data['CREDIT_LIMIT'];
+          } else if (data['CREDIT_LIMIT'] is double) {
+            creditLimit = data['CREDIT_LIMIT'].toInt();
+          } else if (data['CREDIT_LIMIT'] is String) {
+            creditLimit = int.tryParse(data['CREDIT_LIMIT']) ?? 0;
+          }
+        }
+
+        List<String> staffRoute = [];
+        if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'] is List) {
+          staffRoute = (data['STAFF_ROUTE'] as List)
+              .map((e) => e.toString())
+              .toList();
+        }
+
+        List<String> staffRouteId = [];
+        if (data['STAFF_ROUTE_ID'] != null && data['STAFF_ROUTE_ID'] is List) {
+          staffRouteId = (data['STAFF_ROUTE_ID'] as List)
+              .map((e) => e.toString())
+              .toList();
+        }
+
+        StaffDetailsClass staff = StaffDetailsClass(
+          data['TRANSFER_TO_ROUTE_NUMBER']?.toString() ?? '',
+          data['SECTION']?.toString() ?? '',
+          data['TRANSFER_TO_ROUTE_ID']?.toString() ?? '',
+          data['STAFF_JOB_ROLE']?.toString() ?? '',
+          data['STAFF_ID']?.toString() ?? '',
+          data['STAFF_REGION']?.toString() ?? '',
+          data['STAFF_REGION_ID']?.toString() ?? '',
+          data['STAFF_EMPLOYEE_ID']?.toString() ?? '',
+          data['STAFF_EMIRATES_ID']?.toString() ?? '',
+          data['STAFF_NAME']?.toString() ?? '',
+          data['STAFF_IMAGE']?.toString() ?? '',
+          data['STAFF_PHONE_NUMBER']?.toString() ?? '',
+          data['STAFF_WHATSAPP_NUMBER']?.toString() ?? '',
+          staffLatitude,
+          staffLongitude,
+          staffRoute,
+          staffRouteId,
+          data['ACTIVE_CUSTOMER']?.toString() ?? '',
+          '',
+          addedDate,
+          vacationFrom,
+          vacationTo,
+          isDeactivated: data['IS_DEACTIVATED'] == true,
+          creditLimit,
+        );
+
+        headCashierList.add(staff);
+        // print("Added Head Cashier: ${staff.staffName} (Region: ${staff.staffRegionId})");
+      }
+
+      isLoadingHead = false;
+      notifyListeners();
+
+      // print(Successfully loaded ${headCashierList.length} head cashiers");
+
+    } catch (e, stackTrace) {
+      isLoadingHead = false;
+      errorMessage = e.toString();
+      print(" Error fetching head cashiers: $e");
+      print("Stack trace: $stackTrace");
+      notifyListeners();
+    }
+  }
+
+
+    /// fetch closed amount....
+  List<HeadCashierData> cashierDataList = [];
+  double totalCashAmount = 0.0;
+  Future<void> fetchSettlementForCashier() async {
+    try {
+      DateTime now = DateTime.now();
+      DateTime firstDate = DateTime(now.year, now.month, now.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      final QuerySnapshot cashierSettlementDocs = await FirebaseFirestore.instance
+          .collection('CASHIER_SETTLEMENT')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      double totalCashForCashier = 0.0;
+      List<Map<String, dynamic>> transactions = [];
+
+      for (var doc in cashierSettlementDocs.docs) {
+        Map<String, dynamic> settlementData = doc.data() as Map<String, dynamic>;
+        double cashReceived = 0.0;
+
+        if (settlementData['CASH_RECEIVED'] != null) {
+          cashReceived = (settlementData['CASH_RECEIVED'] is int)
+              ? (settlementData['CASH_RECEIVED'] as int).toDouble()
+              : (settlementData['CASH_RECEIVED'] as double);
+        }
+
+        totalCashForCashier += cashReceived;
+
+        transactions.add({
+          'DOC_ID': settlementData['DOC_ID'] ?? '',
+          'DATE': settlementData['DATE'] ?? '',
+          'CASH_RECEIVED': cashReceived,
+          'CASHIER': settlementData['CASHIER'] ?? '',
+          'TOTAL_SALES_AMOUNT': settlementData['TOTAL_SALES_AMOUNT'] ?? 0.0,
+        });
+
+        print("🧾 Doc ${settlementData['DOC_ID'] ?? 'unknown'}: CASH_RECEIVED = $cashReceived");
+      }
+
+
+      totalCashAmount += totalCashForCashier;
+
+      HeadCashierData cashier = HeadCashierData(
+        cashierRegionId: "regionIdValue",
+        cashierId: "cashierId",
+        cashierName: "cashierName",
+        cashierPhone: "cashierPhone",
+        totalCashReceived: totalCashForCashier,
+        transactions: transactions,
+
+      );
+
+      cashierDataList.add(cashier);
+
+    } catch (e) {
+      print("Error fetching settlement data for headcasheir amount");
+    }
+  }
+
+
+  /// casheri dropdown............
+
+  String? _selectedStaffName;
+  String? get selectedStaffName => _selectedStaffName;
+
+
+  List<StaffDetailsClass> cashierList = [];
+  StaffDetailsClass? selectedCashier;
+  String? selectedCashierName;
+  String? selectedCashierId;
+  bool isLoadingCashiers = false;
+  bool isLoadingSettlement = false;
+  List<dynamic> settlementData = [];
+
+  Future<void> fetchAllCashiers(String regionId,) async {
+    try {
+      isLoadingCashiers = true;
+      notifyListeners();
+
+      cashierList.clear();
+
+      final QuerySnapshot cashierSnapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: "Cashier")
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .get();
+
+
+      for (var doc in cashierSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        String addedDate = "";
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            addedDate = (data['ADDED_TIME'] as Timestamp).toDate().toString();
+          } else {
+            addedDate = data['ADDED_TIME'].toString();
+          }
+        }
+        String staffLatitude = '';
+        if (data['STAFF_LATITUDE'] != null) {
+          staffLatitude = data['STAFF_LATITUDE'].toString();
+        }
+
+        String staffLongitude = '';
+        if (data['STAFF_LONGITUDE'] != null) {
+          staffLongitude = data['STAFF_LONGITUDE'].toString();
+        }
+
+        List<String> staffRoute = [];
+        if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'] is List) {
+          staffRoute = (data['STAFF_ROUTE'] as List)
+              .map((e) => e.toString())
+              .toList();
+        }
+
+        List<String> staffRouteId = [];
+        if (data['STAFF_ROUTE_ID'] != null && data['STAFF_ROUTE_ID'] is List) {
+          staffRouteId = (data['STAFF_ROUTE_ID'] as List)
+              .map((e) => e.toString())
+              .toList();
+        }
+
+        dynamic creditLimit = 0;
+        if (data['CREDIT_LIMIT'] != null) {
+          if (data['CREDIT_LIMIT'] is int) {
+            creditLimit = data['CREDIT_LIMIT'];
+          } else if (data['CREDIT_LIMIT'] is double) {
+            creditLimit = data['CREDIT_LIMIT'].toInt();
+          } else if (data['CREDIT_LIMIT'] is String) {
+            creditLimit = int.tryParse(data['CREDIT_LIMIT']) ?? 0;
+          }
+        }
+
+        StaffDetailsClass cashier = StaffDetailsClass(
+          data['TRANSFER_TO_ROUTE_NUMBER']?.toString() ?? '',
+          data['SECTION']?.toString() ?? '',
+          data['TRANSFER_TO_ROUTE_ID']?.toString() ?? '',
+          data['STAFF_JOB_ROLE']?.toString() ?? '',
+          data['STAFF_ID']?.toString() ?? '',
+          data['STAFF_REGION']?.toString() ?? '',
+          data['STAFF_REGION_ID']?.toString() ?? '',
+          data['STAFF_EMPLOYEE_ID']?.toString() ?? '',
+          data['STAFF_EMIRATES_ID']?.toString() ?? '',
+          data['STAFF_NAME']?.toString() ?? '',
+          data['STAFF_IMAGE']?.toString() ?? '',
+          data['STAFF_PHONE_NUMBER']?.toString() ?? '',
+          data['STAFF_WHATSAPP_NUMBER']?.toString() ?? '',
+          staffLatitude,
+          staffLongitude,
+          staffRoute,
+          staffRouteId,
+          data['ACTIVE_CUSTOMER']?.toString() ?? '',
+          '',
+          addedDate,
+          '',
+          '',
+          isDeactivated: data['IS_DEACTIVATED'] == true,
+          creditLimit,
+        );
+
+        cashierList.add(cashier);
+      }
+
+      cashierList.sort((a, b) => a.staffName.compareTo(b.staffName));
+
+      isLoadingCashiers = false;
+      notifyListeners();
+
+      print("Loaded ${cashierList.length} cashiers successfully");
+
+    } catch (e, stackTrace) {
+      isLoadingCashiers = false;
+      print("Error fetching cashiers: $e");
+      print("Stack trace: $stackTrace");
+      notifyListeners();
+    }
+  }
+
+  void setSelectedCashier(String cashierName, String cashierId,DateTime startDate, DateTime endDate,BuildContext context) {
+    final fm = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+    selectedCashierName = cashierName;
+    selectedCashierId = cashierId;
+    selectedCashier = cashierList.firstWhere(
+          (cashier) => cashier.staffId == cashierId,
+      orElse: () => cashierList.first,
+    );
+
+    print("Selected Cashier: $cashierName (ID: $cashierId)");
+    fm.fetchCashierSettlementDataForBmCash(cashierId,startDate,endDate);
+    notifyListeners();
+  }
+  void clearSelectedCashier() {
+    selectedCashierName = null;
+    selectedCashierId = null;
+    selectedCashier = null;
+    notifyListeners();
+  }
+
+  /// date filtter ....
+
+    DateTime? _selectedBMDate;
+  DateTime? get selectedBMDate => _selectedBMDate;
+  String displayBMDate = "Today";
+  DateTime? selectedDateForBM;
+
+  Future<void> selectDateForBranchManager(BuildContext context) async {
+    final fm = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedBMDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+
+    if (picked != null) {
+      _selectedBMDate = picked;
+      selectedDateForBM = picked;
+      displayBMDate = "${picked.day}/${picked.month}/${picked.year}";
+
+      notifyListeners();
+      if (selectedCashierId != null && selectedCashierId!.isNotEmpty) {
+        DateTime startDate = DateTime(picked.year, picked.month, picked.day);
+        DateTime endDate = DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
+
+        await fm.fetchCashierSettlementDataForBmCash(selectedCashierId!, startDate, endDate);
+      } else {
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              title: Text("Attention"),
+              content: Text("Please select a Cashier first"),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    _selectedBMDate = null;
+                    displayBMDate = "Today";
+                    notifyListeners();
+                  },
+                  child: Text("OK"),
+                )
+              ],
+            );
+          },
+        );
+      }
+    }
+  }
+
+  void clearSelectedBMDate() {
+    _selectedBMDate = null;
+    selectedDateForBM = null;
+    displayBMDate = "Today";
+    notifyListeners();
+  }
+
+
+  /// fetch route pending completed ...
+
+  int totalRouteCount = 0;
+  int completedCount = 0;
+  int pendingCount = 0;
+  int _completedSettlementCount = 0;
+  int _pendingSettlementCount = 0;
+  int get completedSettlementCount => _completedSettlementCount;
+  int get pendingSettlementCount => _pendingSettlementCount;
+  int settlementCount=0;
+  double _toDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is int) return value.toDouble();
+    if (value is double) return value;
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+  Future fetchHeadCashierRoutesByRegion(String regionId) async {
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_ID", isEqualTo:regionId)
+          .get();
+
+      totalRouteCount = querySnapshot.docs.length;
+      completedCount = 0;
+      pendingCount = 0;
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+
+        String routeNo = data["ROUTE_NO"] ?? "";
+        String region = data["REGION_NAME"] ?? "";
+        DateTime addedDate = data['ADDED_DATE'] is Timestamp
+            ? (data['ADDED_DATE'] as Timestamp).toDate()
+            : DateTime.now();
+
+        String salesmanName = '';
+        double creditAmount = 0;
+        String cashierName = '';
+        double cashReceived = 0;
+
+        final cashSnap = await db
+            .collection("CASHIER_SETTLEMENT")
+            .where("ROUTE_NUMBER", arrayContains: routeNo)
+            .get();
+
+        if (cashSnap.docs.isNotEmpty) {
+          final cashData = cashSnap.docs.first.data();
+          creditAmount = _toDouble(cashData["PENDING_AMOUNT"]);
+          cashReceived = _toDouble(cashData["CASH_RECEIVED"]);
+          salesmanName = cashData['STAFF_NAME'] ?? "";
+          cashierName = cashData['CASHIER'] ?? "";
+
+          if (creditAmount > 0) {
+            pendingCount++;
+          } else {
+            completedCount++;
+          }
+        } else {
+          pendingCount++;
+        }
+
+      }
+
+
+      print("Total: $totalRouteCount | Completed: $completedCount | Pending: $pendingCount");
+
+      selectedActivityRoute.value = null;
+      notifyListeners();
+    } catch (e) {
+      // print("Error fetching route details for region $region.toString(): $e");
+    }
+  }
+  Future<void> fetchSettlementCountForDate(DateTime startDate, DateTime endDate,String regionId)
+  async {
+    try {
+      final result = await fetchSettlementCountsByRegionAndDate(
+        startDate: startDate,
+        endDate: endDate,
+        regionId: regionId,
+      );
+
+      _completedSettlementCount = result['settlementCount']!;
+      _pendingSettlementCount = result['pendingSettlementCount']!;
+
+      print("Updated completedSettlementCount: $_completedSettlementCount");
+      print("Updated pendingSettlementCount: $_pendingSettlementCount");
+
+      notifyListeners();
+    } catch (e) {
+      print("Error in fetchSettlementCountForDate: $e");
+      _completedSettlementCount = 0;
+      _pendingSettlementCount = 0;
+      notifyListeners();
+    }
+  }
+  Future<Map<String, int>> fetchSettlementCountsByRegionAndDate({required DateTime startDate, required DateTime endDate, required String regionId,})
+  async {
+
+    if (regionId == null || regionId.isEmpty) {
+      return {'settlementCount': 0, 'pendingSettlementCount': 0};
+    }
+
+    try {
+      final querySnapshot = await db
+          .collection("CASHIER_SETTLEMENT")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          .get();
+      final uniqueRouteNumbers = <dynamic>{};
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+        final routeField = data['ROUTE_NUMBER'];
+        if (routeField != null) {
+          if (routeField is List) {
+            uniqueRouteNumbers.addAll(routeField);
+          } else {
+            uniqueRouteNumbers.add(routeField);
+          }
+        }
+      }
+
+      int settlementCount = uniqueRouteNumbers.length;
+      int pendingSettlementCount = totalRouteCount - settlementCount;
+      return {
+        'settlementCount': settlementCount,
+        'pendingSettlementCount': pendingSettlementCount,
+      };
+    } catch (e) {
+      print("Error fetching settlement counts for region $regionId: $e");
+      return {'settlementCount': 0, 'pendingSettlementCount': 0};
+    }
+  }
+
 
 }

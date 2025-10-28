@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../Admin(web)/models/adminModels.dart';
+
 class DashboardScreenProviderForBM with ChangeNotifier {
   final List<String> jobRoles = ['Job Role 1', 'Job Role 2', 'Job Role 3'];
   String _selectedJobRole = 'Job Role 1';
@@ -314,11 +316,13 @@ class DashboardScreenProviderForBM with ChangeNotifier {
     showHeadCashierTotalSalesScreen = true;
     notifyListeners();
   }
-
-  void showHeadCashierInfo() {
+  StaffDetailsClass? selectedStaff;
+  void showHeadCashierInfo(StaffDetailsClass staff,) {
+    selectedStaff = staff;
     showHeadCashierInfoScreen = true;
     notifyListeners();
   }
+
 
   void showPaymentHistory() {
     showPaymentHistoryScreen = true;
