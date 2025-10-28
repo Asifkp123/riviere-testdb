@@ -93,24 +93,51 @@ class OtherCallForCustomerCare extends StatelessWidget {
             Consumer<CustomerCareWebMainProvider>(
               builder: (context, value12, child) {
                 return value12.selectedOtherCallImage != null
-                    ? GestureDetector(
-                  onTap: () {
-                    value12.pickTicketImage(context,"othercall","",0);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    height: height /3,
-                    width: 500,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Image.memory(
-                      value12.selectedOtherCallImage!,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                )
+                    ? Stack(
+                      children: [
+                        GestureDetector(
+                                          onTap: () {
+                        value12.pickTicketImage(context,"othercall","",0);
+                                          },
+                                          child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        height: height /3,
+                        width: 500,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Image.memory(
+                          value12.selectedOtherCallImage!,
+                          fit: BoxFit.contain,
+                        ),
+                                          ),
+                                        ),
+
+                        Positioned(
+                          top: 4,
+                          right: 4,
+                          child: InkWell(
+                            onTap: () {
+                              value12.clearSelectedImage(); // <-- you need to implement this in your provider
+                            },
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.black54,
+                                shape: BoxShape.circle,
+                              ),
+                              padding: const EdgeInsets.all(4),
+                              child: const Icon(
+                                Icons.close,
+                                size: 18,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                      ],
+                    )
                     : InkWell(
                   onTap: () {
                     value12.pickTicketImage(context,"othercall","",0);

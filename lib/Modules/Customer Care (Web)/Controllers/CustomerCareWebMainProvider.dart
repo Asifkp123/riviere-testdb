@@ -374,6 +374,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedServiceImage = null;
     selectedReturnProductImage = null;
     selectedNewConnectionImage = null;
+    selectedOtherCallImage = null;
+
     notifyListeners();
   }
 
@@ -3488,6 +3490,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             customerData["CUSTOMER_CATEGORY"] ?? "";
         map["ADDED_BY_CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? "";
         map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? "";
+        map["ADDED_BY_CUSTOMER_PHONE"] = customerData["CUSTOMER_PHONE"] ?? "";
+        map["ADDED_BY_FLOOR_NUMBER"] = customerData["FLOOR"] ?? "";
+        map["ADDED_BY_ROOM_NUMBER"] = customerData["ROOM_NUMBER"] ?? "";
         map["ADDED_BY_DSR"] = customerData["DSR_BOTTLES"] ?? "";
         map['CALL_TYPE_STATUS'] = 'PENDING';
         map['DOC_ID'] = id;
@@ -9470,6 +9475,10 @@ print("currentSupplierController.text");
           map["DND_STATUS"]?.toString() ?? "-",
           map["CURRENT_SUPPLIER"]?.toString() ?? "-",
           map["ADDED_BY_DSR"] ??0,
+          map["NEW_CONNECTION_ADDED_BY"]?.toString() ??"-",
+          map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
+          map["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
+          map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
 
 
 

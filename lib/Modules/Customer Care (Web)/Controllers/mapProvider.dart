@@ -322,6 +322,12 @@ class MapProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
+  bool isDialogOpen = false;
+
+  void setDialogOpen(bool value) {
+    isDialogOpen = value;
+    notifyListeners();
+  }
   Future<void> searchLocation(String query) async {
     if (query.isEmpty || _isMapDisposed || !_isMapInitialized) {
       debugPrint('Search aborted: empty query, map disposed, or not initialized');

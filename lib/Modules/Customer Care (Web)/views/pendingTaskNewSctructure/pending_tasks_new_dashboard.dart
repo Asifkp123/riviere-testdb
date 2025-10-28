@@ -1155,19 +1155,27 @@ class StatusSummaryBar extends StatelessWidget {
         
       case 'Other':
         return {
-          'completed': 0, // No completed count available
+          'completed': provider.otherCall_CompletedCount,
           'attending': provider.otherCall_AttentingCount,
           'pending': provider.otherCall_PendingCount,
-          'total': provider.otherCall_AttentingCount + provider.otherCall_PendingCount,
+          'total': provider.otherCall_CompletedCount + provider.otherCall_AttentingCount + provider.otherCall_PendingCount,
 
         };
         
       case 'Cancelled Orders':
+        return {
+          'total': provider.cancelledOrders_TotalCount,
+          'completed': 0, // No completed status for cancelled orders
+          'attending': provider.cancelledOrders_AttendingCount,
+          'pending': provider.cancelledOrders_PendingCount,
+        };
+        
       case 'Rescheduled Orders':
         return {
-          'completed': 0,
-          'attending': 0,
-          'pending': 0,
+          'total': provider.rescheduledOrders_TotalCount,
+          'completed': 0, // No completed status for rescheduled orders
+          'attending': provider.rescheduledOrders_AttendingCount,
+          'pending': provider.rescheduledOrders_PendingCount,
         };
         
       case 'All':
@@ -1199,7 +1207,8 @@ class StatusSummaryBar extends StatelessWidget {
                        provider.callBack_ResolvedCount + 
                        provider.newCustomer_ActiveCount +
                        provider.locationShifted_VerifiedCount +
-                       provider.serviceRequest_ResolvedCount,
+                       provider.serviceRequest_ResolvedCount +
+                       provider.otherCall_CompletedCount,
                        // Removed returnProduct_CompletedCount - Return Product has no completed status
           'attending': provider.ticketRaised_AttendingCount + 
                        provider.callBack_AttendinglCount + 

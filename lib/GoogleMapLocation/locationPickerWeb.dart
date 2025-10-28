@@ -122,7 +122,7 @@ class DetailedMapWebScreen extends StatelessWidget {
                             side: const BorderSide(color: violet3F9D),
                           ),
                         ),
-                        onPressed: () => Navigator.pop(dialogContext),
+                        onPressed: () => Navigator.pop(context),
                         child: const Text(
                           'Cancel',
                           style: TextStyle(
@@ -146,8 +146,8 @@ class DetailedMapWebScreen extends StatelessWidget {
                         onPressed: () {
                           print("pickedAddress  second ${provider.address}");
 
-print("pickedLocation $initialLocation");
-print("pickedAddress $initialAddress ");
+                          print("pickedLocation $initialLocation");
+                          print("pickedAddress $initialAddress ");
                           // first return value before popping screens
                           onLocationPicked?.call(initialLocation, initialAddress);
 
@@ -181,129 +181,152 @@ print("pickedAddress $initialAddress ");
     return Consumer<MapProvider>(
       builder: (context, provider, child) {
         return Scaffold(
-          body: Stack(
+          backgroundColor: clFFFFFF,
+          body: Column(
             children: [
-              provider.isMapInitialized
-                  ? GoogleMap(
-                initialCameraPosition: provider.defaultPosition,
-                onMapCreated: (controller) {
-                  provider.setMapController(controller);
-                },
-                markers: provider.markers,
-                onTap: provider.updateSelectedLocation,
-                myLocationEnabled: true,
-                myLocationButtonEnabled: true,
-                zoomControlsEnabled: true,
-                mapToolbarEnabled: true,
-                compassEnabled: true,
-              )
-                  : const Center(
-                child: CircularProgressIndicator(),
-              ),
+              SizedBox(height: 10,),
+
               SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Row(
                     children: [
-                      Card(
-                        elevation: 4,
-                        color: Colors.white,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                          child: Row(
+                      Expanded(flex: 4,
+                        child: Card(
+                          elevation: 4,
+                          color: Colors.white,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                            child: Row(
                               children: [
-                              IconButton(
-                              onPressed: () {
-                        Navigator.of(context).pop();
-                        },
-                          icon: const Icon(
-                            Icons.arrow_back_ios,
-                            size: 18,
-                            color: Colors.black,
+                                IconButton(
+                                  onPressed: () {
+                                    Navigator.of(context).pop();
+                                  },
+                                  icon: const Icon(
+                                    Icons.arrow_back_ios,
+                                    size: 18,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                                Expanded(
+                                  child: TextField(
+                                    controller: provider.searchController,
+                                    decoration: const InputDecoration(
+                                      hintText: 'Search location',
+                                      border: InputBorder.none,
+                                      contentPadding: EdgeInsets .symmetric(horizontal: 16),
+                                    ),
+                                    onSubmitted: provider.searchLocation,
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.search),
+                                  onPressed: () {
+                                    provider.searchLocation(provider.searchController.text);
+                                  },
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        Expanded(
-                          child: TextField(
-                            controller: provider.searchController,
-                            decoration: const InputDecoration(
-                                hintText: 'Search location',
-                                border: InputBorder.none,
-                                contentPadding: EdgeInsets .symmetric(horizontal: 16),
-                          ),
-                          onSubmitted: provider.searchLocation,
                         ),
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.search),
-                        onPressed: () {
-                          provider.searchLocation(provider.searchController.text);
-                        },
+                      Expanded(
+                        flex: 1,
+                        child: Container(
+                          height: 50,
+                          decoration: BoxDecoration(
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.2),
+                                spreadRadius: 2,
+                                blurRadius: 5,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: ElevatedButton(
+                            onPressed: () => _showConfirmationDialog(context, provider),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: violet3F9D,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 10,horizontal: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              elevation: 0,
+                            ),
+                            child: const Text(
+                              'Pick This Location',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
+             SizedBox(height: 10,),
+              Expanded(
+                child: Stack(
+                  children: [
+                    provider.isMapInitialized
+                        ? Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                          child: ClipRRect(
+
+                            borderRadius: BorderRadius.circular(16),
+
+                            child: GoogleMap(
+                          initialCameraPosition: provider.defaultPosition,
+                          onMapCreated: (controller) {
+                                                    provider.setMapController(controller);
+                          },
+                          markers: provider.markers,
+                          onTap: provider.updateSelectedLocation,
+                          myLocationEnabled: true,
+                          myLocationButtonEnabled: true,
+                          zoomControlsEnabled: true,
+                          mapToolbarEnabled: true,
+                          compassEnabled: true,
+                                                ),
+                          ),
+                        )
+                        : const Center(
+                      child: CircularProgressIndicator(),
+                    ),
+
+
+                    if (provider.isLoading)
+                      Container(
+                        color: Colors.black.withOpacity(0.3),
+                        child: const Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                      ),
+                    Positioned(
+                      right: 16,
+                      bottom: provider.selectedLocation != null ? 120 : 16,
+                      child: FloatingActionButton(
+                        backgroundColor: violet3F9D,
+                        onPressed: provider.getCurrentLocation,
+                        child: const Icon(Icons.my_location, color: Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
-        ),
-        ),
-        Positioned(
-        bottom: 100,
-        left: 30,
-        right: 50,
-        child: Container(
-        height: 50,
-        decoration: BoxDecoration(
-        boxShadow: [
-        BoxShadow(
-        color: Colors.black.withOpacity(0.2),
-        spreadRadius: 2,
-        blurRadius: 5,
-        offset: const Offset(0, 2),
-        ),
-        ],
-        ),
-        child: ElevatedButton(
-        onPressed: () => _showConfirmationDialog(context, provider),
-        style: ElevatedButton.styleFrom(
-        backgroundColor: violet3F9D,
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        ),
-        elevation: 0,
-        ),
-        child: const Text(
-        'Pick This Location',
-        style: TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w500,
-        ),
-        ),
-        ),
-        ),
-        ),
-        if (provider.isLoading)
-        Container(
-        color: Colors.black.withOpacity(0.3),
-        child: const Center(
-        child: CircularProgressIndicator(),
-        ),
-        ),
-        Positioned(
-        right: 16,
-        bottom: provider.selectedLocation != null ? 120 : 16,
-        child: FloatingActionButton(
-        backgroundColor: violet3F9D,
-        onPressed: provider.getCurrentLocation,
-        child: const Icon(Icons.my_location, color: Colors.white),
-        ),
-        ),
-        ],
-        ),
         );
       },
     );
   }
 }
+
+
+
