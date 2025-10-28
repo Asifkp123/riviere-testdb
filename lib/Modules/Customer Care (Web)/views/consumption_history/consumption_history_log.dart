@@ -12,6 +12,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../modalClass/modals.dart';
+import '../../modalClass/Ticket.dart';
 
 class ConsumptionHistoryLog extends StatelessWidget {
   final String customerId;
@@ -462,6 +463,16 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                     }
                                                   }
 
+                                                  // Coupons
+                                                  if (activity.couponData != null && activity.couponData.isNotEmpty) {
+                                                    for (var coupon in activity.couponData) {
+                                                      productsList.add({
+                                                        'name': coupon.name,
+                                                        'quantity': coupon.quantity.toString(),
+                                                        'price': (coupon.quantity * coupon.price).toString(),
+                                                      });
+                                                    }
+                                                  }
 
                                                   // Pet Bottles
                                                   for (var product in tValue.petBottlesListNew) {
@@ -505,8 +516,8 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                     }
                                                   }
 
-                                                  // Calculate row height based on number of products
-                                                  int totalProductCount = activity.productModel.length + (filledProductsList.isNotEmpty ? 1 : 0);
+                                                  // Calculate row height based on number of products and coupons
+                                                  int totalProductCount = productsList.length + (filledProductsList.isNotEmpty ? 1 : 0);
                                                   double rowHeight = totalProductCount > 0 ? (totalProductCount * (height / 25)) : (height / 15);
 
                                                   // print("ioiuhjkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj $productsList");
@@ -530,31 +541,32 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           alignment: Alignment.centerLeft,
                                                           height: rowHeight,
                                                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                          child: activity.productModel.isNotEmpty
+                                                          child: (filledProductsList.isNotEmpty || productsList.isNotEmpty)
                                                               ? Column(
                                                             crossAxisAlignment: CrossAxisAlignment.start,
                                                             children: [
-                                                              filledProductsList.isNotEmpty?
-                                                              Padding(
-                                                                padding: EdgeInsets.symmetric(vertical: 2),
-                                                                child: Text(
-                                                                  filledProductsList['name'].toString(),
-                                                                  style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
-                                                                  overflow: TextOverflow.ellipsis,
+                                                              // Filled Five Gallon
+                                                              if(filledProductsList.isNotEmpty)
+                                                                Padding(
+                                                                  padding: EdgeInsets.symmetric(vertical: 2),
+                                                                  child: Text(
+                                                                    filledProductsList['name'].toString(),
+                                                                    style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                                    overflow: TextOverflow.ellipsis,
+                                                                  ),
                                                                 ),
-                                                              ):
-                                                               SizedBox(),
-                                                              ...activity.productModel.map((product) {
-                                                              return Padding(
-                                                                padding: EdgeInsets.symmetric(vertical: 2),
-                                                                child: Text(
-                                                                  product.productName.toString(),
-                                                                  style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
-                                                                  overflow: TextOverflow.ellipsis,
-                                                                ),
-                                                              );
-                                                            }).toList()
-                                                    ],
+                                                              // All Products from productsList (includes Accessories, Coupons, Pet Bottles, Five Gallon)
+                                                              ...productsList.map((item) {
+                                                                return Padding(
+                                                                  padding: EdgeInsets.symmetric(vertical: 2),
+                                                                  child: Text(
+                                                                    item['name'].toString(),
+                                                                    style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                                    overflow: TextOverflow.ellipsis,
+                                                                  ),
+                                                                );
+                                                              }).toList()
+                                                            ],
                                                           )
                                                               : Text(
                                                             "No Products",
@@ -573,31 +585,32 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           alignment: Alignment.centerLeft,
                                                           height: rowHeight,
                                                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                          child: activity.productModel.isNotEmpty
+                                                          child: (filledProductsList.isNotEmpty || productsList.isNotEmpty)
                                                               ? Column(
                                                             crossAxisAlignment: CrossAxisAlignment.start,
-                                                            children:
-                                                            [
-                                                              filledProductsList.isNotEmpty?
-                                                              Padding(
-                                                                padding: EdgeInsets.symmetric(vertical: 2),
-                                                                child: Text(
-                                                                  filledProductsList['quantity'],
-                                                                  style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
-                                                                  overflow: TextOverflow.ellipsis,
+                                                            children: [
+                                                              // Filled Five Gallon Quantity
+                                                              if(filledProductsList.isNotEmpty)
+                                                                Padding(
+                                                                  padding: EdgeInsets.symmetric(vertical: 2),
+                                                                  child: Text(
+                                                                    filledProductsList['quantity'],
+                                                                    style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                                    overflow: TextOverflow.ellipsis,
+                                                                  ),
                                                                 ),
-                                                              ):
-                                                              SizedBox(),
-                                                              ...activity.productModel.map((product) {
-                                                              return Padding(
-                                                                padding: EdgeInsets.symmetric(vertical: 2),
-                                                                child: Text(
-                                                                  product.quantity.toString(),
-                                                                  style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
-                                                                  textAlign: TextAlign.center,
-                                                                ),
-                                                              );
-                                                            }).toList(),]
+                                                              // All Quantities from productsList
+                                                              ...productsList.map((item) {
+                                                                return Padding(
+                                                                  padding: EdgeInsets.symmetric(vertical: 2),
+                                                                  child: Text(
+                                                                    item['quantity'].toString(),
+                                                                    style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                                    textAlign: TextAlign.center,
+                                                                  ),
+                                                                );
+                                                              }).toList(),
+                                                            ]
                                                           )
                                                               : Text(
                                                             "—",
@@ -620,32 +633,30 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           alignment: Alignment.centerLeft,
                                                           height: rowHeight,
                                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                          child: activity.productModel.isNotEmpty
+                                                          child: (filledProductsList.isNotEmpty || productsList.isNotEmpty)
                                                               ? Column(
                                                             crossAxisAlignment: CrossAxisAlignment.start,
                                                             children: [
-                                                              filledProductsList.isNotEmpty
-                                                                  ? Padding(
-                                                                padding: const EdgeInsets.symmetric(vertical: 2),
-                                                                child: Text(
-                                                                  filledProductsList['price'].toString(),
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w500,
-                                                                    fontSize: width / 135,
+                                                              // Filled Five Gallon Price
+                                                              if(filledProductsList.isNotEmpty)
+                                                                Padding(
+                                                                  padding: const EdgeInsets.symmetric(vertical: 2),
+                                                                  child: Text(
+                                                                    filledProductsList['price'].toString(),
+                                                                    style: GoogleFonts.poppins(
+                                                                      color: Colors.black,
+                                                                      fontWeight: FontWeight.w500,
+                                                                      fontSize: width / 135,
+                                                                    ),
+                                                                    overflow: TextOverflow.ellipsis,
                                                                   ),
-                                                                  overflow: TextOverflow.ellipsis,
                                                                 ),
-                                                              )
-                                                                  : const SizedBox(),
-                                                              ...activity.productModel.map((product) {
+                                                              // All Prices from productsList
+                                                              ...productsList.map((item) {
                                                                 return Padding(
                                                                   padding: const EdgeInsets.symmetric(vertical: 2),
                                                                   child: Text(
-                                                                    // ✅ Show 0.00 if productPlan is Facility
-                                                                    product.productPlan == 'Facility'
-                                                                        ? '0'
-                                                                        : '${(product.quantity * product.productPrice).toStringAsFixed(0)}',
+                                                                    item['price'].toString(),
                                                                     style: GoogleFonts.poppins(
                                                                       color: Colors.black,
                                                                       fontWeight: FontWeight.w500,

@@ -550,7 +550,7 @@ class TopHeader extends StatelessWidget {
                             ),
                           );
                         }).toList(),
-                        value: carePro.selectedWeek,
+                        value: carePro.selectedWeek ?? "Select Week",
                         onChanged: (value) {
                           carePro.selectCusWeekDate(value);
                           carePro.weekClear();
@@ -565,7 +565,7 @@ class TopHeader extends StatelessWidget {
                               child: Text(
                                 item,
                                 style: GoogleFonts.poppins(
-                                  color: carePro.selectedWeek == "Select Week" ? const Color(0xFF545454) : Colors.black,
+                                  color: (carePro.selectedWeek == null || carePro.selectedWeek == "Select Week") ? const Color(0xFF545454) : Colors.black,
                                   fontWeight: FontWeight.w500,
                                   fontSize: width / 125,
                                 ),

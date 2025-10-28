@@ -18,6 +18,7 @@ class ConsumptionModel {
   final String totalAmount;
   final int saledCount;
   List<SelectedProduct> productModel;
+  List<CouponData> couponData;
 
   ConsumptionModel({
     required this.filledFiveGallonCount,
@@ -30,6 +31,7 @@ class ConsumptionModel {
     required this.totalAmount,
     required this.saledCount,
     required this.productModel,
+    required this.couponData,
   });
 
   @override
@@ -44,7 +46,62 @@ class ConsumptionModel {
         'time: $time, '
         'totalAmount: $totalAmount, '
         'saledCount: $saledCount, '
-        'productModelFormat1111111: $productModel'
+        'productModelFormat1111111: $productModel, '
+        'couponData: $couponData'
+        ')';
+  }
+}
+
+class CouponData {
+  final String couponId;
+  final String name;
+  final String imageUrl;
+  final num price;
+  final num offerPrice;
+  final num numberOfBottles;
+  final num offer;
+  final int quantity;
+  final String productId;
+  final String region;
+  final String symbol;
+
+  CouponData({
+    required this.couponId,
+    required this.name,
+    required this.imageUrl,
+    required this.price,
+    required this.offerPrice,
+    required this.numberOfBottles,
+    required this.offer,
+    required this.quantity,
+    required this.productId,
+    required this.region,
+    required this.symbol,
+  });
+
+  factory CouponData.fromMap(String couponId, Map<String, dynamic> data) {
+    return CouponData(
+      couponId: couponId,
+      name: data['NAME']?.toString() ?? '',
+      imageUrl: data['IMAGE_URL']?.toString() ?? '',
+      price: data['PRICE'] ?? 0,
+      offerPrice: data['OFFER_PRICE'] ?? 0,
+      numberOfBottles: data['NUMBER_OF_BOTTLES'] ?? 0,
+      offer: data['OFFER'] ?? 0,
+      quantity: data['QUANTITY'] ?? 0,
+      productId: data['PRODUCT_ID']?.toString() ?? '',
+      region: data['REGION']?.toString() ?? '',
+      symbol: data['SYMBOL']?.toString() ?? 'AED',
+    );
+  }
+
+  @override
+  String toString() {
+    return 'CouponData('
+        'couponId: $couponId, '
+        'name: $name, '
+        'price: $price, '
+        'quantity: $quantity'
         ')';
   }
 }
