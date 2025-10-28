@@ -694,10 +694,13 @@ else if( type=="On Vacation"){
       // Normal call type queries
       final futures = callTypes.map((type) {
         if(type== "PHONEORDER") {
-          return FirebaseFirestore.instance
+          return
+
+
+            FirebaseFirestore.instance
               .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .where("CALL_TYPE", isEqualTo: type)
-          .where("PHONE_ORDER_STATUS", isNotEqualTo: 'CANCELLED')
+                .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+                .where("PHONE_ORDER_STATUS", whereNotIn: ["CANCELLED", "Rescheduled"])
               .get();
         }
         else{
@@ -787,7 +790,7 @@ else if( type=="On Vacation"){
     }
   }
 
-  int getCountForCallType(String type) => callTypeCounts[type] ?? 0;
+    int getCountForCallType(String type) => callTypeCounts[type] ?? 0;
   
   int getCancelledAndRescheduledCount() => callTypeCounts['Cancelled & Rescheduled Phone Orders'] ?? 0;
 
@@ -804,6 +807,8 @@ else if( type=="On Vacation"){
         fetchAllPendingOtherCallCount(),
         fetchAllPendingReturnProductCount(),
         fetchAllPendingNewConnectionCount(),
+        fetchCancelledOrdersStatusCounts(),
+        fetchRescheduledOrdersStatusCounts(),
       ]);
       print("All status counts fetched successfully");
     } catch (e) {
@@ -1068,7 +1073,10 @@ else if( type=="On Vacation"){
       else   if( callType == "PHONEORDER") {
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .where("CALL_TYPE", isEqualTo: "PHONEORDER").where("PHONE_ORDER_STATUS",isNotEqualTo: "CANCELLED");
+            .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+            .where("PHONE_ORDER_STATUS", whereNotIn: ["CANCELLED", "Rescheduled"]);
+
+
       }
       else   if( callType == "ALL" || callType =="All") {
         baseQuery = db
@@ -2623,6 +2631,10 @@ print("pro.selectedComplaintType");
         map["DND_STATUS"]?.toString() ?? "-",
         map["CURRENT_SUPPLIER"]?.toString() ?? "-",
         map["ADDED_BY_DSR"] ??0,
+        map["NEW_CONNECTION_ADDED_BY"]?.toString() ??"-",
+        map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
+        map["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
+        map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
 
 
 
@@ -3941,18 +3953,19 @@ finish(context);
     task.calledStatus = newStatus;
     if (newStatus == "Attending") {
       task.attentingBy = userName;
-      // task.attendedById = userID;
-      // task.attendedDate = dateFormatter.format(now);
-      // task.attendedTime = timeFormatter.format(now);
       task.calledBy = "";
+      task.calledDate = "";
+      task.calledTime = "";
     } else if (newStatus == "Pending") {
       task.calledBy = "";
       task.attentingBy = "";
       task.calledDate = "";
       task.calledTime = "";
-      // task.attendedById = "";
-      // task.attendedDate = "";
-      // task.attendedTime = "";
+    } else if (newStatus == "Completed") {
+      task.calledBy = userName;
+      task.calledDate = dateFormatter.format(now);
+      task.calledTime = timeFormatter.format(now);
+      task.attentingBy = "";
     }
 
     notifyListeners(); // Notify UI of local changes
@@ -3979,6 +3992,17 @@ finish(context);
         "CALLED_BY_ID": null,
         "CALLED_DATE": null,
         "CALLED_TIME": null,
+        "ATTENDED_BY": null,
+        "ATTENDED_BY_ID": null,
+        "ATTENDED_DATE": null,
+        "ATTENDED_TIME": null,
+      });
+    } else if (newStatus == "Completed") {
+      ticketData.addAll({
+        "CALLED_BY": userName,
+        "CALLED_BY_ID": userID,
+        "CALLED_DATE": dateFormatter.format(now),
+        "CALLED_TIME": timeFormatter.format(now),
         "ATTENDED_BY": null,
         "ATTENDED_BY_ID": null,
         "ATTENDED_DATE": null,
@@ -4277,15 +4301,14 @@ finish(context);
       );
     }
   }
-  Future<void> changeCallingStatusCancelledOrder(String currentStatus, String docId) async {
+  Future<void> changeCallingStatusCancelledOrder(String newStatus, String docId) async {
     // Retrieve forwarded user details from SharedPreferences
     final prefs = await SharedPreferences.getInstance();
     String calledByID = prefs.getString('id') ?? 'Unknown';
     String calledBYName = prefs.getString('user_name') ?? 'Unknown';
     String designationID = prefs.getString('Designation_id') ?? 'Unknown';
 
-    print("Doc ID: $docId");
-    final newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
+    print("Doc ID: $docId, New Status: $newStatus");
 
     // Define date and time formatters
     final dateFormatter = DateFormat('yyyy-MM-dd'); // e.g., 2025-04-14
@@ -4300,8 +4323,23 @@ finish(context);
     String? tempCalledDate;
     String? tempCalledTime;
     String? tempCalledComplaintBrief;
+    String? tempAttendingBy;
 
-    if (newStatus == "Completed") {
+    if (newStatus == "Attending") {
+      // Set fields when status is Attending
+      ticketData["COMPLETED_BY_ID"] = calledByID;
+      ticketData["COMPLETED_BY_NAME"] = calledBYName;
+      // Clear called fields
+      ticketData["CALLED_BY"] = FieldValue.delete();
+      ticketData["CALLED_BY_ID"] = FieldValue.delete();
+      ticketData["CALLED_TIME"] = FieldValue.delete();
+      ticketData["CALLED_DATE"] = FieldValue.delete();
+      tempAttendingBy = calledBYName;
+      tempCalledBy = "";
+      tempCalledDate = "";
+      tempCalledTime = "";
+      tempCalledComplaintBrief = "";
+    } else if (newStatus == "Completed") {
       // Set fields when status is Completed
       ticketData["CALLED_BY"] = calledBYName;
       ticketData["CALLED_BY_ID"] = calledByID;
@@ -4311,17 +4349,21 @@ finish(context);
       tempCalledBy = calledBYName;
       tempCalledDate = dateFormatter.format(DateTime.now().toLocal());
       tempCalledTime = timeFormatter.format(DateTime.now().toLocal());
-      tempCalledComplaintBrief =cancelledAlertCT.text;
+      tempCalledComplaintBrief = cancelledAlertCT.text;
+      tempAttendingBy = "";
     } else {
       // Clear fields when status is Pending
-      ticketData["CALLED_BY"] = null;
-      ticketData["CALLED_BY_ID"] = null;
-      ticketData["CALLED_TIME"] = null;
-      ticketData["CALLED_DATE"] = null;
+      ticketData["CALLED_BY"] = FieldValue.delete();
+      ticketData["CALLED_BY_ID"] = FieldValue.delete();
+      ticketData["CALLED_TIME"] = FieldValue.delete();
+      ticketData["CALLED_DATE"] = FieldValue.delete();
+      ticketData["COMPLETED_BY_ID"] = FieldValue.delete();
+      ticketData["COMPLETED_BY_NAME"] = FieldValue.delete();
       tempCalledBy = "";
       tempCalledDate = "";
       tempCalledTime = "";
       tempCalledComplaintBrief = "";
+      tempAttendingBy = "";
     }
 
     // Update local state first
@@ -4333,6 +4375,7 @@ finish(context);
       pendingTaskList[taskIndex].calledDate = tempCalledDate;
       pendingTaskList[taskIndex].calledTime = tempCalledTime;
       pendingTaskList[taskIndex].complaintBrief = tempCalledComplaintBrief;
+      pendingTaskList[taskIndex].attentingBy = tempAttendingBy ?? "";
       notifyListeners(); // Update UI immediately
     } else {
       print("Task with ID $docId not found in current pendingTaskList");
@@ -4341,24 +4384,25 @@ finish(context);
 
     // Update Firestore in the background
     try {
-       Future.wait([
-        db.collection("CANCELLED_ORDER").doc(docId).set(ticketData, SetOptions(merge: true)),
-        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
+      await Future.wait([
         db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+      ]);
+      print("Status successfully updated in Firestore for docId: $docId");
+      
+      // Refresh counts after successful update
+      await Future.wait([
+        fetchCancelledOrdersStatusCounts(),
+        fetchRescheduledOrdersStatusCounts(),
+        getPendingTasksHeaderCount(),
       ]);
     } catch (error) {
       print("Failed to update status in Firestore: $error");
-      // Optionally revert local state or notify user
+      // Revert local state on error
       if (taskIndex != -1) {
-        pendingTaskList[taskIndex].calledStatus = currentStatus; // Revert to original status
-        pendingTaskList[taskIndex].calledBy = currentStatus == "Completed" ? calledBYName : "";
-        pendingTaskList[taskIndex].calledDate = currentStatus == "Completed" ? dateFormatter.format(DateTime.now().toLocal()) : "";
-        pendingTaskList[taskIndex].calledTime = currentStatus == "Completed" ? timeFormatter.format(DateTime.now().toLocal()) : "";
-        pendingTaskList[taskIndex].complaintBrief = currentStatus == "Completed" ? cancelledAlertCT.text : "";
-        notifyListeners(); // Update UI to reflect reversion
+        // We don't have the original status here, so just notify listeners
+        // The optimistic update might show wrong status briefly
+        notifyListeners();
       }
-      // Optionally show an error to the user (e.g., via a SnackBar)
-      // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update status: $error")));
     }
   }
 
@@ -4416,7 +4460,7 @@ finish(context);
               const SizedBox(height: 20),
               ElevatedButton(
                 onPressed: () {
-                  changeCallingStatusCancelledOrder(currentStatus, docId); // Assume id exists in task
+                  changeCallingStatusCancelledOrder("Completed", docId); // Mark as completed
                   Navigator.of(context).pop();
                 },
                 style: ElevatedButton.styleFrom(
@@ -4615,11 +4659,22 @@ finish(context);
   ///Pending task othercall counts
   int otherCall_PendingCount = 0;
   int otherCall_AttentingCount = 0;
+  int otherCall_CompletedCount = 0;
 
   ///Pending task return counts
   int returnProduct_PendingCount = 0;
   int returnProduct_AttentingCount = 0;
   int returnProduct_CompletedCount = 0;
+
+  ///Pending task cancelled orders counts
+  int cancelledOrders_PendingCount = 0;
+  int cancelledOrders_AttendingCount = 0;
+  int cancelledOrders_TotalCount = 0;
+
+  ///Pending task rescheduled orders counts
+  int rescheduledOrders_PendingCount = 0;
+  int rescheduledOrders_AttendingCount = 0;
+  int rescheduledOrders_TotalCount = 0;
 
   final assignTypes = [
     'MARK VACATION',       // → onVacationCount
@@ -4830,6 +4885,7 @@ print("serviceRequest_AttendingCount");
   Future<void> fetchAllPendingOtherCallCount() async {
     otherCall_AttentingCount = 0;
     otherCall_PendingCount = 0;
+    otherCall_CompletedCount = 0;
 
     final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
@@ -4844,10 +4900,16 @@ print("serviceRequest_AttendingCount");
           .where("CALLED_STATUS", isEqualTo: 'Attending')
           .count()
           .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
+          .where("CALLED_STATUS", isEqualTo: 'Completed')
+          .count()
+          .get(),
     ]);
 
     otherCall_PendingCount = results[0].count??0;
     otherCall_AttentingCount = results[1].count??0;
+    otherCall_CompletedCount = results[2].count??0;
 
     notifyListeners();
   }
@@ -4908,6 +4970,80 @@ print("serviceRequest_AttendingCount");
 
      newConnection_PendingCount = results[0].count??0;
      newConnection_AttentingCount = results[1].count??0;
+
+    notifyListeners();
+  }
+
+  Future<void> fetchCancelledOrdersStatusCounts() async {
+    cancelledOrders_PendingCount = 0;
+    cancelledOrders_AttendingCount = 0;
+    cancelledOrders_TotalCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
+          .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
+          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
+          .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
+          .where("CALLED_STATUS", isEqualTo: 'Attending')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
+          .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
+          .count()
+          .get(),
+    ]);
+
+    cancelledOrders_PendingCount = results[0].count ?? 0;
+    cancelledOrders_AttendingCount = results[1].count ?? 0;
+    cancelledOrders_TotalCount = results[2].count ?? 0;
+
+    notifyListeners();
+  }
+
+  Future<void> fetchRescheduledOrdersStatusCounts() async {
+    rescheduledOrders_PendingCount = 0;
+    rescheduledOrders_AttendingCount = 0;
+    rescheduledOrders_TotalCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+          .where("RESCHEDULED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
+          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+          .where("RESCHEDULED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
+          .where("CALLED_STATUS", isEqualTo: 'Attending')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+          .where("RESCHEDULED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
+          .count()
+          .get(),
+    ]);
+
+    rescheduledOrders_PendingCount = results[0].count ?? 0;
+    rescheduledOrders_AttendingCount = results[1].count ?? 0;
+    rescheduledOrders_TotalCount = results[2].count ?? 0;
 
     notifyListeners();
   }

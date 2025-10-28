@@ -55,75 +55,99 @@ class PendingTaskProviderNew extends ChangeNotifier {
       'label': 'Tickets Raised',
       'Image': 'assets/icons/ticketRaiseBlackColor.png',
       'tab': 'TICKET',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
         carePro.fetchActivityRegions();
         carePro.fetchTicketCounts();
-        pendingPro.fetchInitalPendingTasks("TICKET", context);
+        await Future.wait([
+          pendingPro.fetchInitalPendingTasks("TICKET", context),
+          pendingPro.fetchAllPendingTaskTicketRaisedCount(),
+        ]);
       },
     },
     {
       'label': 'Phone Orders',
       'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
       'tab': 'PHONEORDER',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
         // carePro.fetchActivityRegions();
-        pendingPro.fetchInitalPendingTasks("PHONEORDER", context);
+        await Future.wait([
+          pendingPro.fetchInitalPendingTasks("PHONEORDER", context),
+          pendingPro.fetchAllPendingTaskPhoneOrderCount(),
+        ]);
       },
     },
     {
       'label': 'Location Shifted',
       'Image': 'assets/icons/locationShiftedBlbColor.jpg',
       'tab': 'SHIFT_LOCATION',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
         carePro.fetchActivityRegions();
-        pendingPro.fetchInitalPendingTasks("SHIFT_LOCATION", context);
+        await Future.wait([
+          pendingPro.fetchInitalPendingTasks("SHIFT_LOCATION", context),
+          pendingPro.fetchAllPendingTaskLocationShiftedCount(),
+        ]);
       },
     },
     {
       'label': 'Other',
       'Image': 'assets/icons/otherIconBlkColor.png',
       'tab': 'OTHERCALL',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
         carePro.fetchActivityRegions();
-        pendingPro.fetchInitalPendingTasks("OTHERCALL", context);
+        await Future.wait([
+          pendingPro.fetchInitalPendingTasks("OTHERCALL", context),
+          pendingPro.fetchAllPendingOtherCallCount(),
+        ]);
       },
     },
     {
       'label': 'New Customer',
       'Image': 'assets/icons/newCusBlkColor.jpg',
       'tab': 'NEW CUSTOMER',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
         carePro.fetchActivityRegions();
         carePro.fetchAllActivitiesNewCustomerCount();
-        pendingPro.fetchInitalPendingTasks("NEW CUSTOMER", context);
+        await Future.wait([
+          pendingPro.fetchInitalPendingTasks("NEW CUSTOMER", context),
+          pendingPro.fetchAllPendingTaskNewCustomerCount(),
+        ]);
       },
     },
     {
       'label': 'Return Product',
       'Image': 'assets/icons/newCusBlkColor.jpg',
       'tab': 'PRODUCT RETURN',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
         carePro.fetchActivityRegions();
-        pendingPro.fetchInitalPendingTasks("PRODUCT RETURN", context);
+        await Future.wait([
+          pendingPro.fetchInitalPendingTasks("PRODUCT RETURN", context),
+          pendingPro.fetchAllPendingReturnProductCount(),
+        ]);
       },
     },
     {
       'label': 'Service Request',
       'Image':'assets/icons/serviceBlKcOLORIcons.jpg',
       'tab': 'SERVICE_REQUEST',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
         carePro.fetchActivityRegions();
         carePro.fetchAllActivitiesServiceRequestCount();
-        pendingPro.fetchInitalPendingTasks("SERVICE_REQUEST", context);
+        await Future.wait([
+          pendingPro.fetchInitalPendingTasks("SERVICE_REQUEST", context),
+          pendingPro.fetchAllPendingServiceRequestCount(),
+        ]);
       },
     },
     {
       'label': 'New Connection',
       'Image': 'assets/icons/newCustomerBlkColor.png',
       'tab': 'NEW_CONNECTION',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) {
+      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
         carePro.fetchActivityRegions();
-        pendingPro.fetchInitalPendingTasks("NEW_CONNECTION", context);
+        await Future.wait([
+          pendingPro.fetchInitalPendingTasks("NEW_CONNECTION", context),
+          pendingPro.fetchAllPendingNewConnectionCount(),
+        ]);
       },
     },
   ];
@@ -193,28 +217,40 @@ class PendingTaskProviderNew extends ChangeNotifier {
         print('Processing All category - fetching all tasks');
         pendingPro.selectedCallTypeNotifier.value = 'ALL';
         print('Set selectedCallTypeNotifier to: ${pendingPro.selectedCallTypeNotifier.value}');
-        await pendingPro.fetchInitalPendingTasks("ALL", context);
+        await Future.wait([
+          pendingPro.fetchInitalPendingTasks("ALL", context),
+          pendingPro.fetchAllStatusCounts(),
+        ]);
         print('Fetch action executed for All categories');
         return;
       }
 
       if (category == 'Call Back') {
         pendingPro.selectedCallTypeNotifier.value = 'CALL_BACK';
-        await pendingPro.fetchInitalPendingTasks("CALL_BACK", context);
+        await Future.wait([
+          pendingPro.fetchInitalPendingTasks("CALL_BACK", context),
+          pendingPro.fetchAllPendingCallBackCount(),
+        ]);
         print('Fetch action executed for Call Back');
         return;
       }
 
       if (category == 'Cancelled Orders') {
         pendingPro.selectedCallTypeNotifier.value = 'Cancelled';
-        await pendingPro.fetchInitalPendingTasks("Cancelled", context);
+        await Future.wait([
+          pendingPro.fetchInitalPendingTasks("Cancelled", context),
+          pendingPro.fetchCancelledOrdersStatusCounts(),
+        ]);
         print('Fetch action executed for Cancelled Orders');
         return;
       }
 
       if (category == 'Rescheduled Orders') {
         pendingPro.selectedCallTypeNotifier.value = 'Rescheduled';
-        await pendingPro.fetchInitalPendingTasks("Rescheduled", context);
+        await Future.wait([
+          pendingPro.fetchInitalPendingTasks("Rescheduled", context),
+          pendingPro.fetchRescheduledOrdersStatusCounts(),
+        ]);
         print('Fetch action executed for Rescheduled Orders');
         return;
       }
@@ -617,6 +653,11 @@ class PendingTaskProviderNew extends ChangeNotifier {
         await pendingTasksProvider.changeCallingStatus(newStatus, docId);
         break;
       case 'CANCELLED_ORDER':
+      case 'CANCELLED':
+        await pendingTasksProvider.changeCallingStatusCancelledOrder(newStatus, docId);
+        break;
+      case 'RESCHEDULED_ORDER':
+      case 'RESCHEDULED':
         await pendingTasksProvider.changeCallingStatusCancelledOrder(newStatus, docId);
         break;
       case 'MARK VACATION':
@@ -661,6 +702,14 @@ class PendingTaskProviderNew extends ChangeNotifier {
           case 'NEW_CONNECTION':
             await pendingTasksProvider.fetchAllPendingNewConnectionCount();
             break;
+          case 'CANCELLED':
+          case 'CANCELLED_ORDER':
+            await pendingTasksProvider.fetchCancelledOrdersStatusCounts();
+            break;
+          case 'RESCHEDULED':
+          case 'RESCHEDULED_ORDER':
+            await pendingTasksProvider.fetchRescheduledOrdersStatusCounts();
+            break;
         }
         await pendingTasksProvider.getPendingTasksHeaderCount();
       } catch (e) {
@@ -682,11 +731,10 @@ class PendingTaskProviderNew extends ChangeNotifier {
       itemBuilder: (context) {
         List<PopupMenuEntry<String>> items = [];
         
-        // For most call types, only show Pending and Attending options
+        // Separate Phone Orders, Location Shifted, Product Return, Service Request, New Customer from OTHERCALL
         if (callType.toUpperCase() == 'PHONEORDER' || 
             callType.toUpperCase() == 'SHIFT_LOCATION' || 
             callType.toUpperCase() == 'PRODUCT RETURN' ||
-            callType.toUpperCase() == 'OTHERCALL' ||
             callType.toUpperCase() == 'NEW_CUSTOMER' ||
             callType.toUpperCase() == 'SERVICE_REQUEST' ||
             callType.toUpperCase() == 'NEW_CONNECTION') {
@@ -720,7 +768,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
             );
           }
         } else {
-          // For other call types, show all three options
+          // For TICKET, OTHERCALL, and other call types, show all three options including Completed
           if (currentStatus.toLowerCase() != 'pending') {
             items.add(
               PopupMenuItem(
@@ -728,7 +776,6 @@ class PendingTaskProviderNew extends ChangeNotifier {
                 child: Row(
                   children: [
                     Image(image: AssetImage("assets/pending_icon.png",),height: 15,width: 15,),
-
                     const SizedBox(width: 8),
                     Text('Mark as Pending'),
                   ],
