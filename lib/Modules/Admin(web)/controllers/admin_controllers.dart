@@ -12521,23 +12521,26 @@ bool productLoading=false;
 
       return staffSnapshot.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
-
         final base64String = data['STAFF_IMAGE_BASE64'];
         final hasBase64 = base64String != null && base64String.isNotEmpty;
 
         return {
           'id': doc.id,
+          'staffId': data['STAFF_ID'] ?? '',
           'name': data['STAFF_NAME'] ?? '',
           'phone': data['STAFF_PHONE_NUMBER'] ?? '',
           'whatsapp': data['STAFF_WHATSAPP_NUMBER'] ?? '',
           'routes': List<String>.from(data['STAFF_ROUTE'] ?? []),
+          'routeIds': List<String>.from(data['STAFF_ROUTE_ID'] ?? []),
           'empid': data['STAFF_EMPLOYEE_ID'] ?? '',
           'image': data['STAFF_IMAGE'] ?? '',
           'imageBytes': hasBase64 ? base64Decode(base64String) : null,
-          'jobRole':data['STAFF_JOB_ROLE']??"",
-           'region_id':data['STAFF_REGION_ID']??"",
-          'regionName':data['STAFF_REGION']??"",
-          'emaratedID':data['STAFF_EMIRATES_ID']??"",
+          'jobRole': data['STAFF_JOB_ROLE'] ?? '',
+          'region_id': data['STAFF_REGION_ID'] ?? '',
+          'regionName': data['STAFF_REGION'] ?? '',
+          'emaratedID': data['STAFF_EMIRATES_ID'] ?? '',
+          'creditLimit': (data['CREDIT_LIMIT'] ?? 0).toDouble(),
+          'section': data['SECTION'] ?? '',
         };
       }).toList();
     } catch (e, stackTrace) {
@@ -15365,133 +15368,8 @@ String _searchQuery='';
 
   TextEditingController dsrbottlecontroller = TextEditingController();
 
-  Future<void> fetchCustomersReport() async {
-    print("Loading customer report...");
 
-    try {
-      loadingCustomersOn();
-      customersReportList.clear();
-      filterCustomersReportList.clear();
 
-      final db = FirebaseFirestore.instance;
-
-      // 1. Fetch all bills once
-      final allBillsSnapshot = await db.collection("BILLS").get();
-      final allBills = allBillsSnapshot.docs
-          .map((doc) => doc.data() as Map<String, dynamic>)
-          .toList();
-
-      // 2. Group bills by customer ID
-      final Map<String, List<Map<String, dynamic>>> groupedBills = {};
-      for (var bill in allBills) {
-        final customerId = bill["CUSTOMER_ID"];
-        if (customerId != null) {
-          groupedBills.putIfAbsent(customerId, () => []).add(bill);
-        }
-      }
-
-      // 3. Fetch customers
-      QuerySnapshot customerSnapshot = await db.collection("CUSTOMERS").get();
-
-      if (customerSnapshot.docs.isNotEmpty) {
-        print("Customer documents fo3und: ${customerSnapshot.docs.length}");
-
-        for (var element in customerSnapshot.docs) {
-          try {
-            final map = element.data() as Map<String, dynamic>;
-            final customerId = element.id;
-
-            DateTime enquiryDate = DateTime.now();
-
-            if (map['ENQUIRY_DATE'] != null) {
-              enquiryDate = (map['ENQUIRY_DATE'] as Timestamp).toDate();
-            }
-            DateTime? followUpDate;
-            if (map['SALE_DATE'] is Timestamp) {
-              followUpDate = (map['SALE_DATE'] as Timestamp).toDate();
-            }
-
-            String getStringValue(dynamic value, {bool isPhone = false}) {
-              if (value is String)
-                return isPhone
-                    ? value.replaceAll(RegExp(r'[^0-9]'), '')
-                    : value;
-              if (value is List)
-                return value.isNotEmpty
-                    ? (isPhone
-                        ? value[0].toString().replaceAll(RegExp(r'[^0-9]'), '')
-                        : value[0].toString())
-                    : '';
-              return isPhone
-                  ? value?.toString().replaceAll(RegExp(r'[^0-9]'), '') ?? ''
-                  : value?.toString() ?? '';
-            }
-
-            // 4. Count data from preloaded bill groups
-            final counts = _calculateBillCounts(groupedBills[customerId] ?? []);
-
-            customersReportList.add(CustomerReportModel(
-              map["ENQUIRY_ID"] ?? "",
-              map["CUSTOMER_CATEGORY"] ?? "",
-              map["BUILDING_NAME"] ?? "",
-              map["BUILDING_ID"] ?? "",
-              map["CUSTOMER_NAME"] ?? "",
-              getStringValue(map["CUSTOMER_PHONE"], isPhone: true),
-              customerId,
-              map["ROUTE_NUMBER"] ?? "",
-              map["BUILDING_NUMBER"] ?? "",
-              map["DND_STATUS"] ?? "",
-              map["RECENTLY_ADDED"] ?? "",
-              map["CUSTOMER_STATUS"] ?? "",
-              map["ENQUIRY_STATUS"] ?? '',
-              map["FOLLOWUP_STATUS"] ?? '',
-              map["ROOM_NUMBER"] ?? '',
-              map["FLOOR"] ?? '',
-              map["DSR_BOTTLES"] ?? 0,
-              map["DSR_BOTTLES"] ?? 0,
-              double.tryParse(map["CUSTOMER_PRICE"]?.toString() ?? "0") ?? 0.0,
-              enquiryDate,
-              followUpDate,
-              map["WHATSAPP_NUMBER"] ?? "",
-              map["DELIVERY_DAY"] ?? "",
-              map["EMAIL_ID"] ?? "",
-              map["LOCATION"] ?? "",
-              map["STREET_NAME"] ?? "",
-              map["MAIN_ROAD"] ?? "",
-              map["ADDED_BY_NAME"] ?? "",
-              "",
-              double.tryParse(map["LATITUDE"]?.toString() ?? "0") ?? 0.0,
-              double.tryParse(map["LONGITUDE"]?.toString() ?? "0") ?? 0.0,
-              map["ADDED_ADMIN_TYPE"] ?? "",
-              map["REGION"] ?? "",
-              map["LAND_MARK"] ?? "",
-              map["ADDED_BY_NAME"] ?? "",
-              map["REMARKS"] ?? "",
-              map["SECTION"] ?? "",
-              counts['depositCount'] ?? 0,
-              counts['facilityCount'] ?? 0,
-              counts['hotAndCoolDispenserCount'] ?? 0,
-            ));
-          } catch (e) {
-            print("❌ Error processing customer ${element.id}: $e");
-          }
-        }
-
-        filterCustomersReportList =
-            List<CustomerReportModel>.from(customersReportList);
-        print("${filterCustomersReportList.length} customers fetched.");
-      } else {
-        print("No customer documents found.");
-      }
-
-      loadingCustomersOff();
-      notifyListeners();
-    } catch (e, stacktrace) {
-      print("Error in fetchCustomersReport: $e");
-      print(stacktrace);
-      loadingCustomersOff();
-    }
-  }
 
   Map<String, int> _calculateBillCounts(List<Map<String, dynamic>> bills) {
     int depositCount = 0;

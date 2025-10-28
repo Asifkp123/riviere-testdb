@@ -901,7 +901,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                               fontWeight: FontWeight.w600,
                                               fontSize: 16,
                                             )),
-                                        Text("Cancelled DSR",
+                                        Text("Withdrawn Deliveries",
                                             style: GoogleFonts.inter(
                                               color: grey5454,
                                               fontWeight: FontWeight.w500,
