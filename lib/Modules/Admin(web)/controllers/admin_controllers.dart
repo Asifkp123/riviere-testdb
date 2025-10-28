@@ -12521,19 +12521,26 @@ bool productLoading=false;
 
       return staffSnapshot.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
-
         final base64String = data['STAFF_IMAGE_BASE64'];
         final hasBase64 = base64String != null && base64String.isNotEmpty;
 
         return {
           'id': doc.id,
+          'staffId': data['STAFF_ID'] ?? '',
           'name': data['STAFF_NAME'] ?? '',
           'phone': data['STAFF_PHONE_NUMBER'] ?? '',
           'whatsapp': data['STAFF_WHATSAPP_NUMBER'] ?? '',
           'routes': List<String>.from(data['STAFF_ROUTE'] ?? []),
+          'routeIds': List<String>.from(data['STAFF_ROUTE_ID'] ?? []),
           'empid': data['STAFF_EMPLOYEE_ID'] ?? '',
           'image': data['STAFF_IMAGE'] ?? '',
           'imageBytes': hasBase64 ? base64Decode(base64String) : null,
+          'jobRole': data['STAFF_JOB_ROLE'] ?? '',
+          'region_id': data['STAFF_REGION_ID'] ?? '',
+          'regionName': data['STAFF_REGION'] ?? '',
+          'emaratedID': data['STAFF_EMIRATES_ID'] ?? '',
+          'creditLimit': (data['CREDIT_LIMIT'] ?? 0).toDouble(),
+          'section': data['SECTION'] ?? '',
         };
       }).toList();
     } catch (e, stackTrace) {

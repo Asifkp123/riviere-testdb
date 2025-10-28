@@ -71,9 +71,25 @@ class BmViewCustomerScreen extends StatelessWidget {
           child: Center(
             child: Container(
               constraints: BoxConstraints(maxWidth: isDesktop ? 1200 : double.infinity),
-              child: isWeb
-                  ? _buildWebTabs(context, mainPro, salesExPro, tabs, isDesktop, isTablet)
-                  : _buildMobileTabs(context, mainPro, salesExPro, tabs, size),
+              child: Row(
+                children: [
+                  // 👈 Back Arrow
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.black87),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                  const SizedBox(width: 12),
+
+                  // 👇 Tabs area (use Expanded so tabs take remaining width)
+                  Expanded(
+                    child: isWeb
+                        ? _buildWebTabs(context, mainPro, salesExPro, tabs, isDesktop, isTablet)
+                        : _buildMobileTabs(context, mainPro, salesExPro, tabs, size),
+                  ),
+                ],
+              ),
             ),
           ),
         );
