@@ -11380,7 +11380,7 @@ bool productLoading=false;
         query = query.where("REGION_ID", isEqualTo: regionQuery);
       }
 
-      if (routeQuery != null && routeQuery.isNotEmpty) {
+      if (routeQuery != null && routeQuery.isNotEmpty&& routeQuery != "Route"&& routeQuery != "") {
         countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
         query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
       }
@@ -11471,7 +11471,7 @@ bool productLoading=false;
       query = query.where("PHONE_ORDER_STATUS", isEqualTo: selectedStatus);
     }
     if (selectedRegionForDSR != null && selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
-      query = query.where("REGION", isEqualTo: selectedRegionForDSR);
+      query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
     }
     if (selectedRouteNoForReport != null && selectedRouteNoForReport.isNotEmpty) {
       query = query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
@@ -11771,13 +11771,6 @@ bool productLoading=false;
 
 
 
-
-  static final SearchClient _serviceAlgolia = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: '15aa1079749bc5a1268316b0d42ac4fd',
-  );
-
-
   int selectedPhoneOrderStatusIndex = 0;
   int selectedCityIndex = 0;
 
@@ -11798,7 +11791,7 @@ bool productLoading=false;
     selectedCityIndex = index;
     fromPhoneOrderDate = null;
     toPhoneOrderDate = null;
-    selectedCitys = city.trim(); // important
+    selectedCitys = city.trim();
     _selectedRouteNoPhoneOrder = '';
     // filterPhoneOrders();
     notifyListeners(); // combined filter
@@ -13039,7 +13032,7 @@ bool productLoading=false;
 
       totalRountCount = countSnapshot.count.toString(); // ✅ No re-declaration
 
-      print('📄 Total documents: $totalRountCount ');
+      // print('📄 Total documents: $totalRountCount ');
       notifyListeners();
     } catch (e) {
       print('❌ Error getting document count: $e');

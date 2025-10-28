@@ -2622,6 +2622,8 @@ print("pro.selectedComplaintType");
         _parseToInt(map["CUSTOMER_PRICE"]),
         map["DND_STATUS"]?.toString() ?? "-",
         map["CURRENT_SUPPLIER"]?.toString() ?? "-",
+        map["ADDED_BY_DSR"] ??0,
+
 
 
 
