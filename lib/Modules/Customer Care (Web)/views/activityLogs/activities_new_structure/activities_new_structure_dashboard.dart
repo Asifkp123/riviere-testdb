@@ -2070,7 +2070,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             const SizedBox(height: 16),
 
                             // Customer Details Section
-                            _buildCustomerDetailsCard(selectedActivity),
+                            _buildCustomerDetailsCard(selectedActivity, context),
                           ],
                         ),
                       ),
@@ -2355,6 +2355,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               )
                   : _buildDetailItem('Image', 'No image'),
             ),
+            Expanded(
+                child: SizedBox()),
+            Expanded(
+                child:  SizedBox()),
           ],
         ),
       ],
@@ -3264,7 +3268,36 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerDetailsCard(ActivityModel activity) {
+  Widget _buildCustomerDetailsCard(ActivityModel activity, BuildContext context) {
+    String callType = getActivityType(activity.callType);
+    
+    // Return different customer detail cards based on call type
+    switch (callType) {
+      case 'Phone Orders':
+        return _buildPhoneOrderCustomerDetails(activity);
+      case 'Tickets Raised':
+        return _buildTicketCustomerDetails(activity);
+      case 'Location Shifted':
+        return _buildLocationShiftedCustomerDetails(activity);
+      case 'Return Product':
+        return _buildReturnProductCustomerDetails(activity);
+      case 'Service Request':
+        return _buildServiceRequestCustomerDetails(activity);
+      case 'New Customer':
+        return _buildNewCustomerDetails(activity);
+      case 'New Connection':
+        return _buildNewConnectionCustomerDetails(activity);
+      case 'Other':
+        return _buildOtherCustomerDetails(activity);
+      case 'On Vacation':
+        return _buildVacationCustomerDetails(activity);
+      default:
+        return _buildGenericCustomerDetails(activity);
+    }
+  }
+
+  // Phone Orders Customer Details
+  Widget _buildPhoneOrderCustomerDetails(ActivityModel activity) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -3278,49 +3311,394 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // First Row
+        // First Row: Region, Route, Customer Type, Customer Name, Customer ID
         Row(
           children: [
             Expanded(child: _buildDetailItem('Region', activity.customerRegion)),
             Expanded(child: _buildDetailItem('Route', activity.customerRoute)),
             Expanded(child: _buildDetailItem('Customer Type', activity.customerCategory)),
+            Expanded(child: _buildDetailItem('Customer Name', activity.customerName)),
+            Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
           ],
         ),
         const SizedBox(height: 12),
 
-        // Second Row
+        // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
+            Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
+            Expanded(child: _buildDetailItem('DSR Bottles', activity.dsrBottles.toString())),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // Tickets Raised Customer Details
+  Widget _buildTicketCustomerDetails(ActivityModel activity) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Customer Details',
+          style: GoogleFonts.poppins(
+            color:black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // First Row: Region, Route, Customer Type, Customer Name, Customer ID
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Region', activity.customerRegion)),
+            Expanded(child: _buildDetailItem('Route', activity.customerRoute)),
+            Expanded(child: _buildDetailItem('Customer Type', activity.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', activity.customerName)),
             Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Second Row: Mobile Number, Building Name, Floor, Room, Location
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
+            Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
+            Expanded(child: _buildDetailItem('Location', activity.location)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // Location Shifted Customer Details
+  Widget _buildLocationShiftedCustomerDetails(ActivityModel activity) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Customer Details',
+          style: GoogleFonts.poppins(
+            color:black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // First Row: Current Region, Current Route, Customer Type, Customer Name, Customer ID
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Current Region', activity.customerRegion)),
+            Expanded(child: _buildDetailItem('Current Route', activity.customerRoute)),
+            Expanded(child: _buildDetailItem('Customer Type', activity.customerCategory)),
+            Expanded(child: _buildDetailItem('Customer Name', activity.customerName)),
+            Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Second Row: Mobile Number, Current Building, Current Floor, Current Room, DSR Bottles
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Current Building', activity.customerBuildingName)),
+            Expanded(child: _buildDetailItem('Current Floor', activity.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Current Room', activity.customerRoomNo)),
+            Expanded(child: _buildDetailItem('DSR Bottles', activity.dsrBottles.toString())),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // Return Product Customer Details
+  Widget _buildReturnProductCustomerDetails(ActivityModel activity) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Customer Details',
+          style: GoogleFonts.poppins(
+            color:black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // First Row: Region, Route, Customer Type, Customer Name, Customer ID
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Region', activity.customerRegion)),
+            Expanded(child: _buildDetailItem('Route', activity.customerRoute)),
+            Expanded(child: _buildDetailItem('Customer Type', activity.customerCategory)),
+            Expanded(child: _buildDetailItem('Customer Name', activity.customerName)),
+            Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Second Row: Mobile Number, Building Name, Floor, Room, Delivery Day
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
+            Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
+            Expanded(child: _buildDetailItem('Delivery Day', activity.deliveryDay)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // Service Request Customer Details
+  Widget _buildServiceRequestCustomerDetails(ActivityModel activity) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Customer Details',
+          style: GoogleFonts.poppins(
+            color:black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // First Row: Region, Route, Customer Type, Customer Name, Customer ID
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Region', activity.customerRegion)),
+            Expanded(child: _buildDetailItem('Route', activity.customerRoute)),
+            Expanded(child: _buildDetailItem('Customer Type', activity.customerCategory)),
+            Expanded(child: _buildDetailItem('Customer Name', activity.customerName)),
+            Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Second Row: Mobile Number, Building Name, Floor, Room, Location
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
+            Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
+            Expanded(child: _buildDetailItem('Location', activity.location)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // New Customer Details
+  Widget _buildNewCustomerDetails(ActivityModel activity) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Customer Details',
+          style: GoogleFonts.poppins(
+            color:black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // First Row: Region, Route, Customer Type, Customer Name, Mobile Number
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Region', activity.newRegion)),
+            Expanded(child: _buildDetailItem('Route', activity.newRoute)),
+            Expanded(child: _buildDetailItem('Customer Type', activity.newCustomerCategory)),
+            Expanded(child: _buildDetailItem('Customer Name', activity.newCustomerName)),
             Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
           ],
         ),
         const SizedBox(height: 12),
 
-        // Third Row
+        // Second Row: Building Name, Floor, Room, Location, Street Name
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
+            Expanded(child: _buildDetailItem('Building Name', activity.newBuildingName)),
             Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
+            Expanded(child: _buildDetailItem('Location', activity.location)),
+            Expanded(child: _buildDetailItem('Street Name', activity.streetName)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // New Connection Customer Details
+  Widget _buildNewConnectionCustomerDetails(ActivityModel activity) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Customer Details',
+          style: GoogleFonts.poppins(
+            color:black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // First Row: Region, Route, Customer Type, Customer Name, Customer ID
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Region', activity.addedByRegion)),
+            Expanded(child: _buildDetailItem('Route', activity.addedByRoute)),
+            Expanded(child: _buildDetailItem('Customer Type', activity.addedByCustomerType)),
+            Expanded(child: _buildDetailItem('Customer Name', activity.addedByCustomerName)),
+            Expanded(child: _buildDetailItem('Customer ID', activity.addedCustomerID)),
           ],
         ),
         const SizedBox(height: 12),
 
-        // Fourth Row
+        // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
         Row(
           children: [
-            Expanded(
-              child: _buildDetailItem(
-                'Delivery Day',
-                activity.deliveryDay),
+            Expanded(child: _buildDetailItem('Mobile Number', activity.addedCustomerMobileNumber)),
+            Expanded(child: _buildDetailItem('Building Name', activity.addedByBuildingName)),
+            Expanded(child: _buildDetailItem('Floor Number', activity.addedCustomerFloorNumber)),
+            Expanded(child: _buildDetailItem('Room Number', activity.addedCustomerRoomNumber)),
+            Expanded(child: _buildDetailItem('DSR Bottle', activity.addedCustomerDsr.toString())),
+          ],
+        ),
+      ],
+    );
+  }
 
-            ),
+  // Other Call Type Customer Details
+  Widget _buildOtherCustomerDetails(ActivityModel activity) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Customer Details',
+          style: GoogleFonts.poppins(
+            color:black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
 
+        // First Row: Region, Route, Customer Type, Customer Name, Customer ID
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Region', activity.customerRegion)),
+            Expanded(child: _buildDetailItem('Route', activity.customerRoute)),
+            Expanded(child: _buildDetailItem('Customer Type', activity.customerCategory)),
+            Expanded(child: _buildDetailItem('Customer Name', activity.customerName)),
+            Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
+          ],
+        ),
+        const SizedBox(height: 12),
 
+        // Second Row: Mobile Number, Building Name, Floor, Room, Location
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
+            Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
+            Expanded(child: _buildDetailItem('Location', activity.location)),
+          ],
+        ),
+      ],
+    );
+  }
 
-            Expanded(child: _buildDetailItem('DSR Bottles', activity.dsrBottles)),
+  // On Vacation Customer Details
+  Widget _buildVacationCustomerDetails(ActivityModel activity) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Customer Details',
+          style: GoogleFonts.poppins(
+            color:black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // First Row: Region, Route, Customer Type, Customer Name, Customer ID
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Region', activity.customerRegion)),
+            Expanded(child: _buildDetailItem('Route', activity.customerRoute)),
+            Expanded(child: _buildDetailItem('Customer Type', activity.customerCategory)),
+            Expanded(child: _buildDetailItem('Customer Name', activity.customerName)),
+            Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
+            Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
+            Expanded(child: _buildDetailItem('DSR Bottles', activity.dsrBottles.toString())),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // Generic Customer Details (fallback)
+  Widget _buildGenericCustomerDetails(ActivityModel activity) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Customer Details',
+          style: GoogleFonts.poppins(
+            color:black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // First Row: Region, Route, Customer Type, Customer Name, Customer ID
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Region', activity.customerRegion)),
+            Expanded(child: _buildDetailItem('Route', activity.customerRoute)),
+            Expanded(child: _buildDetailItem('Customer Type', activity.customerCategory)),
+            Expanded(child: _buildDetailItem('Customer Name', activity.customerName)),
+            Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Second Row: Mobile Number, Building Name, Floor, Room, Location
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
+            Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
             Expanded(child: _buildDetailItem('Location', activity.location)),
           ],
         ),
