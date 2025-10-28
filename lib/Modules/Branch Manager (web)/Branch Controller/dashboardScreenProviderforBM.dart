@@ -134,6 +134,7 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 
   void showRouteWiseStorageStatusScreen() {
     showRouteWiseStorageStatus = true;
+    print("staus..............."+showRouteWiseStorageStatus.toString());
     notifyListeners();
   }
 
