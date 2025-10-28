@@ -439,6 +439,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showRouteWiseStorageStatus == true)
             return CurrentStatusScreenBm(from: "route",);
           return sections[26];
+          // if (sidebarProvider.showSalesExecutiveCurrentStatus == true)
+          //   return CurrentStatusScreenBm(from: "route",);
         default:
           return sections[sidebarProvider.selectedIndex];
       }
