@@ -569,12 +569,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addCustomerPhoneOrder(bool isEdit,
+  Future<void> addCustomerPhoneOrder(
+      bool isEdit,
       String docID,
       String customerId,
       BuildContext context,
       String routeId,
-      int cusDsrBottles,) async {
+      int cusDsrBottles,
+      ) async {
     print(routeId);
     print("routeIdrouteId");
     if (!context.mounted) return;
@@ -1140,6 +1142,47 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController previousAmountController = TextEditingController();
   TextEditingController currentSupplierNewController = TextEditingController();
   TextEditingController CustomerPriceController = TextEditingController();
+
+  // Corporate customer fields
+  TextEditingController companyNameController = TextEditingController();
+  TextEditingController authorityNameController = TextEditingController();
+  TextEditingController designationController = TextEditingController();
+  TextEditingController authorityNumberController = TextEditingController();
+  bool isCreditCustomer = false;
+  void toggleCreditCustomer(bool value) {
+    isCreditCustomer = value;
+    notifyListeners();
+  }
+  TextEditingController creditLimitController = TextEditingController();
+  List<String> paymentModeOptions = [
+    'Cash',
+    'Card',
+    'Bank Transfer',
+  ];
+  List<String> paymentTermOptions = [
+    '1 month',
+    '2 months',
+    '3 months',
+    '4 months',
+    '5 months',
+    '6 months',
+    '7 months',
+    '8 months',
+    '9 months',
+    '10 months',
+    '11 months',
+    '12 months',
+  ];
+  String? selectedPaymentMode;
+  String? selectedPaymentTerm;
+  void setPaymentMode(String mode) {
+    selectedPaymentMode = mode;
+    notifyListeners();
+  }
+  void setPaymentTerm(String term) {
+    selectedPaymentTerm = term;
+    notifyListeners();
+  }
 
   TextEditingController customerServiceDayController = TextEditingController();
 
@@ -2155,10 +2198,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  void addCoupenProductForCC(String productId,
+  void addCoupenProductForCC(
+      String productId,
       String productName,
       String category,
-      AdminProvider adminProvider,) {
+      AdminProvider adminProvider,
+      ) {
     final selectedProduct = couponsListNewForPhoneOrder.firstWhere(
           (coupon) => coupon.couponId == productId,
       orElse: () => null!,
@@ -2223,6 +2268,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void clearSelectedStaffIDs() {
+
     selectedExecutive.clear();
 
     notifyListeners();
@@ -3366,11 +3412,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final selectedJobRoll = jobRollsList.isNotEmpty
           ? jobRollsList.firstWhere(
             (role) => role.isJobRollSelected,
-        orElse: () =>
-            JobRolls(
-                isJobRollSelected: false,
-                jobRollID: '',
-                jobRollName: 'No Role'),
+        orElse: () => JobRolls(
+            isJobRollSelected: false,
+            jobRollID: '',
+            jobRollName: 'No Role'),
       )
           : JobRolls(
           isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
@@ -3413,7 +3458,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["EMAIL_ID_LOWERCASE"] = emailController.text.trim().toLowerCase();
       map["REMARKS"] = remarkController.text.trim();
       map["ADDED_BY_NAME"] = userName ?? "Unknown";
-      map["ADDED_BY_DSR"] = userName ?? "Unknown";
+      // map["ADDED_BY_DSR"] = customerData["DSR_BOTTLES"] ?? "";?? "Unknown";
       map["ADDED_ADMIN_TYPE"] = "Customer Care";
       map["REGION"] = regionName ?? "";
       map["REGION_ID"] = regionId ?? "";
@@ -3455,6 +3500,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String customerCategory = selectedCustomerType ?? "Unknown";
       map["CUSTOMER_CATEGORY"] = customerCategory;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase();
+      // Corporate and credit-related fields
+      final bool isCorporate = customerCategory == "Corporate Customer" ||
+          customerCategory == "Corporate" ||
+          customerCategory == "CORPORATE";
+      map["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+      if (isCorporate) {
+        map["AUTHORITY_NAME"] = authorityNameController.text.trim();
+        map["AUTHORITY_NUMBER"] = authorityNumberController.text.trim();
+        map["DESIGNATION"] = designationController.text.trim();
+        if (isCreditCustomer) {
+          map["CREDIT_LIMIT"] = creditLimitController.text.trim();
+          map["PAYMENT_MODE"] = selectedPaymentMode ?? "";
+          map["PAYMENT_TERM"] = selectedPaymentTerm ?? "";
+        }
+      }
       map["CALLED_STATUS"] = "Pending";
       map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
       map["remark"] = remarkController.text.trim();
@@ -3907,11 +3967,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final selectedJobRoll = jobRollsList.isNotEmpty
           ? jobRollsList.firstWhere(
             (role) => role.isJobRollSelected,
-        orElse: () =>
-            JobRolls(
-                isJobRollSelected: false,
-                jobRollID: '',
-                jobRollName: 'No Role'),
+        orElse: () => JobRolls(
+            isJobRollSelected: false,
+            jobRollID: '',
+            jobRollName: 'No Role'),
       )
           : JobRolls(
           isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
@@ -4925,8 +4984,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   /// Applies manual filtering to fallback results
-  List<Customer> _applyManualFiltering(List<dynamic> hits,
-      List<MapEntry<String, String?>> nonEmptyFields) {
+  List<Customer> _applyManualFiltering(
+      List<dynamic> hits,
+      List<MapEntry<String, String?>> nonEmptyFields
+      ) {
     final filteredHits = <Map<String, dynamic>>[];
 
     for (final hit in hits) {
@@ -5139,8 +5200,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   /// Groups filters by logical field for OR logic
-  List<String> _groupFiltersByLogicalField(List<String> fieldFilters,
-      List<MapEntry<String, String?>> nonEmptyFields) {
+  List<String> _groupFiltersByLogicalField(
+      List<String> fieldFilters,
+      List<MapEntry<String, String?>> nonEmptyFields
+      ) {
     // Build field to logical field mapping
     final fieldToLogicalField = <String, String>{};
     for (final entry in nonEmptyFields) {
@@ -11447,7 +11510,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _selectedRoute = route!;
     notifyListeners();
   }
-
   ///shib commented
   // Fetch data with optional filters
   // Future<void> fetchData1() async {
@@ -11792,14 +11854,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> markCustomerVacation(String customerId, {
-    String? remark,
-    String? customerMessage,
-    String? selectedRole,
-    String? selectedJobRollID,
-    String? docId,
-    required BuildContext context,
-  }) async {
+  Future<bool> markCustomerVacation(
+      String customerId, {
+        String? remark,
+        String? customerMessage,
+        String? selectedRole,
+        String? selectedJobRollID,
+        String? docId,
+        required BuildContext context,
+      }) async {
     markLoadingFun(true);
     if (vacationFromDate == null ||
         vacationToDate == null ||
@@ -11948,10 +12011,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  Future<bool> editCustomerVacation(String customerId, {
-    required String docId,
-    required BuildContext context,
-  }) async {
+  Future<bool> editCustomerVacation(
+      String customerId, {
+        required String docId,
+        required BuildContext context,
+      }) async {
     markLoadingFun(true);
     print(docId);
     print(customerId);
@@ -12222,10 +12286,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> updateTransactionStatus(String logId,
+  Future<void> updateTransactionStatus(
+      String logId,
       Uint8List? compressedImage,
       int index,
-      BuildContext context,) async {
+      BuildContext context,
+      ) async {
     print(logId);
     print("logId");
     try {
@@ -12314,10 +12380,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // }
   bool addTicketToloader = false;
 
-  Future<TicketResult> addTicketToFirestore({required String customerId,
-    String? complaintBrief,
-    String? customerMessage,
-    required BuildContext context}) async {
+  Future<TicketResult> addTicketToFirestore(
+      {required String customerId,
+        String? complaintBrief,
+        String? customerMessage,
+        required BuildContext context}) async {
     addTicketToloader = true;
     notifyListeners();
 
@@ -12488,11 +12555,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<TicketResult> addOtherCallToFirestore({required String customerId,
-    String? remark,
-    String? customerMessage,
-    String? routeNumber,
-    required BuildContext context}) async {
+  Future<TicketResult> addOtherCallToFirestore(
+      {required String customerId,
+        String? remark,
+        String? customerMessage,
+        String? routeNumber,
+        required BuildContext context}) async {
     print("1111111FGHFGFHGD $customerId");
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
@@ -14187,6 +14255,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
       case 'INACTIVE':
         selectedStatus = 'INACTIVE';
+
+        case 'VACATION':
+        selectedStatus = 'VACATION';
         break;
     }
     print(_selectedStatusForFilterActiveCustomer);
@@ -14262,6 +14333,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       int activeCount = 0;
       int inactiveCount = 0;
+      int vacationCount = 0;
+
 
 
       final activeQuery = await countBaseQuery
@@ -14276,9 +14349,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .get();
       inactiveCount = inactiveQuery.count ?? 0;
 
+          final vacationQuery = await countBaseQuery
+              .where('CUSTOMER_STATUS', isEqualTo: 'VACATION')
+              .count()
+              .get();
+          vacationCount = vacationQuery.count ?? 0;
+
       counts = {
         'ACTIVE': activeCount,
         'INACTIVE': inactiveCount,
+        'VACATION': vacationCount,
       };
 
       print("Filtered counts Branch Wise : $counts");
@@ -16183,11 +16263,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   bool isEditing = false;
 
-  Future<TicketResult> editShiftLocation(String customerId,
+  Future<TicketResult> editShiftLocation(
+      String customerId,
       String callType,
       String docId,
       context,
-      String routeId,) async {
+      String routeId,
+      ) async {
     print("regionsList.map((e) => e.regionName,111111111)");
 
     final mapPro = Provider.of<MapProvider>(context, listen: false);
@@ -17867,12 +17949,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? get selectedStatusFilter => _selectedStatusFilter;
 
   List<String> get availableStatuses =>
-      [
-        'Status',
-        'Pending',
-        'Completed',
-        'Attending',
-      ]; // Optional: dynamic statuses
+    ['Status',
+    'Pending',
+    'Completed',
+    'Attending',
+  ]; // Optional: dynamic statuses
   void setStatusFilter(String? status) {
     _selectedStatusFilter = status;
     selectedCancelledStatusName.value = status;
@@ -17885,10 +17966,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? get selectedCancelledFilter => _selectedCancelledFilter;
 
   List<String> get availableCancelledStatuses =>
-      [
-        'Cancelled',
-        'Rescheduled',
-      ]; // Optional: dynamic statuses
+    ['Cancelled',
+    'Rescheduled',
+  ]; // Optional: dynamic statuses
   void setCancelledFilter(String? status) {
     _selectedCancelledFilter = status;
     print(_selectedCancelledFilter.toString() + "filter cancelled status");
@@ -18321,7 +18401,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool get hasNextPage =>
       _lastConsumptionDoc != null &&
           consumptionList.length == consumptionPageSize;
-
   bool get hasPreviousPage =>
       _firstConsumptionDoc != null && consumptionCurrentPageIndex > 0;
 
@@ -18359,10 +18438,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   /// Initial page fetch
-  Future<void> fetchInitialConsumptionHistory(String customerId, {
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+  Future<void> fetchInitialConsumptionHistory(
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
     print("entered fetchInitialConsumptionHistory");
     consumptionList.clear();
     _consumptionPageDocs.clear();
@@ -18459,10 +18539,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // }
 
   /// Next page fetch
-  Future<void> fetchNextConsumptionPage(String customerId, {
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+  Future<void> fetchNextConsumptionPage(
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
     if (_lastConsumptionDoc == null) return;
 
     isLoadingConsumption = true;
@@ -18534,10 +18615,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // }
 
   /// Previous page fetch
-  Future<void> fetchPreviousConsumptionPage(String customerId, {
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+  Future<void> fetchPreviousConsumptionPage(
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
     if (_firstConsumptionDoc == null) return;
 
     isLoadingConsumption = true;
@@ -18682,7 +18764,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   /// Jump to a specific page index
-  Future<void> goToConsumptionPage(String customerId,
+  Future<void> goToConsumptionPage(
+      String customerId,
       int pageIndex, {
         DateTime? fromDate,
         DateTime? toDate,
@@ -19613,7 +19696,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   List<Object> convertProductsMapToListAndSetQuantity(
       Map<String, dynamic>? productsMap,
-      List<ExistingProductModel> accessoriesListNew,) {
+      List<ExistingProductModel> accessoriesListNew,
+      ) {
     List<NewProduct> productList = [];
 
     if (productsMap == null) return [];
@@ -19773,11 +19857,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final selectedJobRoll = jobRollsList.isNotEmpty
           ? jobRollsList.firstWhere(
             (role) => role.isJobRollSelected,
-        orElse: () =>
-            JobRolls(
-                isJobRollSelected: false,
-                jobRollID: '',
-                jobRollName: 'No Role'),
+        orElse: () => JobRolls(
+            isJobRollSelected: false,
+            jobRollID: '',
+            jobRollName: 'No Role'),
       )
           : JobRolls(
           isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
@@ -19903,7 +19986,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   /// tickets raised status change
-  Future<void> updateCustomerCareTicketStatus(String docId,
+  Future<void> updateCustomerCareTicketStatus(
+      String docId,
       String newStatus, // Pass the ID of the user making the change
       ) async {
     final prefs = await SharedPreferences.getInstance();
@@ -20364,7 +20448,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> submitReturnRequest(String customerId,
+  Future<bool> submitReturnRequest(
+      String customerId,
       String routeId,
       String routeNo, {
         required Map<String, dynamic> returnData,
@@ -20608,8 +20693,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchSalesExecitiveAddCustomer(String query,
-      BuildContext context,) async {
+  Future<void> fetchSalesExecitiveAddCustomer(
+      String query,
+      BuildContext context,
+      ) async {
     try {
       isLoadingExecutive = true;
       salesExecutiveList.clear();
@@ -20888,31 +20975,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // List<PendingTask> get filteredTasks {
-  //   List<PendingTask> tasks = _demoTasks;
-  //
-  //   if (_selectedCategory != 'All') {
-  //     tasks = tasks.where((task) => task.type == _selectedCategory).toList();
-  //   }
-  //
-  //   if (_searchQuery.isNotEmpty) {
-  //     tasks = tasks.where((task) =>
-  //     task.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-  //         task.assignee.toLowerCase().contains(_searchQuery.toLowerCase())
-  //     ).toList();
-  //   }
-  //
-  //   return tasks;
-  // }
+// List<PendingTask> get filteredTasks {
+//   List<PendingTask> tasks = _demoTasks;
+//
+//   if (_selectedCategory != 'All') {
+//     tasks = tasks.where((task) => task.type == _selectedCategory).toList();
+//   }
+//
+//   if (_searchQuery.isNotEmpty) {
+//     tasks = tasks.where((task) =>
+//     task.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+//         task.assignee.toLowerCase().contains(_searchQuery.toLowerCase())
+//     ).toList();
+//   }
+//
+//   return tasks;
+// }
 
-  // Map<String, int> get categoryCounts {
-  //   Map<String, int> counts = {};
-  //   for (var task in _demoTasks) {
-  //     counts[task.type] = (counts[task.type] ?? 0) + 1;
-  //   }
-  //   counts['All'] = _demoTasks.length;
-  //   return counts;
-  // }
+// Map<String, int> get categoryCounts {
+//   Map<String, int> counts = {};
+//   for (var task in _demoTasks) {
+//     counts[task.type] = (counts[task.type] ?? 0) + 1;
+//   }
+//   counts['All'] = _demoTasks.length;
+//   return counts;
+// }
   ///fetch customers section
 // 🔹 Customer data lists
   List<CustomerReportModel> customersReportList = [];

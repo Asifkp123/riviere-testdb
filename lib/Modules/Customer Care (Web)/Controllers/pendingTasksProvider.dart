@@ -417,6 +417,37 @@ class PendingTasksProvider with ChangeNotifier {
   //   }
   // }
 
+ // Future<void> setPendingTaskTypeForDownload(String type) async{
+ //    if(type=="Phone Orders"){
+ //      type="PHONEORDER";
+ //    }
+ //    else if( type=="Tickets Raised"){
+ //      type="TICKET";
+ //    }
+ //    else if( type=="Location Shifted"){
+ //      type="SHIFT_LOCATION";
+ //    }
+ //    else if( type=="Return Product"){
+ //      type="PRODUCT RETURN";
+ //    }
+ //    else if( type=="Service Request"){
+ //      type="SERVICE_REQUEST";
+ //    }
+ //    else if( type=="New Customer"){
+ //      type="NEW CUSTOMER";
+ //    }
+ //    else if( type=="New Connection"){
+ //      type="NEW_CONNECTION";
+ //    }
+ //    else if( type=="Other"){
+ //      type="OTHERCALL";
+ //    }
+ //    else if( type=="On Vacation"){
+ //      type="MARK VACATION";
+ //    }
+ //    notifyListeners();
+ //  }
+
   bool isPendingTskFilterActive = false;
 
   Future<void> fetchInitalPendingTasks(String type, BuildContext context) async {
@@ -2928,8 +2959,53 @@ print("pro.selectedComplaintType");
 
   Future<void> exportActivityReportToExcel(String callType, BuildContext context) async {
     print("ioiioioi $callType");
+    if(callType=="Phone Orders"){
+      callType="PHONEORDER";
+    }
+    else if( callType=="Tickets Raised"){
+      callType="TICKET";
+    }
+    else if( callType=="Location Shifted"){
+      callType="SHIFT_LOCATION";
+    }
+    else if( callType=="Return Product"){
+      callType="PRODUCT RETURN";
+    }
+    else if( callType=="Service Request"){
+      callType="SERVICE_REQUEST";
+    }
+    else if( callType=="New Customer"){
+      callType="NEW CUSTOMER";
+    }
+    else if( callType=="New Connection"){
+      callType="NEW_CONNECTION";
+    }
+    else if( callType=="Other"){
+      callType="OTHERCALL";
+    }
+    else if( callType=="On Vacation"){
+      callType="MARK VACATION";
+    }
     // Define headers and field mappings for each call type
     Map<String, dynamic> callTypeConfigurations = {
+      "All": {
+        "headers": ["Sl. No", "Region", "Route", "Agent Name", "Customer Category", "Customer Name", "Customer ID",
+          "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Customer Message": "customerMessage",
+        }
+      },
       "PENDING": {
         "headers": ["Sl. No", "Region", "Route", "Agent Name", "Customer Category", "Customer Name", "Customer ID",
           "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
