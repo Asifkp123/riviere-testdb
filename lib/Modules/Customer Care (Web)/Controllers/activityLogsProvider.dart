@@ -1494,6 +1494,10 @@ int selectedCustomerDsrBottles=0;
           data["DND_STATUS"]?.toString() ?? "-",
           data["CURRENT_SUPPLIER"]?.toString() ?? "-",
           data["ADDED_BY_DSR"] ??0,
+          data["NEW_CONNECTION_ADDED_BY"]?.toString() ??"-",
+          data["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
+          data["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
+          data["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
 
 
 

@@ -1134,6 +1134,10 @@ selectedRouteForVacationCustomer(String route){
           map["DND_STATUS"]?.toString() ?? "-",
           map["CURRENT_SUPPLIER"]?.toString() ?? "-",
           map["ADDED_BY_DSR"] ??0,
+          map["NEW_CONNECTION_ADDED_BY"]?.toString() ??"-",
+          map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
+          map["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
+          map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
 
 
 
