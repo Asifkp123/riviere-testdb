@@ -305,6 +305,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return MissingAdjustmentAndExcessTabBar();
           return sections[0];
         case 2:
+          if (sidebarProvider.showSalesExecutiveActive == true)
+            return SalesExecutiveviewActive();
           if (sidebarProvider.showProductWiseSalesReport == true)
             return const ProductWiseSalesReport();
           if (sidebarProvider.showNewCustomer == true) return NewCustomer();

@@ -12534,6 +12534,10 @@ bool productLoading=false;
           'empid': data['STAFF_EMPLOYEE_ID'] ?? '',
           'image': data['STAFF_IMAGE'] ?? '',
           'imageBytes': hasBase64 ? base64Decode(base64String) : null,
+          'jobRole':data['STAFF_JOB_ROLE']??"",
+           'region_id':data['STAFF_REGION_ID']??"",
+          'regionName':data['STAFF_REGION']??"",
+          'emaratedID':data['STAFF_EMIRATES_ID']??"",
         };
       }).toList();
     } catch (e, stackTrace) {
