@@ -391,7 +391,10 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: enquiry.email, fontSize: font14),
+                              text: enquiry.email == null || enquiry.email.isEmpty ? 'Nill' : enquiry.email,
+                              fontSize: font14,
+                            ),
+
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Location ",
@@ -523,7 +526,12 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: "Rainbow Water LLC", fontSize: font14),
+                              text: enquiry.currentSupplier == null || enquiry.currentSupplier.isEmpty
+                                  ? 'Nill'
+                                  : enquiry.currentSupplier,
+                              fontSize: font14,
+                            ),
+
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Remarks",
@@ -531,7 +539,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: "Proffered deliver time 8 AM- 12 PM",
+                                text: enquiry.remark,
                                 fontSize: font14),
                           ],
                         ),

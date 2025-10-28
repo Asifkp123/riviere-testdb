@@ -53,7 +53,7 @@ class EnquiryModel {
   String creditLimit;
   String paymentMode;
   String paymentTerm;
-
+  String currentSupplier;
 
 
   EnquiryModel(
@@ -100,6 +100,8 @@ class EnquiryModel {
       this.creditLimit,
       this.paymentMode,
       this.paymentTerm,
+      this.currentSupplier,
+
       );
 
   // Dummy Data Constructor
@@ -138,7 +140,7 @@ class EnquiryModel {
       "testtt",
       "tesdd1",
         2.43333333,
-        3.555555,  "Salesman",'Dubai','Near Mosque',"Ssasddd","","Section A",'','',''
+        3.555555,  "Salesman",'Dubai','Near Mosque',"Ssasddd","","Section A",'','','',''
 
     );
   }
@@ -192,7 +194,7 @@ class EnquiryModel {
       order.region,
       order.location,
         order.salesexecutive,
-        '','','','',''
+        '','','','','',''
         // Safely parse longitude
 
     );
@@ -233,7 +235,7 @@ class EnquiryModel {
         double.tryParse(order.customerlong) ?? 0.0,
       order.salesexecutive,
       order.region,order.location,
-      order.salesexecutive,'','','','',''
+      order.salesexecutive,'','','','','',''
     );
   }
 
@@ -271,7 +273,7 @@ class EnquiryModel {
        '',
      0,// followUpDate
       0,
-      '','','','','','','','',''
+      '','','','','','','','','',''
     );
   }
 
@@ -309,7 +311,7 @@ class EnquiryModel {
         order.addedBy??"",
         order.addedBy??"",// followUpDate (default to 7 days later)
         order.customerLatitude??0, // followUpDate
-        order.customerLongitude??0,'',order.region??"",'','','','','','',''
+        order.customerLongitude??0,'',order.region??"",'','','','','','','',''
     );
   }
   factory EnquiryModel.convertToEnquiry(SalesManagerPhoneOrderModel order) {
@@ -347,7 +349,7 @@ class EnquiryModel {
       order.addedBy??"",
       order.addedBy??"",// followUpDate (default to 7 days later)
       double.tryParse(order.customerlat ?? '') ?? 0.0,
-      double.tryParse(order.customerlong ?? '') ?? 0.0,'',order.region??'','','','','','','',''
+      double.tryParse(order.customerlong ?? '') ?? 0.0,'',order.region??'','','','','','','','',''
     );
   }
 
@@ -395,7 +397,7 @@ class EnquiryModel {
       "", // Default, as CustomerModel doesn't have section
        "", // Default, as CustomerModel doesn't have creditLimit
       customer.paymentType.isNotEmpty ? customer.paymentType.join(", ") : "", // Join paymentType list
-       "", // Default, as CustomerModel doesn't have paymentTerm
+       "",'' // Default, as CustomerModel doesn't have paymentTerm
     );
   }
 
@@ -445,6 +447,7 @@ class EnquiryModel {
         _parseString(map["CREDIT_LIMIT"]),
         _parseString(map["PAYMENT_TERM"]),
         _parseString(map["PAYMENT_MODE"]),
+        _parseString(map["CURRENT_SUPPLIER"]),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -452,7 +455,7 @@ class EnquiryModel {
       return EnquiryModel(
         "", "", "", "", 0,"", "", "", "", "", "","", "", "", "", "", "", "",
         0, 0, 0.0, DateTime.now(), DateTime.now(),DateTime.now(),
-        "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','','',''
+        "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','','','',''
       );
     }
   }
@@ -557,6 +560,7 @@ class EnquiryModel {
       "CREDIT_LIMIT": creditLimit,
       "PAYMENT_MODE": paymentMode,
       "PAYMENT_TERM": paymentTerm,
+      "CURRENT_SUPPLIER": currentSupplier,
     };
   }
 }
