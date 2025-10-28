@@ -305,6 +305,10 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return MissingAdjustmentAndExcessTabBar();
           return sections[0];
         case 2:
+          if (sidebarProvider.showSalesmanActive == true)
+            return SalesMenviewActive();
+          if (sidebarProvider.showSalesExecutiveActive == true)
+            return SalesExecutiveviewActive();
           if (sidebarProvider.showProductWiseSalesReport == true)
             return const ProductWiseSalesReport();
           if (sidebarProvider.showNewCustomer == true) return NewCustomer();
@@ -435,6 +439,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showRouteWiseStorageStatus == true)
             return CurrentStatusScreenBm(from: "route",);
           return sections[26];
+          // if (sidebarProvider.showSalesExecutiveCurrentStatus == true)
+          //   return CurrentStatusScreenBm(from: "route",);
         default:
           return sections[sidebarProvider.selectedIndex];
       }

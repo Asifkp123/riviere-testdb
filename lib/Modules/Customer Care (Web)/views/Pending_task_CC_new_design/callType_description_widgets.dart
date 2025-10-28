@@ -1243,6 +1243,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               )
                   : _buildDetailItem('Image', 'No image'),
             ),
+            const Expanded(child: SizedBox()),
+            const Expanded(child:  SizedBox()),
           ],
         ),
       ],

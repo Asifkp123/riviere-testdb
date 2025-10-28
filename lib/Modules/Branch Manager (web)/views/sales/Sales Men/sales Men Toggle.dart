@@ -134,7 +134,7 @@ class SalesMenToggle extends StatelessWidget {
                         ),
                         sizedBoxHT12,
                         Text(
-                          "Sales Men",
+                          "Salesmen",
                           style: GoogleFonts.poppins(
                             fontSize: font14,
                             fontWeight: wt500,

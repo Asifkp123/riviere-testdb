@@ -805,6 +805,7 @@ class CustomerReportModel {
 
   DateTime enquiryDate;
   final DateTime? followUpDate;
+  final String? addedDate;
   String whatsappNumber;
   String serviceDay;
   String email;
@@ -821,6 +822,7 @@ class CustomerReportModel {
   String addedBy;
   String remark;
   String section;
+  String customerStatus;
   final int depositCount;
   final int facilityCount;
   final int hotAndCoolDispenserCount;
@@ -849,6 +851,7 @@ class CustomerReportModel {
       this.customerPrice,
       this.enquiryDate,
       this.followUpDate,
+      this.addedDate,
       this.whatsappNumber,
       this.serviceDay,
       this.email,
@@ -865,6 +868,7 @@ class CustomerReportModel {
       this.addedBy,
       this.remark,
       this.section,
+      this.customerStatus,
       this.depositCount,
       this.facilityCount,
       this.hotAndCoolDispenserCount,
@@ -898,7 +902,10 @@ class CustomerReportModel {
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
         _parseDate(map["ENQUIRY_DATE"]),
-        _parseDate(map["ADDED_DATE"]),
+        _parseDate(map["FOLLOW_UP_DATE"]),
+        map.containsKey("ADDED_DATE") && map["ADDED_DATE"] != null
+            ? _formatDate(map["ADDED_DATE"])
+            : "-",
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseString(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
@@ -915,6 +922,7 @@ class CustomerReportModel {
         _parseString(map["ADDED_BY_NAME"]),
         _parseString(map["REMARKS"]),
         _parseString(map["SECTION"]),
+        _parseString(map["CUSTOMER_STATUS"]),
         _parseInt(map["REQUIRED_BOTTLES"]),
         _parseInt(map["DSR_BOTTLES"]),
         _parseInt(map["REQUIRED_BOTTLES"]),
@@ -924,12 +932,40 @@ class CustomerReportModel {
       debugPrint('EnquiryModel.fromMap error: $e\n$st');
       return CustomerReportModel(
           "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-          0, 0, 0.0, DateTime.now(), DateTime.now(),
-          "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','',0,0,0
+          0, 0, 0.0, DateTime.now(), DateTime.now(),'',
+          "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','',0,0,0
       );
     }
   }
 
+  static String _formatDate(dynamic value) {
+    try {
+      if (value == null) return "-";
+      DateTime date;
+
+      if (value is Timestamp) {
+        date = value.toDate();
+      } else if (value is DateTime) {
+        date = value;
+      } else if (value is int) {
+        date = DateTime.fromMillisecondsSinceEpoch(value);
+      } else if (value is String) {
+        final parsed = DateTime.tryParse(value);
+        if (parsed != null) {
+          date = parsed;
+        } else {
+          return "-";
+        }
+      } else {
+        return "-";
+      }
+
+      return DateFormat("dd-MM-yyyy").format(date);
+    } catch (e) {
+      debugPrint("Date format error: $e");
+      return "-";
+    }
+  }
 
   static String _parseString(dynamic value) {
     if (value == null) return '';
@@ -989,6 +1025,8 @@ class CustomerReportModel {
       "CUSTOMER_PRICE": customerPrice,
       "ENQUIRY_DATE": enquiryDate,
       "FOLLOWUP_DATE": followUpDate,
+      "ADDED_DATE": addedDate,
+      "CUSTOMER_STATUS": customerStatus,
       'DEPOSIT_ BOTTLES':depositCount,
       'FACILITY_BOTTLES':facilityCount,
       'HOT_AND_COOL_DISPENSOR':hotAndCoolDispenserCount

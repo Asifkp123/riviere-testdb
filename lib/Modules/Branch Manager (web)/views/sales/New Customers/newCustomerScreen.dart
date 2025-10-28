@@ -243,7 +243,7 @@ class NewCustomerScreen extends StatelessWidget {
       // ✅ Show left dots if currentPage > 3
       if (currentPage > 3) {
         pageButtons.add(const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4.0),
+          padding: EdgeInsets.symmetric(horizontal: 1.0),
           child: Text("...", style: TextStyle(color: Colors.grey)),
         ));
       }
@@ -259,7 +259,7 @@ class NewCustomerScreen extends StatelessWidget {
       // ✅ Show right dots if currentPage < totalPages - 2
       if (currentPage < totalPages - 2) {
         pageButtons.add(const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4.0),
+          padding: EdgeInsets.symmetric(horizontal: 1.0),
           child: Text("...", style: TextStyle(color: Colors.grey)),
         ));
       }
@@ -292,9 +292,9 @@ class NewCustomerScreen extends StatelessWidget {
                 : null,
           ),
 
-          const SizedBox(width: 8),
+          const SizedBox(width: 1),
           ...pageButtons,
-          const SizedBox(width: 8),
+          const SizedBox(width: 1),
 
           // ▶ Next
           IconButton(
@@ -321,22 +321,35 @@ class NewCustomerScreen extends StatelessWidget {
   }
 
   Widget _pageButton(int pageNum, int currentPage, BranchManagerSalesProvider provider) {
-    return Padding(
+    return
+      Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: TextButton(
-        onPressed: provider.loaderBool
-            ? null
-            : () async {
-          if (pageNum != currentPage) await provider.fetchPage(pageNum);
-        },
-        child: Text(
-          '$pageNum',
-          style: TextStyle(
-            color: pageNum == currentPage ? const Color(0xFF3F9DE0) : Colors.grey,
-            fontWeight: pageNum == currentPage ? FontWeight.bold : FontWeight.normal,
+      child:
+      // TextButton(
+      //   onPressed: provider.loaderBool
+      //       ? null
+      //       : () async {
+      //     if (pageNum != currentPage) await provider.fetchPage(pageNum);
+      //   },
+      //   child:
+    InkWell(
+          onTap: provider.loaderBool
+              ? null
+              : () async {
+            if (pageNum != currentPage) await provider.fetchPage(pageNum);
+          },
+          child: Container(
+            child: Text(
+              '$pageNum',
+              style: TextStyle(
+                color: pageNum == currentPage ? const Color(0xFF3F9DE0) : Colors.black,
+                fontSize: 14,
+                fontWeight: pageNum == currentPage ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
           ),
         ),
-      ),
+      // ),
     );
   }
 
