@@ -1028,8 +1028,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           fontFamily: 'Google Poppins'),
                                       focusNode: _customerFormData
                                           .customerTypeFocusNode,
-                                      nextFocusNode:
-                                          _customerFormData.customerNameFocus,
+                                      // nextFocusNode:
+                                      //     _customerFormData.customerNameFocus,
                                       options: databaseProvider
                                           .customerTypeNames, // Changed this line
                                       onSelected: (String? selected) {
