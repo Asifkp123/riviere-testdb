@@ -1625,6 +1625,7 @@ print("dfbuybrgrebyue : $regionId");
             (map["CREDIT_LIMIT"]??"").toString(),
             (map["PAYMENT_MODE"]??"").toString(),
             (map["PAYMENT_TERM"]??"").toString(),
+            (map["CURRENT_SUPPLIER"]??"").toString(),
           ),
         );
         // salesExecutiveEnquiryList.add(
@@ -7705,6 +7706,7 @@ bool isDeliveryLoading = false;
           map["CREDIT_LIMIT"]??"",
           map["PAYMENT_MODE"]??"",
           map["PAYMENT_TERM"]??"",
+          map["CURRENT_SUPPLIER"]??"",
         ));
       }
 
@@ -7953,6 +7955,7 @@ bool isDeliveryLoading = false;
               map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",map["CREDIT_LIMIT"]??"",
               map["PAYMENT_MODE"]??"",
               map["PAYMENT_TERM"]??"",
+              map["CURRENT_SUPPLIER"]??"",
             ));
           }
         }

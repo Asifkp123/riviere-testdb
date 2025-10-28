@@ -530,7 +530,8 @@ String callType=taskData['CALL_TYPE']??"";
     required BuildContext context,
     required String taskId,
     required String callType,
-  }) async {
+  })
+  async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
     String? userName = prefs.getString('userName');
@@ -560,8 +561,8 @@ String callType=taskData['CALL_TYPE']??"";
           taskMap["ASSIGNED_ROUTE"]=selectedRouteName??"";
           taskMap["ASSIGNED_ROUTE_ID"]=selectedRouteId??"";
         }else{
-          taskMap["ASSIGNED_STAFF_ID"]=[selectedExecutiveId??""];
-          taskMap["ASSIGNED_STAFF_NAME"]=[selectedExecutiveName??""];
+          taskMap["ASSIGNED_EXECUTIVE_STAFF_ID"]=[selectedExecutiveId??""];
+          taskMap["ASSIGNED_EXECUTIVE_STAFF_NAME"]=[selectedExecutiveName??""];
         }
 
       }
