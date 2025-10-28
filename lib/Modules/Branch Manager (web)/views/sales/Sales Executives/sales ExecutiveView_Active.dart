@@ -21,6 +21,8 @@ import '../../../../Sales Executive/customers_Screen.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../../Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
+import '../../../Providers/branch_manager_provider.dart';
+import '../../Store/branchRouteScreen_BM.dart';
 import 'Widgets/SalesExecutiveFollowUppListt.dart';
 import 'Widgets/SalesExecutiveSalesListt_BM.dart';
 import 'Widgets/calender_salesexcecutive_bm_view.dart';
@@ -347,8 +349,8 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                                         // Right Side Containers
                                         Expanded(
                                             flex: 1,
-                                            child: Consumer<BranchManagerSalesProvider>(
-                                              builder: (context222,salesPro,child) {
+                                            child: Consumer3<BranchManagerSalesProvider,BranchManagerProvider,DashboardScreenProviderForBM>(
+                                              builder: (context222,salesPro,branchManagerPro,dashBoardPro,child) {
                                                 return GridView(
                                                   physics: NeverScrollableScrollPhysics(),  // ✅ Add this
                                                   shrinkWrap: true,
@@ -440,6 +442,17 @@ class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
                                                             userRouteNumber: salesPro.bmSalesExcecutiveData.routeNo,
                                                             fromWhere: 'BRANCH_MANAGER', userDesignation: 'Sales Executive',
                                                           ), context);
+                                                        }),
+
+                                                    buildColumn(
+                                                        "Current Status",
+                                                        "assets/icons/phoneorder.png",
+                                                        double.infinity,
+                                                        context,
+                                                            () async {
+                                                          await branchManagerPro.fetchStockStatusForSalesExecutive(salesPro.bmSalesExcecutiveData.id);
+                                                          // dashBoardPro.showSalesExecutiveCurrentStatusScreen();
+                                                          callNext(CurrentStatusScreenBm(from: "route",), context);
                                                         }),
                                                   ],
                                                 );

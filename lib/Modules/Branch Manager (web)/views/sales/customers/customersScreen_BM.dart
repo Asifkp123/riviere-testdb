@@ -53,6 +53,7 @@ class FilterButtons extends StatelessWidget {
   final List<String> categories = [
     'Active Customers',
     'Inactive Customers',
+    'On Vacation',
   ];
 
   @override
@@ -78,7 +79,7 @@ class FilterButtons extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: categories.map((category) {
                       // Determine the status for this tab
-                      String statusForCount = category == 'Active Customers' ? 'ACTIVE' : 'INACTIVE';
+                      String statusForCount = category == 'Active Customers' ? 'ACTIVE' : category == 'On Vacation' ? 'VACATION' : 'INACTIVE';
 
                       return Flexible(
                         fit: FlexFit.tight,

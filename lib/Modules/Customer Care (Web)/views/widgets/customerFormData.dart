@@ -74,6 +74,15 @@ class CustomerFormData {
   final FocusNode focFocus = FocusNode();
   final FocusNode routeFocus = FocusNode();
 
+  // Corporate-specific focus nodes
+  final FocusNode companyNameFocus = FocusNode();
+  final FocusNode authorityNameFocus = FocusNode();
+  final FocusNode authorityNumberFocus = FocusNode();
+  final FocusNode designationFocus = FocusNode();
+  final FocusNode creditLimitFocus = FocusNode();
+  final FocusNode paymentModeFocus = FocusNode();
+  final FocusNode paymentTermFocus = FocusNode();
+
   // New fields for accessory focus nodes
   List<FocusNode> accessorySaleFocusNodes = [];
   List<FocusNode> accessoryFacilityFocusNodes = [];
@@ -175,6 +184,13 @@ class CustomerFormData {
     bottleRackFacilityFocusNode.dispose();
     serviceDayFocus.dispose();
     customerTypeFocusNode.dispose();
+    companyNameFocus.dispose();
+    authorityNameFocus.dispose();
+    authorityNumberFocus.dispose();
+    designationFocus.dispose();
+    creditLimitFocus.dispose();
+    paymentModeFocus.dispose();
+    paymentTermFocus.dispose();
 
     // Dispose accessory focus nodes
     for (var node in accessorySaleFocusNodes) {
