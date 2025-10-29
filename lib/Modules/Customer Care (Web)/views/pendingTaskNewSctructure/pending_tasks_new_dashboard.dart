@@ -274,142 +274,126 @@ class LeftSidebar extends StatelessWidget {
                         }
                       ),
 
-                    Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: Colors.black!,
-                          width: 1,
-                        ),
-                          borderRadius: BorderRadius.circular(8
-                        ),
-                      ),
+                    Consumer<PendingTasksProvider>(
+                      builder: (context, pendingTasksProvider, child) {
+                        return _buildMenuItem(
+                          icon: "assets/icons/pendingTaskSupport.png",
+                          title: 'Assigned to Call Centre',
+                          count: pendingTasksProvider.totalAssignToCallCenterCount,
+                          isSelected: provider.selectedCategory == 'Assigned to Call Centre',
+                          onTap: () async => await provider.selectCategory('Assigned to Call Centre', context),
+                        );
+                      }
+                    ),
+                    const Divider(height: 2),
 
-                      child: Column(
-                        children: [
-                          Consumer<PendingTasksProvider>(
-                            builder: (context, pendingTasksProvider, child) {
-                              return _buildMenuItem(
-                                icon: "assets/icons/pendingTaskSupport.png",
-                                title: 'Assigned to Call Centre',
-                                count: pendingTasksProvider.totalAssignToCallCenterCount,
-                                isSelected: provider.selectedCategory == 'Assigned to Call Centre',
-                                onTap: () async => await provider.selectCategory('Assigned to Call Centre', context),
-                              );
-                            }
-                          ),
-                          const Divider(height: 2),
-
-                          Consumer<PendingTasksProvider>(
-                            builder: (context, pendingTasksProvider, child) {
-                              return _buildMenuItem(
-                                icon: "assets/icons/phoneoRDERbLACKcOLOR.png",
-                                title: 'Phone Orders',
-                                count: pendingTasksProvider.getCountForCallType('PHONEORDER'),
-                                isSelected: provider.selectedCategory == 'Phone Orders',
-                                onTap: () async => await provider.selectCategory('Phone Orders', context),
-                              );
-                            }
-                          ),
+                    Consumer<PendingTasksProvider>(
+                      builder: (context, pendingTasksProvider, child) {
+                        return _buildMenuItem(
+                          icon: "assets/icons/phoneoRDERbLACKcOLOR.png",
+                          title: 'Phone Orders',
+                          count: pendingTasksProvider.getCountForCallType('PHONEORDER'),
+                          isSelected: provider.selectedCategory == 'Phone Orders',
+                          onTap: () async => await provider.selectCategory('Phone Orders', context),
+                        );
+                      }
+                    ),
 
 
-                          Consumer<PendingTasksProvider>(
-                            builder: (context, pendingTasksProvider, child) {
-                              return _buildMenuItem(
-                                icon: "assets/icons/ticket.png",
-                                title: 'Tickets Raised',
-                                count: pendingTasksProvider.getCountForCallType('TICKET'),
-                                isSelected: provider.selectedCategory == 'Tickets Raised',
-                                onTap: () async => await provider.selectCategory('Tickets Raised', context),
-                              );
-                            }
-                          ),
-                          Consumer<PendingTasksProvider>(
-                            builder: (context, pendingTasksProvider, child) {
-                              return _buildMenuItem(
-                                icon: "assets/icons/locationShiftedBlbColor.jpg",
-                                title: 'Shift Location',
-                                count: pendingTasksProvider.getCountForCallType('SHIFT_LOCATION'),
-                                isSelected: provider.selectedCategory == 'Location Shifted',
-                                onTap: () async => await provider.selectCategory('Location Shifted', context),
-                              );
-                            }
-                          ),
-                          Consumer<PendingTasksProvider>(
-                            builder: (context, pendingTasksProvider, child) {
-                              return _buildMenuItem(
-                                icon: "assets/icons/return_product_img.png",
-                                title: 'Return Product',
-                                count: pendingTasksProvider.getCountForCallType('PRODUCT RETURN'),
-                                isSelected: provider.selectedCategory == 'Return Product',
-                                onTap: () async => await provider.selectCategory('Return Product', context),
-                              );
-                            }
-                          ),
-                          Consumer<PendingTasksProvider>(
-                            builder: (context, pendingTasksProvider, child) {
-                              return _buildMenuItem(
-                                icon: "assets/icons/serviceBlKcOLORIcons.jpg",
-                                title: 'Service Request',
-                                count: pendingTasksProvider.getCountForCallType('SERVICE_REQUEST'),
-                                isSelected: provider.selectedCategory == 'Service Request',
-                                onTap: () async => await provider.selectCategory('Service Request', context),
-                              );
-                            }
-                          ),
-                          Consumer<PendingTasksProvider>(
-                            builder: (context, pendingTasksProvider, child) {
-                              return _buildMenuItem(
-                                icon: "assets/icons/newCustomerBlkColor.png",
-                                title: 'New Customer',
-                                count: pendingTasksProvider.getCountForCallType('NEW CUSTOMER'),
-                                isSelected: provider.selectedCategory == 'New Customer',
-                                onTap: () async => await provider.selectCategory('New Customer', context),
-                              );
-                            }
-                          ),
-                          Consumer<PendingTasksProvider>(
-                            builder: (context, pendingTasksProvider, child) {
-                              return _buildMenuItem(
-                                icon: "assets/icons/newCusBlkColor.jpg",
-                                title: 'New Connection',
-                                count: pendingTasksProvider.getCountForCallType('NEW_CONNECTION'),
-                                isSelected: provider.selectedCategory == 'New Connection',
-                                onTap: () async => await provider.selectCategory('New Connection', context),
-                              );
-                            }
-                          ),
-                          Consumer<PendingTasksProvider>(
-                            builder: (context, pendingTasksProvider, child) {
-                              return _buildMenuItem(
-                                icon: "assets/icons/otherIconBlkColor.png",
-                                title: 'Other',
-                                count: pendingTasksProvider.getCountForCallType('OTHERCALL'),
-                                isSelected: provider.selectedCategory == 'Other',
-                                onTap: () async => await provider.selectCategory('Other', context),
-                              );
-                            }
-                          ),
-                          // _buildMenuItem(
-                          //   icon: "assets/icons/all.png",
-                          //   title: 'Split Account',
-                          //   count: 10,
-                          //   isSelected: provider.selectedCategory == 'Split Account',
-                          //   onTap: () => provider.selectCategory('Split Account'),
-                          // ),
-                          Consumer<PendingTasksProvider>(
-                            builder: (context, pendingTasksProvider, child) {
-                              return _buildMenuItem(
-                                icon: "assets/icons/call.png",
-                                title: 'Call Back',
-                                count: pendingTasksProvider.getCountForCallType('CALL_BACK'),
-                                isSelected: provider.selectedCategory == 'Call Back',
-                                onTap: () async => await provider.selectCategory('Call Back', context),
-                              );
-                            }
-                          ),
-
-                        ],
-                      ),
+                    Consumer<PendingTasksProvider>(
+                      builder: (context, pendingTasksProvider, child) {
+                        return _buildMenuItem(
+                          icon: "assets/icons/ticket.png",
+                          title: 'Tickets Raised',
+                          count: pendingTasksProvider.getCountForCallType('TICKET'),
+                          isSelected: provider.selectedCategory == 'Tickets Raised',
+                          onTap: () async => await provider.selectCategory('Tickets Raised', context),
+                        );
+                      }
+                    ),
+                    Consumer<PendingTasksProvider>(
+                      builder: (context, pendingTasksProvider, child) {
+                        return _buildMenuItem(
+                          icon: "assets/icons/locationShiftedBlbColor.jpg",
+                          title: 'Shift Location',
+                          count: pendingTasksProvider.getCountForCallType('SHIFT_LOCATION'),
+                          isSelected: provider.selectedCategory == 'Location Shifted',
+                          onTap: () async => await provider.selectCategory('Location Shifted', context),
+                        );
+                      }
+                    ),
+                    Consumer<PendingTasksProvider>(
+                      builder: (context, pendingTasksProvider, child) {
+                        return _buildMenuItem(
+                          icon: "assets/icons/return_product_img.png",
+                          title: 'Return Product',
+                          count: pendingTasksProvider.getCountForCallType('PRODUCT RETURN'),
+                          isSelected: provider.selectedCategory == 'Return Product',
+                          onTap: () async => await provider.selectCategory('Return Product', context),
+                        );
+                      }
+                    ),
+                    Consumer<PendingTasksProvider>(
+                      builder: (context, pendingTasksProvider, child) {
+                        return _buildMenuItem(
+                          icon: "assets/icons/serviceBlKcOLORIcons.jpg",
+                          title: 'Service Request',
+                          count: pendingTasksProvider.getCountForCallType('SERVICE_REQUEST'),
+                          isSelected: provider.selectedCategory == 'Service Request',
+                          onTap: () async => await provider.selectCategory('Service Request', context),
+                        );
+                      }
+                    ),
+                    Consumer<PendingTasksProvider>(
+                      builder: (context, pendingTasksProvider, child) {
+                        return _buildMenuItem(
+                          icon: "assets/icons/newCustomerBlkColor.png",
+                          title: 'New Customer',
+                          count: pendingTasksProvider.getCountForCallType('NEW CUSTOMER'),
+                          isSelected: provider.selectedCategory == 'New Customer',
+                          onTap: () async => await provider.selectCategory('New Customer', context),
+                        );
+                      }
+                    ),
+                    Consumer<PendingTasksProvider>(
+                      builder: (context, pendingTasksProvider, child) {
+                        return _buildMenuItem(
+                          icon: "assets/icons/newCusBlkColor.jpg",
+                          title: 'New Connection',
+                          count: pendingTasksProvider.getCountForCallType('NEW_CONNECTION'),
+                          isSelected: provider.selectedCategory == 'New Connection',
+                          onTap: () async => await provider.selectCategory('New Connection', context),
+                        );
+                      }
+                    ),
+                    Consumer<PendingTasksProvider>(
+                      builder: (context, pendingTasksProvider, child) {
+                        return _buildMenuItem(
+                          icon: "assets/icons/otherIconBlkColor.png",
+                          title: 'Other',
+                          count: pendingTasksProvider.getCountForCallType('OTHERCALL'),
+                          isSelected: provider.selectedCategory == 'Other',
+                          onTap: () async => await provider.selectCategory('Other', context),
+                        );
+                      }
+                    ),
+                    // _buildMenuItem(
+                    //   icon: "assets/icons/all.png",
+                    //   title: 'Split Account',
+                    //   count: 10,
+                    //   isSelected: provider.selectedCategory == 'Split Account',
+                    //   onTap: () => provider.selectCategory('Split Account'),
+                    // ),
+                    Consumer<PendingTasksProvider>(
+                      builder: (context, pendingTasksProvider, child) {
+                        return _buildMenuItem(
+                          icon: "assets/icons/call.png",
+                          title: 'Call Back',
+                          count: pendingTasksProvider.getCountForCallType('CALL_BACK'),
+                          isSelected: provider.selectedCategory == 'Call Back',
+                          onTap: () async => await provider.selectCategory('Call Back', context),
+                        );
+                      }
                     ),
                     Consumer<PendingTasksProvider>(
                       builder: (context, pendingTasksProvider, child) {
@@ -466,6 +450,7 @@ class LeftSidebar extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 // Icon (always visible)
                 Image.asset(
@@ -474,7 +459,6 @@ class LeftSidebar extends StatelessWidget {
                   height: 20,
                   color: isSelected ? Colors.white : Colors.white,
                 ),
-
                 // Spacing
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
@@ -504,25 +488,28 @@ class LeftSidebar extends StatelessWidget {
                   const Expanded(child: SizedBox()),
 
                 // Count (always visible)
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: provider.isCollapsed ? 4 : 6,
-                    vertical: provider.isCollapsed ? 1 : 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected ? Colors.grey : Colors.grey,
-                    borderRadius: BorderRadius.circular(provider.isCollapsed ? 8 : 10),
-                    // border: Border.all(
-                    //   color: isSelected ? Colors.red[300]! : Colors.red[200]!,
-                    //   width: 1,
-                    // ),
-                  ),
-                  child: Text(
-                    count.toString(),
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontSize: provider.isCollapsed ? 10 : 11,
-                      fontWeight: FontWeight.bold,
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: provider.isCollapsed ? 4 : 6,
+                      vertical: provider.isCollapsed ? 1 : 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected ? Colors.grey : Colors.grey,
+                      borderRadius: BorderRadius.circular(provider.isCollapsed ? 8 : 10),
+                      // border: Border.all(
+                      //   color: isSelected ? Colors.red[300]! : Colors.red[200]!,
+                      //   width: 1,
+                      // ),
+                    ),
+                    child: Text(
+                      count.toString(),
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontSize: provider.isCollapsed ? 10 : 11,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
