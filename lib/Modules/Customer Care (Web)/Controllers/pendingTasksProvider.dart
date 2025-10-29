@@ -23,6 +23,8 @@ class PendingTasksProvider with ChangeNotifier {
   TextEditingController pendingSearchController=TextEditingController();
 
   PendingTasksProvider(){
+    selectedWeek = "Select Week";
+    selectedActivityMonth = "Select Month";
     _generateDateRangesForCurrentMonth();
     getRegionsForAdmin();
   }
@@ -108,6 +110,8 @@ class PendingTasksProvider with ChangeNotifier {
   String? selectedMonth;
   String? selectedRegion;
   String? selectedRoute;
+
+  String? selectedActivityMonth;
   
   // Additional filter variables
   String? selectedChannelFilter;
@@ -118,6 +122,54 @@ class PendingTasksProvider with ChangeNotifier {
   DateTime? weekEnd;
   DateTime? monthStart;
   DateTime? monthEnd;
+
+
+  void setSelectedMonth(String? month, {DateTime? start, DateTime? end}) {
+    selectedActivityMonth = month;
+    monthStart = start;
+    monthEnd = end;
+    notifyListeners();
+  }
+
+  void selectCusWeekDate(String option) {
+    print(option);
+    selectedWeek = option;
+    if (selectedWeek != "Select Week") {
+      List<String> dates = selectedWeek!.split(" To ");
+      DateFormat dateFormat = DateFormat("dd-MM-yyyy");
+      fromDate = dateFormat.parse(dates[0]);
+      DateTime parsedEndDate = dateFormat.parse(dates[1]);
+      toDate = DateTime(
+        parsedEndDate.year,
+        parsedEndDate.month,
+        parsedEndDate.day,
+        23,
+        59,
+        59,
+      );
+    } else {
+      fromDate = null;
+      toDate = null;
+    }
+    print(fromDate);
+    print(toDate);
+    print("wifhwfweuwe");
+    notifyListeners();
+    // fetchInitialCustomerReports();
+  }
+
+  void weekClear() {
+    selectedActivityMonth = "Select Month";
+
+    notifyListeners();
+  }
+
+  void monthClear() {
+    selectedWeek = "Select Week";
+
+    notifyListeners();
+  }
+
 
   // Firestore instance
   void setActivityAllDate(dynamic args) {
@@ -144,12 +196,6 @@ class PendingTasksProvider with ChangeNotifier {
     selectedWeek = week;
     weekStart = start;
     weekEnd = end;
-    notifyListeners();
-  }
-  void setSelectedMonth(String? month, {DateTime? start, DateTime? end}) {
-    selectedMonth = month;
-    monthStart = start;
-    monthEnd = end;
     notifyListeners();
   }
   void setSelectedRegion(String? region) {
@@ -197,43 +243,6 @@ class PendingTasksProvider with ChangeNotifier {
     if (picked != null) {
       setToDate(picked);
     }
-  }
-  void selectCusWeekDate(String option) {
-    print(option);
-    selectedWeek = option;
-    if(selectedWeek !="Select Week") {
-      List<String> dates = selectedWeek!.split(" To ");
-      DateFormat dateFormat = DateFormat("dd-MM-yyyy");
-      fromDate = dateFormat.parse(dates[0]);
-      DateTime parsedEndDate = dateFormat.parse(dates[1]);
-      toDate = DateTime(
-        parsedEndDate.year,
-        parsedEndDate.month,
-        parsedEndDate.day,
-        23,
-        59,
-        59,
-      );
-
-    }else{
-      fromDate = null;
-      toDate = null;
-    }
-    print(fromDate);
-    print(toDate);
-    print("wifhwfweuwe");
-    notifyListeners();
-    // fetchInitialCustomerReports();
-  }
-  void weekClear() {
-    selectedMonth = "Select Month";
-
-    notifyListeners();
-  }
-  void monthClear() {
-    selectedWeek = "Select Week";
-
-    notifyListeners();
   }
 
   List<String> dateRanges = [];

@@ -32,60 +32,55 @@ class StoreOperatorsScreenBranch extends StatelessWidget {
                 const SizedBox(
                   height: 10,
                 ),
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Flexible(
-                    child: Row(
-                      children: [
-                        Container(
-                          width: width / 3.3,
-                          height: height / 17,
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: Color(0xFF9B9B9B).withOpacity(0.34),
-                            ),
-                          ),
-                          child: Consumer<BranchManagerProvider>(
-                            builder: (context, provider, child) {
-                              return TextField(
-                                onChanged: (value) {
-                                  provider.filterStoreOperators(value);
-                                },
-                                controller: provider.searchControllerBm,
-                                decoration: InputDecoration(
-                                  prefixIcon: const Icon(Icons.search, color: Colors.grey, size: 20),
-                                  suffixIcon: provider.filteredOperators.length !=
-                                      provider.storeOperators.length
-                                      ? IconButton(
-                                    icon: const Icon(Icons.close, color: Colors.grey, size: 20),
-                                    onPressed: () {
-                                      provider.clearSearch();
-                                    },
-                                  )
-                                      : null,
-
-                                  hintText: "Search Name, EMP ID",
-                                  hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
-                                  filled: true,
-                                  fillColor: Colors.transparent,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      vertical: 0, horizontal: 16),
-                                  alignLabelWithHint: true,
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(30),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
+                Row(
+                  children: [
+                    Container(
+                      width: width / 3.3,
+                      height: height / 17,
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Color(0xFF9B9B9B).withOpacity(0.34),
                         ),
+                      ),
+                      child: Consumer<BranchManagerProvider>(
+                        builder: (context, provider, child) {
+                          return TextField(
+                            onChanged: (value) {
+                              provider.filterStoreOperators(value);
+                            },
+                            controller: provider.searchControllerBm,
+                            decoration: InputDecoration(
+                              prefixIcon: const Icon(Icons.search, color: Colors.grey, size: 20),
+                              suffixIcon: provider.filteredOperators.length !=
+                                  provider.storeOperators.length
+                                  ? IconButton(
+                                icon: const Icon(Icons.close, color: Colors.grey, size: 20),
+                                onPressed: () {
+                                  provider.clearSearch();
+                                },
+                              )
+                                  : null,
 
-                      ],
+                              hintText: "Search Name, EMP ID",
+                              hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
+                              filled: true,
+                              fillColor: Colors.transparent,
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 0, horizontal: 16),
+                              alignLabelWithHint: true,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
+
+                  ],
                 ),
                 const SizedBox(
                   height: 20,

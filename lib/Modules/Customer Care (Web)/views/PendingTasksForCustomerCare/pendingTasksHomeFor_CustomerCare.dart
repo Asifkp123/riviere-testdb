@@ -90,8 +90,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
         body: Consumer<PendingTasksProvider>(
           builder: (context,carePro,child) {
 
-            if (carePro.dateRanges.isNotEmpty &&
-                !carePro.dateRanges.contains(carePro.selectedWeek)) {
+            if (carePro.dateRanges.isNotEmpty && !carePro.dateRanges.contains(carePro.selectedWeek)) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 carePro.selectCusWeekDate(carePro.dateRanges.first);
               });

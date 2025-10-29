@@ -13,6 +13,7 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../Models/calss.dart';
 import '../../Providers/branch_manager_provider.dart';
+import 'branchRouteScreen_BM.dart';
 
 class BranchRouteScreenBm extends StatelessWidget {
   const BranchRouteScreenBm({super.key});
@@ -181,7 +182,8 @@ class BranchRouteScreenBm extends StatelessWidget {
                         onTap: () {
                           brancPro.fetchCurrentStockStatusRoute(route.routeId);
                           brancPro.getExcessShortageData(route.routeId);
-                          provider.showRouteWiseStorageStatusScreen();
+                          // provider.showRouteWiseStorageStatusScreen();
+                          callNext(CurrentStatusScreenBm(from: "route",), context);
                         },
                         child: Container(
                           margin: EdgeInsets.symmetric(vertical: 8),
