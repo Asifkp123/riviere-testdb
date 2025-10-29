@@ -994,7 +994,9 @@ class ActiveCustomersScreen extends StatelessWidget {
                     final customer = customers[index];
 
                     final formattedJoinedDate = customer.addedDate != null
-                        ? customer.addedDate!
+                        ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
+                            "${customer.followUpDate!.month.toString().padLeft(2, '0')}/"
+                            "${customer.followUpDate!.year}"
                         : "";
 
                     final formattedFollowUpDate = customer.followUpDate != null
