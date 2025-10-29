@@ -2563,7 +2563,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', task.email)),
-            Expanded(child: _buildDetailItem('Current Consumption', task.requiredBottles.toString())),
+            Expanded(child: _buildDetailItem('Current Consumption', task.weeklyConsumption.toString())),
             Expanded(child: _buildDetailItem('Current Amount', task.customerPrice != 0 ? '${task.customerPrice} AED' : 'N/A')),
             Expanded(child: _buildDetailItem('DND Status', task.dndStatus)),
             Expanded(child: _buildDetailItem('Current Supplier', task.currentSupplier)),
@@ -2572,7 +2572,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         const SizedBox(height: 12),
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Remarks', task.email)),
+            Expanded(child: _buildDetailItem('Remarks', task.remarks)),
             Expanded(child: _buildDetailItem('Added Agent',  _getAgentName(task))),
             Expanded(child: SizedBox()),
             Expanded(child: SizedBox()),

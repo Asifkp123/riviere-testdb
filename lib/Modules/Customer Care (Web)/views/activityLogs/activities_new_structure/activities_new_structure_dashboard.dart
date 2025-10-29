@@ -2190,6 +2190,9 @@ shape: BoxShape.circle
         return _buildServiceRequestDetailsCard(activity, context);
       case 'On Vacation ':
         return _buildOnVacation(activity);
+          case  'New Customer':
+        return SizedBox();
+
         case 'New Connection':
         return _buildNewConnection(activity,context);
       default:
@@ -3513,11 +3516,12 @@ shape: BoxShape.circle
         // First Row: Region, Route, Customer Type, Customer Name, Mobile Number
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Region', activity.newRegion)),
-            Expanded(child: _buildDetailItem('Route', activity.newRoute)),
-            Expanded(child: _buildDetailItem('Customer Type', activity.newCustomerCategory)),
-            Expanded(child: _buildDetailItem('Customer Name', activity.newCustomerName)),
-            Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Region', activity.customerRegion)),
+            Expanded(child: _buildDetailItem('Route', activity.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', activity.location)),
+
+            Expanded(child: _buildDetailItem('Customer Type', activity.customerCategory)),
+            Expanded(child: _buildDetailItem('Customer Name', activity.customerName)),
           ],
         ),
         const SizedBox(height: 12),
@@ -3525,11 +3529,56 @@ shape: BoxShape.circle
         // Second Row: Building Name, Floor, Room, Location, Street Name
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Building Name', activity.newBuildingName)),
+            Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Whatsapp Number', activity.customerWhatsapp)),
+            Expanded(child: _buildDetailItem('Service Day', activity.deliveryDay)),
+            Expanded(child: _buildDetailItem('Required Bottles', activity.requiredBottles.toString())),
+
+            Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
+
+          ],
+        ),const SizedBox(height: 12),
+
+        // Second Row: Building Name, Floor, Room, Location, Street Name
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Building Number', activity.buildingNumber)),
             Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
-            Expanded(child: _buildDetailItem('Location', activity.location)),
+            Expanded(child: _buildDetailItem('Building Location', activity.buildingLocation)),
             Expanded(child: _buildDetailItem('Street Name', activity.streetName)),
+
+          ],
+        ),const SizedBox(height: 12),
+
+        // Second Row: Building Name, Floor, Room, Location, Street Name
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Email', activity.email)),
+            Expanded(child: _buildDetailItem('Current Consumption', activity.weeklyConsumption)),
+            Expanded(child: _buildDetailItem('Current Amount', activity.customerPrice != 0 ? '${activity.customerPrice} AED' : 'N/A')),
+            Expanded(child: _buildDetailItem('DND Status', activity.dndStatus)),
+            Expanded(child: _buildDetailItem('Current Supplier', activity.currentSupplier)),
+
+          ],
+        ),const SizedBox(height: 12),
+
+        // Second Row: Building Name, Floor, Room, Location, Street Name
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Assigned to', activity.assignedTo)),
+            Expanded(
+              child: _buildDetailItem(
+                'Sales Manager',
+                  activity.assignedStaffName.isNotEmpty
+                      ? activity.assignedStaffName.join(', ')
+                      : '-'
+              ),
+            ),            Expanded(child: _buildDetailItem('Added Agent', activity.agentName)),
+            Expanded(child: _buildDetailItem('Remarks', activity.remarks)),
+            Expanded(child:SizedBox()),
+
+
           ],
         ),
       ],
