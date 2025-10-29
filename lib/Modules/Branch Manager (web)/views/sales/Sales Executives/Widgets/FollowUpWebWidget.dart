@@ -100,30 +100,32 @@ class FollowUpWebWidget extends StatelessWidget {
                               ),
                             ),
                             provider.showEditButton == false && data!.followUpStatus == "NOT_VIEWED"
-                                ? InkWell(
-                              onTap: () {
-                                // saleExPro.clearPickUpControllers();
-                                // showFollowUpDateDialog(context, data!.enquiryId, DateTime.now());
-                              },
-                              child: MouseRegion(
-                                cursor: SystemMouseCursors.click,
-                                child: Container(
-                                  height: 36,
-                                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                                  decoration: BoxDecoration(
-                                      color: blue8ED0,
-                                      borderRadius: BorderRadius.circular(11)),
-                                  child: Center(
-                                    child: Text_Widget(
-                                      text: 'Update Next Follow Up',
-                                      color: whiteFFFF,
-                                      fontSize: 12,
-                                      fontweight: wt400,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            )
+                                ?
+                            //     InkWell(
+                            //   onTap: () {
+                            //     // saleExPro.clearPickUpControllers();
+                            //     // showFollowUpDateDialog(context, data!.enquiryId, DateTime.now());
+                            //   },
+                            //   child: MouseRegion(
+                            //     cursor: SystemMouseCursors.click,
+                            //     child: Container(
+                            //       height: 36,
+                            //       padding: const EdgeInsets.symmetric(horizontal: 14),
+                            //       decoration: BoxDecoration(
+                            //           color: blue8ED0,
+                            //           borderRadius: BorderRadius.circular(11)),
+                            //       child: Center(
+                            //         child: Text_Widget(
+                            //           text: 'Update Next Follow Up',
+                            //           color: whiteFFFF,
+                            //           fontSize: 12,
+                            //           fontweight: wt400,
+                            //         ),
+                            //       ),
+                            //     ),
+                            //   ),
+                            // )
+                            SizedBox()
                                 : Row(
                               children: [
                                 const Icon(Icons.calendar_month_outlined),

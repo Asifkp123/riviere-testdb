@@ -178,6 +178,7 @@ class ActivityModel {
   String vacationToDate;
   DateTime? vacationToDate_dateTime;
   String assignedTo;
+  List<String> assignedStaffName;
   String deliveryDay;
   String dsrShift;
   String landMark;
@@ -260,6 +261,7 @@ class ActivityModel {
   String addedCustomerMobileNumber;
   String addedCustomerFloorNumber;
   String addedCustomerRoomNumber;
+  String weeklyConsumption;
 
 
 
@@ -291,6 +293,7 @@ class ActivityModel {
       this.vacationToDate,
       this.vacationToDate_dateTime,
       this.assignedTo,
+      this.assignedStaffName,
       this.deliveryDay,
       this.dsrShift,
       this.landMark,
@@ -371,7 +374,8 @@ class ActivityModel {
   this. addedCustomerID,
   this. addedCustomerMobileNumber,
   this. addedCustomerFloorNumber,
-  this. addedCustomerRoomNumber
+  this. addedCustomerRoomNumber,
+  this.weeklyConsumption
 
 
 
@@ -719,6 +723,7 @@ class ActivityModel {
       formattedVacationToDate,
       vacationTo ?? DateTime.now(),
       map["ASSIGNED_TO"]?.toString() ?? "-",
+      List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
       map["DELIVERY_DAY"]?.toString() ?? "-",
       map["DSR_IN_SHIFT"]?.toString() ?? "-",
       map["LAND_MARK"]?.toString() ?? "-",
@@ -800,6 +805,7 @@ class ActivityModel {
       map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
       map["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
       map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
+      map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
     );
   }
 

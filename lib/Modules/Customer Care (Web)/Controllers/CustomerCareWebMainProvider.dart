@@ -706,7 +706,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
             : selectedExecutive.map((a) => a.agentID).toList(),
-
+      "ASSIGNED_STAFF_NAME" :
+      selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentName).toList()
+          : selectedExecutive.map((a) => a.agentName).toList(),
         // -- Admin log
         'ADDED_ADMIN_TYPE': adminType,
         'ORDER_TIME': now,
@@ -3491,6 +3493,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ASSIGNED_STAFF_ID"] =
       selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentID).toList()
           : selectedExecutive.map((a) => a.agentID).toList();
+      map["ASSIGNED_STAFF_NAME"] =
+      selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentName).toList()
+          : selectedExecutive.map((a) => a.agentName).toList();
 
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
@@ -4042,6 +4047,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ASSIGNED_STAFF_ID"] =
       selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentID).toList()
           : selectedExecutive.map((a) => a.agentID).toList();
+      map["ASSIGNED_STAFF_NAME"] =
+      selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentName).toList()
+          : selectedExecutive.map((a) => a.agentName).toList();
 
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
@@ -9628,6 +9636,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           formattedVacationToDate,
           vacationTo,
           map["ASSIGNED_TO"] ?? "-",
+          List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
+
           map["DELIVERY_DAY"] ?? "-",
           map["DSR_IN_SHIFT"] ?? "-",
           map["LAND_MARK"] ?? "-",
@@ -9713,6 +9723,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ?? "-",
           map["ADDED_BY_FLOOR_NUMBER"]?.toString() ?? "-",
           map["ADDED_BY_ROOM_NUMBER"]?.toString() ?? "-",
+          map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
+
 
 
         ));
@@ -12642,6 +12654,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ASSIGNED_TO': selectedRole,
         'ASSIGNED_ROUTE': selectedRole == "Route" ? routeNumber : '',
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+        "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
 
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',
@@ -12886,6 +12899,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+        "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
 
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': messageController.text,
@@ -13041,6 +13055,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROLE': selectedJobRoll.jobRollName,
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+        "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
+
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': messageController.text,
         'UPDATED_AT': FieldValue.serverTimestamp(),
@@ -16136,6 +16152,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'ROLE': selectedRole,
       'ASSIGNED_TO': selectedRole,
       'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+      "ASSIGNED_STAFF_NAME":selectedAgents.map((a) => a.agentName).toList(),
+
       // 'ASSIGNED_ROUTE': routeId,
       'CREATED_AT': FieldValue.serverTimestamp(),
       'CALL_TYPE': "SHIFT_LOCATION",
@@ -20619,6 +20637,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ASSIGNED_ROUTE': routeId,
         'ASSIGNED_ROUTE_NO': routeNo,
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+     "ASSIGNED_STAFF_NAME":selectedAgents.map((a) => a.agentName).toList(),
+      // selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentName).toList()
+          // : selectedExecutive.map((a) => a.agentName).toList(),
         'COMPLAINT_BRIEF': returnData['customerMessage'] ?? '',
         'CUSTOMER_MESSAGE': returnData['customerMessage'] ?? '',
         'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
