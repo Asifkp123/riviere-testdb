@@ -7,6 +7,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Sales Executive/views/salesReportScreen/reportDashboard_Screen.dart';
 
@@ -54,6 +55,9 @@ class BMExcectiveSalesReportScreen extends StatelessWidget {
                       return Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
+                          IconButton(onPressed: (){
+                            finish(context);
+                          }, icon: Icon(Icons.arrow_back_ios,color: Colors.black,)),
                           Expanded(
                             child: PrimaryButton_Widget(
                               text: 'Dashboard',
