@@ -2534,6 +2534,7 @@ class AdminProviderTwo with ChangeNotifier {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
     String? filterRegionId = regionId ?? selectedRegionId ?? staffRegionId;
+    print("regionId"+regionId.toString());
 
     DateTime day = DateTime.now();
     DateTime queryFromDate;
