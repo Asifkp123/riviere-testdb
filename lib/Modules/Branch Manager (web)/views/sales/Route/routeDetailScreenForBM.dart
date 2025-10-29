@@ -1228,8 +1228,8 @@ class RouteDetailScreenForBM extends StatelessWidget {
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
         context, listen: false);    return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10),
-      child: Consumer2<BranchManagerProvider,MainProvider>(
-        builder: (context1,salesManagerPro,value,child) {
+      child: Consumer3<BranchManagerProvider,MainProvider,BranchManagerSalesProvider>(
+        builder: (context1,salesManagerPro,value,bmSalesPro,child) {
           return GridView(
             shrinkWrap: true,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -1243,10 +1243,14 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 mainAxisSpacing: 10),
             children: [
               _buildGridButton(
-                  "118",
-                  "New Customer",
-                  "assets/icons/activeCustomers.png",
-                  provider.showNewCustomerScreen),
+                bmSalesPro.branchRouteHomeDashBordMap['NEW CUSTOMER'].toString()??"",
+                "New Customer",
+                "assets/icons/activeCustomers.png",
+                    () {
+                  bmSalesProvider.clearFilterNewCustomers('ROUTE');
+                  callNext(NewCustomerScreen(from: 'ROUTE',), context);
+                },
+              ),
               _buildGridButton(
                   "280", "Enquiries", "assets/icons/person3.png", () {}),
               _buildGridButton("402", "Service Agreement",

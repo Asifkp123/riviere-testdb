@@ -152,7 +152,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         break;
         case 5:
           bmSalesProvider.fetchRoutesByRegion();
-        bmSalesProvider.getBranchAllNewCustomers();
+        bmSalesProvider.getBranchAllNewCustomers('','');
         branchController.updateSelectedDriverBmIndex(0);
         branchProvider.getDriversForBm(widget.regionId, statusType: "ACTIVE");
         break;
