@@ -3771,6 +3771,21 @@ shape: BoxShape.circle
             Expanded(child: _buildDetailItem('DSR Bottle', activity.addedCustomerDsr.toString())),
           ],
         ),
+        const SizedBox(height: 12),
+
+        // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Location', activity.addedCustomerBuildingLocation)),
+            // Expanded(child: _buildDetailItem('Service Day', activity.added)),
+            Expanded(child: SizedBox()),
+
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+
+          ],
+        ),
       ],
     );
   }

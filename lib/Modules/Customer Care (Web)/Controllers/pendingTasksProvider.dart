@@ -2680,6 +2680,8 @@ print("pro.selectedComplaintType");
         map["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
         map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
         map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
+        map["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
+
 
 
 

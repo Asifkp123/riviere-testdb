@@ -3603,6 +3603,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["ADDED_BY_FLOOR_NUMBER"] = customerData["FLOOR"] ?? "";
         map["ADDED_BY_ROOM_NUMBER"] = customerData["ROOM_NUMBER"] ?? "";
         map["ADDED_BY_DSR"] = customerData["DSR_BOTTLES"] ?? "";
+        map["ADDED_BY_BUILDING_LOCATION"] = customerData["BUILDING_LOCATION"] ?? "";
+        map["ADDED_BY_SERVICE_DAY"] = customerData["DELIVERY_DAY"] ?? "";
         map['CALL_TYPE_STATUS'] = 'PENDING';
         map['DOC_ID'] = id;
         map["CURRENT_SUPPLIER"] = currentSupplierController.text
@@ -9724,6 +9726,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["ADDED_BY_FLOOR_NUMBER"]?.toString() ?? "-",
           map["ADDED_BY_ROOM_NUMBER"]?.toString() ?? "-",
           map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
+          map["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
+
 
 
 
@@ -12667,6 +12671,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
         'STREET_NAME': customerData['STREET_NAME'] ?? '-',
         'REGION_ID': customerData['REGION_ID'] ?? '-',
+        'LAND_MARK':  customerData['LAND_MARK'] ?? '-',
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
         'CALLED_STATUS': 'Pending',
