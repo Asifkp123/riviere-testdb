@@ -770,6 +770,13 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                 key: _formKey,
                 child: Consumer<CustomerCareWebMainProvider>(
                   builder: (context,log,child) {
+                    final bool isCorporate =
+                        log.selectedCustomerType ==
+                            "Corporate Customer" ||
+                            log.selectedCustomerType ==
+                                "Corporate" ||
+                            log.selectedCustomerType ==
+                                "CORPORATE";
                     return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -989,6 +996,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                               Column(
                                 children: [
+                                  SizedBox(height: 10,),
                                   const Padding(
                                     padding:
                                         EdgeInsets.only(left: 4, bottom: 3),
@@ -1036,7 +1044,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       options: databaseProvider
                                           .customerTypeNames, // Changed this line
                                       onSelected: (String? selected) {
+
                                         if (selected != null) {
+                                          if(selected!="Corporate Customer"){
+                                            log.toggleCreditCustomer(false);
+                                          }
                                           databaseProvider
                                               .updateCustomerType(selected);
                                         }
@@ -1047,19 +1059,13 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           builder: (context, pro, child) {
                                             print(pro.selectedCustomerType);
                                             print("pro.selectedCustomerType");
-                                        final bool isCorporate =
-                                            pro.selectedCustomerType ==
-                                                "Corporate Customer" ||
-                                                pro.selectedCustomerType ==
-                                                    "Corporate" ||
-                                                pro.selectedCustomerType ==
-                                                    "CORPORATE";
+
                                         return isCorporate
                                             ? Column(
                                                 crossAxisAlignment:
                                                     CrossAxisAlignment.start,
                                                 children: [
-                                                  const SizedBox(height: 14),
+                                                  const SizedBox(height: 30),
                                                   Container(
                                                     height: 50,
                                                     padding:
@@ -1142,6 +1148,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       })
                                 ],
                               ),
+                              SizedBox(height: log.selectedCustomerType == "Watchman"
+                                  ?12:0,),
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, log, child) {
                                 return log.selectedCustomerType == "Watchman"
@@ -1275,8 +1283,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               //   maxLength: 10,
                               // ),
                               Consumer<CustomerCareWebMainProvider>(
-                                  builder: (context, tabProvider, child) {
-                                return buildFormField(
+                                  builder: (context345, tabProvider, child) {
+
+
+                                return  log.isCreditCustomer?SizedBox.shrink():buildFormField(
                                     controller: log.noOfDispenserController,
                                     // _customerFormData  .numberOfDispenseController,
                                     label: "DSR Bottle",
@@ -1288,10 +1298,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     isNumeric: true,
                                     isRequired: true);
                               }),
-                              sizedBoxHT15,
-                              Row(
+                              log.isCreditCustomer?SizedBox.shrink():sizedBoxHT15,
+                              log.isCreditCustomer?SizedBox.shrink():Row(
                                 children: [
-                                  const SizedBox(width: 8),
                                   Expanded(
                                     child: buildFormField(
                                       isRequired: true,
@@ -1329,7 +1338,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   ),
                                 ],
                               ),
-                              sizedBoxHT15,
                               buildFormField(
                                 controller: log.emailController,
                                 // controller: _customerFormData.emailController,
@@ -1340,6 +1348,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 keyboardType: TextInputType.emailAddress,
                                   isRequired: false
                               ),
+                              const SizedBox(height: 16),
                             ],
                           ),
                         ),
@@ -1348,6 +1357,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         Expanded(
                           child:   Consumer<CustomerCareWebMainProvider>(
                               builder: (context, pro, child) {
+
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -1443,7 +1453,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   //   },
                                   // ),
 
-                                  // sizedBoxHT10,
                                   const Row(
                                     children: [
                                       Text(
@@ -1983,7 +1992,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       // ),
                                     ],
                                   ),
-                                isCor?  buildFormField(
+                                  isCorporate?  buildFormField(
                                     controller: pro.authorityNameController,
                                     label: "Authority Name",
                                     hint:
@@ -1991,19 +2000,22 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     focusNode: _customerFormData.authorityNameFocus,
                                     nextFocus: _customerFormData.authorityNumberFocus,
                                     isRequired: true,
-                                  ),
+                                  ):SizedBox.shrink(),
                                   const SizedBox(height: 14),
-                                  buildFormField(
-                                    controller:
-                                    pro.authorityNumberController,
-                                    label: "Authority Number",
-                                    hint: "Enter authority number",
-                                    focusNode: _customerFormData.authorityNumberFocus,
-                                    nextFocus: _customerFormData.designationFocus,
-                                    isRequired: true,
-                                    keyboardType: TextInputType.number,
-                                    isNumeric: true,
-                                  ),
+                                  Consumer<CustomerCareWebMainProvider>(
+                                      builder: (context345, tabProvider, child) {
+                                        return ! log.isCreditCustomer?SizedBox.shrink():buildFormField(
+                                            controller: log.noOfDispenserController,
+                                            // _customerFormData  .numberOfDispenseController,
+                                            label: "DSR Bottle",
+                                            hint: "Enter number of bottles",
+                                            focusNode: _customerFormData
+                                                .numberofDispenserFocus,
+                                            nextFocus: _customerFormData.remarkFocus,
+                                            keyboardType: TextInputType.number,
+                                            isNumeric: true,
+                                            isRequired: true);
+                                      }),
                                   const SizedBox(height: 14),
                                   // Consumer<CustomerCareWebMainProvider>(
                                   //     builder: (context12,provider,child) {
@@ -2117,7 +2129,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       : const SizedBox(height: 4,); // Or your placeholder
                                 },
                               ),
-               //
+                              const SizedBox(height: 6,),
                               Row(
                                 children: [
                                   const Text(
@@ -2304,7 +2316,57 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       ],
                                     ),
                                   ),
+                                  isCorporate?  buildFormField(
+                                    controller:
+                                    log.authorityNumberController,
+                                    label: "Authority Number",
+                                    hint: "Enter authority number",
+                                    focusNode: _customerFormData.authorityNumberFocus,
+                                    nextFocus: _customerFormData.designationFocus,
+                                    isRequired: true,
+                                    keyboardType: TextInputType.number,
+                                    isNumeric: true,
+                                  ):SizedBox.shrink(),
                                   const SizedBox(height: 16),
+                    !log.isCreditCustomer?SizedBox.shrink():Row(
+                      children: [
+                        Expanded(
+                          child: buildFormField(
+                            isRequired: true,
+                            controller: log.floorController,
+                            // _customerFormData.floorController,
+                            label: "Floor Number",
+                            hint: "Floor",
+                            // isRequired: true,
+                            focusNode: _customerFormData.floorFocus,
+                            nextFocus:
+                            _customerFormData.roomNumberFocus,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child:
+                          Consumer<CustomerCareWebMainProvider>(
+                              builder: (context, pro, child) {
+                                return buildFormField(
+                                  isRequired: true,
+                                  controller: log.roomController,
+                                  // _customerFormData.roomNumberController,
+                                  label: "Room Number",
+                                  hint: "Room",
+                                  // isRequired: true,
+                                  focusNode:
+                                  _customerFormData.roomNumberFocus,
+                                  nextFocus: pro.selectedIndex == 0
+                                      ? _customerFormData
+                                      .currentSupplierFocus
+                                      : _customerFormData
+                                      .weeklyConsumptionFocus,
+                                );
+                              }),
+                        ),
+                      ],
+                    ),
 
                                   buildDeliveryDayDropdown(
                                     context, _customerFormData.serviceDayController,),
@@ -3562,10 +3624,10 @@ class MobileNumberForm extends StatelessWidget {
   final FocusNode _mobileFocus = FocusNode();
   final FocusNode _whatsappFocus = FocusNode();
 
-  String getMobileHintText(int count) {
+  String getMobileHintText(int count,isCorp) {
     switch (count) {
       case 0:
-        return 'Enter mobile number';
+        return isCorp?'Enter company primary number':'Enter mobile number';
       case 1:
         return 'Enter second mobile number';
       case 2:
@@ -3574,11 +3636,11 @@ class MobileNumberForm extends StatelessWidget {
         return 'Enter fourth mobile number';
     }
   }
-  String getMobileLabelText(int count) {
+  String getMobileLabelText(int count,isCorp) {
     print("voimvimdivnini $count");
     switch (count) {
       case 0:
-        return 'Primary Mobile Number';
+        return isCorp?"Company Primary Number":'Primary Mobile Number';
       case 1:
         return 'Second mobile number';
       case 2:
@@ -3614,23 +3676,19 @@ class MobileNumberForm extends StatelessWidget {
                   final isCorporate = context.read<CustomerCareWebMainProvider>().selectedCustomerType == "Corporate Customer" ||
                       context.read<CustomerCareWebMainProvider>().selectedCustomerType == "Corporate" ||
                       context.read<CustomerCareWebMainProvider>().selectedCustomerType == "CORPORATE";
-                  if (isCorporate) {
-                    return 'Company Primary Number';
-                  }
+
                   return !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
-                      ? 'Primary Mobile Number'
-                      : getMobileLabelText(provider.mobileNumbers.length);
+                      ? (isCorporate?'Company Primary Number':'Primary Mobile Number')
+                      : getMobileLabelText(provider.mobileNumbers.length,isCorporate);
                 })(),
                 hint: (() {
                   final isCorporate = context.read<CustomerCareWebMainProvider>().selectedCustomerType == "Corporate Customer" ||
                       context.read<CustomerCareWebMainProvider>().selectedCustomerType == "Corporate" ||
                       context.read<CustomerCareWebMainProvider>().selectedCustomerType == "CORPORATE";
-                  if (isCorporate) {
-                    return 'Enter company primary number';
-                  }
+
                   return !provider.mobilenumer1 && provider.mobileNumbers.isNotEmpty
-                      ? 'Enter mobile number'
-                      : getMobileHintText(provider.mobileNumbers.length);
+                      ?( isCorporate? 'Enter company primary number':'Enter mobile number')
+                      : getMobileHintText(provider.mobileNumbers.length,isCorporate);
                 })(),
               focusNode: _mobileFocus,
               isRequired: true,
@@ -3773,7 +3831,7 @@ class MobileNumberForm extends StatelessWidget {
         ),
 
         // 👇 show only when primary
-        if (label == "Primary Mobile Number")
+        if (label == "Primary Mobile Number"||label =="Company Primary Number")
         ///working
         // Consumer<MobileNumberProvider>(
         //   builder: (context, provider, _) {
