@@ -104,6 +104,8 @@ class CorporateCustomersScreenBm extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     final mainPro = Provider.of<HeadCashierMainProvider>(context);
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: Consumer<HeadCashierProvider>(builder: (context, value, child) {
@@ -171,6 +173,54 @@ class CorporateCustomersScreenBm extends StatelessWidget {
                   //   ),
                   // )
                 ],
+              ),
+              sizedBoxHT5,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: Container(
+                    width: width / 3.3,
+                    height: height / 17,
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: const Color(0xFF9B9B9B).withOpacity(0.34),
+                      ),
+                    ),
+                    child: Consumer<HeadCashierMainProvider>(
+                      builder: (context, provider, child) {
+                        return TextField(
+                          onChanged: (value) {
+                            provider.filterCorporateCustomers(value);
+                          },
+                          controller: provider.corporateSearchController,
+                          decoration: InputDecoration(
+                            prefixIcon: const Icon(Icons.search, color: Colors.grey, size: 20),
+                            suffixIcon: provider.filteredCorporateCustomerList.length != provider.corporatesCustomerModelList.length
+                                ? IconButton(
+                              icon: const Icon(Icons.close, color: Colors.grey, size: 20),
+                              onPressed: () {
+                                provider.clearCorporateSearch();
+                              },
+                            )
+                                : null,
+                            hintText: "Search Customer Name",
+                            hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
+                            filled: true,
+                            fillColor: Colors.transparent,
+                            contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
               ),
               Expanded(child: corporateCutomerListBm(context))
             ],

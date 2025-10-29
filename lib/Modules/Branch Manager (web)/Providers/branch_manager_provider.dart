@@ -5810,6 +5810,7 @@ selectedRouteForVacationCustomer(String route){
         );
 
         headCashierList.add(staff);
+        filteredHeadCashierList = List.from(headCashierList);
         // print("Added Head Cashier: ${staff.staffName} (Region: ${staff.staffRegionId})");
       }
 
@@ -5827,8 +5828,33 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
+  /// saerch head cash.......
+  TextEditingController searchControllerHead = TextEditingController();
+  List<StaffDetailsClass> filteredHeadCashierList = [];
 
-    /// fetch closed amount....
+  void filterHeadCashiers(String query) {
+    if (query.isEmpty) {
+      filteredHeadCashierList = List.from(headCashierList);
+    } else {
+      filteredHeadCashierList = headCashierList.where((head) {
+        final name = head.staffName.toLowerCase();
+        final empId = head.staffEmployeeId.toLowerCase();
+        final search = query.toLowerCase();
+        return name.contains(search) || empId.contains(search);
+      }).toList();
+    }
+    notifyListeners();
+  }
+
+  void clearHeadSearch() {
+    searchControllerHead.clear();
+    filteredHeadCashierList = List.from(headCashierList);
+    notifyListeners();
+  }
+
+
+
+  /// fetch closed amount....
   List<HeadCashierData> cashierDataList = [];
   double totalCashAmount = 0.0;
   Future<void> fetchSettlementForCashier() async {
