@@ -513,6 +513,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'tab': 'OTHERCALL',
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
+        carePro.fetchAllActivitiesOtherCount();
         carePro.fetchInitalActivities("OTHERCALL");
       },
     },
@@ -20166,6 +20167,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   int newConnection_PendingCount = 0;
   int newConnection_AllCount = 0;
 
+  ///activities other call counts
+  int other_CompletedCount = 0;
+  int other_PendingCount = 0;
 
   int vacationCount = 0;
 
@@ -20372,6 +20376,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     newConnection_CompletedCount = results[0].count ?? 0;
     newConnection_PendingCount = results[1].count ?? 0;
     newConnection_AllCount = results[2].count ?? 0;
+    notifyListeners();
+  }
+
+  Future<void> fetchAllActivitiesOtherCount() async {
+    other_CompletedCount = 0;
+    other_PendingCount = 0;
+
+    final collection =
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+    ]);
+
+    other_CompletedCount = results[0].count ?? 0;
+    other_PendingCount = results[1].count ?? 0;
+
     notifyListeners();
   }
 
@@ -20977,6 +21007,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
       case 'Other':
         fetchActivityRegions();
+        fetchAllActivitiesOtherCount();
         fetchInitalActivities("OTHERCALL");
         break;
       case 'New Connection':

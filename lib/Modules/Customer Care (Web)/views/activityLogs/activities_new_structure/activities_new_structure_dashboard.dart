@@ -1310,7 +1310,25 @@ class StatusSummaryBar extends StatelessWidget {
         };
 
       case 'Other':
+        return {
+          'completed': provider.other_CompletedCount,
+          'completedLabel': 'Completed',
+          'attending': 0,
+          'showAttending': false,
+          'pending': provider.other_PendingCount,
+          'onVacation': 0,
+        };
+
       case 'On Vacation':
+        return {
+          'completed': 0,
+          'completedLabel': 'Completed',
+          'attending': 0,
+          'showAttending': false,
+          'pending': 0,
+          'onVacation': provider.vacationCount,
+        };
+
       default:
         // For categories without specific counts, return zeros
         return {
@@ -1319,7 +1337,7 @@ class StatusSummaryBar extends StatelessWidget {
           'attending': 0,
           'showAttending': false,
           'pending': 0,
-          'onVacation': category == 'On Vacation' ? provider.vacationCount : 0,
+          'onVacation': 0,
         };
     }
   }
@@ -2190,8 +2208,10 @@ shape: BoxShape.circle
         return _buildServiceRequestDetailsCard(activity, context);
       case 'On Vacation ':
         return _buildOnVacation(activity);
-        case 'New Connection':
+      case 'New Connection':
         return _buildNewConnection(activity,context);
+      case 'Other':
+        return _buildOtherCallDetailsCard(activity, context);
       default:
         return _buildGenericDetailsCard(activity);
     }
@@ -3247,6 +3267,109 @@ shape: BoxShape.circle
     );
   }
 
+  Widget _buildOtherCallDetailsCard(ActivityModel activity, BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.only(bottom: 16),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.grey, width: 0.2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Details',
+            style: GoogleFonts.poppins(
+              color:black1111,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
+          ),
+          const SizedBox(height: 16),
+          
+          // Row: Added Agent and View Image button
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Added Agent
+              Expanded(child: _buildDetailItem('Added Agent', activity.agentName)),
+              
+              // View Image Button (if photo exists)
+              if (activity.photo != null)
+                Expanded(
+                  child: InkWell(
+                    onTap: () => _showImageViewer(context, activity.photo!, activity.id),
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                        color: Color(0xffDBF3FF)
+                      ),
+                      height: 41,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.image,
+                            color: Color(0xff2C3F9D),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'View Image',
+                            style: GoogleFonts.poppins(
+                              color: const Color(0xff2C3F9D),
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Expanded(child: _buildDetailItem('Image', 'No image')),
+              
+              // Empty spaces to maintain layout consistency
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+            ],
+          ),
+          const SizedBox(height: 16),
+          
+          // Remarks Section (full width)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Remarks',
+                style: GoogleFonts.poppins(
+                  color: black5454,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                activity.complaintBrief.isNotEmpty 
+                    ? activity.complaintBrief 
+                    : (activity.customerMessage.isNotEmpty 
+                        ? activity.customerMessage 
+                        : 'No remarks available'),
+                style: GoogleFonts.poppins(
+                  color: black1111,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildGenericDetailsCard(ActivityModel activity) {
     return Container(
       padding: const EdgeInsets.only(bottom: 16),
@@ -3638,6 +3761,18 @@ shape: BoxShape.circle
             Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
             Expanded(child: _buildDetailItem('Location', activity.location)),
+          ],
+        ),
+        // Third Row: Mobile Number, Building Name, Floor, Room, Location
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Service Date', activity.deliveryDay)),
+            Expanded(child: _buildDetailItem('Dsr Bottle', activity.dsrBottles.toString())),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+
+
           ],
         ),
       ],
