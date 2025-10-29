@@ -150,6 +150,13 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         branchController.updateSelectedSalesmenBmIndex(0);
         bmSalesProvider.fetchBranchWiseSalesMan('ACTIVE');
         break;
+        case 5:
+          bmSalesProvider.fetchRoutesByRegion();
+        bmSalesProvider.getBranchAllNewCustomers('','');
+        branchController.updateSelectedDriverBmIndex(0);
+        branchProvider.getDriversForBm(widget.regionId, statusType: "ACTIVE");
+        break;
+
       case 6:
         CustomerCareWebMainProvider provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
         DashboardScreenProviderForAdmin provider2 = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
@@ -157,12 +164,13 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         provider2.updateCustomerTab('Active Customers');
         provider.refreshBmViewCustomers('ACTIVE');
         break;
+
         case 7:
           bmSalesProvider.fetchRoutesByRegion();
-        bmSalesProvider.getBranchAllNewCustomers();
+        bmSalesProvider.getBranchAllNewCustomers('','');
         branchController.updateSelectedDriverBmIndex(0);
-        branchProvider.getDriversForBm(widget.regionId, statusType: "ACTIVE");
         break;
+
       case 9:
         branchProvider.clearDate('TICKET');
         branchProvider.fetchAllActivitiesTicketRaisedCount();
@@ -257,7 +265,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       SalesMenToggle(),
       DriverToggle(regionId: widget.regionId,),
       CustomersScreenBm(),
-      NewCustomerScreen(), //pending
+      NewCustomerScreen(from: 'HOME',), //pending
       DashboardScreenForCMR(),
       TotalRaisedTickets(),
       PhoneOrders(),

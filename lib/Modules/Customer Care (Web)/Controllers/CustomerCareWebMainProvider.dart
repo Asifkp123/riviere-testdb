@@ -705,7 +705,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
             : selectedExecutive.map((a) => a.agentID).toList(),
-
+      "ASSIGNED_STAFF_NAME" :
+      selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentName).toList()
+          : selectedExecutive.map((a) => a.agentName).toList(),
         // -- Admin log
         'ADDED_ADMIN_TYPE': adminType,
         'ORDER_TIME': now,
@@ -3490,6 +3492,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ASSIGNED_STAFF_ID"] =
       selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentID).toList()
           : selectedExecutive.map((a) => a.agentID).toList();
+      map["ASSIGNED_STAFF_NAME"] =
+      selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentName).toList()
+          : selectedExecutive.map((a) => a.agentName).toList();
 
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
@@ -4041,6 +4046,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ASSIGNED_STAFF_ID"] =
       selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentID).toList()
           : selectedExecutive.map((a) => a.agentID).toList();
+      map["ASSIGNED_STAFF_NAME"] =
+      selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentName).toList()
+          : selectedExecutive.map((a) => a.agentName).toList();
 
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
@@ -9608,6 +9616,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CUSTOMER_ID"] ?? "-",
           custMessage,
           map["CUSTOMER_NAME"] ?? "-",
+          map["CUSTOMER_WHATSAP"] ?? "-",
           map["CUSTOMER_PHONE_NUMBERS"] ?? [],
           map["REGION"] ?? "-",
           map["ROUTE"] ?? map["ROUTE_NUMBER"] ?? "-",
@@ -9626,6 +9635,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           formattedVacationToDate,
           vacationTo,
           map["ASSIGNED_TO"] ?? "-",
+          List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
+
           map["DELIVERY_DAY"] ?? "-",
           map["DSR_IN_SHIFT"] ?? "-",
           map["LAND_MARK"] ?? "-",
@@ -9701,6 +9712,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["SELECTED_CHANNEL"]?.toString() ?? "-",
           map["ORDERED_PRODUCTS"] ?? {},
           map["BUILDING_NUMBER"]?.toString() ?? "-",
+          map["BUILDING_LOCATION"]?.toString() ?? "-",
           map["EMAIL_ID"]?.toString() ?? "-",
           _parseToInt(map["CUSTOMER_PRICE"]),
           map["DND_STATUS"]?.toString() ?? "-",
@@ -9710,6 +9722,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ?? "-",
           map["ADDED_BY_FLOOR_NUMBER"]?.toString() ?? "-",
           map["ADDED_BY_ROOM_NUMBER"]?.toString() ?? "-",
+          map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
+
 
 
         ));
@@ -12639,6 +12653,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ASSIGNED_TO': selectedRole,
         'ASSIGNED_ROUTE': selectedRole == "Route" ? routeNumber : '',
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+        "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
 
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',
@@ -12883,6 +12898,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+        "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
 
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': messageController.text,
@@ -13038,6 +13054,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ROLE': selectedJobRoll.jobRollName,
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+        "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
+
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': messageController.text,
         'UPDATED_AT': FieldValue.serverTimestamp(),
@@ -16133,6 +16151,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'ROLE': selectedRole,
       'ASSIGNED_TO': selectedRole,
       'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+      "ASSIGNED_STAFF_NAME":selectedAgents.map((a) => a.agentName).toList(),
+
       // 'ASSIGNED_ROUTE': routeId,
       'CREATED_AT': FieldValue.serverTimestamp(),
       'CALL_TYPE': "SHIFT_LOCATION",
@@ -18418,6 +18438,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         DateTime? fromDate,
         DateTime? toDate,
       }) {
+    print(customerId);
+    print("customerIdcustomerId");
     var query = db
         .collection("BILLS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -18748,6 +18770,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         });
       }
 
+      // Extract COUPON_DATA
+      List<CouponData> couponDataList = [];
+      if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
+        Map<String, dynamic> couponMap =
+        Map<String, dynamic>.from(map["COUPON_DATA"]);
+        couponMap.forEach((couponId, couponDataMap) {
+          couponDataList.add(
+            CouponData.fromMap(
+                couponId, Map<String, dynamic>.from(couponDataMap)),
+          );
+        });
+      }
+
       return ConsumptionModel(
         dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
         paymentType: paymentType,
@@ -18760,6 +18795,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         filledFiveGallonCount:
         (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
         customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
+        couponData: couponDataList,
       );
     }).toList();
   }
@@ -18993,6 +19029,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             });
           }
 
+          // Extract COUPON_DATA
+          List<CouponData> couponDataList = [];
+          if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
+            Map<String, dynamic> couponMap =
+            Map<String, dynamic>.from(map["COUPON_DATA"]);
+            couponMap.forEach((couponId, couponDataMap) {
+              couponDataList.add(
+                CouponData.fromMap(
+                    couponId, Map<String, dynamic>.from(couponDataMap)),
+              );
+            });
+          }
+
           consumptionList.add(ConsumptionModel(
             dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
             paymentType: paymentType,
@@ -19005,6 +19054,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             filledFiveGallonCount:
             (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
+            couponData: couponDataList,
           ));
         }
       }
@@ -19087,6 +19137,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             });
           }
 
+          // Extract COUPON_DATA
+          List<CouponData> couponDataList = [];
+          if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
+            Map<String, dynamic> couponMap =
+            Map<String, dynamic>.from(map["COUPON_DATA"]);
+            couponMap.forEach((couponId, couponDataMap) {
+              couponDataList.add(
+                CouponData.fromMap(
+                    couponId, Map<String, dynamic>.from(couponDataMap)),
+              );
+            });
+          }
+
           consumption3List.add(ConsumptionModel(
             dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
             paymentType: paymentType,
@@ -19099,6 +19162,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             filledFiveGallonCount:
             (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
+            couponData: couponDataList,
           ));
         }
       }
@@ -20543,6 +20607,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ASSIGNED_ROUTE': routeId,
         'ASSIGNED_ROUTE_NO': routeNo,
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+     "ASSIGNED_STAFF_NAME":selectedAgents.map((a) => a.agentName).toList(),
+      // selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentName).toList()
+          // : selectedExecutive.map((a) => a.agentName).toList(),
         'COMPLAINT_BRIEF': returnData['customerMessage'] ?? '',
         'CUSTOMER_MESSAGE': returnData['customerMessage'] ?? '',
         'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),

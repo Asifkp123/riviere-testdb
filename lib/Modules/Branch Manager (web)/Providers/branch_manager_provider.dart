@@ -1037,6 +1037,8 @@ selectedRouteForVacationCustomer(String route){
           map["CUSTOMER_ID"] ?? "-",
           custMessage,
           map["CUSTOMER_NAME"] ?? "-",
+          map["CUSTOMER_WHATSAP"]?.toString() ?? "-",
+
           map["CUSTOMER_PHONE_NUMBERS"] ?? [],
           map["REGION"] ?? "-",
           map["ROUTE"] ?? map["ROUTE_NUMBER"] ?? "-",
@@ -1055,6 +1057,8 @@ selectedRouteForVacationCustomer(String route){
           formattedVacationToDate,
           vacationTo,
           map["ASSIGNED_TO"] ?? "-",
+          List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
+
           map["DELIVERY_DAY"] ?? "-",
           map["DSR_IN_SHIFT"] ?? "-",
           map["LAND_MARK"] ?? "-",
@@ -1130,6 +1134,8 @@ selectedRouteForVacationCustomer(String route){
           map["SELECTED_CHANNEL"]?.toString() ??"-",
           map["ORDERED_PRODUCTS"] ??[],
           map["BUILDING_NUMBER"]?.toString() ??"-",
+               map["BUILDING_LOCATION"]?.toString() ??"-",
+
           map["EMAIL_ID"]?.toString() ??"-",
           map["CUSTOMER_PRICE"] ??0,
           map["DND_STATUS"]?.toString() ?? "-",
@@ -1139,6 +1145,8 @@ selectedRouteForVacationCustomer(String route){
           map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
           map["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
           map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
+          map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
+
 
 
 
@@ -2487,6 +2495,7 @@ selectedRouteForVacationCustomer(String route){
     loadingDriverLoader(true);
 
     try {
+      print("fjbghjbfghjg");
       driversListForBm.clear();
 
       // Choose the query based on statusType
