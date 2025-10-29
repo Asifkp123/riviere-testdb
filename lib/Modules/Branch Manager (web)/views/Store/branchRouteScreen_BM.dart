@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontSize.dart';
@@ -38,6 +39,7 @@ class CurrentStatusScreenBm extends StatelessWidget {
             textStyle: TextStyle(
               fontSize: 24.0,
               color: Colors.black,
+              decoration: TextDecoration.none,
             ),
           ),
         ],
@@ -67,7 +69,7 @@ class CurrentStatusScreenBm extends StatelessWidget {
                         children: [
                           InkWell(
                             onTap: () {
-                           value.backToPreviousScreen();
+                         back(context);
                             },
                             child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
                           ),
@@ -95,7 +97,7 @@ class CurrentStatusScreenBm extends StatelessWidget {
                               ConstrainedBox(
                                 constraints: BoxConstraints(
                                     maxWidth:
-                                    width), // Use width here to provide finite constraints
+                                    width),
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [

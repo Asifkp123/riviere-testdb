@@ -232,6 +232,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         branchProvider.fetchCurrentStockStatus();
         case 26:
         branchProvider.fetchRoutesBm();
+        sidebarProvider.showRouteWiseStorageStatus = false;
         case 28:
         branchProvider.fetchStoreOperators();
         case 27:
@@ -439,6 +440,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showRouteWiseStorageStatus == true)
             return CurrentStatusScreenBm(from: "route",);
           return sections[26];
+          // if (sidebarProvider.showSalesExecutiveCurrentStatus == true)
+          //   return CurrentStatusScreenBm(from: "route",);
         default:
           return sections[sidebarProvider.selectedIndex];
       }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -69,55 +70,68 @@ class CustomersScreen extends StatelessWidget {
           builder: (context25,value,child) {
             return Column(
               children: [
-              Consumer<SalesExecutiveProvider>(
-                builder: (context54,salesExPro,child) {
-                  return CustomerScreenTabBar(
-                    fromWhere: fromWhere,
-                  selectedCategory: salesPro.selectedCategory,
-                  onCategorySelected: (category) {
-                    SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
-                    SalesManProvider salesPro=Provider.of<SalesManProvider>(context,listen: false);
-                    salesExPro.clearCustomerSearch();
-                   salesPro.categorySelection(category);
-                   switch(category){
-                     case 'Enquiries':
-                       salesExPro.clearCalenderVariables();
-                       DateTime day = DateTime.now();
-                       DateTime firstDate = DateTime(day.year, day.month, day.day);
-                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                       print(userId+' KFRFRFN '+regionId+' RMFRMFRF '+route);
-                       salesExPro.fetchEnquiries(userId,"SAVED",regionId,route,firstDate,endDate);
-                       break;
-                       case 'Sales':
-                         salesExPro.clearCalenderVariables();
-                         DateTime day = DateTime.now();
-                         DateTime firstDate = DateTime(day.year, day.month, day.day);
-                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                         salesExPro.fetchEnquiries(userId,"SALE",regionId,route,firstDate,endDate);
-                       break;
-                       case 'Follow-Up':
-                         salesExPro.clearCalenderVariables();
+              Row(
+                children: [
+                  if (kIsWeb)
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back_ios, color: Colors.black87),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                    ),
+                  Expanded(
+                    child: Consumer<SalesExecutiveProvider>(
+                      builder: (context54,salesExPro,child) {
+                        return CustomerScreenTabBar(
+                          fromWhere: fromWhere,
+                        selectedCategory: salesPro.selectedCategory,
+                        onCategorySelected: (category) {
+                          SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                          SalesManProvider salesPro=Provider.of<SalesManProvider>(context,listen: false);
+                          salesExPro.clearCustomerSearch();
+                         salesPro.categorySelection(category);
+                         switch(category){
+                           case 'Enquiries':
+                             salesExPro.clearCalenderVariables();
+                             DateTime day = DateTime.now();
+                             DateTime firstDate = DateTime(day.year, day.month, day.day);
+                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                             print(userId+' KFRFRFN '+regionId+' RMFRMFRF '+route);
+                             salesExPro.fetchEnquiries(userId,"SAVED",regionId,route,firstDate,endDate);
+                             break;
+                             case 'Sales':
+                               salesExPro.clearCalenderVariables();
+                               DateTime day = DateTime.now();
+                               DateTime firstDate = DateTime(day.year, day.month, day.day);
+                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                               salesExPro.fetchEnquiries(userId,"SALE",regionId,route,firstDate,endDate);
+                             break;
+                             case 'Follow-Up':
+                               salesExPro.clearCalenderVariables();
 
-                         // final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
-                         // final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
+                               // final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
+                               // final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
 
 
-                         DateTime day = DateTime.now();
-                         DateTime firstDate = DateTime(day.year, day.month, day.day);
-                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                         salesExPro.fetchEnquiries(userId,"FOLLOW_UP",regionId,route,firstDate,endDate);
-                       break;
-                       default:
-                         salesExPro.clearCalenderVariables();
-                       break;
+                               DateTime day = DateTime.now();
+                               DateTime firstDate = DateTime(day.year, day.month, day.day);
+                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                               salesExPro.fetchEnquiries(userId,"FOLLOW_UP",regionId,route,firstDate,endDate);
+                             break;
+                             default:
+                               salesExPro.clearCalenderVariables();
+                             break;
 
-                   }
-                  },
-                  CustomerCount: salesExPro.searchAllCustomersList.length,
-                  EnqiriesCount: salesExPro.filterEnquiriesList.length,
-                  SalesCount: salesExPro.filterEnquiriesList.length,
-                  Follow_UpCount: salesExPro.filterEnquiriesList.length+salesExPro.followedUpEnquiriesList.length,);
-                }
+                         }
+                        },
+                        CustomerCount: salesExPro.searchAllCustomersList.length,
+                        EnqiriesCount: salesExPro.filterEnquiriesList.length,
+                        SalesCount: salesExPro.filterEnquiriesList.length,
+                        Follow_UpCount: salesExPro.filterEnquiriesList.length+salesExPro.followedUpEnquiriesList.length,);
+                      }
+                    ),
+                  ),
+                ],
               ),
 
                 sizedBoxHT10,
