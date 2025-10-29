@@ -326,6 +326,29 @@ class AdminWebProvider with ChangeNotifier {
     isFetching = false;
   }
 
+  void refreshRouteWise(String regionID,String routeNo) async {
+    if (isFetching) return; // Prevent re-entry
+    isFetching = true;
+    selectedEnquiryBy = null;
+    selectedExecutive = null;
+    selectedRoute = null;
+    fromEnquiryDate = null;
+    toEnquiryDate = null;
+    searchController.clear();
+    executiveList.clear();
+    notifyListeners();
+
+
+    await fetchSavedEnquiriesForRegionAndRoute(routeNo,regionID,
+        DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute,
+            seconds: DateTime.now().second)),DateTime.now());
+
+    print('Refreshing with selectedCityRegion: ROUTE $selectedCityRegion');
+
+    isFetching = false;
+  }
+
+
   void performSearch({
     required BuildContext context,
     required DateTime fromDate,
