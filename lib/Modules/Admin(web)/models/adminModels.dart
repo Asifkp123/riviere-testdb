@@ -805,7 +805,7 @@ class CustomerReportModel {
 
   DateTime enquiryDate;
   final DateTime? followUpDate;
-  final String? addedDate;
+  final DateTime? addedDate;
   String whatsappNumber;
   String serviceDay;
   String email;
@@ -903,9 +903,7 @@ class CustomerReportModel {
         _parseDouble(map["CUSTOMER_PRICE"]),
         _parseDate(map["ENQUIRY_DATE"]),
         _parseDate(map["FOLLOW_UP_DATE"]),
-        map.containsKey("ADDED_DATE") && map["ADDED_DATE"] != null
-            ? _formatDate(map["ADDED_DATE"])
-            : "-",
+        _parseDate(map["ADDED_DATE"]),
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseString(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
@@ -932,40 +930,12 @@ class CustomerReportModel {
       debugPrint('EnquiryModel.fromMap error: $e\n$st');
       return CustomerReportModel(
           "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-          0, 0, 0.0, DateTime.now(), DateTime.now(),'',
+          0, 0, 0.0, DateTime.now(), DateTime.now(),DateTime.now(),
           "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','',0,0,0
       );
     }
   }
 
-  static String _formatDate(dynamic value) {
-    try {
-      if (value == null) return "-";
-      DateTime date;
-
-      if (value is Timestamp) {
-        date = value.toDate();
-      } else if (value is DateTime) {
-        date = value;
-      } else if (value is int) {
-        date = DateTime.fromMillisecondsSinceEpoch(value);
-      } else if (value is String) {
-        final parsed = DateTime.tryParse(value);
-        if (parsed != null) {
-          date = parsed;
-        } else {
-          return "-";
-        }
-      } else {
-        return "-";
-      }
-
-      return DateFormat("dd-MM-yyyy").format(date);
-    } catch (e) {
-      debugPrint("Date format error: $e");
-      return "-";
-    }
-  }
 
   static String _parseString(dynamic value) {
     if (value == null) return '';

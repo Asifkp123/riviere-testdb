@@ -2327,7 +2327,24 @@ DateTime selectedDateForCashier=DateTime.now();
     corporatesCustomerLoader = false;
     notifyListeners();
   }
-
+  TextEditingController corporateSearchController = TextEditingController();
+  void filterCorporateCustomers(String query) {
+    if (query.isEmpty) {
+      filteredCorporateCustomerList = List.from(corporatesCustomerModelList);
+    } else {
+      filteredCorporateCustomerList = corporatesCustomerModelList.where((customer) {
+        final name = customer.customerName.toLowerCase();
+        final search = query.toLowerCase();
+        return name.contains(search);
+      }).toList();
+    }
+    notifyListeners();
+  }
+  void clearCorporateSearch() {
+    corporateSearchController.clear();
+    filteredCorporateCustomerList = List.from(corporatesCustomerModelList);
+    notifyListeners();
+  }
 
   /// fetch payment History ........
 
