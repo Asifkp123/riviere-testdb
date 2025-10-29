@@ -811,8 +811,11 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     notifyListeners();
   }
 
-  Map branchRouteHomeDashBordMap = {};
-
+  Map<String, dynamic> branchRouteHomeDashBordMap = {
+    'NEW CUSTOMER': 0,
+    'ENQUIRIES': 0,
+    'SERVICE AGREEMENTS': 0,
+  };
   Future<void> getDashBoardCount(String routeNo) async {
     try {
       final prefs = await SharedPreferences.getInstance();
