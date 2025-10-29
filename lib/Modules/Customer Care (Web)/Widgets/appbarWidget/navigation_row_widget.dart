@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -100,7 +101,8 @@ class NavigationRowWidget extends StatelessWidget {
                     _buildNavigationItem(
                       context: context,
                       label: "Activities",
-                      icon: Icons.description_outlined,
+
+                      icon:"assets/customer_care/activites_icon.png" ,
                       isSelected: selectedPage == "Activities",
                       from: from ?? 'home',
                       onTap: () async {
@@ -128,7 +130,7 @@ class NavigationRowWidget extends StatelessWidget {
                           from: from ?? 'home',
 
                           label: "Pending Task",
-                          icon: Icons.assignment_outlined,
+                          icon: "assets/customer_care/pending_tasks_icon.png",
                           isSelected: selectedPage == "Pending Task",
                           onTap: () async {
                             // Reset filters
@@ -171,7 +173,7 @@ class NavigationRowWidget extends StatelessWidget {
 
                           context: context,
                           label: "Customers",
-                          icon: Icons.people_outline,
+                          icon:"assets/customer_care/customers_icon.png",
                           isSelected: selectedPage == "Customers",
                           onTap: () {
                             val.resetFilters();
@@ -193,7 +195,7 @@ class NavigationRowWidget extends StatelessWidget {
 
                           context: context,
                           label: "Add Customer",
-                          icon: Icons.person_add_outlined,
+                          icon: "assets/customer_care/add_customer_icon.png",
                           isSelected: selectedPage == "Add Customer",
                           onTap: () async {
                             await carePro.getRegionsForAddNewCustomer();
@@ -230,7 +232,7 @@ class NavigationRowWidget extends StatelessWidget {
 
                           context: context,
                           label: "Agreements",
-                          icon: Icons.description_outlined,
+                          icon: "assets/customer_care/agreements_icon.png",
                           isSelected: selectedPage == "Agreements",
                           onTap: () async {
                             servicePro.resetPendingFilters();
@@ -250,7 +252,7 @@ class NavigationRowWidget extends StatelessWidget {
                       from: from ?? 'home',
                       context: context,
                       label: "Call Logs",
-                      icon: Icons.phone_outlined,
+                      icon: "assets/customer_care/call_logs_icon.png",
                       isSelected: selectedPage == "Call Logs",
                       onTap: () {
                         callNext(CallLoggs(fromWhere: 'home'), context);
@@ -270,7 +272,7 @@ class NavigationRowWidget extends StatelessWidget {
   Widget _buildNavigationItem({
     required BuildContext context,
     required String label,
-    required IconData icon,
+    required String icon,
     required bool isSelected,
     required VoidCallback onTap,
     required String from,
@@ -296,18 +298,20 @@ class NavigationRowWidget extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          Image.asset(
             icon,
             color: itemColor,
-            size: 20,
+            width: 20,
+            height: 20,
+
           ),
           SizedBox(width: 8),
           Text(
             label,
-            style: TextStyle(
+            style: GoogleFonts.poppins(
               color: itemColor,
               fontSize: 16,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+              fontWeight:  FontWeight.w400,
             ),
           ),
           if (showBadge && badgeCount != null && badgeCount > 0)
