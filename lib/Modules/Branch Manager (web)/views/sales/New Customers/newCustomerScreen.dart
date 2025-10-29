@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Provider/branchManager_sales_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -14,7 +15,8 @@ import '../../../Branch Controller/salesProvider.dart';
 import '../Sales Men/models/NewCustomerModel.dart';
 
 class NewCustomerScreen extends StatelessWidget {
-  NewCustomerScreen({super.key});
+  String from;
+  NewCustomerScreen({super.key,required this.from});
   List<String> generateRoutes() {
     return List.generate(
       55,
@@ -288,8 +290,9 @@ class NewCustomerScreen extends StatelessWidget {
             icon: const Icon(Icons.arrow_back_ios_rounded, size: 16),
             color: currentPage > 1 ? Colors.black : Colors.grey,
             onPressed: (currentPage > 1 && !provider.loaderBool)
-                ? () async => await provider.fetchPage(currentPage - 1)
-                : null,
+                ? () async {
+              await provider.fetchPage(currentPage - 1,from,provider.routeNoSelected);
+            }: null,
           ),
 
           const SizedBox(width: 1),
@@ -301,7 +304,9 @@ class NewCustomerScreen extends StatelessWidget {
             icon: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
             color: (currentPage < totalPages) ? Colors.black : Colors.grey,
             onPressed: (currentPage < totalPages && !provider.loaderBool)
-                ? () async => await provider.fetchPage(currentPage + 1)
+                ? () async {
+              await provider.fetchPage(currentPage + 1,from,provider.routeNoSelected);
+            }
                 : null,
           ),
 
@@ -336,7 +341,7 @@ class NewCustomerScreen extends StatelessWidget {
           onTap: provider.loaderBool
               ? null
               : () async {
-            if (pageNum != currentPage) await provider.fetchPage(pageNum);
+            if (pageNum != currentPage) await provider.fetchPage(pageNum,from,provider.routeNoSelected);
           },
           child: Container(
             child: Text(
@@ -470,19 +475,25 @@ class NewCustomerScreen extends StatelessWidget {
                               builder: (context,bmPro,child) {
                                 return Row(
                                   children: [
-                                    Expanded(
-                                      child:  buildDropdownField(
-                                        ' Route',
-                                        bmPro.routeList,
-                                        bmPro.selectedActivityRoute,
-                                            (value) {
-                                          bmPro.selectedActivityRoutee = value;
+                                    Visibility(visible: from=='ROUTE',
+                                        child: IconButton(onPressed: (){
+                                          finish(context);
+                                        }, icon: Icon(Icons.arrow_back_ios))),
+                                    Visibility(visible: from!='ROUTE',
+                                      child: Expanded(
+                                        child:  buildDropdownField(
+                                          ' Route',
+                                          bmPro.routeList,
+                                          bmPro.selectedActivityRoute,
+                                              (value) {
+                                            bmPro.selectedActivityRoutee = value;
 
-                                        },
-                                        100,
-                                        height / 17,
-                                        width / 125,
-                                        16,
+                                          },
+                                          100,
+                                          height / 17,
+                                          width / 125,
+                                          16,
+                                        ),
                                       ),
                                     ),
                                     SizedBox(width: 16.0),
@@ -596,7 +607,7 @@ class NewCustomerScreen extends StatelessWidget {
                                 onPressed: () {
                                   if (valuee.selectedFromDate != null || valuee.selectedToDate != null || valuee.selectedActivityRoutee!=null ||
                                       valuee.filterSelectedCategory!=null) {
-                                    valuee.getBranchAllNewCustomers();
+                                    valuee.getBranchAllNewCustomers(from,valuee.routeNoSelected);
                                   }else{
                                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                                       content: Center(child: Text('Please select Filter Options')),
@@ -627,7 +638,7 @@ class NewCustomerScreen extends StatelessWidget {
                           InkWell(
                             onTap: (){
                               BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
-                              bmSalesProvider.clearFilterNewCustomers();
+                              bmSalesProvider.clearFilterNewCustomers(from);
                             },
                             child: Container(
                               // margin: EdgeInsets.only(top: 10),

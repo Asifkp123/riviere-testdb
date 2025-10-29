@@ -159,7 +159,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         break;
         case 7:
           bmSalesProvider.fetchRoutesByRegion();
-        bmSalesProvider.getBranchAllNewCustomers();
+        bmSalesProvider.getBranchAllNewCustomers('','');
         branchController.updateSelectedDriverBmIndex(0);
         branchProvider.getDriversForBm(widget.regionId, statusType: "ACTIVE");
         break;
@@ -257,7 +257,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       SalesMenToggle(),
       DriverToggle(regionId: widget.regionId,),
       CustomersScreenBm(),
-      NewCustomerScreen(), //pending
+      NewCustomerScreen(from: 'HOME',), //pending
       DashboardScreenForCMR(),
       TotalRaisedTickets(),
       PhoneOrders(),

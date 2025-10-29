@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/datePickerHeaderSection.dart';
@@ -22,6 +23,7 @@ import '../../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../New Customers/newCustomerScreen.dart';
 import '../Provider/branchManager_sales_provider.dart';
 import '../Sales Executives/models/BranchExecutiveModel.dart';
 import '../Sales Executives/sales ExecutiveView_Active.dart';
@@ -155,7 +157,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                   ? HorizontalGraphSection()
                   : VerticalGraphSection(),
               sizedBoxHT18,
-              _buildGridButtons(provider, constraints),
+              _buildGridButtons(provider, constraints,context),
               sizedBoxHT18,
               Text_Widget(
                   text: 'Sales Executive',  fontSize: 15,fontweight: FontWeight.w600,),
@@ -196,7 +198,6 @@ class RouteDetailScreenForBM extends StatelessWidget {
                             final regionName = person['regionName'] ?? '';
                             final jobRole = person['jobRole'] ?? '';
 
-                            log('LKRMFKRLFR $person');
 
                             // Image handling
                             final imageField = person['image'];
@@ -1220,41 +1221,50 @@ class RouteDetailScreenForBM extends StatelessWidget {
   }
 
   Widget _buildGridButtons(
-      DashboardScreenProviderForBM provider, BoxConstraints constraints) {
-    return Padding(
+      DashboardScreenProviderForBM provider, BoxConstraints constraints,BuildContext context) {
+    BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
+        context, listen: false);    return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10),
-      child: GridView(
-        shrinkWrap: true,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: constraints.maxWidth > 900
-                ? 5
-                : constraints.maxWidth > 550
-                    ? 3
-                    : 2,
-            mainAxisExtent: 60,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10),
-        children: [
-          _buildGridButton(
-              "118",
-              "New Customer",
-              "assets/icons/activeCustomers.png",
-              provider.showNewCustomerScreen),
-          _buildGridButton(
-              "280", "Enquiries", "assets/icons/person3.png", () {}),
-          _buildGridButton("402", "Service Agreement",
-              "assets/images/notePad.png", provider.showServiceAgreementScreen),
-          _buildGridButton(
-              "78",
-              "Missing Adjustment",
-              "assets/images/playlist_add_check.png",
-              provider.showMissingAdjustmentScreen),
-          _buildGridButton(
-              "1,200 AED",
-              "Product Sales Report",
-              "assets/icons/Product Sale.png",
-              provider.showProductWiseSalesReportScreen),
-        ],
+      child: Consumer<BranchManagerSalesProvider>(
+        builder: (context,valuee,child) {
+          return GridView(
+            shrinkWrap: true,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: constraints.maxWidth > 900
+                    ? 5
+                    : constraints.maxWidth > 550
+                        ? 3
+                        : 2,
+                mainAxisExtent: 60,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10),
+            children: [
+              _buildGridButton(
+                valuee.branchRouteHomeDashBordMap['NEW CUSTOMER'].toString()??"",
+                "New Customer",
+                "assets/icons/activeCustomers.png",
+                    () {
+                      bmSalesProvider.clearFilterNewCustomers('ROUTE');
+                      callNext(NewCustomerScreen(from: 'ROUTE',), context);
+                },
+              ),
+              _buildGridButton(
+                  "280", "Enquiries", "assets/icons/person3.png", () {}),
+              _buildGridButton("402", "Service Agreement",
+                  "assets/images/notePad.png", provider.showServiceAgreementScreen),
+              _buildGridButton(
+                  "78",
+                  "Missing Adjustment",
+                  "assets/images/playlist_add_check.png",
+                  provider.showMissingAdjustmentScreen),
+              _buildGridButton(
+                  "1,200 AED",
+                  "Product Sales Report",
+                  "assets/icons/Product Sale.png",
+                  provider.showProductWiseSalesReportScreen),
+            ],
+          );
+        }
       ),
     );
   }
