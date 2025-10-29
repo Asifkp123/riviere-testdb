@@ -5584,15 +5584,12 @@ selectedRouteForVacationCustomer(String route){
 
   int get totalRoutes => routeListBm.length;
   bool isLoadingRoutes = false;
-
   int get closedRoutesCount {
     return routeListBm.where((route) => route.dailyClosing == "YES").length;
   }
-
   int get pendingRoutesCount {
     return routeListBm.where((route) => route.dailyClosing == "NO").length;
   }
-
   List<RouteClassBm> routeListBm = [];
   Future<void> fetchRoutesBm() async {
     try {
@@ -5622,9 +5619,7 @@ selectedRouteForVacationCustomer(String route){
     }
   }
   TextEditingController searchControllerRoute = TextEditingController();
-
   List<RouteClassBm> filteredRoutes = [];
-
   void filterRoutes(String query) {
     if (query.isEmpty) {
       filteredRoutes = routeListBm;
@@ -5636,12 +5631,77 @@ selectedRouteForVacationCustomer(String route){
     }
     notifyListeners();
   }
-
   void clearRouteSearch() {
     searchControllerRoute.clear();
     filteredRoutes = routeListBm;
     notifyListeners();
   }
+
+  /// fetch Executiove.....
+
+  int get totalExecutives => executiveListBm.length;
+  bool isLoadingExecutives = false;
+  int get closedExecutivesCount {
+    return executiveListBm.where((exec) => exec.dailyClosing == "YES").length;
+  }
+  int get pendingExecutivesCount {
+    return executiveListBm.where((exec) => exec.dailyClosing == "NO").length;
+  }
+  List<ExecutiveClassBm> executiveListBm = [];
+  List<ExecutiveClassBm> filteredExecutives = [];
+  Future<void> fetchExecutivesBm() async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String regionID = prefs.getString('regionId').toString();
+
+      isLoadingExecutives = true;
+      notifyListeners();
+
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where("STAFF_REGION_ID", isEqualTo: regionID)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+          .get();
+
+      executiveListBm.clear();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        ExecutiveClassBm executive = ExecutiveClassBm.fromJson(data);
+        executiveListBm.add(executive);
+      }
+
+      filteredExecutives = List.from(executiveListBm);
+
+      print('Total executives fetched: ${executiveListBm.length}');
+
+      isLoadingExecutives = false;
+      notifyListeners();
+    } catch (e) {
+      isLoadingExecutives = false;
+      notifyListeners();
+      print('Error fetching executives: $e');
+    }
+  }
+  TextEditingController searchControllerExecutive = TextEditingController();
+  void filterExecutives(String query) {
+    if (query.isEmpty) {
+      filteredExecutives = executiveListBm;
+    } else {
+      filteredExecutives = executiveListBm.where((executive) {
+        String lowerQuery = query.toLowerCase();
+        return executive.staffName.toLowerCase().contains(lowerQuery) ||
+            executive.staffPhoneNumber.contains(query);
+      }).toList();
+    }
+    notifyListeners();
+  }
+  void clearExecutiveSearch() {
+    searchControllerExecutive.clear();
+    filteredExecutives = executiveListBm;
+    notifyListeners();
+  }
+
 
   /// fetch shortage data
 
@@ -6750,6 +6810,16 @@ selectedRouteForVacationCustomer(String route){
   int get selectedPageIndex => _selectedPageIndex;
   void setPageIndex(int index) {
     _selectedPageIndex = index;
+    notifyListeners();
+  }
+
+
+  /// route and executive tab ....
+
+  int selectedRouteTabIndex = 0;
+
+  void changeRouteTab(int index) {
+    selectedRouteTabIndex = index;
     notifyListeners();
   }
 

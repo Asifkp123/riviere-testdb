@@ -4914,7 +4914,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'ROUTE_NUMBER': routeQuery,
       'FLOOR': floorQuery,
       'ROOM_NUMBER': roomQuery,
-      'LANDMARK': landmarkQuery,
+      'LAND_MARK': landmarkQuery,
       'DELIVERY_DAY': serviceDayQuery,
       'LOCATION': locationNameQuery,
       'CUSTOMER_CATEGORY_LOWERCASE': customerCategoryQuery,

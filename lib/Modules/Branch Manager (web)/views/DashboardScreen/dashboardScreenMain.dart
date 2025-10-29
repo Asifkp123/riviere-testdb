@@ -240,7 +240,6 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         branchProvider.fetchCurrentStockStatus();
         case 26:
         branchProvider.fetchRoutesBm();
-        sidebarProvider.showRouteWiseStorageStatus = false;
         case 28:
         branchProvider.fetchStoreOperators();
         case 27:
