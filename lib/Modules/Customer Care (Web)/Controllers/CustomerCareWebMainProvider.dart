@@ -14264,6 +14264,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
     print(_selectedStatusForFilterActiveCustomer);
     print(selectedStatus);
+    print('selectedStatus');
 
 
     try {
@@ -14391,7 +14392,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'INACTIVE':
         selectedStatus = 'INACTIVE';
         break;
-      case 'ON VACATION':
+      case 'VACATION':
         selectedStatus = 'VACATION';
         break;
       default:
