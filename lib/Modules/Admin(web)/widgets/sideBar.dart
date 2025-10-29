@@ -792,7 +792,8 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'Store Report',
               selected: sidebarProvider.selectedReportIndex == 16,
-              onTap: () { sidebarProvider.setSelectedReportIndex(16);
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(16);
               adminPro2. calculateTotalPages();
 
               adminPro2.calculateTotalPagesInvetry('Inventory In');
@@ -802,7 +803,8 @@ class ReportSidebarForAdmin extends StatelessWidget {
               adminPro2. loadRoutesForRegion();
               adminPro2. getAllProductsForCurrentReport();
               adminPro2. fetchRegions();
-              sidebarProvider.setSelectedIndex(3);
+              adminPro2. fetchProductionUnits();
+              // sidebarProvider.setSelectedIndex(3);
               },
             ),
             ReportSidebarItemForAdmin(
