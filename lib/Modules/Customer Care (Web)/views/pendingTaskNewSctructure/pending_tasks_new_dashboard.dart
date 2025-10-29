@@ -659,7 +659,33 @@ class TopHeader extends StatelessWidget {
 
                         Consumer<PendingTasksProvider>(
                           builder: (context1,value10,child) {
-                            return Container(
+                            if (value10.dateRanges.isNotEmpty &&
+                              !value10.dateRanges.contains(value10.selectedWeek)) {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              value10.selectCusWeekDate(value10.dateRanges.first);
+                            });
+                          }
+                          if (![
+                            "Select Month",
+                            "January",
+                            "February",
+                            "March",
+                            "April",
+                            "May",
+                            "June",
+                            "July",
+                            "August",
+                            "September",
+                            "October",
+                            "November",
+                            "December"
+                          ].contains(value10.selectedMonth)) {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              value10.selectMonth("Select Month");
+                            });
+                          }
+
+                          return Container(
                               width: 142,
                               height: 40,
                               decoration: BoxDecoration(
@@ -727,7 +753,7 @@ class TopHeader extends StatelessWidget {
                           }
                         ),
                         sizedBoxWT10,
-                        Consumer<CustomerCareWebMainProvider>(
+                        Consumer<PendingTasksProvider>(
                           builder: (context,value10,child) {
                             return Container(
                               width: width / 9.3,
