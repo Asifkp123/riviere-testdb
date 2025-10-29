@@ -9608,6 +9608,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CUSTOMER_ID"] ?? "-",
           custMessage,
           map["CUSTOMER_NAME"] ?? "-",
+          map["CUSTOMER_WHATSAP"] ?? "-",
           map["CUSTOMER_PHONE_NUMBERS"] ?? [],
           map["REGION"] ?? "-",
           map["ROUTE"] ?? map["ROUTE_NUMBER"] ?? "-",
@@ -9701,6 +9702,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["SELECTED_CHANNEL"]?.toString() ?? "-",
           map["ORDERED_PRODUCTS"] ?? {},
           map["BUILDING_NUMBER"]?.toString() ?? "-",
+          map["BUILDING_LOCATION"]?.toString() ?? "-",
           map["EMAIL_ID"]?.toString() ?? "-",
           _parseToInt(map["CUSTOMER_PRICE"]),
           map["DND_STATUS"]?.toString() ?? "-",
@@ -18418,6 +18420,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         DateTime? fromDate,
         DateTime? toDate,
       }) {
+    print(customerId);
+    print("customerIdcustomerId");
     var query = db
         .collection("BILLS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -18748,6 +18752,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         });
       }
 
+      // Extract COUPON_DATA
+      List<CouponData> couponDataList = [];
+      if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
+        Map<String, dynamic> couponMap =
+        Map<String, dynamic>.from(map["COUPON_DATA"]);
+        couponMap.forEach((couponId, couponDataMap) {
+          couponDataList.add(
+            CouponData.fromMap(
+                couponId, Map<String, dynamic>.from(couponDataMap)),
+          );
+        });
+      }
+
       return ConsumptionModel(
         dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
         paymentType: paymentType,
@@ -18760,6 +18777,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         filledFiveGallonCount:
         (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
         customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
+        couponData: couponDataList,
       );
     }).toList();
   }
@@ -18993,6 +19011,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             });
           }
 
+          // Extract COUPON_DATA
+          List<CouponData> couponDataList = [];
+          if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
+            Map<String, dynamic> couponMap =
+            Map<String, dynamic>.from(map["COUPON_DATA"]);
+            couponMap.forEach((couponId, couponDataMap) {
+              couponDataList.add(
+                CouponData.fromMap(
+                    couponId, Map<String, dynamic>.from(couponDataMap)),
+              );
+            });
+          }
+
           consumptionList.add(ConsumptionModel(
             dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
             paymentType: paymentType,
@@ -19005,6 +19036,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             filledFiveGallonCount:
             (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
+            couponData: couponDataList,
           ));
         }
       }
@@ -19087,6 +19119,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             });
           }
 
+          // Extract COUPON_DATA
+          List<CouponData> couponDataList = [];
+          if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
+            Map<String, dynamic> couponMap =
+            Map<String, dynamic>.from(map["COUPON_DATA"]);
+            couponMap.forEach((couponId, couponDataMap) {
+              couponDataList.add(
+                CouponData.fromMap(
+                    couponId, Map<String, dynamic>.from(couponDataMap)),
+              );
+            });
+          }
+
           consumption3List.add(ConsumptionModel(
             dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
             paymentType: paymentType,
@@ -19099,6 +19144,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             filledFiveGallonCount:
             (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
+            couponData: couponDataList,
           ));
         }
       }

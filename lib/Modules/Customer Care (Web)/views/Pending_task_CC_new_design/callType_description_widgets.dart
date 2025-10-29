@@ -2081,7 +2081,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
       case 'SERVICE_REQUEST':
         return 'Service Request Details';
       case 'NEW CUSTOMER':
-        return 'New Customer Details';
+        return '';
       case 'PRODUCT RETURN':
         return 'Product Return Details';
       case 'NEW_CONNECTION':
@@ -2529,10 +2529,10 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // First Row: Region, Route, Customer Type, Customer Name, Mobile Number
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Region', task.newRegion)),
-            Expanded(child: _buildDetailItem('Route', task.newRoute)),
-            Expanded(child: _buildDetailItem('Customer Type', task.newCustomerCategory)),
-            Expanded(child: _buildDetailItem('Customer Name', task.newCustomerName)),
+            Expanded(child: _buildDetailItem('Region', task.customerRegion)),
+            Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
+            Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
           ],
         ),
@@ -2541,11 +2541,42 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Building Name, Floor, Room, Location, Street Name
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Building Name', task.newBuildingName)),
+            Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
             Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
             Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Street Name', task.streetName)),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Whatsapp Number', task.customerWhatsapp)),
+            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
+            Expanded(child: _buildDetailItem('Required Bottles', task.requiredBottles.toString())),
+            Expanded(child: _buildDetailItem('Building Number', task.buildingNumber)),
+            Expanded(child: _buildDetailItem('Building Location', task.buildingLocation)),
+          ],
+        ),  const SizedBox(height: 12),
+
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Email', task.email)),
+            Expanded(child: _buildDetailItem('Current Consumption', task.requiredBottles.toString())),
+            Expanded(child: _buildDetailItem('Current Amount', task.customerPrice != 0 ? '${task.customerPrice} AED' : 'N/A')),
+            Expanded(child: _buildDetailItem('DND Status', task.dndStatus)),
+            Expanded(child: _buildDetailItem('Current Supplier', task.currentSupplier)),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Remarks', task.email)),
+            Expanded(child: _buildDetailItem('Added Agent',  _getAgentName(task))),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
           ],
         ),
       ],

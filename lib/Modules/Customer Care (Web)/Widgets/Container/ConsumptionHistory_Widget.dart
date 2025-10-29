@@ -10,6 +10,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/activityLogsProvider.dart';
+import '../../modalClass/Ticket.dart';
 import '../../views/consumption_history/consumption_history_log.dart';
 import '../../views/consumption_history/customer_consumtionHistory.dart';
 
@@ -310,6 +311,68 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                                             ),
                                           ),
 
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }).toList(),
+                            ),
+                            // Display Coupon Data
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: item.couponData.map((coupon) {
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      width: width/4,
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(vertical: 3),
+                                        child: Text(
+                                          coupon.name,
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: width / 120,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                    Container(
+                                      width: width/12,
+                                      child: Row(
+                                        children: [
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(vertical: 3),
+                                            child: Text(
+                                              coupon.quantity.toString(),
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 110,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          sizedBoxWT10,
+                                          Container(
+                                            height: 15,
+                                            width: 1,
+                                            color: grey5454,
+                                          ),
+                                          sizedBoxWT10,
+                                          Text(
+                                            "${coupon.price} AED",
+                                            style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 110,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
                                         ],
                                       ),
                                     ),
