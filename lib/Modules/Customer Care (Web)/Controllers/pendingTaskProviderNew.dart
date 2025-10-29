@@ -162,13 +162,14 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   Future<void> selectCategory(String category, BuildContext context) async {
+    final pendingTaskPro = Provider.of<PendingTasksProvider>(context,listen: false);
     thisPage.value = 'listing';
     _selectedCategory = category;
     _currentPage = 1;
 
     // Execute fetch action for the selected category
     await executeFetchAction(category, context);
-
+    pendingTaskPro.resetAndFetchPendingTaskProvider(_selectedCategory,context);
     // Only notify listeners for ChangeNotifier properties, not ValueNotifier
     notifyListeners();
   }
