@@ -598,6 +598,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
+    final adminPro2 = Provider.of<AdminProviderTwo>(context, listen: false);
     final reportsPro = Provider.of<ReportsProvider>(context, listen: false);
     final custCare =
         Provider.of<CustomerCareWebMainProvider>(context, listen: false);
@@ -791,7 +792,18 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'Store Report',
               selected: sidebarProvider.selectedReportIndex == 16,
-              onTap: () => sidebarProvider.setSelectedReportIndex(16),
+              onTap: () { sidebarProvider.setSelectedReportIndex(16);
+              adminPro2. calculateTotalPages();
+
+              adminPro2.calculateTotalPagesInvetry('Inventory In');
+              adminPro2.fetchAllStoreTransferReport();
+              adminPro2. getInventoryInOutReports("Inventory In");
+              adminPro2. fetchSalesExecutives();
+              adminPro2. loadRoutesForRegion();
+              adminPro2. getAllProductsForCurrentReport();
+              adminPro2. fetchRegions();
+              sidebarProvider.setSelectedIndex(3);
+              },
             ),
             ReportSidebarItemForAdmin(
               label: 'Customer Details Changes Report',
