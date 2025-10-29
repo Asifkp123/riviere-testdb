@@ -2670,16 +2670,13 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          // First Row: Main Issue, Sub Issue, Water Quality Issue, View Image, Assigned To
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _buildDetailItem('Main Issue', activity.mainIssue)),
-              Expanded(child: _buildDetailItem('Sub Issue', activity.subIssue)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: _buildDetailItem('Complaint Brief', activity.complaintBrief)),
+              Expanded(child: _buildDetailItem('Complaint Category', activity.mainIssue)),
+              Expanded(child: _buildDetailItem('Quality Type', activity.subIssue)),
+              Expanded(child: _buildDetailItem('Water quality issue', activity.complaintBrief.isNotEmpty ? activity.complaintBrief.split(' ').first : '-')),
               // Ticket Image Button
               if (activity.photo != null)
                 Expanded(
@@ -2690,7 +2687,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         borderRadius: BorderRadius.all(Radius.circular(8)),
                         color: Color(0xffDBF3FF)
                       ),
-                      width: 181,
                       height: 41,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -2714,14 +2710,44 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   ),
                 )
               else
-                Expanded(child: _buildDetailItem('Leave Image', 'No image')),
+                Expanded(child: _buildDetailItem('Image', 'No image')),
+              SizedBox(width: 16),
+              Expanded(child: _buildDetailItem('Assigned to', activity.assignedTo)),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
+          // Second Row: Added Agent
           Row(
             children: [
-              Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
-              // Expanded(child: _buildDetailItem('Complaint Status', activity.complaintStatus)),
+              Expanded(child: _buildDetailItem('Added Agent', activity.agentName)),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+            ],
+          ),
+          const SizedBox(height: 16),
+          // Third Row: Complaint Brief (full width)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Complaint Brief',
+                style: GoogleFonts.poppins(
+                  color: black5454,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                activity.complaintBrief.isNotEmpty ? activity.complaintBrief : 'No complaint brief available',
+                style: GoogleFonts.poppins(
+                  color: black1111,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
             ],
           ),
         ],

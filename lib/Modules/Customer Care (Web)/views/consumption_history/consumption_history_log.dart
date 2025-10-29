@@ -443,75 +443,26 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   }
 
 
-                                                  // Accessories
-                                                  for (var product in tValue.accessoriesListNew) {
-                                                    var matchedProduct = activity.productModel.firstWhere(
-                                                          (p) => p.productID == product.productId,
-                                                      orElse: () => SelectedProduct(
-                                                          productID: '',
-                                                          productName: '',
-                                                          productCategory: '',
-                                                          price: '',
-                                                          quantity: 0),
-                                                    );
-                                                    if (matchedProduct.quantity > 0) {
+                                                  // Add all products from activity.productModel
+                                                  for (var product in activity.productModel) {
+                                                    if (product.quantity > 0) {
                                                       productsList.add({
                                                         'name': product.productName,
-                                                        'quantity': matchedProduct.quantity.toString(),
-                                                        'price': matchedProduct.price.toString(),
+                                                        'quantity': product.quantity.toString(),
+                                                        'price': product.productPlan == 'Facility' 
+                                                            ? '0' 
+                                                            : '${(product.quantity * product.productPrice).toStringAsFixed(0)}',
                                                       });
                                                     }
                                                   }
 
-                                                  // Coupons
+                                                  // Add all coupons from activity.couponData
                                                   if (activity.couponData != null && activity.couponData.isNotEmpty) {
                                                     for (var coupon in activity.couponData) {
                                                       productsList.add({
                                                         'name': coupon.name,
                                                         'quantity': coupon.quantity.toString(),
                                                         'price': (coupon.quantity * coupon.price).toString(),
-                                                      });
-                                                    }
-                                                  }
-
-                                                  // Pet Bottles
-                                                  for (var product in tValue.petBottlesListNew) {
-                                                    var matchedProduct = activity.productModel.firstWhere(
-                                                          (p) => p.productID == product.productId,
-                                                      orElse: () => SelectedProduct(
-                                                          productID: '',
-                                                          productName: '',
-                                                          productCategory: '',
-                                                          price: '',
-                                                          quantity: 0),
-                                                    );
-                                                    if (matchedProduct.quantity > 0) {
-                                                      productsList.add({
-                                                        'name': product.productName,
-                                                        'quantity': matchedProduct.quantity.toString(),
-                                                        'price': matchedProduct.price.toString(),
-                                                      });
-                                                    }
-                                                  }
-
-                                                  // Five Gallon
-                                                  for (var product in tValue.fiveGallonListNew) {
-
-
-                                                    var matchedProduct = activity.productModel.firstWhere(
-                                                          (p) => p.productID == product.productId,
-                                                      orElse: () => SelectedProduct(
-                                                          productID: '',
-                                                          productName: '',
-                                                          productCategory: '',
-                                                          price: '',
-                                                          quantity: 0),
-                                                    );
-                                                    if (matchedProduct.quantity > 0) {
-                                                      productsList.add({
-                                                        'name': product.productName,
-                                                        'quantity': matchedProduct.quantity.toString(),
-                                                        'price': matchedProduct.price.toString(),
                                                       });
                                                     }
                                                   }
