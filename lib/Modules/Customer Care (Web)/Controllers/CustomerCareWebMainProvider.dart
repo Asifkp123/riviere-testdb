@@ -9608,6 +9608,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CUSTOMER_ID"] ?? "-",
           custMessage,
           map["CUSTOMER_NAME"] ?? "-",
+          map["CUSTOMER_WHATSAP"] ?? "-",
           map["CUSTOMER_PHONE_NUMBERS"] ?? [],
           map["REGION"] ?? "-",
           map["ROUTE"] ?? map["ROUTE_NUMBER"] ?? "-",
@@ -9701,6 +9702,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["SELECTED_CHANNEL"]?.toString() ?? "-",
           map["ORDERED_PRODUCTS"] ?? {},
           map["BUILDING_NUMBER"]?.toString() ?? "-",
+          map["BUILDING_LOCATION"]?.toString() ?? "-",
           map["EMAIL_ID"]?.toString() ?? "-",
           _parseToInt(map["CUSTOMER_PRICE"]),
           map["DND_STATUS"]?.toString() ?? "-",
@@ -14262,6 +14264,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
     print(_selectedStatusForFilterActiveCustomer);
     print(selectedStatus);
+    print('selectedStatus');
 
 
     try {
@@ -14389,7 +14392,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'INACTIVE':
         selectedStatus = 'INACTIVE';
         break;
-      case 'ON VACATION':
+      case 'VACATION':
         selectedStatus = 'VACATION';
         break;
       default:

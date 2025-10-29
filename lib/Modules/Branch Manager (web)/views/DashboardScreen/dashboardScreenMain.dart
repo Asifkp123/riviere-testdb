@@ -232,6 +232,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         branchProvider.fetchCurrentStockStatus();
         case 26:
         branchProvider.fetchRoutesBm();
+        sidebarProvider.showRouteWiseStorageStatus = false;
         case 28:
         branchProvider.fetchStoreOperators();
         case 27:
@@ -302,7 +303,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showServiceAgreement == true)
             return ServiceAgreementTabBar();
           if (sidebarProvider.showMissingAdjustment == true)
-            return MissingAdjustmentAndExcessTabBar();
+            return MissingAdjustmentAndExcessTabBar(routeId: sidebarProvider.selectedRouteId??'',);
           return sections[0];
         case 2:
           if (sidebarProvider.showSalesmanActive == true)
@@ -316,7 +317,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showServiceAgreement == true)
             return ServiceAgreementTabBar();
           if (sidebarProvider.showMissingAdjustment == true)
-            return MissingAdjustmentAndExcessTabBar();
+            return MissingAdjustmentAndExcessTabBar(routeId: sidebarProvider.selectedRouteId??'',);
           if (sidebarProvider.showBuildSettingsScreen == true)
             return BuildSettingsScreenGM();
           if (sidebarProvider.showAddSalesExecutiveScreen == true)
@@ -327,7 +328,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return AddSalesmanScreenGM();
 
           if (sidebarProvider.showRouteDetailForSales == true)
-            return RouteDetailScreenForBM();
+            return RouteDetailScreenForBM(routeId: sidebarProvider.selectedRouteId,);
           return sections[2];
         case 3:
           if (sidebarProvider.showSalesExecutiveActive == true)

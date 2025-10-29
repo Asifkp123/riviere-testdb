@@ -1397,6 +1397,7 @@ int selectedCustomerDsrBottles=0;
           data["CUSTOMER_ID"]?.toString() ?? "-",
           data["CUSTOMER_MESSAGE"]?.toString() ?? "-",
           data["CUSTOMER_NAME"]?.toString() ?? "-",
+          data["CUSTOMER_WHATSAP"]?.toString() ?? "-",
           customerPhoneNumbers,
           data["REGION"]?.toString() ?? "-",
           data["ROUTE"]?.toString() ?? "-",
@@ -1488,6 +1489,7 @@ int selectedCustomerDsrBottles=0;
           data["SELECTED_CHANNEL"]?.toString() ??"-",
             data["ORDERED_PRODUCTS"] ?? {},
           data["BUILDING_NUMBER"]?.toString() ??"-",
+          data["BUILDING_LOCATION"]?.toString() ??"-",
           data["EMAIL_ID"]?.toString() ??"-",
           data["CUSTOMER_PRICE"] ??0,
 

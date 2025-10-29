@@ -135,6 +135,7 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 
   void showRouteWiseStorageStatusScreen() {
     showRouteWiseStorageStatus = true;
+    print("staus..............."+showRouteWiseStorageStatus.toString());
     notifyListeners();
   }
 
@@ -441,8 +442,10 @@ class DashboardScreenProviderForBM with ChangeNotifier {
   }
 
   bool? showRouteDetailForSales;
-  void showRouteDetailScreenForSales() {
+  String? selectedRouteId;
+  void showRouteDetailScreenForSales(String routeId) {
     showRouteDetailForSales = true;
+    selectedRouteId = routeId;
     notifyListeners();
   }
 

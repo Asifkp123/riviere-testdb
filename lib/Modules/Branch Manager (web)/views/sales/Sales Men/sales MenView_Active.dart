@@ -20,8 +20,10 @@ import '../../../../Cashier(Web)/Views/cashier_homescreen.dart';
 import '../../../../Cashier(Web)/models/searchRoute_Model.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../SalesManager/views/Routes/buidingWidget.dart';
+import '../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/views/customerScreen/widgets/salesmanCustomersList.dart';
+import '../../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import '../Provider/branchManager_sales_provider.dart';
 import '../Sales Executives/Widgets/cards.dart';
 import 'Widgets/BMhorizontalCalender.dart';
@@ -372,25 +374,15 @@ class SalesMenviewActive extends StatelessWidget {
                                                     double.infinity,
                                                     context,
                                                     () async {
-                                                      BranchManagerSalesProvider bmSalesProvider=Provider.of<BranchManagerSalesProvider>(context,listen: false);
+                                                      SaleReportScreenProvider salesReportPro = Provider.of<SaleReportScreenProvider>(context, listen: false);
 
                                                       DateTime day = DateTime.now();
                                                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                                                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                                                      CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
-                                                      SearchRouteAndSEModel searchedModel = SearchRouteAndSEModel(
-                                                        '', '', '', '', 0.0, [], '', '', '', '',
-                                                      );
-                                                      bmSalesProvider.fetchCreditAmount(value.salesmanDetails.staffId,value.salesmanDetails.routeNumber.first);
-                                                      bmSalesProvider.fetchTotalPaidCreditAmount(value.salesmanDetails.routeNumber.first);
-                                                      cashierProvider.fetchCreditAmount(value.salesmanDetails.staffId);
-                                                      callNext(CashierHomeScreen(docId: value.salesmanDetails.staffId, fromWhere: 'BRANCH_MANAGER',
-                                                        regionId: '', routeNumber: '',searchedModel: searchedModel,
-                                                        queryId: '', cashierId: '', staffName: '', routeList: '',
-                                                        staffJobRole: 'Salesman',), context);
-                                                      await cashierProvider.fetchSeOrRouteSalesReport(value.salesmanDetails.staffId,
-                                                          firstDate, endDate);
+                                                      salesReportPro.setSalesDashboardDateDefault();
+                                                      salesReportPro.fetchDashboardReportForSalesman(value.salesmanDetails.staffId,firstDate,endDate);
+                                                      salesReportPro.selectCategory('Dashboard');
+                                                      callNext(SalesReportScreen(userId: value.salesmanDetails.staffId, route: value.salesmanDetails.routeNumber.first, fromWhere: 'SALES_MANAGER',), context);
 
                                                     }),
                                                 buildColumn(

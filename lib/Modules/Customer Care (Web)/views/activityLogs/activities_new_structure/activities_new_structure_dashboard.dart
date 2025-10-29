@@ -2084,6 +2084,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
     switch (getActivityType(activity.callType)) {
       case 'Phone Orders':
+        assetIcon = 'assets/icons/phoneoRDERbLACKcOLOR.png';
         icon = Icons.shopping_cart;
         iconColor = Colors.blue[600]!;
         break;
@@ -2127,7 +2128,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: iconColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
+shape: BoxShape.circle
             ),
             child: assetIcon != null
                 ? Image.asset(
