@@ -159,6 +159,7 @@ class ActivityModel {
   String customerId;
   String customerMessage;
   String customerName;
+  String customerWhatsapp;
   List<dynamic> customerPhoneNumber;
   String customerRegion;
   String customerRoute;
@@ -249,6 +250,7 @@ class ActivityModel {
   String selectedChannel; // Call, WhatsApp, Mail, App, Other
   final Map<String, dynamic>? orderedProductsList; // ORDERED_PRODUCTS from database
   String buildingNumber;
+  String buildingLocation;
   String email;
   int customerPrice;
   String dndStatus;
@@ -270,6 +272,7 @@ class ActivityModel {
       this.customerId,
       this.customerMessage,
       this.customerName,
+      this.customerWhatsapp,
       this.customerPhoneNumber,
       this.customerRegion,
       this.customerRoute,
@@ -359,6 +362,7 @@ class ActivityModel {
       this.selectedChannel,
       this.orderedProductsList,
   this. buildingNumber,
+  this. buildingLocation,
   this. email,
   this. customerPrice,
   this. dndStatus,
@@ -696,6 +700,7 @@ class ActivityModel {
       map["CUSTOMER_ID"]?.toString() ?? "-",
       map["CUSTOMER_MESSAGE"]?.toString() ?? "-",
       map["CUSTOMER_NAME"]?.toString() ?? "-",
+      map["CUSTOMER_WHATSAP"]?.toString() ?? "-",
       map["CUSTOMER_PHONE_NUMBERS"] is List<dynamic> ? map["CUSTOMER_PHONE_NUMBERS"] : [],
       map["REGION"]?.toString() ?? "-",
       map["ROUTE_NUMBER"]?.toString() ?? "-",
@@ -775,7 +780,6 @@ class ActivityModel {
       int.tryParse(map["DSR_BOTTLES"]?.toString() ?? "0") ?? 0,
       map["ATTENDED_BY"]??"",
       cancelledOrderStatus,
-
       map["ASSIGNED_ROUTE"]?.toString() ??"-",
       map["RETURN_STATUS"]?.toString() ??"PENDING",
       productReturnData,
@@ -786,6 +790,7 @@ class ActivityModel {
       map["SELECTED_CHANNEL"]?.toString() ??"Call", // Default to "Call" if not specified
       orderedProductsList,
       map["BUILDING_NUMBER"]?.toString() ??"-",
+      map["BUILDING_LOCATION"]?.toString() ??"-",
       map["EMAIL_ID"]?.toString() ??"-",
       int.tryParse(map["CUSTOMER_PRICE"]?.toString() ?? "0") ?? 0,
       map["DND_STATUS"]?.toString() ??"-",
@@ -795,10 +800,6 @@ class ActivityModel {
       map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
       map["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
       map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
-
-
-
-
     );
   }
 

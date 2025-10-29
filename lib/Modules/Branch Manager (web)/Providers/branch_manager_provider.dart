@@ -1036,6 +1036,8 @@ selectedRouteForVacationCustomer(String route){
           map["CUSTOMER_ID"] ?? "-",
           custMessage,
           map["CUSTOMER_NAME"] ?? "-",
+          map["CUSTOMER_WHATSAP"]?.toString() ?? "-",
+
           map["CUSTOMER_PHONE_NUMBERS"] ?? [],
           map["REGION"] ?? "-",
           map["ROUTE"] ?? map["ROUTE_NUMBER"] ?? "-",
@@ -1129,6 +1131,8 @@ selectedRouteForVacationCustomer(String route){
           map["SELECTED_CHANNEL"]?.toString() ??"-",
           map["ORDERED_PRODUCTS"] ??[],
           map["BUILDING_NUMBER"]?.toString() ??"-",
+               map["BUILDING_LOCATION"]?.toString() ??"-",
+
           map["EMAIL_ID"]?.toString() ??"-",
           map["CUSTOMER_PRICE"] ??0,
           map["DND_STATUS"]?.toString() ?? "-",
