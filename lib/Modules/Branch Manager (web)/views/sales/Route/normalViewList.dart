@@ -38,7 +38,8 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue) {
 
           return InkWell(
             onTap: () async {
-              provider.showRouteDetailScreenForSales();
+              print("routeid.............."+route.id);
+              provider.showRouteDetailScreenForSales(route.id);
               SharedPreferences prefs = await SharedPreferences.getInstance();
               String regionID = prefs.getString('regionId') ?? '';
               adminProvider.fetchStaffData(

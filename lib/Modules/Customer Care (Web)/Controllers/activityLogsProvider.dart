@@ -1397,6 +1397,7 @@ int selectedCustomerDsrBottles=0;
           data["CUSTOMER_ID"]?.toString() ?? "-",
           data["CUSTOMER_MESSAGE"]?.toString() ?? "-",
           data["CUSTOMER_NAME"]?.toString() ?? "-",
+          data["CUSTOMER_WHATSAP"]?.toString() ?? "-",
           customerPhoneNumbers,
           data["REGION"]?.toString() ?? "-",
           data["ROUTE"]?.toString() ?? "-",
@@ -1415,6 +1416,8 @@ int selectedCustomerDsrBottles=0;
           formattedVacationToDate,
             vacationTo,
           data["ASSIGNED_TO"]?.toString() ?? "-",
+          List<String>.from(data["ASSIGNED_STAFF_NAME"] ?? []),
+
           data["DELIVERY_DAY"]?.toString() ?? "-",
           data["DSR_IN_SHIFT"]?.toString() ?? "-",
           data["LAND_MARK"]?.toString() ?? "-",
@@ -1488,6 +1491,7 @@ int selectedCustomerDsrBottles=0;
           data["SELECTED_CHANNEL"]?.toString() ??"-",
             data["ORDERED_PRODUCTS"] ?? {},
           data["BUILDING_NUMBER"]?.toString() ??"-",
+          data["BUILDING_LOCATION"]?.toString() ??"-",
           data["EMAIL_ID"]?.toString() ??"-",
           data["CUSTOMER_PRICE"] ??0,
 
@@ -1498,6 +1502,8 @@ int selectedCustomerDsrBottles=0;
           data["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
           data["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
           data["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
+          data["WEEKLY_CONSUMPTION"]?.toString() ??"-",
+
 
 
 

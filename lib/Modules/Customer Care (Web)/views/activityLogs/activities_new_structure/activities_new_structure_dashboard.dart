@@ -550,7 +550,7 @@ class TopHeader extends StatelessWidget {
                             ),
                           );
                         }).toList(),
-                        value: carePro.selectedWeek,
+                        value: carePro.selectedWeek ?? "Select Week",
                         onChanged: (value) {
                           carePro.selectCusWeekDate(value);
                           carePro.weekClear();
@@ -565,7 +565,7 @@ class TopHeader extends StatelessWidget {
                               child: Text(
                                 item,
                                 style: GoogleFonts.poppins(
-                                  color: carePro.selectedWeek == "Select Week" ? const Color(0xFF545454) : Colors.black,
+                                  color: (carePro.selectedWeek == null || carePro.selectedWeek == "Select Week") ? const Color(0xFF545454) : Colors.black,
                                   fontWeight: FontWeight.w500,
                                   fontSize: width / 125,
                                 ),
@@ -2084,6 +2084,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
     switch (getActivityType(activity.callType)) {
       case 'Phone Orders':
+        assetIcon = 'assets/icons/phoneoRDERbLACKcOLOR.png';
         icon = Icons.shopping_cart;
         iconColor = Colors.blue[600]!;
         break;
@@ -2127,7 +2128,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: iconColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
+shape: BoxShape.circle
             ),
             child: assetIcon != null
                 ? Image.asset(
@@ -2189,6 +2190,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         return _buildServiceRequestDetailsCard(activity, context);
       case 'On Vacation ':
         return _buildOnVacation(activity);
+          case  'New Customer':
+        return SizedBox();
+
         case 'New Connection':
         return _buildNewConnection(activity,context);
       default:
@@ -2670,16 +2674,13 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          // First Row: Main Issue, Sub Issue, Water Quality Issue, View Image, Assigned To
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _buildDetailItem('Main Issue', activity.mainIssue)),
-              Expanded(child: _buildDetailItem('Sub Issue', activity.subIssue)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: _buildDetailItem('Complaint Brief', activity.complaintBrief)),
+              Expanded(child: _buildDetailItem('Complaint Category', activity.mainIssue)),
+              Expanded(child: _buildDetailItem('Quality Type', activity.subIssue)),
+              Expanded(child: _buildDetailItem('Water quality issue', activity.complaintBrief.isNotEmpty ? activity.complaintBrief.split(' ').first : '-')),
               // Ticket Image Button
               if (activity.photo != null)
                 Expanded(
@@ -2690,7 +2691,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         borderRadius: BorderRadius.all(Radius.circular(8)),
                         color: Color(0xffDBF3FF)
                       ),
-                      width: 181,
                       height: 41,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -2714,14 +2714,44 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   ),
                 )
               else
-                Expanded(child: _buildDetailItem('Leave Image', 'No image')),
+                Expanded(child: _buildDetailItem('Image', 'No image')),
+              SizedBox(width: 16),
+              Expanded(child: _buildDetailItem('Assigned to', activity.assignedTo)),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
+          // Second Row: Added Agent
           Row(
             children: [
-              Expanded(child: _buildDetailItem('Assigned To', activity.assignedTo)),
-              // Expanded(child: _buildDetailItem('Complaint Status', activity.complaintStatus)),
+              Expanded(child: _buildDetailItem('Added Agent', activity.agentName)),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+            ],
+          ),
+          const SizedBox(height: 16),
+          // Third Row: Complaint Brief (full width)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Complaint Brief',
+                style: GoogleFonts.poppins(
+                  color: black5454,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                activity.complaintBrief.isNotEmpty ? activity.complaintBrief : 'No complaint brief available',
+                style: GoogleFonts.poppins(
+                  color: black1111,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
             ],
           ),
         ],
@@ -3512,11 +3542,12 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         // First Row: Region, Route, Customer Type, Customer Name, Mobile Number
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Region', activity.newRegion)),
-            Expanded(child: _buildDetailItem('Route', activity.newRoute)),
-            Expanded(child: _buildDetailItem('Customer Type', activity.newCustomerCategory)),
-            Expanded(child: _buildDetailItem('Customer Name', activity.newCustomerName)),
-            Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Region', activity.customerRegion)),
+            Expanded(child: _buildDetailItem('Route', activity.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', activity.location)),
+
+            Expanded(child: _buildDetailItem('Customer Type', activity.customerCategory)),
+            Expanded(child: _buildDetailItem('Customer Name', activity.customerName)),
           ],
         ),
         const SizedBox(height: 12),
@@ -3524,11 +3555,56 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         // Second Row: Building Name, Floor, Room, Location, Street Name
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Building Name', activity.newBuildingName)),
+            Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Whatsapp Number', activity.customerWhatsapp)),
+            Expanded(child: _buildDetailItem('Service Day', activity.deliveryDay)),
+            Expanded(child: _buildDetailItem('Required Bottles', activity.requiredBottles.toString())),
+
+            Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
+
+          ],
+        ),const SizedBox(height: 12),
+
+        // Second Row: Building Name, Floor, Room, Location, Street Name
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Building Number', activity.buildingNumber)),
             Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
-            Expanded(child: _buildDetailItem('Location', activity.location)),
+            Expanded(child: _buildDetailItem('Building Location', activity.buildingLocation)),
             Expanded(child: _buildDetailItem('Street Name', activity.streetName)),
+
+          ],
+        ),const SizedBox(height: 12),
+
+        // Second Row: Building Name, Floor, Room, Location, Street Name
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Email', activity.email)),
+            Expanded(child: _buildDetailItem('Current Consumption', activity.weeklyConsumption)),
+            Expanded(child: _buildDetailItem('Current Amount', activity.customerPrice != 0 ? '${activity.customerPrice} AED' : 'N/A')),
+            Expanded(child: _buildDetailItem('DND Status', activity.dndStatus)),
+            Expanded(child: _buildDetailItem('Current Supplier', activity.currentSupplier)),
+
+          ],
+        ),const SizedBox(height: 12),
+
+        // Second Row: Building Name, Floor, Room, Location, Street Name
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Assigned to', activity.assignedTo)),
+            Expanded(
+              child: _buildDetailItem(
+                'Sales Manager',
+                  activity.assignedStaffName.isNotEmpty
+                      ? activity.assignedStaffName.join(', ')
+                      : '-'
+              ),
+            ),            Expanded(child: _buildDetailItem('Added Agent', activity.agentName)),
+            Expanded(child: _buildDetailItem('Remarks', activity.remarks)),
+            Expanded(child:SizedBox()),
+
+
           ],
         ),
       ],

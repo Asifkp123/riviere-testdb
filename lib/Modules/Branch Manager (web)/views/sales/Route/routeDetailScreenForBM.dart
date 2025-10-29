@@ -17,6 +17,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Admin(web)/controllers/admin_controllers.dart';
@@ -24,13 +25,15 @@ import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 import '../New Customers/newCustomerScreen.dart';
+import '../../../Providers/branch_manager_provider.dart';
 import '../Provider/branchManager_sales_provider.dart';
 import '../Sales Executives/models/BranchExecutiveModel.dart';
 import '../Sales Executives/sales ExecutiveView_Active.dart';
 import '../Sales Men/models/BranchSalesManModel.dart';
 
 class RouteDetailScreenForBM extends StatelessWidget {
-  RouteDetailScreenForBM({super.key});
+  String? routeId;
+  RouteDetailScreenForBM({super.key,this.routeId});
   BranchProvider mainPro = BranchProvider();
 
   List<String> routeNumbers = ["111", "123", "345", "349"];
@@ -1225,8 +1228,8 @@ class RouteDetailScreenForBM extends StatelessWidget {
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
         context, listen: false);    return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10),
-      child: Consumer<BranchManagerSalesProvider>(
-        builder: (context,valuee,child) {
+      child: Consumer2<BranchManagerProvider,MainProvider>(
+        builder: (context1,salesManagerPro,value,child) {
           return GridView(
             shrinkWrap: true,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -1240,28 +1243,36 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 mainAxisSpacing: 10),
             children: [
               _buildGridButton(
-                valuee.branchRouteHomeDashBordMap['NEW CUSTOMER'].toString()??"",
-                "New Customer",
-                "assets/icons/activeCustomers.png",
-                    () {
-                      bmSalesProvider.clearFilterNewCustomers('ROUTE');
-                      callNext(NewCustomerScreen(from: 'ROUTE',), context);
-                },
-              ),
+                  "118",
+                  "New Customer",
+                  "assets/icons/activeCustomers.png",
+                  provider.showNewCustomerScreen),
               _buildGridButton(
                   "280", "Enquiries", "assets/icons/person3.png", () {}),
               _buildGridButton("402", "Service Agreement",
                   "assets/images/notePad.png", provider.showServiceAgreementScreen),
               _buildGridButton(
-                  "78",
-                  "Missing Adjustment",
-                  "assets/images/playlist_add_check.png",
-                  provider.showMissingAdjustmentScreen),
+                "78",
+                "Missing Adjustment",
+                "assets/images/playlist_add_check.png",
+                    () {
+                  provider.showMissingAdjustmentScreen();
+                  DateTime day = DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  value.resetShortageToDefault();
+                  value.setRouteCategoryForMissingOrExcessAdjust("Missing");
+                  salesManagerPro.fetchMissingProducts(firstDate,endDate,routeId??'',"All","Pending");
+                  salesManagerPro.fetchMissingCounts(firstDate,endDate,routeId??'','All');
+                },
+              ),
+
               _buildGridButton(
                   "1,200 AED",
                   "Product Sales Report",
                   "assets/icons/Product Sale.png",
-                  provider.showProductWiseSalesReportScreen),
+                  provider.showProductWiseSalesReportScreen
+              ),
             ],
           );
         }
@@ -1270,18 +1281,20 @@ class RouteDetailScreenForBM extends StatelessWidget {
   }
 
   Widget _buildGridButton(
-      String count, String label, String iconPath, Function onTap) {
+      String count, String label, String iconPath, VoidCallback onTap) {
     return InkWell(
-      onTap: () => onTap(),
+      onTap: onTap,
       child: Container(
         width: 150,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         decoration: BoxDecoration(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-                color: CupertinoColors.inactiveGray.withOpacity(0.34),
-                width: 1)),
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: CupertinoColors.inactiveGray.withOpacity(0.34),
+            width: 1,
+          ),
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -1290,16 +1303,22 @@ class RouteDetailScreenForBM extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(count,
-                    style: GoogleFonts.inter(
-                        color: black1111,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16)),
-                Text(label,
-                    style: GoogleFonts.inter(
-                        color: grey5454,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 10)),
+                Text(
+                  count,
+                  style: GoogleFonts.inter(
+                    color: black1111,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: GoogleFonts.inter(
+                    color: grey5454,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 10,
+                  ),
+                ),
               ],
             ),
           ],

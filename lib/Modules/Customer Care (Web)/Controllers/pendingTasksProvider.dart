@@ -2577,6 +2577,7 @@ print("pro.selectedComplaintType");
         map["CUSTOMER_ID"]?.toString() ?? "-",
         map["CUSTOMER_MESSAGE"]?.toString() ?? "-",
         map["CUSTOMER_NAME"]?.toString() ?? "-",
+        map["CUSTOMER_WHATSAP"]?.toString() ?? "-",
         customerPhoneNumbers,
         map["REGION"]?.toString() ?? "-",
         map["ROUTE_NUMBER"]?.toString() ?? "-",
@@ -2595,6 +2596,8 @@ print("pro.selectedComplaintType");
         formattedVacationToDate,
           vacationTo ?? DateTime.now(),
         map["ASSIGNED_TO"]?.toString() ?? "-",
+        List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
+
         map["DELIVERY_DAY"]?.toString() ?? "-",
         map["DSR_IN_SHIFT"]?.toString() ?? "-",
         map["LAND_MARK"]?.toString() ?? "-",
@@ -2664,8 +2667,9 @@ print("pro.selectedComplaintType");
         returnDate,
         map["remark"]?.toString() ?? "-",
         map["SELECTED_CHANNEL"]?.toString() ??"-",
-          map["ORDERED_PRODUCTS"] ?? {},
+        map["ORDERED_PRODUCTS"] ?? {},
         map["BUILDING_NUMBER"]?.toString() ??"-",
+        map["BUILDING_LOCATION"]?.toString() ??"-",
         map["EMAIL_ID"]?.toString() ??"-",
         _parseToInt(map["CUSTOMER_PRICE"]),
         map["DND_STATUS"]?.toString() ?? "-",
@@ -2675,6 +2679,8 @@ print("pro.selectedComplaintType");
         map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
         map["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
         map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
+        map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
+
 
 
 

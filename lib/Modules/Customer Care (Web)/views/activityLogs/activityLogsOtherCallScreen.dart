@@ -519,7 +519,7 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
                                     SizedBox(
-                                      width: width / 19,
+                                      width: width / 15,
                                       child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                     // SizedBox(
@@ -531,7 +531,7 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                     //   child: Text("Route", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     // ),
                                     SizedBox(
-                                      width: width / 9,
+                                      width: width / 6,
                                       child: Text("Agent Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                     // SizedBox(
@@ -555,19 +555,19 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                     //   child: Text("Service Day", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     // ),
                                     SizedBox(
-                                      width: width / 9.5,
+                                      width: width / 9,
                                       child: Text("Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                     SizedBox(
-                                      width: width / 9,
+                                      width: width / 8,
                                       child: Text("Time", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                     SizedBox(
-                                      width: width / 7,
+                                      width: width / 4,
                                       child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                     SizedBox(
-                                      width: width / 7,
+                                      width: width / 4,
                                       child: Text("Customer Remark", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                   ],
@@ -623,19 +623,19 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                         } else {
                                           return Table(
                                             columnWidths: {
-                                              0: FixedColumnWidth(width / 19), // SL.No
+                                              0: FixedColumnWidth(width / 14), // SL.No
                                               // 1: FixedColumnWidth(width / 10), // Region
                                               // 2: FixedColumnWidth(width / 10), // Route
-                                              1: FixedColumnWidth(width / 9), // Agent Name
+                                              1: FixedColumnWidth(width / 7), // Agent Name
                                               // 4: FixedColumnWidth(width / 7), // Customer Type
                                               // 5: FixedColumnWidth(width / 7), // Customer Name
                                               // 6: FixedColumnWidth(width / 9), // Customer ID
                                               // 7: FixedColumnWidth(width / 9), // Mobile Number
                                               // 8: FixedColumnWidth(width / 9.5), // Service Day
-                                              2: FixedColumnWidth(width / 9.5), // Date
-                                              3: FixedColumnWidth(width / 9), // Time
-                                              4: FixedColumnWidth(width / 7), // Customer Message
-                                              5: FixedColumnWidth(width / 7), // Customer Message
+                                              2: FixedColumnWidth(width / 8), // Date
+                                              3: FixedColumnWidth(width /8), // Time
+                                              4: FixedColumnWidth(width / 3.5), // Customer Message
+                                              5: FixedColumnWidth(width / 3.5), // Customer Message
                                             },
                                             children: List.generate(tValue.activityLogsList.length, (index) {
                                               var activity = tValue.activityLogsList[index];
@@ -655,7 +655,7 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                                   tableCellText(activity.date ?? "N/A", width, height),
                                                   tableCellText(activity.time ?? "N/A", width, height),
                                                   tableCellText(activity.customerMessage ?? "N/A", width, height),
-                                                  tableCellText(activity.complaintBrief ?? "N/A", width, height),
+                                                  tableCellText(activity.complaintBrief ?? "N/A", width, height,),
                                                 ],
                                               );
                                             }),
