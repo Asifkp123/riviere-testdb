@@ -639,7 +639,8 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           routeNo = (data['STAFF_ROUTE'] as List).join(', ');
         }
 
-        print(doc.id+' RFNRKFJRF ');
+        // print(doc.id+' RFNRKFJRF ');
+        // print(data['STAFF_NAME'] );
         branchWiseExcecutivesList.add(
           BranchWiseExcecutiveModel(
             doc.id,
