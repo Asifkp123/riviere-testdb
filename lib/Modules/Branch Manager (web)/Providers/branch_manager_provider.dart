@@ -6402,6 +6402,7 @@ selectedRouteForVacationCustomer(String route){
   int totalApprovedCount = 0;
   int totalRejectCount = 0;
   bool isLoadingMissing = false;
+  bool isLoadingExcess = false;
   String excessToDate="";
   String excessFromDate="";
   List<RoutesForSalesManagerModel>salesManagerRoutes=[];
@@ -6409,9 +6410,8 @@ selectedRouteForVacationCustomer(String route){
   String missingFromDate="";
   String missingToDate="";
   DateTime? missingFromDateTime=DateTime.now();
-
   DateTime? excessFromDateTime=DateTime.now();
-  Future<void> fetchMissingProducts(DateTime? startDate, DateTime? endDate, String routeId, String routeNumber, String status) async {
+  Future<void> fetchMissingProducts(DateTime? startDate, DateTime? endDate, String routeId, String selectedRoute, String status) async {
     isLoadingMissing = true;
     notifyListeners();
     totalMissingRequestsCount = 0;
@@ -6425,11 +6425,6 @@ selectedRouteForVacationCustomer(String route){
             .where("ROUTE_ID", arrayContains: routeId)
             .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
             .where("TYPE", isEqualTo: "Shortage");
-
-
-        if (routeNumber != "All" && routeNumber.isNotEmpty) {
-          countQuery = countQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
-        }
 
         countQuery = countQuery
             .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
@@ -6454,10 +6449,6 @@ selectedRouteForVacationCustomer(String route){
           .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
           .where("TYPE", isEqualTo: "Shortage");
 
-      if (routeNumber != "All" && routeNumber.isNotEmpty) {
-        query = query.where("ROUTE_NUMBER", arrayContains: routeNumber);
-      }
-
       if (startDate != null && endDate != null) {
         query = query
             .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
@@ -6473,6 +6464,13 @@ selectedRouteForVacationCustomer(String route){
           final routeList = data['ROUTE_NUMBER'];
           if (routeList is List && routeList.isNotEmpty) {
             routeNumber = routeList.first.toString();
+          }
+        }
+
+        if (selectedRoute != "All" && selectedRoute.isNotEmpty) {
+          final routeList = data['ROUTE_NUMBER'];
+          if (routeList is List && !routeList.contains(selectedRoute)) {
+            continue;
           }
         }
 
@@ -6509,52 +6507,53 @@ selectedRouteForVacationCustomer(String route){
           addedDate,
         );
         missingProductsList.add(model);
-        // setInitialQuantities(model);
+        setInitialQuantities(model);
       }
       isLoadingMissing = false;
       notifyListeners();
     } catch (e, stacktrace) {
+      isLoadingMissing = false;
+      notifyListeners();
       debugPrint('Error in fetchMissingAndExcess: $e');
     }
   }
-  Future<void> fetchExcessProducts(DateTime startDate, DateTime endDate, String routeId,String routeNumber) async {
+  Future<void> fetchExcessProducts(DateTime startDate, DateTime endDate, String routeId, String routeNumber) async {
     try {
-      isLoadingMissing = true;
+      print('Fetching excess counts for Route ID: $routeId');
+      isLoadingExcess = true;
       notifyListeners();
       excessProductsList.clear();
+
       var querySnapshot;
-      if(routeNumber=="All"){
-        querySnapshot = await db
-            .collection('SHORTAGE_OR_EXCESS')
-            .where("ROUTE_ID", arrayContains: routeId)
-            .where("TYPE", isEqualTo: "Excess")
-            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-            .get();
-      }else{
-        print("dnjsnncuhnuhcnuh");
-        querySnapshot = await db
-            .collection('SHORTAGE_OR_EXCESS')
-            .where("ROUTE_ID", arrayContains: routeId)
-            .where("TYPE", isEqualTo: 'Excess')
-            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-            .get();
-      }
+
+      querySnapshot = await db
+          .collection('SHORTAGE_OR_EXCESS')
+          .where("ROUTE_ID", arrayContains: routeId)
+          .where("TYPE", isEqualTo: "Excess")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
 
       for (final doc in querySnapshot.docs) {
         final data = doc.data();
-        String routeNumber = '';
+        String docRouteNumber = '';
         if (data.containsKey('ROUTE_NUMBER')) {
           final routeList = data['ROUTE_NUMBER'];
           if (routeList is List && routeList.isNotEmpty) {
-            routeNumber = routeList.first.toString();
+            docRouteNumber = routeList.first.toString();
+          }
+        }
+
+        if (routeNumber != "All" && routeNumber.isNotEmpty) {
+          final routeList = data['ROUTE_NUMBER'];
+          if (routeList is List && !routeList.contains(routeNumber)) {
+            continue;
           }
         }
 
         DateTime addedDate = DateTime.now();
-        if (data['ADDED_BY_DATE'] is Timestamp) {
-          addedDate = (data['ADDED_BY_DATE'] as Timestamp).toDate();
+        if (data['ADDED_DATE'] is Timestamp) {
+          addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
         }
 
         List<ProductsForSalesManagerModel> productList = [];
@@ -6578,7 +6577,7 @@ selectedRouteForVacationCustomer(String route){
         excessProductsList.add(
           MissingAndExcessModel(
             doc.id,
-            routeNumber,
+            docRouteNumber,
             data["ORDER_STATUS"] ?? "",
             data["TYPE"] ?? "",
             data["APPROVAL_STATUS"] ?? "",
@@ -6587,11 +6586,18 @@ selectedRouteForVacationCustomer(String route){
           ),
         );
       }
-      isLoadingMissing = false;
+
+      isLoadingExcess = false;
       notifyListeners();
-    }catch(e){}
+
+    } catch (e) {
+      isLoadingExcess = false;
+      notifyListeners();
+      print("Error fetching excess products: $e");
+    }
   }
   Future<void> fetchMissingCounts(DateTime? startDate, DateTime? endDate, String routeId, String routeNumber) async {
+
     try {
       var pendingQuery = db.collection('SHORTAGE_OR_EXCESS')
           .where("ROUTE_ID", arrayContains: routeId)
@@ -6638,21 +6644,45 @@ selectedRouteForVacationCustomer(String route){
       debugPrint("Error fetching counts: $e");
     }
   }
+  Future<void> fetchRoutesForMissing() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionId = prefs.getString('regionId').toString();
+    salesManagerRoutes.clear();
+    try {
+      salesManagerRoutes.add(RoutesForSalesManagerModel(
+        "", "All", "", '',
+      ));
+      final routesSnapshot = await db
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+      if(routesSnapshot.docs.isNotEmpty){
+        for (final doc in routesSnapshot.docs) {
+          final data = doc.data();
+          final routeId = data["ROUTE_ID"] ?? "";
+          final routeName = data["ROUTE_NO"] ?? "";
+          final regionName = data["REGION_NAME"] ?? "";
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+          // Add the route to the list
+          salesManagerRoutes.add(RoutesForSalesManagerModel(
+            routeId, routeName, regionName, regionId,
+          ));
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      notifyListeners();
+    }
+  }
+  Map<String, int> initialQuantities = {};
+  void setInitialQuantities(MissingAndExcessModel model) {
+    for (var product in model.productsList) {
+      initialQuantities[product.productId] = product.quantity;
+      debugPrint('Set initial quantity for ${product.productId}: ${product.quantity}');
+    }
+    notifyListeners();
+  }
   setExcessTodDate(DateTime date){
     excessToDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
@@ -6678,7 +6708,7 @@ selectedRouteForVacationCustomer(String route){
     Future.microtask(() {
       selectedRouteForMiss = value;
       print("qqqqqqqqqqqq : ${value}");
-      String today = DateFormat('dd-MM-yyyy').format(DateTime.now());
+      String today = DateFormat('dd-MM-yy').format(DateTime.now());
       missingFromDate = today;
       missingToDate = today;
       excessFromDate = today;
@@ -6700,5 +6730,28 @@ selectedRouteForVacationCustomer(String route){
     selectedRouteForMiss="All";
     notifyListeners();
   }
+  String _selectedRouteCategoryForMissingOrExcessAdjust = "Missing";
+  String get selectedRouteCategoryForMissingOrExcessAdjust => _selectedRouteCategoryForMissingOrExcessAdjust;
+  void setRouteCategoryForMissingOrExcessAdjust(String category) {
+    _selectedRouteCategoryForMissingOrExcessAdjust = category;
+    notifyListeners();
+  }
+  String _selectedShortageSubTab = "Pending";
+  String get selectedShortageSubTab => _selectedShortageSubTab;
+  void setShortageSubTab(String tab) {
+    _selectedShortageSubTab = tab;
+    notifyListeners();
+  }
+  void resetShortageToDefault() {
+    _selectedShortageSubTab = "Pending";
+    notifyListeners();
+  }
+  int _selectedPageIndex = 0;
+  int get selectedPageIndex => _selectedPageIndex;
+  void setPageIndex(int index) {
+    _selectedPageIndex = index;
+    notifyListeners();
+  }
+
 
 }

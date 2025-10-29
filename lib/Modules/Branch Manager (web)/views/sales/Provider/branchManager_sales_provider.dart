@@ -283,7 +283,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
   DocumentSnapshot? firstDocumentOfPage;
 
 
-  Future<void> getBranchAllNewCustomers() async {
+  Future<void> getBranchAllNewCustomers(String from,String routeNo) async {
     branchWiseNewCustomersList.clear();
     filterBranchWiseNewCustomersList.clear();
     loaderBool = true;
@@ -292,11 +292,20 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     try {
       final prefs = await SharedPreferences.getInstance();
       String regionID = prefs.getString('regionId') ?? '';
+      Query baseQuery;
+      if(from=='ROUTE'){
+        baseQuery = db
+            .collection('CUSTOMERS')
+            .where('REGION_ID', isEqualTo: regionID)
+            .where('ROUTE_NUMBER', isEqualTo: routeNo)
+            .where('RECENTLY_ADDED', isEqualTo: 'YES');
+      }else{
+        baseQuery = db
+            .collection('CUSTOMERS')
+            .where('REGION_ID', isEqualTo: regionID)
+            .where('RECENTLY_ADDED', isEqualTo: 'YES');
+      }
 
-      Query baseQuery = db
-          .collection('CUSTOMERS')
-          .where('REGION_ID', isEqualTo: regionID)
-          .where('RECENTLY_ADDED', isEqualTo: 'YES');
 
       // ✅ Apply route filter if selected
       if (selectedActivityRoutee != null &&
@@ -476,7 +485,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
   }
 
 
-  Future<void> fetchPage(int pageIndex) async {
+  Future<void> fetchPage(int pageIndex,String from,String routeNo) async {
     if (loaderBool) return;
     loaderBool = true;
     notifyListeners();
@@ -486,11 +495,20 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       String regionID = prefs.getString('regionId') ?? '';
 
       if (pageIndex < 1 || pageIndex > totalPages) return;
+      Query baseQuery;
 
-      Query baseQuery = db
-          .collection('CUSTOMERS')
-          .where('REGION_ID', isEqualTo: regionID)
-          .where('RECENTLY_ADDED', isEqualTo: 'YES');
+      if(from=='ROUTE'){
+        baseQuery = db
+            .collection('CUSTOMERS')
+            .where('REGION_ID', isEqualTo: regionID)
+            .where('ROUTE_NUMBER', isEqualTo: routeNo)
+            .where('RECENTLY_ADDED', isEqualTo: 'YES');
+      }else{
+        baseQuery = db
+            .collection('CUSTOMERS')
+            .where('REGION_ID', isEqualTo: regionID)
+            .where('RECENTLY_ADDED', isEqualTo: 'YES');
+      }
 
       // ✅ Route filter
       if (selectedActivityRoutee != null &&
@@ -565,14 +583,18 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
   }
 
-  clearFilterNewCustomers(){
+  clearFilterNewCustomers(String from){
     filterSelectedCategory=null;
     selectedAddedType.value=null;
     selectedActivityRoutee=null;
     selectedActivityRoute.value=null;
     _selectedToDate=null;
     _selectedFromDate=null;
-    getBranchAllNewCustomers();
+    if(from=='ROUTE'){
+      getBranchAllNewCustomers(from,routeNoSelected);
+    }else{
+      getBranchAllNewCustomers('','');
+    }
     notifyListeners();
   }
 
@@ -782,6 +804,50 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     }
     notifyListeners();
   }
+
+  String routeNoSelected='';
+  void setBranchRoute(String routeNo){
+    routeNoSelected=routeNo;
+    notifyListeners();
+  }
+
+  Map<String, dynamic> branchRouteHomeDashBordMap = {
+    'NEW CUSTOMER': 0,
+    'ENQUIRIES': 0,
+    'SERVICE AGREEMENTS': 0,
+  };
+  Future<void> getDashBoardCount(String routeNo) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final regionID = prefs.getString('regionId') ?? '';
+
+      if (regionID.isEmpty) {
+        print('⚠️ regionId not found in SharedPreferences');
+        return;
+      }
+
+      // ✅ Prepare Firestore query
+      final completedCountFuture = FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('RECENTLY_ADDED', isEqualTo: 'YES')
+          .get();
+
+      // ✅ Execute in parallel (you can add more futures later)
+      final results = await Future.wait([
+        completedCountFuture,
+      ]);
+
+      // ✅ Assign count safely
+      branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
+
+      notifyListeners();
+    } catch (e) {
+      print('❌ Error in getDashBoardCount: $e');
+    }
+  }
+
 
 
 

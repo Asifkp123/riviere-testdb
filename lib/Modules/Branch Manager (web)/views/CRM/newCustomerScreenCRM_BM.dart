@@ -498,6 +498,8 @@ class NewCustomerScreencrmBm extends StatelessWidget {
           fit: FlexFit.tight,
           child: Consumer<BranchManagerProvider>(
             builder: (context, val, child) {
+              print(val.filterBranchActivityList.length.toString()+' LFRKNRFRFRJLFN ');
+              print(val.activityBranchList.length.toString()+' FNRKJFNRF ');
               return SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Column(

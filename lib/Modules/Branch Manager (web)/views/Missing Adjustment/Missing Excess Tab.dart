@@ -32,7 +32,7 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    MainProvider mainPro = MainProvider();
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
     return Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
@@ -40,27 +40,23 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
-            Navigator.pop(context);
+            provider.backToPreviousScreen();
           },
         ),
         body: Padding(
           padding: const EdgeInsets.all(10.0),
-          child: Consumer<MainProvider>(
+          child: Consumer<BranchManagerProvider>(
               builder: (context58,value,child) {
                 String selectedCategory = value.selectedRouteCategoryForMissingOrExcessAdjust;
 
                 return Column(
                   children: [
-                    Consumer<BranchManagerProvider>(
-                        builder: (context58,salesManagerPro,child) {
-                          return CustomToggleSwitchForRoute(
+                     CustomToggleSwitchForRoute(
                             categories: const ['Missing','Excess'],
                             selectedCategory: selectedCategory,
                             onCategorySelected: (category) {
-                              if (salesManagerPro.isLoadingMissing) {
-                                print("Still loading... ignoring duplicate click");
-                                return;
-                              }
+                              if (category == "Missing" && value.isLoadingMissing) return;
+                              if (category == "Excess" && value.isLoadingExcess) return;
                               if (category == "Missing") {
                                 value.resetShortageToDefault();
                               }
@@ -69,27 +65,25 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                               if(category=="Excess"){
-                                salesManagerPro.fetchExcessProducts(firstDate,endDate,routeId,'All');
-                                salesManagerPro.clearExcessControllers();
+                                value.fetchExcessProducts(firstDate,endDate,routeId,'All');
+                                value.clearExcessControllers();
                               }else{
-                                salesManagerPro.clearMissingControllers();
-                                salesManagerPro.fetchMissingProducts(firstDate,endDate,routeId,'All',"Pending");
+                                value.clearMissingControllers();
+                                value.fetchMissingProducts(firstDate,endDate,routeId,'All',"Pending");
                               }
                             },
                             onToggleIndexChanged: (index) {
                               value.setPageIndex;
                             },
-                          );
-                        }
-                    ),
+                          ),
 
                     sizedBoxHT15,
                     Consumer<BranchManagerProvider>(
                       builder: (context32, salesManagerPro, child) {
                         return Container(
                           width: width,
-                          height: 40,
-                          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                          height: 50,
+                          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             border: Border.all(color: Colors.white),
@@ -97,7 +91,6 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                           ),
                           child: TypeAheadField<RoutesForSalesManagerModel>(
                             builder: (context, controller, focusNode) {
-                              // Initialize controller with the selected route
                               controller.text = salesManagerPro.selectedRouteForMiss.isNotEmpty ? salesManagerPro.selectedRouteForMiss : '';
                               return TextField(
                                 controller: controller,
@@ -117,16 +110,15 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                                   contentPadding: const EdgeInsets.symmetric(vertical: 8),
                                   suffixIcon: const Icon(Icons.keyboard_arrow_down), // Dropdown icon
                                 ),
-                                // Prevent re-selection of the same route
+
                                 onTap: () {
-                                  // Clear the controller text to allow fresh suggestions
                                   if (controller.text == salesManagerPro.selectedRoute) {
                                     controller.clear();
                                   }
                                 },
                               );
                             },
-                            constraints: const BoxConstraints(maxHeight: 200), // Scrollable suggestion height
+                            constraints: const BoxConstraints(maxHeight: 200),
                             decorationBuilder: (context, child) {
                               return Container(
                                 decoration: BoxDecoration(
@@ -145,7 +137,6 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                               );
                             },
                             suggestionsCallback: (pattern) async {
-                              // Return Future<List> for compatibility
                               return salesManagerPro.salesManagerRoutes
                                   .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
                                   .toList();
@@ -208,7 +199,6 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
         ));
   }
 }
-
 Widget _getContentForSelectedCategoryForMissingOrExcess(String category,String routeId,BuildContext context) {
   switch (category) {
     case "Missing":
@@ -219,14 +209,9 @@ Widget _getContentForSelectedCategoryForMissingOrExcess(String category,String r
       return const Center(child: Text("No Data Available"));
   }
 }
-
-
-
-
-
 Widget missingViewScreen(BuildContext context,String routeId) {
 
-  final value = Provider.of<MainProvider>(context, listen: false);
+  final value = Provider.of<BranchManagerProvider>(context, listen: false);
   final sales = Provider.of<BranchManagerProvider>(context, listen: false);
   String selectedCategory = value.selectedRouteCategoryForMissingOrExcessAdjust;
   var height = MediaQuery.of(context).size.height;
@@ -438,20 +423,20 @@ Widget missingViewScreen(BuildContext context,String routeId) {
                                 ],
                               ),
                             ),
-                            // Consumer<BranchManagerProvider>(
-                            //     builder: (context1, value1, child) {
-                            //       return Text(
-                            //         "${item.productsList.fold(0.0, (innerSum, p) =>
-                            //         innerSum + (p.quantity != 0 ? p.quantity * p.price : 0.0)
-                            //         )} AED",
-                            //         style: GoogleFonts.poppins(
-                            //           color: redFF3B30,
-                            //           fontWeight: FontWeight.w500,
-                            //           fontSize: 13,
-                            //         ),
-                            //       );
-                            //     }
-                            // )
+                            Consumer<BranchManagerProvider>(
+                                builder: (context1, value1, child) {
+                                  return Text(
+                                    "${item.productsList.fold(0.0, (innerSum, p) =>
+                                    innerSum + (p.quantity != 0 ? p.quantity * p.price : 0.0)
+                                    )} AED",
+                                    style: GoogleFonts.poppins(
+                                      color: redFF3B30,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 13,
+                                    ),
+                                  );
+                                }
+                            )
                           ],
                         ),
                         const SizedBox(
@@ -639,8 +624,7 @@ Widget missingViewScreen(BuildContext context,String routeId) {
     ),
   );
 }
-
-Widget excessViewScreen(BuildContext context,String regionId) {
+Widget excessViewScreen(BuildContext context,String routeId) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
 
@@ -670,7 +654,7 @@ Widget excessViewScreen(BuildContext context,String regionId) {
                                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                     salesManagerPro.setExcessFromDate(selectedDate);
-                                    salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,salesManagerPro.selectedRouteForMiss);
+                                    salesManagerPro.fetchExcessProducts(firstDate,endDate,routeId,salesManagerPro.selectedRouteForMiss);
 
                                   },
                                 );
@@ -716,7 +700,7 @@ Widget excessViewScreen(BuildContext context,String regionId) {
                                   if (!selectedDate.isBefore(salesManagerPro.excessFromDateTime!)) {
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                     salesManagerPro.setExcessTodDate(selectedDate);
-                                    salesManagerPro.fetchExcessProducts(salesManagerPro.excessFromDateTime!,endDate,regionId,salesManagerPro.selectedRouteForMiss);
+                                    salesManagerPro.fetchExcessProducts(salesManagerPro.excessFromDateTime!,endDate,routeId,salesManagerPro.selectedRouteForMiss);
                                   }else{
                                     showSnackbar(context,"Please select a To Date that is after the From Date");
                                   }
@@ -762,6 +746,7 @@ Widget excessViewScreen(BuildContext context,String regionId) {
                     },
                     itemCount:salesManagerPro.excessProductsList.length,
                     itemBuilder: (BuildContext context, int index) {
+                      print("length..........."+salesManagerPro.excessProductsList.length.toString());
                       var item = salesManagerPro.excessProductsList[index];
                       return Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -863,7 +848,6 @@ Widget excessViewScreen(BuildContext context,String regionId) {
         }),
   );
 }
-
 class DropDownButton_Widget extends StatefulWidget {
   final List<String> items;
   final double? fontSize;
@@ -903,7 +887,6 @@ class DropDownButton_Widget extends StatefulWidget {
   @override
   State<DropDownButton_Widget> createState() => _DropDownButton_WidgetState();
 }
-
 class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
   String? selectedBuilding;
 
