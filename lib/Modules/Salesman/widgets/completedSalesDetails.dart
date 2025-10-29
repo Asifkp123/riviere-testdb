@@ -36,14 +36,14 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
   final ValueNotifier<CustomerDetailsModel?> customerNotifier = ValueNotifier(null);
   @override
   Widget build(BuildContext context) {
-
+     print(from+' FRKMFRKFRF ');
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
     bool shouldHideFab =
         customerData.customerStatus == "CANCEL" ||
             fromWhere == "PENDING_TASK" ||
-            from == "Sales Manager";
+            from == "Sales Manager"||from == "Branch Manager";
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(

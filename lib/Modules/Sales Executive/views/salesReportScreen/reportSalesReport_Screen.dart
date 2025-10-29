@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -94,14 +95,23 @@ class ReportSalesReport_Screen extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Container(
-                        width: width / 20,
-                        height: height / 40,
-                        decoration: const BoxDecoration(
-                            image: DecorationImage(
-                              image: AssetImage('assets/icons/inventory_Icon.png'),
-                              fit: BoxFit.cover,
-                            )),
+                      Visibility(
+                        visible: kIsWeb,
+                        child: Container(
+                            width: width / 20,
+                            height: height / 40,
+                            child: Icon(Icons.library_books,color: Colors.white,)),
+                      ),
+                      Visibility(visible: !kIsWeb,
+                        child: Container(
+                          width: width / 20,
+                          height: height / 40,
+                          decoration: const BoxDecoration(
+                              image: DecorationImage(
+                                image: AssetImage('assets/icons/inventory_Icon.png'),
+                                fit: BoxFit.cover,
+                              )),
+                        ),
                       ),
                       sizedBoxWT10,
                       Text_Widget(

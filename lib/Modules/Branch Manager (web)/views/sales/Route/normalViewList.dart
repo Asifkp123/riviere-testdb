@@ -12,6 +12,8 @@ import 'Widgets/normalList Widgets.dart';
 
 Widget normalViewList(BuildContext context, BranchProvider branchValue) {
   final provider = Provider.of<DashboardScreenProviderForBM>(context);
+  BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
+      context, listen: false);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   final adminProvider = Provider.of<AdminProvider>(context, listen: false);
@@ -36,7 +38,8 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue) {
 
           return InkWell(
             onTap: () async {
-              provider.showRouteDetailScreenForSales();
+              print("routeid.............."+route.id);
+              provider.showRouteDetailScreenForSales(route.id);
               SharedPreferences prefs = await SharedPreferences.getInstance();
               String regionID = prefs.getString('regionId') ?? '';
               adminProvider.fetchStaffData(
@@ -44,6 +47,8 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue) {
                 route.routeNo,
               );
               adminProvider.getBuildingDetailsRoutes(route.routeNo);
+              bmSalesProvider.setBranchRoute(route.routeNo);
+              bmSalesProvider.getDashBoardCount(route.routeNo);
             },
             child: Container(
               margin: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
