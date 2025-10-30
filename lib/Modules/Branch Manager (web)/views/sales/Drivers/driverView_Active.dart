@@ -120,6 +120,7 @@ class DriverViewActive extends StatelessWidget {
                             sizedBoxHT16,
                             Consumer<BranchManagerProvider>(
                                 builder: (context12,bmPro,child) {
+                                  print(bmPro.driverItem.staffName+' KRFMRLFRF ');
                                 return SizedBox(
                                   height: 180,
                                   child: Row(
@@ -149,20 +150,19 @@ class DriverViewActive extends StatelessWidget {
                                                       CrossAxisAlignment.start,
                                                   children: [
                                                     // Profile Image
-                                                    Container(
-                                                      height: 85,
-                                                      width: 85,
-                                                      decoration: BoxDecoration(
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                                20),
-                                                        image: const DecorationImage(
-                                                          image: AssetImage(
-                                                              "assets/images/personimg.png"),
-                                                          fit: BoxFit.cover,
-                                                        ),
-                                                      ),
-                                                    ),
+                                              Container(
+                                              height: 85,
+                                              width: 85,
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(20),
+                                                image: DecorationImage(
+                                                  image: bmPro.driverItem.settingsimage != null
+                                                      ? bmPro.driverItem.settingsimage!
+                                                      : const AssetImage("assets/images/personimg.png") as ImageProvider,
+                                                  fit: BoxFit.cover,
+                                                ),
+                                              ),
+                                            ),
                                                     const SizedBox(width: 15),
                                                     // Profile Details
                                                     Expanded(
@@ -185,13 +185,6 @@ class DriverViewActive extends StatelessWidget {
                                                                           .w500,
                                                                   color:
                                                                       Colors.black,
-                                                                ),
-                                                              ),
-                                                              InkWell(
-                                                                onTap: () {},
-                                                                child: Image.asset(
-                                                                  "assets/images/edits.png",
-                                                                  height: 24,
                                                                 ),
                                                               ),
                                                             ],
