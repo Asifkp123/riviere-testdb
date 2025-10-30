@@ -3809,10 +3809,11 @@ class AdminProviderTwo with ChangeNotifier {
             wareHouseRow.add([
               formattedDate,
               formattedTime,
-              transferTo,
-              "Filled 5 Gallon Bottle",
+              // transferTo,
               regionName,
               transferTo,
+              "Filled 5 Gallon Bottle",
+
               loadedFiveGallonBottle.toString(),
               '0',
               '0',
@@ -3827,10 +3828,11 @@ class AdminProviderTwo with ChangeNotifier {
             wareHouseRow.add([
               formattedDate,
               formattedTime,
-              transferTo,
-              "Empty 5 Gallon Bottle",
+              // transferTo,
               regionName,
               transferTo,
+              "Empty 5 Gallon Bottle",
+
               emptyFiveGallonBottle.toString(),
               '0',
               '0',
@@ -3858,10 +3860,11 @@ class AdminProviderTwo with ChangeNotifier {
             wareHouseRow.add([
               formattedDate,
               formattedTime,
-              transferTo,
-              productName,
+              // transferTo,
               regionName,
               transferTo,
+              productName,
+
               transferType == 'LOADED' ? quantity.toString() : '0',
               transferType == 'UNLOADED' ? quantity.toString() : '0',
 
@@ -4099,7 +4102,7 @@ class AdminProviderTwo with ChangeNotifier {
         int empty = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
         String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
         String transferToRouteNo = data['TRANSFER_TO_ROUTE_NUMBER'] ?? '';
-        String regionName = data['REGION_NAME'] ?? '';
+        String addedByType = data['ADDED_BY_TYPE'] ?? '';
         String transferStatus = data['TRANSFER_STATUS'] ?? 'Pending';
         bool isFiveGallon = false;
 
@@ -4125,10 +4128,11 @@ class AdminProviderTwo with ChangeNotifier {
                     rows.add([
                       formattedDate,
                       formattedTime,
-                      routeNumber,
+                      // routeNumber,
+                      transferType == 'LOADED' ?addedByType:transferToRouteNo,
+                      transferType == 'LOADED' ?transferToRouteNo:addedByType,
                       product.productName,
-                      transferType == 'LOADED' ?regionName:transferToRouteNo,
-                      transferType == 'LOADED' ?transferToRouteNo:regionName,
+
                       transferType == 'LOADED' ? filled.toString() : '0',
                       transferType == 'UNLOADED' ? filled.toString() : '0',
                       "0",
@@ -4143,10 +4147,11 @@ class AdminProviderTwo with ChangeNotifier {
                     rows.add([
                       formattedDate,
                       formattedTime,
-                      routeNumber,
+                      // routeNumber,
+                      transferType == 'LOADED' ?addedByType:transferToRouteNo,
+                      transferType == 'LOADED' ?transferToRouteNo:addedByType,
                       product.productName,
-                      transferType == 'LOADED' ?regionName:transferToRouteNo,
-                      transferType == 'LOADED' ?transferToRouteNo:regionName,
+
                       transferType == 'LOADED' ? empty.toString() : '0',
                       transferType == 'UNLOADED' ? empty.toString() : '0',
                       "0",
@@ -4174,10 +4179,11 @@ class AdminProviderTwo with ChangeNotifier {
                   rows.add([
                     formattedDate,
                     formattedTime,
-                    routeNumber,
+                    // routeNumber,
+                    transferType == 'LOADED' ?addedByType:transferToRouteNo,
+                    transferType == 'LOADED' ?transferToRouteNo:addedByType,
                     product['productName'] ?? 'Unknown Product',
-                    transferType == 'LOADED' ?regionName:transferToRouteNo,
-                    transferType == 'LOADED' ?transferToRouteNo:regionName,
+
                     productTransferType == 'LOADED' ? quantity.toString() : '0',
                     productTransferType == 'UNLOADED' ? quantity.toString() : '0',
                     "0",
@@ -4195,10 +4201,11 @@ class AdminProviderTwo with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
-              routeNumber,
+              // routeNumber,
+              transferType == 'LOADED' ?addedByType:transferToRouteNo,
+              transferType == 'LOADED' ?transferToRouteNo:addedByType,
               "Filled 5 Gallon Bottle",
-              transferType == 'LOADED' ?regionName:transferToRouteNo,
-              transferType == 'LOADED' ?transferToRouteNo:regionName,
+
               transferType == 'LOADED' ? filled.toString() : '0',
               transferType == 'UNLOADED' ? filled.toString() : '0',
               "0",
@@ -4212,10 +4219,11 @@ class AdminProviderTwo with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
-              routeNumber,
+              // routeNumber,
+              transferType == 'LOADED' ?addedByType:transferToRouteNo,
+              transferType == 'LOADED' ?transferToRouteNo:addedByType,
               "Empty 5 Gallon Bottle",
-              transferType == 'LOADED' ?regionName:transferToRouteNo,
-              transferType == 'LOADED' ?transferToRouteNo:regionName,
+
               transferType == 'LOADED' ? empty.toString() : '0',
               transferType == 'UNLOADED' ? empty.toString() : '0',
               "0",
@@ -4235,10 +4243,11 @@ class AdminProviderTwo with ChangeNotifier {
               rows.add([
                 formattedDate,
                 formattedTime,
-                routeNumber,
+                // routeNumber,
+                transferType == 'LOADED' ?addedByType:transferToRouteNo,
+                transferType == 'LOADED' ?transferToRouteNo:addedByType,
                 product['productName'] ?? 'Unknown Product',
-                transferType == 'LOADED' ?regionName:transferToRouteNo,
-                transferType == 'LOADED' ?transferToRouteNo:regionName,
+
                 productTransferType == 'LOADED' ? quantity.toString() : '0',
                 productTransferType == 'UNLOADED' ? quantity.toString() : '0',
                 "0",
@@ -4469,10 +4478,11 @@ class AdminProviderTwo with ChangeNotifier {
           rows.add([
             formattedDate,
             formattedTime,
-            executiveName,
+            // executiveName,
+            transferType == 'LOADED' ?executiveName:transferTo,
+            transferType == 'LOADED' ?transferTo:executiveName,
             "Filled 5 Gallon Bottle",
-            transferType == 'LOADED' ?regionName:transferTo,
-            transferType == 'LOADED' ?transferTo:regionName,
+
             transferType == 'LOADED' ? filled.toString() : '0',
             transferType == 'UNLOADED' ? filled.toString() : '0',
             "0",
@@ -4484,10 +4494,11 @@ class AdminProviderTwo with ChangeNotifier {
           rows.add([
             formattedDate,
             formattedTime,
-            executiveName,
+            // executiveName,
+            transferType == 'LOADED' ?executiveName:transferTo,
+            transferType == 'LOADED' ?transferTo:executiveName,
             "Empty 5 Gallon Bottle",
-            transferType == 'LOADED' ?regionName:transferTo,
-            transferType == 'LOADED' ?transferTo:regionName,
+
             transferType == 'LOADED' ? empty.toString() : '0',
             transferType == 'UNLOADED' ? empty.toString() : '0',
             "0",
@@ -4505,10 +4516,11 @@ class AdminProviderTwo with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
-              executiveName,
+              // executiveName,
+              transferType == 'LOADED' ?executiveName:transferTo,
+              transferType == 'LOADED' ?transferTo:executiveName,
               product['productName'] ?? 'Unknown Product',
-              transferType == 'LOADED' ?regionName:transferTo,
-              transferType == 'LOADED' ?transferTo:regionName,
+
               productTransferType == 'LOADED' ? quantity.toString() : '0',
               productTransferType == 'UNLOADED' ? quantity.toString() : '0',
               "0",
@@ -5034,10 +5046,13 @@ class AdminProviderTwo with ChangeNotifier {
         if (emptyBottles > 0) {
           if (selectedProductName == null || selectedProductType == 'EMPTY_BOTTLE') {
             rows.add([
-              dateStr, timeStr, particulars,
-              'Empty 5 Gallon Bottle',
-              regionName,
+              dateStr, timeStr,
+              // particulars,
+
               unitName,
+              regionName,
+              'Empty 5 Gallon Bottle',
+
               emptyBottles.toString(), '0',
               docIndex.toString(),
 
@@ -5050,10 +5065,13 @@ class AdminProviderTwo with ChangeNotifier {
           if (emptyBottles > 0) {
             if (selectedProductName == null || selectedProductType == 'EMPTY_BOTTLE') {
               rows.add([
-                dateStr, timeStr, particulars,
-                'Empty 5 Gallon Bottle',
-                unitName,
+                dateStr, timeStr,
+                // particulars,
+
                 regionName,
+                unitName,
+                'Empty 5 Gallon Bottle',
+
                 emptyBottles.toString(), '0',
                 docIndex.toString(),
 
@@ -5071,10 +5089,13 @@ class AdminProviderTwo with ChangeNotifier {
           if (filledBottles > 0) {
           if (selectedProductName == null || selectedProductType == 'FILLED_BOTTLE') {
             rows.add([
-              dateStr, timeStr, particulars,
-              'Filled 5 Gallon Bottle',
-              regionName,
+              dateStr, timeStr,
+              // particulars,
+
               unitName,
+              regionName,
+              'Filled 5 Gallon Bottle',
+
               filledBottles.toString(), '0',
               docIndex.toString(),
 
@@ -5087,10 +5108,12 @@ class AdminProviderTwo with ChangeNotifier {
           if (filledBottles > 0) {
             if (selectedProductName == null || selectedProductType == 'FILLED_BOTTLE') {
               rows.add([
-                dateStr, timeStr, particulars,
-                'Filled 5 Gallon Bottle',
-                unitName,
+                dateStr, timeStr,
+                // particulars,
                 regionName,
+                unitName,
+                'Filled 5 Gallon Bottle',
+
                 filledBottles.toString(), '0',
                 docIndex.toString(),
               ]);
@@ -5110,9 +5133,12 @@ class AdminProviderTwo with ChangeNotifier {
             if (productId == null || productId == 'All' || productId == currentProductId) {
               String productName = product['productName'] ?? 'Unknown Product';
               rows.add([
-                dateStr, timeStr, particulars, productName,
+                dateStr, timeStr,
+                // particulars,
                 regionName,
                 unitName,
+                productName,
+
                 (product['quantity'] ?? 0).toString(), '0',
                 docIndex.toString(),
 
@@ -5129,9 +5155,12 @@ class AdminProviderTwo with ChangeNotifier {
               if (productId == null || productId == 'All' || productId == currentProductId) {
                 String productName = product['productName'] ?? 'Unknown Product';
                 rows.add([
-                  dateStr, timeStr, particulars, productName,
+                  dateStr, timeStr,
+                  // particulars,]
                   unitName,
                   regionName,
+                  productName,
+
                   (product['quantity'] ?? 0).toString(), '0',
                   docIndex.toString(),
 

@@ -44,32 +44,36 @@ class StoreReportScreen extends StatelessWidget {
   List<String> inventoryInColumns = [
     'Date',
     'Time',
-    'Particulars',
-    'Products',
     'From',
     'To',
-    'Count',
+    // 'Particulars',
+
+    'Products',
+
+    'Quantity',
 
     // 'Balance'
   ];
   List<String> inventoryOutColumns = [
     'Date',
     'Time',
-    'Particulars',
-    'Products',
     'From',
     'To',
-    'Count',
+    // 'Particulars',
+    'Products',
+
+    'Quantity',
 
     // 'Balance'
   ];
   List<String> routeColumns = [
     'Date',
     'Time',
-    'Routes',
-    'Products',
+    // 'Routes',
     'From',
     'To',
+    'Products',
+
     'Loaded',
     'Unloaded',
 
@@ -79,10 +83,11 @@ class StoreReportScreen extends StatelessWidget {
   List<String> executiveColumns = [
     'Date',
     'Time',
-    'Executive',
-    'Products',
+    // 'Executive',
     'From',
     'To',
+    'Products',
+
     'Loaded',
     'Unloaded',
 
@@ -92,10 +97,11 @@ class StoreReportScreen extends StatelessWidget {
   List<String> wareHouseColumns = [
     'Date',
     'Time',
-    'Particulars',
-    'Products',
+    // 'Particulars',
     'From',
     'To',
+    'Products',
+
     'Loaded',
     'Unloaded',
 
@@ -199,23 +205,64 @@ class StoreReportScreen extends StatelessWidget {
                 ),
                 columns: [
                   const DataColumn(
-                    label: Text(
-                      'SL',
-                      style: TextStyle(
-                          color: black1111,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600),
+                    label: SizedBox(
+                      width: 30,
+                      child: Text(
+                        'SL',
+                        style: TextStyle(
+                            color: black1111,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ),
-                  ...columns.map((column) => DataColumn(
-                    label: Text(
-                      column,
-                      style: const TextStyle(
-                          color: black1111,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600),
-                    ),
-                  )),
+                  // ...columns.map((column) =>
+                  //     DataColumn(
+                  //   label: Text(
+                  //     column,
+                  //     style: const TextStyle(
+                  //         color: black1111,
+                  //         fontSize: 14,
+                  //         fontWeight: FontWeight.w600),
+                  //   ),
+                  // )),
+                  ...columns.asMap().entries.map((entry) {
+                    int idx = entry.key;
+                    String column = entry.value;
+
+                    double columnWidth;
+                    if (idx == 0) {
+                      // Date column
+                      columnWidth = 50;
+                    } else if (idx == 1) {
+                      // Time column
+                      columnWidth = 40;
+                    } else {
+                      // Other columns - auto width
+                      columnWidth = double.infinity;
+                    }
+
+                    return DataColumn(
+                      label: columnWidth == double.infinity
+                          ? Text(
+                        column,
+                        style: const TextStyle(
+                            color: black1111,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600),
+                      )
+                          : SizedBox(
+                        width: columnWidth,
+                        child: Text(
+                          column,
+                          style: const TextStyle(
+                              color: black1111,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    );
+                  }),
                 ],
                 rows: List.generate(
                   sortedRows.length,
@@ -858,9 +905,10 @@ class StoreReportScreen extends StatelessWidget {
                     ),
                     sizedBoxHT10,
                     // Filter Chips
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Container(
+                    // SingleChildScrollView(
+                    //   scrollDirection: Axis.horizontal,
+                    //   child:
+                      Container(
                         padding: const EdgeInsets.all(16),
                         width: MediaQuery.of(context).size.width - 32,
                         child: Row(
@@ -966,7 +1014,8 @@ class StoreReportScreen extends StatelessWidget {
                                     print('RJEKERKF');
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.only(top: 8, bottom: 8, left: 16, right: 16),
+
+                                    padding: const EdgeInsets.only(top: 10, bottom: 10, left:8, right: 8),
                                     decoration: BoxDecoration(
                                       color: filterProvider.selectedFilter == filter
                                           ? const Color(0xFF3F9DE0)
@@ -1013,7 +1062,7 @@ class StoreReportScreen extends StatelessWidget {
                           }).toList(),
                         ),
                       ),
-                    ),
+                    // ),
                     sizedBoxHT10,
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1051,20 +1100,38 @@ class StoreReportScreen extends StatelessWidget {
                                 child: _buildDateFieldCurrentReport('To Date', false, context),
                               ),
                               sizedBoxWT30,
-                              if (filterProvider.selectedFilter == 'Inventory In' ||
-                                  filterProvider.selectedFilter == 'Inventory Out') ...[
-                                Expanded(
-                                  child: productionUnitDropdown("Select Production Unit"),
-                                ),
-                                sizedBoxWT10,
-                              ],
+                              // if (filterProvider.selectedFilter == 'Inventory In' ||
+                              //     filterProvider.selectedFilter == 'Inventory Out') ...[
+                              //   Expanded(
+                              //     // child: productionUnitDropdown("Select Production Unit"),
+                              //     child: productionUnitDropdown("From"),
+                              //   ),
+                              //   sizedBoxWT10,
+                              // ],
+                              //
+                              //
+                              // Expanded(
+                              //     child: RegionFilterDropdown("To")
+                              // ),
+
+                    if (filterProvider.selectedFilter == 'Inventory In' ||
+                filterProvider.selectedFilter == 'Inventory Out') ...[
+                Expanded(
+                child: productionUnitDropdown("From"),
+                ),
+                sizedBoxWT10,
+                Expanded(
+                child: RegionFilterDropdown("To"),
+                ),
+                sizedBoxWT10,
+                ] else ...[
+                Expanded(
+                child: RegionFilterDropdown("Select Region"),
+                ),],
+                              sizedBoxWT10,
 
                               Expanded(
                                   child: productDropDown("Select Product")
-                              ),
-                              sizedBoxWT10,
-                              Expanded(
-                                  child: RegionFilterDropdown()
                               ),
                               sizedBoxWT10,
 
@@ -2214,7 +2281,154 @@ class StoreReportScreen extends StatelessWidget {
       },
     );
   }
-  Widget RegionFilterDropdown() {
+  // Widget RegionFilterDropdown(String hint) {
+  //   return Consumer<AdminProviderTwo>(
+  //     builder: (context, provider, child) {
+  //       List<DropdownMenuItem<String>> regionItems = [
+  //         DropdownMenuItem<String>(
+  //           value: "All",
+  //           child: Padding(
+  //             padding: const EdgeInsets.only(left: 12),
+  //             child:
+  //             Text("All"),
+  //             // Text("All Regions"),
+  //           ),
+  //         ),
+  //         ...provider.regionsList.map((region) {
+  //           return DropdownMenuItem<String>(
+  //             value: region.regionId,
+  //             child: Padding(
+  //               padding: const EdgeInsets.only(left: 12),
+  //               child: Text(region.regionName),
+  //             ),
+  //           );
+  //         }).toList(),
+  //       ];
+  //
+  //       return Container(
+  //         height: 50,
+  //         decoration: BoxDecoration(
+  //           border: Border.all(color: Colors.grey.shade300),
+  //           borderRadius: BorderRadius.circular(8),
+  //         ),
+  //         child: DropdownButtonHideUnderline(
+  //           child: DropdownButton<String>(
+  //             value: provider.selectedRegionId ?? "All",
+  //             hint: Padding(
+  //               padding: const EdgeInsets.only(left: 12),
+  //               child: Text(
+  //                 hint,
+  //                 style: TextStyle(
+  //                   color: Colors.grey.shade600,
+  //                   fontSize: 14,
+  //                 ),
+  //               ),
+  //             ),
+  //             items: regionItems,
+  //             onChanged: (value) async {
+  //
+  //               if (value == "All") {
+  //                 provider.clearRegionFilter();
+  //               } else {
+  //                 final selectedRegion = provider.regionsList.firstWhere(
+  //                       (region) => region.regionId == value,
+  //                 );
+  //
+  //                 provider.setSelectedRegion(value, selectedRegion.regionName);
+  //               }
+  //               await provider.fetchSalesExecutives();
+  //
+  //               // Reset selected executive when region changes
+  //               provider.setSelectedForCurrentExecutiveReport('');
+  //
+  //
+  //               // Reset to page 1 when filter changes
+  //               // provider.currentPage = 1;
+  //               // provider.currentPageRoute = 1;
+  //               // provider.currentPageExecutive = 1;
+  //               // provider.currentPageWareHouse = 1;
+  //               //
+  //               // // Refresh based on current filter
+  //               // String currentFilter = provider.selectedFilter;
+  //               //
+  //               // switch (currentFilter) {
+  //               //   case 'Inventory In':
+  //               //     await provider.calculateTotalPagesInvetry('Inventory In', regionId: value);
+  //               //     await provider.getInventoryInOutReports(
+  //               //       "Inventory In",
+  //               //       regionId: value,
+  //               //       productId: provider.selectedProductInventoryIn,
+  //               //       fromDate: provider.fromDateCurrentReportInventoryIn,
+  //               //       toDate: provider.toDateCurrentReportInventoryIn,
+  //               //     );
+  //               //     break;
+  //               //
+  //               //   case 'Inventory Out':
+  //               //     await provider.calculateTotalPagesInvetry('OUT', regionId: value);
+  //               //     await provider.getInventoryInOutReports(
+  //               //       "OUT",
+  //               //       regionId: value,
+  //               //       productId: provider.selectedProductInventoryOut,
+  //               //       fromDate: provider.fromDateCurrentReportInventoryOut,
+  //               //       toDate: provider.toDateCurrentReportInventoryOut,
+  //               //     );
+  //               //     break;
+  //               //
+  //               //   case 'Route':
+  //               //     await provider.calculateTotalPagesRouteReports(regionId: value);
+  //               //     await provider.getRouteTransferReports(
+  //               //       regionId: value,
+  //               //       productId: provider.selectedRouteProduct,
+  //               //       fromDate: provider.fromDateCurrentReportRoute,
+  //               //       toDate: provider.toDateCurrentReportRoute,
+  //               //     );
+  //               //     break;
+  //               //
+  //               //   case 'SalesExecutive':
+  //               //     await provider.calculateTotalPagesExecutiveReports(regionId: value);
+  //               //     await provider.getExecutiveTransferReports(
+  //               //       regionId: value,
+  //               //       productId: provider.selectedSalesExecutiveProduct,
+  //               //       fromDate: provider.fromDateExecutiveReport,
+  //               //       toDate: provider.toDateExecutiveReport,
+  //               //     );
+  //               //     break;
+  //               //
+  //               //   case 'Warehouse':
+  //               //     await provider.calculateTotalPagesWareHouseReports(regionId: value);
+  //               //     await provider.getWareHouseTransferReports(
+  //               //       regionId: value,
+  //               //       productId: provider.selectedWarehouseProduct,
+  //               //       fromDate: provider.fromDateCurrentReportWareHouse,
+  //               //       toDate: provider.toDateCurrentReportWareHouse,
+  //               //     );
+  //               //     break;
+  //               //
+  //               //   case 'All':
+  //               //     await provider.calculateTotalPages(regionId: value);
+  //               //     await provider.fetchAllStoreTransferReport(
+  //               //       regionId: value,
+  //               //       productId: provider.selectedProductAllTransfer,
+  //               //       fromDate: provider.transferAlReporFromDate,
+  //               //       toDate: provider.transferAlReporToDate,
+  //               //     );
+  //               //     break;
+  //               // }
+  //               await provider.applyAllFiltersUniformly();
+  //
+  //             },
+  //             isExpanded: true,
+  //             icon: const Padding(
+  //               padding: EdgeInsets.only(right: 12),
+  //               child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+  //             ),
+  //           ),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
+  Widget RegionFilterDropdown(String hint) {
     return Consumer<AdminProviderTwo>(
       builder: (context, provider, child) {
         List<DropdownMenuItem<String>> regionItems = [
@@ -2222,7 +2436,7 @@ class StoreReportScreen extends StatelessWidget {
             value: "All",
             child: Padding(
               padding: const EdgeInsets.only(left: 12),
-              child: Text("All Regions"),
+              child: Text("All"),
             ),
           ),
           ...provider.regionsList.map((region) {
@@ -2236,6 +2450,9 @@ class StoreReportScreen extends StatelessWidget {
           }).toList(),
         ];
 
+        // Determine the displayed value
+        String? selectedValue = provider.selectedRegionId ?? "All";
+
         return Container(
           height: 50,
           decoration: BoxDecoration(
@@ -2244,11 +2461,11 @@ class StoreReportScreen extends StatelessWidget {
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
-              value: provider.selectedRegionId ?? "All",
+              value: selectedValue,
               hint: Padding(
                 padding: const EdgeInsets.only(left: 12),
                 child: Text(
-                  "Select Region",
+                  hint,
                   style: TextStyle(
                     color: Colors.grey.shade600,
                     fontSize: 14,
@@ -2263,95 +2480,49 @@ class StoreReportScreen extends StatelessWidget {
                   final selectedRegion = provider.regionsList.firstWhere(
                         (region) => region.regionId == value,
                   );
-
-                  provider.setSelectedRegion(value, selectedRegion.regionName);
+                  provider.setSelectedRegion(value!, selectedRegion.regionName);
                 }
+
                 await provider.fetchSalesExecutives();
-
-                // Reset selected executive when region changes
-                provider.setSelectedForCurrentExecutiveReport('');
-
-
-                // Reset to page 1 when filter changes
-                // provider.currentPage = 1;
-                // provider.currentPageRoute = 1;
-                // provider.currentPageExecutive = 1;
-                // provider.currentPageWareHouse = 1;
-                //
-                // // Refresh based on current filter
-                // String currentFilter = provider.selectedFilter;
-                //
-                // switch (currentFilter) {
-                //   case 'Inventory In':
-                //     await provider.calculateTotalPagesInvetry('Inventory In', regionId: value);
-                //     await provider.getInventoryInOutReports(
-                //       "Inventory In",
-                //       regionId: value,
-                //       productId: provider.selectedProductInventoryIn,
-                //       fromDate: provider.fromDateCurrentReportInventoryIn,
-                //       toDate: provider.toDateCurrentReportInventoryIn,
-                //     );
-                //     break;
-                //
-                //   case 'Inventory Out':
-                //     await provider.calculateTotalPagesInvetry('OUT', regionId: value);
-                //     await provider.getInventoryInOutReports(
-                //       "OUT",
-                //       regionId: value,
-                //       productId: provider.selectedProductInventoryOut,
-                //       fromDate: provider.fromDateCurrentReportInventoryOut,
-                //       toDate: provider.toDateCurrentReportInventoryOut,
-                //     );
-                //     break;
-                //
-                //   case 'Route':
-                //     await provider.calculateTotalPagesRouteReports(regionId: value);
-                //     await provider.getRouteTransferReports(
-                //       regionId: value,
-                //       productId: provider.selectedRouteProduct,
-                //       fromDate: provider.fromDateCurrentReportRoute,
-                //       toDate: provider.toDateCurrentReportRoute,
-                //     );
-                //     break;
-                //
-                //   case 'SalesExecutive':
-                //     await provider.calculateTotalPagesExecutiveReports(regionId: value);
-                //     await provider.getExecutiveTransferReports(
-                //       regionId: value,
-                //       productId: provider.selectedSalesExecutiveProduct,
-                //       fromDate: provider.fromDateExecutiveReport,
-                //       toDate: provider.toDateExecutiveReport,
-                //     );
-                //     break;
-                //
-                //   case 'Warehouse':
-                //     await provider.calculateTotalPagesWareHouseReports(regionId: value);
-                //     await provider.getWareHouseTransferReports(
-                //       regionId: value,
-                //       productId: provider.selectedWarehouseProduct,
-                //       fromDate: provider.fromDateCurrentReportWareHouse,
-                //       toDate: provider.toDateCurrentReportWareHouse,
-                //     );
-                //     break;
-                //
-                //   case 'All':
-                //     await provider.calculateTotalPages(regionId: value);
-                //     await provider.fetchAllStoreTransferReport(
-                //       regionId: value,
-                //       productId: provider.selectedProductAllTransfer,
-                //       fromDate: provider.transferAlReporFromDate,
-                //       toDate: provider.transferAlReporToDate,
-                //     );
-                //     break;
-                // }
                 await provider.applyAllFiltersUniformly();
-
               },
               isExpanded: true,
               icon: const Padding(
                 padding: EdgeInsets.only(right: 12),
                 child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
               ),
+
+              // 👇 This controls what appears in the dropdown *after* selection
+              selectedItemBuilder: (BuildContext context) {
+                return regionItems.map((item) {
+                  final value = item.value;
+                  String displayText;
+
+                  if (value == "All") {
+                    // Show hint text instead of "All"
+                    displayText = hint;
+                  } else {
+                    // Find region name for the selected value
+                    final region = provider.regionsList.firstWhere(
+                          (r) => r.regionId == value,
+                      orElse: () => provider.regionsList.first,
+                    );
+                    displayText = region.regionName;
+                  }
+
+                  return Align(
+                    alignment: AlignmentGeometry.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 12),
+                      child: Text(
+                        displayText,
+                        style:  TextStyle( color: Colors.grey.shade600,
+                          fontSize: 14,),
+                      ),
+                    ),
+                  );
+                }).toList();
+              },
             ),
           ),
         );
@@ -2544,6 +2715,19 @@ class StoreReportScreen extends StatelessWidget {
             selectedValue = null;
         }
 
+        // Filter production units based on selected filter
+        List filteredUnits = provider.productionUnits.where((unit) {
+          if (provider.selectedFilter == 'Inventory In' &&
+              unit.name.toLowerCase() == 'scrap') {
+            return false; // Exclude Scrap
+          }
+          if (provider.selectedFilter == 'Inventory Out' &&
+              unit.name.toLowerCase() == 'purchase') {
+            return false; // Exclude Purchase
+          }
+          return true;
+        }).toList();
+
         List<DropdownMenuItem<String>> dropdownItems = [
           DropdownMenuItem<String>(
             value: "All",
@@ -2552,8 +2736,7 @@ class StoreReportScreen extends StatelessWidget {
               child: Text("All"),
             ),
           ),
-          // Add all production units
-          ...provider.productionUnits.map((unit) {
+          ...filteredUnits.map((unit) {
             return DropdownMenuItem<String>(
               value: unit.id,
               child: Padding(
@@ -2586,14 +2769,12 @@ class StoreReportScreen extends StatelessWidget {
               items: dropdownItems,
               onChanged: (value) async {
                 if (value == "All") {
-                  // Clear production unit selection
                   if (provider.selectedFilter == 'Inventory In') {
                     provider.setSelectedProductionUnitInventoryIn(null);
                   } else if (provider.selectedFilter == 'Inventory Out') {
                     provider.setSelectedProductionUnitInventoryOut(null);
                   }
                 } else {
-                  // Set the production unit based on current filter
                   switch (provider.selectedFilter) {
                     case 'Inventory In':
                       provider.setSelectedProductionUnitInventoryIn(value!);
@@ -2604,7 +2785,6 @@ class StoreReportScreen extends StatelessWidget {
                   }
                 }
 
-                // Use unified filter application
                 await provider.applyAllFiltersUniformly();
               },
               isExpanded: true,
@@ -2614,7 +2794,6 @@ class StoreReportScreen extends StatelessWidget {
               ),
               selectedItemBuilder: (BuildContext context) {
                 List<Widget> selectedItems = [
-                  // "All" option
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Padding(
@@ -2628,8 +2807,7 @@ class StoreReportScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // All production units
-                  ...provider.productionUnits.map((unit) {
+                  ...filteredUnits.map((unit) {
                     return Align(
                       alignment: Alignment.centerLeft,
                       child: Padding(
