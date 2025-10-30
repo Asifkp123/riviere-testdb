@@ -46,7 +46,10 @@ class StoreReportScreen extends StatelessWidget {
     'Time',
     'Particulars',
     'Products',
+    'From',
+    'To',
     'Count',
+
     // 'Balance'
   ];
   List<String> inventoryOutColumns = [
@@ -54,7 +57,10 @@ class StoreReportScreen extends StatelessWidget {
     'Time',
     'Particulars',
     'Products',
+    'From',
+    'To',
     'Count',
+
     // 'Balance'
   ];
   List<String> routeColumns = [
@@ -62,8 +68,11 @@ class StoreReportScreen extends StatelessWidget {
     'Time',
     'Routes',
     'Products',
+    'From',
+    'To',
     'Loaded',
     'Unloaded',
+
     // 'Balance'
   ];
 
@@ -72,8 +81,11 @@ class StoreReportScreen extends StatelessWidget {
     'Time',
     'Executive',
     'Products',
+    'From',
+    'To',
     'Loaded',
     'Unloaded',
+
     // 'Balance'
   ];
 
@@ -82,8 +94,11 @@ class StoreReportScreen extends StatelessWidget {
     'Time',
     'Particulars',
     'Products',
+    'From',
+    'To',
     'Loaded',
     'Unloaded',
+
     // 'Balance'
   ];
 
@@ -140,10 +155,10 @@ class StoreReportScreen extends StatelessWidget {
     Map<String, int> docIndexToSerialNumber = {};
     for (int i = 0; i < uniqueDocIndexes.length; i++) {
       docIndexToSerialNumber[uniqueDocIndexes[i]] = i + 1;
-      // print('Debug: Assigned serial number ${i + 1} to DocIndex: ${uniqueDocIndexes[i]}');
+       print('Debug: Assigned serial number ${i + 1} to DocIndex: ${uniqueDocIndexes[i]}');
     }
 
-    // print('Debug: Final DocIndex to Serial Number mapping:');
+    print('Debug: Final DocIndex to Serial Number mapping:');
     docIndexToSerialNumber.forEach((key, value) {
       // print('Debug: DocIndex "$key" -> Serial Number: $value');
     });
@@ -698,15 +713,15 @@ class StoreReportScreen extends StatelessWidget {
 
   Widget _pageButtonInvetry(AdminProviderTwo storeProvider, int page, {bool forInventory = false}) {
     return InkWell(
-      onTap: () {
-        if (page != storeProvider.currentPage) {
-          if (forInventory) {
-            storeProvider.jumpToPageForInventoryReports(page);
-          } else {
-            storeProvider.jumpToPage(page);
-          }
-        }
-      },
+      // onTap: () {
+        // if (page != storeProvider.currentPage) {
+        //   if (forInventory) {
+        //     storeProvider.jumpToPageForInventoryReports(page);
+        //   } else {
+        //     storeProvider.jumpToPage(page);
+        //   }
+        // }
+      // },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         margin: const EdgeInsets.symmetric(horizontal: 2),
