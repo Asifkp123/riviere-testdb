@@ -1261,9 +1261,22 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 SharedPreferences prefs = await SharedPreferences.getInstance();
                 String regionID = prefs.getString('regionId') ?? '';
                 adwebprovider.setSelectedRoute(bmSalesPro.routeNoSelected);
-                await adwebprovider.fetchSavedEnquiriesForRegionAndRoute(regionID,bmSalesPro.routeNoSelected,
-                    DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute,
-                        seconds: DateTime.now().second)),DateTime.now());
+
+                adwebprovider.setBranchRouteDetails(regionID,bmSalesPro.routeNoSelected);
+                // First time call with default pagination (page 0, 10 items per page)
+                // First load
+                await adwebprovider.fetchSavedEnquiriesForRegionAndRoute(
+                  regionID,
+                  bmSalesPro.routeNoSelected,
+                  DateTime.now().subtract(Duration(
+                      hours: DateTime.now().hour,
+                      minutes: DateTime.now().minute,
+                      seconds: DateTime.now().second
+                  )),
+                  DateTime.now(),
+                  pageIndex: 0,
+                  isNewQuery: true, // Important: marks this as a new query
+                );
                 callNext(BranchNewEnquiries(routeNo: bmSalesPro.routeNoSelected,regionID: regionID,), context);
               }),
               _buildGridButton("402", "Service Agreement",
