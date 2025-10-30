@@ -826,21 +826,40 @@ class BranchManagerSalesProvider extends ChangeNotifier{
         return;
       }
 
-      // ✅ Prepare Firestore query
-      final completedCountFuture = FirebaseFirestore.instance
+      final db = FirebaseFirestore.instance;
+
+      // ✅ Define today's start and end time
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+      // ✅ Query for NEW CUSTOMERS
+      final newCustomerFuture = db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionID)
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('RECENTLY_ADDED', isEqualTo: 'YES')
           .get();
 
-      // ✅ Execute in parallel (you can add more futures later)
+      // ✅ Query for ENQUIRIES created today with status SAVED
+      final enquiryFuture = db
+          .collection('ENQUIRIES')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
+          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay)
+          .get();
+
+      // ✅ Run both in parallel
       final results = await Future.wait([
-        completedCountFuture,
+        newCustomerFuture,
+        enquiryFuture,
       ]);
 
-      // ✅ Assign count safely
+      // ✅ Assign to your dashboard map
       branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
+      branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
 
       notifyListeners();
     } catch (e) {

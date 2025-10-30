@@ -959,7 +959,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     // Verify the data is actually set
     if (provider.selectedProductsForCC.isNotEmpty) {
       for (int i = 0; i < provider.selectedProductsForCC.length; i++) {
-        print("🔵 Product ${i}: ${provider.selectedProductsForCC[i].productName}, Controller: '${provider.selectedProductsForCC[i].proQuantity.text}'");
+        print("🔵 Product1111111 ${i}: ${provider.selectedProductsForCC[i].productName}, Controller: '${provider.selectedProductsForCC[i].proQuantity.text}'");
       }
     }
 

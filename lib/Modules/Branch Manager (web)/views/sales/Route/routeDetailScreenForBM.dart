@@ -21,6 +21,7 @@ import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../../Admin(web)/controllers/admin_web_controller.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
@@ -30,6 +31,7 @@ import '../Provider/branchManager_sales_provider.dart';
 import '../Sales Executives/models/BranchExecutiveModel.dart';
 import '../Sales Executives/sales ExecutiveView_Active.dart';
 import '../Sales Men/models/BranchSalesManModel.dart';
+import 'branch_new_enquiries.dart';
 
 class RouteDetailScreenForBM extends StatelessWidget {
   String? routeId;
@@ -1224,9 +1226,12 @@ class RouteDetailScreenForBM extends StatelessWidget {
   }
 
   Widget _buildGridButtons(
-      DashboardScreenProviderForBM provider, BoxConstraints constraints,BuildContext context) {
+      DashboardScreenProviderForBM provider, BoxConstraints constraints,BuildContext context,) {
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
-        context, listen: false);    return Padding(
+        context, listen: false);
+    AdminWebProvider adwebprovider = Provider.of<AdminWebProvider>(context, listen: false);
+
+    return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10),
       child: Consumer3<BranchManagerProvider,MainProvider,BranchManagerSalesProvider>(
         builder: (context1,salesManagerPro,value,bmSalesPro,child) {
@@ -1252,7 +1257,15 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 },
               ),
               _buildGridButton(
-                  "280", "Enquiries", "assets/icons/person3.png", () {}),
+                  bmSalesPro.branchRouteHomeDashBordMap['ENQUIRIES'].toString()??"", "Enquiries", "assets/icons/person3.png", () async {
+                SharedPreferences prefs = await SharedPreferences.getInstance();
+                String regionID = prefs.getString('regionId') ?? '';
+                adwebprovider.setSelectedRoute(bmSalesPro.routeNoSelected);
+                await adwebprovider.fetchSavedEnquiriesForRegionAndRoute(regionID,bmSalesPro.routeNoSelected,
+                    DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute,
+                        seconds: DateTime.now().second)),DateTime.now());
+                callNext(BranchNewEnquiries(routeNo: bmSalesPro.routeNoSelected,regionID: regionID,), context);
+              }),
               _buildGridButton("402", "Service Agreement",
                   "assets/images/notePad.png", provider.showServiceAgreementScreen),
               _buildGridButton(

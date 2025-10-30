@@ -244,6 +244,24 @@ class AdminWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> fetchExecutivesByRegionRoute(
+      String region, String role, String routeNo) async {
+    print('Fetching executives for $region | $role | $routeNo');
+
+    var query = FirebaseFirestore.instance
+        .collection('STAFF_DETAILS')
+        .where('STAFF_JOB_ROLE', isEqualTo: role)
+        .where('STAFF_ROUTE', arrayContains: routeNo);
+
+
+    final snapshot = await query.get();
+    executiveList = snapshot.docs
+        .map((doc) => doc['STAFF_NAME'] as String)
+        .toList();
+
+    notifyListeners();
+  }
+
   void setSelectedCity(String city) {
     print('Selected city: $city');
     selectedCityRegion = city;
@@ -326,6 +344,29 @@ class AdminWebProvider with ChangeNotifier {
 
     isFetching = false;
   }
+
+  void refreshRouteWise(String regionID,String routeNo) async {
+    if (isFetching) return; // Prevent re-entry
+    isFetching = true;
+    selectedEnquiryBy = null;
+    selectedExecutive = null;
+    selectedRoute = null;
+    fromEnquiryDate = null;
+    toEnquiryDate = null;
+    searchController.clear();
+    executiveList.clear();
+    notifyListeners();
+
+
+    await fetchSavedEnquiriesForRegionAndRoute(routeNo,regionID,
+        DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute,
+            seconds: DateTime.now().second)),DateTime.now());
+
+    print('Refreshing with selectedCityRegion: ROUTE $selectedCityRegion');
+
+    isFetching = false;
+  }
+
 
   void performSearch({
     required BuildContext context,
@@ -6116,5 +6157,6 @@ class AdminProviderTwo with ChangeNotifier {
         break;
     }
   }
+
 
 }
