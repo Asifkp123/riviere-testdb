@@ -51,20 +51,18 @@ class _SidebarForBMState extends State<SidebarForBM> {
           ),
           sizedBoxHT25,
           ExpansionTile(
+            key: ValueKey('home_${sidebarProvider.isHomeToggleExpanded}'), // Important: Dynamic key
             showTrailingIcon: false,
             shape: const RoundedRectangleBorder(
               side: BorderSide(color: Colors.transparent),
             ),
             backgroundColor: Colors.white,
-            initiallyExpanded: sidebarProvider.selectedIndex == 0
-                ? sidebarProvider.isHomeToggleExpanded
-                : false,
+            initiallyExpanded: sidebarProvider.isHomeToggleExpanded,
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
               width: 250,
               height: 50,
-              color:
-                  sidebarProvider.isHomeToggleExpanded ? blue3F9D : whiteFFFF,
+              color: sidebarProvider.isHomeToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
                   Image.asset(
@@ -74,7 +72,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
                         ? Colors.white
                         : grey5454,
                   ),
-                  SizedBox(width: 8), // Add some spacing
+                  SizedBox(width: 8),
                   Text_Widget(
                     text: 'Home',
                     fontSize: 16,
@@ -97,9 +95,6 @@ class _SidebarForBMState extends State<SidebarForBM> {
             ),
             onExpansionChanged: (bool expanded) {
               sidebarProvider.toggleSection('home');
-
-              // sidebarProvider
-              //     .homeToggleExpansion(); // Toggle the expansion state
             },
             children: [
               SideBarItemForBM(
@@ -119,18 +114,18 @@ class _SidebarForBMState extends State<SidebarForBM> {
             ],
           ),
           ExpansionTile(
+            key: ValueKey('sales_${sidebarProvider.isSalesToggleExpanded}'),
             showTrailingIcon: false,
             shape: RoundedRectangleBorder(
               side: BorderSide(color: Colors.transparent),
             ),
             backgroundColor: Colors.white,
-            //  initiallyExpanded: sidebarProvider.isSalesToggleExpanded,
+            initiallyExpanded: sidebarProvider.isSalesToggleExpanded,
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
               width: 250,
               height: 50,
-              color:
-                  sidebarProvider.isSalesToggleExpanded ? blue3F9D : whiteFFFF,
+              color: sidebarProvider.isSalesToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
                   Image.asset(
@@ -140,7 +135,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
                         ? whiteFFFF
                         : grey5454,
                   ),
-                  SizedBox(width: 8), // Add some spacing
+                  SizedBox(width: 8),
                   Text_Widget(
                     text: 'Sale',
                     fontSize: 16,
@@ -163,8 +158,6 @@ class _SidebarForBMState extends State<SidebarForBM> {
             ),
             onExpansionChanged: (bool expanded) {
               sidebarProvider.toggleSection('sales');
-              // sidebarProvider
-              //     .salesToggleExpansion(); // Toggle the expansion state
             },
             children: [
               SideBarItemForBM(
@@ -347,12 +340,13 @@ class _SidebarForBMState extends State<SidebarForBM> {
           // ),
           /// Don't Remove Above commented Code
           ExpansionTile(
+            key: ValueKey('accounts_${sidebarProvider.isAccountsToggleExpanded}'),
             showTrailingIcon: false,
             shape: RoundedRectangleBorder(
               side: BorderSide(color: Colors.transparent),
             ),
             backgroundColor: Colors.white,
-            // initiallyExpanded: sidebarProvider.isAccountsToggleExpanded,
+            initiallyExpanded: sidebarProvider.isAccountsToggleExpanded,
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
               width: 250,
@@ -367,7 +361,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
                         ? whiteFFFF
                         : grey5454,
                   ),
-                  SizedBox(width: 8), // Add some spacing
+                  SizedBox(width: 8),
                   Text_Widget(
                     text: 'Accounts',
                     fontSize: 16,
@@ -390,7 +384,6 @@ class _SidebarForBMState extends State<SidebarForBM> {
             ),
             onExpansionChanged: (bool expanded) {
               sidebarProvider.toggleSection('accounts');
-              // provider.accountsToggleExpansion(); // Toggle the expansion state
             },
             children: [
               SideBarItemForBM(
@@ -431,12 +424,13 @@ class _SidebarForBMState extends State<SidebarForBM> {
             ],
           ),
           ExpansionTile(
+            key: ValueKey('store_${sidebarProvider.isStoreToggleExpanded}'),
             showTrailingIcon: false,
             shape: RoundedRectangleBorder(
               side: BorderSide(color: Colors.transparent),
             ),
             backgroundColor: Colors.white,
-            // initiallyExpanded: sidebarProvider.isStoreToggleExpanded,
+            initiallyExpanded: sidebarProvider.isStoreToggleExpanded,
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
               width: 250,
@@ -447,10 +441,9 @@ class _SidebarForBMState extends State<SidebarForBM> {
                   Image.asset(
                     'assets/BranchManager/StoreIcon.png',
                     scale: 4,
-                    color:
-                        sidebarProvider.isStoreToggleExpanded ? whiteFFFF : grey5454,
+                    color: sidebarProvider.isStoreToggleExpanded ? whiteFFFF : grey5454,
                   ),
-                  SizedBox(width: 8), // Add some spacing
+                  SizedBox(width: 8),
                   Text_Widget(
                     text: 'Store',
                     fontSize: 16,
@@ -461,8 +454,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
                   ),
                   Spacer(),
                   Icon(
-                    color:
-                        sidebarProvider.isStoreToggleExpanded ? whiteFFFF : grey5454,
+                    color: sidebarProvider.isStoreToggleExpanded ? whiteFFFF : grey5454,
                     sidebarProvider.isStoreToggleExpanded
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
@@ -472,7 +464,6 @@ class _SidebarForBMState extends State<SidebarForBM> {
             ),
             onExpansionChanged: (bool expanded) {
               sidebarProvider.toggleSection('store');
-              // provider.storeToggleExpansion(); // Toggle the expansion state
             },
             children: [
               SideBarItemForBM(
