@@ -2154,6 +2154,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
                         return Container(
                           color: clFFFFFF,
+                          height: screenHeight - 100,
                           padding: const EdgeInsets.all(16),
                           child: SingleChildScrollView(
                             child: Column(
@@ -2188,6 +2189,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     IconData icon;
     Color iconColor;
     String? assetIcon;
+    print( getActivityType(activity.callType));
+    print(" getActivityType(activity.callType)");
 
     switch (getActivityType(activity.callType)) {
       case 'Phone Orders':
@@ -2216,6 +2219,17 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           icon = Icons.beach_access;
           assetIcon = 'assets/icons/vacation_white.png';
           iconColor = Colors.yellow[700]!;
+        break;
+
+        case 'New Connection':
+          icon = Icons.person;
+          assetIcon = 'assets/icons/newCustomerBlkColor.png';
+          iconColor = Colors.blue[600]!;
+        break;
+        case 'New Customer':
+          icon = Icons.person;
+          assetIcon = 'assets/icons/newCusBlkColor.jpg';
+          iconColor = Colors.blue[600]!;
         break;
       default:
         icon = Icons.info_outline;
@@ -4005,6 +4019,20 @@ shape: BoxShape.circle
             Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
             Expanded(child: _buildDetailItem('DSR Bottles', activity.dsrBottles.toString())),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Third Row: Mobile Number, Building Name, Floor, Room, Location
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Service Day', activity.deliveryDay)),
+            Expanded(child: _buildDetailItem('Location', activity.location.toString())),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+
+
           ],
         ),
       ],
