@@ -204,6 +204,7 @@ class DashboardScreenProviderForBM with ChangeNotifier {
     notifyListeners();
   }
 
+
   void showSalesmanLeaveDetailScreen() {
     showSalesmanLeave = true;
     notifyListeners();

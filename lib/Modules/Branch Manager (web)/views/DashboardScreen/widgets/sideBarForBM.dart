@@ -208,139 +208,141 @@ class _SidebarForBMState extends State<SidebarForBM> {
               ),
             ],
           ),
-          ExpansionTile(
-            showTrailingIcon: false,
-            shape: RoundedRectangleBorder(
-              side: BorderSide(color: Colors.transparent),
-            ),
-            backgroundColor: Colors.white,
-            //  initiallyExpanded: sidebarProvider.isCRMToggleExpanded,
-            title: Container(
-              padding: EdgeInsets.symmetric(horizontal: 10),
-              width: 250,
-              height: 50,
-              color: sidebarProvider.isCRMToggleExpanded ? blue3F9D : whiteFFFF,
-              child: Row(
-                children: [
-                  Image.asset(
-                    'assets/BranchManager/CRMIcon.png',
-                    scale: 4,
-                    color: sidebarProvider.isCRMToggleExpanded
-                        ? whiteFFFF
-                        : grey5454,
-                  ),
-                  SizedBox(width: 8), // Add some spacing
-                  Text_Widget(
-                    text: 'CRM',
-                    fontSize: 16,
-                    fontweight: wt500,
-                    color: sidebarProvider.isCRMToggleExpanded
-                        ? Colors.white
-                        : grey5454,
-                  ),
-                  Spacer(),
-                  Icon(
-                    color: sidebarProvider.isCRMToggleExpanded
-                        ? whiteFFFF
-                        : grey5454,
-                    sidebarProvider.isCRMToggleExpanded
-                        ? Icons.keyboard_arrow_up
-                        : Icons.keyboard_arrow_down,
-                  ),
-                ],
-              ),
-            ),
-            onExpansionChanged: (bool expanded) {
-              sidebarProvider
-                  .crmToggleExpansion(); // Toggle the expansion state
-            },
-            children: [
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 8,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(8);
-                },
-                title: 'Dashboard',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 9,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(9);
-                },
-                title: 'Total Raised Tickets',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 10,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(10);
-                },
-                title: 'Phone Orders',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 11,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(11);
-                },
-                title: 'Service Status',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 12,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(12);
-                },
-                title: 'Location Shifted',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 13,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(13);
-                },
-                title: 'New Customer',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 14,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(14);
-                },
-                title: 'On Vacation',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 15,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(15);
-                },
-                title: 'Split Account',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 16,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(16);
-                },
-                title: 'Other Call',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 17,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(17);
-                },
-                title: 'Existing Customer',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 18,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(18);
-                },
-                title: 'Pending Task',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 19,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(19);
-                },
-                title: 'Agents',
-              ),
-            ],
-          ),
+          /// Don't Remove Below commented Code
+          // ExpansionTile(
+          //   showTrailingIcon: false,
+          //   shape: RoundedRectangleBorder(
+          //     side: BorderSide(color: Colors.transparent),
+          //   ),
+          //   backgroundColor: Colors.white,
+          //   //  initiallyExpanded: sidebarProvider.isCRMToggleExpanded,
+          //   title: Container(
+          //     padding: EdgeInsets.symmetric(horizontal: 10),
+          //     width: 250,
+          //     height: 50,
+          //     color: sidebarProvider.isCRMToggleExpanded ? blue3F9D : whiteFFFF,
+          //     child: Row(
+          //       children: [
+          //         Image.asset(
+          //           'assets/BranchManager/CRMIcon.png',
+          //           scale: 4,
+          //           color: sidebarProvider.isCRMToggleExpanded
+          //               ? whiteFFFF
+          //               : grey5454,
+          //         ),
+          //         SizedBox(width: 8), // Add some spacing
+          //         Text_Widget(
+          //           text: 'CRM',
+          //           fontSize: 16,
+          //           fontweight: wt500,
+          //           color: sidebarProvider.isCRMToggleExpanded
+          //               ? Colors.white
+          //               : grey5454,
+          //         ),
+          //         Spacer(),
+          //         Icon(
+          //           color: sidebarProvider.isCRMToggleExpanded
+          //               ? whiteFFFF
+          //               : grey5454,
+          //           sidebarProvider.isCRMToggleExpanded
+          //               ? Icons.keyboard_arrow_up
+          //               : Icons.keyboard_arrow_down,
+          //         ),
+          //       ],
+          //     ),
+          //   ),
+          //   onExpansionChanged: (bool expanded) {
+          //     sidebarProvider
+          //         .crmToggleExpansion(); // Toggle the expansion state
+          //   },
+          //   children: [
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 8,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(8);
+          //       },
+          //       title: 'Dashboard',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 9,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(9);
+          //       },
+          //       title: 'Total Raised Tickets',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 10,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(10);
+          //       },
+          //       title: 'Phone Orders',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 11,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(11);
+          //       },
+          //       title: 'Service Status',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 12,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(12);
+          //       },
+          //       title: 'Location Shifted',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 13,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(13);
+          //       },
+          //       title: 'New Customer',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 14,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(14);
+          //       },
+          //       title: 'On Vacation',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 15,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(15);
+          //       },
+          //       title: 'Split Account',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 16,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(16);
+          //       },
+          //       title: 'Other Call',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 17,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(17);
+          //       },
+          //       title: 'Existing Customer',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 18,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(18);
+          //       },
+          //       title: 'Pending Task',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 19,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(19);
+          //       },
+          //       title: 'Agents',
+          //     ),
+          //   ],
+          // ),
+          /// Don't Remove Above commented Code
           ExpansionTile(
             showTrailingIcon: false,
             shape: RoundedRectangleBorder(
