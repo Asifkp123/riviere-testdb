@@ -1100,6 +1100,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
   // New Customer edit flow - using CustomerFormScreen
   void _handleNewCustomerEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
     // Fetch data for editing the customer
+    provider.getCoupenProducts(activity.customerRegion);
+
     await provider.fetchDataForEdit(context, activity.id);
 
     // Print debug information
@@ -1167,10 +1169,11 @@ class PendingTaskProviderNew extends ChangeNotifier {
   // New Connection edit flow - using CustomerFormScreen
   void _handleNewConnectionEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
     // Fetch data for editing the new connection
-    provider.fetchDataForEdit(context, activity.id);
-
+    provider.fetchDataForEdit(context, activity.customerId);
+provider.getCoupenProducts(activity.customerRegion);
     // Print debug information
     print(activity.id + "trestttttttttt");
+    print(activity.customerRegion + "eeeeeeeeeeeeee");
 
     // Fetch bottle price calculation
     provider.fetchBottlePriceCalculation(provider.bottlePriceController.text);
