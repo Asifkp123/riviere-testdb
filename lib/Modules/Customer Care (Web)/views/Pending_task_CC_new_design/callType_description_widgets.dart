@@ -398,7 +398,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                   _buildPhoneOrderDetailsCard(selectedTask,context),
                                   const SizedBox(height: 16),
                                   // Customer Details Section
-                                  _buildCustomerDetailsCard(selectedTask),
+                                  _buildCustomerDetailsCard(selectedTask,context),
                                 ],
                               ),
                             );
@@ -2275,32 +2275,57 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         : 'Unassigned';
   }
 
-  Widget _buildCustomerDetailsCard(ActivityModel task) {
+  Widget _buildCustomerDetailsCard(ActivityModel task, BuildContext context) {
     String callType = _getCallTypeDisplayName(task.callType);
-    
-    // Return different customer detail cards based on call type
+    print(callType);
+    print("callTypecallTypecallTypecallType");
+
     switch (callType) {
       case 'Phone Orders':
-        return _buildPhoneOrderCustomerDetails(task);
+        if (task.callType.toUpperCase() == 'PHONEORDER' &&
+            task.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED') {
+          return SizedBox();
+          // return _buildRescheduledOrderDetailsLayout(task, context);
+        }
+     else if (task.callType.toUpperCase() == 'PHONEORDER' && task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED')
+
+     {
+          return SizedBox();
+          // return _buildRescheduledOrderDetailsLayout(task, context);
+        }
+
+        else {
+          return _buildPhoneOrderCustomerDetails(task);
+        }
+
       case 'Tickets Raised':
         return _buildTicketCustomerDetails(task);
+
       case 'Location Shifted':
         return _buildLocationShiftedCustomerDetails(task);
+
       case 'Return Product':
         return _buildReturnProductCustomerDetails(task);
+
       case 'Service Request':
         return _buildServiceRequestCustomerDetails(task);
+
       case 'New Customer':
         return _buildNewCustomerCustomerDetails(task);
+
       case 'New Connection':
         return _buildNewConnectionCustomerDetails(task);
+
       case 'Other':
         return _buildOtherCustomerDetails(task);
+
       case 'Call Back':
         return _buildCallBackCustomerDetails(task);
+
       case 'All':
       case 'Assigned to Call Centre':
         return _buildGenericCustomerDetails(task);
+
       default:
         return _buildGenericCustomerDetails(task);
     }
