@@ -287,7 +287,7 @@ class BmViewCustomerScreen extends StatelessWidget {
           key: const ValueKey('referrals'),
           userId: userId,
           region: region,
-          regionId: regionId,
+          regionId: regionId,fromWhere: 'BRANCH_MANAGER',
         );
       case 'Inactive':
         return CustomerInactive_Screen(
