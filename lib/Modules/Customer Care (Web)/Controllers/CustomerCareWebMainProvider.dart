@@ -787,6 +787,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           SetOptions(merge: true));
       batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), phoneOrderData,
           SetOptions(merge: true));
+      batch.set(db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(phoneOrderId), phoneOrderData,
+          SetOptions(merge: true));
       print(phoneOrderData);
       print("phoneOrderData");
 
@@ -834,8 +836,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Provider and log updates (optional - can be made async to speed up)
       if (isEdit) {
         print("iiiiiiiiiiiiiiiiiiiiiiiiii  $phoneOrderId");
+        print("iiiiiiiiiiiiiiiiiiiiiiiiii  $phoneOrderId");
         await pendingTasksProvider.fetchInitalPendingTasks(
-            selectedCategory, context);
+            "Phone Orders", context);
         // await fetchInitalActivities(selectedCategory);
       }
       activityLogsPro

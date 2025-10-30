@@ -490,6 +490,12 @@ else if( type=="Other"){
 else if( type=="On Vacation"){
   type="MARK VACATION";
 }
+else if( type=="Cancelled Orders"){
+  type="Cancelled";
+}
+else if( type=="Rescheduled Orders"){
+  type="Rescheduled";
+}
     // Apply the filter and fetch data
     await   applyInitialPendingFilter(type,context);
   }
