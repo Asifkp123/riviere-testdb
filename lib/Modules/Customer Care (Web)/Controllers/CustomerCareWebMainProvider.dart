@@ -9145,12 +9145,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String formattedDate = "-";
         if (map["DATE"] != null) {
           if (map["DATE"] is Timestamp) {
-            formattedDate = DateFormat('dd-MMMM-yyyy')
+            formattedDate = DateFormat('dd MMMM yyyy')
                 .format((map["DATE"] as Timestamp).toDate());
           } else if (map["DATE"] is String) {
             try {
               DateTime parsedDate = DateTime.parse(map["DATE"]);
-              formattedDate = DateFormat('dd-MMMM-yyyy').format(parsedDate);
+              formattedDate = DateFormat('dd MMMM yyyy').format(parsedDate);
             } catch (e) {
               formattedDate = map["DATE"]; // Fallback if parsing fails
             }
