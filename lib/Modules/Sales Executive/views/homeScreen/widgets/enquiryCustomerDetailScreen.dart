@@ -135,67 +135,70 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                             ],
                           ),
                           const Spacer(),
-                          Consumer<SalesExecutiveProvider>(
-                              builder: (context2,provider,child) {
-                              return provider.editIsProcessing?
-                              const Padding(
-                                padding: EdgeInsets.all(10),
-                                child: SizedBox(
-                                    height: 16,
-                                    width: 16,
-                                    child: CircularProgressIndicator(color:blue0DED,)),
-                              ):
-                                IconTextButton_Widget(
-                                image: 'assets/icons/edit_Icon.png',
-                                label: 'Edit',
-                                onPressed: () async{
-                                    if (provider.editIsProcessing) {
-                                      showCustomSnackBar(context);
-                                      return; // Exit if already processing
-                                    }
-                                    provider.setProcessing(true); // Set the flag to true
-                                    try {
-                                      provider.clearAddEnquiryControllers();
-                                      await provider.fetchLocation(provider.selectedRoute,region);
-                                      await provider.fetchSuppliers();
-                                      final prefs = await SharedPreferences.getInstance();
-                                      String jobRole= prefs.getString('job_role') ?? '';
-                                      provider.getCustomerDetailsFromEnquiries(customerData.enquiryId).then((customerDetailsModel)  {
-                                        if (customerDetailsModel != null) {
-                                          provider.initializeControllers(customerDetailsModel);
+                          Visibility(
+                            visible: fromWhere!='BRANCH_MANAGER',
+                            child: Consumer<SalesExecutiveProvider>(
+                                builder: (context2,provider,child) {
+                                return provider.editIsProcessing?
+                                const Padding(
+                                  padding: EdgeInsets.all(10),
+                                  child: SizedBox(
+                                      height: 16,
+                                      width: 16,
+                                      child: CircularProgressIndicator(color:blue0DED,)),
+                                ):
+                                  IconTextButton_Widget(
+                                  image: 'assets/icons/edit_Icon.png',
+                                  label: 'Edit',
+                                  onPressed: () async{
+                                      if (provider.editIsProcessing) {
+                                        showCustomSnackBar(context);
+                                        return; // Exit if already processing
+                                      }
+                                      provider.setProcessing(true); // Set the flag to true
+                                      try {
+                                        provider.clearAddEnquiryControllers();
+                                        await provider.fetchLocation(provider.selectedRoute,region);
+                                        await provider.fetchSuppliers();
+                                        final prefs = await SharedPreferences.getInstance();
+                                        String jobRole= prefs.getString('job_role') ?? '';
+                                        provider.getCustomerDetailsFromEnquiries(customerData.enquiryId).then((customerDetailsModel)  {
+                                          if (customerDetailsModel != null) {
+                                            provider.initializeControllers(customerDetailsModel);
 
-                                          callNext(
-                                            EnquiryButtonTabScreen(
-                                              userId: userId,
-                                              userName: userName,
-                                              userPhone: userPhone,
-                                              region: region,
-                                              regionId: regionId,
-                                              fromWhere: 'EDIT',
-                                              enquiryId: customerData.enquiryId, userJobRole:jobRole, taskId: taskId,
-                                            ),
-                                            context,
-                                          );
-                                        } else {
-                                          print('Customer details not found');
-                                        }
-                                      });
-                                    } catch (e) {
-                                      print('Error occurred: $e');
-                                    } finally {
-                                      provider.setProcessing(false); // Reset the flag after processing is done
-                                    }
-                                    // callNext(EditCustomerProfileScreen(), context);
+                                            callNext(
+                                              EnquiryButtonTabScreen(
+                                                userId: userId,
+                                                userName: userName,
+                                                userPhone: userPhone,
+                                                region: region,
+                                                regionId: regionId,
+                                                fromWhere: 'EDIT',
+                                                enquiryId: customerData.enquiryId, userJobRole:jobRole, taskId: taskId,
+                                              ),
+                                              context,
+                                            );
+                                          } else {
+                                            print('Customer details not found');
+                                          }
+                                        });
+                                      } catch (e) {
+                                        print('Error occurred: $e');
+                                      } finally {
+                                        provider.setProcessing(false); // Reset the flag after processing is done
+                                      }
+                                      // callNext(EditCustomerProfileScreen(), context);
 
-                                  },
+                                    },
 
-                                backgroundColor: blue8ED0,
-                                iconColor: whiteFFFF,
-                                width: 70,
-                                height: 30,
-                                borderRadius: 4,
-                              );
-                            }
+                                  backgroundColor: blue8ED0,
+                                  iconColor: whiteFFFF,
+                                  width: 70,
+                                  height: 30,
+                                  borderRadius: 4,
+                                );
+                              }
+                            ),
                           ),
                         ],
                       ),
@@ -621,7 +624,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
             }),
 
 
-            if(fromTasks!="YES")
+            if(fromTasks!="YES"&&fromWhere!='BRANCH_MANAGER')
               Column(children: [
                 if(fromWhere!="ENQUIRY")
                   Column(
@@ -1077,37 +1080,39 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8,),
-                Container(
-                  padding: const EdgeInsets.only(
-                    left: 16.0,
-                  ),
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 15,
-                  ),
-                  height: height / 18.7,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child: Row(
-                    //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Row(
-                        children: [
-                          Image.asset(
-                            'assets/notfolloup.png',
-                            scale: 2,
-                          ),
-                          const SizedBox(width: 10),
-                          Text_Widget(
-                            text: 'Follow-Up Not Required',
-                            fontSize: font12,
-                          )
-                        ],
-                      ),
-                      const Spacer(),
-                      EnableSwitch_Widget1(customerData: customerData,),
-                    ],
+                Visibility(visible: fromWhere!='BRANCH_MANAGER',
+                  child: Container(
+                    padding: const EdgeInsets.only(
+                      left: 16.0,
+                    ),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                    ),
+                    height: height / 18.7,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child: Row(
+                      //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Row(
+                          children: [
+                            Image.asset(
+                              'assets/notfolloup.png',
+                              scale: 2,
+                            ),
+                            const SizedBox(width: 10),
+                            Text_Widget(
+                              text: 'Follow-Up Not Required',
+                              fontSize: font12,
+                            )
+                          ],
+                        ),
+                        const Spacer(),
+                        EnableSwitch_Widget1(customerData: customerData,),
+                      ],
+                    ),
                   ),
                 ),
               ],)
@@ -1115,125 +1120,127 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: Consumer2<SalesExecutiveProvider,SalesManProvider>(
-        builder: (context223,provider,salesManPro,child) {
-          return provider.isNotFollowUp?const SizedBox.shrink():
-            Padding(
-            padding: const EdgeInsets.all(16),
-            child: PrimaryButton_Widget(
-                text: 'Continue',
-                width: width / 1.1,
-                onPressed: () {
-                  // if(!provider.isNotFollowUp){
-                    provider.clearAddEnquiryControllers();
-                    provider.continueEnquiryOff();
-                    provider.updateIndex(customerData.classification);
-                    for(var element in salesManPro.couponsDataList){
-                      element.isSelected=false;
-                    }
-                    provider.fetchPetBottlesAndAccessories(region);
-                    // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
-                    ///ASIF COMMENTED FOR WEB
-                    callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',
-                      customerCategory: customerData.classification, customerData: customerData, taskId: taskId,), context);
+      bottomNavigationBar: Visibility(visible: fromWhere!='BRANCH_MANAGER',
+        child: Consumer2<SalesExecutiveProvider,SalesManProvider>(
+          builder: (context223,provider,salesManPro,child) {
+            return provider.isNotFollowUp?const SizedBox.shrink():
+              Padding(
+              padding: const EdgeInsets.all(16),
+              child: PrimaryButton_Widget(
+                  text: 'Continue',
+                  width: width / 1.1,
+                  onPressed: () {
+                    // if(!provider.isNotFollowUp){
+                      provider.clearAddEnquiryControllers();
+                      provider.continueEnquiryOff();
+                      provider.updateIndex(customerData.classification);
+                      for(var element in salesManPro.couponsDataList){
+                        element.isSelected=false;
+                      }
+                      provider.fetchPetBottlesAndAccessories(region);
+                      // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
+                      ///ASIF COMMENTED FOR WEB
+                      callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',
+                        customerCategory: customerData.classification, customerData: customerData, taskId: taskId,), context);
 
-                  // }
-                  // else{
-                  //   showDialog(
-                  //     context: context,
-                  //     barrierDismissible: false,
-                  //     builder: (BuildContext context58) {
-                  //       return AlertDialog(
-                  //         backgroundColor: whiteFFFF,
-                  //         shape: RoundedRectangleBorder(
-                  //           borderRadius: BorderRadius.circular(15),
-                  //         ),
-                  //         content: Column(
-                  //           mainAxisSize: MainAxisSize.min,
-                  //           children: [
-                  //             Column(
-                  //               crossAxisAlignment: CrossAxisAlignment.start,
-                  //               children: [
-                  //                 Text_Widget(
-                  //                   text: 'Cancel',
-                  //                   fontSize: font16,
-                  //                   fontweight: wt500,
-                  //                 ),
-                  //                 Text_Widget(
-                  //                   text:
-                  //                   'Are you sure you want to cancel this?',
-                  //                   fontSize: font12,
-                  //                   fontweight: wt400,
-                  //                 ),
-                  //               ],
-                  //             ),
-                  //             sizedBoxHT25,
-                  //             Row(
-                  //               mainAxisAlignment: MainAxisAlignment.end,
-                  //               children: [
-                  //                 // Cancel Button
-                  //                 InkWell(
-                  //                   onTap: () {
-                  //                     Navigator.pop(context);
-                  //                   },
-                  //                   child: Container(
-                  //                     height: height / 23,
-                  //                     width: width / 5,
-                  //                     decoration: BoxDecoration(
-                  //                       borderRadius: BorderRadius.circular(8),
-                  //                       color: greyF4F4,
-                  //                     ),
-                  //                     child: Center(
-                  //                       child: Text_Widget(
-                  //                         text: "Cancel",
-                  //                         fontSize: font14,
-                  //                         fontweight: wt600,
-                  //                         color: black1111,
-                  //                       ),
-                  //                     ),
-                  //                   ),
-                  //                 ),
-                  //                 sizedBoxWT10,
-                  //                 Consumer<SalesExecutiveProvider>(
-                  //                     builder: (context23,saleExPro,child) {
-                  //                       return InkWell(
-                  //                         onTap: () {
-                  //                           provider.updateNotRequiredFollowup(customerData);
-                  //                           finish(context);
-                  //                           finish(context);
-                  //                         },
-                  //                         child: Container(
-                  //                           height: height / 23,
-                  //                           width: width / 5,
-                  //                           decoration: BoxDecoration(
-                  //                             borderRadius: BorderRadius.circular(8),
-                  //                             color: blue3F9D,
-                  //                           ),
-                  //                           child: Center(
-                  //                             child: Text_Widget(
-                  //                               text: "Confirm",
-                  //                               fontSize: font14,
-                  //                               fontweight: wt600,
-                  //                               color: whiteFFFF,
-                  //                             ),
-                  //                           ),
-                  //                         ),
-                  //                       );
-                  //                     }
-                  //                 ),
-                  //               ],
-                  //             )
-                  //           ],
-                  //         ),
-                  //       );
-                  //     },
-                  //   );
-                  //
-                  // }
+                    // }
+                    // else{
+                    //   showDialog(
+                    //     context: context,
+                    //     barrierDismissible: false,
+                    //     builder: (BuildContext context58) {
+                    //       return AlertDialog(
+                    //         backgroundColor: whiteFFFF,
+                    //         shape: RoundedRectangleBorder(
+                    //           borderRadius: BorderRadius.circular(15),
+                    //         ),
+                    //         content: Column(
+                    //           mainAxisSize: MainAxisSize.min,
+                    //           children: [
+                    //             Column(
+                    //               crossAxisAlignment: CrossAxisAlignment.start,
+                    //               children: [
+                    //                 Text_Widget(
+                    //                   text: 'Cancel',
+                    //                   fontSize: font16,
+                    //                   fontweight: wt500,
+                    //                 ),
+                    //                 Text_Widget(
+                    //                   text:
+                    //                   'Are you sure you want to cancel this?',
+                    //                   fontSize: font12,
+                    //                   fontweight: wt400,
+                    //                 ),
+                    //               ],
+                    //             ),
+                    //             sizedBoxHT25,
+                    //             Row(
+                    //               mainAxisAlignment: MainAxisAlignment.end,
+                    //               children: [
+                    //                 // Cancel Button
+                    //                 InkWell(
+                    //                   onTap: () {
+                    //                     Navigator.pop(context);
+                    //                   },
+                    //                   child: Container(
+                    //                     height: height / 23,
+                    //                     width: width / 5,
+                    //                     decoration: BoxDecoration(
+                    //                       borderRadius: BorderRadius.circular(8),
+                    //                       color: greyF4F4,
+                    //                     ),
+                    //                     child: Center(
+                    //                       child: Text_Widget(
+                    //                         text: "Cancel",
+                    //                         fontSize: font14,
+                    //                         fontweight: wt600,
+                    //                         color: black1111,
+                    //                       ),
+                    //                     ),
+                    //                   ),
+                    //                 ),
+                    //                 sizedBoxWT10,
+                    //                 Consumer<SalesExecutiveProvider>(
+                    //                     builder: (context23,saleExPro,child) {
+                    //                       return InkWell(
+                    //                         onTap: () {
+                    //                           provider.updateNotRequiredFollowup(customerData);
+                    //                           finish(context);
+                    //                           finish(context);
+                    //                         },
+                    //                         child: Container(
+                    //                           height: height / 23,
+                    //                           width: width / 5,
+                    //                           decoration: BoxDecoration(
+                    //                             borderRadius: BorderRadius.circular(8),
+                    //                             color: blue3F9D,
+                    //                           ),
+                    //                           child: Center(
+                    //                             child: Text_Widget(
+                    //                               text: "Confirm",
+                    //                               fontSize: font14,
+                    //                               fontweight: wt600,
+                    //                               color: whiteFFFF,
+                    //                             ),
+                    //                           ),
+                    //                         ),
+                    //                       );
+                    //                     }
+                    //                 ),
+                    //               ],
+                    //             )
+                    //           ],
+                    //         ),
+                    //       );
+                    //     },
+                    //   );
+                    //
+                    // }
 
-                }),
-          );
-        }
+                  }),
+            );
+          }
+        ),
       ),
     );
   }

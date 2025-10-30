@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:percent_indicator/multi_segment_linear_indicator.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -19,6 +20,8 @@ import '../../../../Constants/progressBarWithLabel_screen.dart';
 import '../../../../Constants/stackedCharts_screen.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
+import '../../../Salesman/controllers/saleReportScreenController.dart';
+import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
@@ -1067,8 +1070,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Consumer<SalesManagerMainProvider>(
-                        builder: (context33,smMainPro,child) {
+                      child: Consumer3<SalesManagerMainProvider,SaleReportScreenProvider,SalesManProvider>(
+                        builder: (context33,smMainPro,salesReportPro,salesmanPro,child) {
                           return InkWell(
                             onTap: () {
                               DateTime day = DateTime.now();
@@ -1078,6 +1081,16 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               smMainPro.setSalesReportToDate(day);
                               smMainPro.fetchProductSalesReportForSm(regionId: regionId, startDate: firstDate, endDate: endDate,regionName: addedRegion);
                               callNext(ProductWiseSalesReportScreenForSalesManager(regionId: regionId,regionName: addedRegion,), context);
+
+
+                              // DateTime day = DateTime.now();
+                              // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              // String formattedDate = DateFormat('dd-MM-yyyy').format(day);
+                              // salesmanPro.updateHomeDate(formattedDate,day);
+                              // salesmanPro.fetchCoupons(regionId);
+                              // salesReportPro.fetchProductCountsForSalesManager(regionId: regionId,startDate:firstDate ,endDate: endDate);
+                              // callNext(ProductWiseSalesReportScreenForSalesManager(regionId: regionId,), context);
                             },
                             child: Container(
                               width: width / 2.3,

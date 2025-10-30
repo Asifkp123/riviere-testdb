@@ -899,8 +899,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       label: "Floor Number",
                                       hint: "Floor",
                                       focusNode: _customerFormData.floorFocus,
-                                      nextFocus:
-                                          _customerFormData.roomNumberFocus,isRequired: true
+                                      nextFocus: _customerFormData.roomNumberFocus,isRequired: true
                                     ),
                                   ),
                                   const SizedBox(width: 8),

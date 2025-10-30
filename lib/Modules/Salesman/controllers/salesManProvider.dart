@@ -2422,6 +2422,7 @@ String phoneOrderDate="";
     saleManPhoneOrdersList.clear();
     filterSaleManPhoneOrdersList.clear();
 
+    print(regionId+' '+jobRole+'  '+routeNumber+' KFRLKFRF '+orderStatus+' FRNRJKFR '+firstDate.toString());
     final prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
 

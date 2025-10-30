@@ -12505,11 +12505,6 @@ bool productLoading=false;
       String routeno,
       ) async {
     try {
-      // Debug logs (only for development)
-      debugPrint('$regionId  DRIVIERBFHFJJD ');
-      debugPrint('$role  FGHDGFUHHJU ');
-      debugPrint('$routeno  JFHFJSNSBDDJJD ');
-
       final staffSnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_REGION_ID', isEqualTo: regionId)
@@ -12524,7 +12519,8 @@ bool productLoading=false;
         final base64String = data['STAFF_IMAGE_BASE64'];
         final hasBase64 = base64String != null && base64String.isNotEmpty;
 
-        return {
+        // ✅ Common data for all roles
+        final staffMap = {
           'id': doc.id,
           'staffId': data['STAFF_ID'] ?? '',
           'name': data['STAFF_NAME'] ?? '',
@@ -12542,6 +12538,22 @@ bool productLoading=false;
           'creditLimit': (data['CREDIT_LIMIT'] ?? 0).toDouble(),
           'section': data['SECTION'] ?? '',
         };
+
+        // ✅ Add extra fields only for Drivers
+        if (role == "Driver") {
+          staffMap.addAll({
+            'TRANSFER_TO_ROUTE_NUMBER': data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            'TRANSFER_TO_ROUTE_ID': data['TRANSFER_TO_ROUTE_ID'] ?? '',
+            'ACTIVE_CUSTOMER': data['ACTIVE_CUSTOMER'] ?? 'NO',
+            'VACATION_STATUS': data['VACATION_STATUS'] ?? '',
+            'ADDED_TIME': data['ADDED_TIME'],
+            'STAFF_LATITUDE': data['STAFF_LATITUDE']?.toString() ?? '',
+            'STAFF_LONGITUDE': data['STAFF_LONGITUDE']?.toString() ?? '',
+            'STAFF_IMAGE_BASE64': base64String ?? '',
+          });
+        }
+
+        return staffMap;
       }).toList();
     } catch (e, stackTrace) {
       print('Error in getStaffNamesByRole: $e');

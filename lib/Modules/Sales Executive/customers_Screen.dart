@@ -148,9 +148,9 @@ class CustomersScreen extends StatelessWidget {
                 builder: (context15, value, child) {
               return
                 value.currentCustomersScreenTabItem == 'Customers'
-                  ? AllCustomersScreen(userId:userId, region: region,regionId:regionId,)
+                  ? AllCustomersScreen(userId:userId, region: region,regionId:regionId,fromWhere: '',)
                   : value.currentCustomersScreenTabItem == 'My Referrals'
-                  ? CustomerReferral_Screen(userId: userId,region: region,regionId:regionId)
+                  ? CustomerReferral_Screen(userId: userId,region: region,regionId:regionId,fromWhere: '',)
                   : CustomerInactive_Screen(userId: userId,region: region,regionId:regionId);
             }),
           ],

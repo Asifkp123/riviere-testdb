@@ -36,9 +36,9 @@ import 'models/EnquiryModel.dart';
 import 'models/customerDetailsModel.dart';
 
 class CustomerDetailsScreen extends StatelessWidget {
-  CustomerDetailsModel? data;
+  CustomerDetailsModel? data;String fromWhere;
 
-  CustomerDetailsScreen({super.key, this.data});
+  CustomerDetailsScreen({super.key, this.data,required this.fromWhere});
 
   int selectedindex = 0;
 
@@ -841,38 +841,40 @@ class CustomerDetailsScreen extends StatelessWidget {
             //   ),
             // ),
             ///mark vacations
-            InkWell(
-              onTap: () {
-                showMarkVacationForSMDialog(context, data!);
-                // showMarkVacationDialog(context);
-              },
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: yellowFBE6,
-                      child: ImageIcon(
-                          AssetImage('assets/icons/markVacation_Img.png'),
-                          color: yellowD300,
-                          size: 20),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Mark Vacation",
-                      fontSize: font14,
-                    ),
-                    const Spacer(),
-                    const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Icon(Icons.navigate_next_outlined,),
-                    )
-                  ],
+            Visibility(visible: fromWhere!='BRANCH_MANAGER',
+              child: InkWell(
+                onTap: () {
+                  showMarkVacationForSMDialog(context, data!);
+                  // showMarkVacationDialog(context);
+                },
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: whiteFFFF,
+                  ),
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        backgroundColor: yellowFBE6,
+                        child: ImageIcon(
+                            AssetImage('assets/icons/markVacation_Img.png'),
+                            color: yellowD300,
+                            size: 20),
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: "Mark Vacation",
+                        fontSize: font14,
+                      ),
+                      const Spacer(),
+                      const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: Icon(Icons.navigate_next_outlined,),
+                      )
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -956,39 +958,40 @@ class CustomerDetailsScreen extends StatelessWidget {
                   ),
                 );
               }
-            ),
-            InkWell(
-              onTap: () {
-                showRegisterComplaintDialog(context);
+            ), Visibility(visible: fromWhere!='BRANCH_MANAGER',
+              child: InkWell(
+                onTap: () {
+                  showRegisterComplaintDialog(context);
 
-              },
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: violet00DA,
-                      child: ImageIcon(
-                          AssetImage ( 'assets/images/complaints.png'),
-                          color: violet100DA,
-                          size: 20),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Register Complaint",
-                      fontSize: font14,
-                    ),
-                    const Spacer(),
-                    const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Icon(Icons.navigate_next_outlined,),
-                    )
-                  ],
+                },
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: whiteFFFF,
+                  ),
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        backgroundColor: violet00DA,
+                        child: ImageIcon(
+                            AssetImage ( 'assets/images/complaints.png'),
+                            color: violet100DA,
+                            size: 20),
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: "Register Complaint",
+                        fontSize: font14,
+                      ),
+                      const Spacer(),
+                      const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: Icon(Icons.navigate_next_outlined,),
+                      )
+                    ],
+                  ),
                 ),
               ),
             ),

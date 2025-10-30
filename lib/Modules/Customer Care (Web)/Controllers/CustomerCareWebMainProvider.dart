@@ -513,6 +513,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'tab': 'OTHERCALL',
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
+        carePro.fetchAllActivitiesOtherCount();
         carePro.fetchInitalActivities("OTHERCALL");
       },
     },
@@ -786,6 +787,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           SetOptions(merge: true));
       batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), phoneOrderData,
           SetOptions(merge: true));
+      batch.set(db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(phoneOrderId), phoneOrderData,
+          SetOptions(merge: true));
       print(phoneOrderData);
       print("phoneOrderData");
 
@@ -832,13 +835,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Provider and log updates (optional - can be made async to speed up)
       if (isEdit) {
-        print("iiiiiiiiiiiiiiiiiiiiiiiiii  $phoneOrderId");
+
         await pendingTasksProvider.fetchInitalPendingTasks(
-            selectedCategory, context);
+            "Phone Orders", context);
         // await fetchInitalActivities(selectedCategory);
       }
-      activityLogsPro
-          .fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
+      activityLogsPro.fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
 
       clearPhoneOrder();
       clearCustomerMessage();
@@ -3602,6 +3604,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["ADDED_BY_FLOOR_NUMBER"] = customerData["FLOOR"] ?? "";
         map["ADDED_BY_ROOM_NUMBER"] = customerData["ROOM_NUMBER"] ?? "";
         map["ADDED_BY_DSR"] = customerData["DSR_BOTTLES"] ?? "";
+        map["ADDED_BY_BUILDING_LOCATION"] = customerData["BUILDING_LOCATION"] ?? "";
+        map["ADDED_BY_SERVICE_DAY"] = customerData["DELIVERY_DAY"] ?? "";
         map['CALL_TYPE_STATUS'] = 'PENDING';
         map['DOC_ID'] = id;
         map["CURRENT_SUPPLIER"] = currentSupplierController.text
@@ -9733,6 +9737,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["ADDED_BY_FLOOR_NUMBER"]?.toString() ?? "-",
           map["ADDED_BY_ROOM_NUMBER"]?.toString() ?? "-",
           map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
+          map["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
+
 
 
 
@@ -12676,6 +12682,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
         'STREET_NAME': customerData['STREET_NAME'] ?? '-',
         'REGION_ID': customerData['REGION_ID'] ?? '-',
+        'LAND_MARK':  customerData['LAND_MARK'] ?? '-',
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
         'CALLED_STATUS': 'Pending',
@@ -19423,352 +19430,597 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //     print("âŒ Error fetching data: $e");
   //   }
   // }
+  /// commented on 30/10/2025 -don't remove
+
+//   Future<void> fetchDataForEdit(BuildContext context, String documentId) async {
+//     print(
+//         "Fetching data for edit111111111111111111111111111111111: $documentId");
+//     final provider =
+//     Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+//     final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+//     final salesProvider =
+//     Provider.of<SalesExecutiveProvider>(context, listen: false);
+//     provider.fetchedMobileNumbers.clear();
+//     provider.fetchedWhatsAppNumbers.clear();
+//     provider.selectedProductsForCC.clear();
+//     salesProvider.existingAccessoriesList.clear();
+//
+//     try {
+//       DocumentSnapshot doc = await FirebaseFirestore.instance
+//           .collection("CUSTOMER_CARE_PENDING_TASKS")
+//           .doc(documentId)
+//           .get();
+//       if (doc.exists) {
+//         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+//
+//         // Populate mobile and WhatsApp numbers
+//         if (data["CUSTOMER_PHONE_NUMBERS"] != null) {
+//           provider.fetchedMobileNumbers =
+//           List<String>.from(data["CUSTOMER_PHONE_NUMBERS"]);
+//         } else if (data["CUSTOMER_PHONE"] != null) {
+//           provider.fetchedMobileNumbers = [data["CUSTOMER_PHONE"]];
+//         }
+//         if (data["CUSTOMER_WHATSAPP_NUMBERS"] != null) {
+//           provider.fetchedWhatsAppNumbers =
+//           List<String>.from(data["CUSTOMER_WHATSAPP_NUMBERS"]);
+//         } else if (data["CUSTOMER_WHATSAP"] != null) {
+//           provider.fetchedWhatsAppNumbers = [data["CUSTOMER_WHATSAP"]];
+//         }
+//         provider.selectedWhatsAppIndexes.clear();
+//
+//         for (int i = 0; i < provider.fetchedMobileNumbers.length; i++) {
+//           if (provider.fetchedWhatsAppNumbers
+//               .contains(provider.fetchedMobileNumbers[i])) {
+//             provider.selectedWhatsAppIndexes.add(i);
+//           }
+//         }
+//
+//         provider.isSameAsMobileNumber =
+//             provider.areAllWhatsAppNumbersInMobileNumbers(
+//               provider.fetchedMobileNumbers,
+//               provider.fetchedWhatsAppNumbers,
+//             );
+//
+//
+//         // Populate form fields
+//         provider.weeklyConsumptionController.text =
+//             data["WEEKLY_CONSUMPTION"] ?? "";
+//
+//
+//
+//         provider.bottlePriceController.text =
+//             (data["CUSTOMER_PRICE"] ?? "").toString();
+//         provider.customerNameController.text = data["CUSTOMER_NAME"] ?? "";
+//         provider.remarkController.text = data["REMARKS"] ?? "";
+//         provider.customerBuildingLocation.text =
+//             data["BUILDING_LOCATION"] ?? "";
+//         provider.streetNameController.text = data["STREET_NAME"] ?? "";
+//         provider.mainRoadController.text = data["MAIN_ROAD"] ?? "";
+//         provider.landMarkController.text = data["LAND_MARK"] ?? "";
+//         provider.buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
+//         provider.floorController.text = data["FLOOR"] ?? "";
+//         provider.roomController.text = data["ROOM_NUMBER"] ?? "";
+//         // provider.mobileNumberController.text = data["CUSTOMER_PHONE"] ?? "";
+//         provider.mobileNumberController.text =
+//         fetchedMobileNumbers.isNotEmpty ? fetchedMobileNumbers[0] : "";
+//         mobPro.mobileController.text =
+//         fetchedMobileNumbers.isNotEmpty ? fetchedMobileNumbers[0] : "";
+//         provider.whatsAppNumberController.text =
+//         fetchedWhatsAppNumbers.isNotEmpty ? fetchedWhatsAppNumbers[0] : "";
+//         // provider.whatsAppNumberController.text = data["CUSTOMER_WHATSAP"] ?? "";
+//         provider.emailController.text = data["EMAIL_ID"] ?? "";
+//         provider.customerfocController.text =
+//             data["NUMBER_OF_BOTTLES"]?.toString() ?? "";
+//         provider.noOfDispenserController.text =
+//             (data["REQUIRED_BOTTLES"] ?? "").toString();
+//         provider.currentSupplierController.text =
+//             data["CURRENT_SUPPLIER"] ?? "";
+//         provider.currentWeeklyConsumptionAmountController.text =
+//             (data["CURRENT_WEEKLY_CONSUMPTION"] ?? "").toString();
+//         provider.weeklyConsumptionController.text =
+//             (data["WEEKLY_CONSUMPTION"] ?? "").toString();
+//         provider.bottlePriceController.text =
+//             (data["BOTTLE_PRIZE"] ?? "0").toString();
+//         toggleDND(data["DND_STATUS"] ?? "yes");
+//         toggleUrgency(data['URGENT_ORDER'] ?? false);
+//         selectJobRole(data['ASSIGNED_TO'] ?? "Customer Care");
+//         // provider.isUrgent = data['URGENT_ORDER'] ?? false;
+//         // isDoNotDisturb = data["DND_STATUS"].toString() ?? "yes";
+//         print("dsdfsdfookok ${bottlePriceController.text}");
+//         provider.updateCustomerType(data["CUSTOMER_CATEGORY"] ?? "Normal");
+//
+//         if (data["ROUTE_NUMBER"] != null && data["ROUTE_NUMBER"] is String) {
+//           provider.setRouteSelection(data["ROUTE_NUMBER"]);
+//         }
+//         if (data["LOCATION"] != null && data["LOCATION"] is String) {
+//           provider.setLocationSelection(data["LOCATION"]);
+//         }
+//         if (data["BUILDING_NAME"] != null && data["BUILDING_NAME"] is String) {
+//           provider.setBuildingNameSelection(data["BUILDING_NAME"]);
+//           final buildingId =
+//               provider.buildingIdMap[data["BUILDING_NAME"]] ?? "";
+//           provider.setBuildingId(buildingId);
+//         }
+//         if (data["REGION"] != null && data["REGION"] is String) {
+//           provider.regionName = data["REGION"];
+//         }
+//         print(
+//             "44444444444444444444444444444444444444444444444444444444444444444444444444444444");
+//         fetchFiveGallonBottlePrice(provider.regionName);
+//         // Populate Five Gallon Bottle data
+//         final bottleMap = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?;
+//         if (bottleMap != null) {
+//           provider._bottleCountNewForm = bottleMap["DEPOSIT"] ?? 0;
+//           provider.fiveGallonFacilityController.text =
+//               (bottleMap["FACILITY"] ?? 0).toString();
+//           provider.bottlePriceController.text =
+//           (bottleMap["DEPOSIT_PRICE"] != null &&
+//               provider._bottleCountNewForm != 0)
+//               ? (double.parse(bottleMap["DEPOSIT_PRICE"].toString()) /
+//               provider._bottleCountNewForm)
+//               .toStringAsFixed(2)
+//               : "";
+//           provider.fiveGallonDepositController.text =
+//               ((bottleMap["TOTAL_COUNT"] ?? 0) -
+//                   (provider._bottleCountNewForm.toDouble()) -
+//                   (double.tryParse(
+//                       provider.fiveGallonFacilityController.text) ??
+//                       0))
+//                   .toString();
+//         }
+//
+//         // Populate selected products (ORDERED_PRODUCTS)
+//         final orderedProducts =
+//         data["ORDERED_PRODUCTS"] as Map<String, dynamic>?;
+//         if (orderedProducts != null) {
+//           provider.selectedProductsForCC = orderedProducts.entries.map((entry) {
+//             print(
+//                 "Processing SelectedProduct for productId: ${entry
+//                     .key}, data: ${entry.value}");
+//             return SelectedProduct.fromMap(entry.key, entry.value);
+//           }).toList();
+//         }
+//
+//         // Populate accessory products (PRODUCTS)
+//         final productsMap = data["PRODUCTS"] as Map<String, dynamic>?;
+//         // convertProductsMapToListAndSetQuantity(productsMap,salesProvider.existingAccessoriesList);
+//
+// // Merge existing data
+//         if (data["ORDERED_PRODUCTS"] != null && data["ORDERED_PRODUCTS"] is Map<String, dynamic>) {
+//           orderedProducts.addAll(Map<String, dynamic>.from(data["ORDERED_PRODUCTS"]));
+//         }
+//
+// // Add/replace with selected products
+//         for (var product in provider.selectedProductsForCC) {
+//           if (product.productID == null) continue;
+//
+//           orderedProducts[product.productID!] = {
+//             'NAME': product.productName ?? '',
+//             'PRICE': product.productPrice ?? 0.0,
+//             'TOTAL_PRICE': product.priceForFirebase ?? 0.0,
+//             'CATEGORY': product.productCategory ?? '',
+//             'PLAN': product.productPlan ?? '',
+//             'QUANTITY': product.quantity ?? 0,
+//           };
+//         }
+//
+//         data["ORDERED_PRODUCTS"] = orderedProducts;
+//
+//         if (data["PRODUCTS"] != null && data["PRODUCTS"] is Map<String, dynamic>) {
+//           productsMap.addAll(Map<String, dynamic>.from(data["PRODUCTS"]));
+//         }
+//
+//         for (var product in provider.selectedProductsForCC) {
+//           if (product.productName == null) continue;
+//
+//           productsMap[product.productName!] = {
+//             'PRODUCT_ID': product.productID ?? '',
+//             'NAME': product.productName ?? '',
+//             'PRICE': product.productPrice ?? 0.0,
+//             'TOTAL_PRICE': product.priceForFirebase ?? 0.0,
+//             'CATEGORY': product.productCategory ?? '',
+//             'PLAN': product.productPlan ?? '',
+//             'QUANTITY': product.quantity ?? 1,
+//           };
+//         }
+//
+//         data["PRODUCTS"] = productsMap;
+//
+//         // print(" wwwwwwwwwwwwwwwww productsMap: $productsMap");
+//         // if (productsMap != null && accessoriesListNew.isNotEmpty) {
+//         //   // Initialize existingAccessoriesList based on accessoriesListNew
+//         //   salesProvider.existingAccessoriesList =
+//         //       accessoriesListNew.map((product) {
+//         //         final priceData = product.productPrices[provider.regionName] ??
+//         //             ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
+//         //         final price = priceData.offerPrice > 0
+//         //             ? priceData.offerPrice
+//         //             : priceData.price;
+//         //
+//         //         return ExistingProductModel(
+//         //           product.productId,
+//         //           product.productImage,
+//         //           product.productName.trim(),
+//         //           price,
+//         //           0,
+//         //           false,
+//         //           '',
+//         //           product.productCategoryName,
+//         //           priceData.offerPrice,
+//         //           priceData.offPrice,
+//         //           provider.regionName,
+//         //           TextEditingController(),
+//         //           TextEditingController(),
+//         //         );
+//         //       }).toList();
+//         //
+//         //   print(
+//         //       "Initial existingAccessoriesList: ${salesProvider
+//         //           .existingAccessoriesList.map((p) => '${p
+//         //           .productName}: Sale=${p.productSaleQuantity
+//         //           .text}, Facility=${p.productFacilityQuantity
+//         //           .text}, SalesCount=${p.salesCount}, Plans=${p
+//         //           .plans}, IsSelected=${p.isSelected}').toList()}");
+//         //
+//         //   // Normalize productsMap keys for matching
+//         //   final normalizedProductsMap = <String, Map<String, dynamic>>{};
+//         //   productsMap.forEach((key, value) {
+//         //     print("555555555555 : key= $key");
+//         //     final normalizedKey = key.trim();
+//         //     normalizedProductsMap[normalizedKey] = value;
+//         //     final nameKey = (value['NAME']?.toString() ?? key).trim();
+//         //     normalizedProductsMap[nameKey] =
+//         //         value; // Allow overwrite to prioritize NAME field
+//         //   });
+//         //   print("Normalized productsMap keys: ${normalizedProductsMap.keys}");
+//         //   print(
+//         //       "Normalized productsMap values: ${normalizedProductsMap.values}");
+//         //
+//         //   // Populate sale and facility quantities for accessories
+//         //   for (var product in salesProvider.existingAccessoriesList) {
+//         //     int saleQty = 0;
+//         //     int facilityQty = 0;
+//         //     List<String> plansList = [];
+//         //
+//         //     // Try multiple key formats
+//         //     final trimmedProductName = product.productName.trim();
+//         //     final normalizedProductName = trimmedProductName
+//         //         .replaceAll(RegExp(r'[\s&]'), '')
+//         //         .toLowerCase();
+//         //     final keysToCheck = [
+//         //       trimmedProductName, // e.g., "Used Hot & Cool Dispenser"
+//         //       ' ${trimmedProductName}', // e.g., " Used Hot & Cool Dispenser"
+//         //       '${trimmedProductName}_Sale',
+//         //       '${trimmedProductName}_Facility',
+//         //       ' ${trimmedProductName}_Sale',
+//         //       ' ${trimmedProductName}_Facility',
+//         //       normalizedProductName, // e.g., "usedhotcooldispenser"
+//         //       '${normalizedProductName}_sale',
+//         //       '${normalizedProductName}_facility',
+//         //       '${normalizedProductName}_Sale',
+//         //       '${normalizedProductName}_Facility',
+//         //       ' ${normalizedProductName}_Sale',
+//         //       ' ${normalizedProductName}_Facility',
+//         //     ];
+//         //
+//         //     print("Checking keys for ${product.productName}: $keysToCheck");
+//         //
+//         //     // Check suffixed keys first to prioritize explicit Sale/Facility
+//         //     bool quantityAssigned = false;
+//         //     for (var key in keysToCheck) {
+//         //       if (normalizedProductsMap.containsKey(key) &&
+//         //           normalizedProductsMap[key]!['CATEGORY'] == 'Accessories') {
+//         //         final qty = int.tryParse(
+//         //             normalizedProductsMap[key]!['QUANTITY']?.toString() ??
+//         //                 '0') ??
+//         //             0;
+//         //         final plan =
+//         //         (normalizedProductsMap[key]!['PLAN']?.toString() ?? '')
+//         //             .toLowerCase();
+//         //         print(
+//         //             "Found key: $key, Quantity: $qty, Plan: $plan, quantityAssigned: $quantityAssigned");
+//         //
+//         //         // if ((key.endsWith('_Sale') || key.endsWith('_sale') || plan == 'sale') && !quantityAssigned) {
+//         //         if ((key.endsWith('_Sale') ||
+//         //             key.endsWith('_sale') ||
+//         //             plan == 'sale')) {
+//         //           saleQty = qty;
+//         //           product.productSaleQuantity.text = qty.toString();
+//         //           if (qty > 0 && !plansList.contains('Sale')) {
+//         //             plansList.add('Sale');
+//         //           }
+//         //           quantityAssigned = true; // Prevent further assignments
+//         //         }
+//         //         print("arrivedddddddddddddddddd $quantityAssigned");
+//         //         // if ((key.endsWith('_Facility') || key.endsWith('_facility') || plan == 'facility') && !quantityAssigned) {
+//         //         if ((key.endsWith('_Facility') ||
+//         //             key.endsWith('_facility') ||
+//         //             plan == 'facility')) {
+//         //           print("dfgsdfg5464 $qty");
+//         //           facilityQty = qty;
+//         //           product.productFacilityQuantity.text = qty.toString();
+//         //           if (qty > 0 && !plansList.contains('Facility')) {
+//         //             plansList.add('Facility');
+//         //           }
+//         //           quantityAssigned = true; // Prevent further assignments
+//         //         }
+//         //       }
+//         //     }
+//         //
+//         //     // Check unsuffixed keys only if no suffixed keys were found
+//         //     if (!quantityAssigned) {
+//         //       for (var key in [
+//         //         trimmedProductName,
+//         //         ' ${trimmedProductName}',
+//         //         normalizedProductName
+//         //       ]) {
+//         //         if (normalizedProductsMap.containsKey(key) &&
+//         //             normalizedProductsMap[key]!['CATEGORY'] == 'Accessories') {
+//         //           final qty = int.tryParse(
+//         //               normalizedProductsMap[key]!['QUANTITY']?.toString() ??
+//         //                   '0') ??
+//         //               0;
+//         //           final plan =
+//         //           (normalizedProductsMap[key]!['PLAN']?.toString() ?? '')
+//         //               .toLowerCase();
+//         //           print(
+//         //               "Found key (unsuffixed): $key, Quantity: $qty, Plan: $plan");
+//         //
+//         //           // Default unsuffixed keys to Sale
+//         //           saleQty = qty;
+//         //           product.productSaleQuantity.text = qty.toString();
+//         //           if (qty > 0 && !plansList.contains('Sale')) {
+//         //             plansList.add('Sale');
+//         //           }
+//         //           break; // Exit after first match to avoid duplicates
+//         //         }
+//         //       }
+//         //     }
+//         //
+//         //     // Update salesCount, isSelected, and plans
+//         //     product.salesCount = saleQty + facilityQty;
+//         //     product.isSelected = saleQty > 0 || facilityQty > 0;
+//         //     product.plans = plansList.isEmpty ? '' : plansList.join(',');
+//         //     print(
+//         //         "Updated ${product.productName}: Sale=${product
+//         //             .productSaleQuantity.text}, Facility=${product
+//         //             .productFacilityQuantity.text}, SalesCount=${product
+//         //             .salesCount}, Plans=${product.plans}, IsSelected=${product
+//         //             .isSelected}");
+//         //   }
+//         //
+//         //   print(
+//         //       "Post-update existingAccessoriesList: ${salesProvider
+//         //           .existingAccessoriesList.map((p) => '${p
+//         //           .productName}: Sale=${p.productSaleQuantity
+//         //           .text}, Facility=${p.productFacilityQuantity
+//         //           .text}, SalesCount=${p.salesCount}, Plans=${p
+//         //           .plans}, IsSelected=${p.isSelected}').toList()}");
+//         // } else {
+//         //   print("âš ï¸ No PRODUCTS data found or accessoriesListNew is empty");
+//         //   salesProvider.existingAccessoriesList = [];
+//         // }
+//
+//         salesProvider.notifyListeners();
+//         print("âœ… Data fetched successfully for edit");
+//         print("Mobile Numbers: ${provider.fetchedMobileNumbers}");
+//         print("WhatsApp Numbers: ${provider.fetchedWhatsAppNumbers}");
+//         print("Selected WhatsApp Indexes: ${provider.selectedWhatsAppIndexes}");
+//         print("Same as Mobile: ${provider.isSameAsMobileNumber}");
+//         print(
+//             "Selected Products: ${provider.selectedProductsForCC.map((p) =>
+//             p.productName).toList()}");
+//         print(
+//             "Final Accessory Products: ${salesProvider.existingAccessoriesList
+//                 .map((p) => '${p.productName}: Sale=${p.productSaleQuantity
+//                 .text}, Facility=${p.productFacilityQuantity
+//                 .text}, SalesCount=${p.salesCount}, Plans=${p
+//                 .plans}, IsSelected=${p.isSelected}').toList()}");
+//       } else {
+//         print("âš ï¸ Document does not exist");
+//       }
+//     } catch (e) {
+//       print("âŒ Error fetching data: $e");
+//     }
+//   }
+
   Future<void> fetchDataForEdit(BuildContext context, String documentId) async {
-    print(
-        "Fetching data for edit111111111111111111111111111111111: $documentId");
-    final provider =
-    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    print("Fetching data for edit: $documentId");
+
+    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
-    final salesProvider =
-    Provider.of<SalesExecutiveProvider>(context, listen: false);
-    provider.fetchedMobileNumbers.clear();
-    provider.fetchedWhatsAppNumbers.clear();
-    provider.selectedProductsForCC.clear();
+    final salesProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+
+    // 🔹 Reset provider lists
+    provider
+      ..fetchedMobileNumbers.clear()
+      ..fetchedWhatsAppNumbers.clear()
+      ..selectedProductsForCC.clear()
+      ..selectedWhatsAppIndexes.clear();
+
     salesProvider.existingAccessoriesList.clear();
+
     try {
-      DocumentSnapshot doc = await FirebaseFirestore.instance
+      final doc = await FirebaseFirestore.instance
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(documentId)
           .get();
-      if (doc.exists) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-        // Populate mobile and WhatsApp numbers
-        if (data["CUSTOMER_PHONE_NUMBERS"] != null) {
-          provider.fetchedMobileNumbers =
-          List<String>.from(data["CUSTOMER_PHONE_NUMBERS"]);
-        } else if (data["CUSTOMER_PHONE"] != null) {
-          provider.fetchedMobileNumbers = [data["CUSTOMER_PHONE"]];
-        }
-        if (data["CUSTOMER_WHATSAPP_NUMBERS"] != null) {
-          provider.fetchedWhatsAppNumbers =
-          List<String>.from(data["CUSTOMER_WHATSAPP_NUMBERS"]);
-        } else if (data["CUSTOMER_WHATSAP"] != null) {
-          provider.fetchedWhatsAppNumbers = [data["CUSTOMER_WHATSAP"]];
-        }
-        provider.selectedWhatsAppIndexes.clear();
-
-        for (int i = 0; i < provider.fetchedMobileNumbers.length; i++) {
-          if (provider.fetchedWhatsAppNumbers
-              .contains(provider.fetchedMobileNumbers[i])) {
-            provider.selectedWhatsAppIndexes.add(i);
-          }
-        }
-
-        provider.isSameAsMobileNumber =
-            provider.areAllWhatsAppNumbersInMobileNumbers(
-              provider.fetchedMobileNumbers,
-              provider.fetchedWhatsAppNumbers,
-            );
-
-        // Populate form fields
-        provider.weeklyConsumptionController.text =
-            data["WEEKLY_CONSUMPTION"] ?? "";
-        provider.bottlePriceController.text =
-            (data["CUSTOMER_PRICE"] ?? "").toString();
-        provider.customerNameController.text = data["CUSTOMER_NAME"] ?? "";
-        provider.remarkController.text = data["REMARKS"] ?? "";
-        provider.customerBuildingLocation.text =
-            data["BUILDING_LOCATION"] ?? "";
-        provider.streetNameController.text = data["STREET_NAME"] ?? "";
-        provider.mainRoadController.text = data["MAIN_ROAD"] ?? "";
-        provider.landMarkController.text = data["LAND_MARK"] ?? "";
-        provider.buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
-        provider.floorController.text = data["FLOOR"] ?? "";
-        provider.roomController.text = data["ROOM_NUMBER"] ?? "";
-        // provider.mobileNumberController.text = data["CUSTOMER_PHONE"] ?? "";
-        provider.mobileNumberController.text =
-        fetchedMobileNumbers.isNotEmpty ? fetchedMobileNumbers[0] : "";
-        mobPro.mobileController.text =
-        fetchedMobileNumbers.isNotEmpty ? fetchedMobileNumbers[0] : "";
-        provider.whatsAppNumberController.text =
-        fetchedWhatsAppNumbers.isNotEmpty ? fetchedWhatsAppNumbers[0] : "";
-        // provider.whatsAppNumberController.text = data["CUSTOMER_WHATSAP"] ?? "";
-        provider.emailController.text = data["EMAIL_ID"] ?? "";
-        provider.customerfocController.text =
-            data["NUMBER_OF_BOTTLES"]?.toString() ?? "";
-        provider.noOfDispenserController.text =
-            (data["NUMBER_OF_DISPENSER"] ?? "").toString();
-        provider.currentSupplierController.text =
-            data["CURRENT_SUPPLIER"] ?? "";
-        provider.currentWeeklyConsumptionAmountController.text =
-            (data["CURRENT_WEEKLY_CONSUMPTION"] ?? "").toString();
-        provider.weeklyConsumptionController.text =
-            (data["WEEKLY_CONSUMPTION"] ?? "").toString();
-        provider.bottlePriceController.text =
-            (data["BOTTLE_PRIZE"] ?? "0").toString();
-        toggleDND(data["DND_STATUS"] ?? "yes");
-        toggleUrgency(data['URGENT_ORDER'] ?? false);
-        selectJobRole(data['ASSIGNED_TO'] ?? "Customer Care");
-        // provider.isUrgent = data['URGENT_ORDER'] ?? false;
-        // isDoNotDisturb = data["DND_STATUS"].toString() ?? "yes";
-        print("dsdfsdfookok ${bottlePriceController.text}");
-        provider.updateCustomerType(data["CUSTOMER_CATEGORY"] ?? "Normal");
-
-        if (data["ROUTE_NUMBER"] != null && data["ROUTE_NUMBER"] is String) {
-          provider.setRouteSelection(data["ROUTE_NUMBER"]);
-        }
-        if (data["LOCATION"] != null && data["LOCATION"] is String) {
-          provider.setLocationSelection(data["LOCATION"]);
-        }
-        if (data["BUILDING_NAME"] != null && data["BUILDING_NAME"] is String) {
-          provider.setBuildingNameSelection(data["BUILDING_NAME"]);
-          final buildingId =
-              provider.buildingIdMap[data["BUILDING_NAME"]] ?? "";
-          provider.setBuildingId(buildingId);
-        }
-        if (data["REGION"] != null && data["REGION"] is String) {
-          provider.regionName = data["REGION"];
-        }
-        print(
-            "44444444444444444444444444444444444444444444444444444444444444444444444444444444");
-        fetchFiveGallonBottlePrice(provider.regionName);
-        // Populate Five Gallon Bottle data
-        final bottleMap = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?;
-        if (bottleMap != null) {
-          provider._bottleCountNewForm = bottleMap["DEPOSIT"] ?? 0;
-          provider.fiveGallonFacilityController.text =
-              (bottleMap["FACILITY"] ?? 0).toString();
-          provider.bottlePriceController.text =
-          (bottleMap["DEPOSIT_PRICE"] != null &&
-              provider._bottleCountNewForm != 0)
-              ? (double.parse(bottleMap["DEPOSIT_PRICE"].toString()) /
-              provider._bottleCountNewForm)
-              .toStringAsFixed(2)
-              : "";
-          provider.fiveGallonDepositController.text =
-              ((bottleMap["TOTAL_COUNT"] ?? 0) -
-                  (provider._bottleCountNewForm.toDouble()) -
-                  (double.tryParse(
-                      provider.fiveGallonFacilityController.text) ??
-                      0))
-                  .toString();
-        }
-
-        // Populate selected products (ORDERED_PRODUCTS)
-        final orderedProducts =
-        data["ORDERED_PRODUCTS"] as Map<String, dynamic>?;
-        if (orderedProducts != null) {
-          provider.selectedProductsForCC = orderedProducts.entries.map((entry) {
-            print(
-                "Processing SelectedProduct for productId: ${entry
-                    .key}, data: ${entry.value}");
-            return SelectedProduct.fromMap(entry.key, entry.value);
-          }).toList();
-        }
-
-        // Populate accessory products (PRODUCTS)
-        final productsMap = data["PRODUCTS"] as Map<String, dynamic>?;
-        // convertProductsMapToListAndSetQuantity(productsMap,salesProvider.existingAccessoriesList);
-
-        print(" wwwwwwwwwwwwwwwww productsMap: $productsMap");
-        if (productsMap != null && accessoriesListNew.isNotEmpty) {
-          // Initialize existingAccessoriesList based on accessoriesListNew
-          salesProvider.existingAccessoriesList =
-              accessoriesListNew.map((product) {
-                final priceData = product.productPrices[provider.regionName] ??
-                    ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
-                final price = priceData.offerPrice > 0
-                    ? priceData.offerPrice
-                    : priceData.price;
-
-                return ExistingProductModel(
-                  product.productId,
-                  product.productImage,
-                  product.productName.trim(),
-                  price,
-                  0,
-                  false,
-                  '',
-                  product.productCategoryName,
-                  priceData.offerPrice,
-                  priceData.offPrice,
-                  provider.regionName,
-                  TextEditingController(),
-                  TextEditingController(),
-                );
-              }).toList();
-
-          print(
-              "Initial existingAccessoriesList: ${salesProvider
-                  .existingAccessoriesList.map((p) => '${p
-                  .productName}: Sale=${p.productSaleQuantity
-                  .text}, Facility=${p.productFacilityQuantity
-                  .text}, SalesCount=${p.salesCount}, Plans=${p
-                  .plans}, IsSelected=${p.isSelected}').toList()}");
-
-          // Normalize productsMap keys for matching
-          final normalizedProductsMap = <String, Map<String, dynamic>>{};
-          productsMap.forEach((key, value) {
-            print("555555555555 : key= $key");
-            final normalizedKey = key.trim();
-            normalizedProductsMap[normalizedKey] = value;
-            final nameKey = (value['NAME']?.toString() ?? key).trim();
-            normalizedProductsMap[nameKey] =
-                value; // Allow overwrite to prioritize NAME field
-          });
-          print("Normalized productsMap keys: ${normalizedProductsMap.keys}");
-          print(
-              "Normalized productsMap values: ${normalizedProductsMap.values}");
-
-          // Populate sale and facility quantities for accessories
-          for (var product in salesProvider.existingAccessoriesList) {
-            int saleQty = 0;
-            int facilityQty = 0;
-            List<String> plansList = [];
-
-            // Try multiple key formats
-            final trimmedProductName = product.productName.trim();
-            final normalizedProductName = trimmedProductName
-                .replaceAll(RegExp(r'[\s&]'), '')
-                .toLowerCase();
-            final keysToCheck = [
-              trimmedProductName, // e.g., "Used Hot & Cool Dispenser"
-              ' ${trimmedProductName}', // e.g., " Used Hot & Cool Dispenser"
-              '${trimmedProductName}_Sale',
-              '${trimmedProductName}_Facility',
-              ' ${trimmedProductName}_Sale',
-              ' ${trimmedProductName}_Facility',
-              normalizedProductName, // e.g., "usedhotcooldispenser"
-              '${normalizedProductName}_sale',
-              '${normalizedProductName}_facility',
-              '${normalizedProductName}_Sale',
-              '${normalizedProductName}_Facility',
-              ' ${normalizedProductName}_Sale',
-              ' ${normalizedProductName}_Facility',
-            ];
-
-            print("Checking keys for ${product.productName}: $keysToCheck");
-
-            // Check suffixed keys first to prioritize explicit Sale/Facility
-            bool quantityAssigned = false;
-            for (var key in keysToCheck) {
-              if (normalizedProductsMap.containsKey(key) &&
-                  normalizedProductsMap[key]!['CATEGORY'] == 'Accessories') {
-                final qty = int.tryParse(
-                    normalizedProductsMap[key]!['QUANTITY']?.toString() ??
-                        '0') ??
-                    0;
-                final plan =
-                (normalizedProductsMap[key]!['PLAN']?.toString() ?? '')
-                    .toLowerCase();
-                print(
-                    "Found key: $key, Quantity: $qty, Plan: $plan, quantityAssigned: $quantityAssigned");
-
-                // if ((key.endsWith('_Sale') || key.endsWith('_sale') || plan == 'sale') && !quantityAssigned) {
-                if ((key.endsWith('_Sale') ||
-                    key.endsWith('_sale') ||
-                    plan == 'sale')) {
-                  saleQty = qty;
-                  product.productSaleQuantity.text = qty.toString();
-                  if (qty > 0 && !plansList.contains('Sale')) {
-                    plansList.add('Sale');
-                  }
-                  quantityAssigned = true; // Prevent further assignments
-                }
-                print("arrivedddddddddddddddddd $quantityAssigned");
-                // if ((key.endsWith('_Facility') || key.endsWith('_facility') || plan == 'facility') && !quantityAssigned) {
-                if ((key.endsWith('_Facility') ||
-                    key.endsWith('_facility') ||
-                    plan == 'facility')) {
-                  print("dfgsdfg5464 $qty");
-                  facilityQty = qty;
-                  product.productFacilityQuantity.text = qty.toString();
-                  if (qty > 0 && !plansList.contains('Facility')) {
-                    plansList.add('Facility');
-                  }
-                  quantityAssigned = true; // Prevent further assignments
-                }
-              }
-            }
-
-            // Check unsuffixed keys only if no suffixed keys were found
-            if (!quantityAssigned) {
-              for (var key in [
-                trimmedProductName,
-                ' ${trimmedProductName}',
-                normalizedProductName
-              ]) {
-                if (normalizedProductsMap.containsKey(key) &&
-                    normalizedProductsMap[key]!['CATEGORY'] == 'Accessories') {
-                  final qty = int.tryParse(
-                      normalizedProductsMap[key]!['QUANTITY']?.toString() ??
-                          '0') ??
-                      0;
-                  final plan =
-                  (normalizedProductsMap[key]!['PLAN']?.toString() ?? '')
-                      .toLowerCase();
-                  print(
-                      "Found key (unsuffixed): $key, Quantity: $qty, Plan: $plan");
-
-                  // Default unsuffixed keys to Sale
-                  saleQty = qty;
-                  product.productSaleQuantity.text = qty.toString();
-                  if (qty > 0 && !plansList.contains('Sale')) {
-                    plansList.add('Sale');
-                  }
-                  break; // Exit after first match to avoid duplicates
-                }
-              }
-            }
-
-            // Update salesCount, isSelected, and plans
-            product.salesCount = saleQty + facilityQty;
-            product.isSelected = saleQty > 0 || facilityQty > 0;
-            product.plans = plansList.isEmpty ? '' : plansList.join(',');
-            print(
-                "Updated ${product.productName}: Sale=${product
-                    .productSaleQuantity.text}, Facility=${product
-                    .productFacilityQuantity.text}, SalesCount=${product
-                    .salesCount}, Plans=${product.plans}, IsSelected=${product
-                    .isSelected}");
-          }
-
-          print(
-              "Post-update existingAccessoriesList: ${salesProvider
-                  .existingAccessoriesList.map((p) => '${p
-                  .productName}: Sale=${p.productSaleQuantity
-                  .text}, Facility=${p.productFacilityQuantity
-                  .text}, SalesCount=${p.salesCount}, Plans=${p
-                  .plans}, IsSelected=${p.isSelected}').toList()}");
-        } else {
-          print("âš ï¸ No PRODUCTS data found or accessoriesListNew is empty");
-          salesProvider.existingAccessoriesList = [];
-        }
-
-        salesProvider.notifyListeners();
-        print("âœ… Data fetched successfully for edit");
-        print("Mobile Numbers: ${provider.fetchedMobileNumbers}");
-        print("WhatsApp Numbers: ${provider.fetchedWhatsAppNumbers}");
-        print("Selected WhatsApp Indexes: ${provider.selectedWhatsAppIndexes}");
-        print("Same as Mobile: ${provider.isSameAsMobileNumber}");
-        print(
-            "Selected Products: ${provider.selectedProductsForCC.map((p) =>
-            p.productName).toList()}");
-        print(
-            "Final Accessory Products: ${salesProvider.existingAccessoriesList
-                .map((p) => '${p.productName}: Sale=${p.productSaleQuantity
-                .text}, Facility=${p.productFacilityQuantity
-                .text}, SalesCount=${p.salesCount}, Plans=${p
-                .plans}, IsSelected=${p.isSelected}').toList()}");
-      } else {
-        print("âš ï¸ Document does not exist");
+      if (!doc.exists) {
+        print("⚠️ Document does not exist");
+        return;
       }
+
+      final data = doc.data() as Map<String, dynamic>;
+
+      // -------------------------------
+      // 🔹 Populate Mobile & WhatsApp Numbers
+      // -------------------------------
+      provider.fetchedMobileNumbers = List<String>.from(
+        data["CUSTOMER_PHONE_NUMBERS"] ??
+            (data["CUSTOMER_PHONE"] != null ? [data["CUSTOMER_PHONE"]] : []),
+      );
+
+      provider.fetchedWhatsAppNumbers = List<String>.from(
+        data["CUSTOMER_WHATSAPP_NUMBERS"] ??
+            (data["CUSTOMER_WHATSAP"] != null ? [data["CUSTOMER_WHATSAP"]] : []),
+      );
+
+      for (int i = 0; i < provider.fetchedMobileNumbers.length; i++) {
+        if (provider.fetchedWhatsAppNumbers.contains(provider.fetchedMobileNumbers[i])) {
+          provider.selectedWhatsAppIndexes.add(i);
+        }
+      }
+
+      provider.isSameAsMobileNumber = provider.areAllWhatsAppNumbersInMobileNumbers(
+        provider.fetchedMobileNumbers,
+        provider.fetchedWhatsAppNumbers,
+      );
+
+
+      provider.weeklyConsumptionController.text = data["WEEKLY_CONSUMPTION"]?.toString() ?? "";
+      provider.bottlePriceController.text = (data["CUSTOMER_PRICE"] ?? "").toString();
+      provider.customerNameController.text = data["CUSTOMER_NAME"] ?? "";
+      provider.remarkController.text = data["REMARKS"] ?? "";
+      provider.customerBuildingLocation.text = data["BUILDING_LOCATION"] ?? "";
+      provider.streetNameController.text = data["STREET_NAME"] ?? "";
+      provider.mainRoadController.text = data["MAIN_ROAD"] ?? "";
+      provider.landMarkController.text = data["LAND_MARK"] ?? "";
+      provider.buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
+      provider.floorController.text = data["FLOOR"] ?? "";
+      provider.roomController.text = data["ROOM_NUMBER"] ?? "";
+
+      provider.mobileNumberController.text =
+      provider.fetchedMobileNumbers.isNotEmpty ? provider.fetchedMobileNumbers[0] : "";
+      mobPro.mobileController.text =
+      provider.fetchedMobileNumbers.isNotEmpty ? provider.fetchedMobileNumbers[0] : "";
+      provider.whatsAppNumberController.text =
+      provider.fetchedWhatsAppNumbers.isNotEmpty ? provider.fetchedWhatsAppNumbers[0] : "";
+
+      provider.emailController.text = data["EMAIL_ID"] ?? "";
+      provider.customerfocController.text = data["NUMBER_OF_BOTTLES"]?.toString() ?? "";
+      provider.noOfDispenserController.text = data["REQUIRED_BOTTLES"]?.toString() ?? "";
+      provider.currentSupplierController.text = data["CURRENT_SUPPLIER"] ?? "";
+      provider.currentWeeklyConsumptionAmountController.text =
+          data["CURRENT_WEEKLY_CONSUMPTION"]?.toString() ?? "";
+      provider.weeklyConsumptionController.text =
+          data["WEEKLY_CONSUMPTION"]?.toString() ?? "";
+      provider.bottlePriceController.text =
+          (data["BOTTLE_PRIZE"] ?? "0").toString();
+
+      toggleDND(data["DND_STATUS"] ?? "yes");
+      toggleUrgency(data['URGENT_ORDER'] ?? false);
+      selectJobRole(data['ASSIGNED_TO'] ?? "Customer Care");
+
+      provider.updateCustomerType(data["CUSTOMER_CATEGORY"] ?? "Normal");
+
+
+      if (data["ROUTE_NUMBER"] is String) provider.setRouteSelection(data["ROUTE_NUMBER"]);
+      if (data["LOCATION"] is String) provider.setLocationSelection(data["LOCATION"]);
+      if (data["BUILDING_NAME"] is String) {
+        provider.setBuildingNameSelection(data["BUILDING_NAME"]);
+        provider.setBuildingId(provider.buildingIdMap[data["BUILDING_NAME"]] ?? "");
+      }
+      if (data["REGION"] is String) provider.regionName = data["REGION"];
+
+      print("Region detected: ${provider.regionName}");
+      fetchFiveGallonBottlePrice(provider.regionName);
+
+      // -------------------------------
+      // 🔹 Process Five Gallon Bottle Data
+      // -------------------------------
+      final bottleMap = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?;
+      if (bottleMap != null) {
+        provider._bottleCountNewForm = bottleMap["DEPOSIT"] ?? 0;
+        provider.fiveGallonFacilityController.text = (bottleMap["FACILITY"] ?? 0).toString();
+
+        if (bottleMap["DEPOSIT_PRICE"] != null && provider._bottleCountNewForm != 0) {
+          final depositPrice = double.parse(bottleMap["DEPOSIT_PRICE"].toString());
+          provider.bottlePriceController.text =
+              (depositPrice / provider._bottleCountNewForm).toStringAsFixed(2);
+        } else {
+          provider.bottlePriceController.text = "";
+        }
+
+        final totalCount = bottleMap["TOTAL_COUNT"] ?? 0;
+        provider.fiveGallonDepositController.text =
+            (totalCount -
+                provider._bottleCountNewForm.toDouble() -
+                (double.tryParse(provider.fiveGallonFacilityController.text) ?? 0))
+                .toString();
+      }
+
+      // -------------------------------
+      // 🔹 Process Ordered Products
+      // -------------------------------
+      provider.selectedProductsForCC.clear();
+
+      final orderedProducts = Map<String, dynamic>.from(
+          data["ORDERED_PRODUCTS"] ?? <String, dynamic>{});
+
+      if (orderedProducts.isNotEmpty) {
+        provider.selectedProductsForCC = orderedProducts.entries.map((entry) {
+          print("Processing SelectedProduct for productId: ${entry.key}");
+          final value = Map<String, dynamic>.from(entry.value ?? {});
+          return SelectedProduct.fromMap(entry.key, value);
+        }).toList();
+      }
+
+      print("✅ Loaded ORDERED_PRODUCTS:");
+      for (var p in provider.selectedProductsForCC) {
+        print("  → ${p.productName} | Qty: ${p.quantity} | Price: ${p.productPrice}");
+      }
+
+      // -------------------------------
+      // 🔹 Merge ORDERED_PRODUCTS and PRODUCTS
+      // -------------------------------
+      final productsMap = Map<String, dynamic>.from(
+          data["PRODUCTS"] ?? <String, dynamic>{});
+
+      for (var product in provider.selectedProductsForCC) {
+        if (product.productID == null) continue;
+
+        orderedProducts[product.productID!] = {
+          'NAME': product.productName ?? '',
+          'PRICE': product.productPrice ?? 0.0,
+          'TOTAL_PRICE': product.priceForFirebase ?? 0.0,
+          'CATEGORY': product.productCategory ?? '',
+          'PLAN': product.productPlan ?? '',
+          'QUANTITY': product.quantity ?? 0,
+        };
+
+        productsMap[product.productName ?? ""] = {
+          'PRODUCT_ID': product.productID ?? '',
+          'NAME': product.productName ?? '',
+          'PRICE': product.productPrice ?? 0.0,
+          'TOTAL_PRICE': product.priceForFirebase ?? 0.0,
+          'CATEGORY': product.productCategory ?? '',
+          'PLAN': product.productPlan ?? '',
+          'QUANTITY': product.quantity ?? 1,
+        };
+      }
+
+      data["ORDERED_PRODUCTS"] = orderedProducts;
+      data["PRODUCTS"] = productsMap;
+
+      // -------------------------------
+      // 🔹 Final Logging
+      // -------------------------------
+      salesProvider.notifyListeners();
+      print("✅ Data fetched successfully for edit");
+      print("Mobile Numbers: ${provider.fetchedMobileNumbers}");
+      print("WhatsApp Numbers: ${provider.fetchedWhatsAppNumbers}");
+      print("Selected WhatsApp Indexes: ${provider.selectedWhatsAppIndexes}");
+      print("Same as Mobile: ${provider.isSameAsMobileNumber}");
+      print("Selected Products: ${provider.selectedProductsForCC.map((p) => p.productName).toList()}");
+      print("Accessory Products: ${salesProvider.existingAccessoriesList.map((p) => '${p.productName}: Sale=${p.productSaleQuantity.text}, Facility=${p.productFacilityQuantity.text}, SalesCount=${p.salesCount}, Plans=${p.plans}, IsSelected=${p.isSelected}').toList()}");
     } catch (e) {
-      print("âŒ Error fetching data: $e");
+      print("❌ Error fetching data: $e");
     }
   }
 
+
+///
   List<Object> convertProductsMapToListAndSetQuantity(
       Map<String, dynamic>? productsMap,
       List<ExistingProductModel> accessoriesListNew,
@@ -19918,7 +20170,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> submitData(BuildContext context, String documentId) async {
+  Future<bool>  submitData(BuildContext context, String documentId) async {
     setIsSubmitting(true);
     PendingTasksProvider pendingTaskPro =
     Provider.of<PendingTasksProvider>(context, listen: false);
@@ -19981,8 +20233,28 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         };
       }
+      /// ✅ Convert ordered product list into Firestore map format
+      Map<String, Map<String, dynamic>> convertProductsToMap(
+          List<SelectedProduct> products) {
+        return {
+          for (var product in products)
+            product.productID ?? 'unknown': {
+              'NAME': product.productName ?? '',
+              'PRICE': product.productPrice ?? 0.0,
+              'TOTAL_PRICE': product.priceForFirebase ?? 0.0,
+              'CATEGORY': product.productCategory ?? '',
+              'QUANTITY': product.quantity ?? 0,
+              'PLAN': product.productPlan ?? '',
+            }
+        };
+      }
 
-      map["DND_STATUS"] = isDoNotDisturb;
+      /// ✅ Assign ORDERED_PRODUCTS to map
+      print(selectedProductsForCC.map((e) => e.productName,));
+      print("selectedProductsForCC.map((e) => e.productName,)");
+      map["ORDERED_PRODUCTS"] = convertProductsToMap(selectedProductsForCC);
+
+    map["DND_STATUS"] = isDoNotDisturb;
       map["UPDATED_AT"] = FieldValue.serverTimestamp();
       map["UPDATED_BY_DATE_MILLIS"] = DateTime
           .now()
@@ -20194,6 +20466,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   int newConnection_PendingCount = 0;
   int newConnection_AllCount = 0;
 
+  ///activities other call counts
+  int other_CompletedCount = 0;
+  int other_PendingCount = 0;
 
   int vacationCount = 0;
 
@@ -20400,6 +20675,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     newConnection_CompletedCount = results[0].count ?? 0;
     newConnection_PendingCount = results[1].count ?? 0;
     newConnection_AllCount = results[2].count ?? 0;
+    notifyListeners();
+  }
+
+  Future<void> fetchAllActivitiesOtherCount() async {
+    other_CompletedCount = 0;
+    other_PendingCount = 0;
+
+    final collection =
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+    ]);
+
+    other_CompletedCount = results[0].count ?? 0;
+    other_PendingCount = results[1].count ?? 0;
+
     notifyListeners();
   }
 
@@ -21008,6 +21309,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
       case 'Other':
         fetchActivityRegions();
+        fetchAllActivitiesOtherCount();
         fetchInitalActivities("OTHERCALL");
         break;
       case 'New Connection':

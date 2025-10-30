@@ -175,10 +175,9 @@ class BranchNewEnquiries extends StatelessWidget {
                                             adminController
                                                 .setSelectedEnquiryBy(val);
                                             await adminController
-                                                .fetchExecutivesByRegion(
-                                                adminController
-                                                    .selectedCityRegion,
-                                                val!);
+                                                .fetchExecutivesByRegionRoute(
+                                               regionID,
+                                                val!,routeNo);
                                           },
                                           items: const [
                                             'Sales Executive',
@@ -372,120 +371,96 @@ class BranchNewEnquiries extends StatelessWidget {
   }
 
 
-  Widget _buildPagination(BuildContext context) {
-    return Consumer<PaginationProvider>(
-      builder: (context, paginationProvider, child) {
-        final adminController = Provider.of<AdminWebProvider>(context,listen: false);
-        final int totalItems = adminController.enquiryDocCount ?? 0;
-        final int itemsPerPage = adminController.enquiryPageSize ?? 10;
-        final int totalPages =
-        totalItems > 0 ? (totalItems / itemsPerPage).ceil() : 1;
-        final int currentPageIndex =
-            adminController.enquiryCurrentPageIndex ?? 0;
-        final int currentPageNumber = currentPageIndex + 1;
+    Widget _buildPagination(BuildContext context) {
+      return Consumer<PaginationProvider>(
+        builder: (context, paginationProvider, child) {
+          final adminController = Provider.of<AdminWebProvider>(context, listen: false);
+          final int totalItems = adminController.enquiryDocCount ?? 0;
+          final int itemsPerPage = adminController.enquiryPageSize ?? 10;
+          final int totalPages = totalItems > 0 ? (totalItems / itemsPerPage).ceil() : 1;
+          final int currentPageIndex = adminController.enquiryCurrentPageIndex ?? 0;
+          final int currentPageNumber = currentPageIndex + 1;
 
-        print(
-            'Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPageNumber');
-
-        return Container(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width - 32,
-          ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildPageButton(
-                  icon: Icons.chevron_left,
-                  onPressed: currentPageIndex > 0
-                      ? () {
-                    print(
-                        'Previous button pressed, currentPage: $currentPageNumber');
-                    adminController.fetchEnquiriesAtPageAlgolia(
-                      currentPageIndex - 1,
-                      queryText: adminController.searchController.text,
-                      fromDate: adminController.fromEnquiryDate ??
-                          DateTime.now().subtract(Duration(
-                              hours: DateTime.now().hour,
-                              minutes: DateTime.now().minute,
-                              seconds: DateTime.now().second)),
-                      toDate:
-                      adminController.toEnquiryDate ?? DateTime.now(),
-                      regionQuery: adminController.selectedCityRegion,
-                      statusQuery: 'SAVED',
-                      routeQuery: adminController.selectedRoute,
-                      addedByType: adminController.selectedEnquiryBy,
-                      salesExecutive: adminController.selectedExecutive,
-                    );
-                  }
-                      : null,
-                ),
-                ...List.generate(
-                  totalPages > 5 ? 5 : totalPages,
-                      (index) {
-                    int startPage =
-                    currentPageNumber > 3 ? currentPageNumber - 2 : 1;
-                    if (startPage + 4 > totalPages)
-                      startPage = (totalPages - 4).clamp(1, totalPages);
-                    final pageNumber = startPage + index;
-                    return _buildPageButton(
-                      text: pageNumber.toString(),
-                      isSelected: pageNumber == currentPageNumber,
-                      onPressed: () {
-                        print('Selecting page: $pageNumber');
-                        adminController.fetchEnquiriesAtPageAlgolia(
-                          pageNumber - 1,
-                          queryText: adminController.searchController.text,
-                          fromDate: adminController.fromEnquiryDate ??
-                              DateTime.now().subtract(Duration(
-                                  hours: DateTime.now().hour,
-                                  minutes: DateTime.now().minute,
-                                  seconds: DateTime.now().second)),
-                          toDate:
-                          adminController.toEnquiryDate ?? DateTime.now(),
-                          regionQuery: adminController.selectedCityRegion,
-                          statusQuery: 'SAVED',
-                          routeQuery: adminController.selectedRoute,
-                          addedByType: adminController.selectedEnquiryBy,
-                          salesExecutive: adminController.selectedExecutive,
-                        );
-                      },
-                    );
-                  },
-                ),
-                _buildPageButton(
-                  icon: Icons.chevron_right,
-                  onPressed: currentPageIndex < totalPages - 1
-                      ? () {
-                    adminController.fetchEnquiriesAtPageAlgolia(
-                      currentPageIndex + 1,
-                      queryText: adminController.searchController.text,
-                      fromDate: adminController.fromEnquiryDate ??
-                          DateTime.now().subtract(Duration(
-                              hours: DateTime.now().hour,
-                              minutes: DateTime.now().minute,
-                              seconds: DateTime.now().second)),
-                      toDate:
-                      adminController.toEnquiryDate ?? DateTime.now(),
-                      regionQuery: adminController.selectedCityRegion,
-                      statusQuery: 'SAVED',
-                      routeQuery: adminController.selectedRoute,
-                      addedByType: adminController.selectedEnquiryBy,
-                      salesExecutive: adminController.selectedExecutive,
-                    );
-                  }
-                      : null,
-                ),
-              ],
+          return Container(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width - 32,
             ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildPageButton({
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _buildPageButton(
+                    icon: Icons.chevron_left,
+                    onPressed: currentPageIndex > 0
+                        ? () {
+                      adminController.fetchSavedEnquiriesForRegionAndRoute(
+                        adminController.selectedCityRegion ?? '',
+                        adminController.selectedRoute ?? '',
+                        adminController.fromEnquiryDate ?? DateTime.now().subtract(Duration(
+                          hours: DateTime.now().hour,
+                          minutes: DateTime.now().minute,
+                          seconds: DateTime.now().second,
+                        )),
+                        adminController.toEnquiryDate ?? DateTime.now(),
+                        pageIndex: currentPageIndex - 1,
+                      );
+                    }
+                        : null,
+                  ),
+                  ...List.generate(
+                    totalPages > 5 ? 5 : totalPages,
+                        (index) {
+                      int startPage = currentPageNumber > 3 ? currentPageNumber - 2 : 1;
+                      if (startPage + 4 > totalPages)
+                        startPage = (totalPages - 4).clamp(1, totalPages);
+                      final pageNumber = startPage + index;
+                      return _buildPageButton(
+                        text: pageNumber.toString(),
+                        isSelected: pageNumber == currentPageNumber,
+                        onPressed: () {
+                          adminController.fetchSavedEnquiriesForRegionAndRoute(
+                            regionID,
+                            routeNo,
+                            adminController.fromEnquiryDate ?? DateTime.now().subtract(Duration(
+                              hours: DateTime.now().hour,
+                              minutes: DateTime.now().minute,
+                              seconds: DateTime.now().second,
+                            )),
+                            adminController.toEnquiryDate ?? DateTime.now(),
+                            pageIndex: pageNumber - 1,
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  _buildPageButton(
+                    icon: Icons.chevron_right,
+                    onPressed: currentPageIndex < totalPages - 1
+                        ? () {
+                      print((currentPageIndex + 1));
+                      print(' KJFNRJKFKRF '+adminController.selectedCityRegion+' '+adminController.selectedRoute.toString());
+                      adminController.fetchSavedEnquiriesForRegionAndRoute(
+                        adminController.selectedCityRegion ?? '',  // ← Use controller's stored value
+                        adminController.selectedRoute ?? '',
+                        adminController.fromEnquiryDate ?? DateTime.now().subtract(Duration(
+                          hours: DateTime.now().hour,
+                          minutes: DateTime.now().minute,
+                          seconds: DateTime.now().second,
+                        )),
+                        adminController.toEnquiryDate ?? DateTime.now(),
+                        pageIndex: currentPageIndex + 1,
+                      );
+                    }
+                        : null,
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    }  Widget _buildPageButton({
     String? text,
     IconData? icon,
     bool isSelected = false,

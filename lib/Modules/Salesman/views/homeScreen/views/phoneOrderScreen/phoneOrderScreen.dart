@@ -479,6 +479,7 @@ class PhoneOrderScreen extends StatelessWidget {
 
             salesmanPro.updatePhoneOrderDate(selectedDate);
 
+            print(isBranchManager.toString()+' RKFMRKFMRFR ');
             // 🟦 Case 1: Regular Sales Executive
             if (!isBranchManager) {
               final String? jobRole = prefs.getString('job_role');
