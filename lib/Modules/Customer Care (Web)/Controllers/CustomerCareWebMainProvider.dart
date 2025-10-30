@@ -835,14 +835,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Provider and log updates (optional - can be made async to speed up)
       if (isEdit) {
-        print("iiiiiiiiiiiiiiiiiiiiiiiiii  $phoneOrderId");
-        print("iiiiiiiiiiiiiiiiiiiiiiiiii  $phoneOrderId");
+
         await pendingTasksProvider.fetchInitalPendingTasks(
             "Phone Orders", context);
         // await fetchInitalActivities(selectedCategory);
       }
-      activityLogsPro
-          .fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
+      activityLogsPro.fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
 
       clearPhoneOrder();
       clearCustomerMessage();
