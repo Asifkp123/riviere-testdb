@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/datePickerHeaderSection.dart';
@@ -20,14 +21,17 @@ import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../../Admin(web)/controllers/admin_web_controller.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../New Customers/newCustomerScreen.dart';
 import '../../../Providers/branch_manager_provider.dart';
 import '../Provider/branchManager_sales_provider.dart';
 import '../Sales Executives/models/BranchExecutiveModel.dart';
 import '../Sales Executives/sales ExecutiveView_Active.dart';
 import '../Sales Men/models/BranchSalesManModel.dart';
+import 'branch_new_enquiries.dart';
 
 class RouteDetailScreenForBM extends StatelessWidget {
   String? routeId;
@@ -158,7 +162,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                   ? HorizontalGraphSection()
                   : VerticalGraphSection(),
               sizedBoxHT18,
-              _buildGridButtons(provider, constraints),
+              _buildGridButtons(provider, constraints,context),
               sizedBoxHT18,
               Text_Widget(
                   text: 'Sales Executive',  fontSize: 15,fontweight: FontWeight.w600,),
@@ -199,7 +203,6 @@ class RouteDetailScreenForBM extends StatelessWidget {
                             final regionName = person['regionName'] ?? '';
                             final jobRole = person['jobRole'] ?? '';
 
-                            log('LKRMFKRLFR $person');
 
                             // Image handling
                             final imageField = person['image'];
@@ -1223,11 +1226,15 @@ class RouteDetailScreenForBM extends StatelessWidget {
   }
 
   Widget _buildGridButtons(
-      DashboardScreenProviderForBM provider, BoxConstraints constraints) {
+      DashboardScreenProviderForBM provider, BoxConstraints constraints,BuildContext context,) {
+    BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
+        context, listen: false);
+    AdminWebProvider adwebprovider = Provider.of<AdminWebProvider>(context, listen: false);
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10),
-      child: Consumer2<BranchManagerProvider,MainProvider>(
-        builder: (context1,salesManagerPro,value,child) {
+      child: Consumer3<BranchManagerProvider,MainProvider,BranchManagerSalesProvider>(
+        builder: (context1,salesManagerPro,value,bmSalesPro,child) {
           return GridView(
             shrinkWrap: true,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -1241,12 +1248,24 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 mainAxisSpacing: 10),
             children: [
               _buildGridButton(
-                  "118",
-                  "New Customer",
-                  "assets/icons/activeCustomers.png",
-                  provider.showNewCustomerScreen),
+                bmSalesPro.branchRouteHomeDashBordMap['NEW CUSTOMER'].toString()??"",
+                "New Customer",
+                "assets/icons/activeCustomers.png",
+                    () {
+                  bmSalesProvider.clearFilterNewCustomers('ROUTE');
+                  callNext(NewCustomerScreen(from: 'ROUTE',), context);
+                },
+              ),
               _buildGridButton(
-                  "280", "Enquiries", "assets/icons/person3.png", () {}),
+                  bmSalesPro.branchRouteHomeDashBordMap['ENQUIRIES'].toString()??"", "Enquiries", "assets/icons/person3.png", () async {
+                SharedPreferences prefs = await SharedPreferences.getInstance();
+                String regionID = prefs.getString('regionId') ?? '';
+                adwebprovider.setSelectedRoute(bmSalesPro.routeNoSelected);
+                await adwebprovider.fetchSavedEnquiriesForRegionAndRoute(regionID,bmSalesPro.routeNoSelected,
+                    DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute,
+                        seconds: DateTime.now().second)),DateTime.now());
+                callNext(BranchNewEnquiries(routeNo: bmSalesPro.routeNoSelected,regionID: regionID,), context);
+              }),
               _buildGridButton("402", "Service Agreement",
                   "assets/images/notePad.png", provider.showServiceAgreementScreen),
               _buildGridButton(
@@ -1258,8 +1277,11 @@ class RouteDetailScreenForBM extends StatelessWidget {
                   DateTime day = DateTime.now();
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                  value.resetShortageToDefault();
-                  value.setRouteCategoryForMissingOrExcessAdjust("Missing");
+                  salesManagerPro.clearMissingControllers();
+                  salesManagerPro.clearExcessControllers();
+                  salesManagerPro.fetchRoutesForMissing();
+                  salesManagerPro.resetShortageToDefault();
+                  salesManagerPro.setRouteCategoryForMissingOrExcessAdjust("Missing");
                   salesManagerPro.fetchMissingProducts(firstDate,endDate,routeId??'',"All","Pending");
                   salesManagerPro.fetchMissingCounts(firstDate,endDate,routeId??'','All');
                 },

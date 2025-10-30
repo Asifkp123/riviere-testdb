@@ -424,438 +424,451 @@ class TopHeader extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           color: Colors.white,
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              SizedBox(
-                height: 40,
-                width: 210,
-                child: TextFormField(
-                  controller:carePro. activitySearchNewController,
-                  onChanged: (value) {
-                    carePro.activitySearchController.text = value;
-                  },
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.search, color: Colors.grey, size: 20),
-                    hintText: "Search Customer Name , Id",
-                    hintStyle: GoogleFonts.poppins(
-                      color: const Color(0xFF545454),
-                      fontWeight: FontWeight.w500,
-                      fontSize: width/125,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: BorderSide(color: Colors.grey.shade400),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: BorderSide(color: Colors.grey.shade400),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: const BorderSide(color: Colors.blue),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              GestureDetector(
-                onTap: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      title: const Text(" Date  "),
-                      content: SizedBox(
-                        height: 300,
-                        width: 300,
-                        child: SfDateRangePicker(
-                            selectionMode: DateRangePickerSelectionMode.range,
-                            onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                              if (args.value is PickerDateRange) {
-                                carePro.setActivityAllDate(args);
-                              }
-                            },
-                            initialSelectedRange: PickerDateRange(carePro.fromDate, carePro.toDate),
-                            maxDate: DateTime.now()
-                        ),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () {
-                            carePro.setActivityAllDateClear();
-                            finish(context);
-                          },
-                          child: const Text("Clear"),
-                        ),
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text("OK"),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-                child: Container(
-                  height: 40,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade400,width: 1),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
+              SizedBox(width: 16,),
+              Container(
+                width: width/1.5,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      const Icon(Icons.calendar_month, size: 16, color: Colors.black),
-                      const SizedBox(width: 5),
-                      Text(
-                        carePro.fromDate != null && carePro.toDate != null
-                            ? "${carePro.fromDate!.day}/${carePro.fromDate!.month}/${carePro.fromDate!.year} - ${carePro.toDate!.day}/${carePro.toDate!.month}/${carePro.toDate!.year}"
-                            : " Date ",
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: carePro.fromDate != null && carePro.toDate != null ? Colors.black : const Color(0xFF545454),
+                      SizedBox(
+                        height: 40,
+                        width: 210,
+                        child: TextFormField(
+                          controller:carePro. activitySearchNewController,
+                          onChanged: (value) {
+                            carePro.activitySearchController.text = value;
+                          },
+                          decoration: InputDecoration(
+                            prefixIcon: const Icon(Icons.search, color: Colors.grey, size: 20),
+                            hintText: "Search Customer Name , Id",
+                            hintStyle: GoogleFonts.poppins(
+                              color: const Color(0xFF545454),
+                              fontWeight: FontWeight.w500,
+                              fontSize: width/125,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30),
+                              borderSide: BorderSide(color: Colors.grey.shade400),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30),
+                              borderSide: BorderSide(color: Colors.grey.shade400),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30),
+                              borderSide: const BorderSide(color: Colors.blue),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              // Week Dropdown
-              Container(
-                width: 142,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: Colors.grey.shade400,width: 1),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Center(
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton2<dynamic>(
-                        iconStyleData: const IconStyleData(
-                          icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
-                        ),
-                        isExpanded: true,
-                        items: carePro.dateRanges.map((item) {
-                          return DropdownMenuItem(
-                            value: item,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
-                                const Divider(color: clF2F2F2, thickness: 1),
+                      const SizedBox(width: 10),
+                      GestureDetector(
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: const Text(" Date  "),
+                              content: SizedBox(
+                                height: 300,
+                                width: 300,
+                                child: SfDateRangePicker(
+                                    selectionMode: DateRangePickerSelectionMode.range,
+                                    onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                                      if (args.value is PickerDateRange) {
+                                        carePro.setActivityAllDate(args);
+                                      }
+                                    },
+                                    initialSelectedRange: PickerDateRange(carePro.fromDate, carePro.toDate),
+                                    maxDate: DateTime.now()
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () {
+                                    carePro.setActivityAllDateClear();
+                                    finish(context);
+                                  },
+                                  child: const Text("Clear"),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  child: const Text("OK"),
+                                ),
                               ],
                             ),
                           );
-                        }).toList(),
-                        value: carePro.selectedWeek ?? "Select Week",
-                        onChanged: (value) {
-                          carePro.selectCusWeekDate(value);
-                          carePro.weekClear();
-                        },
-                        buttonStyleData: ButtonStyleData(width: width / 8),
-                        dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                        menuItemStyleData: MenuItemStyleData(height: height / 12),
-                        selectedItemBuilder: (BuildContext context) {
-                          return carePro.dateRanges.map((item) {
-                            return Container(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                item,
-                                style: GoogleFonts.poppins(
-                                  color: (carePro.selectedWeek == null || carePro.selectedWeek == "Select Week") ? const Color(0xFF545454) : Colors.black,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: width / 125,
-                                ),
-                              ),
-                            );
-                          }).toList();
-                        },
-                        onMenuStateChange: (isOpen) {
-                          if (!isOpen) {}
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              sizedBoxWT10,
-              // Month Dropdown
-              Container(
-                width: width / 9.3,
-                height:40,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: Colors.grey.shade400,width: 1),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Center(
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton2<dynamic>(
-                        iconStyleData: const IconStyleData(
-                          icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
-                        ),
-                        isExpanded: true,
-                        items: [
-                          "Select Month",
-                          "January",
-                          "February",
-                          "March",
-                          "April",
-                          "May",
-                          "June",
-                          "July",
-                          "August",
-                          "September",
-                          "October",
-                          "November",
-                          "December"
-                        ].map((item) {
-                          return DropdownMenuItem(
-                            value: item,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(item, style: TextStyle(fontSize: width / 125,
-                                    color:  Colors.black
-                                )),
-                                const Divider(color: clF2F2F2, thickness: 1),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                        value: carePro.selectedActivityMonth ?? "Select Month",
-                        style: GoogleFonts.poppins(
-                            color: (carePro.selectedActivityMonth == null || carePro.selectedActivityMonth == "Select Month") ? const Color(0xFF545454) : Colors.black
-                        ),
-                        onChanged: (value) {
-                          carePro.selectMonth(value);
-                          carePro.monthClear();
-                        },
-                        buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
-                        dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                        menuItemStyleData: const MenuItemStyleData(),
-                        selectedItemBuilder: (BuildContext context) {
-                          return [
-                            "Select Month",
-                            "January",
-                            "February",
-                            "March",
-                            "April",
-                            "May",
-                            "June",
-                            "July",
-                            "August",
-                            "September",
-                            "October",
-                            "November",
-                            "December"
-                          ].map((item) {
-                            return Container(
-                              height: height / 18,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                item,
-                                style: GoogleFonts.poppins(
-                                  color: (carePro.selectedActivityMonth == null || carePro.selectedActivityMonth == "Select Month") ? const Color(0xFF545454) : Colors.black,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: width / 125,
-                                ),
-                              ),
-                            );
-                          }).toList();
-                        },
-                        onMenuStateChange: (isOpen) {
-                          if (!isOpen) {}
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-
-                      // sizedBoxWT5,
-                      buildDropdownField(
-                        'Select region',
-                        carePro.activityRegionList.map((e) => e.regionName).toList(),
-                        carePro.selectedActivityRegion,
-                            (value) {
-                          carePro.selectedActivityRegionn = value;
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            carePro.fetchRoutesByRegion(value!);
-                          });
-                          print("Selected status: $value");
-                        },
-                        width / 9.3,
-                        height / 17,
-                        width / 125,
-                        16,
-                      ),
-                      sizedBoxWT5,
-                      buildDropdownField(
-                        ' Route',
-                        carePro.routeList,
-                        carePro.selectedActivityRoute,
-                            (value) {
-                          carePro.selectedActivityRoutee = value;
-
-
-
-                        },
-                        100,
-                        height / 17,
-                        width / 125,
-                        16,
-                      ),
-
-                      const SizedBox(width: 10),
-
-                      // carePro. tabOptions[ carePro. selectedTabIndex]['label']=="Phone Orders"?
-                      carePro.selectedCategory == "Phone Orders" ?
-                      buildProductDropdownField(
-                        'Products',
-                        carePro.allProductNames, // List of categories
-                        carePro.selectedProductName, // ValueNotifier for selected category
-                            (value) {
-                          carePro.selectedProductName.value = value; // Update selected category
-                        },
-                        110, // Width
-                        40, // Height
-                        width / 125, // Font size
-                        16, // Icon size
-                      ):const SizedBox(),
-
-                      // carePro.tabOptions[ carePro. selectedTabIndex]['label']=="Tickets Raised"?
-          carePro.selectedCategory =="Tickets Raised"?
-                      // Call the widget
-                      buildComplaintTypeDropdownField(
-                        'Complaint',
-                        carePro.complaintTypes, // List of ComplaintType objects
-                        carePro.selectedComplaintType, // ValueNotifier for selected complaint type
-                            (value) {
-                          carePro.selectedComplaintType.value = value; // Update selected complaint type
-                        },
-                        110, // Width
-                        40, // Height
-                        width / 125,
-                        16, // Icon size
-                      ):const SizedBox(),
-                      
-                      const SizedBox(width: 10),
-                      
-                      // Channel Filter
-                      buildDropdownFieldService(
-                        label: 'Channel',
-                        items: const ['Channel', 'Call', 'WhatsApp', 'Mail', 'App', 'Other'],
-                        selectedValueNotifier: ValueNotifier<String>(
-                          carePro.selectedChannelFilter ?? 'Channel',
-                        ),
-                        onChanged: (String? value) {
-                          carePro.setChannelFilter(value == 'Channel' ? null : value);
-                        },
-                        width: 120,
-                        height: 40,
-                        fontSize: width / 125,
-                        iconSize: 16,
-                      ),
-                      
-                      const SizedBox(width: 10),
-                      
-                      // Agent Filter
-                      buildDropdownFieldService(
-                        label: 'Agent',
-                        items: ['Agent'] + carePro.agentsList.map((agent) => agent.agentName).toList(),
-                        selectedValueNotifier: ValueNotifier<String>(
-                          carePro.selectedAgentFilter ?? 'Agent',
-                        ),
-                        onChanged: (String? value) {
-                          carePro.setAgentFilter(value == 'Agent' ? null : value);
-                        },
-                        width: 140,
-                        height: 40,
-                        fontSize: width / 125,
-                        iconSize: 16,
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      sizedBoxWT10,
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        ),
-                        onPressed: () {
-                          carePro.fetchInitalActivitySearch(carePro.selectedCategory);
                         },
                         child: Container(
-                          width: 80,
                           height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                           decoration: BoxDecoration(
-                            color: carePro.isActivityFilterActive?blue3F9D:Colors.grey,
-                            borderRadius: BorderRadius.circular(28),
-                            // boxShadow: [
-                            //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                            //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                            // ],
+                            border: Border.all(color: Colors.grey.shade400,width: 1),
+                            borderRadius: BorderRadius.circular(30),
                           ),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              // const Icon(Icons.search, color: whiteFFFF,size: 15, ),
-                              // sizedBoxWT5,
-                              Text_Widget(text: "Apply", fontSize: width / 118, fontweight: wt500, color: Colors.white),
+                              const Icon(Icons.calendar_month, size: 16, color: Colors.black),
+                              const SizedBox(width: 5),
+                              Text(
+                                carePro.fromDate != null && carePro.toDate != null
+                                    ? "${carePro.fromDate!.day}/${carePro.fromDate!.month}/${carePro.fromDate!.year} - ${carePro.toDate!.day}/${carePro.toDate!.month}/${carePro.toDate!.year}"
+                                    : " Date ",
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: carePro.fromDate != null && carePro.toDate != null ? Colors.black : const Color(0xFF545454),
+                                ),
+                              ),
                             ],
                           ),
                         ),
                       ),
-                      sizedBoxWT10,
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                            elevation: 0,
-                            padding: EdgeInsets.zero,
-                            // shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                            shape: const CircleBorder()
+                      const SizedBox(width: 10),
+                      // Week Dropdown
+                      Container(
+                        width: 142,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(color: Colors.grey.shade400,width: 1),
                         ),
-                        onPressed: () {
-
-
-                          carePro.clearActivityController();
-
-                          carePro.resetAndFetchActivities(carePro.selectedCategory);
-                        },
-                        child: Container(
-                          width:50,
-                          height: 40,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: blue3F9D,
-                            // boxShadow: [
-                            //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                            //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                            // ],
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Center(
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton2<dynamic>(
+                                iconStyleData: const IconStyleData(
+                                  icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
+                                ),
+                                isExpanded: true,
+                                items: carePro.dateRanges.map((item) {
+                                  return DropdownMenuItem(
+                                    value: item,
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
+                                        const Divider(color: clF2F2F2, thickness: 1),
+                                      ],
+                                    ),
+                                  );
+                                }).toList(),
+                                value: carePro.selectedWeek ?? "Select Week",
+                                onChanged: (value) {
+                                  carePro.selectCusWeekDate(value);
+                                  carePro.weekClear();
+                                },
+                                buttonStyleData: ButtonStyleData(width: width / 8),
+                                dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                                menuItemStyleData: MenuItemStyleData(height: height / 12),
+                                selectedItemBuilder: (BuildContext context) {
+                                  return carePro.dateRanges.map((item) {
+                                    return Container(
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        item,
+                                        style: GoogleFonts.poppins(
+                                          color: (carePro.selectedWeek == null || carePro.selectedWeek == "Select Week") ? const Color(0xFF545454) : Colors.black,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: width / 125,
+                                        ),
+                                      ),
+                                    );
+                                  }).toList();
+                                },
+                                onMenuStateChange: (isOpen) {
+                                  if (!isOpen) {}
+                                },
+                              ),
+                            ),
                           ),
-                          child: Icon(Icons.replay, color: whiteFFFF, size: width / 60),
                         ),
                       ),
+                      sizedBoxWT10,
+                      // Month Dropdown
+                      Container(
+                        width: width / 9.3,
+                        height:40,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(color: Colors.grey.shade400,width: 1),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Center(
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton2<dynamic>(
+                                iconStyleData: const IconStyleData(
+                                  icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
+                                ),
+                                isExpanded: true,
+                                items: [
+                                  "Select Month",
+                                  "January",
+                                  "February",
+                                  "March",
+                                  "April",
+                                  "May",
+                                  "June",
+                                  "July",
+                                  "August",
+                                  "September",
+                                  "October",
+                                  "November",
+                                  "December"
+                                ].map((item) {
+                                  return DropdownMenuItem(
+                                    value: item,
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(item, style: TextStyle(fontSize: width / 125,
+                                            color:  Colors.black
+                                        )),
+                                        const Divider(color: clF2F2F2, thickness: 1),
+                                      ],
+                                    ),
+                                  );
+                                }).toList(),
+                                value: carePro.selectedActivityMonth ?? "Select Month",
+                                style: GoogleFonts.poppins(
+                                    color: (carePro.selectedActivityMonth == null || carePro.selectedActivityMonth == "Select Month") ? const Color(0xFF545454) : Colors.black
+                                ),
+                                onChanged: (value) {
+                                  carePro.selectMonth(value);
+                                  carePro.monthClear();
+                                },
+                                buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
+                                dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                                menuItemStyleData: const MenuItemStyleData(),
+                                selectedItemBuilder: (BuildContext context) {
+                                  return [
+                                    "Select Month",
+                                    "January",
+                                    "February",
+                                    "March",
+                                    "April",
+                                    "May",
+                                    "June",
+                                    "July",
+                                    "August",
+                                    "September",
+                                    "October",
+                                    "November",
+                                    "December"
+                                  ].map((item) {
+                                    return Container(
+                                      height: height / 18,
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        item,
+                                        style: GoogleFonts.poppins(
+                                          color: (carePro.selectedActivityMonth == null || carePro.selectedActivityMonth == "Select Month") ? const Color(0xFF545454) : Colors.black,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: width / 125,
+                                        ),
+                                      ),
+                                    );
+                                  }).toList();
+                                },
+                                onMenuStateChange: (isOpen) {
+                                  if (!isOpen) {}
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+
+                              // sizedBoxWT5,
+                              buildDropdownField(
+                                'Select region',
+                                carePro.activityRegionList.map((e) => e.regionName).toList(),
+                                carePro.selectedActivityRegion,
+                                    (value) {
+                                  carePro.selectedActivityRegionn = value;
+                                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                                    carePro.fetchRoutesByRegion(value!);
+                                  });
+                                  print("Selected status: $value");
+                                },
+                                width / 9.3,
+                                height / 17,
+                                width / 125,
+                                16,
+                              ),
+                              sizedBoxWT5,
+                              buildDropdownField(
+                                ' Route',
+                                carePro.routeList,
+                                carePro.selectedActivityRoute,
+                                    (value) {
+                                  carePro.selectedActivityRoutee = value;
+
+
+
+                                },
+                                100,
+                                height / 17,
+                                width / 125,
+                                16,
+                              ),
+
+                              const SizedBox(width: 10),
+
+                              // carePro. tabOptions[ carePro. selectedTabIndex]['label']=="Phone Orders"?
+                              carePro.selectedCategory == "Phone Orders" ?
+                              buildProductDropdownField(
+                                'Products',
+                                carePro.allProductNames, // List of categories
+                                carePro.selectedProductName, // ValueNotifier for selected category
+                                    (value) {
+                                  carePro.selectedProductName.value = value; // Update selected category
+                                },
+                                110, // Width
+                                40, // Height
+                                width / 125, // Font size
+                                16, // Icon size
+                              ):const SizedBox(),
+
+                              // carePro.tabOptions[ carePro. selectedTabIndex]['label']=="Tickets Raised"?
+                  carePro.selectedCategory =="Tickets Raised"?
+                              // Call the widget
+                              buildComplaintTypeDropdownField(
+                                'Complaint',
+                                carePro.complaintTypes, // List of ComplaintType objects
+                                carePro.selectedComplaintType, // ValueNotifier for selected complaint type
+                                    (value) {
+                                  carePro.selectedComplaintType.value = value; // Update selected complaint type
+                                },
+                                110, // Width
+                                40, // Height
+                                width / 125,
+                                16, // Icon size
+                              ):const SizedBox(),
+
+                              const SizedBox(width: 10),
+
+                              // Channel Filter
+                              buildDropdownFieldService(
+                                label: 'Channel',
+                                items: const ['Channel', 'Call', 'WhatsApp', 'Mail', 'App', 'Other'],
+                                selectedValueNotifier: ValueNotifier<String>(
+                                  carePro.selectedChannelFilter ?? 'Channel',
+                                ),
+                                onChanged: (String? value) {
+                                  carePro.setChannelFilter(value == 'Channel' ? null : value);
+                                },
+                                width: 120,
+                                height: 40,
+                                fontSize: width / 125,
+                                iconSize: 16,
+                              ),
+
+                              const SizedBox(width: 10),
+
+                              // Agent Filter
+                              buildDropdownFieldService(
+                                label: 'Agent',
+                                items: ['Agent'] + carePro.agentsList.map((agent) => agent.agentName).toList(),
+                                selectedValueNotifier: ValueNotifier<String>(
+                                  carePro.selectedAgentFilter ?? 'Agent',
+                                ),
+                                onChanged: (String? value) {
+                                  carePro.setAgentFilter(value == 'Agent' ? null : value);
+                                },
+                                width: 140,
+                                height: 40,
+                                fontSize: width / 125,
+                                iconSize: 16,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+
                     ],
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  sizedBoxWT10,
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                    onPressed: () {
+                      carePro.fetchInitalActivitySearch(carePro.selectedCategory);
+                    },
+                    child: Container(
+                      width: 80,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: carePro.isActivityFilterActive?blue3F9D:Colors.grey,
+                        borderRadius: BorderRadius.circular(28),
+                        // boxShadow: [
+                        //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                        //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                        // ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // const Icon(Icons.search, color: whiteFFFF,size: 15, ),
+                          // sizedBoxWT5,
+                          Text_Widget(text: "Apply", fontSize: width / 118, fontweight: wt500, color: Colors.white),
+                        ],
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT10,
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                        elevation: 0,
+                        padding: EdgeInsets.zero,
+                        // shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                        shape: const CircleBorder()
+                    ),
+                    onPressed: () {
+
+
+                      carePro.clearActivityController();
+
+                      carePro.resetAndFetchActivities(carePro.selectedCategory);
+                    },
+                    child: Container(
+                      width:50,
+                      height: 40,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: blue3F9D,
+                        // boxShadow: [
+                        //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                        //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                        // ],
+                      ),
+                      child: Icon(Icons.replay, color: whiteFFFF, size: width / 60),
+                    ),
                   ),
                 ],
               ),
-
+              SizedBox(width: 16,),
             ],
           ),
         );

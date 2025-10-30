@@ -2016,7 +2016,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             isNumeric: true,
                                             isRequired: true);
                                       }),
-                                  const SizedBox(height: 14),
+                                  const SizedBox(height: 20),
+                                  buildDeliveryDayDropdown(
+                                    context, _customerFormData.serviceDayController,),
                                   // Consumer<CustomerCareWebMainProvider>(
                                   //     builder: (context12,provider,child) {
                                   //       return   LocationTextfield_Widget(
@@ -2368,8 +2370,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                       ],
                     ),
 
-                                  buildDeliveryDayDropdown(
-                                    context, _customerFormData.serviceDayController,),
+
 
 
                                 ],
@@ -4138,10 +4139,7 @@ Map<String, dynamic> validateForm(
       customerType == "Corporate" ||
       customerType == "CORPORATE";
   if (isCorporate) {
-    if (log.companyNameController.text.trim().isEmpty) {
-      validationResult['isValid'] = false;
-      validationResult['errors']['companyName'] = 'Company name is required';
-    }
+
     if (log.authorityNameController.text.trim().isEmpty) {
       validationResult['isValid'] = false;
       validationResult['errors']['authorityName'] = 'Authority name is required';
@@ -4443,7 +4441,7 @@ Widget buildDeliveryDayDropdown(
   return Consumer<CustomerCareWebMainProvider>(
     builder: (context,provider, child) {
       return
-        provider.selectedIndex ==1?
+
         SizedBox(
         width: double.infinity,
         child: Padding(
@@ -4571,7 +4569,7 @@ Widget buildDeliveryDayDropdown(
             ],
           ),
         ),
-      ): const SizedBox();
+      );
     }
   );
 }
