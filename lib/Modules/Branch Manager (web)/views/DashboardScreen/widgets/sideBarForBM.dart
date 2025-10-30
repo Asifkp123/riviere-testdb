@@ -104,13 +104,13 @@ class _SidebarForBMState extends State<SidebarForBM> {
                 },
                 title: 'Dashboard',
               ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 1,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(1);
-                },
-                title: 'Reports',
-              ),
+              // SideBarItemForBM(
+              //   selected: sidebarProvider.selectedIndex == 1,
+              //   onTap: () {
+              //     sidebarProvider.setSelectedIndex(1);
+              //   },
+              //   title: 'Reports',
+              // ),
             ],
           ),
           ExpansionTile(
