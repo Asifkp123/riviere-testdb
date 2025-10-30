@@ -4786,6 +4786,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final response = await _executeAlgoliaSearch(searchParams);
       final hits = response.results.first['hits'] as List<dynamic>;
 
+      // print(hits);
+      // print("djnckjdnkjndsjkc");
+      // final hasResults = hits.isNotEmpty;
+      // print('✅ Search Result Found: $hasResults (${hits.length} hits)');
+      //
+      // if (!hasResults) {
+      //   print('⚠️ No matching records found for query: $searchParams');
+      // }
+      //
+      // print('ALGOLIA RAW RESPONSE: $response');
       _logSearch('Primary search completed', 'INFO', {
         'hitsCount': hits.length,
         'hasFilters': true,
@@ -4909,7 +4919,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }) {
     return {
       'CUSTOMER_NAME': nameQuery,
-      'EMAIL_ID_LOWERCASE': emailQuery,
+      'EMAIL_ID': emailQuery,
       'CUSTOMER_PHONE': phoneQuery,
       'STREET_NAME': streetQuery,
       'BUILDING_NAME': buildingQuery,
@@ -9135,12 +9145,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String formattedDate = "-";
         if (map["DATE"] != null) {
           if (map["DATE"] is Timestamp) {
-            formattedDate = DateFormat('dd-MM-yyyy')
+            formattedDate = DateFormat('dd-MMMM-yyyy')
                 .format((map["DATE"] as Timestamp).toDate());
           } else if (map["DATE"] is String) {
             try {
               DateTime parsedDate = DateTime.parse(map["DATE"]);
-              formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+              formattedDate = DateFormat('dd-MMMM-yyyy').format(parsedDate);
             } catch (e) {
               formattedDate = map["DATE"]; // Fallback if parsing fails
             }

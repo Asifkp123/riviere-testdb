@@ -8,10 +8,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'Widgets/normalList Widgets.dart';
 
 Widget normalViewList(BuildContext context, BranchProvider branchValue) {
   final provider = Provider.of<DashboardScreenProviderForBM>(context);
+  final managerProvider = Provider.of<SalesManagerMainProvider>(context);
   BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
       context, listen: false);
   var height = MediaQuery.of(context).size.height;
@@ -38,10 +40,15 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue) {
 
           return InkWell(
             onTap: () async {
-              print("routeid.............."+route.id);
-              provider.showRouteDetailScreenForSales(route.id);
               SharedPreferences prefs = await SharedPreferences.getInstance();
               String regionID = prefs.getString('regionId') ?? '';
+              DateTime day = DateTime.now();
+              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+              print("routeid.............."+route.id);
+              provider.showRouteDetailScreenForSales(route.id,regionID);
+              managerProvider.fetchTodayDeliveriesCount(regionID,route.routeNo, firstDate, endDate);
+
               adminProvider.fetchStaffData(
                 regionID,
                 route.routeNo,

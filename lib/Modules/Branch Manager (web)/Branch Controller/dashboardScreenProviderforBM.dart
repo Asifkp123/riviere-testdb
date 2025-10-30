@@ -206,6 +206,18 @@ class DashboardScreenProviderForBM with ChangeNotifier {
   bool? showSplitAccount;
   bool? showRouteWiseStorageStatus;
 
+  bool showTodaysSalesOverview = false;
+  String? regionId;
+  void showTodaysSalesOverviewScreen(String regionIdPass) {
+    showTodaysSalesOverview = true;
+    regionId = regionIdPass;
+    notifyListeners();
+  }
+  void hideTodaysSalesOverviewScreen() {
+    showTodaysSalesOverview = false;
+    notifyListeners();
+  }
+
   void showRouteWiseStorageStatusScreen() {
     showRouteWiseStorageStatus = true;
     print("staus..............."+showRouteWiseStorageStatus.toString());
@@ -331,6 +343,10 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 
   void showMissingAdjustmentScreen() {
     showMissingAdjustment = true;
+    notifyListeners();
+  }
+  void backMissing() {
+    showMissingAdjustment = false;
     notifyListeners();
   }
 
@@ -516,9 +532,11 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 
   bool? showRouteDetailForSales;
   String? selectedRouteId;
-  void showRouteDetailScreenForSales(String routeId) {
+  String? selectedRegionId;
+  void showRouteDetailScreenForSales(String routeId,String regionId) {
     showRouteDetailForSales = true;
     selectedRouteId = routeId;
+    selectedRouteId = regionId;
     notifyListeners();
   }
 
