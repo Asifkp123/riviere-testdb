@@ -314,7 +314,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                                 task.calledStatus,
                                                                 task.id,
                                                                 task.callType,
-                                                                context
+                                                                context,
+                                                              task
                                                             ),
                                                           ),
                                                         ],

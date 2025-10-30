@@ -2608,6 +2608,9 @@ selectedRouteForVacationCustomer(String route){
   late StaffDetailsClass driverItem;
   setSelectedDriverDetails(StaffDetailsClass item){
     driverItem=item;
+    if (driverItem != null) {
+      print('${driverItem!.staffName} KRFMRLFRF');
+    }
     notifyListeners();
   }
   void searchDriver(String query) {

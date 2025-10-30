@@ -1382,7 +1382,7 @@ class StatusSummaryBar extends StatelessWidget {
       case 'Cancelled Orders':
         return {
           'total': provider.cancelledOrders_TotalCount,
-          'completed': 0, // No completed status for cancelled orders
+          'completed': provider.cancelledOrders_CompletedCount,
           'attending': provider.cancelledOrders_AttendingCount,
           'pending': provider.cancelledOrders_PendingCount,
         };
@@ -1390,7 +1390,7 @@ class StatusSummaryBar extends StatelessWidget {
       case 'Rescheduled Orders':
         return {
           'total': provider.rescheduledOrders_TotalCount,
-          'completed': 0, // No completed status for rescheduled orders
+          'completed': provider.rescheduledOrders_CompletedCount,
           'attending': provider.rescheduledOrders_AttendingCount,
           'pending': provider.rescheduledOrders_PendingCount,
         };
@@ -1818,7 +1818,7 @@ class TasksListPanel extends StatelessWidget {
                                 onTap: () {
                                   print("Status button tapped for task: ${task.id}, status: ${task.calledStatus}, callType: ${task.callType}");
                                 },
-                                child: taskProvider.buildStatusChangeDialog(task.calledStatus, task.id, task.callType, context),
+                                child: taskProvider.buildStatusChangeDialog(task.calledStatus, task.id, task.callType, context,task),
                               ),
                               const SizedBox(width: 12),
 

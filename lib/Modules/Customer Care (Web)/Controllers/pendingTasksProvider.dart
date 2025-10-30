@@ -4768,11 +4768,13 @@ finish(context);
   ///Pending task cancelled orders counts
   int cancelledOrders_PendingCount = 0;
   int cancelledOrders_AttendingCount = 0;
+  int cancelledOrders_CompletedCount = 0;
   int cancelledOrders_TotalCount = 0;
 
   ///Pending task rescheduled orders counts
   int rescheduledOrders_PendingCount = 0;
   int rescheduledOrders_AttendingCount = 0;
+  int rescheduledOrders_CompletedCount = 0;
   int rescheduledOrders_TotalCount = 0;
 
   final assignTypes = [
@@ -5076,6 +5078,7 @@ print("serviceRequest_AttendingCount");
   Future<void> fetchCancelledOrdersStatusCounts() async {
     cancelledOrders_PendingCount = 0;
     cancelledOrders_AttendingCount = 0;
+    cancelledOrders_CompletedCount = 0;
     cancelledOrders_TotalCount = 0;
 
     final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
@@ -5099,13 +5102,21 @@ print("serviceRequest_AttendingCount");
           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
           .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
           .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
+          .where("CALLED_STATUS", isEqualTo: 'Completed')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
+          .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
           .count()
           .get(),
     ]);
 
     cancelledOrders_PendingCount = results[0].count ?? 0;
     cancelledOrders_AttendingCount = results[1].count ?? 0;
-    cancelledOrders_TotalCount = results[2].count ?? 0;
+    cancelledOrders_CompletedCount = results[2].count ?? 0;
+    cancelledOrders_TotalCount = results[3].count ?? 0;
 
     notifyListeners();
   }
@@ -5113,6 +5124,7 @@ print("serviceRequest_AttendingCount");
   Future<void> fetchRescheduledOrdersStatusCounts() async {
     rescheduledOrders_PendingCount = 0;
     rescheduledOrders_AttendingCount = 0;
+    rescheduledOrders_CompletedCount = 0;
     rescheduledOrders_TotalCount = 0;
 
     final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
@@ -5136,13 +5148,21 @@ print("serviceRequest_AttendingCount");
           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
           .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
           .where("RESCHEDULED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
+          .where("CALLED_STATUS", isEqualTo: 'Completed')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+          .where("RESCHEDULED_BY_DESIGNATION", isNotEqualTo: "Customer Care")
           .count()
           .get(),
     ]);
 
     rescheduledOrders_PendingCount = results[0].count ?? 0;
     rescheduledOrders_AttendingCount = results[1].count ?? 0;
-    rescheduledOrders_TotalCount = results[2].count ?? 0;
+    rescheduledOrders_CompletedCount = results[2].count ?? 0;
+    rescheduledOrders_TotalCount = results[3].count ?? 0;
 
     notifyListeners();
   }
