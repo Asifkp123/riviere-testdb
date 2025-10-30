@@ -18,8 +18,8 @@ import 'controller/salesExecutiveProvider.dart';
 import 'customerDetails_Screen.dart';
 
 class CustomerReferral_Screen extends StatelessWidget {
-  String userId,region,regionId;
-  CustomerReferral_Screen({super.key,required this.userId,required this.region,required this.regionId});
+  String userId,region,regionId,fromWhere;
+  CustomerReferral_Screen({super.key,required this.userId,required this.region,required this.regionId,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -125,7 +125,7 @@ class CustomerReferral_Screen extends StatelessWidget {
                             salesExPro.clearPickUpControllers();
                             salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
                               if (customerDetailsModel != null) {
-                                callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
+                                callNext(CustomerDetailsScreen(data: customerDetailsModel,fromWhere: fromWhere,), context);
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(content: Text('Customer details not found'))

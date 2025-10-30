@@ -216,7 +216,7 @@ class _SalesdetailscontainerWidgetState
                   sizedBoxHT10,
                   InkWell(
                     onTap: () {
-                     callNext(CustomerDetailsScreen(), context);
+                     callNext(CustomerDetailsScreen(fromWhere: '',), context);
                     },
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 300),

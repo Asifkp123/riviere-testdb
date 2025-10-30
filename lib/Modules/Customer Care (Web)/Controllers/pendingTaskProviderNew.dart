@@ -537,11 +537,12 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
       print(newStatus);
       print("newStatusnewStatus");
+      print("newStatusnewStatus11212121212");
       // Then update server in background
-      await _updateServerStatus(docId, newStatus, callType, pendingTasksProvider, context);
+      await _updateServerStatus(docId, newStatus, callType, pendingTasksProvider, context, task);
       
       // Refresh counts in background without showing loading
-      _refreshCountsInBackground(pendingTasksProvider, callType);
+      _refreshCountsInBackground(pendingTasksProvider, callType, task);
       
     } catch (e) {
       print("Error changing status: $e");
@@ -598,19 +599,30 @@ class PendingTaskProviderNew extends ChangeNotifier {
       task.calledTime = "";
       // task.attentingDate = "";
       // task.attentingTime = "";
-    } else if (newStatus == "Completed" && 
-               callType.toUpperCase() != 'PHONEORDER' && 
-               callType.toUpperCase() != 'SHIFT_LOCATION' && 
-               callType.toUpperCase() != 'PRODUCT RETURN' &&
-               callType.toUpperCase() != 'OTHERCALL' &&
-               callType.toUpperCase() != 'NEW_CUSTOMER' &&
-               callType.toUpperCase() != 'SERVICE_REQUEST' &&
-               callType.toUpperCase() != 'NEW_CONNECTION') {
-      // Only allow Completed status for TICKET and CALL_BACK
-      task.calledStatus = "Completed";
-      task.calledBy = userName;
-      task.calledDate = dateFormatter.format(now);
-      task.calledTime = timeFormatter.format(now);
+    } else if (newStatus == "Completed") {
+      // Check if Phone Order is Rescheduled or Cancelled - allow Completed
+      bool isPhoneOrderRescheduledOrCancelled = 
+          callType.toUpperCase() == 'PHONEORDER' && 
+          (task.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
+           task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
+      
+      // Check if it's a restricted call type that shouldn't allow Completed
+      bool isRestrictedCallType = 
+          (callType.toUpperCase() == 'PHONEORDER' && !isPhoneOrderRescheduledOrCancelled) ||
+          callType.toUpperCase() == 'SHIFT_LOCATION' || 
+          callType.toUpperCase() == 'PRODUCT RETURN' ||
+          callType.toUpperCase() == 'NEW_CUSTOMER' ||
+          callType.toUpperCase() == 'SERVICE_REQUEST' ||
+          callType.toUpperCase() == 'NEW_CONNECTION' ||
+          callType.toUpperCase() == 'OTHERCALL';
+      
+      // Only apply Completed status if not restricted
+      if (!isRestrictedCallType) {
+        task.calledStatus = "Completed";
+        task.calledBy = userName;
+        task.calledDate = dateFormatter.format(now);
+        task.calledTime = timeFormatter.format(now);
+      }
     }
     
     // Notify listeners to update UI immediately
@@ -620,7 +632,18 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
   // Update server status in background
   Future<void> _updateServerStatus(String docId, String newStatus, String callType, 
-      PendingTasksProvider pendingTasksProvider, BuildContext context) async {
+      PendingTasksProvider pendingTasksProvider, BuildContext context, ActivityModel activity) async {
+    print(callType.toUpperCase());
+    print("callType.toUpperCase()11111");
+    
+    // Check if Phone Order is Rescheduled or Cancelled - use different API
+    if (callType.toUpperCase() == 'PHONEORDER' && 
+        (activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
+         activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED')) {
+      print("Phone order with special status: ${activity.phoneOrderDeliveryStatus}");
+      await pendingTasksProvider.changeCallingStatusCancelledOrder(newStatus, docId);
+      return;
+    }
     
     switch (callType.toUpperCase()) {
       case 'TICKET':
@@ -671,9 +694,23 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   // Refresh counts in background without showing loading
-  void _refreshCountsInBackground(PendingTasksProvider pendingTasksProvider, String callType) {
-    Future.microtask(() async {
+  void _refreshCountsInBackground(PendingTasksProvider pendingTasksProvider, String callType, ActivityModel activity) {
+    // Add a small delay to ensure server update completes first
+    Future.delayed(const Duration(milliseconds: 500), () async {
       try {
+        // Check if Phone Order is Rescheduled or Cancelled - fetch special counts
+        if (callType.toUpperCase() == 'PHONEORDER' && 
+            activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED') {
+          await pendingTasksProvider.fetchRescheduledOrdersStatusCounts();
+          return;
+        }
+        
+        if (callType.toUpperCase() == 'PHONEORDER' && 
+            activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED') {
+          await pendingTasksProvider.fetchCancelledOrdersStatusCounts();
+          return;
+        }
+        
         switch (callType.toUpperCase()) {
           case 'PHONEORDER':
             await pendingTasksProvider.fetchAllPendingTaskPhoneOrderCount();
@@ -720,7 +757,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   // Build status change dialog
-  Widget buildStatusChangeDialog(String currentStatus, String docId, String callType, BuildContext context) {
+  Widget buildStatusChangeDialog(String currentStatus, String docId, String callType, BuildContext context,ActivityModel activity) {
     print("buildStatusChangeDialog called with: status=$currentStatus, docId=$docId, callType=$callType");
     return PopupMenuButton<String>(
       onSelected: (newStatus) async {
@@ -732,13 +769,23 @@ class PendingTaskProviderNew extends ChangeNotifier {
       itemBuilder: (context) {
         List<PopupMenuEntry<String>> items = [];
         
-        // Separate Phone Orders, Location Shifted, Product Return, Service Request, New Customer from OTHERCALL
-        if (callType.toUpperCase() == 'PHONEORDER' || 
+        // Check if Phone Order is Rescheduled or Cancelled - show Completed option
+        bool isPhoneOrderRescheduledOrCancelled = 
+            callType.toUpperCase() == 'PHONEORDER' && 
+            (activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
+             activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
+        
+        // Check if it's a regular Phone Order or special call types - no Completed option
+        bool isRestrictedCallType = 
+            (callType.toUpperCase() == 'PHONEORDER' && !isPhoneOrderRescheduledOrCancelled) ||
             callType.toUpperCase() == 'SHIFT_LOCATION' || 
             callType.toUpperCase() == 'PRODUCT RETURN' ||
             callType.toUpperCase() == 'NEW_CUSTOMER' ||
             callType.toUpperCase() == 'SERVICE_REQUEST' ||
-            callType.toUpperCase() == 'NEW_CONNECTION') {
+            callType.toUpperCase() == 'NEW_CONNECTION';
+        
+        if (isRestrictedCallType) {
+          // Show only Pending and Attending (no Completed)
           if (currentStatus.toLowerCase() != 'pending') {
             items.add(
               PopupMenuItem(
@@ -768,8 +815,10 @@ class PendingTaskProviderNew extends ChangeNotifier {
               ),
             );
           }
-        } else {
-          // For TICKET, OTHERCALL, and other call types, show all three options including Completed
+        }
+        else {
+          // For TICKET, OTHERCALL, Rescheduled/Cancelled Phone Orders, and other call types
+          // Show all three options including Completed
           if (currentStatus.toLowerCase() != 'pending') {
             items.add(
               PopupMenuItem(
@@ -1051,6 +1100,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
   // New Customer edit flow - using CustomerFormScreen
   void _handleNewCustomerEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
     // Fetch data for editing the customer
+    provider.getCoupenProducts(activity.customerRegion);
+
     await provider.fetchDataForEdit(context, activity.id);
 
     // Print debug information
@@ -1118,10 +1169,11 @@ class PendingTaskProviderNew extends ChangeNotifier {
   // New Connection edit flow - using CustomerFormScreen
   void _handleNewConnectionEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
     // Fetch data for editing the new connection
-    provider.fetchDataForEdit(context, activity.id);
-
+    provider.fetchDataForEdit(context, activity.customerId);
+provider.getCoupenProducts(activity.customerRegion);
     // Print debug information
     print(activity.id + "trestttttttttt");
+    print(activity.customerRegion + "eeeeeeeeeeeeee");
 
     // Fetch bottle price calculation
     provider.fetchBottlePriceCalculation(provider.bottlePriceController.text);

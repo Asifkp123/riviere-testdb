@@ -134,8 +134,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     final fmPro=  Provider.of<FinanaceManagerMainProvider>(context, listen: false);
     // final branchController = Provider.of<BranchProvider>(context);
     int index = sidebarProvider.selectedIndex;
-    print(sidebarProvider.selectedIndex.toString()+' FRKFJRF ');
-    print("sjjjjjjjjjjj $index");
+
     switch (index) {
       case 0:
         break;
@@ -316,6 +315,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return MissingAdjustmentAndExcessTabBar(routeId: sidebarProvider.selectedRouteId??'',);
           return sections[0];
         case 2:
+          if (sidebarProvider.showDriverActive == true)
+            return DriverViewActive();
           if (sidebarProvider.showSalesmanActive == true)
             return SalesMenviewActive();
           if (sidebarProvider.showSalesExecutiveActive == true)

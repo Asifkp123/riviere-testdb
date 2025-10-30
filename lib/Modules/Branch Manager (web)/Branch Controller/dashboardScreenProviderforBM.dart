@@ -42,6 +42,34 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 
   bool get isHomeToggleExpanded => _isHomeToggleExpanded;
 
+  bool _isAccountsToggleExpanded = false;
+
+  bool get isAccountsToggleExpanded => _isAccountsToggleExpanded;
+
+  void accountsToggleExpansion() {
+    _isAccountsToggleExpanded = !_isAccountsToggleExpanded;
+    notifyListeners();
+  }
+
+  bool _isStoreToggleExpanded = false;
+
+  bool get isStoreToggleExpanded => _isStoreToggleExpanded;
+
+  void storeToggleExpansion() {
+    _isStoreToggleExpanded = !_isStoreToggleExpanded;
+    notifyListeners();
+  }
+
+  void toggleSection(String section) {
+    _isSalesToggleExpanded = section == 'sales' ? !_isSalesToggleExpanded : false;
+    _isHomeToggleExpanded = section == 'home' ? !_isHomeToggleExpanded : false;
+    _isCRMToggleExpanded = section == 'crm' ? !_isCRMToggleExpanded : false;
+    _isAccountsToggleExpanded = section == 'accounts' ? !_isAccountsToggleExpanded : false;
+    _isStoreToggleExpanded = section == 'store' ? !_isStoreToggleExpanded : false;
+
+    notifyListeners();
+  }
+
   void homeToggleExpansion() {
     _isHomeToggleExpanded = !_isHomeToggleExpanded;
     notifyListeners();
@@ -752,21 +780,7 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 }
 
 class SideBarProvider with ChangeNotifier {
-  bool _isAccountsToggleExpanded = false;
 
-  bool get isAccountsToggleExpanded => _isAccountsToggleExpanded;
 
-  void accountsToggleExpansion() {
-    _isAccountsToggleExpanded = !_isAccountsToggleExpanded;
-    notifyListeners();
-  }
 
-  bool _isStoreToggleExpanded = false;
-
-  bool get isStoreToggleExpanded => _isStoreToggleExpanded;
-
-  void storeToggleExpansion() {
-    _isStoreToggleExpanded = !_isStoreToggleExpanded;
-    notifyListeners();
-  }
 }

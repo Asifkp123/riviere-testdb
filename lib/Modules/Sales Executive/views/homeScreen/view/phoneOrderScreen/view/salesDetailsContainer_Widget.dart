@@ -220,7 +220,7 @@ class _SalesDetailsContainer_WidgetState
                       Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => CustomerDetailsScreen(),
+                            builder: (context) => CustomerDetailsScreen(fromWhere: '',),
                           ));
                     },
                     child: AnimatedContainer(
