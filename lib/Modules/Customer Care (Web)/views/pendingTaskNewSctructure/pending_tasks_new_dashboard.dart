@@ -541,466 +541,490 @@ class TopHeader extends StatelessWidget {
           color: Colors.white,
           child: Row(
             children: [
-              // Search bar
               Container(
-                width: width / 7.4,
-                height: 40,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: const Color(0xfff9B9B9B)),
-                ),
-                child: TextFormField(
+                width: width/1.45,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      // Search bar
+                      Container(
+                        width: width / 7.4,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(color: const Color(0xfff9B9B9B)),
+                        ),
+                        child: TextFormField(
 
-                  controller: care2.pendingSearchController,
-                  decoration: InputDecoration(
-                    contentPadding: EdgeInsets.zero,
+                          controller: care2.pendingSearchController,
+                          decoration: InputDecoration(
+                            contentPadding: EdgeInsets.zero,
 
-                    prefixIcon: Icon(Icons.search, color: Colors.grey, size: width / 70),
-                    hintText: "Search Customer Name, ID",
-                    hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-                    filled: true,
-                    fillColor: Colors.white,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 5),
-
-              Consumer<PendingTasksProvider>(
-                  builder: (context,pendPro,child) {
-                    return Row(
-                      children: [
-
-                        GestureDetector(
-                          onTap: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: const Text(" Date ",style:
-                                TextStyle(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 14,
-
-                                  color: Colors.black,
-                                )
-
-                                ),
-                                content: SizedBox(
-                                  height: 300,
-                                  width: 300,
-                                  child: SfDateRangePicker(
-
-                                    // maxDate: mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" && mProvider.selectedSecondNotifier.value=="New Customer"?DateTime.now():DateTime(2100),
-                                    selectionMode: DateRangePickerSelectionMode.range,
-                                    onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                                      if (args.value is PickerDateRange) {
-                                        pendPro.setActivityAllDate(args);
-                                      }
-                                    },
-                                    initialSelectedRange: PickerDateRange(pendPro.fromDate, pendPro.toDate),
-                                    maxDate: DateTime.now(),
-                                  ),
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    child: const Text("OK"),
-                                  ),
-                                  TextButton(
-                                    onPressed: () {
-                                      pendPro.setActivityAllDateClear();
-                                    },
-                                    child: const Text("Clear"),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                          child: Container(
-                            height: 40,
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: const Color(0xfff9B9B9B)),
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.calendar_month, size: 16, color: Colors.black),
-                                const SizedBox(width: 5),
-                                Text(
-                                  pendPro.fromDate != null && pendPro.toDate != null
-                                      ? "${pendPro.fromDate!.day}/${pendPro.fromDate!.month}/${pendPro.fromDate!.year} - ${pendPro.toDate!.day}/${pendPro.toDate!.month}/${pendPro.toDate!.year}"
-                                      : " Date ",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: pendPro.fromDate != null && pendPro.toDate != null ? Colors.black : myColors.grey9B9B,
-                                  ),
-                                ),
-                              ],
-                            ),
+                            prefixIcon: Icon(Icons.search, color: Colors.grey, size: width / 70),
+                            hintText: "Search Customer Name, ID",
+                            hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+                            filled: true,
+                            fillColor: Colors.white,
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
                           ),
                         ),
+                      ),
+                      const SizedBox(width: 5),
 
+                      Consumer<PendingTasksProvider>(
+                          builder: (context,pendPro,child) {
+                            return Row(
+                              children: [
 
-                        const SizedBox(width: 5),
+                                GestureDetector(
+                                  onTap: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) => AlertDialog(
+                                        title: const Text(" Date ",style:
+                                        TextStyle(
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: 14,
 
-                        Consumer<PendingTasksProvider>(
-                          builder: (context1,value10,child) {
-                            if (value10.dateRanges.isNotEmpty &&
-                              !value10.dateRanges.contains(value10.selectedWeek)) {
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              value10.selectCusWeekDate(value10.dateRanges.first);
-                            });
-                          }
-                          if (![
-                            "Select Month",
-                            "January",
-                            "February",
-                            "March",
-                            "April",
-                            "May",
-                            "June",
-                            "July",
-                            "August",
-                            "September",
-                            "October",
-                            "November",
-                            "December"
-                          ].contains(value10.selectedMonth)) {
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              value10.selectMonth("Select Month");
-                            });
-                          }
+                                          color: Colors.black,
+                                        )
 
-                          return Container(
-                              width: 142,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Colors.grey.shade400,width: 1),
-                                // boxShadow: [
-                                //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                // ],
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 10),
-                                child: Center(
-                                  child: DropdownButtonHideUnderline(
-                                    child: DropdownButton2<dynamic>(
-                                      iconStyleData: IconStyleData(
-                                        icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
-                                      ),
-                                      isExpanded: true,
-                                      items: value10.dateRanges.map((item) {
-                                        return DropdownMenuItem(
-                                          value: item,
-                                          child: Column(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
-                                              const Divider(color: clF2F2F2, thickness: 1),
-                                            ],
+                                        ),
+                                        content: SizedBox(
+                                          height: 300,
+                                          width: 300,
+                                          child: SfDateRangePicker(
+
+                                            // maxDate: mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" && mProvider.selectedSecondNotifier.value=="New Customer"?DateTime.now():DateTime(2100),
+                                            selectionMode: DateRangePickerSelectionMode.range,
+                                            onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                                              if (args.value is PickerDateRange) {
+                                                pendPro.setActivityAllDate(args);
+                                              }
+                                            },
+                                            initialSelectedRange: PickerDateRange(pendPro.fromDate, pendPro.toDate),
+                                            maxDate: DateTime.now(),
                                           ),
-                                        );
-                                      }).toList(),
-                                      value: value10.selectedWeek,
-                                      onChanged: (value) {
-                                        value10.selectCusWeekDate(value);
-                                        value10.weekClear();
-                                      },
-                                      buttonStyleData: ButtonStyleData(width: width / 8),
-                                      dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                                      menuItemStyleData: MenuItemStyleData(height: height / 12),
-                                      selectedItemBuilder: (BuildContext context) {
-                                        return value10.dateRanges.map((item) {
-                                          return Container(
-                                            alignment: Alignment.centerLeft,
-                                            child: Text(
-                                              item,
-                                              style: GoogleFonts.poppins(
-                                                color: value10.selectedWeek == "Select Week" ? const Color(0xFF545454) : Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: width / 125,
-                                              ),
-                                            ),
-                                          );
-                                        }).toList();
-                                      },
-                                      onMenuStateChange: (isOpen) {
-                                        if (!isOpen) {}
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }
-                        ),
-                        sizedBoxWT10,
-                        Consumer<PendingTasksProvider>(
-                          builder: (context,value10,child) {
-                            return Container(
-                              width: width / 9.3,
-                              height:40,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Colors.grey.shade400,width: 1),
-                                // boxShadow: [
-                                //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                // ],
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 10),
-                                child: Center(
-                                  child: DropdownButtonHideUnderline(
-                                    child: DropdownButton2<dynamic>(
-                                      iconStyleData: IconStyleData(
-                                        icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
-                                      ),
-                                      isExpanded: true,
-                                      items: [
-                                        "Select Month",
-                                        "January",
-                                        "February",
-                                        "March",
-                                        "April",
-                                        "May",
-                                        "June",
-                                        "July",
-                                        "August",
-                                        "September",
-                                        "October",
-                                        "November",
-                                        "December"
-                                      ].map((item) {
-                                        return DropdownMenuItem(
-                                          value: item,
-                                          child: Column(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(item, style: TextStyle(fontSize: width / 125,
-                                                  color:  Colors.black
-                                              )),
-                                              const Divider(color: clF2F2F2, thickness: 1),
-                                            ],
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(context),
+                                            child: const Text("OK"),
                                           ),
-                                        );
-                                      }).toList(),
-                                      value: value10.selectedActivityMonth,
-                                      style: GoogleFonts.poppins(
-                                          color: value10.selectedActivityMonth =="Select Month" ? const Color(0xFF545454):Colors.black
+                                          TextButton(
+                                            onPressed: () {
+                                              pendPro.setActivityAllDateClear();
+                                            },
+                                            child: const Text("Clear"),
+                                          ),
+                                        ],
                                       ),
-                                      onChanged: (value) {
-                                        value10.selectMonth(value);
-                                        value10.monthClear();
-                                      },
-                                      buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
-                                      dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                                      menuItemStyleData: const MenuItemStyleData(),
-                                      selectedItemBuilder: (BuildContext context) {
-                                        return [
-                                          "Select Month",
-                                          "January",
-                                          "February",
-                                          "March",
-                                          "April",
-                                          "May",
-                                          "June",
-                                          "July",
-                                          "August",
-                                          "September",
-                                          "October",
-                                          "November",
-                                          "December"
-                                        ].map((item) {
-                                          return Container(
-                                            height: height / 18,
-                                            alignment: Alignment.centerLeft,
-                                            child: Text(
-                                              item,
-                                              style: GoogleFonts.poppins(
-                                                color: value10.selectedActivityMonth == "Select Month" ? const Color(0xFF545454) : Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: width / 125,
-                                              ),
-                                            ),
-                                          );
-                                        }).toList();
-                                      },
-                                      onMenuStateChange: (isOpen) {
-                                        if (!isOpen) {}
-                                      },
+                                    );
+                                  },
+                                  child: Container(
+                                    height: 40,
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: const Color(0xfff9B9B9B)),
+                                      borderRadius: BorderRadius.circular(30),
                                     ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }
-                        ),
-
-                        Row (
-                          children: [
-
-                            // sizedBoxWT5,
-                            Consumer<PendingTasksProvider>(
-                              builder: (context, value100, child) {
-                                return buildDropdownField(
-                                    'Region',
-                                    value100.regionModelList.map((e) => e.regionName).toList(),
-                                    value100.selectedPendingTaskRegion,
-                                        (value) {
-                                      value100.selectedPendingTaskRegion.value = value;
-                                      value100.fetchRoutesByRegion(value!);
-                                      // print("Selected status: $value");
-                                    },
-                                    120,
-                                    40,
-                                    baseFontSize,
-                                    20//baseIconSize,
-                                );
-                              },
-                            ),
-                            // sizedBoxWT5,
-
-                            const SizedBox(width: 5),
-                            Consumer<PendingTasksProvider>(
-                              builder: (context, value123, child) {
-                                return buildDropdownField(
-                                    'Route',
-                                    value123.routeList,
-                                    value123.selectedPendingTaskRoute,
-                                        (value) {
-                                      value123.setSelectedRoute(value); // Use the provider method to update the value
-                                      // print("Selected status: $value");
-                                    },
-                                    120,
-                                    40,
-                                    baseFontSize,
-                                    20//baseIconSize,
-
-                                );
-                              },
-                            ),
-                            const SizedBox(width: 5),
-
-                            // Status Filter
-                            Consumer<CustomerCareWebMainProvider>(
-                              builder: (context, careProvider, child) {
-                                final selectedValueNotifier = ValueNotifier<String>(
-                                  careProvider.selectedStatusFilter ?? 'Status',
-                                );
-
-                                return buildDropdownFieldService(
-                                  label: 'Status',
-                                  items: const ['Status', 'Pending', 'Attending', 'Completed'],
-                                  selectedValueNotifier: selectedValueNotifier,
-                                  onChanged: (String? value) {
-                                    selectedValueNotifier.value = value!;
-                                    careProvider.setStatusFilter(value == 'Status' ? null : value);
-                                  },
-                                  width: 120,
-                                  height: 40,
-                                  fontSize: baseFontSize,
-                                  iconSize: 20,
-                                );
-                              },
-                            ),
-                            const SizedBox(width: 5),
-
-                            // Channel Filter
-                            Consumer<PendingTasksProvider>(
-                              builder: (context, pendingProvider, child) {
-                                final selectedValueNotifier = ValueNotifier<String>(
-                                  pendingProvider.selectedChannelFilter ?? 'Channel',
-                                );
-
-                                return buildDropdownFieldService(
-                                  label: 'Channel',
-                                  items: const ['Channel', 'Call', 'WhatsApp', 'Mail', 'App', 'Other'],
-                                  selectedValueNotifier: selectedValueNotifier,
-                                  onChanged: (String? value) {
-                                    selectedValueNotifier.value = value!;
-                                    pendingProvider.setChannelFilter(value == 'Channel' ? null : value);
-                                  },
-                                  width: 120,
-                                  height: 40,
-                                  fontSize: baseFontSize,
-                                  iconSize: 20,
-                                );
-                              },
-                            ),
-                            const SizedBox(width: 10),
-
-                            // Agent Filter
-                            Consumer2<PendingTasksProvider, CustomerCareWebMainProvider>(
-                              builder: (context, pendingProvider, careProvider, child) {
-                                final selectedValueNotifier = ValueNotifier<String>(
-                                  pendingProvider.selectedAgentFilter ?? 'Agent',
-                                );
-
-                                // Create dynamic items list from fetched agents
-                                final List<String> agentItems = ['Agent'] +
-                                  careProvider.agentsList.map((agent) => agent.agentName).toList();
-
-                                return buildDropdownFieldService(
-                                  label: 'Agent',
-                                  items: agentItems,
-                                  selectedValueNotifier: selectedValueNotifier,
-                                  onChanged: (String? value) {
-                                    selectedValueNotifier.value = value!;
-                                    pendingProvider.setAgentFilter(value == 'Agent' ? null : value);
-                                  },
-                                  width: 140,
-                                  height: 40,
-                                  fontSize: baseFontSize,
-                                  iconSize: 20,
-                                );
-                              },
-                            ),
-
-
-
-                            Consumer4<PendingTasksProvider,CustomerCareWebMainProvider,MainProvider,PendingTaskProviderNew>(
-                                builder: (context,care2,val4,mProvider,provider,child) {
-                                  print( mProvider.selectedCategory );
-                                  print(" mProvider.selectedCategory 11111111111");
-                                  return
-                                    // mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" &&
-                                        // mProvider.selectedSecondNotifier.value == "Phone Orders" ?
-                                    provider.selectedCategory == "Phone Orders" ?
-                                    Row(
+                                    child: Row(
                                       children: [
-                                        const SizedBox(width: 10),
-                                        buildProductDropdownField(
-                                          'Products',
-                                          val4.allProductNames, // List of categories
-                                          val4.selectedProductName, // ValueNotifier for selected category
-                                              (value) {
-                                            // val4.selectedProductName.value = value; // Update selected category
-                                            val4.selectedProductName.value = value; // Update selected category
-                                          },
-                                          110, // Width
-                                          40, // Height
-                                          baseFontSize, // Font size
-                                          16, // Icon size
+                                        const Icon(Icons.calendar_month, size: 16, color: Colors.black),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          pendPro.fromDate != null && pendPro.toDate != null
+                                              ? "${pendPro.fromDate!.day}/${pendPro.fromDate!.month}/${pendPro.fromDate!.year} - ${pendPro.toDate!.day}/${pendPro.toDate!.month}/${pendPro.toDate!.year}"
+                                              : " Date ",
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: pendPro.fromDate != null && pendPro.toDate != null ? Colors.black : myColors.grey9B9B,
+                                          ),
                                         ),
                                       ],
-                                    ):const SizedBox();
-                                }
-                            )
+                                    ),
+                                  ),
+                                ),
 
-                          ],
-                        ),
 
-                      ],
-                    );
-                  }
+                                const SizedBox(width: 5),
+
+                                Consumer<PendingTasksProvider>(
+                                  builder: (context1,value10,child) {
+                                    if (value10.dateRanges.isNotEmpty &&
+                                      !value10.dateRanges.contains(value10.selectedWeek)) {
+                                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                                      value10.selectCusWeekDate(value10.dateRanges.first);
+                                    });
+                                  }
+                                  if (![
+                                    "Select Month",
+                                    "January",
+                                    "February",
+                                    "March",
+                                    "April",
+                                    "May",
+                                    "June",
+                                    "July",
+                                    "August",
+                                    "September",
+                                    "October",
+                                    "November",
+                                    "December"
+                                  ].contains(value10.selectedMonth)) {
+                                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                                      value10.selectMonth("Select Month");
+                                    });
+                                  }
+
+                                  return Container(
+                                      width: 142,
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(30),
+                                        border: Border.all(color: Colors.grey.shade400,width: 1),
+                                        // boxShadow: [
+                                        //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                        //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                        // ],
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                                        child: Center(
+                                          child: DropdownButtonHideUnderline(
+                                            child: DropdownButton2<dynamic>(
+                                              iconStyleData: IconStyleData(
+                                                icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
+                                              ),
+                                              isExpanded: true,
+                                              items: value10.dateRanges.map((item) {
+                                                return DropdownMenuItem(
+                                                  value: item,
+                                                  child: Column(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text(item, style: TextStyle(fontSize: width / 125, color: cl000000)),
+                                                      const Divider(color: clF2F2F2, thickness: 1),
+                                                    ],
+                                                  ),
+                                                );
+                                              }).toList(),
+                                              value: value10.selectedWeek,
+                                              onChanged: (value) {
+                                                value10.selectCusWeekDate(value);
+                                                value10.weekClear();
+                                              },
+                                              buttonStyleData: ButtonStyleData(width: width / 8),
+                                              dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                                              menuItemStyleData: MenuItemStyleData(height: height / 12),
+                                              selectedItemBuilder: (BuildContext context) {
+                                                return value10.dateRanges.map((item) {
+                                                  return Container(
+                                                    alignment: Alignment.centerLeft,
+                                                    child: Text(
+                                                      item,
+                                                      style: GoogleFonts.poppins(
+                                                        color: value10.selectedWeek == "Select Week" ? const Color(0xFF545454) : Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: width / 125,
+                                                      ),
+                                                    ),
+                                                  );
+                                                }).toList();
+                                              },
+                                              onMenuStateChange: (isOpen) {
+                                                if (!isOpen) {}
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                ),
+                                sizedBoxWT10,
+                                Consumer<PendingTasksProvider>(
+                                  builder: (context,value10,child) {
+                                    return Container(
+                                      width: width / 9.3,
+                                      height:40,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(30),
+                                        border: Border.all(color: Colors.grey.shade400,width: 1),
+                                        // boxShadow: [
+                                        //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                                        //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                                        // ],
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                                        child: Center(
+                                          child: DropdownButtonHideUnderline(
+                                            child: DropdownButton2<dynamic>(
+                                              iconStyleData: IconStyleData(
+                                                icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
+                                              ),
+                                              isExpanded: true,
+                                              items: [
+                                                "Select Month",
+                                                "January",
+                                                "February",
+                                                "March",
+                                                "April",
+                                                "May",
+                                                "June",
+                                                "July",
+                                                "August",
+                                                "September",
+                                                "October",
+                                                "November",
+                                                "December"
+                                              ].map((item) {
+                                                return DropdownMenuItem(
+                                                  value: item,
+                                                  child: Column(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text(item, style: TextStyle(fontSize: width / 125,
+                                                          color:  Colors.black
+                                                      )),
+                                                      const Divider(color: clF2F2F2, thickness: 1),
+                                                    ],
+                                                  ),
+                                                );
+                                              }).toList(),
+                                              value: value10.selectedActivityMonth,
+                                              style: GoogleFonts.poppins(
+                                                  color: value10.selectedActivityMonth =="Select Month" ? const Color(0xFF545454):Colors.black
+                                              ),
+                                              onChanged: (value) {
+                                                value10.selectMonth(value);
+                                                value10.monthClear();
+                                              },
+                                              buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
+                                              dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
+                                              menuItemStyleData: const MenuItemStyleData(),
+                                              selectedItemBuilder: (BuildContext context) {
+                                                return [
+                                                  "Select Month",
+                                                  "January",
+                                                  "February",
+                                                  "March",
+                                                  "April",
+                                                  "May",
+                                                  "June",
+                                                  "July",
+                                                  "August",
+                                                  "September",
+                                                  "October",
+                                                  "November",
+                                                  "December"
+                                                ].map((item) {
+                                                  return Container(
+                                                    height: height / 18,
+                                                    alignment: Alignment.centerLeft,
+                                                    child: Text(
+                                                      item,
+                                                      style: GoogleFonts.poppins(
+                                                        color: value10.selectedActivityMonth == "Select Month" ? const Color(0xFF545454) : Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: width / 125,
+                                                      ),
+                                                    ),
+                                                  );
+                                                }).toList();
+                                              },
+                                              onMenuStateChange: (isOpen) {
+                                                if (!isOpen) {}
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                ),
+
+                                Row (
+                                  children: [
+
+                                    // sizedBoxWT5,
+                                    Consumer<PendingTasksProvider>(
+                                      builder: (context, value100, child) {
+                                        return buildDropdownField(
+                                            'Region',
+                                            value100.regionModelList.map((e) => e.regionName).toList(),
+                                            value100.selectedPendingTaskRegion,
+                                                (value) {
+                                              value100.selectedPendingTaskRegion.value = value;
+                                              value100.fetchRoutesByRegion(value!);
+                                              // print("Selected status: $value");
+                                            },
+                                            120,
+                                            40,
+                                            baseFontSize,
+                                            20//baseIconSize,
+                                        );
+                                      },
+                                    ),
+                                    // sizedBoxWT5,
+
+                                    const SizedBox(width: 5),
+                                    Consumer<PendingTasksProvider>(
+                                      builder: (context, value123, child) {
+                                        return buildDropdownField(
+                                            'Route',
+                                            value123.routeList,
+                                            value123.selectedPendingTaskRoute,
+                                                (value) {
+                                              value123.setSelectedRoute(value); // Use the provider method to update the value
+                                              // print("Selected status: $value");
+                                            },
+                                            120,
+                                            40,
+                                            baseFontSize,
+                                            20//baseIconSize,
+
+                                        );
+                                      },
+                                    ),
+                                    const SizedBox(width: 5),
+
+                                    // Status Filter
+                                    Consumer2<CustomerCareWebMainProvider,PendingTaskProviderNew>(
+                                      builder: (context, careProvider,pendingPro, child) {
+                                        final selectedValueNotifier = ValueNotifier<String>(
+                                          careProvider.selectedStatusFilter ?? 'Status',
+                                        );
+
+                                        return
+                                          pendingPro.selectedCategory == "Phone Orders" ?buildDropdownFieldService(
+                                          label: 'Status',
+                                          items:  ['Status', 'Pending', 'Attending'],
+                                          selectedValueNotifier: selectedValueNotifier,
+                                          onChanged: (String? value) {
+                                            selectedValueNotifier.value = value!;
+                                            careProvider.setStatusFilter(value == 'Status' ? null : value);
+                                          },
+                                          width: 120,
+                                          height: 40,
+                                          fontSize: baseFontSize,
+                                          iconSize: 20,
+                                        ): buildDropdownFieldService(
+                                            label: 'Status',
+                                            items:  ['Status', 'Pending', 'Attending', 'Completed'],
+                                            selectedValueNotifier: selectedValueNotifier,
+                                            onChanged: (String? value) {
+                                              selectedValueNotifier.value = value!;
+                                              careProvider.setStatusFilter(value == 'Status' ? null : value);
+                                            },
+                                            width: 120,
+                                            height: 40,
+                                            fontSize: baseFontSize,
+                                            iconSize: 20,
+                                          );
+                                      },
+                                    ),
+                                    const SizedBox(width: 5),
+
+                                    // Channel Filter
+                                    Consumer<PendingTasksProvider>(
+                                      builder: (context, pendingProvider, child) {
+                                        final selectedValueNotifier = ValueNotifier<String>(
+                                          pendingProvider.selectedChannelFilter ?? 'Channel',
+                                        );
+
+                                        return buildDropdownFieldService(
+                                          label: 'Channel',
+                                          items: const ['Channel', 'Call', 'WhatsApp', 'Mail', 'App', 'Other'],
+                                          selectedValueNotifier: selectedValueNotifier,
+                                          onChanged: (String? value) {
+                                            selectedValueNotifier.value = value!;
+                                            pendingProvider.setChannelFilter(value == 'Channel' ? null : value);
+                                          },
+                                          width: 120,
+                                          height: 40,
+                                          fontSize: baseFontSize,
+                                          iconSize: 20,
+                                        );
+                                      },
+                                    ),
+                                    const SizedBox(width: 10),
+
+                                    // Agent Filter
+                                    Consumer2<PendingTasksProvider, CustomerCareWebMainProvider>(
+                                      builder: (context, pendingProvider, careProvider, child) {
+                                        final selectedValueNotifier = ValueNotifier<String>(
+                                          pendingProvider.selectedAgentFilter ?? 'Agent',
+                                        );
+
+                                        // Create dynamic items list from fetched agents
+                                        final List<String> agentItems = ['Agent'] +
+                                          careProvider.agentsList.map((agent) => agent.agentName).toList();
+
+                                        return buildDropdownFieldService(
+                                          label: 'Agent',
+                                          items: agentItems,
+                                          selectedValueNotifier: selectedValueNotifier,
+                                          onChanged: (String? value) {
+                                            selectedValueNotifier.value = value!;
+                                            pendingProvider.setAgentFilter(value == 'Agent' ? null : value);
+                                          },
+                                          width: 140,
+                                          height: 40,
+                                          fontSize: baseFontSize,
+                                          iconSize: 20,
+                                        );
+                                      },
+                                    ),
+
+
+
+                                    Consumer4<PendingTasksProvider,CustomerCareWebMainProvider,MainProvider,PendingTaskProviderNew>(
+                                        builder: (context,care2,val4,mProvider,provider,child) {
+                                          print( mProvider.selectedCategory );
+                                          print(" mProvider.selectedCategory 11111111111");
+                                          return
+                                            // mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" &&
+                                                // mProvider.selectedSecondNotifier.value == "Phone Orders" ?
+                                            provider.selectedCategory == "Phone Orders" ?
+                                            Row(
+                                              children: [
+                                                const SizedBox(width: 10),
+                                                buildProductDropdownField(
+                                                  'Products',
+                                                  val4.allProductNames, // List of categories
+                                                  val4.selectedProductName, // ValueNotifier for selected category
+                                                      (value) {
+                                                    // val4.selectedProductName.value = value; // Update selected category
+                                                    val4.selectedProductName.value = value; // Update selected category
+                                                  },
+                                                  110, // Width
+                                                  40, // Height
+                                                  baseFontSize, // Font size
+                                                  16, // Icon size
+                                                ),
+                                              ],
+                                            ):const SizedBox();
+                                        }
+                                    )
+
+                                  ],
+                                ),
+
+                              ],
+                            );
+                          }
+                      ),
+
+                    ],
+                  ),
+                ),
               ),
               const SizedBox(width: 16),
 
@@ -1074,8 +1098,7 @@ class TopHeader extends StatelessWidget {
 
               // Filter buttons
 
-              const SizedBox(width: 16),
-
+              // const SizedBox(width: 16),
             ],
           ),
         );

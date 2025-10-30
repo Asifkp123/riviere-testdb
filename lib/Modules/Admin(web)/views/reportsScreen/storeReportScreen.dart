@@ -1,16 +1,12 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/store_report_excel.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../controllers/admin_web_controller.dart';
 import '../../controllers/dashboardScreenControllerForAdmin.dart';
 
@@ -703,13 +699,13 @@ class StoreReportScreen extends StatelessWidget {
   Widget _pageButtonInvetry(AdminProviderTwo storeProvider, int page, {bool forInventory = false}) {
     return InkWell(
       onTap: () {
-        // if (page != storeProvider.currentPage) {
-        //   if (forInventory) {
-        //     storeProvider.jumpToPageForInventoryReports(page);
-        //   } else {
-        //     storeProvider.jumpToPage(page);
-        //   }
-        // }
+        if (page != storeProvider.currentPage) {
+          if (forInventory) {
+            storeProvider.jumpToPageForInventoryReports(page);
+          } else {
+            storeProvider.jumpToPage(page);
+          }
+        }
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -760,10 +756,10 @@ class StoreReportScreen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: TextButton(
-        onPressed: (){
-          print('Clicked on Text ');
-        },
-        // onPressed: () => provider.jumpToPage(page),
+        // onPressed: (){
+        //   print('Clicked on Text ');
+        // },
+        onPressed: () => provider.jumpToPage(page),
         child: Text(
           '$page',
           style: TextStyle(
@@ -874,6 +870,12 @@ class StoreReportScreen extends StatelessWidget {
                                     value.clearDateFiltersCurrentReportInventoryOut();
                                     value.clearDropdownSelection();
                                     value.clearDate();
+                                    value.clearRegionFilter();
+                                    value.setSelectedForCurrentExecutiveReport('');
+                                    // Add this line to clear executive
+
+
+                                    // ← Clear region when switching tabs
 
 
                                     // switch (index) {
@@ -936,6 +938,8 @@ class StoreReportScreen extends StatelessWidget {
                                       case 3: // SalesExecutive
                                         value.calculateTotalPagesExecutiveReports();
                                         value.getExecutiveTransferReports();
+                                        value.setSelectedForCurrentExecutiveReport(''); // Add this line to clear executive
+
                                         break;
                                       case 4: // Warehouse
                                         value.calculateTotalPagesWareHouseReports();
@@ -1032,6 +1036,13 @@ class StoreReportScreen extends StatelessWidget {
                                 child: _buildDateFieldCurrentReport('To Date', false, context),
                               ),
                               sizedBoxWT30,
+                              if (filterProvider.selectedFilter == 'Inventory In' ||
+                                  filterProvider.selectedFilter == 'Inventory Out') ...[
+                                Expanded(
+                                  child: productionUnitDropdown("Select Production Unit"),
+                                ),
+                                sizedBoxWT10,
+                              ],
 
                               Expanded(
                                   child: productDropDown("Select Product")
@@ -1284,87 +1295,140 @@ class StoreReportScreen extends StatelessWidget {
           lastDate: lastDate,
         );
 
+        // if (selectedDate != null) {
+        //   if (productProvider.selectedFilter == "SalesExecutive") {
+        //     if (isFromDate) {
+        //       dateProvider.setFromDateExecutiveReport(selectedDate);
+        //     } else {
+        //       dateProvider.setToDateExecutiveReport(selectedDate);
+        //       if (dateProvider.fromDateExecutiveReport != null &&
+        //           dateProvider.toDateExecutiveReport != null) {
+        //         await dateProvider.getExecutiveTransferReports(
+        //           productId: dateProvider.selectedSalesExecutiveProduct,
+        //           fromDate: dateProvider.fromDateExecutiveReport,
+        //           toDate: dateProvider.toDateExecutiveReport,
+        //         );
+        //       }
+        //     }
+        //   } else if (productProvider.selectedFilter == "Warehouse") {
+        //     if (isFromDate) {
+        //       dateProvider.setFromDateCurrentReportWareHouse(selectedDate);
+        //     } else {
+        //       dateProvider.setToDateCurrentReportWareHouse(selectedDate);
+        //       if (dateProvider.fromDateCurrentReportWareHouse != null &&
+        //           dateProvider.toDateCurrentReportWareHouse != null) {
+        //         await dateProvider.getWareHouseTransferReports(
+        //           productId: dateProvider.selectedWarehouseProduct,
+        //           fromDate: dateProvider.fromDateCurrentReportWareHouse,
+        //           toDate: dateProvider.toDateCurrentReportWareHouse,
+        //         );
+        //       }
+        //     }
+        //   } else if (productProvider.selectedFilter == "Route") {
+        //     if (isFromDate) {
+        //       dateProvider.setFromDateCurrentReportRoute(selectedDate);
+        //     } else {
+        //       dateProvider.setToDateCurrentReportRoute(selectedDate);
+        //       if (dateProvider.fromDateCurrentReportRoute != null &&
+        //           dateProvider.toDateCurrentReportRoute != null) {
+        //         await dateProvider.getRouteTransferReports(
+        //           productId: dateProvider.selectedRouteProduct,
+        //           fromDate: dateProvider.fromDateCurrentReportRoute,
+        //           toDate: dateProvider.toDateCurrentReportRoute,
+        //         );
+        //       }
+        //     }
+        //   } else if (productProvider.selectedFilter == "Inventory In") {
+        //     if (isFromDate) {
+        //       dateProvider.setFromDateCurrentReport(selectedDate);
+        //       if (dateProvider.fromDateCurrentReportInventoryIn != null &&
+        //           dateProvider.toDateCurrentReportInventoryIn != null) {
+        //         await dateProvider.getInventoryInOutReports(
+        //           'Inventory In',
+        //           productId: dateProvider.selectedProductInventoryIn,
+        //           fromDate: dateProvider.fromDateCurrentReportInventoryIn,
+        //           toDate: dateProvider.toDateCurrentReportInventoryIn,
+        //         );
+        //       }
+        //     } else {
+        //       dateProvider.setToDateCurrentReportInventoryIn(selectedDate);
+        //     }
+        //   } else if (productProvider.selectedFilter == "Inventory Out") {
+        //     if (isFromDate) {
+        //       dateProvider.setFromDateCurrentReportInventoryOut(selectedDate);
+        //       if (dateProvider.fromDateCurrentReportInventoryOut != null &&
+        //           dateProvider.toDateCurrentReportInventoryOut != null) {
+        //         await dateProvider.getInventoryInOutReports(
+        //           'OUT',
+        //           productId: dateProvider.selectedProductInventoryOut,
+        //           fromDate: dateProvider.fromDateCurrentReportInventoryOut,
+        //           toDate: dateProvider.toDateCurrentReportInventoryOut,
+        //         );
+        //       }
+        //     } else {
+        //       dateProvider.setToDateCurrentReportInventoryOut(selectedDate);
+        //       if (dateProvider.fromDateCurrentReportInventoryOut != null &&
+        //           dateProvider.toDateCurrentReportInventoryOut != null) {
+        //         await dateProvider.getInventoryInOutReports(
+        //           'OUT',
+        //           productId: dateProvider.selectedProductInventoryOut,
+        //           fromDate: dateProvider.fromDateCurrentReportInventoryOut,
+        //           toDate: dateProvider.toDateCurrentReportInventoryOut,
+        //         );
+        //       }
+        //     }
+        //   } else if (productProvider.selectedFilter == "All") {
+        //     if (isFromDate) {
+        //       dateProvider.setAllTransferFromDate(selectedDate);
+        //     } else {
+        //       dateProvider.setAllTransferToDate(selectedDate);
+        //     }
+        //   }
+        //
+        //
+        //   if (productProvider.selectedFilter == "SalesExecutive") {
+        //     if (dateProvider.fromDateExecutiveReport != null && dateProvider.toDateExecutiveReport != null) {
+        //       dateProvider.applyExecutiveReportFilters();
+        //     }
+        //   } else if (productProvider.selectedFilter == "Route") {
+        //     if (dateProvider.fromDateCurrentReportRoute != null && dateProvider.toDateCurrentReportRoute != null) {
+        //       dateProvider.applyRouteReportFilters();
+        //     }
+        //   } else {
+        //     dateProvider.applyAllFilters();
+        //   }
+        // }
         if (selectedDate != null) {
+          // Set the date based on current filter
           if (productProvider.selectedFilter == "SalesExecutive") {
             if (isFromDate) {
               dateProvider.setFromDateExecutiveReport(selectedDate);
             } else {
               dateProvider.setToDateExecutiveReport(selectedDate);
-              if (dateProvider.fromDateExecutiveReport != null &&
-                  dateProvider.toDateExecutiveReport != null) {
-                await dateProvider.getExecutiveTransferReports(
-                  productId: dateProvider.selectedSalesExecutiveProduct,
-                  fromDate: dateProvider.fromDateExecutiveReport,
-                  toDate: dateProvider.toDateExecutiveReport,
-                );
-              }
             }
           } else if (productProvider.selectedFilter == "Warehouse") {
             if (isFromDate) {
               dateProvider.setFromDateCurrentReportWareHouse(selectedDate);
             } else {
               dateProvider.setToDateCurrentReportWareHouse(selectedDate);
-              if (dateProvider.fromDateCurrentReportWareHouse != null &&
-                  dateProvider.toDateCurrentReportWareHouse != null) {
-                await dateProvider.getWareHouseTransferReports(
-                  productId: dateProvider.selectedWarehouseProduct,
-                  fromDate: dateProvider.fromDateCurrentReportWareHouse,
-                  toDate: dateProvider.toDateCurrentReportWareHouse,
-                );
-              }
             }
           } else if (productProvider.selectedFilter == "Route") {
             if (isFromDate) {
               dateProvider.setFromDateCurrentReportRoute(selectedDate);
             } else {
               dateProvider.setToDateCurrentReportRoute(selectedDate);
-              if (dateProvider.fromDateCurrentReportRoute != null &&
-                  dateProvider.toDateCurrentReportRoute != null) {
-                await dateProvider.getRouteTransferReports(
-                  productId: dateProvider.selectedRouteProduct,
-                  fromDate: dateProvider.fromDateCurrentReportRoute,
-                  toDate: dateProvider.toDateCurrentReportRoute,
-                );
-              }
             }
           } else if (productProvider.selectedFilter == "Inventory In") {
             if (isFromDate) {
               dateProvider.setFromDateCurrentReport(selectedDate);
-              if (dateProvider.fromDateCurrentReportInventoryIn != null &&
-                  dateProvider.toDateCurrentReportInventoryIn != null) {
-                await dateProvider.getInventoryInOutReports(
-                  'Inventory In',
-                  productId: dateProvider.selectedProductInventoryIn,
-                  fromDate: dateProvider.fromDateCurrentReportInventoryIn,
-                  toDate: dateProvider.toDateCurrentReportInventoryIn,
-                );
-              }
             } else {
               dateProvider.setToDateCurrentReportInventoryIn(selectedDate);
             }
           } else if (productProvider.selectedFilter == "Inventory Out") {
             if (isFromDate) {
               dateProvider.setFromDateCurrentReportInventoryOut(selectedDate);
-              if (dateProvider.fromDateCurrentReportInventoryOut != null &&
-                  dateProvider.toDateCurrentReportInventoryOut != null) {
-                await dateProvider.getInventoryInOutReports(
-                  'OUT',
-                  productId: dateProvider.selectedProductInventoryOut,
-                  fromDate: dateProvider.fromDateCurrentReportInventoryOut,
-                  toDate: dateProvider.toDateCurrentReportInventoryOut,
-                );
-              }
             } else {
               dateProvider.setToDateCurrentReportInventoryOut(selectedDate);
-              if (dateProvider.fromDateCurrentReportInventoryOut != null &&
-                  dateProvider.toDateCurrentReportInventoryOut != null) {
-                await dateProvider.getInventoryInOutReports(
-                  'OUT',
-                  productId: dateProvider.selectedProductInventoryOut,
-                  fromDate: dateProvider.fromDateCurrentReportInventoryOut,
-                  toDate: dateProvider.toDateCurrentReportInventoryOut,
-                );
-              }
             }
           } else if (productProvider.selectedFilter == "All") {
             if (isFromDate) {
@@ -1374,18 +1438,8 @@ class StoreReportScreen extends StatelessWidget {
             }
           }
 
-
-          if (productProvider.selectedFilter == "SalesExecutive") {
-            if (dateProvider.fromDateExecutiveReport != null && dateProvider.toDateExecutiveReport != null) {
-              dateProvider.applyExecutiveReportFilters();
-            }
-          } else if (productProvider.selectedFilter == "Route") {
-            if (dateProvider.fromDateCurrentReportRoute != null && dateProvider.toDateCurrentReportRoute != null) {
-              dateProvider.applyRouteReportFilters();
-            }
-          } else {
-            dateProvider.applyAllFilters();
-          }
+          // Use unified filter application
+          await dateProvider.applyAllFiltersUniformly();
         }
       },
       child: Consumer<AdminProviderTwo>(
@@ -1745,7 +1799,8 @@ class StoreReportScreen extends StatelessWidget {
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
-              value: provider.selectedExecutiveForCurrentReport,
+              value: provider.selectedExecutiveForCurrentReport?.isEmpty ?? true
+                  ? null:provider.selectedExecutiveForCurrentReport,
               hint: Padding(
                 padding: const EdgeInsets.only(left: 12),
                 child: Text(
@@ -1765,10 +1820,12 @@ class StoreReportScreen extends StatelessWidget {
                   ),
                 );
               }).toList(),
-              onChanged: (value) {
+              onChanged: (value) async {
 
                 provider.setSelectedForCurrentExecutiveReport(value!);
-                provider.applyExecutiveReportFilters();
+                // provider.applyExecutiveReportFilters();
+                await provider.applyAllFiltersUniformly();
+
               },
               isExpanded: true,
               icon: const Padding(
@@ -1970,122 +2027,175 @@ class StoreReportScreen extends StatelessWidget {
           }).toList(),
         ];
 
+        // return Container(
+        //   height: 50,
+        //   decoration: BoxDecoration(
+        //     border: Border.all(color: Colors.grey.shade300),
+        //     borderRadius: BorderRadius.circular(8),
+        //   ),
+        //   child: DropdownButtonHideUnderline(
+        //     child: DropdownButton<String>(
+        //       value: selectedValue,
+        //       hint: Padding(
+        //         padding: const EdgeInsets.only(left: 12),
+        //         child: Text(
+        //           hint,
+        //           style: TextStyle(
+        //             color: Colors.grey.shade600,
+        //             fontSize: 14,
+        //           ),
+        //         ),
+        //       ),
+        //       items: dropdownItems,
+        //       onChanged: (value) async {
+        //
+        //         if (value == "All") {
+        //           productProvider.clearDropdownSelection();
+        //           productProvider.getInventoryInOutReports("Inventory In");
+        //           productProvider.getInventoryInOutReports("Out");
+        //           productProvider.getRouteTransferReports();
+        //           productProvider.getExecutiveTransferReports();
+        //           productProvider.getWareHouseTransferReports();
+        //           return;
+        //         }
+        //
+        //         // Handle individual product selection based on current filter
+        //         switch (productProvider.selectedFilter) {
+        //           case 'Inventory In':
+        //             productProvider.setSelectedProductInventoryIn(value!);
+        //             productProvider.getInventoryInOutReports('Inventory In', productId: value);
+        //             break;
+        //           case 'Inventory Out':
+        //             productProvider.setSelectedProductInventoryOut(value!);
+        //             productProvider.getInventoryInOutReports('OUT', productId: value);
+        //             break;
+        //           case 'Route':
+        //             productProvider.setSelectedRouteProduct(value!);
+        //             if (productProvider.routeRows.isEmpty) {
+        //               await productProvider.getRouteTransferReports(
+        //                 productId: value,
+        //                 fromDate: productProvider.fromDateCurrentReportRoute,
+        //                 toDate: productProvider.toDateCurrentReportRoute,
+        //               );
+        //             } else {
+        //               productProvider.applyRouteReportFilters();
+        //             }
+        //             break;
+        //           case 'SalesExecutive':
+        //             productProvider.setSelectedSalesExecutiveProduct(value!);
+        //             productProvider.applyExecutiveReportFilters();
+        //             break;
+        //           case 'Warehouse':
+        //             productProvider.setSelectedWarehouseProduct(value!);
+        //             productProvider.getWareHouseTransferReports(productId: value);
+        //             break;
+        //           case 'All':
+        //             final selectedProduct = productProvider.allProducts.firstWhere(
+        //                   (product) => product.productId == value,
+        //             );
+        //             productProvider.setSelectedAllTransfer(value!);
+        //             await productProvider.fetchAllStoreTransferReportByProduct(value, selectedProduct.productName);
+        //             productProvider.notifyListeners();
+        //             break;
+        //         }
+        //       },
+        //       isExpanded: true,
+        //       icon: const Padding(
+        //         padding: EdgeInsets.only(right: 12),
+        //         child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+        //       ),
+        //       selectedItemBuilder: (BuildContext context) {
+        //         // Create selected item builder with "All" option
+        //         List<Widget> selectedItems = [
+        //           // "All" option
+        //           Align(
+        //             alignment: Alignment.centerLeft,
+        //             child: Padding(
+        //               padding: const EdgeInsets.only(left: 12),
+        //               child: Text(
+        //                 "All",
+        //                 style: TextStyle(
+        //                   color: Colors.black,
+        //                   fontSize: 14,
+        //                 ),
+        //               ),
+        //             ),
+        //           ),
+        //           // All products
+        //           ...productProvider.allProducts.map((product) {
+        //             return Align(
+        //               alignment: Alignment.centerLeft,
+        //               child: Padding(
+        //                 padding: const EdgeInsets.only(left: 12),
+        //                 child: Text(
+        //                   product.productName,
+        //                   style: TextStyle(
+        //                     color: Colors.black,
+        //                     fontSize: 14,
+        //                   ),
+        //                 ),
+        //               ),
+        //             );
+        //           }).toList(),
+        //         ];
+        //         return selectedItems;
+        //       },
+        //     ),
+        //   ),
+        // );
         return Container(
-          height: 50,
-          decoration: BoxDecoration(
+            height: 50,
+            decoration: BoxDecoration(
             border: Border.all(color: Colors.grey.shade300),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: selectedValue,
-              hint: Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Text(
-                  hint,
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-              items: dropdownItems,
-              onChanged: (value) async {
+        borderRadius: BorderRadius.circular(8),
+        ),
+        child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+        value: selectedValue,
+        hint: Padding(
+        padding: const EdgeInsets.only(left: 12),
+        child: Text(
+        hint,
+        style: TextStyle(
+        color: Colors.grey.shade600,
+        fontSize: 14,
+        ),
+        ),
+        ),
+        items: dropdownItems,
+        onChanged: (value) async {
+        // Set the product based on current filter
+        switch (productProvider.selectedFilter) {
+        case 'Inventory In':
+        productProvider.setSelectedProductInventoryIn(value!);
+        break;
+        case 'Inventory Out':
+        productProvider.setSelectedProductInventoryOut(value!);
+        break;
+        case 'Route':
+        productProvider.setSelectedRouteProduct(value!);
+        break;
+        case 'SalesExecutive':
+        productProvider.setSelectedSalesExecutiveProduct(value!);
+        break;
+        case 'Warehouse':
+        productProvider.setSelectedWarehouseProduct(value!);
+        break;
+        case 'All':
+        productProvider.setSelectedAllTransfer(value!);
+        break;
+        }
 
-                if (value == "All") {
-                  productProvider.clearDropdownSelection();
-                  productProvider.getInventoryInOutReports("Inventory In");
-                  productProvider.getInventoryInOutReports("Out");
-                  productProvider.getRouteTransferReports();
-                  productProvider.getExecutiveTransferReports();
-                  productProvider.getWareHouseTransferReports();
-                  return;
-                }
-
-                // Handle individual product selection based on current filter
-                switch (productProvider.selectedFilter) {
-                  case 'Inventory In':
-                    productProvider.setSelectedProductInventoryIn(value!);
-                    productProvider.getInventoryInOutReports('Inventory In', productId: value);
-                    break;
-                  case 'Inventory Out':
-                    productProvider.setSelectedProductInventoryOut(value!);
-                    productProvider.getInventoryInOutReports('OUT', productId: value);
-                    break;
-                  case 'Route':
-                    productProvider.setSelectedRouteProduct(value!);
-                    if (productProvider.routeRows.isEmpty) {
-                      await productProvider.getRouteTransferReports(
-                        productId: value,
-                        fromDate: productProvider.fromDateCurrentReportRoute,
-                        toDate: productProvider.toDateCurrentReportRoute,
-                      );
-                    } else {
-                      productProvider.applyRouteReportFilters();
-                    }
-                    break;
-                  case 'SalesExecutive':
-                    productProvider.setSelectedSalesExecutiveProduct(value!);
-                    productProvider.applyExecutiveReportFilters();
-                    break;
-                  case 'Warehouse':
-                    productProvider.setSelectedWarehouseProduct(value!);
-                    productProvider.getWareHouseTransferReports(productId: value);
-                    break;
-                  case 'All':
-                    final selectedProduct = productProvider.allProducts.firstWhere(
-                          (product) => product.productId == value,
-                    );
-                    productProvider.setSelectedAllTransfer(value!);
-                    await productProvider.fetchAllStoreTransferReportByProduct(value, selectedProduct.productName);
-                    productProvider.notifyListeners();
-                    break;
-                }
-              },
-              isExpanded: true,
-              icon: const Padding(
-                padding: EdgeInsets.only(right: 12),
-                child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-              ),
-              selectedItemBuilder: (BuildContext context) {
-                // Create selected item builder with "All" option
-                List<Widget> selectedItems = [
-                  // "All" option
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 12),
-                      child: Text(
-                        "All",
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ),
-                  // All products
-                  ...productProvider.allProducts.map((product) {
-                    return Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 12),
-                        child: Text(
-                          product.productName,
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ];
-                return selectedItems;
-              },
-            ),
-          ),
-        );
+        // Use unified filter application
+        await productProvider.applyAllFiltersUniformly();
+        },
+        isExpanded: true,
+        icon: const Padding(
+        padding: EdgeInsets.only(right: 12),
+        child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+        ),
+        ),
+        ));
       },
     );
   }
@@ -2097,7 +2207,7 @@ class StoreReportScreen extends StatelessWidget {
             value: "All",
             child: Padding(
               padding: const EdgeInsets.only(left: 12),
-              child: Text("All"),
+              child: Text("All Regions"),
             ),
           ),
           ...provider.regionsList.map((region) {
@@ -2137,24 +2247,90 @@ class StoreReportScreen extends StatelessWidget {
                 } else {
                   final selectedRegion = provider.regionsList.firstWhere(
                         (region) => region.regionId == value,
-
                   );
-                  print("selectedRegion"+selectedRegion.toString());
+
                   provider.setSelectedRegion(value, selectedRegion.regionName);
                 }
+                await provider.fetchSalesExecutives();
 
-                // Refresh reports with new region filter
-                await provider.getInventoryInOutReports(
-                  "Inventory In",
-                  regionId: value,
-                );
-                await provider.getInventoryInOutReports(
-                  "OUT",
-                  regionId: value,
-                );
-                await provider.fetchAllStoreTransferReport(
-                  regionId: value,
-                );
+                // Reset selected executive when region changes
+                provider.setSelectedForCurrentExecutiveReport('');
+
+
+                // Reset to page 1 when filter changes
+                // provider.currentPage = 1;
+                // provider.currentPageRoute = 1;
+                // provider.currentPageExecutive = 1;
+                // provider.currentPageWareHouse = 1;
+                //
+                // // Refresh based on current filter
+                // String currentFilter = provider.selectedFilter;
+                //
+                // switch (currentFilter) {
+                //   case 'Inventory In':
+                //     await provider.calculateTotalPagesInvetry('Inventory In', regionId: value);
+                //     await provider.getInventoryInOutReports(
+                //       "Inventory In",
+                //       regionId: value,
+                //       productId: provider.selectedProductInventoryIn,
+                //       fromDate: provider.fromDateCurrentReportInventoryIn,
+                //       toDate: provider.toDateCurrentReportInventoryIn,
+                //     );
+                //     break;
+                //
+                //   case 'Inventory Out':
+                //     await provider.calculateTotalPagesInvetry('OUT', regionId: value);
+                //     await provider.getInventoryInOutReports(
+                //       "OUT",
+                //       regionId: value,
+                //       productId: provider.selectedProductInventoryOut,
+                //       fromDate: provider.fromDateCurrentReportInventoryOut,
+                //       toDate: provider.toDateCurrentReportInventoryOut,
+                //     );
+                //     break;
+                //
+                //   case 'Route':
+                //     await provider.calculateTotalPagesRouteReports(regionId: value);
+                //     await provider.getRouteTransferReports(
+                //       regionId: value,
+                //       productId: provider.selectedRouteProduct,
+                //       fromDate: provider.fromDateCurrentReportRoute,
+                //       toDate: provider.toDateCurrentReportRoute,
+                //     );
+                //     break;
+                //
+                //   case 'SalesExecutive':
+                //     await provider.calculateTotalPagesExecutiveReports(regionId: value);
+                //     await provider.getExecutiveTransferReports(
+                //       regionId: value,
+                //       productId: provider.selectedSalesExecutiveProduct,
+                //       fromDate: provider.fromDateExecutiveReport,
+                //       toDate: provider.toDateExecutiveReport,
+                //     );
+                //     break;
+                //
+                //   case 'Warehouse':
+                //     await provider.calculateTotalPagesWareHouseReports(regionId: value);
+                //     await provider.getWareHouseTransferReports(
+                //       regionId: value,
+                //       productId: provider.selectedWarehouseProduct,
+                //       fromDate: provider.fromDateCurrentReportWareHouse,
+                //       toDate: provider.toDateCurrentReportWareHouse,
+                //     );
+                //     break;
+                //
+                //   case 'All':
+                //     await provider.calculateTotalPages(regionId: value);
+                //     await provider.fetchAllStoreTransferReport(
+                //       regionId: value,
+                //       productId: provider.selectedProductAllTransfer,
+                //       fromDate: provider.transferAlReporFromDate,
+                //       toDate: provider.transferAlReporToDate,
+                //     );
+                //     break;
+                // }
+                await provider.applyAllFiltersUniformly();
+
               },
               isExpanded: true,
               icon: const Padding(
@@ -2167,6 +2343,7 @@ class StoreReportScreen extends StatelessWidget {
       },
     );
   }
+
   // Widget RegionDropDown(String hint) {
   //   return Consumer<AdminProviderTwo>(
   //     builder: (context, productProvider, child) {
@@ -2337,6 +2514,130 @@ class StoreReportScreen extends StatelessWidget {
   //   );
   // }
 
+  Widget productionUnitDropdown(String hint) {
+    return Consumer<AdminProviderTwo>(
+      builder: (context, provider, child) {
+        String? selectedValue;
+        switch (provider.selectedFilter) {
+          case 'Inventory In':
+            selectedValue = provider.selectedProductionUnitInventoryIn;
+            break;
+          case 'Inventory Out':
+            selectedValue = provider.selectedProductionUnitInventoryOut;
+            break;
+          default:
+            selectedValue = null;
+        }
+
+        List<DropdownMenuItem<String>> dropdownItems = [
+          DropdownMenuItem<String>(
+            value: "All",
+            child: Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: Text("All"),
+            ),
+          ),
+          // Add all production units
+          ...provider.productionUnits.map((unit) {
+            return DropdownMenuItem<String>(
+              value: unit.id,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 12),
+                child: Text(unit.name),
+              ),
+            );
+          }).toList(),
+        ];
+
+        return Container(
+          height: 50,
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: selectedValue,
+              hint: Padding(
+                padding: const EdgeInsets.only(left: 12),
+                child: Text(
+                  hint,
+                  style: TextStyle(
+                    color: Colors.grey.shade600,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+              items: dropdownItems,
+              onChanged: (value) async {
+                if (value == "All") {
+                  // Clear production unit selection
+                  if (provider.selectedFilter == 'Inventory In') {
+                    provider.setSelectedProductionUnitInventoryIn(null);
+                  } else if (provider.selectedFilter == 'Inventory Out') {
+                    provider.setSelectedProductionUnitInventoryOut(null);
+                  }
+                } else {
+                  // Set the production unit based on current filter
+                  switch (provider.selectedFilter) {
+                    case 'Inventory In':
+                      provider.setSelectedProductionUnitInventoryIn(value!);
+                      break;
+                    case 'Inventory Out':
+                      provider.setSelectedProductionUnitInventoryOut(value!);
+                      break;
+                  }
+                }
+
+                // Use unified filter application
+                await provider.applyAllFiltersUniformly();
+              },
+              isExpanded: true,
+              icon: const Padding(
+                padding: EdgeInsets.only(right: 12),
+                child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+              ),
+              selectedItemBuilder: (BuildContext context) {
+                List<Widget> selectedItems = [
+                  // "All" option
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 12),
+                      child: Text(
+                        "All Production Units",
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ),
+                  // All production units
+                  ...provider.productionUnits.map((unit) {
+                    return Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 12),
+                        child: Text(
+                          unit.name,
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ];
+                return selectedItems;
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
 
 
   Widget _buildBalanceCard(String title, String value) {
@@ -2478,9 +2779,11 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 style: TextStyle(fontWeight: wt400, fontSize: 14),
               );
             },
-            onSelected: (String selection) {
+            onSelected: (String selection) async {
               provider.selectType(selection);
-              provider.applyRouteReportFilters();
+              // provider.applyRouteReportFilters();
+              await provider.applyAllFiltersUniformly();
+
               if(selection!=''){
                 print(selection+' FMKERFR<FM ');
                 provider.routeWiseFilterStoreTrasnferData(selection);
