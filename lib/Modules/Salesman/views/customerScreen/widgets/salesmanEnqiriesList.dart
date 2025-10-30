@@ -17,7 +17,7 @@ import '../../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDeta
 import '../../../widgets/CustomerDetailCardForEnquiries.dart';
 
 class SalesmanEnquiriesList extends StatelessWidget {
-  final String userId, userName, userPhone, region, regionId;
+  final String userId, userName, userPhone, region, regionId,fromLogin;
 
   const SalesmanEnquiriesList({
     super.key,
@@ -26,6 +26,7 @@ class SalesmanEnquiriesList extends StatelessWidget {
     required this.userPhone,
     required this.region,
     required this.regionId,
+    required this.fromLogin,
   });
 
   @override
@@ -243,7 +244,7 @@ class SalesmanEnquiriesList extends StatelessWidget {
                   userPhone: userPhone,
                   region: region,
                   regionId: regionId,
-                  fromWhere: 'ENQUIRY',
+                  fromWhere:fromLogin=='BRANCH_MANAGER' ? fromLogin: 'ENQUIRY',
                   fromTasks: '',
                   taskId: '',
                 ),

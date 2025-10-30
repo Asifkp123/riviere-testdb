@@ -719,8 +719,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                           fontFamily: 'Google Poppins'),
                                       focusNode: _customerFormData
                                           .customerTypeFocusNode,
-                                      nextFocusNode:
-                                          _customerFormData.customerNameFocus,
+                                      // nextFocusNode:
+                                      //     _customerFormData.customerNameFocus,
                                       options: databaseProvider
                                           .customerTypeNames, // Changed this line
                                       onSelected: (String? selected) {
@@ -899,8 +899,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       label: "Floor Number",
                                       hint: "Floor",
                                       focusNode: _customerFormData.floorFocus,
-                                      nextFocus:
-                                          _customerFormData.roomNumberFocus,isRequired: true
+                                      nextFocus: _customerFormData.roomNumberFocus,isRequired: true
                                     ),
                                   ),
                                   const SizedBox(width: 8),
