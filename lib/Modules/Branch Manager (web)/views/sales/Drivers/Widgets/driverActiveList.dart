@@ -79,8 +79,8 @@ Widget DriverBuildActiveGrid(BuildContext context) {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20),
                         image: DecorationImage(
-                          image: bmPro.driverItem.settingsimage != null
-                              ? bmPro.driverItem.settingsimage!
+                          image: item.settingsimage != null
+                              ? item.settingsimage!
                               : const AssetImage("assets/images/personimg.png") as ImageProvider,
                           fit: BoxFit.cover,
                         ),
