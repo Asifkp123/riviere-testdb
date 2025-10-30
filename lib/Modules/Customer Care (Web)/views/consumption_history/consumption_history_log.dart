@@ -20,6 +20,8 @@ class ConsumptionHistoryLog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(customerId);
+    print("customerIdcustomerId");
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
     double baseFontSize = (screenWidth / 1920) * 14;
@@ -340,7 +342,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
 
                                           SizedBox(
                                             width: width / 8,
-                                            child: Text("Payment Type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                            child: Text("Sale Type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                           ),
                                           SizedBox(
                                             width: width / 8.5,
@@ -419,7 +421,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   },
                                                 children: List.generate(tValue.filterConsumptionList.length, (index) {
                                                   // print(tValue.fiveGallonListNew.length.toString() +"kaakakakakakak");
-                                                  var activity = tValue.filterConsumptionList[index];
+                                                  ConsumptionModel activity = tValue.filterConsumptionList[index];
 
                                                   // print("khkjkjhkj ${tValue.filterConsumptionList[index].productModel.first.productName}");
                                                   // print("11111111 ${tValue.filterConsumptionList[index].productModel.first.productID}");
@@ -431,27 +433,86 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   final startIndex = tValue.consumptionCurrentPageIndex * tValue.consumptionPageSize;
                                                   // Collect all products with non-zero quantities
                                                   List<Map<String, dynamic>> productsList = [];
-                                                  Map<String, dynamic> filledProductsList = {};
+                                                  
+                                                  // Separate filled five gallon by Deposit and Facility
+                                                  Map<String, dynamic> filledFiveGallonDeposit = {};
+                                                  Map<String, dynamic> filledFiveGallonFacility = {};
 
-                                                    //filled five gallon
-                                                  if(activity.filledFiveGallonCount !="" && activity.filledFiveGallonCount !='0'){
-                                                    filledProductsList ={
-                                                      'name': 'Filled Five Gallon Bottle',
-                                                      'quantity': activity.filledFiveGallonCount.toString(),
-                                                      'price': ((double.tryParse(activity.customerPrice)?? 0) * (double.tryParse(activity.filledFiveGallonCount)??0)),
-                                                    };
+                                                  // EXACTLY LIKE SERVICE AGREEMENT: Check fiveGallonBottle map first
+                                                  if (activity.fiveGallonBottle != null && activity.fiveGallonBottle!.isNotEmpty) {
+                                                    print("Using fiveGallonBottle map: ${activity.fiveGallonBottle}");
+                                                    
+                                                    // Check for DEPOSIT
+                                                    if (activity.fiveGallonBottle!.containsKey('DEPOSIT') && 
+                                                        (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']!.toString() ?? '0') ?? 0) > 0) {
+                                                      filledFiveGallonDeposit = {
+                                                        'name': 'Five Gallon (Deposit)',
+                                                        'quantity': activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? "0",
+                                                        'price': ((double.tryParse(activity.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ?? '0') ?? 0) *
+                                                                 (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0))
+                                                        +
+                                                            ((double.tryParse(activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ?? '0') ?? 0) *
+                                                                (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ?? 0))
+
+                                                        ,
+                                                        'saleType': 'Deposit',
+                                                      };
+                                                    }
+                                                    
+                                                    // Check for FACILITY
+                                                    if (activity.fiveGallonBottle!.containsKey('FACILITY') && 
+                                                        (double.tryParse(activity.fiveGallonBottle!['FACILITY']!.toString() ?? '0') ?? 0) > 0) {
+                                                      filledFiveGallonFacility = {
+                                                        'name': 'Five Gallon (Facility)',
+                                                        'quantity': activity.fiveGallonBottle!['FACILITY']?.toString() ?? "0",
+                                                        'price': ((double.tryParse(activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ?? '0') ?? 0) *
+                                                            (double.tryParse(activity.fiveGallonBottle!['FACILITY']?.toString() ?? '0') ?? 0)),
+
+
+                                                        'saleType': 'Facility',
+                                                      };
+                                                    }
+                                                  } else {
+                                                    // Fallback: Use filledFiveGallonCount if fiveGallonBottle map doesn't exist
+                                                    if (activity.filledFiveGallonCount != "" && activity.filledFiveGallonCount != '0') {
+                                                      double calculatedPrice = ((double.tryParse(activity.customerPrice) ?? 0) * 
+                                                                               (double.tryParse(activity.filledFiveGallonCount) ?? 0));
+                                                      
+                                                      if (calculatedPrice > 0) {
+                                                        // Has price = Deposit
+                                                        filledFiveGallonDeposit = {
+                                                          'name': 'Five Gallon (Deposit)',
+                                                          'quantity': activity.filledFiveGallonCount.toString(),
+                                                          'price': calculatedPrice,
+                                                          'saleType': 'Deposit',
+                                                        };
+                                                      } else {
+                                                        // No price = Facility
+                                                        filledFiveGallonFacility = {
+                                                          'name': 'Five Gallon (Facility)',
+                                                          'quantity': activity.filledFiveGallonCount.toString(),
+                                                          'price': 0,
+                                                          'saleType': 'Facility',
+                                                        };
+                                                      }
+                                                    }
                                                   }
 
-
-                                                  // Add all products from activity.productModel
+                                                  // Add all OTHER products from activity.productModel (excluding Five Gallon bottles)
                                                   for (var product in activity.productModel) {
-                                                    if (product.quantity > 0) {
+                                                    // Check if it's a Five Gallon product
+                                                    bool isFiveGallon = product.productName.toUpperCase().contains('FIVE GALLON') || 
+                                                                        product.productCategory.toUpperCase().contains('FIVE GALLON');
+                                                    
+                                                    // Skip Five Gallon bottles as they're handled separately above
+                                                    if (product.quantity > 0 && !isFiveGallon) {
                                                       productsList.add({
                                                         'name': product.productName,
                                                         'quantity': product.quantity.toString(),
                                                         'price': product.productPlan == 'Facility' 
                                                             ? '0' 
                                                             : '${(product.quantity * product.productPrice).toStringAsFixed(0)}',
+                                                        'saleType': product.productPlan ?? 'Facility',
                                                       });
                                                     }
                                                   }
@@ -463,12 +524,15 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                         'name': coupon.name,
                                                         'quantity': coupon.quantity.toString(),
                                                         'price': (coupon.quantity * coupon.price).toString(),
+                                                        'saleType': 'Deposit', // Coupons are typically deposit
                                                       });
                                                     }
                                                   }
 
-                                                  // Calculate row height based on number of products and coupons
-                                                  int totalProductCount = productsList.length + (filledProductsList.isNotEmpty ? 1 : 0);
+                                                  // Calculate row height based on number of products and coupons - including both deposit and facility
+                                                  int totalProductCount = productsList.length + 
+                                                                          (filledFiveGallonDeposit.isNotEmpty ? 1 : 0) +
+                                                                          (filledFiveGallonFacility.isNotEmpty ? 1 : 0);
                                                   double rowHeight = totalProductCount > 0 ? (totalProductCount * (height / 25)) : (height / 15);
 
                                                   // print("ioiuhjkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj $productsList");
@@ -492,21 +556,31 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           alignment: Alignment.centerLeft,
                                                           height: rowHeight,
                                                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                          child: (filledProductsList.isNotEmpty || productsList.isNotEmpty)
+                                                          child: (filledFiveGallonDeposit.isNotEmpty || filledFiveGallonFacility.isNotEmpty || productsList.isNotEmpty)
                                                               ? Column(
                                                             crossAxisAlignment: CrossAxisAlignment.start,
                                                             children: [
-                                                              // Filled Five Gallon
-                                                              if(filledProductsList.isNotEmpty)
+                                                              // Filled Five Gallon Deposit - FIRST
+                                                              if(filledFiveGallonDeposit.isNotEmpty)
                                                                 Padding(
                                                                   padding: EdgeInsets.symmetric(vertical: 2),
                                                                   child: Text(
-                                                                    filledProductsList['name'].toString(),
+                                                                    filledFiveGallonDeposit['name'].toString(),
                                                                     style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
                                                                     overflow: TextOverflow.ellipsis,
                                                                   ),
                                                                 ),
-                                                              // All Products from productsList (includes Accessories, Coupons, Pet Bottles, Five Gallon)
+                                                              // Filled Five Gallon Facility - SECOND
+                                                              if(filledFiveGallonFacility.isNotEmpty)
+                                                                Padding(
+                                                                  padding: EdgeInsets.symmetric(vertical: 2),
+                                                                  child: Text(
+                                                                    filledFiveGallonFacility['name'].toString(),
+                                                                    style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                                    overflow: TextOverflow.ellipsis,
+                                                                  ),
+                                                                ),
+                                                              // All OTHER Products from productsList (Accessories, Coupons, Pet Bottles, etc.)
                                                               ...productsList.map((item) {
                                                                 return Padding(
                                                                   padding: EdgeInsets.symmetric(vertical: 2),
@@ -536,16 +610,26 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           alignment: Alignment.centerLeft,
                                                           height: rowHeight,
                                                           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                          child: (filledProductsList.isNotEmpty || productsList.isNotEmpty)
+                                                          child: (filledFiveGallonDeposit.isNotEmpty || filledFiveGallonFacility.isNotEmpty || productsList.isNotEmpty)
                                                               ? Column(
                                                             crossAxisAlignment: CrossAxisAlignment.start,
                                                             children: [
-                                                              // Filled Five Gallon Quantity
-                                                              if(filledProductsList.isNotEmpty)
+                                                              // Filled Five Gallon Deposit Quantity
+                                                              if(filledFiveGallonDeposit.isNotEmpty)
                                                                 Padding(
                                                                   padding: EdgeInsets.symmetric(vertical: 2),
                                                                   child: Text(
-                                                                    filledProductsList['quantity'],
+                                                                    filledFiveGallonDeposit['quantity'].toString(),
+                                                                    style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                                    overflow: TextOverflow.ellipsis,
+                                                                  ),
+                                                                ),
+                                                              // Filled Five Gallon Facility Quantity
+                                                              if(filledFiveGallonFacility.isNotEmpty)
+                                                                Padding(
+                                                                  padding: EdgeInsets.symmetric(vertical: 2),
+                                                                  child: Text(
+                                                                    filledFiveGallonFacility['quantity'].toString(),
                                                                     style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
                                                                     overflow: TextOverflow.ellipsis,
                                                                   ),
@@ -569,12 +653,54 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           ),
                                                         ),
                                                       ),
+                                                      /// Sale Type Column
                                                       TableCell(
                                                         child: Container(
+                                                          width: width / 8,
                                                           alignment: Alignment.centerLeft,
                                                           height: rowHeight,
                                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                          child: Text(activity.paymentType, style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135)),
+                                                          child: (filledFiveGallonDeposit.isNotEmpty || filledFiveGallonFacility.isNotEmpty || productsList.isNotEmpty)
+                                                              ? Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: [
+                                                              // Filled Five Gallon Deposit Sale Type
+                                                              if(filledFiveGallonDeposit.isNotEmpty)
+                                                                Padding(
+                                                                  padding: const EdgeInsets.symmetric(vertical: 2),
+                                                                  child: Text(
+                                                                    filledFiveGallonDeposit['saleType'].toString(),
+                                                                    style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                                    overflow: TextOverflow.ellipsis,
+                                                                  ),
+                                                                ),
+                                                              // Filled Five Gallon Facility Sale Type
+                                                              if(filledFiveGallonFacility.isNotEmpty)
+                                                                Padding(
+                                                                  padding: const EdgeInsets.symmetric(vertical: 2),
+                                                                  child: Text(
+                                                                    filledFiveGallonFacility['saleType'].toString(),
+                                                                    style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                                    overflow: TextOverflow.ellipsis,
+                                                                  ),
+                                                                ),
+                                                              // All Sale Types from productsList
+                                                              ...productsList.map((item) {
+                                                                return Padding(
+                                                                  padding: const EdgeInsets.symmetric(vertical: 2),
+                                                                  child: Text(
+                                                                    item['saleType'].toString(),
+                                                                    style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                                    textAlign: TextAlign.center,
+                                                                  ),
+                                                                );
+                                                              }).toList(),
+                                                            ],
+                                                          )
+                                                              : Text(
+                                                            "—",
+                                                            style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                          ),
                                                         ),
                                                       ),
                                                       /// Amount Column
@@ -584,16 +710,30 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           alignment: Alignment.centerLeft,
                                                           height: rowHeight,
                                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                          child: (filledProductsList.isNotEmpty || productsList.isNotEmpty)
+                                                          child: (filledFiveGallonDeposit.isNotEmpty || filledFiveGallonFacility.isNotEmpty || productsList.isNotEmpty)
                                                               ? Column(
                                                             crossAxisAlignment: CrossAxisAlignment.start,
                                                             children: [
-                                                              // Filled Five Gallon Price
-                                                              if(filledProductsList.isNotEmpty)
+                                                              // Filled Five Gallon Deposit Price
+                                                              if(filledFiveGallonDeposit.isNotEmpty)
                                                                 Padding(
                                                                   padding: const EdgeInsets.symmetric(vertical: 2),
                                                                   child: Text(
-                                                                    filledProductsList['price'].toString(),
+                                                                    filledFiveGallonDeposit['price'].toString(),
+                                                                    style: GoogleFonts.poppins(
+                                                                      color: Colors.black,
+                                                                      fontWeight: FontWeight.w500,
+                                                                      fontSize: width / 135,
+                                                                    ),
+                                                                    overflow: TextOverflow.ellipsis,
+                                                                  ),
+                                                                ),
+                                                              // Filled Five Gallon Facility Price
+                                                              if(filledFiveGallonFacility.isNotEmpty)
+                                                                Padding(
+                                                                  padding: const EdgeInsets.symmetric(vertical: 2),
+                                                                  child: Text(
+                                                                    filledFiveGallonFacility['price'].toString(),
                                                                     style: GoogleFonts.poppins(
                                                                       color: Colors.black,
                                                                       fontWeight: FontWeight.w500,

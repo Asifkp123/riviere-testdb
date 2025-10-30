@@ -61,11 +61,31 @@ class DashboardScreenProviderForBM with ChangeNotifier {
   }
 
   void toggleSection(String section) {
-    _isSalesToggleExpanded = section == 'sales' ? !_isSalesToggleExpanded : false;
-    _isHomeToggleExpanded = section == 'home' ? !_isHomeToggleExpanded : false;
-    _isCRMToggleExpanded = section == 'crm' ? !_isCRMToggleExpanded : false;
-    _isAccountsToggleExpanded = section == 'accounts' ? !_isAccountsToggleExpanded : false;
-    _isStoreToggleExpanded = section == 'store' ? !_isStoreToggleExpanded : false;
+    // Close all sections first
+    _isSalesToggleExpanded = false;
+    _isHomeToggleExpanded = false;
+    _isCRMToggleExpanded = false;
+    _isAccountsToggleExpanded = false;
+    _isStoreToggleExpanded = false;
+
+    // Then open the selected section
+    switch (section) {
+      case 'sales':
+        _isSalesToggleExpanded = true;
+        break;
+      case 'home':
+        _isHomeToggleExpanded = true;
+        break;
+      case 'crm':
+        _isCRMToggleExpanded = true;
+        break;
+      case 'accounts':
+        _isAccountsToggleExpanded = true;
+        break;
+      case 'store':
+        _isStoreToggleExpanded = true;
+        break;
+    }
 
     notifyListeners();
   }
@@ -97,9 +117,34 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 
   void setSelectedIndex(int index) {
     _selectedIndex = index;
+
+    // Keep the parent section expanded based on the selected index
+    _isSalesToggleExpanded = false;
+    _isHomeToggleExpanded = false;
+    _isCRMToggleExpanded = false;
+    _isAccountsToggleExpanded = false;
+    _isStoreToggleExpanded = false;
+
+    // Determine which section should remain expanded
+    if (index >= 0 && index <= 1) {
+      // Home section (Dashboard, Reports)
+      _isHomeToggleExpanded = true;
+    } else if (index >= 2 && index <= 7) {
+      // Sales section (Routes, Sales Executives, Salesman, Driver, Customers, New Customers)
+      _isSalesToggleExpanded = true;
+    } else if (index >= 8 && index <= 19) {
+      // CRM section
+      _isCRMToggleExpanded = true;
+    } else if (index >= 20 && index <= 24) {
+      // Accounts section (Dashboard, Head Cashier, Settlement Reports, Credit Settlement, Corporate Customer)
+      _isAccountsToggleExpanded = true;
+    } else if (index >= 25 && index <= 28) {
+      // Store section (Current Status, Routes, Inventory Reports, Store Operators)
+      _isStoreToggleExpanded = true;
+    }
+
     notifyListeners();
   }
-
   bool? showSalesByCardHC;
   bool? showSalesByCashHC;
   bool? showPenaltyDetailScreenHC;

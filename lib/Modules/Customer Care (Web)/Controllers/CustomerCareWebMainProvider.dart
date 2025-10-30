@@ -9145,12 +9145,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String formattedDate = "-";
         if (map["DATE"] != null) {
           if (map["DATE"] is Timestamp) {
-            formattedDate = DateFormat('dd-MMMM-yyyy')
+            formattedDate = DateFormat('dd MMMM yyyy')
                 .format((map["DATE"] as Timestamp).toDate());
           } else if (map["DATE"] is String) {
             try {
               DateTime parsedDate = DateTime.parse(map["DATE"]);
-              formattedDate = DateFormat('dd-MMMM-yyyy').format(parsedDate);
+              formattedDate = DateFormat('dd MMMM yyyy').format(parsedDate);
             } catch (e) {
               formattedDate = map["DATE"]; // Fallback if parsing fails
             }
@@ -18800,6 +18800,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         });
       }
 
+      // Extract FIVE_GALLON_BOTTLE map (like service agreements)
+      Map<String, dynamic>? fiveGallonBottleMap;
+      if (map["FIVE_GALLON_BOTTLE"] != null && map["FIVE_GALLON_BOTTLE"] is Map) {
+        fiveGallonBottleMap = Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+        print("FIVE_GALLON_BOTTLE map found: $fiveGallonBottleMap");
+      }
+
       return ConsumptionModel(
         dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
         paymentType: paymentType,
@@ -18813,6 +18820,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
         customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
         couponData: couponDataList,
+        fiveGallonBottle: fiveGallonBottleMap, // Add this field
       );
     }).toList();
   }
