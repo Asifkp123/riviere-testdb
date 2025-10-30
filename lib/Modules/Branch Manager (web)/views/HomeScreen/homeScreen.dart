@@ -146,77 +146,81 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                       return
 
 
-                                        Container(
-                                          width: double.infinity,
-                                          height: 250,
-                                          decoration: BoxDecoration(
-                                            image: const DecorationImage(
-                                                image: AssetImage("assets/graph.png"),
-                                                fit: BoxFit.cover,
-                                                opacity: 0.93
-                                            ),
-                                            borderRadius: BorderRadius.circular(16),
-                                          ),
-                                          child: Center(
-                                            child: ElevatedButton(
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor: Colors.white.withOpacity(0.9),
-                                                foregroundColor: Colors.blue.shade800,
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(12),
-                                                ),
-                                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                                          child: Container(
+                                            width: double.infinity,
+                                            height: 400,
+                                            decoration: BoxDecoration(
+                                              image: const DecorationImage(
+                                                  image: AssetImage("assets/graph.png"),
+                                                  fit: BoxFit.cover,
+                                                  opacity: 0.93
                                               ),
-                                              onPressed: () async {
-                                                SharedPreferences prefs = await SharedPreferences.getInstance();
-                                                String regionID = prefs.getString('regionId').toString();
-                                                showDialog(
-                                                  context: context,
-                                                  barrierDismissible: false,
-                                                  builder: (_) => Center(
-                                                    child:CircularProgressIndicator(),
+                                              borderRadius: BorderRadius.circular(16),
+                                            ),
+                                            child: Center(
+                                              child: ElevatedButton(
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: Colors.white.withOpacity(0.9),
+                                                  foregroundColor: Colors.blue.shade800,
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(12),
                                                   ),
-                                                );
-
-                                                SalesManagerHomeScreenProvider smHomePro =
-                                                Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-                                                SalesManagerMainProvider smMainPro =
-                                                Provider.of<SalesManagerMainProvider>(context, listen: false);
-
-                                                DateTime day = DateTime.now();
-                                                DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                                DateTime endDate =
-                                                firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-                                                await smHomePro.fetchTodayDeliveriesCountBM(regionID, firstDate, endDate);
-
-                                                if (context.mounted) Navigator.of(context).pop();
-                                                provider.showTodaysSalesOverviewScreen(regionID);
-                                              },
-
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Image.asset(
-                                                    "assets/salesicon.png",
-                                                    height: 24,
-                                                    width: 24,
-                                                    color: blue3F9D,
-                                                    colorBlendMode: BlendMode.srcIn,
-                                                  ),
-
-                                                  const SizedBox(width: 8),
-                                                  const Text(
-                                                    "Sales overview",
-                                                    style: TextStyle(
-                                                      fontWeight: FontWeight.w600,
-                                                      fontSize: 16,
-                                                      color: blue3F9D,
+                                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                                ),
+                                                onPressed: () async {
+                                                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                                                  String regionID = prefs.getString('regionId').toString();
+                                                  showDialog(
+                                                    context: context,
+                                                    barrierDismissible: false,
+                                                    builder: (_) => Center(
+                                                      child:CircularProgressIndicator(),
                                                     ),
-                                                  ),
-                                                  const SizedBox(width: 8),
-                                                  const Icon(Icons.arrow_forward_ios, size: 18,color:blue3F9D,),
-                                                ],
+                                                  );
+
+                                                  SalesManagerHomeScreenProvider smHomePro =
+                                                  Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                                                  SalesManagerMainProvider smMainPro =
+                                                  Provider.of<SalesManagerMainProvider>(context, listen: false);
+
+                                                  DateTime day = DateTime.now();
+                                                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                  DateTime endDate =
+                                                  firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                                  smHomePro.updateSelectedDate(day);
+                                                  smMainPro.setCurrentDate(day);
+                                                  await smHomePro.fetchTodayDeliveriesCountBM(regionID, firstDate, endDate);
+
+                                                  if (context.mounted) Navigator.of(context).pop();
+                                                  provider.showTodaysSalesOverviewScreen(regionID);
+                                                },
+
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Image.asset(
+                                                      "assets/salesicon.png",
+                                                      height: 24,
+                                                      width: 24,
+                                                      color: blue3F9D,
+                                                      colorBlendMode: BlendMode.srcIn,
+                                                    ),
+
+                                                    const SizedBox(width: 8),
+                                                    const Text(
+                                                      "Sales overview",
+                                                      style: TextStyle(
+                                                        fontWeight: FontWeight.w600,
+                                                        fontSize: 16,
+                                                        color: blue3F9D,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    const Icon(Icons.arrow_forward_ios, size: 18,color:blue3F9D,),
+                                                  ],
+                                                ),
                                               ),
                                             ),
                                           ),

@@ -272,6 +272,10 @@ class DashboardScreenProviderForBM with ChangeNotifier {
     showMissingAdjustment = true;
     notifyListeners();
   }
+  void backMissing() {
+    showMissingAdjustment = false;
+    notifyListeners();
+  }
 
   void showServiceAgreementScreen() {
     showServiceAgreement = true;
@@ -455,9 +459,11 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 
   bool? showRouteDetailForSales;
   String? selectedRouteId;
-  void showRouteDetailScreenForSales(String routeId) {
+  String? selectedRegionId;
+  void showRouteDetailScreenForSales(String routeId,String regionId) {
     showRouteDetailForSales = true;
     selectedRouteId = routeId;
+    selectedRouteId = regionId;
     notifyListeners();
   }
 
