@@ -1189,7 +1189,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 20.0),
                           child: PendingDetailsCardWidget(
                             showFloorToggleButton: true,
-                            showDeliveryButton: true,
+                            showDeliveryButton: false,
                             bottleCount: provider
                                 .getTotalDSRBottlesForBuilding(building.buildingId ?? '')
                                 .toString(),
