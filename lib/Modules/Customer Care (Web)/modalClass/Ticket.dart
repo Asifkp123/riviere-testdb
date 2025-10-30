@@ -19,6 +19,7 @@ class ConsumptionModel {
   final int saledCount;
   List<SelectedProduct> productModel;
   List<CouponData> couponData;
+  final Map<String, dynamic>? fiveGallonBottle; // Add this field like service agreement
 
   ConsumptionModel({
     required this.filledFiveGallonCount,
@@ -32,6 +33,7 @@ class ConsumptionModel {
     required this.saledCount,
     required this.productModel,
     required this.couponData,
+    this.fiveGallonBottle, // Add this parameter
   });
 
   @override

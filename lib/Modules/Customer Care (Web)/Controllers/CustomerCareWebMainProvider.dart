@@ -18790,6 +18790,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         });
       }
 
+      // Extract FIVE_GALLON_BOTTLE map (like service agreements)
+      Map<String, dynamic>? fiveGallonBottleMap;
+      if (map["FIVE_GALLON_BOTTLE"] != null && map["FIVE_GALLON_BOTTLE"] is Map) {
+        fiveGallonBottleMap = Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+        print("FIVE_GALLON_BOTTLE map found: $fiveGallonBottleMap");
+      }
+
       return ConsumptionModel(
         dsrCount: (map["DSR_BOTTLES"]?.toString()) ?? "",
         paymentType: paymentType,
@@ -18803,6 +18810,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
         customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
         couponData: couponDataList,
+        fiveGallonBottle: fiveGallonBottleMap, // Add this field
       );
     }).toList();
   }
