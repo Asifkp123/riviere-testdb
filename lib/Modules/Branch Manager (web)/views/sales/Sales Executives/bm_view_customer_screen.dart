@@ -280,7 +280,7 @@ class BmViewCustomerScreen extends StatelessWidget {
           key: const ValueKey('customers'),
           userId: userId,
           region: region,
-          regionId: regionId,
+          regionId: regionId,fromWhere: 'BRANCH_MANAGER',
         );
       case 'My Referrals':
         return CustomerReferral_Screen(
@@ -297,12 +297,7 @@ class BmViewCustomerScreen extends StatelessWidget {
           regionId: regionId,
         );
       default:
-        return AllCustomersScreen(
-          key: const ValueKey('customers'),
-          userId: userId,
-          region: region,
-          regionId: regionId,
-        );
+        return SizedBox();
     }
   }
 

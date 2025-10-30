@@ -125,7 +125,7 @@ class CustomerReferral_Screen extends StatelessWidget {
                             salesExPro.clearPickUpControllers();
                             salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
                               if (customerDetailsModel != null) {
-                                callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
+                                callNext(CustomerDetailsScreen(data: customerDetailsModel,fromWhere: '',), context);
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(content: Text('Customer details not found'))
