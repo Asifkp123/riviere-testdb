@@ -40,7 +40,7 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
-            provider.backToPreviousScreen();
+            provider.backMissing();
           },
         ),
         body: Padding(

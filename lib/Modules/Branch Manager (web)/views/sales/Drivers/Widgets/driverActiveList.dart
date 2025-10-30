@@ -73,17 +73,19 @@ Widget DriverBuildActiveGrid(BuildContext context) {
                           mainAxisAlignment: MainAxisAlignment.start,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              height: 85,
-                              width: 85,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                image: const DecorationImage(
-                                  image: AssetImage("assets/images/personimg.png"),
-                                  fit: BoxFit.fill,
-                                ),
-                              ),
-                            ),
+                      Container(
+                      height: 85,
+                      width: 85,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        image: DecorationImage(
+                          image: item.settingsimage != null
+                              ? item.settingsimage!
+                              : const AssetImage("assets/images/personimg.png") as ImageProvider,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
                             const SizedBox(width: 5),
                             Expanded(
                               child: Column(
@@ -98,13 +100,6 @@ Widget DriverBuildActiveGrid(BuildContext context) {
                                           fontSize: 14,
                                           fontWeight: FontWeight.w500,
                                           color: Colors.black,
-                                        ),
-                                      ),
-                                      InkWell(
-                                        onTap: () {},
-                                        child: Image.asset(
-                                          "assets/images/edits.png",
-                                          scale: 4,
                                         ),
                                       ),
                                     ],

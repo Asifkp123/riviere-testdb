@@ -689,6 +689,288 @@ for(var element in filterSalesByCardList){
     }
   }
 
+  /// for salesManger product wise report
+  Future<void> fetchProductCountsForSalesManager({
+    required String regionId,
+    required DateTime startDate,
+    required DateTime endDate,
+  })
+  async {
+    try {
+      productReportIsLoading = true;
+      productReportPetBottles.clear();
+      productReportAccessories.clear();
+      productReportOthers.clear();
+      fiveGallonBottleCount = 0;
+      totalCouponBookSaleCountDetails = 0;
+      totalCouponBookSaleDetails = 0;
+      couponSalesQuantityMap={};
+      notifyListeners();
+
+
+      final fiveGallonQuery = await db.collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+          .get();
+      fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+      print("Five gallon count: $fiveGallonBottleCount");
+      notifyListeners();
+
+
+      QuerySnapshot productCategories = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles','Accessories','Others'])
+          .get();
+
+      Map<String, List<Map<String, dynamic>>> productsByCategory = {
+        'Pet Bottles': [],
+        'Accessories': [],
+        'Others': []
+      };
+
+      // Initialize maps with all products set to count 0
+      Map<String, ProductDetail> petBottlesMap = {};
+      Map<String, ProductDetail> accessoriesMap = {};
+      Map<String, ProductDetail> othersMap = {};
+
+      // Populate products with initial count of 0
+      for (var doc in productCategories.docs) {
+
+        String categoryName = doc['PRODUCT_CATEGORY_NAME'];
+        var productDetail = ProductDetail(
+          productName: doc['PRODUCT_NAME'],
+          productId: doc['PRODUCT_ID'],
+          imageUrl: doc['PRODUCT_IMAGE'] ?? '',
+          count: 0, productTotal: 0,
+        );
+
+        if (categoryName == 'Pet Bottles') {
+          petBottlesMap[doc['PRODUCT_ID']] = productDetail;
+        }
+        else if (categoryName == 'Accessories') {
+          accessoriesMap[doc['PRODUCT_ID']] = productDetail;
+        }
+        else if (categoryName == 'Others') {
+          othersMap[doc['PRODUCT_ID']] = productDetail;
+        }
+
+        productsByCategory[categoryName]?.add({
+          'productName': doc['PRODUCT_NAME'],
+          'productId': doc['PRODUCT_ID'],
+          'imageUrl': doc['PRODUCT_IMAGE'] ?? '',
+        });
+      }
+
+      final billSnapshot = await db.collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .get();
+
+      // Process bills if they exist
+      if (billSnapshot.docs.isNotEmpty) {
+        for (var billDoc in billSnapshot.docs) {
+          Map<String, dynamic> billData = billDoc.data() as Map<String, dynamic>;
+          if (billData.containsKey("PRODUCTS")) {
+            Map<String, dynamic> productsData = billData["PRODUCTS"];
+            Map<String, dynamic>? couponData = billData["COUPON_DATA"];
+            for (var product in productsByCategory['Pet Bottles']??[]) {
+              final productName = product['productName'];
+              final productId = product['productId'];
+              final imageUrl = product['imageUrl'];
+
+              int totalProductCount = 0;
+              double totalProductAmount = 0.0;
+
+              for (var entry in productsData.entries) {
+                print("eentered tooooooooooooooooooo petbottles");
+                final productInfo = entry.value;
+
+                if (productInfo['PRODUCT_ID'] == productId) {
+                  final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
+                  final String productSaleType = productInfo['PLAN'] ?? '';
+                  final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
+
+                  totalProductCount += productCount;
+                  totalProductAmount += productCount * unitPrice;
+                }
+              }
+
+              if (totalProductCount > 0) {
+                final existing = petBottlesMap[productId]!;
+                petBottlesMap[productId] = existing.copyWith(
+                  productId: productId,
+                  productName: productName,
+                  imageUrl: imageUrl,
+                  count: existing.count + totalProductCount,
+                  productTotal: existing.productTotal + totalProductAmount,
+                );
+              }
+            }
+
+
+            // Update Accessories counts
+            // for (var product in productsByCategory['Accessories']!) {
+            //   final productName = product['productName'];
+            //   final productId = product['productId'];
+            //   final imageUrl = product['imageUrl'];
+            //
+            //   for (var entry in productsData.entries) {
+            //     final productInfo = entry.value;
+            //
+            //
+            //     if (productInfo['PRODUCT_ID'] == productId) {
+            //       final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
+            //       final String productSaleType = productInfo['PLAN'] ?? '';
+            //       final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
+            //
+            //       if (productCount > 0) {
+            //         final existing = accessoriesMap[productId]!;
+            //         final double additionalTotal = productSaleType == "Sale"
+            //             ? productCount * unitPrice
+            //             : 0.0;
+            //
+            //         accessoriesMap[productId] = existing.copyWith(
+            //           productId: productId,
+            //           productName: productName,
+            //           imageUrl: imageUrl,
+            //           count:existing.count + productCount,
+            //           productTotal: existing.productTotal + additionalTotal,
+            //         );
+            //       }
+            //     }
+            //   }
+            // }
+
+
+            for (var product in productsByCategory['Accessories']??[]) {
+              final productName = product['productName'];
+              final productId = product['productId'];
+              final imageUrl = product['imageUrl'];
+
+              int totalProductCount = 0;
+              double totalProductAmount = 0.0;
+
+              for (var entry in productsData.entries) {
+                final productInfo = entry.value;
+
+                if (productInfo['PRODUCT_ID'] == productId) {
+                  final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
+                  final String productSaleType = productInfo['PLAN'] ?? '';
+                  final String agreementType = productInfo['AGREEMENT_TYPE'] ?? '';
+                  final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
+                  if(agreementType=="NEW"||agreementType=="EXTRA"||agreementType=="NIL"){
+                    // if(agreementType=="NEW"||agreementType=="EXTRA"){
+                    totalProductCount += productCount;
+                  }
+                  if (productSaleType == "Sale") {
+                    totalProductAmount += productCount * unitPrice;
+                  }
+                }
+              }
+
+              // 🔥 Add coupon data once per bill for this product
+              const String targetCouponId = "1759827285509";
+              const String targetProductId = "1747819277742";
+
+              if (productId == targetProductId) {
+                if(couponData!=null){
+                  couponData.forEach((key, couponInfo) {
+                    if (couponInfo['COUPON_ID'] == targetCouponId) {
+                      final int couponQuantity = (couponInfo['QUANTITY'] ?? 0).toInt();
+                      totalProductCount += couponQuantity;
+                      print("Coupon applied: +$couponQuantity for $productId");
+                    }
+                  });
+                }
+              }
+
+              if (totalProductCount > 0) {
+                final existing = accessoriesMap[productId]!;
+                accessoriesMap[productId] = existing.copyWith(
+                  productId: productId,
+                  productName: productName,
+                  imageUrl: imageUrl,
+                  count: existing.count + totalProductCount,
+                  productTotal: existing.productTotal + totalProductAmount,
+                );
+              }
+            }
+
+
+
+            for (var product in productsByCategory['Others']??[]) {
+              final productName = product['productName'];
+              final productId = product['productId'];
+              final imageUrl = product['imageUrl'];
+
+              int totalProductCount = 0;
+              double totalProductAmount = 0.0;
+
+              for (var entry in productsData.entries) {
+                final productInfo = entry.value;
+
+                if (productInfo['PRODUCT_ID'] == productId) {
+                  final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
+                  final String productSaleType = productInfo['PLAN'] ?? '';
+                  final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
+
+                  totalProductCount += productCount;
+                  if (productSaleType == "Sale") {
+                    totalProductAmount += productCount * unitPrice;
+                  }
+                }
+              }
+
+              if (totalProductCount > 0) {
+                final existing = othersMap[productId]!;
+                othersMap[productId] = existing.copyWith(
+                  productId: productId,
+                  productName: productName,
+                  imageUrl: imageUrl,
+                  count: existing.count + totalProductCount,
+                  productTotal: existing.productTotal + totalProductAmount,
+                );
+              }
+            }
+          }
+          totalCouponBookSaleCountDetails++;
+          totalCouponBookSaleDetails += (billData["COUPON_AMOUNT"] ?? 0);
+          if (billData.containsKey("COUPON_DATA")) {
+            Map<String, dynamic> couponData = billData["COUPON_DATA"];
+
+            couponData.forEach((key, value) {
+              if (value is Map) {
+                String couponId = value["COUPON_ID"] ?? "";
+                int quantity = value["QUANTITY"] ?? 0;
+
+                if (couponId.isNotEmpty) {
+                  couponSalesQuantityMap[couponId] =
+                      (couponSalesQuantityMap[couponId] ?? 0) + quantity;
+                }
+              }
+            });
+          }
+        }
+      }
+
+      // Add all products to the result lists, even those with zero counts
+      productReportPetBottles.addAll(petBottlesMap.values);
+      productReportAccessories.addAll(accessoriesMap.values);
+      productReportOthers.addAll(othersMap.values);
+
+      productReportIsLoading = false;
+      errorMessage = null;
+      notifyListeners();
+    } catch (e) {
+      productReportIsLoading = false;
+      notifyListeners();
+    }
+  }
+
   paymentByCashListExpand(int index){
     filterSalesByCashList[index].isExpandedList=!filterSalesByCashList[index].isExpandedList;
     notifyListeners();

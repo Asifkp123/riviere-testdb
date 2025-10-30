@@ -20,6 +20,115 @@ class BranchRouteScreenBm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Consumer<BranchManagerProvider>(
+      builder: (context, brancPro, child) {
+        return Scaffold(
+          backgroundColor: Colors.white,
+          body: Column(
+            children: [
+              const SizedBox(height: 20),
+
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 30),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () async {
+                          if (brancPro.isLoadingRoutes) return;
+                          brancPro.changeRouteTab(0);
+                          brancPro.fetchRoutesBm();
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          decoration: BoxDecoration(
+                            color: brancPro.selectedRouteTabIndex == 0
+                                ? blue3598
+                                : Colors.grey.shade300,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Center(
+                            child: Text(
+                              "Routes",
+                              style: TextStyle(
+                                color: brancPro.selectedRouteTabIndex == 0
+                                    ? Colors.white
+                                    : Colors.black,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 15),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () async {
+                          if (brancPro.isLoadingExecutives) return;
+                          brancPro.changeRouteTab(1);
+                          brancPro.fetchExecutivesBm();
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          decoration: BoxDecoration(
+                            color: brancPro.selectedRouteTabIndex == 1
+                                ? blue3598
+                                : Colors.grey.shade300,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Center(
+                            child: Text(
+                              "Executives",
+                              style: TextStyle(
+                                color: brancPro.selectedRouteTabIndex == 1
+                                    ? Colors.white
+                                    : Colors.black,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+
+              // Tab Content
+              Expanded(
+                child: brancPro.selectedRouteTabIndex == 0
+                    ? const RouteList()
+                    : const ExecutiveList(),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+class RouteList extends StatelessWidget {
+  const RouteList({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
     return Consumer<BranchManagerProvider>(
         builder: (context111, brancPro, child) {
@@ -226,6 +335,237 @@ class BranchRouteScreenBm extends StatelessWidget {
                                   fontweight: wt600,
                                   // Direct color condition
                                   color: route.dailyClosing == "YES"
+                                      ? greenB315
+                                      : orange9500,
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  )
+                ],
+              ),
+            );
+          }),
+        ),
+      );
+    });
+  }
+}
+
+class ExecutiveList extends StatelessWidget {
+  const ExecutiveList({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
+    return Consumer<BranchManagerProvider>(
+        builder: (context111, brancPro, child) {
+      return Scaffold(
+        backgroundColor: whiteFFFF,
+        body: Container(
+          margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+          padding: EdgeInsets.all(16),
+          decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: whiteEBEB)),
+          child: Consumer<MainProvider>(builder: (context, value, child) {
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                          child: Container(
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: whiteF3F3,
+                                spreadRadius: 0.5,
+                                blurRadius: 1.2,
+                                offset: Offset(1, 1),
+                              )
+                            ],
+                            border: Border.all(color: whiteEBEB)),
+                        child: Column(
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: 'Total Executive',
+                                  fontSize: font15,
+                                  fontweight: wt500,
+                                  color: black0000,
+                                ),
+                                Text_Widget(
+                                  text: '${brancPro.totalExecutives}',
+                                  fontSize: font15,
+                                  fontweight: wt500,
+                                  color: black0000,
+                                ),
+                              ],
+                            ),
+                            sizedBoxHT11,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: 'Closed',
+                                  fontSize: font15,
+                                  fontweight: wt500,
+                                  color: greenB315,
+                                ),
+                                Text_Widget(
+                                  text: '${brancPro.closedExecutivesCount}',
+                                  fontSize: font15,
+                                  fontweight: wt500,
+                                  color: greenB315,
+                                ),
+                              ],
+                            ),
+                            sizedBoxHT11,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: 'Pending',
+                                  fontSize: font15,
+                                  fontweight: wt500,
+                                  color: orange9500,
+                                ),
+                                Text_Widget(
+                                  text: '${brancPro.pendingExecutivesCount}',
+                                  fontSize: font15,
+                                  fontweight: wt500,
+                                  color: orange9500,
+                                ),
+                              ],
+                            )
+                          ],
+                        ),
+                      )),
+
+                    ],
+                  ),
+                  sizedBoxHT15,
+                  Container(
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: whiteEBEB),
+                    ),
+                    child: Consumer<BranchManagerProvider>(
+                      builder: (context, provider, child) {
+                        return TextField(
+                          controller: provider.searchControllerExecutive,
+                          onChanged: (value) {
+                            provider.filterExecutives(value);
+                          },
+                          style: const TextStyle(fontSize: 14),
+                          decoration: InputDecoration(
+                            prefixIcon: Padding(
+                              padding: const EdgeInsets.only(left: 12, right: 8),
+                              child: Icon(Icons.search, color: Colors.grey[500], size: 20),
+                            ),
+                            prefixIconConstraints: const BoxConstraints(
+                              minWidth: 35,
+                              minHeight: 35,
+                            ),
+                            suffixIcon: provider.filteredExecutives.length != provider.executiveListBm.length
+                                ? IconButton(
+                              icon: const Icon(Icons.close, color: Colors.grey, size: 18),
+                              onPressed: () {
+                                provider.clearExecutiveSearch();
+                              },
+                            )
+                                : null,
+                            hintText: "Search Executive",
+                            hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.only(top: 12, bottom: 12),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+
+
+                  sizedBoxHT15,
+                  brancPro.isLoadingExecutives
+                      ? const Center(
+                    child: Column(
+                      children: [
+                        CircularProgressIndicator(),
+                        SizedBox(height: 10),
+                        Text("Fetching Executive..."),
+                      ],
+                    ),
+                  )
+                      : brancPro.filteredExecutives.isEmpty
+                      ? const Text('No Executive')
+                      :
+                  ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: brancPro.filteredExecutives.length,
+                    itemBuilder: (context, index) {
+                      ExecutiveClassBm exe = brancPro.filteredExecutives[index];
+                      return InkWell(
+                        onTap: () {
+                          // brancPro.fetchCurrentStockStatusRoute(route.routeId);
+                          // brancPro.getExcessShortageData(route.routeId);
+                          // // provider.showRouteWiseStorageStatusScreen();
+                          // callNext(CurrentStatusScreenBm(from: "route",), context);
+                        },
+                        child: Container(
+                          margin: EdgeInsets.symmetric(vertical: 8),
+                          padding: EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: whiteEBEB)),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: SizedBox(
+                                  child: Row(
+                                    children: [
+                                      CircleAvatar(
+                                        backgroundColor: blueF3FF,
+                                        child: Image.asset(
+                                          "assets/images/salesExecutiveIcon.png",
+                                          width: 15,
+                                        ),
+                                        radius: 15,
+                                      ),
+                                      sizedBoxWT5,
+                                      Text_Widget(
+                                        text: exe.staffName,
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      )
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              SizedBox(
+                                child: Text_Widget(
+                                  text: exe.dailyClosing == "YES"
+                                      ? "Closed"
+                                      : "Pending",
+                                  fontSize: font14,
+                                  fontweight: wt600,
+                                  // Direct color condition
+                                  color: exe.dailyClosing == "YES"
                                       ? greenB315
                                       : orange9500,
                                 ),

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Driver%20GM/Widget/Damaged%20Container.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
@@ -17,6 +18,8 @@ import '../../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../../Cashier(Web)/Views/cashier_homescreen.dart';
 import '../../../../Cashier(Web)/models/searchRoute_Model.dart';
 import '../../../../Driver/Provider/Driver_provider.dart';
+import '../../../../Salesman/controllers/salesManProvider.dart';
+import '../../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../../Store Operator/modals/class.dart';
 import '../../../Providers/branch_manager_provider.dart';
 import '../Provider/branchManager_sales_provider.dart';
@@ -32,6 +35,9 @@ class DriverViewActive extends StatelessWidget {
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    SalesManProvider salesManPro = Provider.of<SalesManProvider>(context, listen: true);
+    SalesmenHomescreenProvider salesHomePro = Provider.of<SalesmenHomescreenProvider>(context, listen: true);
+
     return Consumer<BranchProvider>(builder: (context, branchValue, child) {
       return Scaffold(
           backgroundColor: Colors.white,
@@ -149,20 +155,19 @@ class DriverViewActive extends StatelessWidget {
                                                       CrossAxisAlignment.start,
                                                   children: [
                                                     // Profile Image
-                                                    Container(
-                                                      height: 85,
-                                                      width: 85,
-                                                      decoration: BoxDecoration(
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                                20),
-                                                        image: const DecorationImage(
-                                                          image: AssetImage(
-                                                              "assets/images/personimg.png"),
-                                                          fit: BoxFit.cover,
-                                                        ),
-                                                      ),
-                                                    ),
+                                              Container(
+                                              height: 85,
+                                              width: 85,
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(20),
+                                                image: DecorationImage(
+                                                  image: bmPro.driverItem.settingsimage != null
+                                                      ? bmPro.driverItem.settingsimage!
+                                                      : const AssetImage("assets/images/personimg.png") as ImageProvider,
+                                                  fit: BoxFit.cover,
+                                                ),
+                                              ),
+                                            ),
                                                     const SizedBox(width: 15),
                                                     // Profile Details
                                                     Expanded(
@@ -185,13 +190,6 @@ class DriverViewActive extends StatelessWidget {
                                                                           .w500,
                                                                   color:
                                                                       Colors.black,
-                                                                ),
-                                                              ),
-                                                              InkWell(
-                                                                onTap: () {},
-                                                                child: Image.asset(
-                                                                  "assets/images/edits.png",
-                                                                  height: 24,
                                                                 ),
                                                               ),
                                                             ],
@@ -371,8 +369,26 @@ class DriverViewActive extends StatelessWidget {
                                                       "assets/icons/phoneorder.png",
                                                       double.infinity,
                                                       context,
-                                                      () {
-
+                                                      () async {
+                                                        DateTime now = DateTime.now();
+                                                        DateTime firstDate = DateTime(now.year, now.month, now.day);
+                                                        DateTime endDate =
+                                                        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                                                        salesManPro.updatePhoneOrderDate(now);
+                                                        await salesManPro.fetchPhoneOrdersForSalesMan(bmPro.driverItem.staffRegionId,'Salesman',
+                                                            bmPro.driverItem.staffRoute[0], "PENDING",firstDate,endDate);
+                                                        salesHomePro.selectCategoryPhoneOrder('Pending');
+                                                        callNext(
+                                                            PhoneOrderScreen(
+                                                              addedByName: bmPro.driverItem.staffName,
+                                                              addedById: bmPro.driverItem.staffId,
+                                                              addedByPhone: bmPro.driverItem.staffPhoneNumber,
+                                                              userRouteNumber: bmPro.driverItem.staffRoute[0],
+                                                              fromWhere: 'BRANCH_MANAGER',
+                                                              userDesignation: 'Salesman',
+                                                            ),
+                                                            context);
+                                                        await salesManPro.markOrdersAsViewed(bmPro.driverItem.staffId);
                                                       }),
                                                 ],
                                               );

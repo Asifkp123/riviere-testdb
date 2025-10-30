@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,17 +13,24 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/bra
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/datePickerHeaderSection.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/graphSection.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Widgets/pendingDetailsCardGM.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../../Admin(web)/controllers/admin_web_controller.dart';
+import '../../../../Admin(web)/models/adminModels.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
+import '../../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 import '../New Customers/newCustomerScreen.dart';
 import '../../../Providers/branch_manager_provider.dart';
@@ -30,22 +38,22 @@ import '../Provider/branchManager_sales_provider.dart';
 import '../Sales Executives/models/BranchExecutiveModel.dart';
 import '../Sales Executives/sales ExecutiveView_Active.dart';
 import '../Sales Men/models/BranchSalesManModel.dart';
+import 'branch_new_enquiries.dart';
 
 class RouteDetailScreenForBM extends StatelessWidget {
   String? routeId;
-  RouteDetailScreenForBM({super.key,this.routeId});
+  String? regionId;
+  RouteDetailScreenForBM({super.key,this.routeId,this.regionId,});
   BranchProvider mainPro = BranchProvider();
 
   List<String> routeNumbers = ["111", "123", "345", "349"];
 
   List<String> productType = [
-    'Building',
     'Customers',
     'Bottles',
-    'Phone Orders',
-    'PetBottles'
+    'PhoneOrders',
+    // 'PetBottles'
   ];
-
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -142,6 +150,15 @@ class RouteDetailScreenForBM extends StatelessWidget {
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
     SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: true);
+    final ScrollController scrollController = ScrollController();
+    List<String> listItems = [
+      "assets/images/user-group.png",
+      "assets/images/waterbottle.png",
+      "assets/images/orderbox.png",
+      // "assets/images/petBottle.png"
+    ];
+    BranchManagerProvider bmPro = Provider.of<BranchManagerProvider>(context, listen: true);
+    DriverProvider driverPro = Provider.of<DriverProvider>(context, listen: true);
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 0, vertical: 10),
@@ -155,10 +172,356 @@ class RouteDetailScreenForBM extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildDatePickerSection(context, constraints, generalValue),
-              constraints.maxWidth > 900
-                  ? HorizontalGraphSection()
-                  : VerticalGraphSection(),
+              Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                  builder: (context55,  managerPro,homePro, _) {
+                    return Container(
+                        padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.1),
+                              spreadRadius: 0,
+                              blurRadius: 2,
+                              offset: const Offset(0, 0),
+                            ),
+                          ],
+                        ),
+                        child:  buildHorizontalCalendar(
+                          context: context,
+                          staffRegion: 'addedRegion',
+                          selectedDate: managerPro.routeSelectedDate,
+                          currentMonth: managerPro.routeCurrentMonth,
+                          scrollController: scrollController,
+                          onMonthChanged: (DateTime newMonth) {
+                            managerPro.setRouteCurrentMonth(newMonth);
+                            managerPro.setRouteCurrentDate(DateTime(newMonth.year, newMonth.month, 1));
+                          },
+                          onDateSelected: (DateTime date) async {
+                            final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                            // 1. Open the loading overlay
+                            final today = DateFormat('EEEE').format(date);
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (_) => Center(
+                                child: CircularProgressIndicator(),
+                              ),
+                            );
+
+                            managerPro.setRouteCurrentDate(date);
+                            // managerPro.filterSalesExecutiveByDate(date);
+                            // homePro.updateSelectedDate(date);
+                            final first = DateTime(date.year, date.month, date.day);
+                            final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                            try {
+                              await Future.wait<void>([
+                                managerPro.fetchTodayDeliveriesCount(regionId??"",routeId??"", first, last),
+
+                              ]);
+                            } catch (e, stackTrace) {
+                              print('Error in parallel fetching: $e');
+                              print(stackTrace);
+                            }
+
+                            // 3. Close the overlay
+                            if (context.mounted) Navigator.of(context).pop();
+                          },
+                        )
+                    );
+                  }
+              ),
+
+              _buildOptimizedSection(
+                child: _buildTodayOverviewTitle(),
+                bottomPadding: 10,
+              ),
+              _buildOptimizedSection(
+                child: _buildStatusLegend(),
+                bottomPadding: 10,
+              ),
+
+              /// Progress bar ...........................................
+
+              Consumer<SalesManagerMainProvider>(
+                  builder: (context58, provider, child) {
+                    return Container(
+                      width: width,
+                      padding:  const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 10),
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(6),
+                          color: whiteFFFF),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 53,
+                            child: Column(
+                              children: [
+                                Image.asset(
+                                  color:blue2C3F,
+                                  "assets/images/buildings.png", scale:3.9,),
+                                const SizedBox(height: 3,),
+                                Text('Building',
+                                  style: GoogleFonts.inter(
+                                    color: grey5454,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 7.34,
+                                  ),
+                                  maxLines: 1,
+                                ),
+                              ],
+                            )
+                            ,
+                          ),
+                          const SizedBox(
+                            width: 10,
+                          ),
+
+
+                          SizedBox(
+                            width: MediaQuery.of(context).size.width * .56,
+                            height: 33,
+                            child: SfCartesianChart(
+                                margin: EdgeInsets.zero,
+                                plotAreaBorderWidth: 0,
+                                primaryXAxis: const CategoryAxis(isVisible: false),
+                                primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
+                                series: <CartesianSeries>[
+                                  StackedBar100Series<ChartData, String>(
+                                    color: green34C7,
+                                    borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
+                                    dataSource: provider.buildingOverViewFromRoute,
+                                    xValueMapper: (ChartData data, _) => '',
+                                    yValueMapper: (ChartData data, _) =>
+                                    data.delivered == 0 ? null : data.delivered,   // null hides the segment & label
+                                    dataLabelSettings: DataLabelSettings(
+                                      isVisible: provider.totalDeliveredBuilding!=0,
+                                      labelPosition: ChartDataLabelPosition.inside,
+                                      textStyle: GoogleFonts.inter(
+                                        color: whiteFFFF,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                  StackedBar100Series<ChartData, String>(
+                                    color: blue32AD,
+                                    borderRadius:  BorderRadius.horizontal(right: const Radius.circular(4),left: Radius.circular(
+                                        provider.totalDeliveredBuilding!=0?0:4)),
+                                    dataSource: provider.buildingOverViewFromRoute,
+                                    xValueMapper: (ChartData data, _) => '',
+                                    yValueMapper: (ChartData data, _) =>
+                                    data.pending == 0 ? null : data.pending,
+                                    dataLabelSettings: DataLabelSettings(
+                                      showZeroValue: false,
+                                      isVisible: provider.totalPendingBuilding!=0,
+                                      labelPosition: ChartDataLabelPosition.inside,
+                                      textStyle: GoogleFonts.inter(
+                                        color: whiteFFFF,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+
+                                ]
+                            ),
+                          ),
+
+                          const SizedBox(
+                            width: 5,
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 5),
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(5),
+                                color: blueDBF3),
+                            child: Text(provider.totalBuildings.toString(),
+                                style: GoogleFonts.inter(
+                                  color: black1111,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 12,
+                                )),
+                          )
+                        ],
+                      ),
+                    );
+                  }
+              ),
+              sizedBoxHT10,
+              Consumer<SalesManagerMainProvider>(
+                builder: (context, provider, _) {
+                  if (provider.pendingProgressItems.isEmpty ||
+                      provider.cancelledProgressItems.isEmpty ||
+                      provider.deliveredProgressItems.isEmpty) {
+                    return CircularProgressIndicator();
+                  }
+
+                  return ListView.separated(
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemCount: productType.length,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (_, index) {
+                      if (provider.totalProgressItems[index] <= 0.0) {
+                        return const SizedBox.shrink();
+                      }
+
+                      final chartData = [
+                        ChartData(
+                          delivered: provider.deliveredProgressItems[index],
+                          cancelled: provider.cancelledProgressItems[index],
+                          pending:   provider.pendingProgressItems[index],
+                        ),
+                      ];
+                      // Dynamic border radius conditions for current row
+                      final currentDelivered = provider.deliveredProgressItems[index];
+                      final currentCancelled = provider.cancelledProgressItems[index];
+                      final currentPending = provider.pendingProgressItems[index];
+
+                      // Check which segments exist for this specific row
+                      bool hasDelivered = currentDelivered > 0;
+                      bool hasCancelled = currentCancelled > 0;
+                      bool hasPending = currentPending > 0;
+
+                      // Determine if only one segment exists
+                      bool onlyDelivered = hasDelivered && !hasCancelled && !hasPending;
+                      bool onlyCancelled = !hasDelivered && hasCancelled && !hasPending;
+                      bool onlyPending = !hasDelivered && !hasCancelled && hasPending;
+
+                      return Container(
+                        width: width,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(6),
+                          color: whiteFFFF,
+                        ),
+                        child: Row(
+                          children: [
+                            // icon + label column
+                            SizedBox(
+                              width: 50,
+                              child: Column(
+                                children: [
+                                  Image.asset(listItems[index], scale: 3.9, color: blue2C3F),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    productType[index],
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 7.34,
+                                    ),
+                                    maxLines: 1,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+
+                            // 2. Stacked bar (three segments)
+                            SizedBox(
+                              width: MediaQuery.of(context).size.width * 0.54,
+                              height: 36,
+                              child: SfCartesianChart(
+                                margin: EdgeInsets.zero,
+                                plotAreaBorderWidth: 0,
+                                primaryXAxis: const CategoryAxis(isVisible: false),
+                                primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
+                                series: <CartesianSeries>[
+                                  // delivered
+                                  StackedBar100Series<ChartData, String>(
+                                    dataSource: chartData,
+                                    xValueMapper: (ChartData d, _) => '',
+                                    yValueMapper: (ChartData d, _) => d.delivered,
+                                    pointColorMapper: (_, __) => green34C7,
+                                    borderRadius: onlyDelivered
+                                        ? BorderRadius.circular(4)  // All corners when only delivered
+                                        : const BorderRadius.horizontal(left: Radius.circular(4)), // Left only when mixed
+                                    dataLabelSettings: DataLabelSettings(
+                                      isVisible: true,
+                                      showZeroValue: false,
+                                      labelPosition: ChartDataLabelPosition.inside,
+                                      textStyle: GoogleFonts.inter(
+                                        color: whiteFFFF,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                  // cancelled
+                                  StackedBar100Series<ChartData, String>(
+                                    dataSource: chartData,
+                                    xValueMapper: (ChartData d, _) => '',
+                                    yValueMapper: (ChartData d, _) => d.cancelled,
+                                    pointColorMapper: (_, __) => Colors.red.shade400,
+                                    borderRadius: onlyCancelled
+                                        ? BorderRadius.circular(4)  // All corners when only cancelled
+                                        : BorderRadius.zero,
+                                    dataLabelSettings: DataLabelSettings(
+                                      isVisible: true,
+                                      showZeroValue: false,
+                                      labelPosition: ChartDataLabelPosition.inside,
+                                      textStyle: GoogleFonts.inter(
+                                        color: whiteFFFF,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                  // pending
+                                  StackedBar100Series<ChartData, String>(
+                                    dataSource: chartData,
+                                    xValueMapper: (ChartData d, _) => '',
+                                    yValueMapper: (ChartData d, _) => d.pending,
+                                    pointColorMapper: (_, __) => blue32AD,
+                                    borderRadius: onlyPending
+                                        ? BorderRadius.circular(4)  // All corners when only pending
+                                        : const BorderRadius.horizontal(right: Radius.circular(4)), // Right only when mixed
+                                    dataLabelSettings: DataLabelSettings(
+                                      isVisible: true,
+                                      showZeroValue: false,
+                                      labelPosition: ChartDataLabelPosition.inside,
+                                      textStyle: GoogleFonts.inter(
+                                        color: whiteFFFF,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            const SizedBox(width: 5),
+                            Container(
+                              padding:
+                              const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(5),
+                                color: blueDBF3,
+                              ),
+                              child: Text(
+                                provider.totalProgressItems[index].toString(),
+                                style: GoogleFonts.inter(
+                                  color: black1111,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+
               sizedBoxHT18,
               _buildGridButtons(provider, constraints,context),
               sizedBoxHT18,
@@ -836,265 +1199,314 @@ class RouteDetailScreenForBM extends StatelessWidget {
                         final routes = person is Map ? (person['routes'] ?? []) : [];
                         final imageUrl = person['image'];
                         final imageBytes = person['imageBytes'];//
-                        return Container(
-                          padding: const EdgeInsets.all(8),
-                          margin: EdgeInsets.only(bottom: 10),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: whiteEEEE),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Column(
-                              children: [
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      height: 90,
-                                      width: 90,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(17),
+                        return InkWell(
+                          onTap: () {
+                            // ✅ Use the RENAMED keys from your getStaffNamesByRole method
+                            final item = StaffDetailsClass(
+                              person['TRANSFER_TO_ROUTE_NUMBER'] ?? '', // This field exists only for drivers
+                              person['section'] ?? '', // ✅ Changed from 'SECTION'
+                              person['TRANSFER_TO_ROUTE_ID'] ?? '', // This field exists only for drivers
+                              person['jobRole'] ?? '', // ✅ Changed from 'STAFF_JOB_ROLE'
+                              person['staffId'] ?? '', // ✅ Changed from 'STAFF_ID'
+                              person['regionName'] ?? '', // ✅ Changed from 'STAFF_REGION'
+                              person['region_id'] ?? '', // ✅ Changed from 'STAFF_REGION_ID'
+                              person['empid'] ?? '', // ✅ Changed from 'STAFF_EMPLOYEE_ID'
+                              person['emaratedID']?.toString() ?? '', // ✅ Changed from 'STAFF_EMIRATES_ID'
+                              person['name'] ?? '', // ✅ Changed from 'STAFF_NAME'
+                              person['STAFF_IMAGE_BASE64'] ?? '', // This exists only for drivers
+                              person['phone'] ?? '', // ✅ Changed from 'STAFF_PHONE_NUMBER'
+                              person['whatsapp'] ?? '', // ✅ Changed from 'STAFF_WHATSAPP_NUMBER'
+                              person['STAFF_LATITUDE'] ?? '', // This exists only for drivers
+                              person['STAFF_LONGITUDE'] ?? '', // This exists only for drivers
+                              List<String>.from(person['routes'] ?? []), // ✅ Changed from 'STAFF_ROUTE'
+                              List<String>.from(person['routeIds'] ?? []), // ✅ Changed from 'STAFF_ROUTE_ID'
+                              person['ACTIVE_CUSTOMER'] ?? '', // This exists only for drivers
+                              person['VACATION_STATUS'] ?? '', // This exists only for drivers
+                              person['ADDED_TIME'] != null && person['ADDED_TIME'] is Timestamp
+                                  ? DateFormat('dd-MM-yyyy').format((person['ADDED_TIME'] as Timestamp).toDate())
+                                  : '',
+                              '', // vacationFrom
+                              '', // vacationTo
+                              person['creditLimit'] ?? 0.0, // ✅ Changed from 'CREDIT_LIMIT'
+                              isDeactivated: person['ACTIVE_CUSTOMER']?.toString().toUpperCase() == 'NO',
+                            );
+
+                            // 🧠 Convert base64 or assign MemoryImage if available
+                            if (person['imageBytes'] != null) {
+                              item.settingsimage = MemoryImage(person['imageBytes']);
+                            }
+
+                            // ✅ Now you can use the full model
+                            bmPro.setSelectedDriverDetails(item);
+                            provider.showDriverActiveDetailScreen();
+
+                            driverPro.fetchDriverStatus(
+                              item.staffRouteId.isNotEmpty ? item.staffRouteId.first : '',
+                            );
+                            driverPro.getDamageDataForSalesManager(
+                              item.staffRouteId.isNotEmpty ? item.staffRouteId.first : '',
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            margin: EdgeInsets.only(bottom: 10),
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: whiteEEEE),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        height: 90,
+                                        width: 90,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(17),
+                                        ),
+                                        clipBehavior: Clip.hardEdge,
+                                        child: imageBytes != null
+                                            ? Image.memory(
+                                          imageBytes,
+                                          fit: BoxFit.cover,
+                                        )
+                                            : (imageUrl != null && imageUrl.isNotEmpty
+                                            ? Image.network(
+                                          imageUrl,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (context, error, stackTrace) {
+                                            return Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover);
+                                          },
+                                        )
+                                            : Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover)),
+                                      ),SizedBox(
+                                        width: width / 100,
                                       ),
-                                      clipBehavior: Clip.hardEdge,
-                                      child: imageBytes != null
-                                          ? Image.memory(
-                                        imageBytes,
-                                        fit: BoxFit.cover,
-                                      )
-                                          : (imageUrl != null && imageUrl.isNotEmpty
-                                          ? Image.network(
-                                        imageUrl,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) {
-                                          return Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover);
-                                        },
-                                      )
-                                          : Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover)),
-                                    ),SizedBox(
-                                      width: width / 100,
-                                    ),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(
-                                            text: name,
-                                            fontSize: 14,
-                                            fontweight: FontWeight.w500,
-                                            color: black1111,
-                                          ),
-                                          SizedBox(width: width / 192),
-                                          Row(
-                                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                                  children: [
-                                                    RichText(
-                                                      text: TextSpan(
-                                                        children: [
-                                                          TextSpan(
-                                                            text: "EMP ID ",
-                                                            style:
-                                                            GoogleFonts.poppins(
-                                                              fontSize: 10,
-                                                              color: grey5454,
-                                                              fontWeight:
-                                                              FontWeight.w400,
-                                                            ),
-                                                          ),
-                                                          TextSpan(
-                                                            text:empid,
-                                                            style:
-                                                            GoogleFonts.poppins(
-                                                              fontSize: 12,
-                                                              color: blue008E,
-                                                              fontWeight:
-                                                              FontWeight.w600,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    SizedBox(width: width / 192),
-                                                    Text_Widget(
-                                                      text: phone,
-                                                      fontSize: 10,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                    SizedBox(width: width / 192),
-                                                    const Text_Widget(
-                                                      text: "",
-                                                      fontSize: 10,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              sizedBoxHT20,
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                sizedBoxHT10,
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          routes.length > 1
-                                              ? Container(
-                                            padding: const EdgeInsets.only(
-                                                top: 1,
-                                                left: 6,
-                                                right: 6,
-                                                bottom: 1),
-                                            decoration: const BoxDecoration(
-                                              borderRadius: BorderRadius.only(
-                                                topRight: Radius.circular(26),
-                                                bottomRight:
-                                                Radius.circular(26),
-                                              ),
-                                              color: blueDBF3,
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(
+                                              text: name,
+                                              fontSize: 14,
+                                              fontweight: FontWeight.w500,
+                                              color: black1111,
                                             ),
-                                            child: Row(
+                                            SizedBox(width: width / 192),
+                                            Row(
+                                              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
-                                                const Text_Widget(
-                                                  text: "In charge Route",
-                                                  fontSize: 10,
-                                                  fontweight: FontWeight.w400,
-                                                  color: blue2C3F,
-                                                ),
-                                                sizedBoxWT5,
-                                                SingleChildScrollView(
-                                                  scrollDirection:
-                                                  Axis.horizontal,
-                                                  child: Row(
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
                                                     children: [
-                                                      ...routes
-                                                          .map((route) {
-                                                        return Padding(
-                                                          padding:
-                                                          const EdgeInsets
-                                                              .only(
-                                                              left: 5),
-                                                          child: Container(
-                                                            padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal:
-                                                                10,
-                                                                vertical:
-                                                                4),
-                                                            decoration:
-                                                            BoxDecoration(
-                                                              color:
-                                                              whiteFFFF,
-                                                              borderRadius:
-                                                              BorderRadius
-                                                                  .circular(
-                                                                  18),
-                                                            ),
-                                                            child: Center(
-                                                              child:
-                                                              Text_Widget(
-                                                                text: route,
-                                                                fontSize: 12,
-                                                                fontweight:
-                                                                FontWeight
-                                                                    .w400,
-                                                                color: Colors
-                                                                    .black,
+                                                      RichText(
+                                                        text: TextSpan(
+                                                          children: [
+                                                            TextSpan(
+                                                              text: "EMP ID ",
+                                                              style:
+                                                              GoogleFonts.poppins(
+                                                                fontSize: 10,
+                                                                color: grey5454,
+                                                                fontWeight:
+                                                                FontWeight.w400,
                                                               ),
                                                             ),
-                                                          ),
-                                                        );
-                                                      }),
+                                                            TextSpan(
+                                                              text:empid,
+                                                              style:
+                                                              GoogleFonts.poppins(
+                                                                fontSize: 12,
+                                                                color: blue008E,
+                                                                fontWeight:
+                                                                FontWeight.w600,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                      SizedBox(width: width / 192),
+                                                      Text_Widget(
+                                                        text: phone,
+                                                        fontSize: 10,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ),
+                                                      SizedBox(width: width / 192),
+                                                      const Text_Widget(
+                                                        text: "",
+                                                        fontSize: 10,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ),
                                                     ],
                                                   ),
                                                 ),
+                                                sizedBoxHT20,
                                               ],
                                             ),
-                                          )
-                                              : Container(
-                                            padding: const EdgeInsets.only(
-                                                top: 1,
-                                                left: 6,
-                                                right: 6,
-                                                bottom: 1),
-                                            decoration: const BoxDecoration(
-                                              borderRadius: BorderRadius.only(
-                                                topRight: Radius.circular(26),
-                                                bottomRight:
-                                                Radius.circular(26),
-                                              ),
-                                              color: blueDBF3,
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                const Text_Widget(
-                                                  text: "In charge Route",
-                                                  fontSize: 10,
-                                                  fontweight: FontWeight.w400,
-                                                  color: blue2C3F,
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT10,
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Row(
+                                          mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            routes.length > 1
+                                                ? Container(
+                                              padding: const EdgeInsets.only(
+                                                  top: 1,
+                                                  left: 6,
+                                                  right: 6,
+                                                  bottom: 1),
+                                              decoration: const BoxDecoration(
+                                                borderRadius: BorderRadius.only(
+                                                  topRight: Radius.circular(26),
+                                                  bottomRight:
+                                                  Radius.circular(26),
                                                 ),
-                                                sizedBoxWT5,
-                                                Container(
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                      horizontal: 10,
-                                                      vertical: 4),
-                                                  decoration: BoxDecoration(
-                                                    color: whiteFFFF,
-                                                    borderRadius:
-                                                    BorderRadius.circular(
-                                                        18),
+                                                color: blueDBF3,
+                                              ),
+                                              child: Row(
+                                                children: [
+                                                  const Text_Widget(
+                                                    text: "In charge Route",
+                                                    fontSize: 10,
+                                                    fontweight: FontWeight.w400,
+                                                    color: blue2C3F,
                                                   ),
-                                                  child: Center(
-                                                    child: Text_Widget(
-                                                      text: routes[0],
-                                                      fontSize: 12,
-                                                      fontweight:
-                                                      FontWeight.w400,
-                                                      color: Colors.black,
+                                                  sizedBoxWT5,
+                                                  SingleChildScrollView(
+                                                    scrollDirection:
+                                                    Axis.horizontal,
+                                                    child: Row(
+                                                      children: [
+                                                        ...routes
+                                                            .map((route) {
+                                                          return Padding(
+                                                            padding:
+                                                            const EdgeInsets
+                                                                .only(
+                                                                left: 5),
+                                                            child: Container(
+                                                              padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  horizontal:
+                                                                  10,
+                                                                  vertical:
+                                                                  4),
+                                                              decoration:
+                                                              BoxDecoration(
+                                                                color:
+                                                                whiteFFFF,
+                                                                borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                    18),
+                                                              ),
+                                                              child: Center(
+                                                                child:
+                                                                Text_Widget(
+                                                                  text: route,
+                                                                  fontSize: 12,
+                                                                  fontweight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                                  color: Colors
+                                                                      .black,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          );
+                                                        }),
+                                                      ],
                                                     ),
                                                   ),
+                                                ],
+                                              ),
+                                            )
+                                                : Container(
+                                              padding: const EdgeInsets.only(
+                                                  top: 1,
+                                                  left: 6,
+                                                  right: 6,
+                                                  bottom: 1),
+                                              decoration: const BoxDecoration(
+                                                borderRadius: BorderRadius.only(
+                                                  topRight: Radius.circular(26),
+                                                  bottomRight:
+                                                  Radius.circular(26),
                                                 ),
-                                              ],
+                                                color: blueDBF3,
+                                              ),
+                                              child: Row(
+                                                children: [
+                                                  const Text_Widget(
+                                                    text: "In charge Route",
+                                                    fontSize: 10,
+                                                    fontweight: FontWeight.w400,
+                                                    color: blue2C3F,
+                                                  ),
+                                                  sizedBoxWT5,
+                                                  Container(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 4),
+                                                    decoration: BoxDecoration(
+                                                      color: whiteFFFF,
+                                                      borderRadius:
+                                                      BorderRadius.circular(
+                                                          18),
+                                                    ),
+                                                    child: Center(
+                                                      child: Text_Widget(
+                                                        text: routes[0],
+                                                        fontSize: 12,
+                                                        fontweight:
+                                                        FontWeight.w400,
+                                                        color: Colors.black,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
                                             ),
-                                          ),
-                                          sizedBoxWT5,
-                                        ],
+                                            sizedBoxWT5,
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    // Row(
-                                    //   children: [
-                                    //     Image.asset(
-                                    //       'assets/whatsAppButton.png',
-                                    //       scale: 2.8,
-                                    //     ),
-                                    //     SizedBox(width: width / 192),
-                                    //     Image.asset(
-                                    //       'assets/callButton.png',
-                                    //       scale: 2.8,
-                                    //     ),
-                                    //   ],
-                                    // ),
-                                  ],
-                                )
-                              ],
+                                      // Row(
+                                      //   children: [
+                                      //     Image.asset(
+                                      //       'assets/whatsAppButton.png',
+                                      //       scale: 2.8,
+                                      //     ),
+                                      //     SizedBox(width: width / 192),
+                                      //     Image.asset(
+                                      //       'assets/callButton.png',
+                                      //       scale: 2.8,
+                                      //     ),
+                                      //   ],
+                                      // ),
+                                    ],
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -1132,7 +1544,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 20.0),
                           child: PendingDetailsCardWidget(
                             showFloorToggleButton: true,
-                            showDeliveryButton: true,
+                            showDeliveryButton: false,
                             bottleCount: provider
                                 .getTotalDSRBottlesForBuilding(building.buildingId ?? '')
                                 .toString(),
@@ -1224,9 +1636,12 @@ class RouteDetailScreenForBM extends StatelessWidget {
   }
 
   Widget _buildGridButtons(
-      DashboardScreenProviderForBM provider, BoxConstraints constraints,BuildContext context) {
+      DashboardScreenProviderForBM provider, BoxConstraints constraints,BuildContext context,) {
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
-        context, listen: false);    return Padding(
+        context, listen: false);
+    AdminWebProvider adwebprovider = Provider.of<AdminWebProvider>(context, listen: false);
+
+    return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10),
       child: Consumer3<BranchManagerProvider,MainProvider,BranchManagerSalesProvider>(
         builder: (context1,salesManagerPro,value,bmSalesPro,child) {
@@ -1252,7 +1667,28 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 },
               ),
               _buildGridButton(
-                  "280", "Enquiries", "assets/icons/person3.png", () {}),
+                  bmSalesPro.branchRouteHomeDashBordMap['ENQUIRIES'].toString()??"", "Enquiries", "assets/icons/person3.png", () async {
+                SharedPreferences prefs = await SharedPreferences.getInstance();
+                String regionID = prefs.getString('regionId') ?? '';
+                adwebprovider.setSelectedRoute(bmSalesPro.routeNoSelected);
+
+                adwebprovider.setBranchRouteDetails(regionID,bmSalesPro.routeNoSelected);
+                // First time call with default pagination (page 0, 10 items per page)
+                // First load
+                await adwebprovider.fetchSavedEnquiriesForRegionAndRoute(
+                  regionID,
+                  bmSalesPro.routeNoSelected,
+                  DateTime.now().subtract(Duration(
+                      hours: DateTime.now().hour,
+                      minutes: DateTime.now().minute,
+                      seconds: DateTime.now().second
+                  )),
+                  DateTime.now(),
+                  pageIndex: 0,
+                  isNewQuery: true, // Important: marks this as a new query
+                );
+                callNext(BranchNewEnquiries(routeNo: bmSalesPro.routeNoSelected,regionID: regionID,), context);
+              }),
               _buildGridButton("402", "Service Agreement",
                   "assets/images/notePad.png", provider.showServiceAgreementScreen),
               _buildGridButton(
@@ -1788,4 +2224,63 @@ class RouteDetailScreenForBM extends StatelessWidget {
       ],
     );
   }
+}
+Widget _buildOptimizedSection({
+  required Widget child,
+  double bottomPadding = 10,
+}) {
+  return Padding(
+    padding: EdgeInsets.only(bottom: bottomPadding),
+    child: child,
+  );
+}
+Widget _buildTodayOverviewTitle() {
+  return Text(
+    "Today's Overview",
+    style: GoogleFonts.inter(
+      color: black1111,
+      fontWeight: FontWeight.w500,
+      fontSize: 14,
+    ),
+  );
+}
+Widget _buildStatusLegend() {
+  return Row(
+    children: [
+      _buildStatusItem(Colors.lightBlueAccent.withOpacity(0.18), "Total"),
+      sizedBoxWT10,
+      _buildStatusItem(green34C7, "Delivered"),
+      sizedBoxWT10,
+      _buildStatusItem(blue32AD, "Pending"),
+      sizedBoxWT10,
+      _buildStatusItem(redFF3B30, "Cancelled"),
+    ],
+  );
+}
+Widget _buildStatusItem(Color color, String label) {
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        height: 12,
+        width: 12,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color,
+          border: color == Colors.white
+              ? Border.all(color: black0000.withOpacity(0.04), width: 1)
+              : null,
+        ),
+      ),
+      const SizedBox(width: 3),
+      Text(
+        label,
+        style: GoogleFonts.inter(
+          color: grey5454,
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
+      )
+    ],
+  );
 }

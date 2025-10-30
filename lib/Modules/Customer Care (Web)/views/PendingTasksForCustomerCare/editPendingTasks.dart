@@ -1108,9 +1108,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                 //     height,
                                 //     context),
                                 // _buildCouponCategory("Coupons", context),
-
                                 sizedBoxHT10,
-                                AddOtherProductDropDown(region: log.regionName, from: 'new connection',),
+                                AddOtherProductDropDown(region: log.regionName, from: "edit customer",),
 
                                 // _buildCategory(
                                 //     log.regionName,
