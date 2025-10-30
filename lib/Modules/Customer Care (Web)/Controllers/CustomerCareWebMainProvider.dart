@@ -513,6 +513,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'tab': 'OTHERCALL',
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
+        carePro.fetchAllActivitiesOtherCount();
         carePro.fetchInitalActivities("OTHERCALL");
       },
     },
@@ -786,6 +787,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           SetOptions(merge: true));
       batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), phoneOrderData,
           SetOptions(merge: true));
+      batch.set(db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(phoneOrderId), phoneOrderData,
+          SetOptions(merge: true));
       print(phoneOrderData);
       print("phoneOrderData");
 
@@ -833,8 +836,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Provider and log updates (optional - can be made async to speed up)
       if (isEdit) {
         print("iiiiiiiiiiiiiiiiiiiiiiiiii  $phoneOrderId");
+        print("iiiiiiiiiiiiiiiiiiiiiiiiii  $phoneOrderId");
         await pendingTasksProvider.fetchInitalPendingTasks(
-            selectedCategory, context);
+            "Phone Orders", context);
         // await fetchInitalActivities(selectedCategory);
       }
       activityLogsPro
@@ -3602,6 +3606,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["ADDED_BY_FLOOR_NUMBER"] = customerData["FLOOR"] ?? "";
         map["ADDED_BY_ROOM_NUMBER"] = customerData["ROOM_NUMBER"] ?? "";
         map["ADDED_BY_DSR"] = customerData["DSR_BOTTLES"] ?? "";
+        map["ADDED_BY_BUILDING_LOCATION"] = customerData["BUILDING_LOCATION"] ?? "";
+        map["ADDED_BY_SERVICE_DAY"] = customerData["DELIVERY_DAY"] ?? "";
         map['CALL_TYPE_STATUS'] = 'PENDING';
         map['DOC_ID'] = id;
         map["CURRENT_SUPPLIER"] = currentSupplierController.text
@@ -9723,6 +9729,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["ADDED_BY_FLOOR_NUMBER"]?.toString() ?? "-",
           map["ADDED_BY_ROOM_NUMBER"]?.toString() ?? "-",
           map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
+          map["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
+
 
 
 
@@ -12666,6 +12674,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
         'STREET_NAME': customerData['STREET_NAME'] ?? '-',
         'REGION_ID': customerData['REGION_ID'] ?? '-',
+        'LAND_MARK':  customerData['LAND_MARK'] ?? '-',
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
         'CALLED_STATUS': 'Pending',
@@ -20184,6 +20193,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   int newConnection_PendingCount = 0;
   int newConnection_AllCount = 0;
 
+  ///activities other call counts
+  int other_CompletedCount = 0;
+  int other_PendingCount = 0;
 
   int vacationCount = 0;
 
@@ -20390,6 +20402,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     newConnection_CompletedCount = results[0].count ?? 0;
     newConnection_PendingCount = results[1].count ?? 0;
     newConnection_AllCount = results[2].count ?? 0;
+    notifyListeners();
+  }
+
+  Future<void> fetchAllActivitiesOtherCount() async {
+    other_CompletedCount = 0;
+    other_PendingCount = 0;
+
+    final collection =
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+    ]);
+
+    other_CompletedCount = results[0].count ?? 0;
+    other_PendingCount = results[1].count ?? 0;
+
     notifyListeners();
   }
 
@@ -20998,6 +21036,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
       case 'Other':
         fetchActivityRegions();
+        fetchAllActivitiesOtherCount();
         fetchInitalActivities("OTHERCALL");
         break;
       case 'New Connection':

@@ -175,10 +175,9 @@ class BranchNewEnquiries extends StatelessWidget {
                                             adminController
                                                 .setSelectedEnquiryBy(val);
                                             await adminController
-                                                .fetchExecutivesByRegion(
-                                                adminController
-                                                    .selectedCityRegion,
-                                                val!);
+                                                .fetchExecutivesByRegionRoute(
+                                               regionID,
+                                                val!,routeNo);
                                           },
                                           items: const [
                                             'Sales Executive',

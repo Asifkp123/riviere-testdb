@@ -398,7 +398,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                   _buildPhoneOrderDetailsCard(selectedTask,context),
                                   const SizedBox(height: 16),
                                   // Customer Details Section
-                                  _buildCustomerDetailsCard(selectedTask),
+                                  _buildCustomerDetailsCard(selectedTask,context),
                                 ],
                               ),
                             );
@@ -794,10 +794,10 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
              Row(
               children: [
                 Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
-                Expanded(child: SizedBox()), // Empty space
-                Expanded(child: SizedBox()), // Empty space
-                Expanded(child: SizedBox()), // Empty space
-                Expanded(child: SizedBox()), // Empty space
+                const Expanded(child: SizedBox()), // Empty space
+                const Expanded(child: SizedBox()), // Empty space
+                const Expanded(child: SizedBox()), // Empty space
+                const Expanded(child: SizedBox()), // Empty space
               ],
             ),
           ],
@@ -913,7 +913,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                     _buildDetailItem('Return Date', _getReturnDate(task)),
 
                     // const SizedBox(width: 8),
-                    Spacer(),
+                    const Spacer(),
 
                     _buildDetailItem('Added Agent', _getAgentName(task)),
                     const SizedBox(width: 50),
@@ -2275,32 +2275,57 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         : 'Unassigned';
   }
 
-  Widget _buildCustomerDetailsCard(ActivityModel task) {
+  Widget _buildCustomerDetailsCard(ActivityModel task, BuildContext context) {
     String callType = _getCallTypeDisplayName(task.callType);
-    
-    // Return different customer detail cards based on call type
+    print(callType);
+    print("callTypecallTypecallTypecallType");
+
     switch (callType) {
       case 'Phone Orders':
-        return _buildPhoneOrderCustomerDetails(task);
+        if (task.callType.toUpperCase() == 'PHONEORDER' &&
+            task.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED') {
+          return SizedBox();
+          // return _buildRescheduledOrderDetailsLayout(task, context);
+        }
+     else if (task.callType.toUpperCase() == 'PHONEORDER' && task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED')
+
+     {
+          return SizedBox();
+          // return _buildRescheduledOrderDetailsLayout(task, context);
+        }
+
+        else {
+          return _buildPhoneOrderCustomerDetails(task);
+        }
+
       case 'Tickets Raised':
         return _buildTicketCustomerDetails(task);
+
       case 'Location Shifted':
         return _buildLocationShiftedCustomerDetails(task);
+
       case 'Return Product':
         return _buildReturnProductCustomerDetails(task);
+
       case 'Service Request':
         return _buildServiceRequestCustomerDetails(task);
+
       case 'New Customer':
         return _buildNewCustomerCustomerDetails(task);
+
       case 'New Connection':
         return _buildNewConnectionCustomerDetails(task);
+
       case 'Other':
         return _buildOtherCustomerDetails(task);
+
       case 'Call Back':
         return _buildCallBackCustomerDetails(task);
+
       case 'All':
       case 'Assigned to Call Centre':
         return _buildGenericCustomerDetails(task);
+
       default:
         return _buildGenericCustomerDetails(task);
     }
@@ -2574,9 +2599,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Remarks', task.remarks)),
             Expanded(child: _buildDetailItem('Added Agent',  _getAgentName(task))),
-            Expanded(child: SizedBox()),
-            Expanded(child: SizedBox()),
-            Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
       ],
@@ -2659,6 +2684,18 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
             Expanded(child: _buildDetailItem('Location', task.location)),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Second Row: Mobile Number, Building Name, Floor, Room, Location
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Landmark', task.landMark)),
+            Expanded(child: _buildDetailItem('Street name', task.streetName)),
+            const Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
           ],
         ),
       ],
@@ -2865,13 +2902,13 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   List<Widget> _buildProductReturnDetails(ActivityModel task) {
     return [
       const SizedBox(height: 16),
-      Row(
+      const Row(
         children: [
           // Expanded(child: _buildDetailItem('Return Status', _getSafeString(task.returnStatus))),
           // Expanded(child: _buildDetailItem('Return Date', task.returnDate?.toString().split(' ')[0] ?? 'N/A')),
           // Expanded(child: _buildDetailItem('Assigned Route', _getSafeString(task.assignedRoute))),
           // Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
-          const Expanded(child: SizedBox()),
+          Expanded(child: SizedBox()),
         ],
       ),
     ];
@@ -2880,7 +2917,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   List<Widget> _buildNewCustomerDetails(ActivityModel task) {
     return [
       const SizedBox(height: 16),
-      Row(
+      const Row(
         children: [
           // Expanded(child: _buildDetailI/tem('Required Bottles', task.requiredBottles.toString())),
           // Expanded(child: _buildDetailItem('Customer DSR Bottles', task.customerDsrBottles.toString())),
@@ -2890,7 +2927,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         ],
       ),
       const SizedBox(height: 16),
-      Row(
+      const Row(
         children: [
           // Expanded(child: _buildDetailItem('New Building Name', _getSafeString(task.newBuildingName))),
           // Expanded(child: _buildDetailItem('New Customer Name', _getSafeString(task.newCustomerName))),
