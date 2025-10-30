@@ -1170,6 +1170,106 @@ String callType=taskData['CALL_TYPE']??"";
     notifyListeners();
   }
 
+  /// for bm...........
+
+  Future<void> fetchTodayDeliveriesCountBM(
+      String regionId,
+      DateTime startDate,
+      DateTime endDate,
+      )
+  async {
+    // ---------- reset ----------
+    print("fetching today deliveries count...");
+    totalCustomersCount = 0;
+    completedCustomersCount = 0;
+    cancelledCustomersCount = 0;
+    totalBottlesCount = 0;
+    totalCompletedBottlesCount = 0;
+    totalCancelledBottlesCount = 0;
+    totalPhoneOrders = 0;
+    completedPhoneOrders = 0;
+    cancelledPhoneOrders = 0;
+
+    final today = DateFormat('EEEE').format(startDate);
+
+    // ---------- 1st network round ----------
+    final custSnap = await db
+        .collection('CUSTOMERS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('DELIVERY_DAY', isEqualTo: today)
+        .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+        .get();
+
+    // ---------- 2nd network round ----------
+    final billSnap = await db
+        .collection('BILLS')
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('REGION_ID', isEqualTo: regionId)
+        .get();
+
+    // ---------- 3rd network round ----------
+    final phoneSnap = await db
+        .collection('PHONE_ORDERS')
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .where('REGION_ID', isEqualTo: regionId)
+        .get();
+
+    // ---------- build helper maps ----------
+    final custById = {
+      for (final d in custSnap.docs) d.id: d.data()..['id'] = d.id,
+    };
+
+    int sum(List<QueryDocumentSnapshot> docs, String field) =>
+        docs.fold<int>(0, (p, e) => p + ((e[field] as int?) ?? 0));
+
+    // ---------- CUSTOMERS ----------
+    totalCustomersCount = custSnap.docs.length;
+    totalBottlesCount = custSnap.docs
+        .fold<int>(0, (p, e) => p + ((e['DSR_BOTTLES'] as int?) ?? 0))
+        .toDouble();
+
+    // ---------- BILLS ----------
+    final completedBills =
+    billSnap.docs.where((b) => b['STATUS'] == 'COMPLETED').toList();
+    final cancelledBills =
+    billSnap.docs.where((b) => b['STATUS'] == 'CANCELLED').toList();
+
+    final completedCustIds = completedBills
+        .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet();
+
+    final cancelledCustIds = cancelledBills
+        .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet();
+
+    completedCustomersCount =
+        custById.keys.where(completedCustIds.contains).length;
+    totalCompletedBottlesCount = sum(completedBills, 'DSR_BOTTLES').toDouble();
+
+    cancelledCustomersCount =
+        custById.keys.where(cancelledCustIds.contains).length;
+    totalCancelledBottlesCount = sum(cancelledBills, 'DSR_BOTTLES').toDouble();
+
+    // ---------- PHONE ORDERS ----------
+    totalPhoneOrders = phoneSnap.docs.length;
+    completedPhoneOrders = phoneSnap.docs
+        .where((p) => p['PHONE_ORDER_STATUS'] == 'COMPLETED')
+        .length;
+    cancelledPhoneOrders = phoneSnap.docs
+        .where((p) => p['PHONE_ORDER_STATUS'] == 'CANCELLED')
+        .length;
+
+    // ---------- downstream ----------
+    await updatePercentage();
+    await fetchTodayOverView(regionId, startDate, endDate);
+    await fetchPetBottlesOverview(regionId, startDate);
+    notifyListeners();
+  }
+
   List<int> totalProgressItems = [];
   List<int> deliveredProgressItems = [];
   List<int> pendingProgressItems = [];
@@ -1357,7 +1457,8 @@ String callType=taskData['CALL_TYPE']??"";
     String regionId,
     DateTime firstDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     // reset counters
     taskCount = 0;
     newEnquiryCount = 0;
@@ -1488,6 +1589,11 @@ String callType=taskData['CALL_TYPE']??"";
       print('Error fetching tab counts: $e\n$st');
     }
   }
+
+
+  /// for bm................
+
+
 
   String _selectedCategory = "New";
 

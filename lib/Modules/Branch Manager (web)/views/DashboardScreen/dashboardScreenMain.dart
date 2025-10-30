@@ -95,9 +95,11 @@ import '../../../Finance Manager(Web)/views/DashboardScreen/widgets/statsGrids.d
 import '../../../Finance Manager(Web)/views/finance_settlement_report.dart';
 import '../../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../../Head Cashier/views/Corporate Customers/views/corporate_customers_screen.dart';
+import '../../../SalesManager/views/homeScreen.dart/cancelledDSRScreen.dart';
 import '../../Branch Controller/branchProvider.dart';
 import '../../Providers/branch_manager_provider.dart';
 import '../sales/Provider/branchManager_sales_provider.dart';
+import 'TodaySalesOverView.dart';
 
 
 class DashboardScreenForBM extends StatefulWidget {
@@ -301,6 +303,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
 
         case 0:
           if (sidebarProvider.showPhoneOrder == true) return PhoneOrders();
+          if (sidebarProvider.showTodaysSalesOverview == true) return SalesOverviewBM(addedRegion: sidebarProvider.regionId??'',);
           if (sidebarProvider.showTotalRaisedTickets == true)
             return TotalRaisedTickets();
           if (sidebarProvider.showProductWiseSalesReport == true)

@@ -133,6 +133,18 @@ class DashboardScreenProviderForBM with ChangeNotifier {
   bool? showSplitAccount;
   bool? showRouteWiseStorageStatus;
 
+  bool showTodaysSalesOverview = false;
+  String? regionId;
+  void showTodaysSalesOverviewScreen(String regionIdPass) {
+    showTodaysSalesOverview = true;
+    regionId = regionIdPass;
+    notifyListeners();
+  }
+  void hideTodaysSalesOverviewScreen() {
+    showTodaysSalesOverview = false;
+    notifyListeners();
+  }
+
   void showRouteWiseStorageStatusScreen() {
     showRouteWiseStorageStatus = true;
     print("staus..............."+showRouteWiseStorageStatus.toString());
