@@ -19926,7 +19926,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     salesProvider.existingAccessoriesList.clear();
 
     try {
-      final doc = await FirebaseFirestore.instance
+      final doc = await db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(documentId)
           .get();
@@ -20014,20 +20014,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       updateCustomerType(data["CUSTOMER_CATEGORY"] ?? "Normal");
 
 
-      if (data["ROUTE_NUMBER"] is String) provider.setRouteSelection(data["ROUTE_NUMBER"]);
-      if (data["LOCATION"] is String) provider.setLocationSelection(data["LOCATION"]);
+      if (data["ROUTE_NUMBER"] is String) _routeNo = data["ROUTE_NUMBER"];
+      if (data["ROUTE_ID"] is String) _routeID = data["ROUTE_ID"];
+      if (data["LOCATION"] is String) setLocationSelection(data["LOCATION"]);
       if (data["BUILDING_NAME"] is String) {
-        provider.setBuildingNameSelection(data["BUILDING_NAME"]);
-        provider.setBuildingId(provider.buildingIdMap[data["BUILDING_NAME"]] ?? "");
+        setBuildingNameSelection(data["BUILDING_NAME"]);
+        setBuildingId(buildingIdMap[data["BUILDING_NAME"]] ?? "");
       }
-      if (data["REGION"] is String) provider.regionName = data["REGION"];
-
+      if (data["REGION"] is String) _regionName = data["REGION"];
+      if (data["REGION_ID"] is String) _regionId = data["REGION_ID"];
       print("Region detected: ${provider.regionName}");
       fetchFiveGallonBottlePrice(provider.regionName);
 
-      // -------------------------------
-      // 🔹 Process Five Gallon Bottle Data
-      // -------------------------------
       final bottleMap = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?;
       if (bottleMap != null) {
         provider._bottleCountNewForm = bottleMap["DEPOSIT"] ?? 0;
@@ -20297,13 +20295,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_CATEGORY"] = _selectedCustomerType;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = _selectedCustomerType.toLowerCase();
       map["REMARKS"] = remarkController.text;
-      map["CUSTOMER_PRICE"] = int.tryParse(bottlePriceController.text.trim()) ?? 0;
+      map["CUSTOMER_PRICE"] = int.tryParse(previousAmountController.text.trim()) ?? 0;
+      map["CURRENT_PRICE"] = int.tryParse(previousAmountController.text.trim()) ?? 0;
+      final formattedDate = selectedDeliveryDate != null
+          ? DateFormat('dd-MM-yyyy').format(selectedDeliveryDate!)
+          : '';
+      map["DELIVARY_DATE"] = formattedDate;
       map["EMAIL_ID"] = emailController.text;
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
       map["BUILDING_LOCATION_LOWERCASE"] = customerBuildingLocation.text.toLowerCase().trim();
       map["LOCATION"] = locationController.text;
       map["LOCATION"] = locationController.text.toLowerCase().trim();
       map["STREET_NAME"] = streetNameController.text;
+      map["STREET_NAME_LOWERCASE"] = streetNameController.text.toLowerCase().trim();
+      map["URGENT_ORDER"] = isUrgent;
       map["MAIN_ROAD"] = mainRoadController.text;
       map["BUILDING_NUMBER"] = buildingNumberController.text;
       map["FLOOR"] = floorController.text;
@@ -20386,7 +20391,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .doc(documentId)
             .update({"ORDERED_PRODUCTS.$key": FieldValue.delete()});
       }
-
+      map["URGENT_ORDER"] = isUrgent ?? false;
       map["ORDERED_PRODUCTS"] = newProductsMap;
       map["DND_STATUS"] = isDoNotDisturb;
       map["UPDATED_AT"] = FieldValue.serverTimestamp();

@@ -141,6 +141,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
 
     switch (index) {
       case 0:
+        branchProvider.fetchCurrentStockStatus();
         break;
       case 2:
         bmSalesProvider.fetchRegionWiseAll();
@@ -310,7 +311,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showTotalRaisedTickets == true)
             return TotalRaisedTickets();
           if (sidebarProvider.showProductWiseSalesReport == true)
-            return  ProductWiseSalesReport(regionId: widget.regionId,regionName: widget.regionName,from: '',routeId: '',);
+            return  ProductWiseSalesReport(regionId: widget.regionId,regionName: widget.regionName,from: '',routeId: '',routeNumber: '',);
           if (sidebarProvider.showNewCustomer == true) return NewCustomer();
           if (sidebarProvider.showRouteDetail == true) return RoutePage();
           if (sidebarProvider.showServiceAgreement == true)
@@ -326,7 +327,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showSalesExecutiveActive == true)
             return SalesExecutiveviewActive();
           if (sidebarProvider.showProductWiseSalesReport == true)
-            return  ProductWiseSalesReport(regionId: widget.regionId,regionName: widget.regionName,from: '',routeId: '',);
+            return  ProductWiseSalesReport(regionId: widget.regionId,regionName: widget.regionName,from: '',routeId: '',routeNumber: '',);
           if (sidebarProvider.showNewCustomer == true) return NewCustomer();
 
           if (sidebarProvider.showServiceAgreement == true)

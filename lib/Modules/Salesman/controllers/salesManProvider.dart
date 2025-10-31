@@ -7298,6 +7298,7 @@ void selectCoupon(String couponId) {
     String? staffId = prefs.getString('userId');
     String? routeNo = prefs.getString('route');
 
+    print('$regionId $routeNo DAAATAAA');
     totalCreditPaidAmount = 0.0;
 
     try {
@@ -8797,5 +8798,69 @@ bool servicePickUpLoader=false;
       notifyListeners();
     }
   }
+
+  Future<void> fetchBMTotalPaidCreditAmount(String routeNo) async {
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    String? staffId = prefs.getString('userId');
+
+    print('$regionId $routeNo DAAATAAA');
+    totalCreditPaidAmount = 0.0;
+
+    try {
+      final totalBottleQuery = db
+          .collection('CREDIT_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', arrayContains: routeNo)
+          .where('STAFF_JOB_ROLE', whereIn: ['Salesman','Driver']);
+
+      final aggregateQuery = totalBottleQuery.aggregate(sum('RECEIVED_AMOUNT')); // Correct aggregation syntax
+
+      final snapshot = await aggregateQuery.get(); // Get the AggregateQuerySnapshot
+
+      totalCreditPaidAmount = snapshot.getSum('RECEIVED_AMOUNT') ?? 0.0; // Use getSum to retrieve the sum
+
+      print("Total Credit Amount: $totalCreditPaidAmount");
+
+    } catch (e) {
+      print("Error fetching credit amount: $e");
+      totalCreditPaidAmount = 0.0; // Reset on error
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> fetchCreditAmountForBm(String staffId,String routeNumber) async {
+    isLoadingCreditAmount = true;
+    notifyListeners();
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+
+    totalCreditAmount = 0.0;
+
+    try {
+      final query = db
+          .collection('CASHIER_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STAFF_JOB_ROLE', whereIn: ['Salesman','Driver'])
+          .where('ROUTE_NUMBER', arrayContains: routeNumber);
+      // .where('STAFF_ID', isEqualTo: staffId);
+
+      final aggregateSnapshot = await query.aggregate(sum('PENDING_AMOUNT')).get();
+
+      totalCreditAmount = aggregateSnapshot.getSum('PENDING_AMOUNT') ?? 0.0;
+
+      print("Total Credit Amount: $totalCreditAmount");
+    } catch (e) {
+      print("Error fetching credit amount: $e");
+    } finally {
+      isLoadingCreditAmount = false;
+      notifyListeners();
+    }
+  }
+
+
 }
 

@@ -6985,4 +6985,74 @@ selectedRouteForVacationCustomer(String route){
   }
 
 
+  /// fetch the totel sales amount ..............
+
+  double totalSalesAmount = 0;
+  double totalSalesByCashAmount = 0;
+  double totalSalesByCardAmount = 0;
+  double depositReturnedAmount = 0;
+  double finalReceivedAmount = 0;
+  Future<void> fetchManagerSalesReport(String regionId, DateTime startDate, DateTime endDate) async {
+    try {
+
+       totalSalesAmount = 0;
+       totalSalesByCashAmount = 0;
+       totalSalesByCardAmount = 0;
+       depositReturnedAmount = 0;
+       finalReceivedAmount = 0;
+
+      final results = await Future.wait([
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('TOTAL_SALES_AMOUNT'))
+            .get(),
+
+        // ✅ 2. Cash Sales
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CASH'))
+            .get(),
+
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CARD'))
+            .get(),
+
+        db
+            .collection("SERVICE_AGREEMENTS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('RETURN_AMOUNT'))
+            .get(),
+      ]);
+
+      totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
+      totalSalesByCashAmount = results[1].getSum('CASH') ?? 0;
+      totalSalesByCardAmount = results[2].getSum('CARD') ?? 0;
+      depositReturnedAmount = results[3].getSum('RETURN_AMOUNT') ?? 0;
+
+      double totalCashPlusCard = totalSalesByCashAmount + totalSalesByCardAmount;
+       finalReceivedAmount = totalCashPlusCard - depositReturnedAmount.abs();
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint(" Error in fetchManagerSalesReport: $e");
+    }
+  }
+
+
 }
