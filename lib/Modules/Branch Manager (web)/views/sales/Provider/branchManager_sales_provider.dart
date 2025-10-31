@@ -818,8 +818,10 @@ class BranchManagerSalesProvider extends ChangeNotifier{
     'NEW CUSTOMER': 0,
     'ENQUIRIES': 0,
     'SERVICE AGREEMENTS': 0,
+    'SHORTAGE_OR_EXCESS': 0,
+    'TOTAL SALES AMOUNT': 0.0,
   };
-  Future<void> getDashBoardCount(String routeNo) async {
+  Future<void> getDashBoardCount(String routeNo,) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final regionID = prefs.getString('regionId') ?? '';
@@ -853,16 +855,48 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay)
           .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay)
           .get();
+      final serviceAgreementFuture = db
+          .collection('SERVICE_AGREEMENTS')
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .get();
 
-      // ✅ Run both in parallel
+      // ✅ Query for SHORTAGE_OR_EXCESS (Shortage + Excess)
+      final shortageExcessFuture = db
+          .collection('SHORTAGE_OR_EXCESS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+          .where('TYPE', whereIn: ['Shortage', 'Excess'])
+          .get();
+
+      final billsBaseQuery = db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+
+      final totalSalesAggregate = await billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get();
+      final totalSalesAmount = totalSalesAggregate.getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+
       final results = await Future.wait([
         newCustomerFuture,
         enquiryFuture,
+        serviceAgreementFuture,
+        shortageExcessFuture,
       ]);
 
       // ✅ Assign to your dashboard map
       branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
       branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
+      branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
+      branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
+      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = totalSalesAmount;
 
       notifyListeners();
     } catch (e) {
