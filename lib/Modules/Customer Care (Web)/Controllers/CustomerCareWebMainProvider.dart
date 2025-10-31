@@ -19727,7 +19727,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //       print("âŒ Error fetching data: $e");
 //     }
 //   }
-  String _formattedDeliveryDate = '';
+  String _formattedDeliveryDate  = '';
 
   String get formattedDeliveryDate => _formattedDeliveryDate;
 
@@ -19840,6 +19840,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       selectJobRole(data['ASSIGNED_TO'] ?? "Customer Care");
       // if (data["ASSIGNED_STAFF_ID"] != null) {
       //   selectedAgents = List<String>.from(data["ASSIGNED_STAFF_ID"]);
+      // }
+      // if (data["ASSIGNED_STAFF_ID"] != null && data["ASSIGNED_STAFF_NAME"] != null) {
+      //   selectedAgents = List.generate(
+      //     data["ASSIGNED_STAFF_ID"].length,
+      //         (i) => Callbackmodel(
+      //       agentID: data["ASSIGNED_STAFF_ID"][i] ?? '',
+      //       agentName: data["ASSIGNED_STAFF_NAME"][i] ?? '',
+      //     ),
+      //   );
       // }
       updateCustomerType(data["CUSTOMER_CATEGORY"] ?? "Normal");
 
