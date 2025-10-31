@@ -835,9 +835,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Provider and log updates (optional - can be made async to speed up)
       if (isEdit) {
-
+print(selectedCategory);
+print("selectedCategory");
         await pendingTasksProvider.fetchInitalPendingTasks(
-            "Phone Orders", context);
+            selectedCategory, context);
         // await fetchInitalActivities(selectedCategory);
       }
       activityLogsPro.fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
