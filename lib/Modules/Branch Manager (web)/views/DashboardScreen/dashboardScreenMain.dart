@@ -155,8 +155,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         branchController.updateSelectedSalesmenBmIndex(0);
         bmSalesProvider.fetchBranchWiseSalesMan('ACTIVE');
         break;
-        case 5:
-          bmSalesProvider.fetchRoutesByRegion();
+      case 5:
+        bmSalesProvider.fetchRoutesByRegion();
         bmSalesProvider.getBranchAllNewCustomers('','');
         branchController.updateSelectedDriverBmIndex(0);
         branchProvider.getDriversForBm(widget.regionId, statusType: "ACTIVE");
@@ -170,8 +170,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         provider.refreshBmViewCustomers('ACTIVE');
         break;
 
-        case 7:
-          bmSalesProvider.fetchRoutesByRegion();
+      case 7:
+        bmSalesProvider.fetchRoutesByRegion();
         bmSalesProvider.getBranchAllNewCustomers('','');
         branchController.updateSelectedDriverBmIndex(0);
         break;
@@ -209,10 +209,10 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         print('jdddddddddddddddddddd ${widget.regionId} ');
         fmPro.fetchSalesCountAndAmountsByRegion(firstDate,endDate,widget.regionId);
         break;
-        case 21:
+      case 21:
         DateTime day = DateTime.now();
         DateTime firstDate = DateTime(day.year, day.month, day.day);
-       branchProvider.fetchHeadCashiers();
+        branchProvider.fetchHeadCashiers();
         branchProvider.clearSelectedCashier();
         // sidebarProvider.showHeadCashierInfoScreen = false;
         break;
@@ -221,37 +221,37 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         branchProvider.fetchSettlements(isRefresh: true);
         // branchProvider.fetchTotalDocCount();
         break;
-        case 24:
-          DateTime day = DateTime.now();
-          DateTime firstDate = DateTime(day.year, day.month, day.day);
-          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      case 24:
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-          hc.fetchCorporateCustomerBm(firstDate,endDate,widget.regionId);
-          hc.clearFiltersForPaymentStatus();
-          hc.clearSearchForCop();
+        hc.fetchCorporateCustomerBm(firstDate,endDate,widget.regionId);
+        hc.clearFiltersForPaymentStatus();
+        hc.clearSearchForCop();
         break;
 
-        case 23:
-          CashierProvider cashierProvider =
-          Provider.of<CashierProvider>(context,
-              listen: false);
-          cashierProvider.filterStartDate = null;
-          cashierProvider.filterEndDate = null;
+      case 23:
+        CashierProvider cashierProvider =
+        Provider.of<CashierProvider>(context,
+            listen: false);
+        cashierProvider.filterStartDate = null;
+        cashierProvider.filterEndDate = null;
 
-          cashierProvider.getCreditSettlementReport(widget.regionId);
-          cashierProvider.clearFiltersForCredit();
+        cashierProvider.getCreditSettlementReport(widget.regionId);
+        cashierProvider.clearFiltersForCredit();
         break;
-        case 25:
+      case 25:
         branchProvider.fetchCurrentStockStatus();
-        case 26:
+      case 26:
         branchProvider.fetchRoutesBm();
-        case 28:
+      case 28:
         branchProvider.fetchStoreOperators();
-        case 27:
-          branchProvider. calculateTotalPages();
-          branchProvider.calculateTotalPagesInvetry('Inventory In');
-          branchProvider.fetchAllStoreTransferReport();
-          branchProvider. getInventoryInOutReports("Inventory In");
+      case 27:
+        branchProvider. calculateTotalPages();
+        branchProvider.calculateTotalPagesInvetry('Inventory In');
+        branchProvider.fetchAllStoreTransferReport();
+        branchProvider. getInventoryInOutReports("Inventory In");
         break;
 
     }
@@ -301,7 +301,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context);
     CustomerCareWebMainProvider custPro = Provider.of<CustomerCareWebMainProvider>(context,listen: false);
 
-      Widget getMainContent() {
+    Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
 
         case 0:
@@ -310,11 +310,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showTotalRaisedTickets == true)
             return TotalRaisedTickets();
           if (sidebarProvider.showProductWiseSalesReport == true)
-            return const ProductWiseSalesReport();
+            return  ProductWiseSalesReport(regionId: widget.regionId,regionName: widget.regionName,from: '',routeId: '',);
           if (sidebarProvider.showNewCustomer == true) return NewCustomer();
           if (sidebarProvider.showRouteDetail == true) return RoutePage();
           if (sidebarProvider.showServiceAgreement == true)
-            return ServiceAgreementTabBar();
+            return ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,);
           if (sidebarProvider.showMissingAdjustment == true)
             return MissingAdjustmentAndExcessTabBar(routeId: sidebarProvider.selectedRouteId??'',);
           return sections[0];
@@ -455,8 +455,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showRouteWiseStorageStatus == true)
             return CurrentStatusScreenBm(from: "route",);
           return sections[26];
-          // if (sidebarProvider.showSalesExecutiveCurrentStatus == true)
-          //   return CurrentStatusScreenBm(from: "route",);
+      // if (sidebarProvider.showSalesExecutiveCurrentStatus == true)
+      //   return CurrentStatusScreenBm(from: "route",);
         default:
           return sections[sidebarProvider.selectedIndex];
       }
