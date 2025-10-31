@@ -463,7 +463,7 @@ class PendingTasksProvider with ChangeNotifier {
     // Set some initial filter values
 print("hrer reachedddddd calltype= $type");
 // Convert display names to internal call types
-if(type=="Phone Orders"){
+if(type=="Phone Orders"|| type=="Phone Order" ){
   type="PHONEORDER";
 }
 else if( type=="Tickets Raised"){
