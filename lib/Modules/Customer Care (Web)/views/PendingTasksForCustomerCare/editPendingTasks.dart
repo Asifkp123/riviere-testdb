@@ -1527,7 +1527,16 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                             ),
                           ),
                         ),
-
+                        SizedBox(height: 10,),
+                        const Text(
+                            "Assign to",
+                        style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF545454),
+                        ),
+                        ),
+                        SizedBox(height: 10,),
                         Assigncheckboxforcustomer(
                           from: '',
                         ),
