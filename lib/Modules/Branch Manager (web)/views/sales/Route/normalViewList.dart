@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
@@ -11,7 +12,7 @@ import '../../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'Widgets/normalList Widgets.dart';
 
-Widget normalViewList(BuildContext context, BranchProvider branchValue) {
+Widget normalViewList(BuildContext context, BranchProvider branchValue ,String regionId){
   final provider = Provider.of<DashboardScreenProviderForBM>(context);
   final managerProvider = Provider.of<SalesManagerMainProvider>(context);
   BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
@@ -42,17 +43,22 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue) {
             onTap: () async {
               SharedPreferences prefs = await SharedPreferences.getInstance();
               String regionID = prefs.getString('regionId') ?? '';
+              String regionName = prefs.getString('region') ?? '';
               DateTime day = DateTime.now();
               DateTime firstDate = DateTime(day.year, day.month, day.day);
               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
               print("routeid.............."+route.id);
-              provider.showRouteDetailScreenForSales(route.id,regionID);
-              managerProvider.fetchTodayDeliveriesCount(regionID,route.routeNo, firstDate, endDate);
+              print("regioId.............."+regionId);
+              provider.showRouteDetailScreenForSales(route.id,regionId,route.routeNo,route.regionName,);
+              managerProvider.setRouteCurrentDate(day);
+              managerProvider.fetchTodayDeliveriesCount(regionId,route.routeNo, firstDate, endDate);
 
               adminProvider.fetchStaffData(
                 regionID,
                 route.routeNo,
               );
+              final today = DateFormat('EEEE').format(day);
+              managerProvider.getBuildingsAndFloorsByRoute(route.routeNo,today);
               adminProvider.getBuildingDetailsRoutes(route.routeNo);
               bmSalesProvider.setBranchRoute(route.routeNo);
               bmSalesProvider.getDashBoardCount(route.routeNo);

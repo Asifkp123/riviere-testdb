@@ -1160,6 +1160,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   ///deletesuppliers
+
   void deleteSupplierForAdmin(BuildContext context, String supplierId) async {
     DocumentSnapshot value =
         await db.collection("SUPPLIERS").doc(supplierId).get();
@@ -1177,7 +1178,7 @@ class AdminProvider with ChangeNotifier {
       supplierModelList.removeWhere(
         (item) => item.supplierId == supplierId,
       );
-      await getSupplierForAdmin();
+      // await getSupplierForAdmin();
       notifyListeners();
     }
     notifyListeners();

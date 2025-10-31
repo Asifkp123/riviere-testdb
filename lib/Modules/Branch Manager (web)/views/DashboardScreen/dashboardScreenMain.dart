@@ -104,9 +104,13 @@ import 'TodaySalesOverView.dart';
 
 class DashboardScreenForBM extends StatefulWidget {
   String regionId;
+  String phoneNumber;
+  String regionName;
   DashboardScreenForBM({
     super.key,
     required this.regionId,
+    required this.phoneNumber,
+    required this.regionName,
   });
   @override
   State<DashboardScreenForBM> createState() => _DashboardScreenForBMState();
@@ -258,9 +262,9 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
   Widget build(BuildContext context) {
 
     final List<Widget> sections = [
-      HomeScreenForBranchManager(),
+      HomeScreenForBranchManager(regionId: widget.regionId,regionName: widget.regionName,),
       ReportScreen_BM(),
-      NormalAndStatic(),
+      NormalAndStatic(regionId:widget.regionId,),
       SalesExecutiveToggle(),
       SalesMenToggle(),
       DriverToggle(regionId: widget.regionId,),
@@ -306,11 +310,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showTotalRaisedTickets == true)
             return TotalRaisedTickets();
           if (sidebarProvider.showProductWiseSalesReport == true)
-            return const ProductWiseSalesReport();
+            return  ProductWiseSalesReport(regionId: widget.regionId,regionName: widget.regionName,from: '',routeId: '',);
           if (sidebarProvider.showNewCustomer == true) return NewCustomer();
           if (sidebarProvider.showRouteDetail == true) return RoutePage();
           if (sidebarProvider.showServiceAgreement == true)
-            return ServiceAgreementTabBar();
+            return ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,);
           if (sidebarProvider.showMissingAdjustment == true)
             return MissingAdjustmentAndExcessTabBar(routeId: sidebarProvider.selectedRouteId??'',);
           return sections[0];
@@ -322,11 +326,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showSalesExecutiveActive == true)
             return SalesExecutiveviewActive();
           if (sidebarProvider.showProductWiseSalesReport == true)
-            return const ProductWiseSalesReport();
+            return  ProductWiseSalesReport(regionId: widget.regionId,regionName: widget.regionName,from: '',routeId: '',);
           if (sidebarProvider.showNewCustomer == true) return NewCustomer();
 
           if (sidebarProvider.showServiceAgreement == true)
-            return ServiceAgreementTabBar();
+            return  ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,);
           if (sidebarProvider.showMissingAdjustment == true)
             return MissingAdjustmentAndExcessTabBar(routeId: sidebarProvider.selectedRouteId??'',);
           if (sidebarProvider.showBuildSettingsScreen == true)
@@ -339,7 +343,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return AddSalesmanScreenGM();
 
           if (sidebarProvider.showRouteDetailForSales == true)
-            return RouteDetailScreenForBM(routeId: sidebarProvider.selectedRouteId,regionId:sidebarProvider.regionId,);
+            return RouteDetailScreenForBM(routeId: sidebarProvider.selectedRouteId,regionId:widget.regionId,routeNumber: sidebarProvider.selectedRouteNumber,regionName: sidebarProvider.selectedRegionName ,);
           return sections[2];
         case 3:
           if (sidebarProvider.showSalesExecutiveActive == true)

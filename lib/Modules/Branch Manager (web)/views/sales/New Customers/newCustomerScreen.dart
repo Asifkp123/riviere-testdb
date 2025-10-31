@@ -578,7 +578,7 @@ class NewCustomerScreen extends StatelessWidget {
                                     Expanded(
                                       child:  buildDropdownField(
                                         'Select Added Type',
-                                        ['Salesman','Sales Executive'],
+                                        ['salesman','sales executive'],
                                         bmPro.selectedAddedType,
                                             (value) {
                                           bmPro.filterSelectedCategory = value;
