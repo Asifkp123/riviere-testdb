@@ -44,6 +44,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
           itemBuilder: (context, index) {
             final building = provider.buildingNames[index];
             return BuildingTile(
+              fromLogin: fromWhere,
               fromWhere: "BUILDINGS",
               building: building,
               provider: provider,
@@ -68,6 +69,7 @@ class BuildingTile extends StatelessWidget {
   String region;
   String buildingId;
   String regionId;
+  String fromLogin;
 
   BuildingTile({
     super.key,
@@ -80,6 +82,7 @@ class BuildingTile extends StatelessWidget {
     required this.region,
     required this.buildingId,
     required this.regionId,
+    required this.fromLogin,
   });
 
   @override
@@ -163,7 +166,7 @@ class BuildingTile extends StatelessWidget {
                                 ),
                                 Row(
                                   children: [
-                                    Visibility(visible: fromWhere!='BRANCH_MANAGER',
+                                    Visibility(visible: fromLogin!='BRANCH_MANAGER',
                                       child: IconTextButton_Widget(
                                         backgroundColor: whiteFFFF,
                                         borderRadius: 10,
