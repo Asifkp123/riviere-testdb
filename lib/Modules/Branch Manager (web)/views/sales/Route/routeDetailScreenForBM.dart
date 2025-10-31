@@ -1643,6 +1643,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 SharedPreferences prefs = await SharedPreferences.getInstance();
                 String regionID = prefs.getString('regionId') ?? '';
                 adwebprovider.setSelectedRoute(bmSalesPro.routeNoSelected);
+                bmSalesProvider.getDashBoardCount(bmSalesPro.routeNoSelected);
 
                 adwebprovider.setBranchRouteDetails(regionID,bmSalesPro.routeNoSelected);
                 // First time call with default pagination (page 0, 10 items per page)
