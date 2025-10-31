@@ -5,7 +5,6 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasks
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Salesman/controllers/customerDetailScreenController.dart';
-import '../Widgets/otherCallForCustomerCare.dart';
 import '../Widgets/serviceRequestForCustomerCare.dart';
 import '../Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
 import '../Widgets/showDialogs/raise_a_ticket.dart';
@@ -1197,60 +1196,9 @@ provider.getCoupenProducts(activity.customerRegion);
     );
   }
 
-  void _handleOtherCallEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
-    print('Handling Other Call edit for: ${activity.id}');
-    
-    // Fetch job roles for other call
-    await provider.fetchOtherCallJobRoles();
-    
-    // Initialize the other call data
-    provider.initializeOtherCallData(
-      customerMessage: activity.customerMessage,
-      remark: activity.complaintBrief,
-      role: activity.role,
-      assignedStaffNames: activity.assignedStaffName,
-      photo: activity.photo,
-    );
-    
-    // Set the customer message
-    provider.messageController.text = activity.customerMessage;
-    
-    // If there are assigned staff names, we need to fetch agents and match them
-    if (activity.assignedStaffName.isNotEmpty) {
-      // Fetch agents first
-      await provider.fetchAgentsData('', context);
-      
-      // Clear existing selections
-      provider.selectedAgents.clear();
-      
-      // Match and select agents by name
-      for (var staffName in activity.assignedStaffName) {
-        final matchedAgent = provider.agentsList.firstWhere(
-          (agent) => agent.agentName == staffName,
-          orElse: () => null as dynamic,
-        );
-        
-        if (matchedAgent != null) {
-          provider.selectedAgents.add(matchedAgent);
-        }
-      }
-      
-      provider.notifyListeners();
-    }
-    
-    // Show the Other Call dialog in edit mode
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return OtherCallForCustomerCare(
-          cusId: activity.customerId,
-          route: activity.customerRoute,
-          routeId: activity.assignedRoute,
-          docId: activity.id, // Pass document ID for editing
-        );
-      },
-    );
+  void _handleOtherCallEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
+    // TODO: Implement other call edit flow
+    _showComingSoonDialog(context, 'Other Call Edit');
   }
 
   void _handleCallBackEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
