@@ -810,8 +810,10 @@ print(newValue);
 print("newValuenewValuenewValue");
               provider.selectSingleRolePhoneOrder(index);
 
-if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Route'){
-  print("hillaaaa");
+if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Route') {
+  await provider.fetchRoutesData(context);
+  // Show route selection alert
+  showRouteSelectionAlert(context, provider);
 }
 
               else if(provider.fetchPhoneOrderJobRolesList[index].jobRollName=='Sales Executive'){
