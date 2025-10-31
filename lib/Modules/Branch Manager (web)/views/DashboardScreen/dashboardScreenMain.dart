@@ -310,11 +310,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showTotalRaisedTickets == true)
             return TotalRaisedTickets();
           if (sidebarProvider.showProductWiseSalesReport == true)
-            return  ProductWiseSalesReport(regionId: widget.regionId,regionName: widget.regionName,from: '',routeId: '',);
+            return const ProductWiseSalesReport();
           if (sidebarProvider.showNewCustomer == true) return NewCustomer();
           if (sidebarProvider.showRouteDetail == true) return RoutePage();
           if (sidebarProvider.showServiceAgreement == true)
-            return ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,);
+            return ServiceAgreementTabBar();
           if (sidebarProvider.showMissingAdjustment == true)
             return MissingAdjustmentAndExcessTabBar(routeId: sidebarProvider.selectedRouteId??'',);
           return sections[0];
