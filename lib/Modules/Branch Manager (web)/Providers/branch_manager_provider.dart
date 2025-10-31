@@ -6582,6 +6582,112 @@ selectedRouteForVacationCustomer(String route){
       debugPrint('Error in fetchMissingAndExcess: $e');
     }
   }
+  Future<void> fetchMissingProductsRegion(DateTime? startDate, DateTime? endDate, String regionId, String selectedRoute, String status) async {
+    isLoadingMissing = true;
+    notifyListeners();
+    totalMissingRequestsCount = 0;
+    totalCompanyAdjustedCount = 0;
+    try {
+      missingProductsList.clear();
+      var querySnapshot;
+
+      if (startDate != null && endDate != null) {
+        Query countQuery = db.collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
+            .where("TYPE", isEqualTo: "Shortage");
+
+        countQuery = countQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+
+        final results = await Future.wait([
+          countQuery.count().get(),
+          db.collection('SHORTAGE_OR_EXCESS')
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
+              .where("APPROVAL_REQUEST_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("APPROVAL_REQUEST_DATE", isLessThanOrEqualTo: endDate)
+              .count().get(),
+        ]);
+        totalMissingRequestsCount = results[0].count ?? 0;
+        totalCompanyAdjustedCount = results[1].count ?? 0;
+      }
+      notifyListeners();
+
+      Query query = db.collection('SHORTAGE_OR_EXCESS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
+          .where("TYPE", isEqualTo: "Shortage");
+
+      if (startDate != null && endDate != null) {
+        query = query
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+      }
+
+      querySnapshot = await query.get();
+
+      for (final doc in querySnapshot.docs) {
+        final data = doc.data();
+        String routeNumber = '';
+        if (data.containsKey('ROUTE_NUMBER')) {
+          final routeList = data['ROUTE_NUMBER'];
+          if (routeList is List && routeList.isNotEmpty) {
+            routeNumber = routeList.first.toString();
+          }
+        }
+
+        if (selectedRoute != "All" && selectedRoute.isNotEmpty) {
+          final routeList = data['ROUTE_NUMBER'];
+          if (routeList is List && !routeList.contains(selectedRoute)) {
+            continue;
+          }
+        }
+
+        DateTime addedDate = DateTime.now();
+        if (data['ADDED_DATE'] is Timestamp) {
+          addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        }
+
+        List<ProductsForSalesManagerModel> productList = [];
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          for (var item in otherProducts) {
+            if (item is Map<String, dynamic>) {
+              productList.add(
+                ProductsForSalesManagerModel(
+                  item["productId"] ?? "",
+                  item["productCategory"] ?? "",
+                  item["productName"] ?? "",
+                  item["quantity"] ?? 0,
+                  (item["PRICE"] ?? 0).toDouble(),
+                ),
+              );
+            }
+          }
+        }
+
+        var model = MissingAndExcessModel(
+          doc.id,
+          routeNumber,
+          data["ORDER_STATUS"] ?? "",
+          data["TYPE"] ?? "",
+          data["APPROVAL_STATUS"] ?? "",
+          productList,
+          addedDate,
+        );
+        missingProductsList.add(model);
+        setInitialQuantities(model);
+      }
+      isLoadingMissing = false;
+      notifyListeners();
+    } catch (e, stacktrace) {
+      isLoadingMissing = false;
+      notifyListeners();
+      debugPrint('Error in fetchMissingAndExcess: $e');
+    }
+  }
   Future<void> fetchExcessProducts(DateTime startDate, DateTime endDate, String routeId, String routeNumber) async {
     try {
       print('Fetching excess counts for Route ID: $routeId');
@@ -6676,6 +6782,54 @@ selectedRouteForVacationCustomer(String route){
 
       var rejectQuery = db.collection('SHORTAGE_OR_EXCESS')
           .where("ROUTE_ID", arrayContains: routeId)
+          .where("APPROVAL_STATUS", isEqualTo: "REJECT")
+          .where("TYPE", isEqualTo: "Shortage");
+
+      if (routeNumber != "All" && routeNumber.isNotEmpty) {
+        pendingQuery = pendingQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        approvedQuery = approvedQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        rejectQuery = rejectQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+      }
+
+      if (startDate != null && endDate != null) {
+        pendingQuery = pendingQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+        approvedQuery = approvedQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+        rejectQuery = rejectQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+      }
+
+      final results = await Future.wait([
+        pendingQuery.count().get(),
+        approvedQuery.count().get(),
+        rejectQuery.count().get()
+      ]);
+
+      totalPendingCount = results[0].count ?? 0;
+      totalApprovedCount = results[1].count ?? 0;
+      totalRejectCount = results[2].count ?? 0;
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching counts: $e");
+    }
+  }
+  Future<void> fetchMissingCountsRegion(DateTime? startDate, DateTime? endDate, String regionId, String routeNumber) async {
+
+    try {
+      var pendingQuery = db.collection('SHORTAGE_OR_EXCESS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("APPROVAL_STATUS", isEqualTo: "PENDING")
+          .where("TYPE", isEqualTo: "Shortage");
+
+      var approvedQuery = db.collection('SHORTAGE_OR_EXCESS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("APPROVAL_STATUS", isEqualTo: "APPROVED")
+          .where("TYPE", isEqualTo: "Shortage");
+
+      var rejectQuery = db.collection('SHORTAGE_OR_EXCESS')
+          .where("REGION_ID", isEqualTo: regionId)
           .where("APPROVAL_STATUS", isEqualTo: "REJECT")
           .where("TYPE", isEqualTo: "Shortage");
 

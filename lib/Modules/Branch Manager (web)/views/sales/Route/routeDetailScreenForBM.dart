@@ -32,6 +32,8 @@ import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvid
 import '../../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../../../../Salesman/controllers/saleReportScreenController.dart';
+import '../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../New Customers/newCustomerScreen.dart';
 import '../../../Providers/branch_manager_provider.dart';
 import '../Provider/branchManager_sales_provider.dart';
@@ -39,12 +41,13 @@ import '../Sales Executives/models/BranchExecutiveModel.dart';
 import '../Sales Executives/sales ExecutiveView_Active.dart';
 import '../Sales Men/models/BranchSalesManModel.dart';
 import 'branch_new_enquiries.dart';
-
+import 'package:riviere/Providers/MainProvider.dart';
 class RouteDetailScreenForBM extends StatelessWidget {
   String? routeId;
   String? regionId;
   String? routeNumber;
-  RouteDetailScreenForBM({super.key,this.routeId,this.regionId,this.routeNumber});
+  String? regionName;
+  RouteDetailScreenForBM({super.key,this.routeId,this.regionId,this.routeNumber,this.regionName});
   BranchProvider mainPro = BranchProvider();
 
   List<String> routeNumbers = ["111", "123", "345", "349"];
@@ -1692,7 +1695,27 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 callNext(BranchNewEnquiries(routeNo: bmSalesPro.routeNoSelected,regionID: regionID,), context);
               }),
               _buildGridButton("402", "Service Agreement",
-                  "assets/images/notePad.png", provider.showServiceAgreementScreen),
+                  "assets/images/notePad.png",
+
+                    (){
+                      final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
+                      final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
+                      final mainpro =Provider.of<MainProvider>(context, listen: false);
+                      DateTime now = DateTime.now();
+                      DateTime firstDate = DateTime(now.year, now.month, now.day);
+                      DateTime endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                      dateProvider.initializeServiceAgreementDate(now);
+                      smPro.selectedRoute="All";
+                      // Optionally, fetch data before navigation
+                      mainpro.fetchServiceAgreementsForSalesManagerBMRoute(
+                        routeId??'',
+                        "NEW",
+                        firstDate,
+                        endDate,
+                      );
+                      provider.showServiceAgreementScreen();
+                  }
+              ),
               _buildGridButton(
                 "78",
                 "Missing Adjustment",
@@ -1712,11 +1735,27 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 },
               ),
 
-              _buildGridButton(
-                  "1,200 AED",
-                  "Product Sales Report",
-                  "assets/icons/Product Sale.png",
-                  provider.showProductWiseSalesReportScreen
+              Consumer3<SalesManagerMainProvider,SaleReportScreenProvider,SalesManProvider>(
+                  builder: (context33,smMainPro,salesReportPro,salesmanPro,child) {
+                  return _buildGridButton(
+                      "1,200 AED",
+                      "Product Sales Report",
+                      "assets/icons/Product Sale.png",
+                      () async {
+                        SharedPreferences prefs = await SharedPreferences.getInstance();
+                        String regionName = prefs.getString('region') ?? '';
+                        print("regionname."+regionName);
+                        print("regionId passsed ."+regionId!);
+                        provider.showProductWiseSalesReportScreen(regionId??'',regionName??'',routeId??'',"route");
+                        DateTime day = DateTime.now();
+                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                        smMainPro.setSalesReportFromDate(day);
+                        smMainPro.setSalesReportToDate(day);
+                        smMainPro.fetchProductSalesReportForBMRoute(regionId: regionId??'', startDate: firstDate, endDate: endDate,regionName: regionName??'');
+                      }
+                  );
+                }
               ),
             ],
           );
