@@ -333,7 +333,7 @@ class AuthProviderForBM with ChangeNotifier {
       // getPendingTransfer();
       bmProvider.getAllProductsForCurrentReport();
       bmProvider.fetchSalesExecutives();
-      callNextReplacement(DashboardScreenForBM(regionId: staffRegionId,), context);
+      callNextReplacement(DashboardScreenForBM(regionId: staffRegionId,phoneNumber: staffPhone,regionName:staffRegion,), context);
 
     }
 

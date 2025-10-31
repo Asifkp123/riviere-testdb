@@ -58,9 +58,16 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../Customer App/Customer Controller/CustomerApp Controller.dart';
+import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../../Salesman/controllers/customerDetailScreenController.dart';
+import '../../Controllers/CustomerCareWebMainProvider.dart' show CustomerCareWebMainProvider;
+import '../../Controllers/activityLogsProvider.dart';
 import '../../Controllers/pendingTaskProviderNew.dart';
 import '../../Controllers/pendingTasksProvider.dart';
 import '../../modalClass/activityModel.dart';
+import '../ExistingCustomer_Details.dart';
 
 class PendingTaskCallTypeDescription extends StatelessWidget {
 
@@ -75,7 +82,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
     final double screenHeight = MediaQuery.of(context).size.height;
 
     return Consumer<PendingTaskProviderNew>(
-        builder: (context,taskProvider,child) {
+        builder: (context50,taskProvider,child) {
         return Container(
           width: screenWidth/1.08,
           height: screenHeight,
@@ -392,8 +399,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                 children: [
                                   // Customer Message Section
 
-                                  pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType == 'NEW_CONNECTION'?const SizedBox():
-                                  _buildCustomerMessageCard(selectedTask),
+                                  // pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType == 'NEW_CONNECTION'?const SizedBox():
+                                  _buildCustomerMessageCard(selectedTask,context),
                                   const SizedBox(height: 10),
                                   // Phone Order Details Section
                                   _buildPhoneOrderDetailsCard(selectedTask,context),
@@ -419,7 +426,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
 
 
-  Widget _buildCustomerMessageCard(ActivityModel task) {
+  Widget _buildCustomerMessageCard(ActivityModel task,BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
         border: Border(
@@ -516,9 +523,45 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                         ],
                       ),
                     ),
+                    Consumer4<CustomerCareWebMainProvider,SalesExecutiveProvider,CustomerDetailsProvider,ActivityLogsProvider>(
+                      builder: (context, carePro, salesProvider, customerPro, activityLogPro, child) {
+                        return
+                          task.callType =="NEW CUSTOMER"?SizedBox():
+                          InkWell(
+                          onTap: () {
+
+                            handleSearch(context,task.callType =="NEW_CONNECTION"? task.addedCustomerID:task.customerId, carePro, activityLogPro, customerPro, salesProvider);
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                            Image.asset('assets/icons/1Person.png',width: 20,height: 20,
+                              color:Color(0xff008ED0),
+                            ),
+                              const SizedBox(width: 8),
+                              Text(
+                               "Customer Master",
+
+                                style: GoogleFonts.poppins(
+                                  color:Color(0xff008ED0),
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Icon(Icons.arrow_forward_ios_rounded,size: 16,                      color:Color(0xff008ED0),),
+                            ],
+                          ),
+                        );
+                      }
+                    ),
+
+                SizedBox(),
                   ],
                 ),
+
               ),
+
             ],
           ),
 
@@ -3085,3 +3128,110 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   }
 }
 
+Future<void> handleSearch(
+    BuildContext context,
+    String searchText,
+    CustomerCareWebMainProvider carePro,
+    ActivityLogsProvider activityLogPro,
+    CustomerDetailsProvider customerPro,
+    SalesExecutiveProvider salesProvider,
+    ) async {
+  print("handleSearch called with input: $searchText");
+  if (searchText.isNotEmpty) {
+    print("Starting search process");
+    carePro.tempCustomerMessageController.clear();
+    carePro.messageSavedBool= false;
+    carePro.messageController.clear();
+    carePro.notifyListeners();
+
+    try {
+      var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
+      print(customers);
+      print("Customers fetched: $customers");
+      if (customers != null && customers.isNotEmpty) {
+        String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
+        String? region = customers.first['REGION']?.toString() ?? '-';
+        String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+        String? routeID = (customers.first['ROUTE_ID'] != null &&
+            customers.first['ROUTE_ID'].toString().isNotEmpty)
+            ? customers.first['ROUTE_ID'].toString()
+            : customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+        String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+        String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
+
+
+        // String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '0';
+        int? customerDsrBottles = customers.first['DSR_BOTTLES'] ?? 0;
+        // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+
+        await carePro.setCustomerID(
+          customerStatus,
+          cusID,
+          context,
+          region.isNotEmpty ? region : '-', // Simplified ternary
+          routeID.isNotEmpty ? routeID : '-', // Simplified ternary
+          routNumber.isNotEmpty ? routNumber : '-', // Simplified ternary
+          customerPrice.isNotEmpty ? customerPrice : '0', // Simplified ternary
+          (customerDsrBottles != null ?customerDsrBottles ?? 0 : 0),
+        );
+
+        print("Customer ID set: ${activityLogPro.selectedCustomerID}");
+        print("Customer ID set: ${activityLogPro.selectedCustomerRouteId}");
+        // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+        carePro.fetchLast3ConsumptionHistory(activityLogPro.selectedCustomerID);
+        carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
+        carePro.getGreetingMessage();
+        carePro.getAllProducts(region,customerPrice);
+        activityLogPro.applyInitalActivityLogs("");
+        activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
+        activityLogPro.getUserName();
+        salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+        salesProvider.weeklyAverageConsumption(activityLogPro.selectedCustomerID);
+
+        await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
+        print("Navigating to ExistingCustomer_Details");
+        print(activityLogPro.selectedCustomerRegion);
+
+
+
+        callNext(
+          ExistingCustomer_Details(
+            customer: activityLogPro.selectedCustomerID,
+            region: activityLogPro.selectedCustomerRegion,
+            customers: customers,
+          ),
+          context,
+        );
+      } else {
+        print("No customers found or fetch failed");
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Colors.red,
+            content: Text('No customers found for the provided data.'),
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (error) {
+      print("Error in handleSearch: $error");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text('Error: $error'),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  } else {
+    print("Search input is empty");
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        backgroundColor: Colors.red,
+        content: Text('Please enter a valid phone number or customer ID.'),
+        duration: Duration(seconds: 3),
+      ),
+    );
+  }
+  // Re-request focus after search
+
+}

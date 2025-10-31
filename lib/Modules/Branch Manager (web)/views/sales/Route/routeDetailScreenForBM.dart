@@ -31,7 +31,9 @@ import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../../../SalesManager/modalClass/deliveryOrdelModel.dart';
+import '../../../../SalesManager/views/Routes/buidingWidget.dart';
 import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../New Customers/newCustomerScreen.dart';
 import '../../../Providers/branch_manager_provider.dart';
 import '../Provider/branchManager_sales_provider.dart';
@@ -43,7 +45,10 @@ import 'branch_new_enquiries.dart';
 class RouteDetailScreenForBM extends StatelessWidget {
   String? routeId;
   String? regionId;
-  RouteDetailScreenForBM({super.key,this.routeId,this.regionId,});
+  String? region;
+  String routeNumber,regionName;
+
+  RouteDetailScreenForBM({super.key,this.routeId,this.regionId,this.region,required this.routeNumber,required this.regionName});
   BranchProvider mainPro = BranchProvider();
 
   List<String> routeNumbers = ["111", "123", "345", "349"];
@@ -1529,38 +1534,8 @@ class RouteDetailScreenForBM extends StatelessWidget {
                   }
               ),
               sizedBoxHT18,
-              Consumer<AdminProvider>(
-                  builder: (context,provider,child) {
-                    if (provider.buildingDetailsList.isEmpty) {
-                      return const Center(child: Text("No buildings found"));
-                    }
-                    return ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount:provider.buildingDetailsList.length,
-                      itemBuilder: (context, i) {
-                        final building = provider.buildingDetailsList[i];
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 20.0),
-                          child: PendingDetailsCardWidget(
-                            showFloorToggleButton: true,
-                            showDeliveryButton: false,
-                            bottleCount: provider
-                                .getTotalDSRBottlesForBuilding(building.buildingId ?? '')
-                                .toString(),
-                            locationName: building.buildingName ?? 'Unknown Building',
-                            shareToDriveButtonName: 'Change Route',
-                            addedByPhone: '',
-                            addedById:'',
-                            addedByName: '',
-                            buildingId: building.buildingId,
-                            // building: , // Fixed: Pass the actual building object
-                          ),
-                        );
-                      },
-                    );
-                  }
-              ),
+              BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',
+                region: region.toString(),regionId: regionId.toString(),fromWhere: 'BRANCH_MANAGER',),
               sizedBoxHT18,
             ],
           ),
@@ -1662,6 +1637,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 "New Customer",
                 "assets/icons/activeCustomers.png",
                     () {
+                      bmSalesProvider.getDashBoardCount(bmSalesPro.routeNoSelected);
                   bmSalesProvider.clearFilterNewCustomers('ROUTE');
                   callNext(NewCustomerScreen(from: 'ROUTE',), context);
                 },
@@ -1671,6 +1647,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 SharedPreferences prefs = await SharedPreferences.getInstance();
                 String regionID = prefs.getString('regionId') ?? '';
                 adwebprovider.setSelectedRoute(bmSalesPro.routeNoSelected);
+
 
                 adwebprovider.setBranchRouteDetails(regionID,bmSalesPro.routeNoSelected);
                 // First time call with default pagination (page 0, 10 items per page)
@@ -1710,12 +1687,28 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 },
               ),
 
-              _buildGridButton(
-                  "1,200 AED",
-                  "Product Sales Report",
-                  "assets/icons/Product Sale.png",
-                  provider.showProductWiseSalesReportScreen
-              ),
+              Consumer3<SalesManagerMainProvider,SaleReportScreenProvider,SalesManProvider>(
+                  builder: (context33,smMainPro,salesReportPro,salesmanPro,child) {
+                  return _buildGridButton(
+                      "1,200 AED",
+                      "Product Sales Report",
+                      "assets/icons/Product Sale.png",
+                          () async {
+                        SharedPreferences prefs = await SharedPreferences.getInstance();
+                        String regionName = prefs.getString('region') ?? '';
+                        print("regionname."+regionName);
+                        print("regionId passsed ."+regionId!);
+                        provider.showProductWiseSalesReportScreen(regionId??'',regionName??'',routeId??'',"route");
+                        DateTime day = DateTime.now();
+                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                        smMainPro.setSalesReportFromDate(day);
+                        smMainPro.setSalesReportToDate(day);
+                        smMainPro.fetchProductSalesReportForBMRoute(regionId: regionId??'', startDate: firstDate, endDate: endDate,regionName: regionName??'');
+                      }
+                  );
+                }
+              )
             ],
           );
         }

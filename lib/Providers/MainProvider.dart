@@ -2591,7 +2591,9 @@ class MainProvider with ChangeNotifier {
       String agreementType,
       DateTime startDate,
       DateTime endDate,
-      ) async {
+      )
+  async {
+    print("regionId..................."+addedByRegionId);
     try {
       // Clear previous data
       isLoadingService = true;
@@ -2683,6 +2685,110 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  /// for bm route select time ...........
+
+  Future<void> fetchServiceAgreementsForSalesManagerBMRoute(
+      String routeId,
+      String agreementType,
+      DateTime startDate,
+      DateTime endDate,
+      )
+  async {
+    print("routeid..................."+routeId);
+    try {
+      // Clear previous data
+      isLoadingService = true;
+      notifyListeners();
+      serviceAgreementsBySalesManager.clear();
+      filterserviceAgreementsBySalesManager.clear();
+
+      final billQuerySnapshot = await FirebaseFirestore.instance
+          .collection("SERVICE_AGREEMENTS")
+          .where("ROUTE_ID", isEqualTo: routeId)
+          .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_BY_DATE', descending: true)
+          .get();
+
+      // Process documents if available
+      if (billQuerySnapshot.docs.isNotEmpty) {
+        for (var doc in billQuerySnapshot.docs) {
+          final map = doc.data();
+
+          // Parse products (only 'Accessories' category)
+          final Map<String, ProductsModel> products = {};
+          if (map['PRODUCTS'] != null && map['PRODUCTS'] is Map<String, dynamic>) {
+            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+            for (var entry in productsMap.entries) {
+              final value = entry.value;
+              if (value is Map<String, dynamic> && value["CATEGORY"] == 'Accessories') {
+                products[entry.key] = ProductsModel.fromMap(value);
+              }
+            }
+          }
+
+          // Parse five gallon bottle info
+          FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
+            deposit: 0,
+            facility: 0,
+            totalPrice: 0,
+            totalCount: 0,
+            depositPrice: 0,
+            facilityPrice: 0,
+          );
+          if (map['FIVE_GALLON_BOTTLE'] != null && map['FIVE_GALLON_BOTTLE'] is Map<String, dynamic>) {
+            try {
+              fiveGallonBottle = FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE']);
+            } catch (e) {
+              print('Error parsing FIVE_GALLON_BOTTLE: $e');
+            }
+          }
+
+          // Create and add service agreement
+          serviceAgreementsBySalesManager.add(ServiceAgreementModelForSalesmanager(
+            billId: map["BILL_ID"] ?? '',
+            customerId: map["CUSTOMER_ID"] ?? '',
+            customerName: map["CUSTOMER_NAME"] ?? '',
+            customerPhone: map["CUSTOMER_PHONE"] ?? '',
+            agreementType: map["AGREEMENT_TYPE"] ?? '',
+            buildingName: map["BUILDING_NAME"] ?? '',
+            buildingNumber: map["BUILDING_NUMBER"] ?? '',
+            buildingId: map["BUILDING_ID"] ?? '',
+            region: map["REGION"] ?? '',
+            landMark: map["LANDMARK"] ?? "",
+            roomNumber: map["ROOM_NUMBER"] ?? '',
+            route: map["ROUTE_NUMBER"] ?? '',
+            floor: map["FLOOR"] ?? '',
+            addedDate: (map["ADDED_BY_DATE"] as Timestamp).toDate(),
+            fiveGallonBottle: fiveGallonBottle,
+            products: products,
+            isExpanded: false,
+            totalPrice: map["TOTAL_PRICE"] ?? 0,
+            serviceDay: map["DELIVERY_DAY"] ?? '',
+            email: map["EMAIL_ID"] ?? '',
+            addedByName: map['ADDED_BY_NAME'] ?? '',
+            addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
+          ));
+        }
+
+        // Copy to filtered list
+        filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
+      } else {
+        print("No service agreements found for region: $routeId : $agreementType");
+      }
+    } catch (e) {
+      print("Error fetching service agreements: $e");
+      regionRoutes = ['Error Fetching Routes'];
+      selectedRoute = null;
+    } finally {
+      isLoadingService = false;
+      notifyListeners();
+    }
+  }
+
+
 
   filterServiceAgreementsRouteWise(String routeNumber){
     if(routeNumber=="All"){

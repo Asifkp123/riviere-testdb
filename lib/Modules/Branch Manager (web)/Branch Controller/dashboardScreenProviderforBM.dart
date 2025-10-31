@@ -354,14 +354,27 @@ class DashboardScreenProviderForBM with ChangeNotifier {
     showServiceAgreement = true;
     notifyListeners();
   }
+void backAgreement() {
+    showServiceAgreement = false;
+    notifyListeners();
+  }
 
   void showNewCustomerScreen() {
     showNewCustomer = true;
     notifyListeners();
-  }
-
-  void showProductWiseSalesReportScreen() {
-    showProductWiseSalesReport = true;
+    }
+  String? selectedRegionName;
+  String? fromBm;
+    void showProductWiseSalesReportScreen(String regionId,String regionName,String routeId,String from) {
+      showProductWiseSalesReport = true;
+      selectedRegionName = regionName;
+      selectedRegionId = regionId;
+      selectedRouteId = routeId;
+      fromBm = from;
+      notifyListeners();
+    }
+  void backProduct() {
+    showProductWiseSalesReport = false;
     notifyListeners();
   }
 
@@ -533,10 +546,13 @@ class DashboardScreenProviderForBM with ChangeNotifier {
   bool? showRouteDetailForSales;
   String? selectedRouteId;
   String? selectedRegionId;
-  void showRouteDetailScreenForSales(String routeId,String regionId) {
+  String? selectedRouteNumber;
+  void showRouteDetailScreenForSales(String routeId,String regionId,String routeNumber,String regionName) {
     showRouteDetailForSales = true;
     selectedRouteId = routeId;
-    selectedRouteId = regionId;
+    selectedRegionId = regionId;
+    selectedRouteNumber = routeNumber;
+    selectedRegionName = regionName;
     notifyListeners();
   }
 
