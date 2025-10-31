@@ -3429,6 +3429,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           : JobRolls(
           isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
 
+
+      // Handle image upload for NEW_CONNECTION
+      if (compressedImage != null) {
+        map['image'] = Blob(compressedImage!);
+        print('New connection image added to database');
+      }
       print("askmndkjansdkndjkwjndsnass");
       DateTime now = DateTime.now();
       String formattedTime = DateFormat('h:mm a').format(now);
@@ -3853,11 +3859,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               (_bottleCountNewForm?.toDouble() ?? 0.0),
         };
 
-        // Handle image upload for NEW_CONNECTION
-        if (compressedImage != null) {
-          map['image'] = Blob(compressedImage!);
-          print('New connection image added to database');
-        }
+
 
         print("addd");
         await db
