@@ -1105,7 +1105,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     // Fetch data for editing the customer
     provider.getCoupenProducts(activity.customerRegion);
 
-    await provider.fetchDataForEdit(context, activity.id);
+    await provider.fetchDataForEdit(context, activity.customerId);
 
     // Print debug information
     print("${activity.id} trestttttttttt ${provider.bottlePriceController.text}  ${provider.weeklyConsumptionController.text}   ${provider.regionName}");
@@ -1121,7 +1121,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
       context,
       MaterialPageRoute(
         builder: (context) => CustomerFormScreen(
-          id: activity.id,
+          id: activity.customerId,
           from: "New",
           isEditing: true,
           existingMobileNumbers: provider.fetchedMobileNumbers,
