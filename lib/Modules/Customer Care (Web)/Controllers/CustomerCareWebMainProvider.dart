@@ -19807,7 +19807,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       weeklyConsumptionController.text =
           data["WEEKLY_CONSUMPTION"]?.toString() ?? "";
       bottlePriceController.text = (data["CUSTOMER_PRICE"] ?? "").toString();
+
       customerNameController.text = data["CUSTOMER_NAME"] ?? "";
+      _isDoNotDisturb = data["DND_STATUS"] ?? "";
       remarkController.text = data["REMARKS"] ?? "";
       customerBuildingLocation.text = data["BUILDING_LOCATION"] ?? "";
       streetNameController.text = data["STREET_NAME"] ?? "";
@@ -19838,6 +19840,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       toggleDND(data["DND_STATUS"] ?? "yes");
       toggleUrgency(data['URGENT_ORDER'] ?? false);
       selectJobRole(data['ASSIGNED_TO'] ?? "Customer Care");
+
       // if (data["ASSIGNED_STAFF_ID"] != null) {
       //   selectedAgents = List<String>.from(data["ASSIGNED_STAFF_ID"]);
       // }
@@ -20135,7 +20138,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Populate map with form data (unchanged)
 
-      map["ASSIGNED_TO"] = selectedJobRoll;
+      map["ASSIGNED_TO"] =selectedJobRoll.jobRollName;
       map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
       map["CUSTOMER_NAME"] = customerNameController.text;
       map["CUSTOMER_NAME_LOWERCASE"] = customerNameController.text.toLowerCase();
