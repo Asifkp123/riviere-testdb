@@ -11,9 +11,16 @@ import '../modalClass/jobRoles.dart';
 import 'AssignCheckBoxForCustomer.dart';
 
 class OtherCallForCustomerCare extends StatelessWidget {
-  final String cusId,route,routeId;
+  final String cusId, route, routeId;
+  final String? docId; // NEW: Add docId for edit mode
 
-  const OtherCallForCustomerCare({super.key, required this.cusId,required this.route,required this.routeId});
+  const OtherCallForCustomerCare({
+    super.key,
+    required this.cusId,
+    required this.route,
+    required this.routeId,
+    this.docId, // NEW: Optional docId
+  });
 
   @override
 
@@ -38,7 +45,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
             sizedBoxHT10,
             Center(
               child: Text_Widget(
-                text: "Other Call",
+                text: docId != null ? "Edit Other Call" : "Other Call", // MODIFIED
                 fontSize: font12,
                 fontweight: wt600,
                 color: black1111,
@@ -303,7 +310,9 @@ class OtherCallForCustomerCare extends StatelessWidget {
                             final result = await value19.addOtherCallToFirestore(
                               customerId: cusId,
                               remark: value19.remarkForCallOtherCT.text,
-                              customerMessage: value19.messageController.text,routeNumber: route,
+                              customerMessage: value19.messageController.text,
+                              routeNumber: route,
+                              docId: docId, // NEW: Pass docId for editing
                               context: context,
                             );
 

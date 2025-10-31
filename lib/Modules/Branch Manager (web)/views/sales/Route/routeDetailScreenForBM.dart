@@ -34,7 +34,6 @@ import '../../../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../../../../SalesManager/views/Routes/buidingWidget.dart';
 import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 import '../../../../Salesman/controllers/saleReportScreenController.dart';
-import '../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../New Customers/newCustomerScreen.dart';
 import '../../../Providers/branch_manager_provider.dart';
 import '../Provider/branchManager_sales_provider.dart';
@@ -42,13 +41,14 @@ import '../Sales Executives/models/BranchExecutiveModel.dart';
 import '../Sales Executives/sales ExecutiveView_Active.dart';
 import '../Sales Men/models/BranchSalesManModel.dart';
 import 'branch_new_enquiries.dart';
-import 'package:riviere/Providers/MainProvider.dart';
+
 class RouteDetailScreenForBM extends StatelessWidget {
   String? routeId;
   String? regionId;
-  String? routeNumber;
-  String? regionName;
-  RouteDetailScreenForBM({super.key,this.routeId,this.regionId,this.routeNumber,this.regionName});
+  String? region;
+  String routeNumber,regionName;
+
+  RouteDetailScreenForBM({super.key,this.routeId,this.regionId,this.region,required this.routeNumber,required this.regionName});
   BranchProvider mainPro = BranchProvider();
 
   List<String> routeNumbers = ["111", "123", "345", "349"];
@@ -196,7 +196,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                         ),
                         child:  buildHorizontalCalendar(
                           context: context,
-                          staffRegion: regionId??"",
+                          staffRegion: 'addedRegion',
                           selectedDate: managerPro.routeSelectedDate,
                           currentMonth: managerPro.routeCurrentMonth,
                           scrollController: scrollController,
@@ -205,8 +205,6 @@ class RouteDetailScreenForBM extends StatelessWidget {
                             managerPro.setRouteCurrentDate(DateTime(newMonth.year, newMonth.month, 1));
                           },
                           onDateSelected: (DateTime date) async {
-                            SharedPreferences prefs = await SharedPreferences.getInstance();
-                            String regionIDpref = prefs.getString('regionId') ?? '';
                             final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
                             // 1. Open the loading overlay
                             final today = DateFormat('EEEE').format(date);
@@ -214,16 +212,18 @@ class RouteDetailScreenForBM extends StatelessWidget {
                               context: context,
                               barrierDismissible: false,
                               builder: (_) => Center(
-                                child:CircularProgressIndicator(),
+                                child: CircularProgressIndicator(),
                               ),
                             );
 
                             managerPro.setRouteCurrentDate(date);
+                            // managerPro.filterSalesExecutiveByDate(date);
+                            // homePro.updateSelectedDate(date);
                             final first = DateTime(date.year, date.month, date.day);
                             final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                             try {
                               await Future.wait<void>([
-                                managerPro.fetchTodayDeliveriesCount(regionIDpref??'',routeNumber??'', first, last),
+                                managerPro.fetchTodayDeliveriesCount(regionId??"",routeId??"", first, last),
 
                               ]);
                             } catch (e, stackTrace) {
@@ -238,7 +238,6 @@ class RouteDetailScreenForBM extends StatelessWidget {
                     );
                   }
               ),
-              sizedBoxHT20,
 
               _buildOptimizedSection(
                 child: _buildTodayOverviewTitle(),
@@ -364,7 +363,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                   if (provider.pendingProgressItems.isEmpty ||
                       provider.cancelledProgressItems.isEmpty ||
                       provider.deliveredProgressItems.isEmpty) {
-                    return Center(child: CircularProgressIndicator());
+                    return CircularProgressIndicator();
                   }
 
                   return ListView.separated(
@@ -1536,7 +1535,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
               ),
               sizedBoxHT18,
               BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',
-                region: regionName.toString(),regionId: regionId.toString(),fromWhere: 'BRANCH_MANAGER',),
+                region: region.toString(),regionId: regionId.toString(),fromWhere: 'BRANCH_MANAGER',),
               sizedBoxHT18,
             ],
           ),
@@ -1638,6 +1637,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 "New Customer",
                 "assets/icons/activeCustomers.png",
                     () {
+                      bmSalesProvider.getDashBoardCount(bmSalesPro.routeNoSelected);
                   bmSalesProvider.clearFilterNewCustomers('ROUTE');
                   callNext(NewCustomerScreen(from: 'ROUTE',), context);
                 },
@@ -1647,7 +1647,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 SharedPreferences prefs = await SharedPreferences.getInstance();
                 String regionID = prefs.getString('regionId') ?? '';
                 adwebprovider.setSelectedRoute(bmSalesPro.routeNoSelected);
-                bmSalesProvider.getDashBoardCount(bmSalesPro.routeNoSelected);
+
 
                 adwebprovider.setBranchRouteDetails(regionID,bmSalesPro.routeNoSelected);
                 // First time call with default pagination (page 0, 10 items per page)
@@ -1667,27 +1667,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 callNext(BranchNewEnquiries(routeNo: bmSalesPro.routeNoSelected,regionID: regionID,), context);
               }),
               _buildGridButton("402", "Service Agreement",
-                  "assets/images/notePad.png",
-
-                    (){
-                      final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
-                      final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
-                      final mainpro =Provider.of<MainProvider>(context, listen: false);
-                      DateTime now = DateTime.now();
-                      DateTime firstDate = DateTime(now.year, now.month, now.day);
-                      DateTime endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                      dateProvider.initializeServiceAgreementDate(now);
-                      smPro.selectedRoute="All";
-                      // Optionally, fetch data before navigation
-                      mainpro.fetchServiceAgreementsForSalesManagerBMRoute(
-                        routeId??'',
-                        "NEW",
-                        firstDate,
-                        endDate,
-                      );
-                      provider.showServiceAgreementScreen();
-                  }
-              ),
+                  "assets/images/notePad.png", provider.showServiceAgreementScreen),
               _buildGridButton(
                 "78",
                 "Missing Adjustment",
@@ -1713,7 +1693,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                       "1,200 AED",
                       "Product Sales Report",
                       "assets/icons/Product Sale.png",
-                      () async {
+                          () async {
                         SharedPreferences prefs = await SharedPreferences.getInstance();
                         String regionName = prefs.getString('region') ?? '';
                         print("regionname."+regionName);
@@ -1728,7 +1708,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                       }
                   );
                 }
-              ),
+              )
             ],
           );
         }
