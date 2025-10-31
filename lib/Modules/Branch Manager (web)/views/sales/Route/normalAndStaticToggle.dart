@@ -10,7 +10,8 @@ import '../../../../../Constants/myColors.dart';
 import 'normalViewList.dart';
 
 class NormalAndStatic extends StatelessWidget {
-  NormalAndStatic({super.key});
+  final String regionId;
+  NormalAndStatic({super.key, required this.regionId});
 
   List<String> allDays = [
     'Route',
@@ -137,7 +138,7 @@ class NormalAndStatic extends StatelessWidget {
                               ],
                             ),
                             sizedBoxHT15,
-                            normalViewList(context, branchValue)
+                            normalViewList(context, branchValue, regionId)
                             // branchValue.selectedCategoryForNormalExcess ==
                             //         "Normal View"
                             //     ? normalViewList(context, branchValue)

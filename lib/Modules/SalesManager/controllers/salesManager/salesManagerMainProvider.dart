@@ -3816,9 +3816,9 @@ resetFocDate(){
   })
   async {
     try {
-      // print("Starting fetchProductSalesReportForSm...");
-      // print("Region: $regionName (ID: $regionId)");
-      // print("Date Range: ${startDate.toString()} - ${endDate.toString()}");
+      print("Starting fetchProductSalesReportForSm...");
+      print("Region: $regionName (ID: $regionId)");
+      print("Date Range: ${startDate.toString()} - ${endDate.toString()}");
 
       productReportIsLoadingForSm = true;
       productReportPetBottlesForSm.clear();
@@ -3860,7 +3860,7 @@ resetFocDate(){
         // Store the region price for this product
         productPricesMap[id] = regionPrice;
 
-        // print("Product: $name | Region Price: $regionPrice");
+        print("Product: $name | Region Price: $regionPrice");
 
         final detail = ProductDetail(
           productId: id,
@@ -4003,6 +4003,208 @@ resetFocDate(){
       debugPrint("Error in fetchProductSalesReportForSm: $e");
     }
   }
+
+
+  Future<void> fetchProductSalesReportForBMRoute({
+    required String regionId,
+    required String regionName,
+    required DateTime startDate,
+    required DateTime endDate,
+  })
+  async {
+    try {
+      print("Starting fetchProductSalesReportForSm...");
+      print("Region: $regionName (ID: $regionId)");
+      print("Date Range: ${startDate.toString()} - ${endDate.toString()}");
+
+      productReportIsLoadingForSm = true;
+      productReportPetBottlesForSm.clear();
+      productReportAccessoriesForSm.clear();
+      others.clear();
+      fiveGallonBottleCountForSm = 0;
+      notifyListeners();
+
+      // print("Fetching Pet Bottles and Accessories from PRODUCTS...");
+      final productCategories = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles', 'Accessories','Others'])
+          .get();
+
+      final petBottlesMap = <String, ProductDetail>{};
+      final accessoriesMap = <String, ProductDetail>{};
+      final othersMap = <String, ProductDetail>{};
+      final productPricesMap = <String, double>{};
+
+      // print("Found ${productCategories.docs.length} products");
+
+      for (var doc in productCategories.docs) {
+        final category = doc['PRODUCT_CATEGORY_NAME'];
+        final id = doc['PRODUCT_ID'];
+        final name = doc['PRODUCT_NAME'];
+        final image = doc['PRODUCT_IMAGE'] ?? '';
+
+        // Extract region price from PRODUCT_PRICE map
+        final productPriceMap = doc['PRODUCT_PRICE'] as Map<String, dynamic>?;
+        double regionPrice = 0.0;
+
+        if (productPriceMap != null && productPriceMap.containsKey(regionName)) {
+          final regionPriceData = productPriceMap[regionName] as Map<String, dynamic>?;
+          if (regionPriceData != null) {
+            regionPrice = (regionPriceData['PRICE'] ?? 0.0).toDouble();
+          }
+        }
+
+        // Store the region price for this product
+        productPricesMap[id] = regionPrice;
+
+        // print("Product: $name | Region Price: $regionPrice");
+
+        final detail = ProductDetail(
+          productId: id,
+          productName: name,
+          imageUrl: image,
+          count: 0,
+          productTotal: 0,
+        );
+
+        if (category == 'Pet Bottles') {
+          petBottlesMap[id] = detail;
+        } else if (category == 'Accessories') {
+          accessoriesMap[id] = detail;
+        }else if (category == 'Others') {
+          othersMap[id] = detail;
+        }
+      }
+
+      // print("Fetching Five Gallon Bottle region price...");
+      final fiveGallonBottleSnapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
+          .get();
+
+      double fiveGallonPrice = 0.0;
+      if (fiveGallonBottleSnapshot.docs.isNotEmpty) {
+        final fiveGallonDoc = fiveGallonBottleSnapshot.docs.first;
+        final fiveGallonPriceMap = fiveGallonDoc['PRODUCT_PRICE'] as Map<String, dynamic>?;
+
+        if (fiveGallonPriceMap != null && fiveGallonPriceMap.containsKey(regionName)) {
+          final regionPriceData = fiveGallonPriceMap[regionName] as Map<String, dynamic>?;
+          if (regionPriceData != null) {
+            fiveGallonPrice = (regionPriceData['PRICE'] ?? 0.0).toDouble();
+          }
+        }
+      }
+      fiveGallonPriceForSm = fiveGallonPrice;
+      // print("Five Gallon Bottle Region Price: $fiveGallonPrice");
+
+      // Step 3: Fetch bills data
+      // print("Fetching bills data...");
+      final billSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DESIGNATION", whereIn:["SALESMAN",'DRIVER'])
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .get();
+
+      // print("Found ${billSnapshot.docs.length} bills");
+
+      if (billSnapshot.docs.isNotEmpty) {
+        for (var bill in billSnapshot.docs) {
+          final billData = bill.data();
+          final billId = bill.id;
+
+          // print("Processing Bill: $billId");
+
+          // Step 4: Process Five Gallon Bottles - FIXED
+          final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
+          final bottleCount = _safeIntConversion(bottleData);
+          fiveGallonBottleCountForSm += bottleCount;
+
+          // Step 5: Process Pet Bottles and Accessories
+          final productData = billData["PRODUCTS"];
+          if (productData is Map<String, dynamic>) {
+            // print("Processing products in bill...");
+
+            for (var productName in productData.keys) {
+              final productInfo = productData[productName];
+              if (productInfo is Map<String, dynamic>) {
+                final quantity = _safeIntConversion(productInfo['QUANTITY']);
+                final plan = productInfo['PLAN'] ?? '';
+                final category = productInfo['CATEGORY'] ?? '';
+                final productId = productInfo['PRODUCT_ID'] ?? '';
+                //
+                // print("Product: $productName | Quantity: $quantity | Plan: $plan | Category: $category");
+
+                if (quantity > 0) {
+                  final regionPrice = productPricesMap[productId] ?? 0.0;
+                  final isSale = plan == 'Sale' || (category == 'Pet Bottles')|| (category == 'Accessories' && productName == 'Tissue (5pcs)');
+                  // final isSale = plan == 'Sale';
+                  final additionalTotal = isSale ? quantity * regionPrice : 0.0;
+
+                  // print("Region Price: $regionPrice | Is Sale: $isSale | Additional Total: $additionalTotal");
+
+                  // Update appropriate map
+                  if (category == 'Pet Bottles' && petBottlesMap.containsKey(productId)) {
+                    final existing = petBottlesMap[productId]!;
+                    final newCount = existing.count + quantity;
+                    final newTotal = existing.productTotal + additionalTotal;
+
+                    petBottlesMap[productId] = existing.copyWith(
+                      count: newCount,
+                      productTotal: newTotal,
+                    );
+                    // print("Updated Pet Bottle: ${existing.productName} | New Count: $newCount | New Total: $newTotal");
+
+                  } else if (category == 'Accessories' && accessoriesMap.containsKey(productId)) {
+                    final existing = accessoriesMap[productId]!;
+                    final newCount = existing.count + quantity;
+                    final newTotal = existing.productTotal + additionalTotal;
+
+                    accessoriesMap[productId] = existing.copyWith(
+                      count: newCount,
+                      productTotal: newTotal,
+                    );
+                    // print("Updated Accessory: ${existing.productName} | New Count: $newCount | New Total: $newTotal");
+                  }else if (category == 'Others' && othersMap.containsKey(productId)) {
+                    final existing = othersMap[productId]!;
+                    final newCount = existing.count + quantity;
+                    final newTotal = existing.productTotal + additionalTotal;
+
+                    othersMap[productId] = existing.copyWith(
+                      count: newCount,
+                      productTotal: newTotal,
+                    );
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // productReportPetBottlesForSm.addAll(petBottlesMap.values.where((item) => item.count > 0));
+      // productReportAccessoriesForSm.addAll(accessoriesMap.values.where((item) => item.count > 0));
+      productReportPetBottlesForSm.addAll(petBottlesMap.values);
+      productReportAccessoriesForSm.addAll(accessoriesMap.values);
+      others.addAll(othersMap.values);
+      productReportIsLoadingForSm = false;
+      notifyListeners();
+
+    } catch (e) {
+      print("Error in fetchProductSalesReportForSm: $e");
+      print("Stack trace: ${StackTrace.current}");
+
+      productReportIsLoadingForSm = false;
+      notifyListeners();
+      debugPrint("Error in fetchProductSalesReportForSm: $e");
+    }
+  }
+
+
+
+  /// for bm selected route based fetch
 
   Future<double> fetchTotalProductSalesAmount({
     required String regionId,

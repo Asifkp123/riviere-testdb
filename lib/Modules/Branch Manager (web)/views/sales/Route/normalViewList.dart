@@ -12,7 +12,7 @@ import '../../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'Widgets/normalList Widgets.dart';
 
-Widget normalViewList(BuildContext context, BranchProvider branchValue) {
+Widget normalViewList(BuildContext context, BranchProvider branchValue ,String regionId){
   final provider = Provider.of<DashboardScreenProviderForBM>(context);
   final managerProvider = Provider.of<SalesManagerMainProvider>(context);
   BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
@@ -48,8 +48,10 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue) {
               DateTime firstDate = DateTime(day.year, day.month, day.day);
               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
               print("routeid.............."+route.id);
-              provider.showRouteDetailScreenForSales(route.id,regionID,regionName);
-              managerProvider.fetchTodayDeliveriesCount(regionID,route.routeNo, firstDate, endDate);
+              print("regioId.............."+regionId);
+              provider.showRouteDetailScreenForSales(route.id,regionId,route.routeNo,route.regionName,);
+              managerProvider.setRouteCurrentDate(day);
+              managerProvider.fetchTodayDeliveriesCount(regionId,route.routeNo, firstDate, endDate);
 
               adminProvider.fetchStaffData(
                 regionID,
