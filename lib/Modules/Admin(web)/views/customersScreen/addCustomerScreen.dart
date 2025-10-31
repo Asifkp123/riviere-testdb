@@ -981,16 +981,15 @@ class _AddNewCustomerScreenAdminState extends State<AddNewCustomerScreenAdmin> {
                                         ? const CircularProgressIndicator()
                                         : KeyboardAutocompleteTextFieldNewForRoute(
                                       hint: 'Select Route',
-                                      nextFocusNode:
-                                      _customerFormData.locationFocus,
+                                      nextFocusNode: _customerFormData.locationFocus,
                                       options: routeValue
                                           .availableRoutes, // Use provider's availableRoutes
                                       controller: routeValue.routeController,
                                       focusNode: _customerFormData.routeFocus,
                                       onOptionSelected:
                                           (RouteModel selection) async {
-                                        routeValue.setroute(selection.routeNo,
-                                            selection.regionId);
+                                        routeValue.setRoute(selection.routeNo,selection.routeId
+                                    );
                                         routeValue.setRouteSelection(
                                             selection.routeNo);
                                         await routeValue

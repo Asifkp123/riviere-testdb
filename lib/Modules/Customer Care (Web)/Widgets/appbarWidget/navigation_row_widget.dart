@@ -71,7 +71,7 @@ class NavigationRowWidget extends StatelessWidget {
         
         return SizedBox(
           width: double.infinity,
-          height: 50,
+          height: 60,
           child: Container(
             decoration: BoxDecoration(
               color: bgColor,
