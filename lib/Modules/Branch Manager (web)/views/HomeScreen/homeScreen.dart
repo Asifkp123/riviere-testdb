@@ -20,6 +20,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../../Salesman/controllers/saleReportScreenController.dart';
+import '../../../Salesman/controllers/salesManProvider.dart';
+import '../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../Providers/branch_manager_provider.dart';
 
 class Product {
   final String image;
@@ -96,6 +100,8 @@ final List<Product> accessoriesData = [
 ];
 
 class HomeScreenForBranchManager extends StatelessWidget {
+  String? regionId;
+  String? regionName;
   List<String> images = ["assets/images/notePad.png"];
   List<String> productType = [
     'Building',
@@ -105,7 +111,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
     'PetBottles'
   ];
 
-  HomeScreenForBranchManager({super.key});
+  HomeScreenForBranchManager({super.key,this.regionId,this.regionName});
 
   @override
   Widget build(BuildContext context) {
@@ -361,9 +367,23 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                         sizedBoxWT15,
                                         Expanded(
                                           child: InkWell(
-                                            onTap: () {
-                                              provider
-                                                  .showServiceAgreementScreen();
+                                            onTap: () async {
+                                              final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
+                                              final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
+                                              final mainpro =Provider.of<MainProvider>(context, listen: false);
+                                              DateTime now = DateTime.now();
+                                              DateTime firstDate = DateTime(now.year, now.month, now.day);
+                                              DateTime endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                                              dateProvider.initializeServiceAgreementDate(now);
+                                              smPro.selectedRoute="All";
+                                              smPro.fetchSalesManagerRoutes(regionId??'',);
+                                              mainpro.fetchServiceAgreementsForSalesManager(
+                                                regionId??'',
+                                                "NEW",
+                                                firstDate,
+                                                endDate,
+                                              );
+                                              provider.showServiceAgreementScreen();
                                               // callNext(const AssignedToMeScreen(), context);
                                             },
                                             child: Container(
@@ -424,10 +444,18 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                         Expanded(
                                           child: InkWell(
                                             onTap: () {
-                                              provider
-                                                  .showMissingAdjustmentScreen();
-                                              // callNext(const AssignedToMeScreen(), context);
-                                            },
+                                              final salesManagerPro =Provider.of<BranchManagerProvider>(context, listen: false);
+                                              provider.showMissingAdjustmentScreen();
+                                              DateTime day = DateTime.now();
+                                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                              salesManagerPro.clearMissingControllers();
+                                              salesManagerPro.clearExcessControllers();
+                                              salesManagerPro.fetchRoutesForMissing();
+                                              salesManagerPro.resetShortageToDefault();
+                                              salesManagerPro.setRouteCategoryForMissingOrExcessAdjust("Missing");
+                                              salesManagerPro.fetchMissingProductsRegion(firstDate,endDate,regionId??'',"All","Pending");
+                                              salesManagerPro.fetchMissingCountsRegion(firstDate,endDate,regionId??'','All');                                   },
                                             child: Container(
                                               width: 150,
                                               padding:
@@ -483,66 +511,77 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                           ),
                                         ),
                                         sizedBoxWT15,
-                                        Expanded(
-                                          child: InkWell(
-                                            onTap: () {
-                                              provider
-                                                  .showProductWiseSalesReportScreen();
-                                            },
-                                            child: Container(
-                                              width: 155,
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 10,
-                                                      vertical: 12),
-                                              decoration: BoxDecoration(
-                                                  color: Colors.transparent,
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  border: Border.all(
-                                                      color: CupertinoColors
-                                                          .inactiveGray
-                                                          .withOpacity(0.34),
-                                                      width: 1)),
-                                              child: Row(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.center,
-                                                children: [
-                                                  Image.asset(
-                                                    "assets/icons/Product Sale.png",
-                                                    scale: 4,
-                                                  ),
-                                                  const SizedBox(
-                                                    width: 5,
-                                                  ),
-                                                  Column(
+                                        Consumer3<SalesManagerMainProvider,SaleReportScreenProvider,SalesManProvider>(
+                                            builder: (context33,smMainPro,salesReportPro,salesmanPro,child) {
+                                            return Expanded(
+                                              child: InkWell(
+                                                onTap: () {
+                                                  print("regionname."+regionName!);
+                                                  provider.showProductWiseSalesReportScreen( regionId??'',regionName??'',"",'');
+                                                  DateTime day = DateTime.now();
+                                                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                                  smMainPro.setSalesReportFromDate(day);
+                                                  smMainPro.setSalesReportToDate(day);
+                                                  smMainPro.fetchProductSalesReportForSm(regionId: regionId??'', startDate: firstDate, endDate: endDate,regionName: regionName??'');
+
+                                                },
+                                                child: Container(
+                                                  width: 155,
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                          horizontal: 10,
+                                                          vertical: 12),
+                                                  decoration: BoxDecoration(
+                                                      color: Colors.transparent,
+                                                      borderRadius:
+                                                          BorderRadius.circular(10),
+                                                      border: Border.all(
+                                                          color: CupertinoColors
+                                                              .inactiveGray
+                                                              .withOpacity(0.34),
+                                                          width: 1)),
+                                                  child: Row(
                                                     crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
+                                                        CrossAxisAlignment.center,
                                                     children: [
-                                                      Text("1,200 AED",
-                                                          style:
-                                                              GoogleFonts.inter(
-                                                            color: black1111,
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                            fontSize: 16,
-                                                          )),
-                                                      Text(
-                                                          "Product Sales Report ",
-                                                          style:
-                                                              GoogleFonts.inter(
-                                                            color: grey5454,
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                            fontSize: 10,
-                                                          )),
+                                                      Image.asset(
+                                                        "assets/icons/Product Sale.png",
+                                                        scale: 4,
+                                                      ),
+                                                      const SizedBox(
+                                                        width: 5,
+                                                      ),
+                                                      Column(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          Text("1,200 AED",
+                                                              style:
+                                                                  GoogleFonts.inter(
+                                                                color: black1111,
+                                                                fontWeight:
+                                                                    FontWeight.w600,
+                                                                fontSize: 16,
+                                                              )),
+                                                          Text(
+                                                              "Product Sales Report ",
+                                                              style:
+                                                                  GoogleFonts.inter(
+                                                                color: grey5454,
+                                                                fontWeight:
+                                                                    FontWeight.w500,
+                                                                fontSize: 10,
+                                                              )),
+                                                        ],
+                                                      ),
                                                     ],
                                                   ),
-                                                ],
+                                                ),
                                               ),
-                                            ),
-                                          ),
+                                            );
+                                          }
                                         ),
                                       ],
                                     ) //Row(

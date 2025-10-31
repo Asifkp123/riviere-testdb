@@ -781,7 +781,8 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       branchRoutesList.clear();
       for (var doc in querySnapshot.docs) {
         String routeNo = doc.data()["ROUTE_NO"];
-        branchRoutesList.add(RouteDataModel(doc.id,routeNo));
+        String regionName = doc.data()["REGION_NAME"];
+        branchRoutesList.add(RouteDataModel(doc.id, routeNo, regionName));
       }
       filterBranchRoutesList=branchRoutesList;
       regionLoader=false;

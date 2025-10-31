@@ -359,8 +359,10 @@ class SalesExecutiveDetailModel {
       );
 }
 
-class RouteDataModel{
+class RouteDataModel {
   String id;
   String routeNo;
-  RouteDataModel(this.id,this.routeNo);
+  String regionName;
+
+  RouteDataModel(this.id, this.routeNo, this.regionName);
 }
