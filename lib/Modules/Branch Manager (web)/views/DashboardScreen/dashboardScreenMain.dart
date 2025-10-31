@@ -343,7 +343,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             return AddSalesmanScreenGM();
 
           if (sidebarProvider.showRouteDetailForSales == true)
-            return RouteDetailScreenForBM(routeId: sidebarProvider.selectedRouteId,regionId:widget.regionId,routeNumber: sidebarProvider.selectedRouteNumber,regionName: sidebarProvider.selectedRegionName ,);
+            return RouteDetailScreenForBM(routeId: sidebarProvider.selectedRouteId,regionId:widget.regionId,routeNumber: sidebarProvider.selectedRouteNumber.toString(),regionName: sidebarProvider.selectedRegionName.toString() ,);
           return sections[2];
         case 3:
           if (sidebarProvider.showSalesExecutiveActive == true)
