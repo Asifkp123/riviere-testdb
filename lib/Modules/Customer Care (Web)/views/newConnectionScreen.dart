@@ -1019,7 +1019,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                 height: 3,
                               ),
                               Consumer<CustomerCareWebMainProvider>(
-                                  builder: (context, routeValue, child) {
+                                  builder: (context34, routeValue, child) {
                                 return
                                   // routeValue.routesLoading
                                   //   ?  CircularProgressIndicator()
@@ -1033,8 +1033,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                         focusNode: _customerFormData.routeFocus,
                                         onOptionSelected:
                                             (RouteModel selection) async {
-                                          routeValue.setroute(selection.routeNo,
-                                              selection.regionId);
+                                          routeValue.setRoute(selection.routeNo,
+                                        );
                                           routeValue.setRouteSelection(selection.routeNo);
                                           await routeValue
                                               .getLocationByRoutesCC(

@@ -1262,26 +1262,30 @@ print("selectedCategory");
 
   void toggleRegion(String regionName, String regionIdddd) {
     _regionName = regionName;
-    routesList.clear(); // Clear routes when region changes
-    routeController.clear(); // Clear route input
-    _routeNo = ''; // Reset route selection
-    _regionId = regionIdddd;
+    _regionId = regionId;
+    print("🟢 Region Set: $_regionName ($_regionId)");
 
-    print(_regionName + "asdasdadasd");
-    print(regionId + "aasawqweqeqw");
-    notifyListeners(); // Notify to rebuild FutureBuilder
-  }
-
-  void setroute(String route, String routeID) {
-    print(route + "AASDQWDQWDADaswsqwasdad");
-    _routeNo = route;
-    _routeID = routeID;
-    routeController.text = route;
-    print(routeController.text + "AASDQWDQWDAD");
+    // ✅ Do not clear route data unless user actually changes region
+    routesList.clear();
+    routeController.clear();
+    _routeNo = '';
+    _routeID = '';
 
     notifyListeners();
   }
 
+  void setRoute(String route) {
+    _routeNo = route;
+    _routeID = _routeID.isEmpty ? generateRouteId(route) : _routeID; // keep old if exists
+    routeController.text = route;
+
+    print("🟢 Route Set: $_routeNo ($_routeID)");
+    notifyListeners();
+  }
+
+  String generateRouteId(String routeName) {
+    return routeName.replaceAll(' ', '_').toUpperCase();
+  }
   // void toggleRegion(String method) {
   //   _regionName = method;
   //   print(_regionName + "ASdasdasdasd");
@@ -19914,8 +19918,8 @@ print("selectedCategory");
           data["CURRENT_WEEKLY_CONSUMPTION"]?.toString() ?? "";
       provider.weeklyConsumptionController.text =
           data["WEEKLY_CONSUMPTION"]?.toString() ?? "";
-      provider.bottlePriceController.text =
-          (data["BOTTLE_PRIZE"] ?? "0").toString();
+      provider.previousAmountController.text =
+          (data["CURRENT_PRICE"] ?? "0").toString();
 
       toggleDND(data["DND_STATUS"] ?? "yes");
       toggleUrgency(data['URGENT_ORDER'] ?? false);
@@ -20178,12 +20182,11 @@ print("selectedCategory");
     isSubmitting = value;
     notifyListeners();
   }
-
-  Future<bool>  submitData(BuildContext context, String documentId) async {
+///dont remove
+  Future<bool> submitData(BuildContext context, String documentId) async {
     setIsSubmitting(true);
-    PendingTasksProvider pendingTaskPro =
-    Provider.of<PendingTasksProvider>(context, listen: false);
-    print("âœ… Data fetched successfully");
+    PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(context, listen: false);
+    print("✅ Data fetched successfully");
     try {
       Map<String, dynamic> map = {};
 
@@ -20194,21 +20197,17 @@ print("selectedCategory");
           ? jobRollsList.firstWhere(
             (role) => role.isJobRollSelected,
         orElse: () => JobRolls(
-            isJobRollSelected: false,
-            jobRollID: '',
-            jobRollName: 'No Role'),
+            isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
       )
           : JobRolls(
           isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
 
-      // Populate map with form data
+      // Populate map with form data (unchanged)
       map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
       map["CUSTOMER_NAME"] = customerNameController.text;
-      map["CUSTOMER_NAME_LOWERCASE"] =
-          customerNameController.text.toLowerCase();
+      map["CUSTOMER_NAME_LOWERCASE"] = customerNameController.text.toLowerCase();
       map["REMARKS"] = remarkController.text;
-      map["CUSTOMER_PRICE"] =
-          int.tryParse(bottlePriceController.text.trim()) ?? 0;
+      map["CUSTOMER_PRICE"] = int.tryParse(bottlePriceController.text.trim()) ?? 0;
       map["EMAIL_ID"] = emailController.text;
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
       map["STREET_NAME"] = streetNameController.text;
@@ -20219,11 +20218,13 @@ print("selectedCategory");
       map["ROOM_NUMBER"] = roomController.text;
       map["CUSTOMER_WHATSAP"] = whatsAppNumberController.text;
       map["CUSTOMER_PHONE"] = mobileNumberController.text;
-
-      if (selectedRoute != null) map["ROUTE_NUMBER"] = selectedRoute;
+      map["REGION"] = regionName;
+      map["REGION_ID"] = regionId;
+      map["ROUTE_ID"] = routeID;
+      map["ROUTE_NUMBER"] = _selectedRoutes;
+      map["BUILDING_NAME"] = buildingNameController.text;
       if (_selectedLocations != null) map["LOCATION"] = _selectedLocations;
-      if (selectedBuildingName != null)
-        map["BUILDING_NAME"] = selectedBuildingName;
+      if (selectedBuildingName != null) map["BUILDING_NAME"] = selectedBuildingName;
       if (buildingId != null) map["BUILDING_ID"] = buildingId;
 
       map["FIVE_GALLON_BOTTLE"] = {
@@ -20242,7 +20243,8 @@ print("selectedCategory");
           }
         };
       }
-      /// ✅ Convert ordered product list into Firestore map format
+
+      // ✅ Improved ORDERED_PRODUCTS handling (add + remove support)
       Map<String, Map<String, dynamic>> convertProductsToMap(
           List<SelectedProduct> products) {
         return {
@@ -20258,52 +20260,60 @@ print("selectedCategory");
         };
       }
 
-      /// ✅ Assign ORDERED_PRODUCTS to map
-      print(selectedProductsForCC.map((e) => e.productName,));
-      print("selectedProductsForCC.map((e) => e.productName,)");
-      map["ORDERED_PRODUCTS"] = convertProductsToMap(selectedProductsForCC);
+      // Get current document data (to find removed products)
+      final existingDoc = await db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(documentId)
+          .get();
 
-    map["DND_STATUS"] = isDoNotDisturb;
+      final existingData = existingDoc.data() ?? {};
+      final existingProducts =
+      Map<String, dynamic>.from(existingData["ORDERED_PRODUCTS"] ?? {});
+      final newProductsMap = convertProductsToMap(selectedProductsForCC);
+
+      // Find removed product IDs
+      final removedProductIDs = existingProducts.keys
+          .where((key) => !newProductsMap.keys.contains(key))
+          .toList();
+
+      // Delete removed products from db
+      for (final key in removedProductIDs) {
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(documentId)
+            .update({"ORDERED_PRODUCTS.$key": FieldValue.delete()});
+      }
+
+      map["ORDERED_PRODUCTS"] = newProductsMap;
+      map["DND_STATUS"] = isDoNotDisturb;
       map["UPDATED_AT"] = FieldValue.serverTimestamp();
-      map["UPDATED_BY_DATE_MILLIS"] = DateTime
-          .now()
-          .millisecondsSinceEpoch;
-
+      map["UPDATED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
       print(documentId);
       print("documentIddocumentId");
-      // Transfer data if designationID != selectedJobRoll.jobRollID
+
       if (designationID != selectedJobRoll.jobRollID) {
-        // Fetch data from CUSTOMER_CARE_PENDING_TASKS
         final pendingDoc = await db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(documentId)
             .get();
-
         if (pendingDoc.exists) {
           final pendingData = pendingDoc.data() ?? {};
-          // Merge pendingData with map
           map.addAll(pendingData);
-
-          // Write merged data to CUSTOMER_CARE_LOGS
           await db
               .collection("CUSTOMER_CARE_LOGS")
               .doc(documentId)
               .set(map, SetOptions(merge: true));
-
-          // Delete the document from CUSTOMER_CARE_PENDING_TASKS
           await db
               .collection("CUSTOMER_CARE_PENDING_TASKS")
               .doc(documentId)
               .delete();
         } else {
-          // If pending document doesn't exist, write map to CUSTOMER_CARE_LOGS
           await db
               .collection("CUSTOMER_CARE_LOGS")
               .doc(documentId)
               .set(map, SetOptions(merge: true));
         }
       } else {
-        // Update CUSTOMER_CARE_PENDING_TASKS when job role matches
         print("hrer reachedddddd calltype= NEW_CONNECTION");
         await db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -20311,7 +20321,6 @@ print("selectedCategory");
             .set(map, SetOptions(merge: true));
       }
 
-      // Fetch updated pending tasks
       await pendingTaskPro.fetchInitalPendingTasks(selectedCategory, context);
 
       if (context.mounted) {
@@ -20326,7 +20335,7 @@ print("selectedCategory");
 
       return true;
     } catch (e) {
-      print("âŒ Error submitting data: $e");
+      print("❌ Error submitting data: $e");
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -20341,6 +20350,172 @@ print("selectedCategory");
     }
   }
 
+
+
+  // Future<bool>  submitData(BuildContext context, String documentId) async {
+  //   setIsSubmitting(true);
+  //   PendingTasksProvider pendingTaskPro =
+  //   Provider.of<PendingTasksProvider>(context, listen: false);
+  //   print("âœ… Data fetched successfully");
+  //   try {
+  //     Map<String, dynamic> map = {};
+  //
+  //     final prefs = await SharedPreferences.getInstance();
+  //     String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+  //
+  //     final selectedJobRoll = jobRollsList.isNotEmpty
+  //         ? jobRollsList.firstWhere(
+  //           (role) => role.isJobRollSelected,
+  //       orElse: () => JobRolls(
+  //           isJobRollSelected: false,
+  //           jobRollID: '',
+  //           jobRollName: 'No Role'),
+  //     )
+  //         : JobRolls(
+  //         isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
+  //
+  //     // Populate map with form data
+  //     map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
+  //     map["CUSTOMER_NAME"] = customerNameController.text;
+  //     map["CUSTOMER_NAME_LOWERCASE"] = customerNameController.text.toLowerCase();
+  //     map["REMARKS"] = remarkController.text;
+  //     map["CUSTOMER_PRICE"] = int.tryParse(bottlePriceController.text.trim()) ?? 0;
+  //     map["EMAIL_ID"] = emailController.text;
+  //     map["BUILDING_LOCATION"] = customerBuildingLocation.text;
+  //     map["STREET_NAME"] = streetNameController.text;
+  //     map["MAIN_ROAD"] = mainRoadController.text;
+  //     map["LAND_MARK"] = landMarkController.text;
+  //     map["BUILDING_NUMBER"] = buildingNumberController.text;
+  //     map["FLOOR"] = floorController.text;
+  //     map["ROOM_NUMBER"] = roomController.text;
+  //     map["CUSTOMER_WHATSAP"] = whatsAppNumberController.text;
+  //     map["CUSTOMER_PHONE"] = mobileNumberController.text;
+  //     map["REGION"] = regionName;
+  //     map["REGION_ID"] = regionId;
+  //     map["ROUTE_ID"] = routeID;
+  //     map["ROUTE_NUMBER"] = _selectedRoutes;
+  //     map["BUILDING_NAME"] = buildingNameController.text;
+  //     // if (selectedRoute != null) map["ROUTE_NUMBER"] = selectedRoute;
+  //     if (_selectedLocations != null) map["LOCATION"] = _selectedLocations;
+  //     if (selectedBuildingName != null)
+  //       map["BUILDING_NAME"] = selectedBuildingName;
+  //     if (buildingId != null) map["BUILDING_ID"] = buildingId;
+  //
+  //     map["FIVE_GALLON_BOTTLE"] = {
+  //       "DEPOSIT": _bottleCountNewForm,
+  //       "DEPOSIT_PRICE": bottlePriceController.text,
+  //       "FACILITY": fiveGallonFacilityController.text,
+  //       "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
+  //           (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
+  //           (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
+  //     };
+  //
+  //     if (miniDispenserFacilityController.text.isNotEmpty) {
+  //       map["PRODUCTS"] = {
+  //         "Mini Water Dispenser": {
+  //           "QUANTITY": int.tryParse(miniDispenserFacilityController.text) ?? 0
+  //         }
+  //       };
+  //     }
+  //     /// ✅ Convert ordered product list into Firestore map format
+  //     Map<String, Map<String, dynamic>> convertProductsToMap(
+  //         List<SelectedProduct> products) {
+  //       return {
+  //         for (var product in products)
+  //           product.productID ?? 'unknown': {
+  //             'NAME': product.productName ?? '',
+  //             'PRICE': product.productPrice ?? 0.0,
+  //             'TOTAL_PRICE': product.priceForFirebase ?? 0.0,
+  //             'CATEGORY': product.productCategory ?? '',
+  //             'QUANTITY': product.quantity ?? 0,
+  //             'PLAN': product.productPlan ?? '',
+  //           }
+  //       };
+  //     }
+  //
+  //     /// ✅ Assign ORDERED_PRODUCTS to map
+  //     print(selectedProductsForCC.map((e) => e.productName,));
+  //     print("selectedProductsForCC.map((e) => e.productName,)");
+  //     map["ORDERED_PRODUCTS"] = convertProductsToMap(selectedProductsForCC);
+  //
+  //   map["DND_STATUS"] = isDoNotDisturb;
+  //     map["UPDATED_AT"] = FieldValue.serverTimestamp();
+  //     map["UPDATED_BY_DATE_MILLIS"] = DateTime
+  //         .now()
+  //         .millisecondsSinceEpoch;
+  //
+  //     print(documentId);
+  //     print("documentIddocumentId");
+  //     // Transfer data if designationID != selectedJobRoll.jobRollID
+  //     if (designationID != selectedJobRoll.jobRollID) {
+  //       // Fetch data from CUSTOMER_CARE_PENDING_TASKS
+  //       final pendingDoc = await db
+  //           .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //           .doc(documentId)
+  //           .get();
+  //
+  //       if (pendingDoc.exists) {
+  //         final pendingData = pendingDoc.data() ?? {};
+  //         // Merge pendingData with map
+  //         map.addAll(pendingData);
+  //
+  //         // Write merged data to CUSTOMER_CARE_LOGS
+  //         await db
+  //             .collection("CUSTOMER_CARE_LOGS")
+  //             .doc(documentId)
+  //             .set(map, SetOptions(merge: true));
+  //
+  //         // Delete the document from CUSTOMER_CARE_PENDING_TASKS
+  //         await db
+  //             .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //             .doc(documentId)
+  //             .delete();
+  //       } else {
+  //         // If pending document doesn't exist, write map to CUSTOMER_CARE_LOGS
+  //         await db
+  //             .collection("CUSTOMER_CARE_LOGS")
+  //             .doc(documentId)
+  //             .set(map, SetOptions(merge: true));
+  //       }
+  //     } else {
+  //       // Update CUSTOMER_CARE_PENDING_TASKS when job role matches
+  //       print("hrer reachedddddd calltype= NEW_CONNECTION");
+  //       await db
+  //           .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //           .doc(documentId)
+  //           .set(map, SetOptions(merge: true));
+  //     }
+  //
+  //     // Fetch updated pending tasks
+  //     await pendingTaskPro.fetchInitalPendingTasks(selectedCategory, context);
+  //
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text("Customer details updated successfully!"),
+  //           backgroundColor: Colors.green,
+  //         ),
+  //       );
+  //       Navigator.pop(context);
+  //     }
+  //
+  //     return true;
+  //   } catch (e) {
+  //     print("âŒ Error submitting data: $e");
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text("Failed to update data."),
+  //           backgroundColor: Colors.red,
+  //         ),
+  //       );
+  //     }
+  //     return false;
+  //   } finally {
+  //     setIsSubmitting(false);
+  //   }
+  // }
+///
   /// tickets raised status change
   Future<void> updateCustomerCareTicketStatus(
       String docId,
