@@ -1193,15 +1193,15 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      // Text(
-                                      //   log.formattedDeliveryDate.isNotEmpty
-                                      //       ? log.formattedDeliveryDate
-                                      //       : 'Select Delivery Date',
-                                      //   style: const TextStyle(
-                                      //     fontSize: 14,
-                                      //     fontWeight: FontWeight.w400,
-                                      //   ),
-                                      // ),
+                                      Text(
+                                        log.formattedDeliveryDate.isNotEmpty
+                                            ? log.formattedDeliveryDate
+                                            : 'Select Delivery Date',
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
                                       const Icon(
                                         Icons.calendar_month,
                                         color: Color(0xFF3F9DD1),
