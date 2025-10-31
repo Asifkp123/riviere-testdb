@@ -12590,12 +12590,14 @@ print("selectedCategory");
     notifyListeners();
   }
 
-  Future<TicketResult> addOtherCallToFirestore(
-      {required String customerId,
-        String? remark,
-        String? customerMessage,
-        String? routeNumber,
-        required BuildContext context}) async {
+  Future<TicketResult> addOtherCallToFirestore({
+    required String customerId,
+    String? remark,
+    String? customerMessage,
+    String? routeNumber,
+    String? docId, // NEW: Add docId parameter for editing
+    required BuildContext context,
+  }) async {
     print("1111111FGHFGFHGD $customerId");
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
@@ -12612,10 +12614,9 @@ print("selectedCategory");
     String selectedRole = selectedJobRoll.jobRollName; // Selected Role Name
     String selectedJobRollID = selectedJobRoll.jobRollID; // Selected Role ID
 
-    String key = DateTime
-        .now()
-        .microsecondsSinceEpoch
-        .toString();
+    // MODIFIED: Use provided docId or generate new one
+    String key = docId ?? DateTime.now().microsecondsSinceEpoch.toString();
+    bool isEditing = docId != null && docId.isNotEmpty;
 
     try {
       // Fetch customer details from Firestore
@@ -12665,8 +12666,9 @@ print("selectedCategory");
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
 
-        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        // MODIFIED: Only set DATE, TIME, CREATED_AT if creating new
+        if (!isEditing) 'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        if (!isEditing) 'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         // 'ISSUE': selectedComplaint,
@@ -12679,7 +12681,7 @@ print("selectedCategory");
         'COMPLAINT_BRIEF': remark ?? '',
         'remark': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
-        'CREATED_AT': FieldValue.serverTimestamp(),
+        if (!isEditing) 'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "OTHERCALL",
         'SEARCHABLE_FIELD': prefixes.toList(),
 
@@ -12712,6 +12714,10 @@ print("selectedCategory");
           .collection("OTHERCALL")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
+  db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
 
       if (designationID == selectedJobRollID) {
         db
@@ -12729,9 +12735,20 @@ print("selectedCategory");
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
       pro.fetchLastThreeActivityLogs(customerId);
+      if (docId != null && docId.isNotEmpty) {
+        print("here2222222");
+        print("here2222222");
 
+        PendingTasksProvider pendingTaskPro =
+        Provider.of<PendingTasksProvider>(context, listen: false);
+        PendingTaskProviderNew pendingTaskNew =
+        Provider.of<PendingTaskProviderNew>(context, listen: false);
+        pendingTaskPro.fetchInitalPendingTasks(pendingTaskNew.selectedCategory, context);
+      }
       return TicketResult(
-          success: true, message: 'Other call added successfully');
+        success: true,
+        message: isEditing ? 'Other call updated successfully' : 'Other call added successfully',
+      );
     } catch (e) {
       return TicketResult(success: false, message: 'Failed Other call: $e');
     }
@@ -18263,6 +18280,38 @@ print("selectedCategory");
       "Initialized with chosenComplaint: $_chosenComplaint, selectedSubOption: $_selectedSubOption, subDetailsIssue: ${_selectedSubOptionDetails[mainIssue]}",
     );
 
+    notifyListeners();
+  }
+
+  // Initialize Other Call data for editing
+  void initializeOtherCallData({
+    required String customerMessage,
+    required String remark,
+    required String role,
+    required List<String> assignedStaffNames,
+    Uint8List? photo,
+  }) {
+    // Set the customer message
+    messageController.text = customerMessage;
+    
+    // Set the remark
+    remarkForCallOtherCT.text = remark;
+    
+    // Set the image if exists
+    selectedOtherCallImage = photo;
+    
+    // Set the selected job role
+    for (var jobRole in fetchOtherCallJobRolesList) {
+      if (jobRole.jobRollName == role) {
+        jobRole.isJobRollSelected = true;
+      } else {
+        jobRole.isJobRollSelected = false;
+      }
+    }
+    
+    // Note: Agent selection is handled separately in _handleOtherCallEdit
+    // as we need to fetch agents first and then match by names
+    
     notifyListeners();
   }
 
