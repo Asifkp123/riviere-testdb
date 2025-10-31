@@ -42,6 +42,54 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 
   bool get isHomeToggleExpanded => _isHomeToggleExpanded;
 
+  bool _isAccountsToggleExpanded = false;
+
+  bool get isAccountsToggleExpanded => _isAccountsToggleExpanded;
+
+  void accountsToggleExpansion() {
+    _isAccountsToggleExpanded = !_isAccountsToggleExpanded;
+    notifyListeners();
+  }
+
+  bool _isStoreToggleExpanded = false;
+
+  bool get isStoreToggleExpanded => _isStoreToggleExpanded;
+
+  void storeToggleExpansion() {
+    _isStoreToggleExpanded = !_isStoreToggleExpanded;
+    notifyListeners();
+  }
+
+  void toggleSection(String section) {
+    // Close all sections first
+    _isSalesToggleExpanded = false;
+    _isHomeToggleExpanded = false;
+    _isCRMToggleExpanded = false;
+    _isAccountsToggleExpanded = false;
+    _isStoreToggleExpanded = false;
+
+    // Then open the selected section
+    switch (section) {
+      case 'sales':
+        _isSalesToggleExpanded = true;
+        break;
+      case 'home':
+        _isHomeToggleExpanded = true;
+        break;
+      case 'crm':
+        _isCRMToggleExpanded = true;
+        break;
+      case 'accounts':
+        _isAccountsToggleExpanded = true;
+        break;
+      case 'store':
+        _isStoreToggleExpanded = true;
+        break;
+    }
+
+    notifyListeners();
+  }
+
   void homeToggleExpansion() {
     _isHomeToggleExpanded = !_isHomeToggleExpanded;
     notifyListeners();
@@ -69,9 +117,34 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 
   void setSelectedIndex(int index) {
     _selectedIndex = index;
+
+    // Keep the parent section expanded based on the selected index
+    _isSalesToggleExpanded = false;
+    _isHomeToggleExpanded = false;
+    _isCRMToggleExpanded = false;
+    _isAccountsToggleExpanded = false;
+    _isStoreToggleExpanded = false;
+
+    // Determine which section should remain expanded
+    if (index >= 0 && index <= 1) {
+      // Home section (Dashboard, Reports)
+      _isHomeToggleExpanded = true;
+    } else if (index >= 2 && index <= 7) {
+      // Sales section (Routes, Sales Executives, Salesman, Driver, Customers, New Customers)
+      _isSalesToggleExpanded = true;
+    } else if (index >= 8 && index <= 19) {
+      // CRM section
+      _isCRMToggleExpanded = true;
+    } else if (index >= 20 && index <= 24) {
+      // Accounts section (Dashboard, Head Cashier, Settlement Reports, Credit Settlement, Corporate Customer)
+      _isAccountsToggleExpanded = true;
+    } else if (index >= 25 && index <= 28) {
+      // Store section (Current Status, Routes, Inventory Reports, Store Operators)
+      _isStoreToggleExpanded = true;
+    }
+
     notifyListeners();
   }
-
   bool? showSalesByCardHC;
   bool? showSalesByCashHC;
   bool? showPenaltyDetailScreenHC;
@@ -132,6 +205,18 @@ class DashboardScreenProviderForBM with ChangeNotifier {
   bool? showExistingCustomer;
   bool? showSplitAccount;
   bool? showRouteWiseStorageStatus;
+
+  bool showTodaysSalesOverview = false;
+  String? regionId;
+  void showTodaysSalesOverviewScreen(String regionIdPass) {
+    showTodaysSalesOverview = true;
+    regionId = regionIdPass;
+    notifyListeners();
+  }
+  void hideTodaysSalesOverviewScreen() {
+    showTodaysSalesOverview = false;
+    notifyListeners();
+  }
 
   void showRouteWiseStorageStatusScreen() {
     showRouteWiseStorageStatus = true;
@@ -258,6 +343,10 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 
   void showMissingAdjustmentScreen() {
     showMissingAdjustment = true;
+    notifyListeners();
+  }
+  void backMissing() {
+    showMissingAdjustment = false;
     notifyListeners();
   }
 
@@ -443,9 +532,11 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 
   bool? showRouteDetailForSales;
   String? selectedRouteId;
-  void showRouteDetailScreenForSales(String routeId) {
+  String? selectedRegionId;
+  void showRouteDetailScreenForSales(String routeId,String regionId) {
     showRouteDetailForSales = true;
     selectedRouteId = routeId;
+    selectedRouteId = regionId;
     notifyListeners();
   }
 
@@ -734,21 +825,7 @@ class DashboardScreenProviderForBM with ChangeNotifier {
 }
 
 class SideBarProvider with ChangeNotifier {
-  bool _isAccountsToggleExpanded = false;
 
-  bool get isAccountsToggleExpanded => _isAccountsToggleExpanded;
 
-  void accountsToggleExpansion() {
-    _isAccountsToggleExpanded = !_isAccountsToggleExpanded;
-    notifyListeners();
-  }
 
-  bool _isStoreToggleExpanded = false;
-
-  bool get isStoreToggleExpanded => _isStoreToggleExpanded;
-
-  void storeToggleExpansion() {
-    _isStoreToggleExpanded = !_isStoreToggleExpanded;
-    notifyListeners();
-  }
 }

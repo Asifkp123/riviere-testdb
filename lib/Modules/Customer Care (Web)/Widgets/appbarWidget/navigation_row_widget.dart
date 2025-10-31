@@ -77,7 +77,7 @@ class NavigationRowWidget extends StatelessWidget {
               color: bgColor,
               image: bgImage,
             ),
-            padding: padding ?? const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+            padding: padding ?? const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             child: Row(
             children: [
               // Brand Section
@@ -301,8 +301,8 @@ class NavigationRowWidget extends StatelessWidget {
           Image.asset(
             icon,
             color: itemColor,
-            width: 20,
-            height: 20,
+            width: 19,
+            height: 19,
 
           ),
           SizedBox(width: 8),
@@ -310,7 +310,7 @@ class NavigationRowWidget extends StatelessWidget {
             label,
             style: GoogleFonts.poppins(
               color: itemColor,
-              fontSize: 16,
+              fontSize: 15,
               fontWeight:  FontWeight.w400,
             ),
           ),

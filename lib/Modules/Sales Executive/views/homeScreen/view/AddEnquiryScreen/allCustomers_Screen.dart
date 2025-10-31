@@ -21,8 +21,8 @@ import '../../../../../Salesman/controllers/customerDetailScreenController.dart'
 import '../../../../controller/salesExecutiveHomeScreenProvider.dart';
 
 class AllCustomersScreen extends StatelessWidget {
-  String userId,region,regionId;
-  AllCustomersScreen({super.key,required this.userId,required this.region,required this.regionId});
+  String userId,region,regionId,fromWhere;
+  AllCustomersScreen({super.key,required this.userId,required this.region,required this.regionId,required this.fromWhere});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -334,7 +334,7 @@ class AllCustomersScreen extends StatelessWidget {
                       salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) async {
                         if (customerDetailsModel != null) {
                       await customDetailPro.weeklyAverageConsumption(item.customerId);
-                          callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
+                          callNext(CustomerDetailsScreen(data: customerDetailsModel,fromWhere: fromWhere,), context);
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(content: Text('Customer details not found'))

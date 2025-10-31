@@ -51,20 +51,18 @@ class _SidebarForBMState extends State<SidebarForBM> {
           ),
           sizedBoxHT25,
           ExpansionTile(
+            key: ValueKey('home_${sidebarProvider.isHomeToggleExpanded}'), // Important: Dynamic key
             showTrailingIcon: false,
             shape: const RoundedRectangleBorder(
               side: BorderSide(color: Colors.transparent),
             ),
             backgroundColor: Colors.white,
-            initiallyExpanded: sidebarProvider.selectedIndex == 0
-                ? sidebarProvider.isHomeToggleExpanded
-                : false,
+            initiallyExpanded: sidebarProvider.isHomeToggleExpanded,
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
               width: 250,
               height: 50,
-              color:
-                  sidebarProvider.isHomeToggleExpanded ? blue3F9D : whiteFFFF,
+              color: sidebarProvider.isHomeToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
                   Image.asset(
@@ -74,7 +72,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
                         ? Colors.white
                         : grey5454,
                   ),
-                  SizedBox(width: 8), // Add some spacing
+                  SizedBox(width: 8),
                   Text_Widget(
                     text: 'Home',
                     fontSize: 16,
@@ -96,8 +94,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
               ),
             ),
             onExpansionChanged: (bool expanded) {
-              sidebarProvider
-                  .homeToggleExpansion(); // Toggle the expansion state
+              sidebarProvider.toggleSection('home');
             },
             children: [
               SideBarItemForBM(
@@ -107,28 +104,28 @@ class _SidebarForBMState extends State<SidebarForBM> {
                 },
                 title: 'Dashboard',
               ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 1,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(1);
-                },
-                title: 'Reports',
-              ),
+              // SideBarItemForBM(
+              //   selected: sidebarProvider.selectedIndex == 1,
+              //   onTap: () {
+              //     sidebarProvider.setSelectedIndex(1);
+              //   },
+              //   title: 'Reports',
+              // ),
             ],
           ),
           ExpansionTile(
+            key: ValueKey('sales_${sidebarProvider.isSalesToggleExpanded}'),
             showTrailingIcon: false,
             shape: RoundedRectangleBorder(
               side: BorderSide(color: Colors.transparent),
             ),
             backgroundColor: Colors.white,
-            //  initiallyExpanded: sidebarProvider.isSalesToggleExpanded,
+            initiallyExpanded: sidebarProvider.isSalesToggleExpanded,
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
               width: 250,
               height: 50,
-              color:
-                  sidebarProvider.isSalesToggleExpanded ? blue3F9D : whiteFFFF,
+              color: sidebarProvider.isSalesToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
                   Image.asset(
@@ -138,7 +135,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
                         ? whiteFFFF
                         : grey5454,
                   ),
-                  SizedBox(width: 8), // Add some spacing
+                  SizedBox(width: 8),
                   Text_Widget(
                     text: 'Sale',
                     fontSize: 16,
@@ -160,8 +157,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
               ),
             ),
             onExpansionChanged: (bool expanded) {
-              sidebarProvider
-                  .salesToggleExpansion(); // Toggle the expansion state
+              sidebarProvider.toggleSection('sales');
             },
             children: [
               SideBarItemForBM(
@@ -208,175 +204,178 @@ class _SidebarForBMState extends State<SidebarForBM> {
               ),
             ],
           ),
+          /// Don't Remove Below commented Code
+          // ExpansionTile(
+          //   showTrailingIcon: false,
+          //   shape: RoundedRectangleBorder(
+          //     side: BorderSide(color: Colors.transparent),
+          //   ),
+          //   backgroundColor: Colors.white,
+          //   //  initiallyExpanded: sidebarProvider.isCRMToggleExpanded,
+          //   title: Container(
+          //     padding: EdgeInsets.symmetric(horizontal: 10),
+          //     width: 250,
+          //     height: 50,
+          //     color: sidebarProvider.isCRMToggleExpanded ? blue3F9D : whiteFFFF,
+          //     child: Row(
+          //       children: [
+          //         Image.asset(
+          //           'assets/BranchManager/CRMIcon.png',
+          //           scale: 4,
+          //           color: sidebarProvider.isCRMToggleExpanded
+          //               ? whiteFFFF
+          //               : grey5454,
+          //         ),
+          //         SizedBox(width: 8), // Add some spacing
+          //         Text_Widget(
+          //           text: 'CRM',
+          //           fontSize: 16,
+          //           fontweight: wt500,
+          //           color: sidebarProvider.isCRMToggleExpanded
+          //               ? Colors.white
+          //               : grey5454,
+          //         ),
+          //         Spacer(),
+          //         Icon(
+          //           color: sidebarProvider.isCRMToggleExpanded
+          //               ? whiteFFFF
+          //               : grey5454,
+          //           sidebarProvider.isCRMToggleExpanded
+          //               ? Icons.keyboard_arrow_up
+          //               : Icons.keyboard_arrow_down,
+          //         ),
+          //       ],
+          //     ),
+          //   ),
+          //   onExpansionChanged: (bool expanded) {
+          //     sidebarProvider
+          //         .crmToggleExpansion(); // Toggle the expansion state
+          //   },
+          //   children: [
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 8,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(8);
+          //       },
+          //       title: 'Dashboard',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 9,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(9);
+          //       },
+          //       title: 'Total Raised Tickets',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 10,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(10);
+          //       },
+          //       title: 'Phone Orders',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 11,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(11);
+          //       },
+          //       title: 'Service Status',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 12,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(12);
+          //       },
+          //       title: 'Location Shifted',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 13,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(13);
+          //       },
+          //       title: 'New Customer',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 14,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(14);
+          //       },
+          //       title: 'On Vacation',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 15,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(15);
+          //       },
+          //       title: 'Split Account',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 16,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(16);
+          //       },
+          //       title: 'Other Call',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 17,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(17);
+          //       },
+          //       title: 'Existing Customer',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 18,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(18);
+          //       },
+          //       title: 'Pending Task',
+          //     ),
+          //     SideBarItemForBM(
+          //       selected: sidebarProvider.selectedIndex == 19,
+          //       onTap: () {
+          //         sidebarProvider.setSelectedIndex(19);
+          //       },
+          //       title: 'Agents',
+          //     ),
+          //   ],
+          // ),
+          /// Don't Remove Above commented Code
           ExpansionTile(
+            key: ValueKey('accounts_${sidebarProvider.isAccountsToggleExpanded}'),
             showTrailingIcon: false,
             shape: RoundedRectangleBorder(
               side: BorderSide(color: Colors.transparent),
             ),
             backgroundColor: Colors.white,
-            //  initiallyExpanded: sidebarProvider.isCRMToggleExpanded,
+            initiallyExpanded: sidebarProvider.isAccountsToggleExpanded,
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
               width: 250,
               height: 50,
-              color: sidebarProvider.isCRMToggleExpanded ? blue3F9D : whiteFFFF,
-              child: Row(
-                children: [
-                  Image.asset(
-                    'assets/BranchManager/CRMIcon.png',
-                    scale: 4,
-                    color: sidebarProvider.isCRMToggleExpanded
-                        ? whiteFFFF
-                        : grey5454,
-                  ),
-                  SizedBox(width: 8), // Add some spacing
-                  Text_Widget(
-                    text: 'CRM',
-                    fontSize: 16,
-                    fontweight: wt500,
-                    color: sidebarProvider.isCRMToggleExpanded
-                        ? Colors.white
-                        : grey5454,
-                  ),
-                  Spacer(),
-                  Icon(
-                    color: sidebarProvider.isCRMToggleExpanded
-                        ? whiteFFFF
-                        : grey5454,
-                    sidebarProvider.isCRMToggleExpanded
-                        ? Icons.keyboard_arrow_up
-                        : Icons.keyboard_arrow_down,
-                  ),
-                ],
-              ),
-            ),
-            onExpansionChanged: (bool expanded) {
-              sidebarProvider
-                  .crmToggleExpansion(); // Toggle the expansion state
-            },
-            children: [
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 8,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(8);
-                },
-                title: 'Dashboard',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 9,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(9);
-                },
-                title: 'Total Raised Tickets',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 10,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(10);
-                },
-                title: 'Phone Orders',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 11,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(11);
-                },
-                title: 'Service Status',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 12,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(12);
-                },
-                title: 'Location Shifted',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 13,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(13);
-                },
-                title: 'New Customer',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 14,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(14);
-                },
-                title: 'On Vacation',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 15,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(15);
-                },
-                title: 'Split Account',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 16,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(16);
-                },
-                title: 'Other Call',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 17,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(17);
-                },
-                title: 'Existing Customer',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 18,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(18);
-                },
-                title: 'Pending Task',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 19,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(19);
-                },
-                title: 'Agents',
-              ),
-            ],
-          ),
-          ExpansionTile(
-            showTrailingIcon: false,
-            shape: RoundedRectangleBorder(
-              side: BorderSide(color: Colors.transparent),
-            ),
-            backgroundColor: Colors.white,
-            // initiallyExpanded: sidebarProvider.isAccountsToggleExpanded,
-            title: Container(
-              padding: EdgeInsets.symmetric(horizontal: 10),
-              width: 250,
-              height: 50,
-              color: provider.isAccountsToggleExpanded ? blue3F9D : whiteFFFF,
+              color: sidebarProvider.isAccountsToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
                   Image.asset(
                     'assets/BranchManager/AccountsIcon.png',
                     scale: 4,
-                    color: provider.isAccountsToggleExpanded
+                    color: sidebarProvider.isAccountsToggleExpanded
                         ? whiteFFFF
                         : grey5454,
                   ),
-                  SizedBox(width: 8), // Add some spacing
+                  SizedBox(width: 8),
                   Text_Widget(
                     text: 'Accounts',
                     fontSize: 16,
                     fontweight: wt500,
-                    color: provider.isAccountsToggleExpanded
+                    color: sidebarProvider.isAccountsToggleExpanded
                         ? Colors.white
                         : grey5454,
                   ),
                   Spacer(),
                   Icon(
-                    color: provider.isAccountsToggleExpanded
+                    color: sidebarProvider.isAccountsToggleExpanded
                         ? whiteFFFF
                         : grey5454,
-                    provider.isAccountsToggleExpanded
+                    sidebarProvider.isAccountsToggleExpanded
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
                   ),
@@ -384,7 +383,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
               ),
             ),
             onExpansionChanged: (bool expanded) {
-              provider.accountsToggleExpansion(); // Toggle the expansion state
+              sidebarProvider.toggleSection('accounts');
             },
             children: [
               SideBarItemForBM(
@@ -425,39 +424,38 @@ class _SidebarForBMState extends State<SidebarForBM> {
             ],
           ),
           ExpansionTile(
+            key: ValueKey('store_${sidebarProvider.isStoreToggleExpanded}'),
             showTrailingIcon: false,
             shape: RoundedRectangleBorder(
               side: BorderSide(color: Colors.transparent),
             ),
             backgroundColor: Colors.white,
-            // initiallyExpanded: sidebarProvider.isStoreToggleExpanded,
+            initiallyExpanded: sidebarProvider.isStoreToggleExpanded,
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
               width: 250,
               height: 50,
-              color: provider.isStoreToggleExpanded ? blue3F9D : whiteFFFF,
+              color: sidebarProvider.isStoreToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
                   Image.asset(
                     'assets/BranchManager/StoreIcon.png',
                     scale: 4,
-                    color:
-                        provider.isStoreToggleExpanded ? whiteFFFF : grey5454,
+                    color: sidebarProvider.isStoreToggleExpanded ? whiteFFFF : grey5454,
                   ),
-                  SizedBox(width: 8), // Add some spacing
+                  SizedBox(width: 8),
                   Text_Widget(
                     text: 'Store',
                     fontSize: 16,
                     fontweight: wt500,
-                    color: provider.isStoreToggleExpanded
+                    color: sidebarProvider.isStoreToggleExpanded
                         ? Colors.white
                         : grey5454,
                   ),
                   Spacer(),
                   Icon(
-                    color:
-                        provider.isStoreToggleExpanded ? whiteFFFF : grey5454,
-                    provider.isStoreToggleExpanded
+                    color: sidebarProvider.isStoreToggleExpanded ? whiteFFFF : grey5454,
+                    sidebarProvider.isStoreToggleExpanded
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
                   ),
@@ -465,7 +463,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
               ),
             ),
             onExpansionChanged: (bool expanded) {
-              provider.storeToggleExpansion(); // Toggle the expansion state
+              sidebarProvider.toggleSection('store');
             },
             children: [
               SideBarItemForBM(

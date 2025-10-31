@@ -16,6 +16,10 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widget
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
+import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 
 class Product {
   final String image;
@@ -137,145 +141,95 @@ class HomeScreenForBranchManager extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.start,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                constraints.maxWidth > 900
-                                    ? Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 8.0),
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              flex: constraints.maxWidth > 900
-                                                  ? 4
-                                                  : 3,
-                                              child: Container(
-                                                  height: 110,
-                                                  child:
-                                                  HorizontalCalendar(staffRegionId: '',)),
+                                Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                                    builder: (context55,  managerPro,homePro, _) {
+                                      return
+
+
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                                          child: Container(
+                                            width: double.infinity,
+                                            height: 400,
+                                            decoration: BoxDecoration(
+                                              image: const DecorationImage(
+                                                  image: AssetImage("assets/graph.png"),
+                                                  fit: BoxFit.cover,
+                                                  opacity: 0.93
+                                              ),
+                                              borderRadius: BorderRadius.circular(16),
                                             ),
-                                            sizedBoxHT10,
-                                            Expanded(
-                                              flex: 1,
-                                              child: Column(
-                                                children: [
-                                                  InkWell(
-                                                    onTap: () => branchValue
-                                                        .fromeDatepickerForBranchHome(
-                                                            context),
-                                                    child: Container(
-                                                      width: double.infinity,
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                          vertical: 13,
-                                                          horizontal: 16),
-                                                      decoration: BoxDecoration(
-                                                          color: Colors
-                                                              .transparent,
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(14),
-                                                          border: Border.all(
-                                                              color: CupertinoColors
-                                                                  .inactiveGray
-                                                                  .withOpacity(
-                                                                      0.34),
-                                                              width: 1)),
-                                                      child: Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          branchValue.selectedFromDateBranchHome !=
-                                                                  null
-                                                              ? Text(DateFormat(
-                                                                      'dd/MM/yyyy')
-                                                                  .format(branchValue
-                                                                      .selectedFromDateBranchHome!))
-                                                              : Text(
-                                                                  "From Date",
-                                                                  style: GoogleFonts
-                                                                      .poppins(
-                                                                    color:
-                                                                        grey5454,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w400,
-                                                                    fontSize:
-                                                                        14,
-                                                                  )),
-                                                          const Icon(
-                                                            Icons
-                                                                .calendar_month,
-                                                            color: grey5454,
-                                                          ),
-                                                        ],
+                                            child: Center(
+                                              child: ElevatedButton(
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: Colors.white.withOpacity(0.9),
+                                                  foregroundColor: Colors.blue.shade800,
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(12),
+                                                  ),
+                                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                                ),
+                                                onPressed: () async {
+                                                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                                                  String regionID = prefs.getString('regionId').toString();
+                                                  showDialog(
+                                                    context: context,
+                                                    barrierDismissible: false,
+                                                    builder: (_) => Center(
+                                                      child:CircularProgressIndicator(),
+                                                    ),
+                                                  );
+
+                                                  SalesManagerHomeScreenProvider smHomePro =
+                                                  Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                                                  SalesManagerMainProvider smMainPro =
+                                                  Provider.of<SalesManagerMainProvider>(context, listen: false);
+
+                                                  DateTime day = DateTime.now();
+                                                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                  DateTime endDate =
+                                                  firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                                  smHomePro.updateSelectedDate(day);
+                                                  smMainPro.setCurrentDate(day);
+                                                  await smHomePro.fetchTodayDeliveriesCountBM(regionID, firstDate, endDate);
+
+                                                  if (context.mounted) Navigator.of(context).pop();
+                                                  provider.showTodaysSalesOverviewScreen(regionID);
+                                                },
+
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Image.asset(
+                                                      "assets/salesicon.png",
+                                                      height: 24,
+                                                      width: 24,
+                                                      color: blue3F9D,
+                                                      colorBlendMode: BlendMode.srcIn,
+                                                    ),
+
+                                                    const SizedBox(width: 8),
+                                                    const Text(
+                                                      "Sales overview",
+                                                      style: TextStyle(
+                                                        fontWeight: FontWeight.w600,
+                                                        fontSize: 16,
+                                                        color: blue3F9D,
                                                       ),
                                                     ),
-                                                  ),
-                                                  sizedBoxHT15,
-                                                  InkWell(
-                                                    onTap: () => branchValue
-                                                        .ToDatepickerForBranchHome(
-                                                            context),
-                                                    child: Container(
-                                                      width: double.infinity,
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                          vertical: 13,
-                                                          horizontal: 16),
-                                                      decoration: BoxDecoration(
-                                                          color: Colors
-                                                              .transparent,
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(14),
-                                                          border: Border.all(
-                                                              color: CupertinoColors
-                                                                  .inactiveGray
-                                                                  .withOpacity(
-                                                                      0.34),
-                                                              width: 1)),
-                                                      child: Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          branchValue.selectedToDateBranchHome !=
-                                                                  null
-                                                              ? Text(DateFormat(
-                                                                      'dd/MM/yyyy')
-                                                                  .format(branchValue
-                                                                      .selectedToDateBranchHome!))
-                                                              : Text("To Date",
-                                                                  style: GoogleFonts
-                                                                      .poppins(
-                                                                    color:
-                                                                        grey5454,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w400,
-                                                                    fontSize:
-                                                                        14,
-                                                                  )),
-                                                          const Icon(
-                                                            Icons
-                                                                .calendar_month,
-                                                            color: grey5454,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
+                                                    const SizedBox(width: 8),
+                                                    const Icon(Icons.arrow_forward_ios, size: 18,color:blue3F9D,),
+                                                  ],
+                                                ),
                                               ),
                                             ),
-                                          ],
-                                        ),
-                                      )
-                                    : ResponsiveDatePickerHeaderSection(),
-                                sizedBoxHT35,
-                                constraints.maxWidth > 830
-                                    ? HorizontalGraphSection()
-                                    : VerticalGraphSection(),
+                                          ),
+                                        );
+
+
+                                    }
+                                ),
+
                                 sizedBoxHT18,
                                 Padding(
                                     padding:

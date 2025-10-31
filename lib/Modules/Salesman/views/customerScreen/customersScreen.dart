@@ -179,6 +179,7 @@ class CustomersScreen extends StatelessWidget {
           userPhone: userPhone,
           region: region,
           regionId: regionId,
+          fromLogin: fromWhere,
         );
       case "Sales":
         return SalesmanSalesList(
