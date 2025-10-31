@@ -1648,8 +1648,8 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 String regionID = prefs.getString('regionId') ?? '';
                 adwebprovider.setSelectedRoute(bmSalesPro.routeNoSelected);
 
-
-                adwebprovider.setBranchRouteDetails(regionID,bmSalesPro.routeNoSelected);
+                bmSalesProvider.getDashBoardCount(bmSalesPro.routeNoSelected);
+                adwebprovider.setBranchRouteDetails(regionName,bmSalesPro.routeNoSelected);
                 // First time call with default pagination (page 0, 10 items per page)
                 // First load
                 await adwebprovider.fetchSavedEnquiriesForRegionAndRoute(
@@ -1664,7 +1664,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                   pageIndex: 0,
                   isNewQuery: true, // Important: marks this as a new query
                 );
-                callNext(BranchNewEnquiries(routeNo: bmSalesPro.routeNoSelected,regionID: regionID,), context);
+                callNext(BranchNewEnquiries(routeNo: bmSalesPro.routeNoSelected,regionID: regionID,regionName: regionName,), context);
               }),
               _buildGridButton("402", "Service Agreement",
                   "assets/images/notePad.png", provider.showServiceAgreementScreen),
