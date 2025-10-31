@@ -2511,7 +2511,8 @@ class StoreReportScreen extends StatelessWidget {
                   }
 
                   return Align(
-                    alignment: AlignmentGeometry.centerLeft,
+                    // alignment: AlignmentGeometry.centerLeft,
+                    alignment: Alignment.centerLeft,
                     child: Padding(
                       padding: const EdgeInsets.only(left: 12),
                       child: Text(
