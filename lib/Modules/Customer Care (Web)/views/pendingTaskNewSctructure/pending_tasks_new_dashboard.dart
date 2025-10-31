@@ -1811,8 +1811,8 @@ class TasksListPanel extends StatelessWidget {
                               ),
                               const SizedBox(width: 16),
                               // Assignee
-                              taskProvider.buildAssigneeChip((task.agentName?.isNotEmpty == true) ? task.agentName! : ""),
-                              const SizedBox(width: 12),
+                              // taskProvider.buildAssigneeChip((task.agentName?.isNotEmpty == true) ? task.agentName! : ""),
+                              // const SizedBox(width: 12),
                               // Status Button - wrapped to prevent InkWell interference
                               GestureDetector(
                                 onTap: () {

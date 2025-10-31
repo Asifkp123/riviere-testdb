@@ -428,9 +428,9 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
     switch (status.toLowerCase()) {
       case 'pending':
-        backgroundColor = Colors.orange[50]!;
-        textColor = Colors.orange[700]!;
-        borderColor = Colors.orange[200]!;
+        backgroundColor = Color(0xffFFF5CC);
+        textColor = Color(0xffE5B800);
+        borderColor =  Color(0xffE5B800);
         icon=null;
         image =const Image(image: AssetImage("assets/pending_icon.png",),height: 15,width: 15,);
         break;
@@ -457,7 +457,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: borderColor),
       ),
       child: Row(
@@ -876,7 +876,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, provider1, child) {
         // Determine button color based on customer status (for new connection)
-        Color buttonColor = Colors.blue[600]!;
+        Color buttonColor = Color(0xff008ED0);
         Color textColor = Colors.white;
 
         if (activity.callType == "NEW_CONNECTION") {
@@ -911,13 +911,14 @@ class PendingTaskProviderNew extends ChangeNotifier {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.edit, size: 14, color: textColor),
+                        Image.asset('assets/icons/editbutton.png',width: 16,height: 16, color: textColor),
+                        // Icon(Icons.edit, size: 14, color: textColor),
                         const SizedBox(width: 4),
                         Text(
                           'Edit',
                           style: GoogleFonts.poppins(
                             color: textColor,
-                            fontSize: 12,
+                            fontSize: 13,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
