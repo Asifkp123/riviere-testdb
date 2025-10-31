@@ -465,7 +465,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-         (icon==null&&image!=null)?image: Icon(icon, size: 14, color: textColor),
+          (icon==null&&image!=null)?image: Icon(icon, size: 14, color: textColor),
           const SizedBox(width: 4),
           Text(
             status,
@@ -490,23 +490,23 @@ class PendingTaskProviderNew extends ChangeNotifier {
         child: statusWidget,
       );
     }
-    
+
     return statusWidget;
   }
 
   // Change status for a task based on call type with optimistic UI updates
   Future<void> changeStatus(String docId, String newStatus, String callType, BuildContext context) async {
     print("changeStatus called: docId=$docId, newStatus=$newStatus, callType=$callType");
-    
+
     final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
-    
+
     // Store original status for rollback in case of failure
     String? originalStatus;
     String? originalAttendingBy;
     String? originalCalledBy;
     String? originalCalledDate;
     String? originalCalledTime;
-    
+
     try {
       // Find the task and store original values
       final taskIndex = pendingTasksProvider.pendingTaskList.indexWhere((task) => task.id == docId);
@@ -521,10 +521,10 @@ class PendingTaskProviderNew extends ChangeNotifier {
       originalCalledBy = task.calledBy;
       originalCalledDate = task.calledDate;
       originalCalledTime = task.calledTime;
-      
+
       // Update local state immediately for optimistic UI
       await _updateLocalTaskState(task, newStatus, callType,context);
-      
+
       // Show success message immediately
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -542,13 +542,13 @@ class PendingTaskProviderNew extends ChangeNotifier {
       print("newStatusnewStatus11212121212");
       // Then update server in background
       await _updateServerStatus(docId, newStatus, callType, pendingTasksProvider, context, task);
-      
+
       // Refresh counts in background without showing loading
       _refreshCountsInBackground(pendingTasksProvider, callType, task);
-      
+
     } catch (e) {
       print("Error changing status: $e");
-      
+
       // Rollback local changes on failure
       if (originalStatus != null) {
         final taskIndex = pendingTasksProvider.pendingTaskList.indexWhere((task) => task.id == docId);
@@ -562,7 +562,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
           pendingTasksProvider.notifyListeners();
         }
       }
-      
+
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -581,11 +581,11 @@ class PendingTaskProviderNew extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     String userName = prefs.getString('user_name') ?? 'Unknown';
     String userID = prefs.getString('id') ?? 'Unknown';
-    
+
     final now = DateTime.now().toLocal();
     final dateFormatter = DateFormat('yyyy-MM-dd');
     final timeFormatter = DateFormat('HH:mm:ss');
-    
+
     // Update task properties based on new status
     if (newStatus == "Attending") {
       task.calledStatus = "ATTENDING";
@@ -603,21 +603,21 @@ class PendingTaskProviderNew extends ChangeNotifier {
       // task.attentingTime = "";
     } else if (newStatus == "Completed") {
       // Check if Phone Order is Rescheduled or Cancelled - allow Completed
-      bool isPhoneOrderRescheduledOrCancelled = 
-          callType.toUpperCase() == 'PHONEORDER' && 
-          (task.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
-           task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
-      
+      bool isPhoneOrderRescheduledOrCancelled =
+          callType.toUpperCase() == 'PHONEORDER' &&
+              (task.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
+                  task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
+
       // Check if it's a restricted call type that shouldn't allow Completed
-      bool isRestrictedCallType = 
+      bool isRestrictedCallType =
           (callType.toUpperCase() == 'PHONEORDER' && !isPhoneOrderRescheduledOrCancelled) ||
-          callType.toUpperCase() == 'SHIFT_LOCATION' || 
-          callType.toUpperCase() == 'PRODUCT RETURN' ||
-          callType.toUpperCase() == 'NEW_CUSTOMER' ||
-          callType.toUpperCase() == 'SERVICE_REQUEST' ||
-          callType.toUpperCase() == 'NEW_CONNECTION' ||
-          callType.toUpperCase() == 'OTHERCALL';
-      
+              callType.toUpperCase() == 'SHIFT_LOCATION' ||
+              callType.toUpperCase() == 'PRODUCT RETURN' ||
+              callType.toUpperCase() == 'NEW_CUSTOMER' ||
+              callType.toUpperCase() == 'SERVICE_REQUEST' ||
+              callType.toUpperCase() == 'NEW_CONNECTION' ||
+              callType.toUpperCase() == 'OTHERCALL';
+
       // Only apply Completed status if not restricted
       if (!isRestrictedCallType) {
         task.calledStatus = "Completed";
@@ -626,27 +626,27 @@ class PendingTaskProviderNew extends ChangeNotifier {
         task.calledTime = timeFormatter.format(now);
       }
     }
-    
+
     // Notify listeners to update UI immediately
     final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
     pendingTasksProvider.notifyListeners();
   }
 
   // Update server status in background
-  Future<void> _updateServerStatus(String docId, String newStatus, String callType, 
+  Future<void> _updateServerStatus(String docId, String newStatus, String callType,
       PendingTasksProvider pendingTasksProvider, BuildContext context, ActivityModel activity) async {
     print(callType.toUpperCase());
     print("callType.toUpperCase()11111");
-    
+
     // Check if Phone Order is Rescheduled or Cancelled - use different API
-    if (callType.toUpperCase() == 'PHONEORDER' && 
+    if (callType.toUpperCase() == 'PHONEORDER' &&
         (activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
-         activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED')) {
+            activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED')) {
       print("Phone order with special status: ${activity.phoneOrderDeliveryStatus}");
       await pendingTasksProvider.changeCallingStatusCancelledOrder(newStatus, docId);
       return;
     }
-    
+
     switch (callType.toUpperCase()) {
       case 'TICKET':
         await pendingTasksProvider.changeCallingStatus(newStatus, docId);
@@ -701,18 +701,18 @@ class PendingTaskProviderNew extends ChangeNotifier {
     Future.delayed(const Duration(milliseconds: 500), () async {
       try {
         // Check if Phone Order is Rescheduled or Cancelled - fetch special counts
-        if (callType.toUpperCase() == 'PHONEORDER' && 
+        if (callType.toUpperCase() == 'PHONEORDER' &&
             activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED') {
           await pendingTasksProvider.fetchRescheduledOrdersStatusCounts();
           return;
         }
-        
-        if (callType.toUpperCase() == 'PHONEORDER' && 
+
+        if (callType.toUpperCase() == 'PHONEORDER' &&
             activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED') {
           await pendingTasksProvider.fetchCancelledOrdersStatusCounts();
           return;
         }
-        
+
         switch (callType.toUpperCase()) {
           case 'PHONEORDER':
             await pendingTasksProvider.fetchAllPendingTaskPhoneOrderCount();
@@ -770,22 +770,22 @@ class PendingTaskProviderNew extends ChangeNotifier {
       },
       itemBuilder: (context) {
         List<PopupMenuEntry<String>> items = [];
-        
+
         // Check if Phone Order is Rescheduled or Cancelled - show Completed option
-        bool isPhoneOrderRescheduledOrCancelled = 
-            callType.toUpperCase() == 'PHONEORDER' && 
-            (activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
-             activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
-        
+        bool isPhoneOrderRescheduledOrCancelled =
+            callType.toUpperCase() == 'PHONEORDER' &&
+                (activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
+                    activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
+
         // Check if it's a regular Phone Order or special call types - no Completed option
-        bool isRestrictedCallType = 
+        bool isRestrictedCallType =
             (callType.toUpperCase() == 'PHONEORDER' && !isPhoneOrderRescheduledOrCancelled) ||
-            callType.toUpperCase() == 'SHIFT_LOCATION' || 
-            callType.toUpperCase() == 'PRODUCT RETURN' ||
-            callType.toUpperCase() == 'NEW_CUSTOMER' ||
-            callType.toUpperCase() == 'SERVICE_REQUEST' ||
-            callType.toUpperCase() == 'NEW_CONNECTION';
-        
+                callType.toUpperCase() == 'SHIFT_LOCATION' ||
+                callType.toUpperCase() == 'PRODUCT RETURN' ||
+                callType.toUpperCase() == 'NEW_CUSTOMER' ||
+                callType.toUpperCase() == 'SERVICE_REQUEST' ||
+                callType.toUpperCase() == 'NEW_CONNECTION';
+
         if (isRestrictedCallType) {
           // Show only Pending and Attending (no Completed)
           if (currentStatus.toLowerCase() != 'pending') {
@@ -802,7 +802,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
               ),
             );
           }
-          
+
           if (currentStatus.toLowerCase() != 'attending') {
             items.add(
               PopupMenuItem(
@@ -835,7 +835,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
               ),
             );
           }
-          
+
           if (currentStatus.toLowerCase() != 'attending') {
             items.add(
               PopupMenuItem(
@@ -850,7 +850,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
               ),
             );
           }
-          
+
           if (currentStatus.toLowerCase() != 'completed') {
             items.add(
               PopupMenuItem(
@@ -866,7 +866,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
             );
           }
         }
-        
+
         return items;
       },
       child: buildStatusChip(currentStatus),
@@ -1171,8 +1171,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
   // New Connection edit flow - using CustomerFormScreen
   Future<void> _handleNewConnectionEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
     // Fetch data for editing the new connection
-  await  provider.fetchDataForEdit(context, activity.customerId);
-provider.getCoupenProducts(activity.customerRegion);
+    await  provider.fetchDataForEdit(context, activity.customerId);
+    provider.getCoupenProducts(activity.customerRegion);
     // Print debug information
     print(activity.id + "trestttttttttt");
     print(activity.customerRegion + "eeeeeeeeeeeeee");
@@ -1181,7 +1181,7 @@ provider.getCoupenProducts(activity.customerRegion);
     provider.fetchBottlePriceCalculation(provider.bottlePriceController.text);
 
     // Navigate to CustomerFormScreen for new connection editing
- // callNext(EditNewConnectionScreen(), context);
+    // callNext(EditNewConnectionScreen(), context);
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -1199,10 +1199,10 @@ provider.getCoupenProducts(activity.customerRegion);
 
   void _handleOtherCallEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
     print('Handling Other Call edit for: ${activity.id}');
-    
+
     // Fetch job roles for other call
     await provider.fetchOtherCallJobRoles();
-    
+
     // Initialize the other call data
     provider.initializeOtherCallData(
       customerMessage: activity.customerMessage,
@@ -1211,33 +1211,33 @@ provider.getCoupenProducts(activity.customerRegion);
       assignedStaffNames: activity.assignedStaffName,
       photo: activity.photo,
     );
-    
+
     // Set the customer message
     provider.messageController.text = activity.customerMessage;
-    
+
     // If there are assigned staff names, we need to fetch agents and match them
     if (activity.assignedStaffName.isNotEmpty) {
       // Fetch agents first
       await provider.fetchAgentsData('', context);
-      
+
       // Clear existing selections
       provider.selectedAgents.clear();
-      
+
       // Match and select agents by name
       for (var staffName in activity.assignedStaffName) {
         final matchedAgent = provider.agentsList.firstWhere(
-          (agent) => agent.agentName == staffName,
+              (agent) => agent.agentName == staffName,
           orElse: () => null as dynamic,
         );
-        
+
         if (matchedAgent != null) {
           provider.selectedAgents.add(matchedAgent);
         }
       }
-      
+
       provider.notifyListeners();
     }
-    
+
     // Show the Other Call dialog in edit mode
     showDialog(
       context: context,
