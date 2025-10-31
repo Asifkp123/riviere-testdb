@@ -392,7 +392,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                 children: [
                                   // Customer Message Section
 
-                                  pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType == 'NEW_CONNECTION'?const SizedBox():
+                                  // pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType == 'NEW_CONNECTION'?const SizedBox():
                                   _buildCustomerMessageCard(selectedTask),
                                   const SizedBox(height: 10),
                                   // Phone Order Details Section

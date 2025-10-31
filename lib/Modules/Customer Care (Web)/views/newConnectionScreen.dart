@@ -566,48 +566,48 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                     const SizedBox(height: 16),
 
                     // Customer message card
-                    // Container(
-                    //   padding: const EdgeInsets.all(16),
-                    //   decoration: BoxDecoration(
-                    //     color: Colors.white,
-                    //     borderRadius: BorderRadius.circular(16),
-                    //     boxShadow: [
-                    //       BoxShadow(
-                    //         color: Colors.black.withOpacity(0.05),
-                    //         blurRadius: 8,
-                    //         offset: const Offset(0, 2),
-                    //       ),
-                    //     ],
-                    //   ),
-                    //   child: Column(
-                    //     crossAxisAlignment: CrossAxisAlignment.start,
-                    //     children: [
-                    //       const Text(
-                    //         "Customer Message",
-                    //         style: TextStyle(
-                    //           fontSize: 14,
-                    //           fontWeight: FontWeight.w600,
-                    //           color: Color(0xFF3F9DD1),
-                    //         ),
-                    //       ),
-                    //       const SizedBox(height: 8),
-                    //       TextFormField(
-                    //         controller: log.customerMsgController,
-                    //         decoration: const InputDecoration(
-                    //           hintText: "Type here....",
-                    //           hintStyle: TextStyle(
-                    //             fontSize: 12,
-                    //             color: Color(0xFF9B9B9B),
-                    //           ),
-                    //           border: InputBorder.none,
-                    //           contentPadding: EdgeInsets.zero,
-                    //         ),
-                    //         maxLines: 2,
-                    //       ),
-                    //     ],
-                    //   ),
-                    // ),
-                    // const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            "Customer Message",
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF3F9DD1),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          TextFormField(
+                            controller: log.messageController,
+                            decoration: const InputDecoration(
+                              hintText: "Type here....",
+                              hintStyle: TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF9B9B9B),
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                            maxLines: 2,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
 
                     // Region selector
                     _buildRegionSelector(),
@@ -1019,7 +1019,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                 height: 3,
                               ),
                               Consumer<CustomerCareWebMainProvider>(
-                                  builder: (context, routeValue, child) {
+                                  builder: (context34, routeValue, child) {
                                 return
                                   // routeValue.routesLoading
                                   //   ?  CircularProgressIndicator()
@@ -1033,8 +1033,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                         focusNode: _customerFormData.routeFocus,
                                         onOptionSelected:
                                             (RouteModel selection) async {
-                                          routeValue.setroute(selection.routeNo,
-                                              selection.regionId);
+                                          routeValue.setRoute(selection.routeNo,selection.routeId
+                                        );
                                           routeValue.setRouteSelection(selection.routeNo);
                                           await routeValue
                                               .getLocationByRoutesCC(

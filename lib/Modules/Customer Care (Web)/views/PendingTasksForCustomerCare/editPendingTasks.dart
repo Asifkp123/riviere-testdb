@@ -261,7 +261,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                             ),
                           ),
                           Consumer<CustomerCareWebMainProvider>(
-                              builder: (context, routeValue, child) {
+                              builder: (context3434, routeValue, child) {
                             print("2222222222222222222222222222");
 
                             print(routeValue.availableRoutes.length.toString() +
@@ -278,8 +278,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                     focusNode: _customerFormData.routeFocus,
                                     onOptionSelected:
                                         (RouteModel selection) async {
-                                      routeValue.setroute(selection.routeNo,
-                                          selection.regionId);
+                                      routeValue.setRoute(selection.routeNo,selection.routeId);
                                       routeValue
                                           .setRouteSelection(selection.routeNo);
                                       routeValue.getLocationByRoutesCC(
@@ -526,54 +525,115 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                               ),
                               sizedBoxWT14,
                               Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 20.0),
-                                  child: Column(
-                                    crossAxisAlignment:
+                                child:
+                                Consumer<CustomerCareWebMainProvider>(
+                                  builder: (context, pro, child) {
+                                    // Ensure controller is initialized
+                                    if (log.previousAmountController ==
+                                        null) {
+
+                                      log.previousAmountController =
+                                          TextEditingController();
+                                    }
+                                    return Padding(
+                                      padding:
+                                      const EdgeInsets.only(bottom: 12),
+                                      child: Column(
+                                        crossAxisAlignment:
                                         CrossAxisAlignment.start,
-                                    children: [
-                                      Consumer<CustomerCareWebMainProvider>(
-                                        builder: (context, pro, child) {
-                                          return Text(
-                                            "Bottle Price ",
-                                            style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                color: Color(
-                                                    0xFF545454), // grey5454
-                                                fontSize: 12, // font13
-                                                fontWeight:
-                                                    FontWeight.w400, // wt400
-                                              ),
+                                        children: [
+                                          const Padding(
+                                            padding: EdgeInsets.only(
+                                                left: 4, bottom: 4),
+                                            child: Row(
+                                              children: [
+                                                Text(
+                                                  'Current Amount',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    fontWeight:
+                                                    FontWeight.w500,
+                                                    color:
+                                                    Color(0xFF545454),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                          );
-                                        },
-                                      ),
-                                      sizedBoxHT8,
-                                      Consumer<CustomerCareWebMainProvider>(
-                                        builder: (context, pro, child) {
-                                          print(
-                                              "Bottle Price updated: ${pro.weeklyConsumptionController.text}     pro.bottlePriceController.text= ${pro.bottlePriceController.text}");
-                                          return Text(
-                                            // '${pro.weeklyConsumptionController.text == "0" ? pro.waterPrice :
-                                            // pro.bottlePriceController.text == '0' ? (double.parse(pro.weeklyConsumptionController.text)*pro.waterPrice)
-                                            // :pro.bottlePriceController.text.toString()} AED',
-                                            '${pro.weeklyConsumptionController.text == "0" ? pro.waterPrice :
-                                            pro.bottlePriceController.text == '0' ? (double.tryParse(pro.weeklyConsumptionController.text ?? "0") ?? 0.0) * pro.waterPrice
-                                                : pro.bottlePriceController.text.toString()} AED',
-                                            style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                color: Color(
-                                                    0xFF000000), // black0000
-                                                fontSize: 14.5, // font13
-                                                fontWeight:
-                                                    FontWeight.w400, // wt400
-                                              ),
+                                          ),
+                                          Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius:
+                                              BorderRadius.circular(12),
                                             ),
-                                          );
-                                        },
+                                            child: TextFormField(
+                                              controller: log
+                                                  .previousAmountController,
+                                              focusNode: _customerFormData
+                                                  .currentAmountFocus,
+                                              keyboardType:
+                                              TextInputType.number,
+                                              inputFormatters: [
+                                                FilteringTextInputFormatter
+                                                    .digitsOnly
+                                              ],
+                                              enabled: true,
+                                              decoration: InputDecoration(
+                                                hintText: 'Enter amount',
+                                                hintStyle: TextStyle(
+                                                  fontSize: 13,
+                                                  color: Colors.grey[400],
+                                                  fontFamily:
+                                                  'Google Popins', // Update to 'Poppins' if using GoogleFonts.poppins
+                                                ),
+                                                contentPadding:
+                                                const EdgeInsets
+                                                    .symmetric(
+                                                    horizontal: 16,
+                                                    vertical: 14),
+                                                border: InputBorder.none,
+                                              ),
+                                              onChanged: (String value) {
+                                                // print(
+                                                //     "onChanged triggered with value: $value");
+                                                // pro.fetchBottlePriceCalculation(
+                                                //     value);
+                                              },
+                                              // validator: (value) {
+                                              //   if (value == null ||
+                                              //       value.isEmpty) {
+                                              //     return 'Please enter Amount';
+                                              //   }
+                                              //   int? bottleCount =
+                                              //   int.tryParse(value);
+                                              //   if (bottleCount == null ||
+                                              //       bottleCount <= 0) {
+                                              //     return 'Please enter a valid number greater than zero';
+                                              //   }
+                                              //   return null;
+                                              // },
+                                              onFieldSubmitted: (_) {
+                                                print(
+                                                    "onFieldSubmitted triggered");
+                                                if (_customerFormData
+                                                    .bottlePrizeFocus !=
+                                                    null) {
+                                                  FocusScope.of(context)
+                                                      .requestFocus(
+                                                      _customerFormData
+                                                          .bottlePrizeFocus);
+                                                }
+                                              },
+                                              onTap: () {
+                                                print(
+                                                    "TextFormField tapped");
+                                              },
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
+                                    );
+                                  },
                                 ),
                               ),
                             ],
@@ -1452,8 +1512,51 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
           keyboardType: TextInputType.phone,
         ),
 
-        // Route Selection
-        _buildRouteSelection(log),
+        const SizedBox(height: 16),
+        Text(
+          "Route",
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF545454),
+          ),
+        ),
+        Consumer<CustomerCareWebMainProvider>(
+            builder: (context3434, routeValue, child) {
+              print("2222222222222222222222222222");
+
+              print(routeValue.availableRoutes.length.toString() +
+                  "routeValue.availableRoutes.length");
+              return routeValue.routesLoading
+                  ? CircularProgressIndicator()
+                  : KeyboardAutocompleteTextFieldNewForRoute(
+                hint: 'Select Route',
+                nextFocusNode:
+                _customerFormData.locationFocus,
+                options: routeValue
+                    .availableRoutes, // Use provider's availableRoutes
+                controller: routeValue.routeController,
+                focusNode: _customerFormData.routeFocus,
+                onOptionSelected:
+                    (RouteModel selection) async {
+                  routeValue.setRoute(selection.routeNo,selection.routeId);
+                  routeValue
+                      .setRouteSelection(selection.routeNo);
+                  routeValue.getLocationByRoutesCC(
+                      context, selection.routeNo);
+                  print(
+                      "Selected routeeeeeeeeee: ${selection.routeNo}");
+
+                  // try {
+                  //
+                  //   // await routeValue.getRoutesByRegionCCForRoute(context, selection.routeName);
+                  //
+                  // } catch (e) {
+                  //   print("Error fetching locations: $e");
+                  // }
+                },
+              );
+            }),
       ],
     );
   }
@@ -1715,13 +1818,13 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
 
   Widget _buildRouteSelection(CustomerCareWebMainProvider log) {
     return Consumer<CustomerCareWebMainProvider>(
-      builder: (context, routeValue, child) {
+      builder: (context34567, routeValue, child) {
         final selectedRegion = routeValue.regionName;
 
         return FutureBuilder<List<String>>(
           key: ValueKey(selectedRegion),
           future: routeValue.getRoutesByRegionCC(context, selectedRegion),
-          builder: (context, snapshot) {
+          builder: (context3, snapshot) {
             List<String> availableRoutes = [];
 
             if (snapshot.connectionState == ConnectionState.waiting) {
@@ -1751,7 +1854,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
               options: availableRoutes,
               controller: routeValue.routeController,
               onOptionSelected: (String selection) async {
-                routeValue.setroute(selection, "");
+                routeValue.setRoute(selection,'' );
                 routeValue.setRouteSelection(selection);
                 print("Selected route: $selection");
 
@@ -3115,29 +3218,25 @@ Widget _buildRegionSelector() {
               separatorBuilder: (context, index) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final region = rValue.regionList[index];
-                print(region.regionName + ";lkjjhgfdx");
                 final isSelected = region.regionName == rValue.regionName;
 
                 return InkWell(
                   onTap: () async {
                     final adminProvider =
-                        Provider.of<AdminProvider>(context, listen: false);
-                    // final salesProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                    Provider.of<AdminProvider>(context, listen: false);
+
+                    // ✅ Update region values safely
                     rValue.toggleRegion(region.regionName, region.regionId);
 
-                    List<String> regionRoutes = await rValue
-                        .getRoutesByRegionCC(context, region.regionName);
-                    print(
-                        "Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
+                    // ✅ Load region-based data
+                    List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
+                    print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
+
                     rValue.fetchCoupons();
-                    rValue.updateProductPricesForRegion(
-                        region.regionName, adminProvider);
-                    rValue.addDefaultFiveGallonBottle(
-                        region.regionName, adminProvider);
-                    salesProvider
-                        .fetchPetBottlesAndAccessories(region.regionName);
-                    rValue.getRoutesByRegionCCForRoute(
-                        context, region.regionName);
+                    rValue.updateProductPricesForRegion(region.regionName, adminProvider);
+                    rValue.addDefaultFiveGallonBottle(region.regionName, adminProvider);
+                    salesProvider.fetchPetBottlesAndAccessories(region.regionName);
+                    rValue.getRoutesByRegionCCForRoute(context, region.regionName);
                   },
                   borderRadius: BorderRadius.circular(18),
                   child: Container(
@@ -3145,8 +3244,7 @@ Widget _buildRegionSelector() {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
-                      color:
-                          isSelected ? const Color(0xFF3F9DD1) : Colors.white,
+                      color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
                       boxShadow: [
                         if (!isSelected)
                           BoxShadow(
@@ -3161,18 +3259,14 @@ Widget _buildRegionSelector() {
                       children: [
                         Icon(
                           Icons.location_on_outlined,
-                          color: isSelected
-                              ? Colors.white
-                              : const Color(0xFF545454),
+                          color: isSelected ? Colors.white : const Color(0xFF545454),
                           size: 15,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           region.regionName,
                           style: GoogleFonts.poppins(
-                            color: isSelected
-                                ? Colors.white
-                                : const Color(0xFF545454),
+                            color: isSelected ? Colors.white : const Color(0xFF545454),
                             fontWeight: FontWeight.w400,
                             fontSize: 13,
                           ),
@@ -3189,3 +3283,4 @@ Widget _buildRegionSelector() {
     ],
   );
 }
+
