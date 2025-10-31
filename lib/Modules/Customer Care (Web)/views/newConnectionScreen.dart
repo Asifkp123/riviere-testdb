@@ -592,7 +592,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                           ),
                           const SizedBox(height: 8),
                           TextFormField(
-                            controller: log.customerMsgController,
+                            controller: log.messageController,
                             decoration: const InputDecoration(
                               hintText: "Type here....",
                               hintStyle: TextStyle(
