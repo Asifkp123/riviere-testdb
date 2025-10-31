@@ -307,6 +307,9 @@ class AuthProviderForBM with ChangeNotifier {
         .where("STAFF_JOB_ROLE", isEqualTo: "Branch Manager")
         .get();
     if (staffSnapshot.docs.isNotEmpty) {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -332,7 +335,9 @@ class AuthProviderForBM with ChangeNotifier {
       // fetchSalesExecutives();
       // getPendingTransfer();
       bmProvider.getAllProductsForCurrentReport();
+      bmProvider.fetchCurrentStockStatus();
       bmProvider.fetchSalesExecutives();
+      bmProvider.fetchManagerSalesReport(staffRegionId,firstDate,endDate);
       callNextReplacement(DashboardScreenForBM(regionId: staffRegionId,phoneNumber: staffPhone,regionName:staffRegion,), context);
 
     }

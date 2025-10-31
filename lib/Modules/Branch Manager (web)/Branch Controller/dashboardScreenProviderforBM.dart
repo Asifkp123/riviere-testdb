@@ -365,11 +365,12 @@ void backAgreement() {
     }
   String? selectedRegionName;
   String? fromBm;
-    void showProductWiseSalesReportScreen(String regionId,String regionName,String routeId,String from) {
+    void showProductWiseSalesReportScreen(String regionId,String regionName,String routeId,String from,String routeNumber) {
       showProductWiseSalesReport = true;
       selectedRegionName = regionName;
       selectedRegionId = regionId;
       selectedRouteId = routeId;
+      selectedRouteNumber = routeNumber;
       fromBm = from;
       notifyListeners();
     }

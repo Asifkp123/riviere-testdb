@@ -1,3 +1,4 @@
+import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -118,8 +119,8 @@ class HomeScreenForBranchManager extends StatelessWidget {
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<MainProvider>(
-      builder: (context, mainPro, child) {
+    return Consumer2<MainProvider,BranchManagerProvider>(
+      builder: (context, mainPro,value, child) {
         return Consumer<BranchProvider>(builder: (context, branchValue, child) {
           return LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) {
@@ -517,7 +518,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                               child: InkWell(
                                                 onTap: () {
                                                   print("regionname."+regionName!);
-                                                  provider.showProductWiseSalesReportScreen( regionId??'',regionName??'',"",'');
+                                                  provider.showProductWiseSalesReportScreen( regionId??'',regionName??'',"",'','');
                                                   DateTime day = DateTime.now();
                                                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                                                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -652,7 +653,8 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                   MainAxisAlignment.center,
                                               children: [
                                                 Text(
-                                                  "13.360 AED",
+                                                  "${value.totalSalesAmount.toStringAsFixed(2)} AED",
+
                                                   style: GoogleFonts.inter(
                                                     color: blue2C3F,
                                                     fontSize: font32,
@@ -695,14 +697,15 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                   MainAxisAlignment.center,
                                               children: [
                                                 Text(
-                                                  "10.460 AED",
+                                                  "${value.finalReceivedAmount.toStringAsFixed(2)} AED",
                                                   style: GoogleFonts.inter(
                                                     color: Colors.green,
                                                     fontSize: font32,
                                                     fontWeight: FontWeight.w800,
                                                   ),
                                                 ),
-                                                Text("Total Recieved Amount",
+                                                Text(
+                                                    "Total Recieved Amount",
                                                     style: GoogleFonts.inter(
                                                       color: grey5454,
                                                       fontWeight:
@@ -727,571 +730,192 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                   ),
                                 ),
                                 sizedBoxHT10,
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 13),
-                                  child: Container(
-                                    width: width,
-                                    height: 94,
-                                    // padding: const EdgeInsets.symmetric(
-                                    //     horizontal: 10, vertical: 12),
-                                    decoration: BoxDecoration(
-                                        color: Colors.transparent,
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                            color: CupertinoColors.inactiveGray
-                                                .withOpacity(0.34),
-                                            width: 1)),
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 12, vertical: 5),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.start,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text("Five Gallon Bottle",
-                                              style: GoogleFonts.inter(
-                                                color: grey5454,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: 14,
-                                              )),
-                                          sizedBoxHT12,
-                                          Row(
-                                            children: [
-                                              Container(
-                                                height: 35,
-                                                width: 40,
-                                                decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                    color: Colors.transparent,
-                                                    border: Border.all(
-                                                        color: CupertinoColors
-                                                            .inactiveGray
-                                                            .withOpacity(0.10),
-                                                        width: 1),
-                                                    image: DecorationImage(
-                                                      image: AssetImage(
-                                                          "assets/Bottle.png"),
-                                                      scale: 2,
-                                                    )),
-                                              ),
-                                              sizedBoxWT8,
-                                              Text("Five Gallon Bottle",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
-                                              Spacer(),
-                                              Text("2000",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 12,
-                                                  )),
-                                            ],
-                                          )
-                                        ],
+                              value.isLoadingCurrent?
+                              Center(
+                                child: AnimatedTextKit(
+                                  animatedTexts: [
+                                    ScaleAnimatedText(
+                                      "Loading stock inventory....",
+                                      textStyle: TextStyle(
+                                        fontSize: 24.0,
+                                        color: Colors.black,
+                                        decoration: TextDecoration.none,
                                       ),
                                     ),
-                                  ),
+                                  ],
+                                  pause: const Duration(milliseconds: 500),
+                                  displayFullTextOnTap: true,
+                                  stopPauseOnTap: true,
                                 ),
-                                sizedBoxHT10,
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 13),
-                                  child: Container(
-                                    width: width,
-                                    height: 250,
-                                    decoration: BoxDecoration(
-                                        color: Colors.transparent,
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                            color: CupertinoColors.inactiveGray
-                                                .withOpacity(0.34),
-                                            width: 1)),
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 12, vertical: 5),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.start,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text("Pet Bottles",
-                                              style: GoogleFonts.inter(
-                                                color: grey5454,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: 14,
-                                              )),
+                              )
+                                  :
+                              Consumer<BranchManagerProvider>(
+                                  builder:  (context, inventoryProvider, child) {
 
-                                          // Pet Bottles list Starting .......
-                                          sizedBoxHT12,
-                                          Row(
-                                            children: [
-                                              Container(
-                                                height: 35,
-                                                width: 40,
-                                                decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                    color: Colors.transparent,
-                                                    border: Border.all(
-                                                        color: CupertinoColors
-                                                            .inactiveGray
-                                                            .withOpacity(0.10),
-                                                        width: 1),
-                                                    image: DecorationImage(
-                                                      image: AssetImage(
-                                                          "assets/images/dispossibleBottle.png"),
-                                                      scale: 2,
-                                                    )),
-                                              ),
-                                              sizedBoxWT8,
-                                              Text("200 ml x 1 Carton",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
-                                              Spacer(),
-                                              Text("2000",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 14,
-                                                  )),
-                                            ],
-                                          ),
-                                          sizedBoxHT18,
-                                          Row(
-                                            children: [
-                                              Container(
-                                                height: 35,
-                                                width: 40,
-                                                decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                    color: Colors.transparent,
-                                                    border: Border.all(
-                                                        color: CupertinoColors
-                                                            .inactiveGray
-                                                            .withOpacity(0.10),
-                                                        width: 1),
-                                                    image: DecorationImage(
-                                                      image: AssetImage(
-                                                          "assets/images/dispossibleBottle.png"),
-                                                      scale: 2,
-                                                    )),
-                                              ),
-                                              sizedBoxWT8,
-                                              Text("330 ml x 24 Pcs",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
-                                              Spacer(),
-                                              Text("2000",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 14,
-                                                  )),
-                                            ],
-                                          ),
-                                          sizedBoxHT18,
-                                          Row(
-                                            children: [
-                                              Container(
-                                                height: 35,
-                                                width: 40,
-                                                decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                    color: Colors.transparent,
-                                                    border: Border.all(
-                                                        color: CupertinoColors
-                                                            .inactiveGray
-                                                            .withOpacity(0.10),
-                                                        width: 1),
-                                                    image: DecorationImage(
-                                                      image: AssetImage(
-                                                          "assets/images/dispossibleBottle.png"),
-                                                      scale: 2,
-                                                    )),
-                                              ),
-                                              sizedBoxWT8,
-                                              Text("500 ml x 24 Pcs",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
-                                              Spacer(),
-                                              Text("2000",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 14,
-                                                  )),
-                                            ],
-                                          ),
-                                          sizedBoxHT18,
-                                          Row(
-                                            children: [
-                                              Container(
-                                                height: 35,
-                                                width: 40,
-                                                decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                    color: Colors.transparent,
-                                                    border: Border.all(
-                                                        color: CupertinoColors
-                                                            .inactiveGray
-                                                            .withOpacity(0.10),
-                                                        width: 1),
-                                                    image: DecorationImage(
-                                                      image: AssetImage(
-                                                          "assets/images/dispossibleBottle.png"),
-                                                      scale: 2,
-                                                    )),
-                                              ),
-                                              sizedBoxWT8,
-                                              Text("1.5 Ltr x 12 Pcs",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
-                                              Spacer(),
-                                              Text("2000",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 14,
-                                                  )),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                                    int totalBottles = inventoryProvider.fiveGallonData['filled']! +
+                                        inventoryProvider.fiveGallonData['empty']!;
+                                    // +
+                                    // inventoryProvider.fiveGallonData['damaged']!;
 
-                                // Accessories List Starting.......
-                                sizedBoxHT10,
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 13),
-                                  child: Container(
-                                    width: width,
-                                    decoration: BoxDecoration(
-                                        color: Colors.transparent,
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                            color: CupertinoColors.inactiveGray
-                                                .withOpacity(0.34),
-                                            width: 1)),
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 12, vertical: 5),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.start,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text("Accessories",
-                                              style: GoogleFonts.inter(
-                                                color: grey5454,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: 14,
-                                              )),
+                                    return Scaffold(
+                                        backgroundColor: whiteFFFF,
+                                        body: SingleChildScrollView(
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                            child: Column(
+                                              children: [
+                                                sizedBoxHT25,
+                                                Container(
+                                                  padding: EdgeInsets.symmetric(
+                                                      horizontal: width / 80, vertical: width / 80),
+                                                  height: height,
+                                                  width: width,
+                                                  decoration: BoxDecoration(
+                                                    border: Border.all(color: greyEBEB),
+                                                  ),
+                                                  child: SingleChildScrollView(
+                                                    child: Column(
+                                                      children: [
+                                                        ConstrainedBox(
+                                                          constraints: BoxConstraints(
+                                                              maxWidth:
+                                                              width),
+                                                          child: Row(
+                                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                            children: [
+                                                              Expanded(
+                                                                child: Bottlestatus_Web(
+                                                                  showDamagedSection: true,
+                                                                  title: '5 Gallon Bottles - $totalBottles',
+                                                                  filledCount: inventoryProvider.fiveGallonData['filled'].toString(),
+                                                                  emptyCount: inventoryProvider.fiveGallonData['empty'].toString(),
+                                                                  damagedCount: inventoryProvider.fiveGallonData['damaged'].toString(),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                        SizedBox(
+                                                          height: 15,
+                                                        ),
+                                                        Container(
+                                                          decoration: BoxDecoration(
+                                                              border: Border.all(color: greyEBEB)),
+                                                          child: Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: [
+                                                              Padding(
+                                                                padding: const EdgeInsets.all(5),
+                                                                child: Text_Widget(
+                                                                  text: 'Pet Bottles',
+                                                                  color: black1111,
+                                                                  fontweight: FontWeight.w600,
+                                                                  fontSize: font14,
+                                                                ),
+                                                              ),
+                                                              inventoryProvider.petBottlesData.isEmpty
+                                                                  ? const Padding(
+                                                                padding: EdgeInsets.all(10),
+                                                                child: Text('No Pet Bottles Available'),
+                                                              )
+                                                                  :
+                                                              ListView.builder(
+                                                                itemCount: inventoryProvider.petBottlesData.length,
+                                                                shrinkWrap: true,
+                                                                physics: const NeverScrollableScrollPhysics(),
+                                                                itemBuilder: (BuildContext context, int index) {
+                                                                  String productId = inventoryProvider.petBottlesData.keys.elementAt(index);
+                                                                  Map<String, dynamic> petBottleItem = inventoryProvider.petBottlesData[productId]!;
 
-                                          // Pet Bottles list Starting .......
-                                          sizedBoxHT12,
-                                          Row(
-                                            children: [
-                                              Container(
-                                                height: 35,
-                                                width: 40,
-                                                decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            5),
-                                                    color: Colors.transparent,
-                                                    border: Border.all(
-                                                        color: CupertinoColors
-                                                            .inactiveGray
-                                                            .withOpacity(0.10),
-                                                        width: 1),
-                                                    image: DecorationImage(
-                                                      image: AssetImage(
-                                                          "assets/hot&Cool Dispenser.png"),
-                                                      scale: 4,
-                                                    )),
-                                              ),
-                                              sizedBoxWT8,
-                                              Text("Hot & Cool Dispenser",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
-                                              Spacer(),
-                                              Text("50",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 14,
-                                                  )),
-                                            ],
-                                          ),
-                                          sizedBoxHT18,
-                                          Row(
-                                            children: [
-                                              Container(
-                                                height: 35,
-                                                width: 40,
-                                                decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            5),
-                                                    color: Colors.transparent,
-                                                    border: Border.all(
-                                                        color: CupertinoColors
-                                                            .inactiveGray
-                                                            .withOpacity(0.10),
-                                                        width: 1),
-                                                    image: DecorationImage(
-                                                      image: AssetImage(
-                                                          "assets/miniwaterdispenser.png"),
-                                                      scale: 4,
-                                                    )),
-                                              ),
-                                              sizedBoxWT8,
-                                              Text("Mini Water Dispenser",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
-                                              Spacer(),
-                                              Text("50",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 14,
-                                                  )),
-                                            ],
-                                          ),
-                                          sizedBoxHT18,
-                                          Row(
-                                            children: [
-                                              Container(
-                                                height: 35,
-                                                width: 40,
-                                                decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                    color: Colors.transparent,
-                                                    border: Border.all(
-                                                        color: CupertinoColors
-                                                            .inactiveGray
-                                                            .withOpacity(0.10),
-                                                        width: 1),
-                                                    image: DecorationImage(
-                                                      image: AssetImage(
-                                                          "assets/manual pump.png"),
-                                                      scale: 4,
-                                                    )),
-                                              ),
-                                              sizedBoxWT8,
-                                              Text("Manual Pump",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
-                                              Spacer(),
-                                              Text("50",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 14,
-                                                  )),
-                                            ],
-                                          ),
-                                          sizedBoxHT18,
-                                          Row(
-                                            children: [
-                                              Container(
-                                                height: 35,
-                                                width: 40,
-                                                decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                    color: Colors.transparent,
-                                                    border: Border.all(
-                                                        color: CupertinoColors
-                                                            .inactiveGray
-                                                            .withOpacity(0.10),
-                                                        width: 1),
-                                                    image: DecorationImage(
-                                                      image: AssetImage(
-                                                          "assets/bottleRak.png"),
-                                                      scale: 4,
-                                                    )),
-                                              ),
-                                              sizedBoxWT8,
-                                              Text("Bottle Rank",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
-                                              Spacer(),
-                                              Text("50",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 14,
-                                                  )),
-                                            ],
-                                          ),
-                                          sizedBoxHT18,
-                                          Row(
-                                            children: [
-                                              Container(
-                                                height: 35,
-                                                width: 40,
-                                                decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                    color: Colors.transparent,
-                                                    border: Border.all(
-                                                        color: CupertinoColors
-                                                            .inactiveGray
-                                                            .withOpacity(0.10),
-                                                        width: 1),
-                                                    image: DecorationImage(
-                                                      image: AssetImage(
-                                                          "assets/Tissue.png"),
-                                                      scale: 4,
-                                                    )),
-                                              ),
-                                              sizedBoxWT8,
-                                              Text("Tissue 1*5 150 double ply",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
-                                              Spacer(),
-                                              Text("50",
-                                                  style: GoogleFonts.inter(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 14,
-                                                  )),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                                                                  return _buildItemContainer(width, height, petBottleItem,);
+                                                                },
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                        SizedBox(
+                                                          height: 15,
+                                                        ),
+                                                        Container(
+                                                          decoration: BoxDecoration(
+                                                              border: Border.all(color: greyEBEB)),
+                                                          child: Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: [
+                                                              Padding(
+                                                                padding: const EdgeInsets.all(5),
+                                                                child: Text_Widget(
+                                                                  text: 'Accessories',
+                                                                  color: black1111,
+                                                                  fontweight: FontWeight.w600,
+                                                                  fontSize: font14,
+                                                                ),
+                                                              ),
+                                                              inventoryProvider.accessoriesData.isEmpty
+                                                                  ? const Padding(
+                                                                padding: EdgeInsets.all(10),
+                                                                child: Text('No Accessories Available'),
+                                                              )
+                                                                  :
+                                                              ListView.builder(
+                                                                itemCount: inventoryProvider.accessoriesData.length,
+                                                                shrinkWrap: true,
+                                                                physics: const NeverScrollableScrollPhysics(),
+                                                                itemBuilder: (BuildContext context, int index) {
+                                                                  String productId = inventoryProvider.accessoriesData.keys.elementAt(index);
+                                                                  Map<String, dynamic> accessoryItem = inventoryProvider.accessoriesData[productId]!;
+                                                                  return _buildItemContainer(width, height, accessoryItem,);
+                                                                },
+                                                              ),
+                                                              Container(
+                                                                decoration: BoxDecoration(
+                                                                    border: Border.all(color: greyEBEB)),
+                                                                child: Column(
+                                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                                  children: [
+                                                                    Padding(
+                                                                      padding: const EdgeInsets.all(5),
+                                                                      child: Text_Widget(
+                                                                        text: 'Others',
+                                                                        color: black1111,
+                                                                        fontweight: FontWeight.w600,
+                                                                        fontSize: font14,
+                                                                      ),
+                                                                    ),
+                                                                    inventoryProvider.othersData.isEmpty
+                                                                        ? const Padding(
+                                                                      padding: EdgeInsets.all(10),
+                                                                      child: Text('No others Available'),
+                                                                    )
+                                                                        :
+                                                                    ListView.builder(
+                                                                      itemCount: inventoryProvider.othersData.length,
+                                                                      shrinkWrap: true,
+                                                                      physics: const NeverScrollableScrollPhysics(),
+                                                                      itemBuilder: (BuildContext context, int index) {
+                                                                        String productId = inventoryProvider.othersData.keys.elementAt(index);
+                                                                        Map<String, dynamic> petBottleItem = inventoryProvider.othersData[productId]!;
 
-                                sizedBoxHT29,
-                                Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 15),
-                                  child: Text_Widget(
-                                    text: "CRM",
-                                    fontweight: wt500,
-                                    fontSize: 16,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                sizedBoxHT10,
-                                Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10.0),
-                                    child: GridView(
-                                      shrinkWrap: true,
-                                      gridDelegate:
-                                          SliverGridDelegateWithFixedCrossAxisCount(
-                                              crossAxisCount:
-                                                  constraints.maxWidth > 1030
-                                                      ? 2
-                                                      : 1,
-                                              mainAxisExtent: 130,
-                                              crossAxisSpacing: 10,
-                                              mainAxisSpacing: 10),
-                                      children: [
-                                        InkWell(
-                                          onTap: () {
-                                            provider
-                                                .showTotalRaisedTicketsScreen();
-                                            // callNext(TicketsRaisedScreen(), context);
-                                          },
-                                          child: const TicketContainerWidget(
-                                            completedVisibility: false,
-                                            scale: 4,
-                                            iconColor: Color(0xFFED5802),
-                                            cancelledVisibility: false,
-                                            deleverdVisibility: true,
-                                            pendingVisibility: true,
-                                            totalVisibility: true,
-                                            cancelledCount: 0,
-                                            deliveredCount: 600,
-                                            pendingCount: 200,
-                                            categoryTitle:
-                                                'Total Raised Tickets',
-                                            iconBgColor:
-                                                Color.fromARGB(26, 219, 128, 0),
-                                            iconImg: 'assets/icons/ticket.png',
-                                            totalCount: 800,
+                                                                        return _buildItemContainer(width, height, petBottleItem,);
+                                                                      },
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                        sizedBoxHT10,
+                                                      ],
+                                                    ),
+                                                  ),
+                                                )
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                        InkWell(
-                                          onTap: () =>
-                                              provider.showPhoneOrderScreen(),
-                                          child:
-                                              const PhoneOrderContainerWidget(
-                                            completedVisibility: false,
-                                            scale: 0.8,
-                                            iconColor: blue66FF,
-                                            cancelledVisibility: true,
-                                            deleverdVisibility: true,
-                                            pendingVisibility: true,
-                                            totalVisibility: true,
-                                            cancelledCount: 2,
-                                            deliveredCount: 60,
-                                            pendingCount: 22,
-                                            categoryTitle: 'Phone Orders',
-                                            iconBgColor:
-                                                Color.fromARGB(20, 0, 102, 255),
-                                            iconImg: 'assets/icons/order.png',
-                                            totalCount: 600,
-                                          ),
-                                        ),
-                                      ],
-                                    )),
+                                        ));
+                                  }
+                              ),
                               ],
                             ),
                           ),
@@ -1583,4 +1207,237 @@ Widget _buildToggleButton(BuildContext context, int index, String text,
       ),
     ),
   );
+}
+
+class Bottlestatus_Web extends StatelessWidget {
+  final String title;
+  final String filledCount;
+  final String emptyCount;
+  final String damagedCount;
+  final bool? showDamagedSection;
+  const Bottlestatus_Web(
+      {super.key,
+        required this.title,
+        required this.filledCount,
+        required this.emptyCount,
+        required this.damagedCount,
+        this.showDamagedSection});
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return Container(
+      width: width / 2,
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
+      //margin: const EdgeInsets.symmetric(horizontal: 16,),
+      decoration: BoxDecoration(
+          color: blue4E9E,
+          borderRadius: BorderRadius.circular(17),
+          image: const DecorationImage(
+            image: AssetImage('assets/bottleStatusBG_Img.png'),
+            fit: BoxFit.cover,
+          )),
+      child: Column(
+        children: [
+          Text_Widget(
+            text: title,
+            color: whiteFFFF,
+            fontSize: width / 80,
+            fontweight: wt600,
+          ),
+          sizedBoxHT10,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              SizedBox(
+                child: Row(
+                  children: [
+                    SizedBox(
+                        height: height / 14.2,
+                        child: const Image(
+                            image: AssetImage('assets/bottleFilled_Img.png'))),
+                    sizedBoxWT10,
+                    SizedBox(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                            text: filledCount,
+                            fontSize: width / 90,
+                            fontweight: wt600,
+                            color: whiteFFFF,
+                          ),
+                          Text_Widget(
+                            text: 'Filled',
+                            fontSize: width / 100,
+                            color: whiteFFFF,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                child: Row(
+                  children: [
+                    SizedBox(
+                        height: height / 16,
+                        child: const Image(
+                            image: AssetImage('assets/bottleEmpty_Img.png'))),
+                    sizedBoxWT10,
+                    SizedBox(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                            text: emptyCount,
+                            fontSize: width / 90,
+                            fontweight: wt600,
+                            color: whiteFFFF,
+                          ),
+                          Text_Widget(
+                            text: 'Empty',
+                            fontSize: width / 100,
+                            color: whiteFFFF,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              showDamagedSection == true
+                  ? SizedBox(
+                child: Row(
+                  children: [
+                    SizedBox(
+                        height: height / 14.2,
+                        child: const Image(
+                            image: AssetImage(
+                                'assets/bottleDamage_Img.png'))),
+                    sizedBoxWT10,
+                    SizedBox(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                            text: damagedCount,
+                            fontSize: width / 90,
+                            fontweight: wt600,
+                            color: whiteFFFF,
+                          ),
+                          Text_Widget(
+                            text: 'Damaged',
+                            fontSize: width / 100,
+                            color: whiteFFFF,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              )
+                  : SizedBox()
+            ],
+          )
+        ],
+      ),
+    );
+  }
+}
+
+Widget _buildItemContainer(double width, double height, Map<String, dynamic> item) {
+  return Container(
+    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+    margin: const EdgeInsets.symmetric(vertical: 5),
+    width: width,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(15),
+      color: whiteFFFF,
+    ),
+    child: Row(
+      children: [
+        Container(
+          height: height / 19,
+          width: 50,
+          margin: const EdgeInsets.only(right: 10),
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: const [
+              BoxShadow(
+                color: grey0D0D,
+                blurRadius: 1,
+                spreadRadius: 1,
+              ),
+            ],
+            color: whiteFFFF,
+          ),
+          child: _buildProductImageBM(item['imageUrl']),
+        ),
+        Text_Widget(
+          text: item['productName'],
+          fontSize: font14,
+        ),
+        const Spacer(),
+        Text_Widget(
+          text: item['quantity'].toString(),
+          fontSize: font16,
+          fontweight: wt600,
+        ),
+      ],
+    ),
+  );
+}
+Widget _buildProductImageBM(String? imageUrl) {
+
+  if (imageUrl != null && imageUrl.isNotEmpty) {
+    String corsProxyUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageUrl';
+
+    return Container(
+      width: 50,
+      height: double.infinity,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.network(
+          corsProxyUrl,
+          scale: 10,
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) {
+              return child;
+            }
+            return Container(
+              color: Colors.grey[200],
+              child: const Center(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                  ),
+                ),
+              ),
+            );
+          },
+          errorBuilder: (context, error, stackTrace) {
+            return Container(
+              color: Colors.grey[100],
+              child: Image.asset(
+                'assets/bottle_Img.png',
+                fit: BoxFit.contain,
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  } else {
+    return Image.asset(
+      'assets/bottle_Img.png',
+      fit: BoxFit.contain,
+    );
+  }
 }

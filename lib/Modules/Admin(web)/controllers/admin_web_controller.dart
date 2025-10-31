@@ -701,186 +701,174 @@ class AdminWebProvider with ChangeNotifier {
     String? currentRouteNo;
     DateTime? currentStartDate;
     DateTime? currentEndDate;
+  bool isFetchingEnquiries = false;
 
-    Future<void> fetchSavedEnquiriesForRegionAndRoute(
-        String regionId,
-        String routeNo,
-        DateTime startDate,
-        DateTime endDate,
-        {int pageIndex = 0, int pageSize = 10, bool isNewQuery = false}
-        ) async {
-      print('fetchSavedEnquiriesForRegionAndRoute called '
-          'regionId: $regionId, routeNo: $routeNo, pageIndex: $pageIndex');
+  Future<void> fetchSavedEnquiriesForRegionAndRoute(
+      String regionId,
+      String routeNo,
+      DateTime startDate,
+      DateTime endDate, {
+        int pageIndex = 0,
+        int pageSize = 10,
+        bool isNewQuery = false,
+      }) async {
+    if (isFetchingEnquiries) {
+      print('⏳ Fetch already in progress, ignoring duplicate call.');
+      return;
+    }
 
-      // Check if this is a new query (different filters)
-      if (isNewQuery) {
-        // Reset pagination for new query
-        pageSnapshots.clear();
-        enquiryCurrentPageIndex = 0;
-        currentRegionId = regionId;
-        currentRouteNo = routeNo;
-        currentStartDate = startDate;
-        currentEndDate = endDate;
-        pageIndex = 0;
+    isFetchingEnquiries = true;
+    print('fetchSavedEnquiriesForRegionAndRoute called regionId: $regionId, routeNo: $routeNo, pageIndex: $pageIndex');
+
+    if (isNewQuery) {
+      pageSnapshots.clear();
+      enquiryCurrentPageIndex = 0;
+      currentRegionId = regionId;
+      currentRouteNo = routeNo;
+      currentStartDate = startDate;
+      currentEndDate = endDate;
+      pageIndex = 0;
+    }
+
+    enquiryListLoaderOn();
+    filteradminEnquiriesList.clear();
+    adminenquiriesList.clear();
+
+    try {
+      Query query = db
+          .collection('ENQUIRIES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED');
+
+      if (startDate != null && endDate != null) {
+        query = query
+            .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ENQUIRY_DATE', isLessThanOrEqualTo: endDate);
       }
 
-      enquiryListLoaderOn();
+      query = query.orderBy('ENQUIRY_DATE', descending: true);
+
+      if (pageIndex == 0) {
+        final countQuery = await query.count().get();
+        enquiryDocCount = countQuery.count ?? 0;
+        enquiryPageSize = pageSize;
+        pageSnapshots.clear();
+      }
+
+      if (pageIndex > 0) {
+        if (pageIndex <= pageSnapshots.length) {
+          query = query.startAfterDocument(pageSnapshots[pageIndex - 1]);
+        } else {
+          print('Warning: Jumping to uncached page. Fetching from start.');
+          for (int i = pageSnapshots.length; i < pageIndex; i++) {
+            Query tempQuery = db
+                .collection('ENQUIRIES')
+                .where('REGION_ID', isEqualTo: regionId)
+                .where('ROUTE_NUMBER', isEqualTo: routeNo)
+                .where('ENQUIRY_STATUS', isEqualTo: 'SAVED');
+
+            if (startDate != null && endDate != null) {
+              tempQuery = tempQuery
+                  .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startDate)
+                  .where('ENQUIRY_DATE', isLessThanOrEqualTo: endDate);
+            }
+
+            tempQuery = tempQuery.orderBy('ENQUIRY_DATE', descending: true);
+
+            if (pageSnapshots.isNotEmpty) {
+              tempQuery = tempQuery.startAfterDocument(pageSnapshots.last);
+            }
+
+            final tempSnap = await tempQuery.limit(pageSize).get();
+            if (tempSnap.docs.isNotEmpty) {
+              pageSnapshots.add(tempSnap.docs.last);
+            }
+          }
+
+          if (pageSnapshots.isNotEmpty && pageIndex > 0) {
+            query = query.startAfterDocument(pageSnapshots[pageIndex - 1]);
+          }
+        }
+      }
+
+      query = query.limit(pageSize);
+      final snap = await query.get();
+
+      print('Fetched ${snap.docs.length} docs for page $pageIndex');
+
+      if (snap.docs.isNotEmpty) {
+        if (pageIndex >= pageSnapshots.length) {
+          pageSnapshots.add(snap.docs.last);
+        }
+        enquiryCurrentPageIndex = pageIndex;
+      }
+
+      for (final doc in snap.docs) {
+        final map = doc.data() as Map<String, dynamic>;
+        DateTime enquiryDate = (map['ENQUIRY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
+        DateTime followUpDate = (map['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
+        final dynamic phoneData = map['CUSTOMER_PHONE'];
+        final List<String> customerPhone = _parseStringList(phoneData) ?? [];
+
+        adminenquiriesList.add(AdminEnquiryModel(
+          1,
+          doc.id,
+          map["CUSTOMER_CATEGORY"] ?? "",
+          map["BUILDING_NAME"] ?? "",
+          map["BUILDING_ID"] ?? "",
+          map["CUSTOMER_NAME"] ?? "",
+          customerPhone,
+          map["CUSTOMER_ID"] ?? "",
+          map["ROUTE_NUMBER"] ?? "",
+          map["BUILDING_NUMBER"] ?? "",
+          map["BUILDING_LOCATION"] ?? "",
+          map["DND_STATUS"] ?? "",
+          map["RECENTLY_ADDED"] ?? "",
+          map["VACATION_STATUS"] ?? "",
+          map["ENQUIRY_STATUS"] ?? '',
+          map["FOLLOWUP_STATUS"] ?? '',
+          map["ROOM_NUMBER"] ?? '',
+          map["FLOOR"] ?? '',
+          map["REQUIRED_BOTTLES"] ?? 0,
+          map["REQUIRED_BOTTLES"] ?? 0,
+          map["CUSTOMER_PRICE"] ?? 0,
+          enquiryDate,
+          followUpDate,
+          map["WHATSAPP_NUMBER"] ?? "",
+          map["DELIVERY_DAY"] ?? "",
+          map["EMAIL_ID"] ?? "",
+          map["LOCATION"] ?? "",
+          map["STREET_NAME"] ?? "",
+          map["MAIN_ROAD"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          map["LATITUDE"] ?? "",
+          map["LONGITUDE"] ?? "",
+          map["ADDED_ADMIN_TYPE"] ?? "",
+          map["REGION"] ?? "",
+          map["LAND_MARK"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          map["REMARKS"] ?? "",
+          map['CUSTOMER_STATUS'] ?? "",
+          _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]),
+          map['CURRENT_SUPPLIER'] ?? "",
+          _parseInt(map["CURRENT_PRICE"]),
+        ));
+      }
+
+      filteradminEnquiriesList = adminenquiriesList;
+      print('${filteradminEnquiriesList.length} enquiries loaded for page $pageIndex');
+    } catch (e, st) {
+      print('Error fetchSavedEnquiriesForRegionAndRoute: $e\n$st');
       filteradminEnquiriesList.clear();
       adminenquiriesList.clear();
-
-      try {
-        // Build base query
-        Query query = db
-            .collection('ENQUIRIES')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('ROUTE_NUMBER', isEqualTo: routeNo)
-            .where('ENQUIRY_STATUS', isEqualTo: 'SAVED');
-
-        if (startDate != null && endDate != null) {
-          query = query
-              .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startDate)
-              .where('ENQUIRY_DATE', isLessThanOrEqualTo: endDate);
-        }
-
-        query = query.orderBy('ENQUIRY_DATE', descending: true);
-
-        // Get total count only on first page or new query
-        if (pageIndex == 0) {
-          final countQuery = await query.count().get();
-          enquiryDocCount = countQuery.count ?? 0;
-          enquiryPageSize = pageSize;
-          pageSnapshots.clear(); // Clear old snapshots
-        }
-
-        // Navigate to the correct page using stored snapshots
-        if (pageIndex > 0) {
-          // Going forward - use the last document of previous page
-          if (pageIndex <= pageSnapshots.length) {
-            query = query.startAfterDocument(pageSnapshots[pageIndex - 1]);
-          } else {
-            // Page not cached, need to fetch from beginning
-            print('Warning: Jumping to uncached page. Fetching from start.');
-            // Fetch all pages up to the target page
-            for (int i = pageSnapshots.length; i < pageIndex; i++) {
-              Query tempQuery = db
-                  .collection('ENQUIRIES')
-                  .where('REGION_ID', isEqualTo: regionId)
-                  .where('ROUTE_NUMBER', isEqualTo: routeNo)
-                  .where('ENQUIRY_STATUS', isEqualTo: 'SAVED');
-
-              if (startDate != null && endDate != null) {
-                tempQuery = tempQuery
-                    .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startDate)
-                    .where('ENQUIRY_DATE', isLessThanOrEqualTo: endDate);
-              }
-
-              tempQuery = tempQuery.orderBy('ENQUIRY_DATE', descending: true);
-
-              if (pageSnapshots.isNotEmpty) {
-                tempQuery = tempQuery.startAfterDocument(pageSnapshots.last);
-              }
-
-              final tempSnap = await tempQuery.limit(pageSize).get();
-              if (tempSnap.docs.isNotEmpty) {
-                pageSnapshots.add(tempSnap.docs.last);
-              }
-            }
-
-            // Now apply the cursor for the target page
-            if (pageSnapshots.isNotEmpty && pageIndex > 0) {
-              query = query.startAfterDocument(pageSnapshots[pageIndex - 1]);
-            }
-          }
-        }
-
-        // Apply limit and fetch
-        query = query.limit(pageSize);
-        final snap = await query.get();
-
-        print('Fetched ${snap.docs.length} docs for page $pageIndex');
-
-        // Store the last document of this page for future navigation
-        if (snap.docs.isNotEmpty) {
-          if (pageIndex >= pageSnapshots.length) {
-            pageSnapshots.add(snap.docs.last);
-          }
-          enquiryCurrentPageIndex = pageIndex;
-        }
-
-        // Process documents
-        for (final doc in snap.docs) {
-          final map = doc.data() as Map<String, dynamic>;
-          DateTime enquiryDate = DateTime.now();
-          if (map['ENQUIRY_DATE'] != null) {
-            enquiryDate = (map['ENQUIRY_DATE'] as Timestamp).toDate();
-          }
-          DateTime followUpDate = DateTime.now();
-          if (map['FOLLOW_UP_DATE'] != null) {
-            followUpDate = (map['FOLLOW_UP_DATE'] as Timestamp).toDate();
-          }
-
-          final int bottleCount = map['REQUIRED_BOTTLES'] ?? 0;
-          final dynamic phoneData = map['CUSTOMER_PHONE'];
-          final List<String> customerPhone = _parseStringList(phoneData) ?? [];
-
-          adminenquiriesList.add(AdminEnquiryModel(
-            1,
-            doc.id,
-            map["CUSTOMER_CATEGORY"] ?? "",
-            map["BUILDING_NAME"] ?? "",
-            map["BUILDING_ID"] ?? "",
-            map["CUSTOMER_NAME"] ?? "",
-            customerPhone,
-            map["CUSTOMER_ID"] ?? "",
-            map["ROUTE_NUMBER"] ?? "",
-            map["BUILDING_NUMBER"] ?? "",
-            map["BUILDING_LOCATION"] ?? "",
-            map["DND_STATUS"] ?? "",
-            map["RECENTLY_ADDED"] ?? "",
-            map["VACATION_STATUS"] ?? "",
-            map["ENQUIRY_STATUS"] ?? '',
-            map["FOLLOWUP_STATUS"] ?? '',
-            map["ROOM_NUMBER"] ?? '',
-            map["FLOOR"] ?? '',
-            bottleCount,
-            map["REQUIRED_BOTTLES"] ?? 0,
-            map["CUSTOMER_PRICE"] ?? 0,
-            enquiryDate,
-            followUpDate,
-            map["WHATSAPP_NUMBER"] ?? "",
-            map["DELIVERY_DAY"] ?? "",
-            map["EMAIL_ID"] ?? "",
-            map["LOCATION"] ?? "",
-            map["STREET_NAME"] ?? "",
-            map["MAIN_ROAD"] ?? "",
-            map["ADDED_BY_NAME"] ?? "",
-            map["ADDED_BY_NAME"] ?? "",
-            map["LATITUDE"] ?? "",
-            map["LONGITUDE"] ?? "",
-            map["ADDED_ADMIN_TYPE"] ?? "",
-            map["REGION"] ?? "",
-            map["LAND_MARK"] ?? "",
-            map["ADDED_BY_NAME"] ?? "",
-            map["REMARKS"] ?? "",
-            map['CUSTOMER_STATUS'] ?? "",
-            _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]),
-            map['CURRENT_SUPPLIER'] ?? "",
-            _parseInt(map["CURRENT_PRICE"]),
-          ));
-        }
-
-        filteradminEnquiriesList = adminenquiriesList;
-        print('${filteradminEnquiriesList.length} enquiries loaded for page $pageIndex');
-        enquiryListLoaderOff();
-        notifyListeners();
-      } catch (e, st) {
-        print('Error fetchSavedEnquiriesForRegionAndRoute: $e\n$st');
-        filteradminEnquiriesList.clear();
-        adminenquiriesList.clear();
-        enquiryListLoaderOff();
-        notifyListeners();
-      }
+    } finally {
+      enquiryListLoaderOff();
+      isFetchingEnquiries = false; // ✅ Unlock after completion
+      notifyListeners();
     }
+  }
   // Future<void> fetchEnquiries(String enquiryStatus, DateTime startDate, DateTime endDate) async {
   //   print('fetchEnquiries called with status: $enquiryStatus, startDate: $startDate, endDate: $endDate, selectedCityRegion: $selectedCityRegion');
   //

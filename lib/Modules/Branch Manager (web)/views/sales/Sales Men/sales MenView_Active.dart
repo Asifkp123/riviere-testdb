@@ -375,6 +375,7 @@ class SalesMenviewActive extends StatelessWidget {
                                                     context,
                                                     () async {
                                                       SaleReportScreenProvider salesReportPro = Provider.of<SaleReportScreenProvider>(context, listen: false);
+                                                      SalesManProvider salesManPro = Provider.of<SalesManProvider>(context, listen: false);
 
                                                       DateTime day = DateTime.now();
                                                       DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -382,6 +383,8 @@ class SalesMenviewActive extends StatelessWidget {
                                                       salesReportPro.setSalesDashboardDateDefault();
                                                       salesReportPro.fetchDashboardReportForSalesman(value.salesmanDetails.staffId,firstDate,endDate);
                                                       salesReportPro.selectCategory('Dashboard');
+                                                      salesManPro.fetchBMTotalPaidCreditAmount(value.salesmanDetails.routeNumber.first);
+                                                      salesManPro.fetchCreditAmountForBm(value.salesmanDetails.staffId,value.salesmanDetails.routeNumber.first);
                                                       callNext(SalesReportScreen(userId: value.salesmanDetails.staffId, route: value.salesmanDetails.routeNumber.first, fromWhere: 'SALES_MANAGER',), context);
 
                                                     }),
