@@ -19786,7 +19786,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       toggleDND(data["DND_STATUS"] ?? "yes");
       toggleUrgency(data['URGENT_ORDER'] ?? false);
       selectJobRole(data['ASSIGNED_TO'] ?? "Customer Care");
-
+      // if (data["ASSIGNED_STAFF_ID"] != null) {
+      //   selectedAgents = List<String>.from(data["ASSIGNED_STAFF_ID"]);
+      // }
       updateCustomerType(data["CUSTOMER_CATEGORY"] ?? "Normal");
 
       if (data["ROUTE_NUMBER"] is String) {
@@ -20071,16 +20073,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
 
       // Populate map with form data (unchanged)
+
+      map["ASSIGNED_TO"] = selectedJobRoll;
       map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
       map["CUSTOMER_NAME"] = customerNameController.text;
       map["CUSTOMER_NAME_LOWERCASE"] = customerNameController.text.toLowerCase();
+      map["CUSTOMER_CATEGORY"] = _selectedCustomerType;
+      map["CUSTOMER_CATEGORY_LOWERCASE"] = _selectedCustomerType.toLowerCase();
       map["REMARKS"] = remarkController.text;
       map["CUSTOMER_PRICE"] = int.tryParse(previousAmountController.text.trim()) ?? 0;
       map["EMAIL_ID"] = emailController.text;
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
+      map["BUILDING_LOCATION_LOWERCASE"] = customerBuildingLocation.text.toLowerCase().trim();
+      map["LOCATION"] = locationController.text;
+      map["LOCATION"] = locationController.text.toLowerCase().trim();
       map["STREET_NAME"] = streetNameController.text;
       map["MAIN_ROAD"] = mainRoadController.text;
-      map["LAND_MARK"] = landMarkController.text;
       map["BUILDING_NUMBER"] = buildingNumberController.text;
       map["FLOOR"] = floorController.text;
       map["ROOM_NUMBER"] = roomController.text;
@@ -20098,11 +20106,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["BUILDING_NAME"] = buildingNameController.text;
       map["DELIVERY_DAY"] =_selectedDeliveryDay;
       map["LAND_MARK"] =  landMarkController.text;
+      map["LAND_MARK_LOWERCASE"] =  landMarkController.text.toLowerCase().trim();
+      map["BUILDING_NAME"] =  buildingNameController.text;
+      map["BUILDING_NAME_LOWERCASE"] =  buildingNameController.text.toLowerCase().trim();
       map["CURRENT_SUPPLIER"] =  currentSupplierController.text;
       map["CUSTOMER_MESSAGE"] =  messageController.text;
-      if (_selectedLocations != null) map["LOCATION"] = _selectedLocations;
-      if (selectedBuildingName != null)
-        map["BUILDING_NAME"] = selectedBuildingName;
+      map["ASSIGNED_STAFF_ID"] = selectedAgents.isNotEmpty
+          ? selectedAgents.map((a) => a.agentID).toList()
+          : selectedExecutive.map((a) => a.agentID).toList();
+      map["ASSIGNED_STAFF_NAME"] = selectedAgents.isNotEmpty
+          ? selectedAgents.map((a) => a.agentName).toList()
+          : selectedExecutive.map((a) => a.agentName).toList();
       if (buildingId != null) map["BUILDING_ID"] = buildingId;
 
       map["FIVE_GALLON_BOTTLE"] = {
