@@ -1536,7 +1536,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
               ),
               sizedBoxHT18,
               BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',
-                region: region.toString(),regionId: regionId.toString(),fromWhere: 'BRANCH_MANAGER',),
+                region: regionName.toString(),regionId: regionId.toString(),fromWhere: 'BRANCH_MANAGER',),
               sizedBoxHT18,
             ],
           ),
