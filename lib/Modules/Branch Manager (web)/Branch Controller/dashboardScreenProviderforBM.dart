@@ -533,10 +533,12 @@ class DashboardScreenProviderForBM with ChangeNotifier {
   bool? showRouteDetailForSales;
   String? selectedRouteId;
   String? selectedRegionId;
-  void showRouteDetailScreenForSales(String routeId,String regionId) {
+  String? selectedRegionName;
+  void showRouteDetailScreenForSales(String routeId,String regionId,String regionName) {
     showRouteDetailForSales = true;
     selectedRouteId = routeId;
-    selectedRouteId = regionId;
+    selectedRegionId = regionId;
+    selectedRegionName = regionName;
     notifyListeners();
   }
 

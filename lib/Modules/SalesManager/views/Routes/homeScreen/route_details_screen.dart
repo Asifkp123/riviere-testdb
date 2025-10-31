@@ -556,7 +556,8 @@ class RouteDetailsScreen extends StatelessWidget {
                   }
                 ),
                 sizedBoxHT20,
-                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',region: addedRegion,regionId: regionId,),
+                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',
+                  addedByName: '',region: addedRegion,regionId: regionId,fromWhere: '',),
                 sizedBoxHT10,
               ]),
             ),
