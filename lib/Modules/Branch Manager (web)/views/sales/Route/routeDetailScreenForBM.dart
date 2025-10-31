@@ -1618,8 +1618,8 @@ class RouteDetailScreenForBM extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10),
-      child: Consumer3<BranchManagerProvider,MainProvider,BranchManagerSalesProvider>(
-        builder: (context1,salesManagerPro,value,bmSalesPro,child) {
+      child: Consumer4<BranchManagerProvider,MainProvider,BranchManagerSalesProvider,AdminWebProvider>(
+        builder: (context1,salesManagerPro,value,bmSalesPro,adminWebpro,child) {
           return GridView(
             shrinkWrap: true,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -1642,14 +1642,22 @@ class RouteDetailScreenForBM extends StatelessWidget {
                   callNext(NewCustomerScreen(from: 'ROUTE',), context);
                 },
               ),
+
+              adminWebpro.isFetchingEnquiries?
+              SizedBox(
+                height: 50,width: 50,
+                child: Center(
+                  child: CircularProgressIndicator(color: Colors.blue,),
+                ),
+              ):
               _buildGridButton(
                   bmSalesPro.branchRouteHomeDashBordMap['ENQUIRIES'].toString()??"", "Enquiries", "assets/icons/person3.png", () async {
                 SharedPreferences prefs = await SharedPreferences.getInstance();
                 String regionID = prefs.getString('regionId') ?? '';
                 adwebprovider.setSelectedRoute(bmSalesPro.routeNoSelected);
 
-
-                adwebprovider.setBranchRouteDetails(regionID,bmSalesPro.routeNoSelected);
+                bmSalesProvider.getDashBoardCount(bmSalesPro.routeNoSelected);
+                adwebprovider.setBranchRouteDetails(regionName,bmSalesPro.routeNoSelected);
                 // First time call with default pagination (page 0, 10 items per page)
                 // First load
                 await adwebprovider.fetchSavedEnquiriesForRegionAndRoute(
@@ -1664,7 +1672,8 @@ class RouteDetailScreenForBM extends StatelessWidget {
                   pageIndex: 0,
                   isNewQuery: true, // Important: marks this as a new query
                 );
-                callNext(BranchNewEnquiries(routeNo: bmSalesPro.routeNoSelected,regionID: regionID,), context);
+                callNext(BranchNewEnquiries(routeNo: bmSalesPro.routeNoSelected,regionID: regionID,regionName: regionName,), context);
+
               }),
               _buildGridButton(
                   bmSalesPro.branchRouteHomeDashBordMap['SERVICE AGREEMENTS'].toString()??"",

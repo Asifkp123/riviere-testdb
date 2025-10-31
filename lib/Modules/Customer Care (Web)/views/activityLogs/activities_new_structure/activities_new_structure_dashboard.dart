@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'dart:typed_data';
+import 'package:intl/intl.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -64,7 +65,7 @@ class ActivitiesNewStructureDashboard extends StatelessWidget {
                         ? Column(
                           children: [
                             const SizedBox(
-                                                  height: 60,
+                                                  height: 50,
                                                   child: NavigationRowWidget(
                             backgroundColor: Colors.transparent,
                             selectedItemColor: Colors.white,
@@ -1487,7 +1488,6 @@ class TaskListItem extends StatelessWidget {
   final ActivityModel task;
 
   const TaskListItem({super.key, required this.task});
-
   String getActivityType(String type){
     String activityType = '';
     switch(type){
@@ -1548,7 +1548,7 @@ class TaskListItem extends StatelessWidget {
       case 'OTHERCALL':
         return Colors.grey[700]!;
       case 'MARK VACATION':
-        return Colors.teal[700]!;
+        return Color(0xffDBD300);
       default:
         return Colors.grey[700]!;
     }
@@ -1705,10 +1705,11 @@ class TaskListItem extends StatelessWidget {
                   const SizedBox(width: 24),
 
                   // Date
-                  Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                  // Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                    SvgPicture.asset('assets/icons/calendarIcon.svg',width: 16,),
                     const SizedBox(width: 4),
                     Text(
-                      task.date,
+                      task.callType == 'NEW CUSTOMER' || task.callType == 'NEW_CONNECTION'?DateFormat('dd MMMM yyyy').format(task.createdDateTime):task.date,
                       style: GoogleFonts.poppins(
                       color: Colors.grey[600],
                       fontWeight: FontWeight.w400,
@@ -1718,7 +1719,8 @@ class TaskListItem extends StatelessWidget {
                   const SizedBox(width: 24),
 
                   // Time
-                  Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
+                  // Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
+                    SvgPicture.asset('assets/icons/timeHalfPassIcon.svg',width: 16,),
                     const SizedBox(width: 4),
                     Text(
                       task.time,
@@ -2029,9 +2031,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                         ),
                                         Row(
                                           children: [
-                                            const Icon(Icons.calendar_month, color: black5454,size: 14,),
+                                            // const Icon(Icons.calendar_month, color: black5454,size: 14,),
+                                            SvgPicture.asset('assets/icons/calendarIcon.svg',width: 15,),
+                                            SizedBox(width: 4,),
                                             Text(
-                                              task.date,
+                                              task.callType == 'NEW CUSTOMER' || task.callType == 'NEW_CONNECTION'?DateFormat('dd MMMM yyyy').format(task.createdDateTime) :task.date,
                                               style: GoogleFonts.poppins(
                                                 color:black5454,
                                                 fontWeight: FontWeight.w400,
@@ -2081,7 +2085,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                         ),
                                         Row(
                                           children: [
-                                            const Icon(Icons.access_time_rounded,color: black5454,size: 14,),
+                                            // const Icon(Icons.access_time_rounded,color: black5454,size: 14,),
+                                            SvgPicture.asset('assets/icons/timeHalfPassIcon.svg',width: 15,),
+                                            SizedBox(width: 4,),
                                             Text(
                                               task.time,
                                               style: GoogleFonts.poppins(
@@ -2204,13 +2210,14 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         iconColor = const Color(0xffED5802);
         break;
       case 'Service Request':
+        assetIcon = 'assets/icons/serviceBlKcOLORIcons.jpg';
         icon = Icons.settings_outlined;
-        iconColor = Colors.orange[700]!;
+        iconColor = const Color(0xffF7770A);
         break;
       case 'Location Shifted':
         assetIcon = "assets/icons/locationShiftedBlbColor.jpg";
         icon = Icons.swap_horiz;
-        iconColor = Color(0xff00C6E1);
+        iconColor = const Color(0xff00C6E1);
         break;
       case 'Return Product':
         assetIcon = 'assets/icons/return_product_white.png';
@@ -2220,7 +2227,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         case 'On Vacation':
           icon = Icons.beach_access;
           assetIcon = 'assets/icons/vacation_white.png';
-          iconColor = Colors.yellow[700]!;
+          iconColor = Color(0xffDBD300);
         break;
 
         case 'New Connection':
@@ -2232,6 +2239,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           icon = Icons.person;
           assetIcon = 'assets/icons/newCusBlkColor.jpg';
           iconColor = Colors.blue[600]!;
+        break;
+        case 'Other':
+          icon = Icons.person;
+          assetIcon = 'assets/icons/otherIconBlkColor.png';
+          iconColor = cl000000;
         break;
       default:
         icon = Icons.info_outline;
@@ -2337,7 +2349,7 @@ shape: BoxShape.circle
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Activity Details',
+            'Vacation Details',
             style: GoogleFonts.poppins(
               color:black1111,
               fontWeight: FontWeight.w600,
@@ -2414,7 +2426,7 @@ shape: BoxShape.circle
                   // Handle building location click - could open map or show more details
                   print('Building location clicked: ${task.location}');
                 },
-                child: _buildDetailItem('Building Location', _getSafeString(task.location), isClickable: true),
+                child: _buildDetailItem('Building Location', _getSafeString(task.location),),
               ),
             ),
             Expanded(child: _buildDetailItem('Street Name', _getSafeString(task.streetName))),
@@ -2437,8 +2449,6 @@ shape: BoxShape.circle
         // Row 5: Remarks, Added Agent, View Image Button
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
-            Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
             Expanded(
               child: task.photo != null
                   ? InkWell(
@@ -2449,37 +2459,39 @@ shape: BoxShape.circle
                     print('Error showing image viewer: $e');
                   }
                 },
-                child: Container(
-                  decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(8)),
-                      color: Color(0xffDBF3FF)
-                  ),
-                  width: 181,
-                  height: 41,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.image,
-                        color: Color(0xff2C3F9D),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'View Image',
-                        style: GoogleFonts.poppins(
-                          color: const Color(0xff2C3F9D),
-                          fontWeight: FontWeight.w500,
-                          fontSize: 14,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 30.0),
+                  child: Container(
+                    decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                        color: Color(0xffDBF3FF)
+                    ),
+                    width: 130,
+                    height: 41,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 18,),
+                        const SizedBox(width: 5),
+                        Text(
+                          'View Image',
+                          style: GoogleFonts.poppins(
+                            color: const Color(0xff2C3F9D),
+                            fontWeight: FontWeight.w500,
+                            fontSize: 14,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               )
                   : _buildDetailItem('Image', 'No image'),
             ),
-            const Expanded(
-                child: SizedBox()),
+            Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
+            Expanded(child: _buildDetailItem('Assigned to',  _getSafeString(task.assignedTo))),
+            Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
+
             const Expanded(
                 child:  SizedBox()),
           ],
@@ -2821,11 +2833,8 @@ shape: BoxShape.circle
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.image,
-                            color: Color(0xff2C3F9D),
-                          ),
-                          const SizedBox(width: 8),
+                          SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 18,),
+                          const SizedBox(width: 5),
                           Text(
                             'View Image',
                             style: GoogleFonts.poppins(
@@ -3052,11 +3061,8 @@ shape: BoxShape.circle
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(
-                                  Icons.image,
-                                  color: Color(0xff2C3F9D),
-                                ),
-                                const SizedBox(width: 8),
+                                SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 18,),
+                                const SizedBox(width: 5),
                                 Text(
                                   'View Image',
                                   style: GoogleFonts.poppins(
@@ -3311,11 +3317,8 @@ shape: BoxShape.circle
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.image,
-                            color: Color(0xff2C3F9D),
-                          ),
-                          const SizedBox(width: 8),
+                          SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 18,),
+                          const SizedBox(width: 5),
                           Text(
                             'View Image',
                             style: GoogleFonts.poppins(
@@ -3418,11 +3421,8 @@ shape: BoxShape.circle
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.image,
-                            color: Color(0xff2C3F9D),
-                          ),
-                          const SizedBox(width: 8),
+                          SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 18,),
+                          const SizedBox(width: 5),
                           Text(
                             'View Image',
                             style: GoogleFonts.poppins(
@@ -3504,7 +3504,7 @@ shape: BoxShape.circle
               Expanded(child: _buildDetailItem('Vacation Start Date', activity.vacationFromDate)),
               Expanded(child: _buildDetailItem('Vacation End Date', activity.vacationToDate)),
               Expanded(child: _buildDetailItem('Next Delivery Date', activity.customerNextDeliveryDate)),
-              Expanded(child: _buildDetailItem('Added By', activity.agentName)),
+              Expanded(child: _buildDetailItem('Added Agent', activity.agentName)),
               // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
           ),
@@ -3592,9 +3592,9 @@ shape: BoxShape.circle
           children: [
             Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
-            Expanded(child:SizedBox()),
-            Expanded(child:SizedBox()),
-            Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
           ],
         ),
       ],
@@ -3646,9 +3646,9 @@ shape: BoxShape.circle
           children: [
             Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
-            Expanded(child:SizedBox()),
-            Expanded(child:SizedBox()),
-            Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
           ],
         ),
       ],
@@ -3700,9 +3700,9 @@ shape: BoxShape.circle
           children: [
             Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
-            Expanded(child:SizedBox()),
-            Expanded(child:SizedBox()),
-            Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
           ],
         ),
       ],
@@ -3778,9 +3778,9 @@ shape: BoxShape.circle
           children: [
             Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
-            Expanded(child: _buildDetailItemNull('', '')),
-            Expanded(child: _buildDetailItemNull('', '')),
-            Expanded(child: _buildDetailItemNull('', '')),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
           ],
         ),
       ],
@@ -3807,9 +3807,9 @@ shape: BoxShape.circle
           children: [
             Expanded(child: _buildDetailItem('Region', activity.customerRegion)),
             Expanded(child: _buildDetailItem('Route', activity.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', activity.location)),
             Expanded(child: _buildDetailItem('Customer Type', activity.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', activity.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -3817,11 +3817,23 @@ shape: BoxShape.circle
         // Second Row: Mobile Number, Building Name, Floor, Room, Location
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Service Day', activity.deliveryDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', activity.dsrBottles)),
             Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
+          ],
+        ),
+
+        const SizedBox(height: 12),
+
+        Row(
+          children: [
             Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
-            Expanded(child: _buildDetailItem('Location', activity.location)),
+            const Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
           ],
         ),
       ],
@@ -3935,9 +3947,9 @@ shape: BoxShape.circle
           children: [
             Expanded(child: _buildDetailItem('Region', activity.addedByRegion)),
             Expanded(child: _buildDetailItem('Route', activity.addedByRoute)),
+            Expanded(child: _buildDetailItem('Location', activity.addedCustomerBuildingLocation)),
             Expanded(child: _buildDetailItem('Customer Type', activity.addedByCustomerType)),
             Expanded(child: _buildDetailItem('Customer Name', activity.addedByCustomerName)),
-            Expanded(child: _buildDetailItem('Customer ID', activity.addedCustomerID)),
           ],
         ),
         const SizedBox(height: 12),
@@ -3945,22 +3957,20 @@ shape: BoxShape.circle
         // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', activity.addedCustomerID)),
             Expanded(child: _buildDetailItem('Mobile Number', activity.addedCustomerMobileNumber)),
+            Expanded(child: _buildDetailItem('Service Day', activity.deliveryDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', activity.addedCustomerDsr.toString())),
             Expanded(child: _buildDetailItem('Building Name', activity.addedByBuildingName)),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
+        Row(
+          children: [
             Expanded(child: _buildDetailItem('Floor Number', activity.addedCustomerFloorNumber)),
             Expanded(child: _buildDetailItem('Room Number', activity.addedCustomerRoomNumber)),
-            Expanded(child: _buildDetailItem('DSR Bottle', activity.addedCustomerDsr.toString())),
-          ],
-        ),
-        const SizedBox(height: 12),
-
-        // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Location', activity.addedCustomerBuildingLocation)),
-            // Expanded(child: _buildDetailItem('Service Day', activity.added)),
-            const Expanded(child: SizedBox()),
-
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
@@ -3991,9 +4001,9 @@ shape: BoxShape.circle
           children: [
             Expanded(child: _buildDetailItem('Region', activity.customerRegion)),
             Expanded(child: _buildDetailItem('Route', activity.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', activity.location)),
             Expanded(child: _buildDetailItem('Customer Type', activity.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', activity.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -4001,18 +4011,20 @@ shape: BoxShape.circle
         // Second Row: Mobile Number, Building Name, Floor, Room, Location
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Service Day', activity.deliveryDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', activity.dsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
-            Expanded(child: _buildDetailItem('Location', activity.location)),
           ],
         ),
         // Third Row: Mobile Number, Building Name, Floor, Room, Location
+        const SizedBox(height: 12),
+
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Service Date', activity.deliveryDay)),
-            Expanded(child: _buildDetailItem('Dsr Bottle', activity.dsrBottles.toString())),
+            Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
@@ -4044,9 +4056,9 @@ shape: BoxShape.circle
           children: [
             Expanded(child: _buildDetailItem('Region', activity.customerRegion)),
             Expanded(child: _buildDetailItem('Route', activity.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', activity.location.toString())),
             Expanded(child: _buildDetailItem('Customer Type', activity.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', activity.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -4054,11 +4066,11 @@ shape: BoxShape.circle
         // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
+            Expanded(child: _buildDetailItem('Service Day', activity.deliveryDay)),
             Expanded(child: _buildDetailItem('DSR Bottles', activity.dsrBottles.toString())),
+            Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
           ],
         ),
         const SizedBox(height: 12),
@@ -4066,11 +4078,11 @@ shape: BoxShape.circle
         // Third Row: Mobile Number, Building Name, Floor, Room, Location
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Service Day', activity.deliveryDay)),
-            Expanded(child: _buildDetailItem('Location', activity.location.toString())),
-            Expanded(child: SizedBox()),
-            Expanded(child: SizedBox()),
-            Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
 
 
           ],
@@ -4137,34 +4149,6 @@ shape: BoxShape.circle
           const SizedBox(height: 4),
           Text(
             value.isNotEmpty ? value : '-',
-            style: GoogleFonts.poppins(
-              color: isClickable ? const Color(0xff3F9DD1) : black1111,
-              fontWeight: FontWeight.w500,
-              fontSize: 14,
-              decoration: isClickable ? TextDecoration.underline : TextDecoration.none,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-  Widget _buildDetailItemNull(String label, String value, {bool isClickable = false}) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: GoogleFonts.poppins(
-              color:black5454,
-              fontWeight: FontWeight.w400,
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value.isNotEmpty ? value : '',
             style: GoogleFonts.poppins(
               color: isClickable ? const Color(0xff3F9DD1) : black1111,
               fontWeight: FontWeight.w500,

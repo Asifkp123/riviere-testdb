@@ -19,8 +19,8 @@ import '../../../../Admin(web)/widgets/filter_buttons_for_admin.dart';
 import '../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 
 class BranchNewEnquiries extends StatelessWidget {
-  String routeNo,regionID;
-  BranchNewEnquiries({super.key,required this.routeNo,required this.regionID});
+  String routeNo,regionID,regionName;
+  BranchNewEnquiries({super.key,required this.routeNo,required this.regionID,required this.regionName});
 
   List<String> enquiryBy = [
     'Sales Executive',
@@ -236,7 +236,7 @@ class BranchNewEnquiries extends StatelessWidget {
                                             adWebPro.selectedCityRegion,
                                             routeQuery: adWebPro.selectedRoute,
                                             addedByType:
-                                            adWebPro.selectedEnquiryBy,
+                                            adWebPro.selectedEnquiryBy.toString().toLowerCase(),
                                             statusQuery: 'SAVED',
                                             salesExecutive: adWebPro.selectedExecutive,
                                           );
@@ -263,7 +263,7 @@ class BranchNewEnquiries extends StatelessWidget {
                                     builder: (context3, adPro, _) {
                                       return InkWell(
                                         onTap: () {
-                                          adminController.refreshRouteWise(routeNo,regionID);
+                                          adminController.refreshRouteWise(routeNo,regionID,regionName);
                                         },
                                         child: Container(
                                             height: 50,
