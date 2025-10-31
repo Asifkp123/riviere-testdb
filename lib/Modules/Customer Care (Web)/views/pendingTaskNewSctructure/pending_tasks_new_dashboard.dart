@@ -1861,7 +1861,7 @@ String _getChannelIcon(String channel) {
   switch (channel.toLowerCase()) {
     case 'call':
       return 'assets/call_icon_customer_care.png';
-    case 'whatsApp':
+    case 'whatsapp':
       return 'assets/icons/wati.png';
     case 'mail':
       return 'assets/icons/mail.png';
