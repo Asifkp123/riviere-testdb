@@ -3592,9 +3592,9 @@ shape: BoxShape.circle
           children: [
             Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
-            Expanded(child: _buildDetailItemNull('', '')),
-            Expanded(child: _buildDetailItemNull('', '')),
-            Expanded(child: _buildDetailItemNull('', '')),
+            Expanded(child:SizedBox()),
+            Expanded(child:SizedBox()),
+            Expanded(child:SizedBox()),
           ],
         ),
       ],
@@ -3646,9 +3646,9 @@ shape: BoxShape.circle
           children: [
             Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
-            Expanded(child: _buildDetailItemNull('', '')),
-            Expanded(child: _buildDetailItemNull('', '')),
-            Expanded(child: _buildDetailItemNull('', '')),
+            Expanded(child:SizedBox()),
+            Expanded(child:SizedBox()),
+            Expanded(child:SizedBox()),
           ],
         ),
       ],
@@ -3687,23 +3687,22 @@ shape: BoxShape.circle
           children: [
             Expanded(child: _buildDetailItem('Customer ID', activity.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Current Building', activity.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Current Floor', activity.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Current Room', activity.customerRoomNo)),
+            Expanded(child: _buildDetailItem('Service Day', activity.deliveryDay)),
             Expanded(child: _buildDetailItem('DSR Bottles', activity.dsrBottles.toString())),
+            Expanded(child: _buildDetailItem('Building Name', activity.customerBuildingName)),
           ],
         ),
 
         const SizedBox(height: 12),
 
-        // Third Row: Mobile Number, Current Building, Current Floor, Current Room, DSR Bottles
+        // Third Row:
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Mobile Number', activity.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Current Building', activity.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Current Floor', activity.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Current Room', activity.customerRoomNo)),
-            Expanded(child: _buildDetailItem('DSR Bottles', activity.dsrBottles.toString())),
+            Expanded(child: _buildDetailItem('Floor Number', activity.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', activity.customerRoomNo)),
+            Expanded(child:SizedBox()),
+            Expanded(child:SizedBox()),
+            Expanded(child:SizedBox()),
           ],
         ),
       ],
