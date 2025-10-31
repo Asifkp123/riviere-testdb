@@ -52,7 +52,7 @@ class RouteSelector extends StatelessWidget {
                 color: grey9B9B,),
               controller: routeValue.routeController,
               onOptionSelected: (String selection) async {
-                routeValue.setRoute(selection,);
+                routeValue.setRoute(selection,routeValue.routeID);
                 routeValue.setRouteSelection(selection);
 
                 print("Selected route: $selection");

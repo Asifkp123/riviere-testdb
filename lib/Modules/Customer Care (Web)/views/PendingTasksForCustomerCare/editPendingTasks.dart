@@ -261,7 +261,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                             ),
                           ),
                           Consumer<CustomerCareWebMainProvider>(
-                              builder: (context, routeValue, child) {
+                              builder: (context3434, routeValue, child) {
                             print("2222222222222222222222222222");
 
                             print(routeValue.availableRoutes.length.toString() +
@@ -278,8 +278,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                     focusNode: _customerFormData.routeFocus,
                                     onOptionSelected:
                                         (RouteModel selection) async {
-                                      routeValue.setRoute(selection.routeNo,
-                                         );
+                                      routeValue.setRoute(selection.routeNo,selection.routeId);
                                       routeValue
                                           .setRouteSelection(selection.routeNo);
                                       routeValue.getLocationByRoutesCC(
@@ -1513,8 +1512,51 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
           keyboardType: TextInputType.phone,
         ),
 
-        // Route Selection
-        _buildRouteSelection(log),
+        const SizedBox(height: 16),
+        Text(
+          "Route",
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF545454),
+          ),
+        ),
+        Consumer<CustomerCareWebMainProvider>(
+            builder: (context3434, routeValue, child) {
+              print("2222222222222222222222222222");
+
+              print(routeValue.availableRoutes.length.toString() +
+                  "routeValue.availableRoutes.length");
+              return routeValue.routesLoading
+                  ? CircularProgressIndicator()
+                  : KeyboardAutocompleteTextFieldNewForRoute(
+                hint: 'Select Route',
+                nextFocusNode:
+                _customerFormData.locationFocus,
+                options: routeValue
+                    .availableRoutes, // Use provider's availableRoutes
+                controller: routeValue.routeController,
+                focusNode: _customerFormData.routeFocus,
+                onOptionSelected:
+                    (RouteModel selection) async {
+                  routeValue.setRoute(selection.routeNo,selection.routeId);
+                  routeValue
+                      .setRouteSelection(selection.routeNo);
+                  routeValue.getLocationByRoutesCC(
+                      context, selection.routeNo);
+                  print(
+                      "Selected routeeeeeeeeee: ${selection.routeNo}");
+
+                  // try {
+                  //
+                  //   // await routeValue.getRoutesByRegionCCForRoute(context, selection.routeName);
+                  //
+                  // } catch (e) {
+                  //   print("Error fetching locations: $e");
+                  // }
+                },
+              );
+            }),
       ],
     );
   }
@@ -1812,7 +1854,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
               options: availableRoutes,
               controller: routeValue.routeController,
               onOptionSelected: (String selection) async {
-                routeValue.setRoute(selection, );
+                routeValue.setRoute(selection,'' );
                 routeValue.setRouteSelection(selection);
                 print("Selected route: $selection");
 
