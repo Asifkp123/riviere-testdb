@@ -19885,6 +19885,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //       print("âŒ Error fetching data: $e");
 //     }
 //   }
+  String _formattedDeliveryDate  = '';
+
+  String get formattedDeliveryDate => _formattedDeliveryDate;
+
+
+
+  void loadDeliveryDate(dynamic value) {
+    if (value == null) return;
+
+    if (value is Timestamp) {
+      _selectedDeliveryDate = value.toDate();
+    } else if (value is String && value.isNotEmpty) {
+      _selectedDeliveryDate = DateFormat('dd-MM-yyyy').parse(value);
+    }
+
+    _formattedDeliveryDate =
+        DateFormat('dd-MM-yyyy').format(_selectedDeliveryDate!);
+    notifyListeners();
+  }
 
   Future<void> fetchDataForEdit(BuildContext context, String documentId) async {
     print("Fetching data for edit: $documentId");
@@ -19976,7 +19995,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // if (data["ASSIGNED_STAFF_ID"] != null) {
       //   selectedAgents = List<String>.from(data["ASSIGNED_STAFF_ID"]);
       // }
-      provider.updateCustomerType(data["CUSTOMER_CATEGORY"] ?? "Normal");
+      // if (data["ASSIGNED_STAFF_ID"] != null && data["ASSIGNED_STAFF_NAME"] != null) {
+      //   selectedAgents = List.generate(
+      //     data["ASSIGNED_STAFF_ID"].length,
+      //         (i) => Callbackmodel(
+      //       agentID: data["ASSIGNED_STAFF_ID"][i] ?? '',
+      //       agentName: data["ASSIGNED_STAFF_NAME"][i] ?? '',
+      //     ),
+      //   );
+      // }
+      updateCustomerType(data["CUSTOMER_CATEGORY"] ?? "Normal");
 
 
       if (data["ROUTE_NUMBER"] is String) provider.setRouteSelection(data["ROUTE_NUMBER"]);
