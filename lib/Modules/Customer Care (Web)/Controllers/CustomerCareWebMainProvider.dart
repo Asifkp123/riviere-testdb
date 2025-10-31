@@ -1274,9 +1274,9 @@ print("selectedCategory");
     notifyListeners();
   }
 
-  void setRoute(String route) {
+  void setRoute(String route,routeId) {
     _routeNo = route;
-    _routeID = _routeID.isEmpty ? generateRouteId(route) : _routeID; // keep old if exists
+    _routeID =routeId; // keep old if exists
     routeController.text = route;
 
     print("🟢 Route Set: $_routeNo ($_routeID)");

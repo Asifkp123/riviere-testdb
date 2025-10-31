@@ -988,7 +988,7 @@ class _AddNewCustomerScreenAdminState extends State<AddNewCustomerScreenAdmin> {
                                       focusNode: _customerFormData.routeFocus,
                                       onOptionSelected:
                                           (RouteModel selection) async {
-                                        routeValue.setRoute(selection.routeNo,
+                                        routeValue.setRoute(selection.routeNo,selection.routeId
                                     );
                                         routeValue.setRouteSelection(
                                             selection.routeNo);

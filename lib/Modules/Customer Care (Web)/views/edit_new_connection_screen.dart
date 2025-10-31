@@ -1033,7 +1033,7 @@ class _EditNewConnectionScreenState extends State<EditNewConnectionScreen> {
                                         focusNode: _customerFormData.routeFocus,
                                         onOptionSelected:
                                             (RouteModel selection) async {
-                                          routeValue.setRoute(selection.routeNo,
+                                          routeValue.setRoute(selection.routeNo,selection.routeId
                                           );
                                           routeValue.setRouteSelection(selection.routeNo);
                                           await routeValue
