@@ -2666,6 +2666,7 @@ class AdminProviderTwo with ChangeNotifier {
   bool loaderBool=false;
   List<DocumentSnapshot> pageSnapshots = [];
   List<ProductClass> allProducts = [];
+
   Future<void> getAllProductsForCurrentReport() async {
     try {
       allProducts.clear();
@@ -2753,8 +2754,8 @@ class AdminProviderTwo with ChangeNotifier {
       query = query.where('REGION_ID', isEqualTo: filterRegionId);
     }
 
-    query = query.orderBy('ADDED_DATE', descending: true);
-        // .limit(5);
+    query = query.orderBy('ADDED_DATE', descending: true)
+        .limit(5);
 
         // .orderBy('ADDED_DATE', descending: true)
         // .limit(5);
@@ -2773,8 +2774,8 @@ class AdminProviderTwo with ChangeNotifier {
       inventoryQuery = inventoryQuery.where('REGION_ID', isEqualTo: filterRegionId);
     }
 
-    inventoryQuery = inventoryQuery.orderBy('ADDED_DATE', descending: true);
-        // .limit(5);
+    inventoryQuery = inventoryQuery.orderBy('ADDED_DATE', descending: true)
+        .limit(5);
         // .orderBy('ADDED_DATE', descending: true)
         // .limit(5);
 
@@ -3919,6 +3920,7 @@ class AdminProviderTwo with ChangeNotifier {
       }
 
       String transferTo = data['TRANSFER_TO'] ?? '';
+      String regionName = data['REGION_NAME'] ?? '';
       final timeFormatter = DateFormat('hh:mm a');
       String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
       String formattedTime = timeFormatter.format(addedDate);
@@ -3935,12 +3937,16 @@ class AdminProviderTwo with ChangeNotifier {
             wareHouseRow.add([
               formattedDate,
               formattedTime,
+              // transferTo,
+              regionName,
               transferTo,
               "Filled 5 Gallon Bottle",
+
               loadedFiveGallonBottle.toString(),
               '0',
               '0',
-              docIndex.toString()
+              docIndex.toString(),
+
             ]);
           }
         }
@@ -3950,12 +3956,16 @@ class AdminProviderTwo with ChangeNotifier {
             wareHouseRow.add([
               formattedDate,
               formattedTime,
+              // transferTo,
+              regionName,
               transferTo,
               "Empty 5 Gallon Bottle",
+
               emptyFiveGallonBottle.toString(),
               '0',
               '0',
-              docIndex.toString()
+              docIndex.toString(),
+
             ]);
           }
         }
@@ -3978,12 +3988,17 @@ class AdminProviderTwo with ChangeNotifier {
             wareHouseRow.add([
               formattedDate,
               formattedTime,
+              // transferTo,
+              regionName,
               transferTo,
               productName,
+
               transferType == 'LOADED' ? quantity.toString() : '0',
               transferType == 'UNLOADED' ? quantity.toString() : '0',
+
               "0",
-              docIndex.toString() // SL number added
+              docIndex.toString(),
+             // SL number added
             ]);
           }
         }
@@ -4174,7 +4189,10 @@ class AdminProviderTwo with ChangeNotifier {
 
 
       for (var doc in docs) {
+        docIndex++;
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+
         DateTime addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
 
         // Date filter
@@ -4191,7 +4209,7 @@ class AdminProviderTwo with ChangeNotifier {
           continue;
         }
 
-        docIndex++;
+        // docIndex++;
 
 
         String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
@@ -4211,6 +4229,8 @@ class AdminProviderTwo with ChangeNotifier {
         int filled = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         int empty = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
         String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
+        String transferToRouteNo = data['TRANSFER_TO_ROUTE_NUMBER'] ?? '';
+        String addedByType = data['ADDED_BY_TYPE'] ?? '';
         String transferStatus = data['TRANSFER_STATUS'] ?? 'Pending';
         bool isFiveGallon = false;
 
@@ -4236,12 +4256,16 @@ class AdminProviderTwo with ChangeNotifier {
                     rows.add([
                       formattedDate,
                       formattedTime,
-                      routeNumber,
+                      // routeNumber,
+                      transferType == 'LOADED' ?addedByType:transferToRouteNo,
+                      transferType == 'LOADED' ?transferToRouteNo:addedByType,
                       product.productName,
+
                       transferType == 'LOADED' ? filled.toString() : '0',
                       transferType == 'UNLOADED' ? filled.toString() : '0',
                       "0",
-                      docIndex.toString()
+                      docIndex.toString(),
+
                     ]);
                   }
                 }
@@ -4251,12 +4275,16 @@ class AdminProviderTwo with ChangeNotifier {
                     rows.add([
                       formattedDate,
                       formattedTime,
-                      routeNumber,
+                      // routeNumber,
+                      transferType == 'LOADED' ?addedByType:transferToRouteNo,
+                      transferType == 'LOADED' ?transferToRouteNo:addedByType,
                       product.productName,
+
                       transferType == 'LOADED' ? empty.toString() : '0',
                       transferType == 'UNLOADED' ? empty.toString() : '0',
                       "0",
-                      docIndex.toString()
+                      docIndex.toString(),
+
                     ]);
                   }
                 }
@@ -4279,12 +4307,16 @@ class AdminProviderTwo with ChangeNotifier {
                   rows.add([
                     formattedDate,
                     formattedTime,
-                    routeNumber,
+                    // routeNumber,
+                    transferType == 'LOADED' ?addedByType:transferToRouteNo,
+                    transferType == 'LOADED' ?transferToRouteNo:addedByType,
                     product['productName'] ?? 'Unknown Product',
+
                     productTransferType == 'LOADED' ? quantity.toString() : '0',
                     productTransferType == 'UNLOADED' ? quantity.toString() : '0',
                     "0",
-                    docIndex.toString()
+                    docIndex.toString(),
+
                   ]);
                 }
               }
@@ -4297,12 +4329,16 @@ class AdminProviderTwo with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
-              routeNumber,
+              // routeNumber,
+              transferType == 'LOADED' ?addedByType:transferToRouteNo,
+              transferType == 'LOADED' ?transferToRouteNo:addedByType,
               "Filled 5 Gallon Bottle",
+
               transferType == 'LOADED' ? filled.toString() : '0',
               transferType == 'UNLOADED' ? filled.toString() : '0',
               "0",
-              docIndex.toString()
+              docIndex.toString(),
+
             ]);
           }
 
@@ -4311,12 +4347,16 @@ class AdminProviderTwo with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
-              routeNumber,
+              // routeNumber,
+              transferType == 'LOADED' ?addedByType:transferToRouteNo,
+              transferType == 'LOADED' ?transferToRouteNo:addedByType,
               "Empty 5 Gallon Bottle",
+
               transferType == 'LOADED' ? empty.toString() : '0',
               transferType == 'UNLOADED' ? empty.toString() : '0',
               "0",
-              docIndex.toString()
+              docIndex.toString(),
+
             ]);
           }
 
@@ -4331,12 +4371,16 @@ class AdminProviderTwo with ChangeNotifier {
               rows.add([
                 formattedDate,
                 formattedTime,
-                routeNumber,
+                // routeNumber,
+                transferType == 'LOADED' ?addedByType:transferToRouteNo,
+                transferType == 'LOADED' ?transferToRouteNo:addedByType,
                 product['productName'] ?? 'Unknown Product',
+
                 productTransferType == 'LOADED' ? quantity.toString() : '0',
                 productTransferType == 'UNLOADED' ? quantity.toString() : '0',
                 "0",
-                docIndex.toString()
+                docIndex.toString(),
+
               ]);
             }
           }
@@ -4554,30 +4598,40 @@ class AdminProviderTwo with ChangeNotifier {
         int filled = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         int empty = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
         String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
+        String transferTo = data['TRANSFER_TO'] ?? '';
+        String regionName = data['REGION_NAME'] ?? '';
 
         // Handle 5-gallon bottles
         if (filled > 0) {
           rows.add([
             formattedDate,
             formattedTime,
-            executiveName,
+            // executiveName,
+            transferType == 'LOADED' ?executiveName:transferTo,
+            transferType == 'LOADED' ?transferTo:executiveName,
             "Filled 5 Gallon Bottle",
+
             transferType == 'LOADED' ? filled.toString() : '0',
             transferType == 'UNLOADED' ? filled.toString() : '0',
             "0",
-            docIndex.toString()
+            docIndex.toString(),
+
           ]);
         }
         if (empty > 0) {
           rows.add([
             formattedDate,
             formattedTime,
-            executiveName,
+            // executiveName,
+            transferType == 'LOADED' ?executiveName:transferTo,
+            transferType == 'LOADED' ?transferTo:executiveName,
             "Empty 5 Gallon Bottle",
+
             transferType == 'LOADED' ? empty.toString() : '0',
             transferType == 'UNLOADED' ? empty.toString() : '0',
             "0",
-            docIndex.toString()
+            docIndex.toString(),
+
           ]);
         }
 
@@ -4590,12 +4644,16 @@ class AdminProviderTwo with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
-              executiveName,
+              // executiveName,
+              transferType == 'LOADED' ?executiveName:transferTo,
+              transferType == 'LOADED' ?transferTo:executiveName,
               product['productName'] ?? 'Unknown Product',
+
               productTransferType == 'LOADED' ? quantity.toString() : '0',
               productTransferType == 'UNLOADED' ? quantity.toString() : '0',
               "0",
-              docIndex.toString()
+              docIndex.toString(),
+
             ]);
           }
         }
@@ -4951,6 +5009,7 @@ class AdminProviderTwo with ChangeNotifier {
 //       print("Set isLoadingInventoryReports = false");
 //     }
 //   }
+
   Future<List<List<String>>> getInventoryInOutReports(
       String status, {
         String? productId,
@@ -4965,11 +5024,8 @@ class AdminProviderTwo with ChangeNotifier {
     try {
       isLoadingInventoryReports = true;
 
-      if (!isNextPage) {
-        inventoryInRows.clear();
-        inventoryOutRows.clear();
-      }
-
+      inventoryInRows.clear();
+      inventoryOutRows.clear();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffRegionId = prefs.getString('staffRegionId');
       String? filterRegionId = regionId ?? selectedRegionId ?? staffRegionId;
@@ -4979,21 +5035,19 @@ class AdminProviderTwo with ChangeNotifier {
       DateTime queryToDate;
 
       if (fromDate != null) {
-        // Set to start of day (00:00:00)
-        queryFromDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        queryFromDate = DateTime(fromDate.year, fromDate.month, fromDate.day);
       } else {
-        queryFromDate = DateTime(day.year, day.month, day.day, 0, 0, 0);
+        queryFromDate = DateTime(day.year, day.month, day.day);
       }
 
       if (toDate != null) {
-        // Set to end of day (23:59:59)
         queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-      } else if (fromDate != null) {
-        // If only fromDate is provided, use end of same day
-        queryToDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 23, 59, 59);
-      } else {
+      } else if (fromDate == null) {
         queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
+      } else {
+        return [];
       }
+
 
       print('Query Date Range: $queryFromDate to $queryToDate');
 
@@ -5020,15 +5074,15 @@ class AdminProviderTwo with ChangeNotifier {
 
       if ((isNextPage || isJump) && lastInventoryReportDoc != null) {
         query = query.startAfterDocument(lastInventoryReportDoc!);
+      } else if (!isNextPage && isJump && pageSnapshotList.length >= 2) {
+        final prevDoc = pageSnapshotList[pageSnapshotList.length - 2];
+        query = query.startAtDocument(prevDoc);
       }
 
       QuerySnapshot querySnapshot = await query.get();
       final docs = querySnapshot.docs;
 
-      print('Found ${docs.length} documents for status: $status');
-
       if (docs.isEmpty) {
-        notifyListeners();
         return [];
       }
 
@@ -5036,47 +5090,75 @@ class AdminProviderTwo with ChangeNotifier {
         lastInventoryReportDoc = docs.last;
         if (isNextPage || (!isNextPage && !isJump)) {
           pageSnapshotList.add(docs.first);
+        } else if (!isNextPage && isJump && pageSnapshotList.length > 1) {
+          pageSnapshotList.removeLast();
         }
       } else {
         hasMoreInventoryReports = false;
+      }
+      if (status == 'Inventory In') {
+        inventoryInRows.clear();
+      } else {
+        inventoryOutRows.clear();
       }
 
       List<List<String>> rows = [];
       int docIndex = 0;
 
-      // Product filter logic
+
       String? selectedProductName;
       String? selectedProductType;
-
-      if (productId != null && productId != 'All') {
+      bool hasAddedRowForDoc = false;
+      if (productId != null) {
         try {
           final product = allProducts.firstWhere(
                 (product) => product.productId == productId,
           );
           selectedProductName = product.productName;
 
-          if (selectedProductName.toLowerCase().contains('empty') &&
-              selectedProductName.toLowerCase().contains('gallon')) {
-            selectedProductType = 'EMPTY_BOTTLE';
-          } else if (selectedProductName.toLowerCase().contains('filled') &&
-              selectedProductName.toLowerCase().contains('gallon')) {
-            selectedProductType = 'FILLED_BOTTLE';
+          if (selectedProductName != null) {
+            if (selectedProductName!.toLowerCase().contains('empty') &&
+                selectedProductName!.toLowerCase().contains('gallon')) {
+              selectedProductType = 'EMPTY_BOTTLE';
+            } else if (selectedProductName!.toLowerCase().contains('filled') &&
+                selectedProductName!.toLowerCase().contains('gallon')) {
+              selectedProductType = 'FILLED_BOTTLE';
+            }
           }
         } catch (e) {
-          print('Product not found: $productId');
           selectedProductName = null;
         }
       }
 
       for (var doc in docs) {
+        docIndex++;
+
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         DateTime documentDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        bool passesDateFilter = true;
+        if (fromDate != null) {
+          DateTime fromDateStart = DateTime(fromDate.year, fromDate.month, fromDate.day);
+          if (documentDate.isBefore(fromDateStart)) {
+            passesDateFilter = false;
+          }
+        }
+        if (toDate != null && passesDateFilter) {
+          DateTime toDateEnd = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+          if (documentDate.isAfter(toDateEnd)) {
+            passesDateFilter = false;
+          }
+        }
 
-        docIndex++;
+        if (!passesDateFilter) {
+          continue;
+        }
+
+
         final timeFormatter = DateFormat('hh:mm a');
         String dateStr = DateFormat('yyyy/MM/dd').format(documentDate);
         String timeStr = timeFormatter.format(documentDate);
         String unitName = data['UNIT_NAME'] ?? '';
+        String regionName = data['REGION_NAME'] ?? '';
         String purchaseFrom = data['PURCHASE_FROM'] ?? '';
         int emptyBottles = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
         int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
@@ -5085,54 +5167,146 @@ class AdminProviderTwo with ChangeNotifier {
         if (unitName == 'Purchase' && purchaseFrom.isNotEmpty) {
           particulars = 'Purchase - ($purchaseFrom)';
         }
+        String? originalProductId = productId;
+        int rowsAddedForThisDoc = 0;
 
-        // Add empty bottles
+        if (status == 'Inventory In') {
         if (emptyBottles > 0) {
           if (selectedProductName == null || selectedProductType == 'EMPTY_BOTTLE') {
             rows.add([
-              dateStr, timeStr, particulars,
+              dateStr, timeStr,
+              // particulars,
+
+              unitName,
+              regionName,
               'Empty 5 Gallon Bottle',
+
               emptyBottles.toString(), '0',
-              docIndex.toString()
+              docIndex.toString(),
+
             ]);
+            hasAddedRowForDoc = true;
+
+          }
+        }
+        }else if (status == 'Inventory Out' || status == 'OUT'){
+          if (emptyBottles > 0) {
+            if (selectedProductName == null || selectedProductType == 'EMPTY_BOTTLE') {
+              rows.add([
+                dateStr, timeStr,
+                // particulars,
+
+                regionName,
+                unitName,
+                'Empty 5 Gallon Bottle',
+
+                emptyBottles.toString(), '0',
+                docIndex.toString(),
+
+
+              ]);
+              hasAddedRowForDoc = true;
+
+            }
           }
         }
 
         // Add filled bottles
-        if (filledBottles > 0) {
+        if (status == 'Inventory In') {
+
+          if (filledBottles > 0) {
           if (selectedProductName == null || selectedProductType == 'FILLED_BOTTLE') {
             rows.add([
-              dateStr, timeStr, particulars,
+              dateStr, timeStr,
+              // particulars,
+
+              unitName,
+              regionName,
               'Filled 5 Gallon Bottle',
+
               filledBottles.toString(), '0',
-              docIndex.toString()
+              docIndex.toString(),
+
             ]);
+            hasAddedRowForDoc = true;
+
+
+          }
+        }}else if (status == 'Inventory Out' || status == 'OUT'){
+          if (filledBottles > 0) {
+            if (selectedProductName == null || selectedProductType == 'FILLED_BOTTLE') {
+              rows.add([
+                dateStr, timeStr,
+                // particulars,
+                regionName,
+                unitName,
+                'Filled 5 Gallon Bottle',
+
+                filledBottles.toString(), '0',
+                docIndex.toString(),
+              ]);
+              hasAddedRowForDoc = true;
+
+            }
           }
         }
 
         // Add other products
-        if (data['OTHER_PRODUCTS'] != null) {
+        if (status == 'Inventory In') {
+
+          if (data['OTHER_PRODUCTS'] != null) {
           List<dynamic> products = data['OTHER_PRODUCTS'];
           for (var product in products) {
             String currentProductId = product['productId'] ?? '';
             if (productId == null || productId == 'All' || productId == currentProductId) {
               String productName = product['productName'] ?? 'Unknown Product';
               rows.add([
-                dateStr, timeStr, particulars, productName,
+                dateStr, timeStr,
+                // particulars,
+                regionName,
+                unitName,
+                productName,
+
                 (product['quantity'] ?? 0).toString(), '0',
-                docIndex.toString()
+                docIndex.toString(),
+
               ]);
+              rowsAddedForThisDoc++;
+
             }
           }
+        }}else if (status == 'Inventory Out' || status == 'OUT'){
+          if (data['OTHER_PRODUCTS'] != null) {
+            List<dynamic> products = data['OTHER_PRODUCTS'];
+            for (var product in products) {
+              String currentProductId = product['productId'] ?? '';
+              if (productId == null || productId == 'All' || productId == currentProductId) {
+                String productName = product['productName'] ?? 'Unknown Product';
+                rows.add([
+                  dateStr, timeStr,
+                  // particulars,]
+                  unitName,
+                  regionName,
+                  productName,
+
+                  (product['quantity'] ?? 0).toString(), '0',
+                  docIndex.toString(),
+
+
+                ]);
+                rowsAddedForThisDoc++;
+
+              }
+            }
+          }
+
         }
       }
-
       if (status == 'Inventory In') {
         inventoryInRows.addAll(rows);
       } else if (status == 'Inventory Out' || status == 'OUT') {
         inventoryOutRows.addAll(rows);
       }
-
       print('Total rows added: ${rows.length}');
       notifyListeners();
       return rows;
@@ -5257,7 +5431,15 @@ class AdminProviderTwo with ChangeNotifier {
           backgroundColorHex: "#3F9DE0",
           fontColorHex: "#FFFFFF",
         );
-        sheet.setColAutoFit(i);
+        // sheet.setColAutoFit(i);
+        sheet.setColWidth(0, 6);   // SL
+        sheet.setColWidth(1, 15);  // Date
+        sheet.setColWidth(2, 12);  // Time
+        sheet.setColWidth(3, 25);  // Particulars
+        sheet.setColWidth(4, 20);  // Product
+        sheet.setColWidth(5, 10);  // Qty
+        sheet.setColWidth(6, 20);  // From
+        sheet.setColWidth(7, 20);
       }
 
       currentRow++;
