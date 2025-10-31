@@ -12,6 +12,7 @@ import '../Widgets/showDialogs/returnProduct_showDialog.dart';
 import '../modalClass/activityModel.dart';
 import '../views/PendingTasksForCustomerCare/editPendingTasks.dart';
 import '../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
+import '../views/edit_new_connection_screen.dart';
 import 'CustomerCareWebMainProvider.dart';
 
 import 'dart:typed_data';
@@ -1167,9 +1168,9 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   // New Connection edit flow - using CustomerFormScreen
-  void _handleNewConnectionEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
+  Future<void> _handleNewConnectionEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
     // Fetch data for editing the new connection
-    provider.fetchDataForEdit(context, activity.customerId);
+  await  provider.fetchDataForEdit(context, activity.customerId);
 provider.getCoupenProducts(activity.customerRegion);
     // Print debug information
     print(activity.id + "trestttttttttt");
@@ -1179,11 +1180,12 @@ provider.getCoupenProducts(activity.customerRegion);
     provider.fetchBottlePriceCalculation(provider.bottlePriceController.text);
 
     // Navigate to CustomerFormScreen for new connection editing
+ // callNext(EditNewConnectionScreen(), context);
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => CustomerFormScreen(
-          id: activity.id,
+          id: activity.customerId,
           from: "New Connection",
           isEditing: true,
           existingMobileNumbers: provider.fetchedMobileNumbers,
