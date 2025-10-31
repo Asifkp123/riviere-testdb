@@ -294,6 +294,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       String regionID = prefs.getString('regionId') ?? '';
       Query baseQuery;
       if(from=='ROUTE'){
+        print(' FOJROFJRFR ');
         baseQuery = db
             .collection('CUSTOMERS')
             .where('REGION_ID', isEqualTo: regionID)
@@ -308,8 +309,9 @@ class BranchManagerSalesProvider extends ChangeNotifier{
 
 
       // ✅ Apply route filter if selected
+
       if (selectedActivityRoutee != null &&
-          selectedActivityRoutee!.isNotEmpty) {
+          selectedActivityRoutee!.isNotEmpty&&from!='ROUTE') {
         baseQuery = baseQuery.where(
             'ROUTE_NUMBER', isEqualTo: selectedActivityRoutee);
         print("🛣 Filtering by route: ${selectedActivityRoutee}");

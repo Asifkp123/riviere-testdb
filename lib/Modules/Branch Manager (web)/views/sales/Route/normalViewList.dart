@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
@@ -42,6 +43,7 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue ,String r
             onTap: () async {
               SharedPreferences prefs = await SharedPreferences.getInstance();
               String regionID = prefs.getString('regionId') ?? '';
+              String regionName = prefs.getString('region') ?? '';
               DateTime day = DateTime.now();
               DateTime firstDate = DateTime(day.year, day.month, day.day);
               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -55,6 +57,8 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue ,String r
                 regionID,
                 route.routeNo,
               );
+              final today = DateFormat('EEEE').format(day);
+              managerProvider.getBuildingsAndFloorsByRoute(route.routeNo,today);
               adminProvider.getBuildingDetailsRoutes(route.routeNo);
               bmSalesProvider.setBranchRoute(route.routeNo);
               bmSalesProvider.getDashBoardCount(route.routeNo);

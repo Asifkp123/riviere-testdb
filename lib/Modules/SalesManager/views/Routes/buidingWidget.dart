@@ -22,8 +22,9 @@ class BuildingWithFloorsCardList extends StatelessWidget {
   String addedByPhone;
   String region;
   String regionId;
+  String fromWhere;
   BuildingWithFloorsCardList({Key? key,required this.addedById,required this.addedByName,
-    required this.addedByPhone,required this.region,required this.regionId,}) : super(key: key,);
+    required this.addedByPhone,required this.region,required this.regionId,required this.fromWhere,}) : super(key: key,);
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +35,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
         // if (provider.isBuildingLoad) {
         //   return Image.asset('assets/loading.gif', scale: 4.5,);
         // }
-        print( provider.buildingNames.length.toString()+' JKRRKFRF ');
+        print( provider.buildingNames.length.toString()+' JKRRKFRF '+region);
         return ListView.builder(
           cacheExtent: 500,
           shrinkWrap: true,
@@ -43,6 +44,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
           itemBuilder: (context, index) {
             final building = provider.buildingNames[index];
             return BuildingTile(
+              fromLogin: fromWhere,
               fromWhere: "BUILDINGS",
               building: building,
               provider: provider,
@@ -67,6 +69,7 @@ class BuildingTile extends StatelessWidget {
   String region;
   String buildingId;
   String regionId;
+  String fromLogin;
 
   BuildingTile({
     super.key,
@@ -79,6 +82,7 @@ class BuildingTile extends StatelessWidget {
     required this.region,
     required this.buildingId,
     required this.regionId,
+    required this.fromLogin,
   });
 
   @override
@@ -162,28 +166,30 @@ class BuildingTile extends StatelessWidget {
                                 ),
                                 Row(
                                   children: [
-                                    IconTextButton_Widget(
-                                      backgroundColor: whiteFFFF,
-                                      borderRadius: 10,
-                                      fontSize: 12,
-                                      height: 31,
-                                      width: 130,
-                                      scale: 4,
-                                      iconColor: blue3F9D,
-                                      labelColor: blue3F9D,
-                                      image: "assets/icons/shareDeliverIcon (2).png",
-                                      label: 'Change Day or Route ',
-                                      onPressed: () {
-                                        print("rrrrrrrrrrrrrrrrrr : $regionId");
-                                        value.clearChangeRoute();
-                                        value.getRouteNumbersForChange(regionId);
-                                        showDialog(
-                                          context: context,
-                                          builder: (BuildContext context) {
-                                            return  RouteDayDialog(regionName: region,buildingId: buildingId,regionId: regionId,);
-                                          },
-                                        );
-                                      },
+                                    Visibility(visible: fromLogin!='BRANCH_MANAGER',
+                                      child: IconTextButton_Widget(
+                                        backgroundColor: whiteFFFF,
+                                        borderRadius: 10,
+                                        fontSize: 12,
+                                        height: 31,
+                                        width: 130,
+                                        scale: 4,
+                                        iconColor: blue3F9D,
+                                        labelColor: blue3F9D,
+                                        image: "assets/icons/shareDeliverIcon (2).png",
+                                        label: 'Change Day or Route ',
+                                        onPressed: () {
+                                          print("rrrrrrrrrrrrrrrrrr : $regionId");
+                                          value.clearChangeRoute();
+                                          value.getRouteNumbersForChange(regionId);
+                                          showDialog(
+                                            context: context,
+                                            builder: (BuildContext context) {
+                                              return  RouteDayDialog(regionName: region,buildingId: buildingId,regionId: regionId,);
+                                            },
+                                          );
+                                        },
+                                      ),
                                     ),
                                     const SizedBox(width: 5),
                                     Container(

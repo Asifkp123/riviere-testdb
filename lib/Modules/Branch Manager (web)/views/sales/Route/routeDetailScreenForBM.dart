@@ -31,6 +31,7 @@ import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../../../SalesManager/modalClass/deliveryOrdelModel.dart';
+import '../../../../SalesManager/views/Routes/buidingWidget.dart';
 import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 import '../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../Salesman/controllers/serviceAgreementController.dart';
@@ -1534,38 +1535,8 @@ class RouteDetailScreenForBM extends StatelessWidget {
                   }
               ),
               sizedBoxHT18,
-              Consumer<AdminProvider>(
-                  builder: (context,provider,child) {
-                    if (provider.buildingDetailsList.isEmpty) {
-                      return const Center(child: Text("No buildings found"));
-                    }
-                    return ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount:provider.buildingDetailsList.length,
-                      itemBuilder: (context, i) {
-                        final building = provider.buildingDetailsList[i];
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 20.0),
-                          child: PendingDetailsCardWidget(
-                            showFloorToggleButton: true,
-                            showDeliveryButton: false,
-                            bottleCount: provider
-                                .getTotalDSRBottlesForBuilding(building.buildingId ?? '')
-                                .toString(),
-                            locationName: building.buildingName ?? 'Unknown Building',
-                            shareToDriveButtonName: 'Change Route',
-                            addedByPhone: '',
-                            addedById:'',
-                            addedByName: '',
-                            buildingId: building.buildingId,
-                            // building: , // Fixed: Pass the actual building object
-                          ),
-                        );
-                      },
-                    );
-                  }
-              ),
+              BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',
+                region: region.toString(),regionId: regionId.toString(),fromWhere: 'BRANCH_MANAGER',),
               sizedBoxHT18,
             ],
           ),
