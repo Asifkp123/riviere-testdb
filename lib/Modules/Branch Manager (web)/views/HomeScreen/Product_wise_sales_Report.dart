@@ -20,7 +20,8 @@ class ProductWiseSalesReport extends StatelessWidget {
   String regionName;
   String from;
   String routeId;
-  ProductWiseSalesReport({super.key,required this.regionId,required this.regionName,required this.from,required this.routeId});
+  String routeNumber;
+  ProductWiseSalesReport({super.key,required this.regionId,required this.regionName,required this.from,required this.routeId,required this.routeNumber});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -64,7 +65,7 @@ class ProductWiseSalesReport extends StatelessWidget {
                                         DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                         smMainPro.setSalesReportFromDate(selectedDate);
                                         from == "route"?
-                                        smMainPro.fetchProductSalesReportForBMRoute(regionId: regionId, startDate: firstDate, endDate: endDate,regionName: regionName):
+                                        smMainPro.fetchProductSalesReportForBMRoute(regionId: regionId, startDate: firstDate, endDate: endDate,regionName: regionName,routeNumber: routeNumber):
                                         smMainPro.fetchProductSalesReportForSm(regionId: regionId, startDate: firstDate, endDate: endDate,regionName: regionName);
                                       },
                                     );

@@ -1666,10 +1666,12 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 );
                 callNext(BranchNewEnquiries(routeNo: bmSalesPro.routeNoSelected,regionID: regionID,), context);
               }),
-              _buildGridButton("402", "Service Agreement",
+              _buildGridButton(
+                  bmSalesPro.branchRouteHomeDashBordMap['SERVICE AGREEMENTS'].toString()??"",
+                  "Service Agreement",
                   "assets/images/notePad.png", provider.showServiceAgreementScreen),
               _buildGridButton(
-                "78",
+                bmSalesPro.branchRouteHomeDashBordMap["SHORTAGE_OR_EXCESS"].toString()??"",
                 "Missing Adjustment",
                 "assets/images/playlist_add_check.png",
                     () {
@@ -1690,7 +1692,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
               Consumer3<SalesManagerMainProvider,SaleReportScreenProvider,SalesManProvider>(
                   builder: (context33,smMainPro,salesReportPro,salesmanPro,child) {
                   return _buildGridButton(
-                      "1,200 AED",
+                      "${bmSalesPro.branchRouteHomeDashBordMap["TOTAL SALES AMOUNT"] ?? "0"} AED",
                       "Product Sales Report",
                       "assets/icons/Product Sale.png",
                           () async {
@@ -1698,13 +1700,13 @@ class RouteDetailScreenForBM extends StatelessWidget {
                         String regionName = prefs.getString('region') ?? '';
                         print("regionname."+regionName);
                         print("regionId passsed ."+regionId!);
-                        provider.showProductWiseSalesReportScreen(regionId??'',regionName??'',routeId??'',"route");
+                        provider.showProductWiseSalesReportScreen(regionId??'',regionName??'',routeId??'',"route",routeNumber);
                         DateTime day = DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         smMainPro.setSalesReportFromDate(day);
                         smMainPro.setSalesReportToDate(day);
-                        smMainPro.fetchProductSalesReportForBMRoute(regionId: regionId??'', startDate: firstDate, endDate: endDate,regionName: regionName??'');
+                        smMainPro.fetchProductSalesReportForBMRoute(regionId: regionId??'',routeNumber: routeNumber, startDate: firstDate, endDate: endDate,regionName: regionName??'');
                       }
                   );
                 }

@@ -4008,6 +4008,7 @@ resetFocDate(){
   Future<void> fetchProductSalesReportForBMRoute({
     required String regionId,
     required String regionName,
+    required String routeNumber,
     required DateTime startDate,
     required DateTime endDate,
   })
@@ -4015,6 +4016,7 @@ resetFocDate(){
     try {
       print("Starting fetchProductSalesReportForSm...");
       print("Region: $regionName (ID: $regionId)");
+      print("routenumber....: $routeNumber ");
       print("Date Range: ${startDate.toString()} - ${endDate.toString()}");
 
       productReportIsLoadingForSm = true;
@@ -4102,7 +4104,7 @@ resetFocDate(){
       final billSnapshot = await db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DESIGNATION", whereIn:["SALESMAN",'DRIVER'])
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .orderBy("ADDED_BY_DATE", descending: true)
