@@ -20857,6 +20857,9 @@ print("selectedCategory");
       String? type = prefs.getString('Designation');
       final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
+      PendingTaskProviderNew pendingTaskNew =
+      Provider.of<PendingTaskProviderNew>(context, listen: false);
+
       // Get selected job role
       final selectedJobRoll = fetchReturnJobRolesList.firstWhere(
             (role) => role.isJobRollSelected,
@@ -21015,7 +21018,9 @@ print("selectedCategory");
       if (docId != null && docId.isNotEmpty) {
         PendingTasksProvider pendingTaskPro =
         Provider.of<PendingTasksProvider>(context, listen: false);
-        pendingTaskPro.fetchInitalPendingTasks(selectedCategory, context);
+        print(selectedCategory);
+        print("selectedCategory111233");
+        pendingTaskPro.fetchInitalPendingTasks(pendingTaskNew.selectedCategory, context);
       }
 
       markLoadingFun(false);
