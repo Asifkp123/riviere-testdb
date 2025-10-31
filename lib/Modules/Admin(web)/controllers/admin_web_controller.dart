@@ -345,7 +345,7 @@ class AdminWebProvider with ChangeNotifier {
     isFetching = false;
   }
 
-  void refreshRouteWise(String regionID,String routeNo) async {
+  void refreshRouteWise(String regionID,String routeNo,String regionName) async {
     if (isFetching) return; // Prevent re-entry
     isFetching = true;
     selectedEnquiryBy = null;
@@ -357,7 +357,7 @@ class AdminWebProvider with ChangeNotifier {
     executiveList.clear();
     notifyListeners();
 
-    selectedCityRegion=regionID;
+    selectedCityRegion=regionName;
     selectedRoute=routeNo;
     await fetchSavedEnquiriesForRegionAndRoute(routeNo,regionID,
         DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute,
@@ -368,8 +368,8 @@ class AdminWebProvider with ChangeNotifier {
     isFetching = false;
   }
 
-  void setBranchRouteDetails(String regionID,String routeNoSelected){
-    selectedCityRegion=regionID;
+  void setBranchRouteDetails(String regionName,String routeNoSelected){
+    selectedCityRegion=regionName;
     selectedRoute=routeNoSelected;
     notifyListeners();
   }
@@ -1191,6 +1191,8 @@ class AdminWebProvider with ChangeNotifier {
     DateTime? toDate,
     int page = 0,
   }) async {
+
+    print('$statusQuery $regionQuery  $routeQuery $addedByType');
     try {
       final filterableFields = {
         'ENQUIRY_STATUS':
