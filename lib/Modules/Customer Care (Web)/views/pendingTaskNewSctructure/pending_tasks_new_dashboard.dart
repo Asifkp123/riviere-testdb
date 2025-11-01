@@ -86,7 +86,8 @@ class PendingTasksScreen extends StatelessWidget {
                   return Expanded(
                     child: Column(
                       children: [
-                        const SizedBox(
+                        pageValue == 'listing'
+                            ? const SizedBox(
                           height: 60,
                           child: NavigationRowWidget(
                             backgroundColor: Colors.transparent,
@@ -99,7 +100,7 @@ class PendingTasksScreen extends StatelessWidget {
                             brandSpacing: 50,
                             from: "Table",
                           ),
-                        ),
+                        ):const SizedBox(),
                         pageValue == 'listing'
                           ? Expanded(
                               child: Column(
@@ -196,7 +197,7 @@ class LeftSidebar extends StatelessWidget {
                               }
 
                             },
-                              child: Icon(Icons.arrow_back, color: Colors.white, size: 20)),
+                              child: const Icon(Icons.arrow_back, color: Colors.white, size: 20)),
                       ),
                     ),
                     
@@ -696,7 +697,7 @@ class TopHeader extends StatelessWidget {
                                         child: Center(
                                           child: DropdownButtonHideUnderline(
                                             child: DropdownButton2<dynamic>(
-                                              iconStyleData: IconStyleData(
+                                              iconStyleData: const IconStyleData(
                                                 icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
                                               ),
                                               isExpanded: true,
@@ -766,7 +767,7 @@ class TopHeader extends StatelessWidget {
                                         child: Center(
                                           child: DropdownButtonHideUnderline(
                                             child: DropdownButton2<dynamic>(
-                                              iconStyleData: IconStyleData(
+                                              iconStyleData: const IconStyleData(
                                                 icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
                                               ),
                                               isExpanded: true,
@@ -1696,7 +1697,7 @@ class TasksListPanel extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      SizedBox(width:16),
+                                      const SizedBox(width:16),
 
                                       SizedBox(
                                         width: callTypeWidth,
@@ -1709,7 +1710,7 @@ class TasksListPanel extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      SizedBox(width:16),
+                                      const SizedBox(width:16),
                                       Container(alignment: Alignment.centerLeft,
                                         width: channelWidth,
                                         child: Row(mainAxisAlignment: MainAxisAlignment.start,
@@ -1738,7 +1739,7 @@ class TasksListPanel extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                      SizedBox(width:16),
+                                      const SizedBox(width:16),
                                       Container(alignment: Alignment.centerLeft,
                                         width: agentWidth,
                                         child: Row(mainAxisAlignment: MainAxisAlignment.start,
@@ -1761,7 +1762,7 @@ class TasksListPanel extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                      SizedBox(width:16),
+                                      const SizedBox(width:16),
                                       Container(alignment: Alignment.centerLeft,
                                         width: dateWidth,
                                         child: Row(mainAxisAlignment: MainAxisAlignment.start,
@@ -1783,7 +1784,7 @@ class TasksListPanel extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                      SizedBox(width:16),
+                                      const SizedBox(width:16),
                                       Container(alignment: Alignment.centerLeft,
                                         width: timeWidth,
                                         child: Row(mainAxisAlignment: MainAxisAlignment.start,
@@ -1826,7 +1827,7 @@ class TasksListPanel extends StatelessWidget {
                               const SizedBox(width: 12),
 
                               // Edit Button - wrapped to prevent InkWell interference
-                             ( task.phoneOrderDeliveryStatus=="Rescheduled"|| task.phoneOrderDeliveryStatus=="CANCELLED")?SizedBox():   GestureDetector(
+                             ( task.phoneOrderDeliveryStatus=="Rescheduled"|| task.phoneOrderDeliveryStatus=="CANCELLED")?const SizedBox():   GestureDetector(
                                 onTap: () {}, // Empty onTap to prevent parent InkWell from handling
                                 child: taskProvider.buildEditButton(task, context),
                               ),
