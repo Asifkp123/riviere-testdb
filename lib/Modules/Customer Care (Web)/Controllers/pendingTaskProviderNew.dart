@@ -339,13 +339,13 @@ class PendingTaskProviderNew extends ChangeNotifier {
       case 'PHONEORDER':
         return item.phoneOrderDeliveryStatus=="CANCELLED"?Color(0xffFFCC00):Color(0xff0066FF);
       case 'SHIFT_LOCATION':
-        return Colors.green[600]!;
+        return Color(0xff00C6E1);
       case 'OTHERCALL':
         return Colors.grey[600]!;
       case 'NEW CUSTOMER':
         return Colors.blue[600]!;
       case 'PRODUCT RETURN':
-        return Colors.green[600]!;
+        return Color(0xff00DA30);
       case 'SERVICE_REQUEST':
         return Colors.orange[600]!;
       case 'NEW_CONNECTION':

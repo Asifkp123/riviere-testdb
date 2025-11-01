@@ -157,7 +157,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                     val.selectTask(index);
                                   },
                                   child: Container(
-                                    height: 140,
+                                    height: 160,
                                     decoration: BoxDecoration(
                                         color: isSelected ? stockblue : clFFFFFF,
                                         borderRadius: BorderRadius.circular(6),
@@ -169,6 +169,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                     margin: const EdgeInsets.only(bottom: 10,),
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
                                         // Row(
                                         //   crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,10 +213,12 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                   ? task.customerMessage!
                                                   : "No message available",
                                               overflow: TextOverflow.ellipsis,
+                                              maxLines: 2,
                                               style: GoogleFonts.poppins(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w400,
                                                 fontSize: 15,
+
                                               ),
                                             ),
                                         //   ],
@@ -227,30 +230,35 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                               children: [
                                                 Row(
                                                   children: [
-                                                    Row(
-                                                      mainAxisAlignment: MainAxisAlignment
-                                                          .start,
-                                                      children: [
-                                                        Text("#${index+1}",
-                                                          style: GoogleFonts.poppins(
-                                                            color: black5454,
-                                                            fontWeight: FontWeight
-                                                                .w400,
-                                                            fontSize: 12,
+                                                    SizedBox(
+                                                      width:190,
+                                                      child: Row(
+                                                        mainAxisAlignment: MainAxisAlignment
+                                                            .start,
+                                                        children: [
+                                                          Text("#${index+1}",
+                                                            style: GoogleFonts.poppins(
+                                                              color: black5454,
+                                                              fontWeight: FontWeight
+                                                                  .w400,
+                                                              fontSize: 12,
+                                                            ),
                                                           ),
-                                                        ),
-                                                        const SizedBox(width: 30),
-                                                        Text(task.callType,
-                                                          style: GoogleFonts.poppins(
-                                                            color: black5454,
-                                                            fontWeight: FontWeight
-                                                                .w400,
-                                                            fontSize: 12,
+                                                          const SizedBox(width: 30),
+                                                          Center(
+                                                            child: Text(task.callType,
+                                                              style: GoogleFonts.poppins(
+                                                                color: black5454,
+                                                                fontWeight: FontWeight
+                                                                    .w400,
+                                                                fontSize: 12,
+                                                              ),
+                                                            ),
                                                           ),
-                                                        ),
-                                                      ],
+                                                        ],
+                                                      ),
                                                     ),
-                                                    const SizedBox(width: 55),
+                                                    // const SizedBox(width: 55),
                                                    Expanded(
                                                      child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -286,17 +294,24 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                     //     Icons.calendar_month,
                                                     //     color: black5454,
                                                     //     size: 14),
-                                                    SvgPicture.asset('assets/icons/calendarIcon.svg',width: 15,),
-                                                    const SizedBox(width: 4),
-                                                    Text(task.date,
-                                                      style: GoogleFonts.poppins(
-                                                        color: black5454,
-                                                        fontWeight: FontWeight
-                                                            .w400,
-                                                        fontSize: 12,
+                                                    SizedBox(
+                                                      width:190,
+                                                      child: Row(
+                                                        children: [
+                                                          SvgPicture.asset('assets/icons/calendarIcon.svg',width: 15,),
+                                                          const SizedBox(width: 4),
+                                                          Text(task.date,
+                                                            style: GoogleFonts.poppins(
+                                                              color: black5454,
+                                                              fontWeight: FontWeight
+                                                                  .w400,
+                                                              fontSize: 12,
+                                                            ),
+                                                          ),
+                                                        ],
                                                       ),
                                                     ),
-                                                    const SizedBox(width: 65),
+                                                    // const SizedBox(width: 65),
                                                     // const Icon(
                                                     //     Icons.access_time_rounded,
                                                     //     color: black5454, size: 14),
@@ -404,7 +419,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       Consumer<PendingTaskProviderNew>(
                         builder: (context11, val, child) {
                           return Container(
-                            height: screenHeight-6,
+                            height: screenHeight/1.1,
 
                             color: clFFFFFF,
                             padding: const EdgeInsets.only(top: 10, left: 12),
@@ -455,8 +470,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                       _buildCustomerMessageCard(selectedTask,context),
                                       const SizedBox(height: 10),
                                       // Phone Order Details Section
-                                      _buildPhoneOrderDetailsCard(selectedTask,context),
-                                      const SizedBox(height: 16),
+                                      selectedTask.callType !='NEW CUSTOMER'?  _buildPhoneOrderDetailsCard(selectedTask,context):SizedBox(),
+                                      selectedTask.callType !='NEW CUSTOMER'? const SizedBox(height: 16):SizedBox(),
                                       // Customer Details Section
                                       _buildCustomerDetailsCard(selectedTask,context),
                                     ],
@@ -513,10 +528,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               Consumer<PendingTaskProviderNew>(
                 builder: (context, taskProvider, child) {
                   return Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: taskProvider.getColorForCallType(task.callType,task).withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      // borderRadius: BorderRadius.circular(8),
+                      shape: BoxShape.circle
                     ),
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
@@ -525,8 +541,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       ),
                       child: Image.asset(
                         taskProvider.getIconForCallType(task.callType,task),
-                        width: 20,
-                        height: 20,
+                        width: 24,
+                        height: 24,
                         errorBuilder: (context, error, stackTrace) {
                           return Icon(
                             Icons.help_outline,
@@ -556,7 +572,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                               fontSize: 14,
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 5),
                           Text(
                             (task.customerMessage?.isNotEmpty == true) ? task.customerMessage! : "No message available",
                             style: GoogleFonts.poppins(
@@ -569,32 +585,32 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       ),
                     ),
                     const Spacer(),
-                    Expanded(
-                      flex: 1,
-
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Channel',
-                            style: GoogleFonts.poppins(
-                              color:black5454,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            (task.selectedChannel?.isNotEmpty == true) ? task.selectedChannel! : "N/A",
-                            style: GoogleFonts.poppins(
-                              color:black1111,
-                              fontWeight: FontWeight.w500,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    // Expanded(
+                    //   flex: 1,
+                    //
+                    //   child: Column(
+                    //     crossAxisAlignment: CrossAxisAlignment.start,
+                    //     children: [
+                    //       Text(
+                    //         'Channel',
+                    //         style: GoogleFonts.poppins(
+                    //           color:black5454,
+                    //           fontWeight: FontWeight.w400,
+                    //           fontSize: 14,
+                    //         ),
+                    //       ),
+                    //       const SizedBox(height: 8),
+                    //       Text(
+                    //         (task.selectedChannel?.isNotEmpty == true) ? task.selectedChannel! : "N/A",
+                    //         style: GoogleFonts.poppins(
+                    //           color:black1111,
+                    //           fontWeight: FontWeight.w500,
+                    //           fontSize: 14,
+                    //         ),
+                    //       ),
+                    //     ],
+                    //   ),
+                    // ),
                     Consumer4<CustomerCareWebMainProvider,SalesExecutiveProvider,CustomerDetailsProvider,ActivityLogsProvider>(
                       builder: (context, carePro, salesProvider, customerPro, activityLogPro, child) {
                         return
@@ -604,25 +620,33 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
                             handleSearch(context,task.callType =="NEW_CONNECTION"? task.addedCustomerID:task.customerId, carePro, activityLogPro, customerPro, salesProvider);
                           },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                            Image.asset('assets/icons/1Person.png',width: 20,height: 20,
-                              color:const Color(0xff008ED0),
-                            ),
-                              const SizedBox(width: 8),
-                              Text(
-                               "Customer Master",
-
-                                style: GoogleFonts.poppins(
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2.0),
+                                child: Image.asset('assets/icons/1Person.png',width: 14,height: 14,
                                   color:const Color(0xff008ED0),
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 14,
                                 ),
                               ),
-                              const Icon(Icons.arrow_forward_ios_rounded,size: 16,                      color:Color(0xff008ED0),),
-                            ],
+                                const SizedBox(width: 8),
+                                Text(
+                                 "Customer Master",
+
+                                  style: GoogleFonts.poppins(
+                                    color:const Color(0xff008ED0),
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                const Padding(
+                                    padding: EdgeInsets.only(top: 2.0),
+                                    child: Icon(Icons.arrow_forward_ios_rounded,size: 16,color:Color(0xff008ED0),)),
+                              ],
+                            ),
                           ),
                         );
                       }
@@ -664,8 +688,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             title,
             style: GoogleFonts.poppins(
               color:black1111,
-              fontWeight: FontWeight.w400,
-              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              fontSize: 15,
             ),
           ),
           const SizedBox(height: 16),
@@ -721,16 +745,13 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: Color(0xffDBF3FF)
                   ),
-                  width: 181,
+                  width: 151,
                   height: 41,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.image,
-                        color: Color(0xff2C3F9D),
-                      ),
-                      const SizedBox(width: 8),
+                      SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+                      const SizedBox(width: 5),
                       Text(
                         'View Image',
                         style: GoogleFonts.poppins(
@@ -806,16 +827,13 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: Color(0xffDBF3FF)
                   ),
-                  width: 181,
+                  width: 151,
                   height: 41,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.image,
-                        color: Color(0xff2C3F9D),
-                      ),
-                      const SizedBox(width: 8),
+                      SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+                      const SizedBox(width: 5),
                       Text(
                         'View Image',
                         style: GoogleFonts.poppins(
@@ -853,8 +871,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                   ? task.complaintBrief
                   : 'No complaint brief available',
               style: GoogleFonts.poppins(
-                color: black1111,
-                fontWeight: FontWeight.w400,
+                color: cl000000,
+                fontWeight: FontWeight.w500,
                 fontSize: 14,
               ),
             ),
@@ -884,6 +902,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
             // First Row
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: _buildDetailItem('Region', _getSafeString(task.shiftedRegion))),
                 Expanded(child: _buildDetailItem('Route', _getSafeString(task.shiftedRoute))),
@@ -895,7 +914,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             const SizedBox(height: 16),
 
             // Second Row
-            Row(
+            Row(crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: _buildDetailItem('Room Number', _getSafeString(task.shiftedRoomNo))),
                 Expanded(child: _buildDetailItem('Bottles Carried During Shift', _getSafeString(task.dsrShift))),
@@ -907,7 +926,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             const SizedBox(height: 16),
 
             // Third Row
-             Row(
+             Row(crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
                 const Expanded(child: SizedBox()), // Empty space
@@ -977,7 +996,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   }
 
   Widget _buildReturnProductDetailsLayout(ActivityModel task, BuildContext context) {
-    return Row(
+    return Row(crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: Container(
@@ -989,9 +1008,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Products',
@@ -1054,16 +1075,13 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                         borderRadius: BorderRadius.all(Radius.circular(8)),
                         color: Color(0xffDBF3FF)
                     ),
-                    width: 181,
+                    width: 151,
                     height: 41,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
-                          Icons.image,
-                          color: Color(0xff2C3F9D),
-                        ),
-                        const SizedBox(width: 8),
+                        SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+                        const SizedBox(width: 5),
                         Text(
                           'View Image',
                           style: GoogleFonts.poppins(
@@ -1246,7 +1264,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                           const SizedBox(height: 30),
                           _buildDetailItem('Added Agent', _getAgentName(task)),
                         ]
-                    )
+                    ),
+                    const SizedBox(),
                   ]
               )
           ),
@@ -1335,16 +1354,13 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: Color(0xffDBF3FF)
                   ),
-                  width: 181,
+                  width: 151,
                   height: 41,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.image,
-                        color: Color(0xff2C3F9D),
-                      ),
-                      const SizedBox(width: 8),
+                      SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+                      const SizedBox(width: 5),
                       Text(
                         'View Image',
                         style: GoogleFonts.poppins(
@@ -1447,16 +1463,13 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: Color(0xffDBF3FF)
                   ),
-                  width: 181,
+                  width: 151,
                   height: 41,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.image,
-                        color: Color(0xff2C3F9D),
-                      ),
-                      const SizedBox(width: 8),
+                      SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+                      const SizedBox(width: 5),
                       Text(
                         'View Image',
                         style: GoogleFonts.poppins(
@@ -1516,16 +1529,13 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                           borderRadius: BorderRadius.all(Radius.circular(8)),
                           color: Color(0xffDBF3FF)
                       ),
-                      width: 181,
+                      width: 151,
                       height: 41,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.image,
-                            color: Color(0xff2C3F9D),
-                          ),
-                          const SizedBox(width: 8),
+                          SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19),
+                          const SizedBox(width: 5),
                           Text(
                             'View Image',
                             style: GoogleFonts.poppins(
@@ -1621,8 +1631,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               'Customer Details',
               style: GoogleFonts.poppins(
                 color: black1111,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                fontSize: 15,
               ),
             ),
             const SizedBox(height: 16),
@@ -1840,8 +1850,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               'Customer Details',
               style: GoogleFonts.poppins(
                 color: black1111,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                fontSize: 15,
               ),
             ),
             const SizedBox(height: 16),
@@ -2041,8 +2051,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               'Customer Details',
               style: GoogleFonts.poppins(
                 color: black1111,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                fontSize: 15,
               ),
             ),
             const SizedBox(height: 16),
@@ -2124,9 +2134,10 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
   Widget _buildOrderRow(String product, String quantity,) {
     return Container(
-      padding: const EdgeInsets.only(top: 12, bottom : 12, right: 25),
+      padding: const EdgeInsets.only(top: 12, right: 25),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             product,
@@ -2143,7 +2154,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               fontWeight: FontWeight.w500,
               fontSize: 14,
             ),
-            textAlign: TextAlign.center,
+            textAlign: TextAlign.right,
           ),
         ],
       ),
@@ -2456,8 +2467,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2467,9 +2478,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Region', task.customerRegion)),
             Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2477,13 +2488,26 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            Expanded(child: _buildDetailItem('Service Day', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
+            Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
           ],
         ),
+        const SizedBox(height: 12),
+
+        // Third Row
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -2497,8 +2521,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2508,9 +2532,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Region', task.customerRegion)),
             Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2518,13 +2542,27 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Mobile Number, Building Name, Floor, Room, Location
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', task.dsrBottles)),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
-            Expanded(child: _buildDetailItem('Location', task.location)),
           ],
         ),
+
+        const SizedBox(height: 12),
+
+        // Third Row
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -2538,8 +2576,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2547,11 +2585,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // First Row: Current Region, Current Route, Customer Type, Customer Name, Customer ID
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Current Region', task.customerRegion)),
-            Expanded(child: _buildDetailItem('Current Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Region', task.customerRegion)),
+            Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2559,13 +2597,27 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Mobile Number, Current Building, Current Floor, Current Room, DSR Bottles
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Current Building', task.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Current Floor', task.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Current Room', task.customerRoomNo)),
-            Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
+            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', task.dsrBottles.toString())),
+            Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
           ],
         ),
+
+        const SizedBox(height: 12),
+
+        // Third Row
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -2579,8 +2631,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2590,9 +2642,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Region', task.customerRegion)),
             Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2600,13 +2652,28 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Mobile Number, Building Name, Floor, Room, Delivery Day
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', task.dsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
-            Expanded(child: _buildDetailItem('Delivery Day', task.deliveryDay)),
           ],
         ),
+
+        const SizedBox(height: 12),
+
+        // Third Row
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+          ],
+        ),
+
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -2620,8 +2687,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2631,9 +2698,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Region', task.customerRegion)),
             Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2641,13 +2708,26 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Mobile Number, Building Name, Floor, Room, Location
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', task.dsrBottles)),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
-            Expanded(child: _buildDetailItem('Location', task.location)),
           ],
         ),
+
+        const SizedBox(height: 12),
+
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            Expanded(child:SizedBox()),
+            Expanded(child:SizedBox()),
+            Expanded(child:SizedBox()),
+          ],
+        ),
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -2661,8 +2741,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2733,8 +2813,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2774,8 +2854,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2827,8 +2907,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2868,8 +2948,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
