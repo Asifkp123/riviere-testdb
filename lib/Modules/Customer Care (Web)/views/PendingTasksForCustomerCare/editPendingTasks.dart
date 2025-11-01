@@ -315,7 +315,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                 : SizedBox();
                           }),
                           sizedBoxHT10,
-                          Consumer<CustomerCareWebMainProvider>(
+                          log.isCreditCustomer?SizedBox.shrink():  Consumer<CustomerCareWebMainProvider>(
                               builder: (context, tabProvider, child) {
                             return _buildFormField(
                                 controller: log.noOfDispenserController,
@@ -329,8 +329,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                 isNumeric: true,
                                 isRequired: true);
                           }),
-                          sizedBoxHT15,
-                          Row(
+                          log.isCreditCustomer?SizedBox.shrink():    sizedBoxHT15,
+                          log.isCreditCustomer?SizedBox.shrink():   Row(
                             children: [
                               const SizedBox(width: 8),
                               Expanded(

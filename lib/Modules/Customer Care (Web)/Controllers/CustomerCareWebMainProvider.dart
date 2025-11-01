@@ -19910,16 +19910,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> fetchDataForEdit(BuildContext context, String documentId) async {
     print("Fetching data for edit: $documentId");
 
-    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
     final salesProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
 
-    // 🔹 Reset provider lists
-    provider
-      ..fetchedMobileNumbers.clear()
-      ..fetchedWhatsAppNumbers.clear()
-      ..selectedProductsForCC.clear()
-      ..selectedWhatsAppIndexes.clear();
+   fetchedMobileNumbers.clear();
+   fetchedWhatsAppNumbers.clear();
+ selectedProductsForCC.clear();
+    selectedWhatsAppIndexes.clear();
 
     salesProvider.existingAccessoriesList.clear();
 
@@ -19939,64 +19936,91 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // -------------------------------
       // 🔹 Populate Mobile & WhatsApp Numbers
       // -------------------------------
-      provider.fetchedMobileNumbers = List<String>.from(
+      fetchedMobileNumbers = List<String>.from(
         data["CUSTOMER_PHONE_NUMBERS"] ??
             (data["CUSTOMER_PHONE"] != null ? [data["CUSTOMER_PHONE"]] : []),
       );
 
-      provider.fetchedWhatsAppNumbers = List<String>.from(
+      fetchedWhatsAppNumbers = List<String>.from(
         data["CUSTOMER_WHATSAPP_NUMBERS"] ??
             (data["CUSTOMER_WHATSAP"] != null ? [data["CUSTOMER_WHATSAP"]] : []),
       );
 
-      for (int i = 0; i < provider.fetchedMobileNumbers.length; i++) {
-        if (provider.fetchedWhatsAppNumbers.contains(provider.fetchedMobileNumbers[i])) {
-          provider.selectedWhatsAppIndexes.add(i);
+      for (int i = 0; i < fetchedMobileNumbers.length; i++) {
+        if (fetchedWhatsAppNumbers.contains(fetchedMobileNumbers[i])) {
+        selectedWhatsAppIndexes.add(i);
         }
       }
 
-      provider.isSameAsMobileNumber = provider.areAllWhatsAppNumbersInMobileNumbers(
-        provider.fetchedMobileNumbers,
-        provider.fetchedWhatsAppNumbers,
+    isSameAsMobileNumber = areAllWhatsAppNumbersInMobileNumbers(
+        fetchedMobileNumbers,
+       fetchedWhatsAppNumbers,
       );
 
 
-      provider.weeklyConsumptionController.text = data["WEEKLY_CONSUMPTION"]?.toString() ?? "";
-      provider.bottlePriceController.text = (data["CUSTOMER_PRICE"] ?? "").toString();
-
-      provider.customerNameController.text = data["CUSTOMER_NAME"] ?? "";
-      _isDoNotDisturb = data["DND_STATUS"] ?? "";
-      provider.remarkController.text = data["REMARKS"] ?? "";
-      provider.customerBuildingLocation.text = data["BUILDING_LOCATION"] ?? "";
-      provider.streetNameController.text = data["STREET_NAME"] ?? "";
-      provider.mainRoadController.text = data["MAIN_ROAD"] ?? "";
-      provider.landMarkController.text = data["LAND_MARK"] ?? "";
-      provider.buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
-      provider.floorController.text = data["FLOOR"] ?? "";
-      provider.roomController.text = data["ROOM_NUMBER"] ?? "";
-
-      provider.mobileNumberController.text =
-      provider.fetchedMobileNumbers.isNotEmpty ? provider.fetchedMobileNumbers[0] : "";
-      mobPro.mobileController.text =
-      provider.fetchedMobileNumbers.isNotEmpty ? provider.fetchedMobileNumbers[0] : "";
-      provider.whatsAppNumberController.text =
-      provider.fetchedWhatsAppNumbers.isNotEmpty ? provider.fetchedWhatsAppNumbers[0] : "";
-
-      provider.emailController.text = data["EMAIL_ID"] ?? "";
-      provider.customerfocController.text = data["NUMBER_OF_BOTTLES"]?.toString() ?? "";
-      provider.noOfDispenserController.text = data["REQUIRED_BOTTLES"]?.toString() ?? "";
-      provider.currentSupplierController.text = data["CURRENT_SUPPLIER"] ?? "";
-      provider.currentWeeklyConsumptionAmountController.text =
-          data["CURRENT_WEEKLY_CONSUMPTION"]?.toString() ?? "";
-      provider.weeklyConsumptionController.text =
+      weeklyConsumptionController.text =
           data["WEEKLY_CONSUMPTION"]?.toString() ?? "";
-      provider.previousAmountController.text =
-          (data["CURRENT_PRICE"] ?? "0").toString();
+      weeklyConsumptionController.text =
+          data["WEEKLY_CONSUMPTION"]?.toString() ?? "";
+      bottlePriceController.text = (data["CUSTOMER_PRICE"] ?? "").toString();
 
+      customerNameController.text = data["CUSTOMER_NAME"] ?? "";
+      _isDoNotDisturb = data["DND_STATUS"] ?? "";
+      remarkController.text = data["REMARKS"] ?? "";
+      customerBuildingLocation.text = data["BUILDING_LOCATION"] ?? "";
+      streetNameController.text = data["STREET_NAME"] ?? "";
+      mainRoadController.text = data["MAIN_ROAD"] ?? "";
+      landMarkController.text = data["LAND_MARK"] ?? "";
+      buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
+      floorController.text = data["FLOOR"] ?? "";
+      roomController.text = data["ROOM_NUMBER"] ?? "";
+      _selectedDeliveryDay = data["DELIVERY_DAY"] ?? "";
+      landMarkController.text = data["LAND_MARK"] ?? "";
+      currentSupplierController.text = data["CURRENT_SUPPLIER"] ?? "";
+      messageController.text = data["CUSTOMER_MESSAGE"] ?? "";
+      mobileNumberController.text = fetchedMobileNumbers.isNotEmpty ? fetchedMobileNumbers[0] : "";
+      mobPro.mobileController.text = fetchedMobileNumbers.isNotEmpty ? fetchedMobileNumbers[0] : "";
+      whatsAppNumberController.text =
+      fetchedWhatsAppNumbers.isNotEmpty ? fetchedWhatsAppNumbers[0] : "";
+
+      emailController.text = data["EMAIL_ID"] ?? "";
+      customerfocController.text = data["NUMBER_OF_BOTTLES"]?.toString() ?? "";
+      noOfDispenserController.text = data["REQUIRED_BOTTLES"]?.toString() ?? "";
+      currentSupplierController.text = data["CURRENT_SUPPLIER"] ?? "";
+      currentWeeklyConsumptionAmountController.text =
+          data["CURRENT_WEEKLY_CONSUMPTION"]?.toString() ?? "";
+      weeklyConsumptionController.text =
+          data["WEEKLY_CONSUMPTION"]?.toString() ?? "";
+      previousAmountController.text = (data["CURRENT_PRICE"] ?? "0").toString();
+      loadDeliveryDate(data["DELIVARY_DATE"]);
       toggleDND(data["DND_STATUS"] ?? "yes");
       toggleUrgency(data['URGENT_ORDER'] ?? false);
       selectJobRole(data['ASSIGNED_TO'] ?? "Customer Care");
 
+      toggleDND(data["DND_STATUS"] ?? "yes");
+      toggleUrgency(data['URGENT_ORDER'] ?? false);
+      selectJobRole(data['ASSIGNED_TO'] ?? "Customer Care");
+      mainRoadController.text=data["MAIN_ROAD"];
+      _selectedPaymentMethod=data["PAYMENT_METHOD"];
+      String customerCategory = selectedCustomerType ?? "Unknown";
+
+      final bool isCorporate = customerCategory == "Corporate Customer" ||
+          customerCategory == "Corporate" ||
+          customerCategory == "CORPORATE";
+      isCreditCustomer=data["CREDIT_CUSTOMER"];
+
+      if (isCorporate) {
+        authorityNameController.text=data["AUTHORITY_NAME"];
+        authorityNumberController.text=data["AUTHORITY_NUMBER"];
+        designationController.text=data["DESIGNATION"];
+        if (isCreditCustomer) {
+          creditLimitController.text=data["CREDIT_LIMIT"];
+          selectedPaymentMode=data["PAYMENT_MODE"];
+          selectedPaymentTerm=data["PAYMENT_TERM"];
+
+
+        }
+      }
       // if (data["ASSIGNED_STAFF_ID"] != null) {
       //   selectedAgents = List<String>.from(data["ASSIGNED_STAFF_ID"]);
       // }
@@ -20011,7 +20035,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // }
       updateCustomerType(data["CUSTOMER_CATEGORY"] ?? "Normal");
 
-
+      if (data["ROUTE_NUMBER"] is String) {
+        setRouteSelection(data["ROUTE_NUMBER"]);
+      }
       if (data["ROUTE_NUMBER"] is String) _routeNo = data["ROUTE_NUMBER"];
       if (data["ROUTE_ID"] is String) _routeID = data["ROUTE_ID"];
       if (data["LOCATION"] is String) setLocationSelection(data["LOCATION"]);
@@ -20021,40 +20047,41 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       if (data["REGION"] is String) _regionName = data["REGION"];
       if (data["REGION_ID"] is String) _regionId = data["REGION_ID"];
-      print("Region detected: ${provider.regionName}");
-      fetchFiveGallonBottlePrice(provider.regionName);
+
+      print("Region detected: ${regionName}");
+      fetchFiveGallonBottlePrice(regionName);
 
       final bottleMap = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?;
       if (bottleMap != null) {
-        provider._bottleCountNewForm = bottleMap["DEPOSIT"] ?? 0;
-        provider.fiveGallonFacilityController.text = (bottleMap["FACILITY"] ?? 0).toString();
+        _bottleCountNewForm = bottleMap["DEPOSIT"] ?? 0;
+        fiveGallonFacilityController.text =
+            (bottleMap["FACILITY"] ?? 0).toString();
 
-        if (bottleMap["DEPOSIT_PRICE"] != null && provider._bottleCountNewForm != 0) {
-          final depositPrice = double.parse(bottleMap["DEPOSIT_PRICE"].toString());
-          provider.bottlePriceController.text =
-              (depositPrice / provider._bottleCountNewForm).toStringAsFixed(2);
+        if (bottleMap["DEPOSIT_PRICE"] != null && _bottleCountNewForm != 0) {
+          final depositPrice =
+          double.parse(bottleMap["DEPOSIT_PRICE"].toString());
+          bottlePriceController.text =
+              (depositPrice / _bottleCountNewForm).toStringAsFixed(2);
         } else {
-          provider.bottlePriceController.text = "";
+          bottlePriceController.text = "";
         }
 
         final totalCount = bottleMap["TOTAL_COUNT"] ?? 0;
-        provider.fiveGallonDepositController.text =
-            (totalCount -
-                provider._bottleCountNewForm.toDouble() -
-                (double.tryParse(provider.fiveGallonFacilityController.text) ?? 0))
-                .toString();
+        fiveGallonDepositController.text = (totalCount -
+            _bottleCountNewForm.toDouble() -
+            (double.tryParse(fiveGallonFacilityController.text) ?? 0))
+            .toString();
       }
-
       // -------------------------------
       // 🔹 Process Ordered Products
       // -------------------------------
-      provider.selectedProductsForCC.clear();
+      selectedProductsForCC.clear();
 
       final orderedProducts = Map<String, dynamic>.from(
           data["ORDERED_PRODUCTS"] ?? <String, dynamic>{});
 
       if (orderedProducts.isNotEmpty) {
-        provider.selectedProductsForCC = orderedProducts.entries.map((entry) {
+        selectedProductsForCC = orderedProducts.entries.map((entry) {
           print("Processing SelectedProduct for productId: ${entry.key}");
           final value = Map<String, dynamic>.from(entry.value ?? {});
           return SelectedProduct.fromMap(entry.key, value);
@@ -20062,17 +20089,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       print("✅ Loaded ORDERED_PRODUCTS:");
-      for (var p in provider.selectedProductsForCC) {
-        print("  → ${p.productName} | Qty: ${p.quantity} | Price: ${p.productPrice}");
+      for (var p in selectedProductsForCC) {
+        print(
+            "  → ${p.productName} | Qty: ${p.quantity} | Price: ${p.productPrice}");
       }
 
       // -------------------------------
       // 🔹 Merge ORDERED_PRODUCTS and PRODUCTS
       // -------------------------------
-      final productsMap = Map<String, dynamic>.from(
-          data["PRODUCTS"] ?? <String, dynamic>{});
+      final productsMap =
+      Map<String, dynamic>.from(data["PRODUCTS"] ?? <String, dynamic>{});
 
-      for (var product in provider.selectedProductsForCC) {
+      for (var product in selectedProductsForCC) {
         if (product.productID == null) continue;
 
         orderedProducts[product.productID!] = {
@@ -20101,14 +20129,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // -------------------------------
       // 🔹 Final Logging
       // -------------------------------
-      salesProvider.notifyListeners();
+      notifyListeners();
       print("✅ Data fetched successfully for edit");
-      print("Mobile Numbers: ${provider.fetchedMobileNumbers}");
-      print("WhatsApp Numbers: ${provider.fetchedWhatsAppNumbers}");
-      print("Selected WhatsApp Indexes: ${provider.selectedWhatsAppIndexes}");
-      print("Same as Mobile: ${provider.isSameAsMobileNumber}");
-      print("Selected Products: ${provider.selectedProductsForCC.map((p) => p.productName).toList()}");
-      print("Accessory Products: ${salesProvider.existingAccessoriesList.map((p) => '${p.productName}: Sale=${p.productSaleQuantity.text}, Facility=${p.productFacilityQuantity.text}, SalesCount=${p.salesCount}, Plans=${p.plans}, IsSelected=${p.isSelected}').toList()}");
+      print("Mobile Numbers: ${fetchedMobileNumbers}");
+      print("WhatsApp Numbers: ${fetchedWhatsAppNumbers}");
+      print("Selected WhatsApp Indexes: ${selectedWhatsAppIndexes}");
+      print("Same as Mobile: ${isSameAsMobileNumber}");
+      print(
+          "Selected Products: ${selectedProductsForCC.map((p) => p.productName).toList()}");
+      print(
+          "Accessory Products: ${salesProvider.existingAccessoriesList.map((p) => '${p.productName}: Sale=${p.productSaleQuantity.text}, Facility=${p.productFacilityQuantity.text}, SalesCount=${p.salesCount}, Plans=${p.plans}, IsSelected=${p.isSelected}').toList()}");
     } catch (e) {
       print("❌ Error fetching data: $e");
     }
@@ -20300,6 +20330,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           : '';
       map["DELIVARY_DATE"] = formattedDate;
       map["EMAIL_ID"] = emailController.text;
+      map["EMAIL_ID_LOWERCASE"] = emailController.text.trim().toLowerCase();
+
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
       map["BUILDING_LOCATION_LOWERCASE"] = customerBuildingLocation.text.toLowerCase().trim();
       map["LOCATION"] = locationController.text;
@@ -20332,7 +20364,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           ? selectedAgents.map((a) => a.agentName).toList()
           : selectedExecutive.map((a) => a.agentName).toList();
       if (buildingId != null) map["BUILDING_ID"] = buildingId;
+      map["MAIN_ROAD"] = mainRoadController.text.trim();
+      map["MAIN_ROAD_LOWERCASE"] = mainRoadController.text.trim().toLowerCase();
+      map["PAYMENT_METHOD"] = selectedPaymentMethod ?? "";
+      // Corporate and credit-related fields
+      String customerCategory = selectedCustomerType ?? "Unknown";
 
+      final bool isCorporate = customerCategory == "Corporate Customer" ||
+          customerCategory == "Corporate" ||
+          customerCategory == "CORPORATE";
+      map["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+      if (isCorporate) {
+        map["AUTHORITY_NAME"] = authorityNameController.text.trim();
+        map["AUTHORITY_NUMBER"] = authorityNumberController.text.trim();
+        map["DESIGNATION"] = designationController.text.trim();
+        if (isCreditCustomer) {
+          map["CREDIT_LIMIT"] = creditLimitController.text.trim();
+          map["PAYMENT_MODE"] = selectedPaymentMode ?? "";
+          map["PAYMENT_TERM"] = selectedPaymentTerm ?? "";
+        }
+      }
       map["FIVE_GALLON_BOTTLE"] = {
         "DEPOSIT": _bottleCountNewForm,
         "DEPOSIT_PRICE": bottlePriceController.text,
