@@ -475,7 +475,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
           ),
           // if (onTap != null) ...[
             const SizedBox(width: 4),
-            Icon(Icons.keyboard_arrow_down, size: 14, color: textColor),
+            Icon(Icons.keyboard_arrow_down, size: 18, color: textColor),
           // ],
         ],
       ),
