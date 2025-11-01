@@ -197,7 +197,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                         ),
                         child:  buildHorizontalCalendar(
                           context: context,
-                          staffRegion: 'addedRegion',
+                          staffRegion: regionId??"",
                           selectedDate: managerPro.routeSelectedDate,
                           currentMonth: managerPro.routeCurrentMonth,
                           scrollController: scrollController,
@@ -206,9 +206,6 @@ class RouteDetailScreenForBM extends StatelessWidget {
                             managerPro.setRouteCurrentDate(DateTime(newMonth.year, newMonth.month, 1));
                           },
                           onDateSelected: (DateTime date) async {
-                            final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-                            // 1. Open the loading overlay
-                            final today = DateFormat('EEEE').format(date);
                             showDialog(
                               context: context,
                               barrierDismissible: false,
@@ -218,13 +215,11 @@ class RouteDetailScreenForBM extends StatelessWidget {
                             );
 
                             managerPro.setRouteCurrentDate(date);
-                            // managerPro.filterSalesExecutiveByDate(date);
-                            // homePro.updateSelectedDate(date);
                             final first = DateTime(date.year, date.month, date.day);
                             final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                             try {
                               await Future.wait<void>([
-                                managerPro.fetchTodayDeliveriesCount(regionId??"",routeId??"", first, last),
+                                managerPro.fetchTodayDeliveriesCount(regionId??"",routeNumber??"", first, last),
 
                               ]);
                             } catch (e, stackTrace) {
@@ -1681,6 +1676,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                   "Service Agreement",
                   "assets/images/notePad.png",
                   (){
+                    print("routeNumber"+routeNumber);
                     final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
                     final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
                     final mainpro =Provider.of<MainProvider>(context, listen: false);
@@ -1697,7 +1693,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
                       firstDate,
                       endDate,
                     );
-                    provider.showServiceAgreementScreen('',routeNumber??'',"route");
+                    provider.showServiceAgreementScreen(regionId??"",'',routeNumber,"route");
                   }
               ),
               _buildGridButton(
@@ -1722,12 +1718,12 @@ class RouteDetailScreenForBM extends StatelessWidget {
               Consumer3<SalesManagerMainProvider,SaleReportScreenProvider,SalesManProvider>(
                   builder: (context33,smMainPro,salesReportPro,salesmanPro,child) {
                   return _buildGridButton(
-                      "${bmSalesPro.branchRouteHomeDashBordMap["TOTAL SALES AMOUNT"] ?? "0"} AED",
+                      "${bmSalesPro.totalProductSales} AED",
                       "Product Sales Report",
                       "assets/icons/Product Sale.png",
                           () async {
-                        SharedPreferences prefs = await SharedPreferences.getInstance();
-                        String regionName = prefs.getString('region') ?? '';
+                        // SharedPreferences prefs = await SharedPreferences.getInstance();
+                        // String regionName = prefs.getString('region') ?? '';
                         print("regionname."+regionName);
                         print("regionId passsed ."+regionId!);
                         provider.showProductWiseSalesReportScreen(regionId??'',regionName??'',routeId??'',"route",routeNumber);

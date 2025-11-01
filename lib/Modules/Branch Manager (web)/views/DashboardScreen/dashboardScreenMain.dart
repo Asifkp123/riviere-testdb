@@ -146,6 +146,8 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
         branchProvider.fetchCurrentStockStatus();
         branchProvider.fetchManagerSalesReport(widget.regionId,firstDate,endDate);
+        bmSalesProvider.fetchProductSalesAmount(regionId:widget.regionId,regionName: widget.regionName,startDate:firstDate,endDate:endDate   );
+        bmSalesProvider.getDashBoardCountRegionWise();
         break;
       case 2:
         bmSalesProvider.fetchRegionWiseAll();
@@ -315,11 +317,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showTotalRaisedTickets == true)
             return TotalRaisedTickets();
           if (sidebarProvider.showProductWiseSalesReport == true)
-            return  ProductWiseSalesReport(regionId: widget.regionId,regionName: widget.regionName,from: '',routeId: '',routeNumber: '',);
+            return  ProductWiseSalesReport(regionId: widget.regionId,regionName: widget.regionName,from:sidebarProvider.fromProduct??"",routeId: sidebarProvider.selectedRouteId??'',routeNumber: sidebarProvider.selectedRouteNumber??'',);
           if (sidebarProvider.showNewCustomer == true) return NewCustomer();
           if (sidebarProvider.showRouteDetail == true) return RoutePage();
           if (sidebarProvider.showServiceAgreement == true)
-            return ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,routeId: '',from: sidebarProvider.fromServi??'',);
+            return ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,routeNumber: sidebarProvider.selectedRouteNumber??'',from: sidebarProvider.fromServi??'',);
           if (sidebarProvider.showMissingAdjustment == true)
             return MissingAdjustmentAndExcessTabBar(routeId:sidebarProvider.selectedRouteId??'',regionId: widget.regionId,from: sidebarProvider.fromShortage ?? '',);
           return sections[0];
@@ -331,11 +333,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showSalesExecutiveActive == true)
             return SalesExecutiveviewActive();
           if (sidebarProvider.showProductWiseSalesReport == true)
-            return  ProductWiseSalesReport(regionId: widget.regionId,regionName: widget.regionName,from: '',routeId: '',routeNumber: '',);
+            return  ProductWiseSalesReport(regionId: widget.regionId,regionName: widget.regionName,from:sidebarProvider.fromProduct??"",routeId: sidebarProvider.selectedRouteId??'',routeNumber: sidebarProvider.selectedRouteNumber??'',);
           if (sidebarProvider.showNewCustomer == true) return NewCustomer();
 
           if (sidebarProvider.showServiceAgreement == true)
-            return  ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,routeId: '',from: sidebarProvider.fromServi??'',);
+            return  ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,routeNumber:sidebarProvider.selectedRouteNumber??"",from: sidebarProvider.fromServi??'',);
           if (sidebarProvider.showMissingAdjustment == true)
             return MissingAdjustmentAndExcessTabBar(routeId:sidebarProvider.selectedRouteId??'',regionId: widget.regionId,from: sidebarProvider.fromShortage ?? '',);
 

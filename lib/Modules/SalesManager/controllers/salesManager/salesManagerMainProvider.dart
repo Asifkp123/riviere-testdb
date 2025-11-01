@@ -5227,6 +5227,16 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       phoneOrdersPendingQuery = phoneOrdersPendingQuery.where("ORDER_BY_ID", isEqualTo: userId);
     }
 
+    Query phoneOrdersCancelledQuery = db.collection("PHONE_ORDERS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: route)
+        .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+
+    if (form == "salesMen" && userId != null) {
+      phoneOrdersCancelledQuery = phoneOrdersCancelledQuery.where("ORDER_BY_ID", isEqualTo: userId);
+    }
 
     final results = await Future.wait([
       customersOverviewQuery.get(),
@@ -5234,6 +5244,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       billsCancelledOverviewQuery.get(),
       phoneOrdersCompletedQuery.get(),
       phoneOrdersPendingQuery.get(),
+      phoneOrdersCancelledQuery.get(),
     ]);
 
     final customersQuery = results[0];
@@ -5241,10 +5252,11 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     final cancelledBillsQuery = results[2];
     final phoneOrdersCompleted = results[3];
     final phoneOrdersPending = results[4];
+    final phoneOrdersCancelled = results[5];
     completedPhoneOrders = phoneOrdersCompleted.docs.length;
     pendingPhoneOrders = phoneOrdersPending.docs.length;
+    cancelledPhoneOrders = phoneOrdersCancelled.docs.length;
 
-    // Get all customers grouped by building (CORRECTED BUILDING LOGIC)
     Map<String, List<Map<String, dynamic>>> buildingCustomers = {};
     for (final doc in customersQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
@@ -5262,10 +5274,10 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       }
     }
 
-    // Count total buildings
+
     totalBuildings = buildingCustomers.length;
 
-    // Get completed customer IDs
+
     Set<String> completedCustomerIds = {};
     for (final doc in completedBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
@@ -5275,7 +5287,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       }
     }
 
-    // Get cancelled customer IDs
     Set<String> cancelledCustomerIds = {};
     for (final doc in cancelledBillsQuery.docs) {
       final data = doc.data() as Map<String, dynamic>?;
@@ -5301,7 +5312,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           .map((customer) => customer['CUSTOMER_ID'] as String)
           .toList();
 
-      // Check if ALL customers in this building are completed
       bool allCustomersCompleted = buildingCustomerIds.every((customerId) =>
           completedCustomerIds.contains(customerId));
 
@@ -5310,14 +5320,12 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       }
     }
 
-    // Count cancelled buildings (only when ALL customers in building are cancelled)
     totalCancelledBuildings = 0;
     for (String buildingId in buildingCustomers.keys) {
       List<String> buildingCustomerIds = buildingCustomers[buildingId]!
           .map((customer) => customer['CUSTOMER_ID'] as String)
           .toList();
 
-      // Check if ALL customers in this building are cancelled
       bool allCustomersCancelled = buildingCustomerIds.every((customerId) =>
           cancelledCustomerIds.contains(customerId));
 
@@ -5326,7 +5334,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       }
     }
 
-    // Calculate pending buildings
     totalPendingBuilding = totalBuildings - totalDeliveredBuilding - totalCancelledBuildings;
 
     final Set<String> uniqueCustomers = {};
@@ -5383,7 +5390,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     totalProgressItems=[
       totalCustomersCount,
       totalBottlesCount.toInt(),
-      completedPhoneOrders + pendingPhoneOrders,
+      totalPhoneOrders,
       totalPetBottles
     ];
 
@@ -5408,7 +5415,38 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       0
     ];
 
-    print("✅ UPDATED PROGRESS ITEMS:");
+
+
+
+    // totalProgressItems=[
+    //   totalCustomersCount,
+    //   totalBottlesCount.toInt(),
+    //   completedPhoneOrders + pendingPhoneOrders,
+    //   totalPetBottles
+    // ];
+    //
+    // cancelledProgressItems=[
+    //   cancelledCustomersCount,
+    //   totalCancelledBottlesCount.toInt(),
+    //   cancelledPhoneOrders,
+    //   0
+    // ];
+    //
+    // deliveredProgressItems=[
+    //   completedCustomersCount,
+    //   totalCompletedBottlesCount.toInt(),
+    //   completedPhoneOrders,
+    //   0
+    // ];
+    //
+    // pendingProgressItems=[
+    //   totalCustomersCount-(completedCustomersCount+cancelledCustomersCount),
+    //   (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)).toInt(),
+    //   pendingPhoneOrders,
+    //   0
+    // ];
+
+    print(" UPDATED PROGRESS ITEMS:");
     print("Cancelled: $cancelledProgressItems");
     print("Delivered: $deliveredProgressItems");
     print("Pending: $pendingProgressItems");
