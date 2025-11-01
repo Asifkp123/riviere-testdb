@@ -720,7 +720,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                sizedBoxHT16,
+                                sizedBoxHT10,
                                 Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 15),
                                   child: Text(
@@ -730,192 +730,191 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                   ),
                                 ),
                                 sizedBoxHT10,
-                              value.isLoadingCurrent?
-                              Center(
-                                child: AnimatedTextKit(
-                                  animatedTexts: [
-                                    ScaleAnimatedText(
-                                      "Loading stock inventory....",
-                                      textStyle: TextStyle(
-                                        fontSize: 24.0,
-                                        color: Colors.black,
-                                        decoration: TextDecoration.none,
+                                value.isLoadingCurrent?
+                                Center(
+                                  child: AnimatedTextKit(
+                                    animatedTexts: [
+                                      ScaleAnimatedText(
+                                        "Loading stock inventory....",
+                                        textStyle: TextStyle(
+                                          fontSize: 24.0,
+                                          color: Colors.black,
+                                          decoration: TextDecoration.none,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                  pause: const Duration(milliseconds: 500),
-                                  displayFullTextOnTap: true,
-                                  stopPauseOnTap: true,
-                                ),
-                              )
-                                  :
-                              Consumer<BranchManagerProvider>(
-                                  builder:  (context, inventoryProvider, child) {
+                                    ],
+                                    pause: const Duration(milliseconds: 500),
+                                    displayFullTextOnTap: true,
+                                    stopPauseOnTap: true,
+                                  ),
+                                )
+                                    :
+                                Consumer<BranchManagerProvider>(
+                                    builder:  (context, inventoryProvider, child) {
 
-                                    int totalBottles = inventoryProvider.fiveGallonData['filled']! +
-                                        inventoryProvider.fiveGallonData['empty']!;
-                                    // +
-                                    // inventoryProvider.fiveGallonData['damaged']!;
+                                      int totalBottles = inventoryProvider.fiveGallonData['filled']! +
+                                          inventoryProvider.fiveGallonData['empty']!;
+                                      // +
+                                      // inventoryProvider.fiveGallonData['damaged']!;
 
-                                    return Scaffold(
-                                        backgroundColor: whiteFFFF,
-                                        body: SingleChildScrollView(
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                                            child: Column(
-                                              children: [
-                                                sizedBoxHT25,
-                                                Container(
-                                                  padding: EdgeInsets.symmetric(
-                                                      horizontal: width / 80, vertical: width / 80),
-                                                  height: height,
-                                                  width: width,
-                                                  decoration: BoxDecoration(
-                                                    border: Border.all(color: greyEBEB),
-                                                  ),
-                                                  child: SingleChildScrollView(
-                                                    child: Column(
-                                                      children: [
-                                                        ConstrainedBox(
-                                                          constraints: BoxConstraints(
-                                                              maxWidth:
-                                                              width),
-                                                          child: Row(
-                                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                            children: [
-                                                              Expanded(
-                                                                child: Bottlestatus_Web(
-                                                                  showDamagedSection: true,
-                                                                  title: '5 Gallon Bottles - $totalBottles',
-                                                                  filledCount: inventoryProvider.fiveGallonData['filled'].toString(),
-                                                                  emptyCount: inventoryProvider.fiveGallonData['empty'].toString(),
-                                                                  damagedCount: inventoryProvider.fiveGallonData['damaged'].toString(),
-                                                                ),
-                                                              ),
-                                                            ],
+                                      return Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                        child: Column(
+                                          children: [
+                                            // sizedBoxHT25,
+                                            Container(
+                                              padding: EdgeInsets.symmetric(
+                                                  horizontal: 12, vertical:5),
+                                              width: width,
+                                              decoration: BoxDecoration(
+                                                // border: Border.all(color: greyEBEB),
+                                              ),
+                                              child: SingleChildScrollView(
+                                                child: Column(
+                                                  children: [
+                                                    ConstrainedBox(
+                                                      constraints: BoxConstraints(
+                                                          maxWidth:
+                                                          width),
+                                                      child: Row(
+                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                        children: [
+                                                          Expanded(
+                                                            child: Bottlestatus_Web(
+                                                              showDamagedSection: true,
+                                                              title: '5 Gallon Bottles - $totalBottles',
+                                                              filledCount: inventoryProvider.fiveGallonData['filled'].toString(),
+                                                              emptyCount: inventoryProvider.fiveGallonData['empty'].toString(),
+                                                              damagedCount: inventoryProvider.fiveGallonData['damaged'].toString(),
+                                                            ),
                                                           ),
-                                                        ),
-                                                        SizedBox(
-                                                          height: 15,
-                                                        ),
-                                                        Container(
-                                                          decoration: BoxDecoration(
-                                                              border: Border.all(color: greyEBEB)),
-                                                          child: Column(
-                                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                                            children: [
-                                                              Padding(
-                                                                padding: const EdgeInsets.all(5),
-                                                                child: Text_Widget(
-                                                                  text: 'Pet Bottles',
-                                                                  color: black1111,
-                                                                  fontweight: FontWeight.w600,
-                                                                  fontSize: font14,
-                                                                ),
-                                                              ),
-                                                              inventoryProvider.petBottlesData.isEmpty
-                                                                  ? const Padding(
-                                                                padding: EdgeInsets.all(10),
-                                                                child: Text('No Pet Bottles Available'),
-                                                              )
-                                                                  :
-                                                              ListView.builder(
-                                                                itemCount: inventoryProvider.petBottlesData.length,
-                                                                shrinkWrap: true,
-                                                                physics: const NeverScrollableScrollPhysics(),
-                                                                itemBuilder: (BuildContext context, int index) {
-                                                                  String productId = inventoryProvider.petBottlesData.keys.elementAt(index);
-                                                                  Map<String, dynamic> petBottleItem = inventoryProvider.petBottlesData[productId]!;
-
-                                                                  return _buildItemContainer(width, height, petBottleItem,);
-                                                                },
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                        SizedBox(
-                                                          height: 15,
-                                                        ),
-                                                        Container(
-                                                          decoration: BoxDecoration(
-                                                              border: Border.all(color: greyEBEB)),
-                                                          child: Column(
-                                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                                            children: [
-                                                              Padding(
-                                                                padding: const EdgeInsets.all(5),
-                                                                child: Text_Widget(
-                                                                  text: 'Accessories',
-                                                                  color: black1111,
-                                                                  fontweight: FontWeight.w600,
-                                                                  fontSize: font14,
-                                                                ),
-                                                              ),
-                                                              inventoryProvider.accessoriesData.isEmpty
-                                                                  ? const Padding(
-                                                                padding: EdgeInsets.all(10),
-                                                                child: Text('No Accessories Available'),
-                                                              )
-                                                                  :
-                                                              ListView.builder(
-                                                                itemCount: inventoryProvider.accessoriesData.length,
-                                                                shrinkWrap: true,
-                                                                physics: const NeverScrollableScrollPhysics(),
-                                                                itemBuilder: (BuildContext context, int index) {
-                                                                  String productId = inventoryProvider.accessoriesData.keys.elementAt(index);
-                                                                  Map<String, dynamic> accessoryItem = inventoryProvider.accessoriesData[productId]!;
-                                                                  return _buildItemContainer(width, height, accessoryItem,);
-                                                                },
-                                                              ),
-                                                              Container(
-                                                                decoration: BoxDecoration(
-                                                                    border: Border.all(color: greyEBEB)),
-                                                                child: Column(
-                                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                                  children: [
-                                                                    Padding(
-                                                                      padding: const EdgeInsets.all(5),
-                                                                      child: Text_Widget(
-                                                                        text: 'Others',
-                                                                        color: black1111,
-                                                                        fontweight: FontWeight.w600,
-                                                                        fontSize: font14,
-                                                                      ),
-                                                                    ),
-                                                                    inventoryProvider.othersData.isEmpty
-                                                                        ? const Padding(
-                                                                      padding: EdgeInsets.all(10),
-                                                                      child: Text('No others Available'),
-                                                                    )
-                                                                        :
-                                                                    ListView.builder(
-                                                                      itemCount: inventoryProvider.othersData.length,
-                                                                      shrinkWrap: true,
-                                                                      physics: const NeverScrollableScrollPhysics(),
-                                                                      itemBuilder: (BuildContext context, int index) {
-                                                                        String productId = inventoryProvider.othersData.keys.elementAt(index);
-                                                                        Map<String, dynamic> petBottleItem = inventoryProvider.othersData[productId]!;
-
-                                                                        return _buildItemContainer(width, height, petBottleItem,);
-                                                                      },
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                        sizedBoxHT10,
-                                                      ],
+                                                        ],
+                                                      ),
                                                     ),
-                                                  ),
-                                                )
-                                              ],
-                                            ),
-                                          ),
-                                        ));
-                                  }
-                              ),
+                                                    SizedBox(
+                                                      height: 15,
+                                                    ),
+                                                    Container(
+                                                      decoration: BoxDecoration(
+                                                          // border: Border.all(color: greyEBEB)
+                                                        ),
+                                                      child: Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        children: [
+                                                          Padding(
+                                                            padding: const EdgeInsets.all(5),
+                                                            child: Text_Widget(
+                                                              text: 'Pet Bottles',
+                                                              color: black1111,
+                                                              fontweight: FontWeight.w600,
+                                                              fontSize: font14,
+                                                            ),
+                                                          ),
+                                                          inventoryProvider.petBottlesData.isEmpty
+                                                              ? const Padding(
+                                                            padding: EdgeInsets.all(10),
+                                                            child: Text('No Pet Bottles Available'),
+                                                          )
+                                                              :
+                                                          ListView.builder(
+                                                            itemCount: inventoryProvider.petBottlesData.length,
+                                                            shrinkWrap: true,
+                                                            physics: const NeverScrollableScrollPhysics(),
+                                                            itemBuilder: (BuildContext context, int index) {
+                                                              String productId = inventoryProvider.petBottlesData.keys.elementAt(index);
+                                                              Map<String, dynamic> petBottleItem = inventoryProvider.petBottlesData[productId]!;
+
+                                                              return _buildItemContainer(width, height, petBottleItem,);
+                                                            },
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    SizedBox(
+                                                      height: 15,
+                                                    ),
+                                                    Container(
+                                                      decoration: BoxDecoration(
+                                                          // border: Border.all(color: greyEBEB)
+                                                      ),
+                                                      child: Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        children: [
+                                                          Padding(
+                                                            padding: const EdgeInsets.all(5),
+                                                            child: Text_Widget(
+                                                              text: 'Accessories',
+                                                              color: black1111,
+                                                              fontweight: FontWeight.w600,
+                                                              fontSize: font14,
+                                                            ),
+                                                          ),
+                                                          inventoryProvider.accessoriesData.isEmpty
+                                                              ? const Padding(
+                                                            padding: EdgeInsets.all(10),
+                                                            child: Text('No Accessories Available'),
+                                                          )
+                                                              :
+                                                          ListView.builder(
+                                                            itemCount: inventoryProvider.accessoriesData.length,
+                                                            shrinkWrap: true,
+                                                            physics: const NeverScrollableScrollPhysics(),
+                                                            itemBuilder: (BuildContext context, int index) {
+                                                              String productId = inventoryProvider.accessoriesData.keys.elementAt(index);
+                                                              Map<String, dynamic> accessoryItem = inventoryProvider.accessoriesData[productId]!;
+                                                              return _buildItemContainer(width, height, accessoryItem,);
+                                                            },
+                                                          ),
+                                                          Container(
+                                                            decoration: BoxDecoration(
+                                                                // border: Border.all(color: greyEBEB)
+                                                            ),
+                                                            child: Column(
+                                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                                              children: [
+                                                                Padding(
+                                                                  padding: const EdgeInsets.all(5),
+                                                                  child: Text_Widget(
+                                                                    text: 'Others',
+                                                                    color: black1111,
+                                                                    fontweight: FontWeight.w600,
+                                                                    fontSize: font14,
+                                                                  ),
+                                                                ),
+                                                                inventoryProvider.othersData.isEmpty
+                                                                    ? const Padding(
+                                                                  padding: EdgeInsets.all(10),
+                                                                  child: Text('No others Available'),
+                                                                )
+                                                                    :
+                                                                ListView.builder(
+                                                                  itemCount: inventoryProvider.othersData.length,
+                                                                  shrinkWrap: true,
+                                                                  physics: const NeverScrollableScrollPhysics(),
+                                                                  itemBuilder: (BuildContext context, int index) {
+                                                                    String productId = inventoryProvider.othersData.keys.elementAt(index);
+                                                                    Map<String, dynamic> petBottleItem = inventoryProvider.othersData[productId]!;
+
+                                                                    return _buildItemContainer(width, height, petBottleItem,);
+                                                                  },
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    sizedBoxHT10,
+                                                  ],
+                                                ),
+                                              ),
+                                            )
+                                          ],
+                                        ),
+                                      );
+
+                                    }
+                                ),
                               ],
                             ),
                           ),
