@@ -263,6 +263,7 @@ class ActivityModel {
   String addedCustomerRoomNumber;
   String weeklyConsumption;
   String addedCustomerBuildingLocation;
+  String addedAdminType;
 
 
 
@@ -378,6 +379,7 @@ class ActivityModel {
   this. addedCustomerRoomNumber,
   this.weeklyConsumption,
   this.addedCustomerBuildingLocation,
+  this.addedAdminType,
 
 
 
@@ -809,6 +811,7 @@ class ActivityModel {
       map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
       map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
       map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
+      map["ADDED_ADMIN_TYPE"]?.toString() ??"-",
 
 
 

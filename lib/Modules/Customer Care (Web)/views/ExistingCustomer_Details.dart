@@ -367,7 +367,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                               admin.fetchPhoneOrderJobRoles();
                                               admin.getCoupenProducts(region);
                                               // Set current day as default delivery date
-                                              value.updateDate(DateTime.now());
+                                              value.updateDate(DateTime.now())  ;
 
                                               callNext(
                                                   PhoneOrderPage_CustomerCareWeb(region:region,
