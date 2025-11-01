@@ -757,70 +757,17 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
   // Build status change dialog
   Widget buildStatusChangeDialog(String currentStatus, String docId, String callType, BuildContext context,ActivityModel activity) {
-    print("buildStatusChangeDialog called with: status=$currentStatus, docId=$docId, callType=$callType");
+    // ✅ FIX: Always use the actual status from activity object, not the parameter
+    // This ensures consistent status display across all views (All, Cancelled, Rescheduled)
+    String actualStatus = (activity.calledStatus?.isNotEmpty == true) 
+        ? activity.calledStatus! 
+        : currentStatus;
     
-    // 🔥 FIX: Check if phone order is CANCELLED or Rescheduled - show order status instead of call status
-    if (callType.toUpperCase() == 'PHONEORDER') {
-      if (activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED') {
-        // Return non-clickable CANCELLED status chip
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xffFFEBEE), // Light red background
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: const Color(0xffEF5350)), // Red border
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.cancel, size: 16, color: const Color(0xffC62828)), // Dark red icon
-              const SizedBox(width: 6),
-              Text(
-                'CANCELLED',
-                style: TextStyle(
-                  color: const Color(0xffC62828), // Dark red text
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ),
-        );
-      }
-      
-      if (activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED') {
-        // Return non-clickable Rescheduled status chip
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xffFFF3E0), // Light orange background
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: const Color(0xffFF9800)), // Orange border
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.schedule, size: 16, color: const Color(0xffE65100)), // Dark orange icon
-              const SizedBox(width: 6),
-              Text(
-                'Rescheduled',
-                style: TextStyle(
-                  color: const Color(0xffE65100), // Dark orange text
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ),
-        );
-      }
-    }
-    
-    // For normal tasks (not cancelled/rescheduled), show regular dropdown
+    print("buildStatusChangeDialog called with: status=$actualStatus (from activity), parameter=$currentStatus, docId=$docId, callType=$callType");
     return PopupMenuButton<String>(
       onSelected: (newStatus) async {
         print("Status change selected: $newStatus");
-        if (newStatus != currentStatus) {
+        if (newStatus != actualStatus) {
           await changeStatus(docId, newStatus, callType, context);
         }
       },
@@ -847,7 +794,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
         if (isRestrictedCallType) {
           // Show only Pending and Attending (no Completed)
-          if (currentStatus.toLowerCase() != 'pending') {
+          if (actualStatus.toLowerCase() != 'pending') {
             items.add(
               PopupMenuItem(
                 value: 'Pending',
@@ -862,7 +809,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
             );
           }
 
-          if (currentStatus.toLowerCase() != 'attending') {
+          if (actualStatus.toLowerCase() != 'attending') {
             items.add(
               PopupMenuItem(
                 value: 'Attending',
@@ -880,7 +827,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
         else {
           // For TICKET, OTHERCALL, Rescheduled/Cancelled Phone Orders, and other call types
           // Show all three options including Completed
-          if (currentStatus.toLowerCase() != 'pending') {
+          if (actualStatus.toLowerCase() != 'pending') {
             items.add(
               PopupMenuItem(
                 value: 'Pending',
@@ -895,7 +842,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
             );
           }
 
-          if (currentStatus.toLowerCase() != 'attending') {
+          if (actualStatus.toLowerCase() != 'attending') {
             items.add(
               PopupMenuItem(
                 value: 'Attending',
@@ -910,7 +857,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
             );
           }
 
-          if (currentStatus.toLowerCase() != 'completed') {
+          if (actualStatus.toLowerCase() != 'completed') {
             items.add(
               PopupMenuItem(
                 value: 'Completed',
@@ -928,7 +875,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
         return items;
       },
-      child: buildStatusChip(currentStatus),
+      child: buildStatusChip(actualStatus),
     );
   }
 
