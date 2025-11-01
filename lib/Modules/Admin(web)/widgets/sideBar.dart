@@ -100,6 +100,7 @@ class SidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(1);
                 adminProvider.fetchAllRegions();
+                adminProvider.refresh(context);
                 // adminProvider.fetchAllPhoneOrdersForAdmin();
                 // adminProvider.fetchInitialPhoneOrdersAlgolia();
                 adminProvider.fetchAdminRoutes();
