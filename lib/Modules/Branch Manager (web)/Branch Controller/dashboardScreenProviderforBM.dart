@@ -354,11 +354,12 @@ String? fromShortage;
   }
 String? fromServi;
 
-  void showServiceAgreementScreen(String regionId,String routeId,String from) {
+  void showServiceAgreementScreen(String regionId,String routeId,String routeNumber,String from) {
     showServiceAgreement = true;
     fromServi = from;
     selectedRegionId = regionId;
     selectedRouteId = routeId;
+    selectedRouteNumber = routeNumber;
     notifyListeners();
   }
 void backAgreement() {
@@ -371,14 +372,14 @@ void backAgreement() {
     notifyListeners();
     }
   String? selectedRegionName;
-  String? fromBm;
+  String? fromProduct;
     void showProductWiseSalesReportScreen(String regionId,String regionName,String routeId,String from,String routeNumber) {
       showProductWiseSalesReport = true;
       selectedRegionName = regionName;
       selectedRegionId = regionId;
       selectedRouteId = routeId;
       selectedRouteNumber = routeNumber;
-      fromBm = from;
+      fromProduct = from;
       notifyListeners();
     }
   void backProduct() {

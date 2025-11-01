@@ -23,9 +23,9 @@ import '../Branch Controller/dashboardScreenProviderforBM.dart';
 class ServiceAgreementTabBar extends StatelessWidget {
   String userPhone;
   String userRegionId;
-  String routeId;
+  String routeNumber;
   String from;
-  ServiceAgreementTabBar({super.key,required this.userPhone,required this.userRegionId,required this.routeId,required this.from});
+  ServiceAgreementTabBar({super.key,required this.userPhone,required this.userRegionId,required this.routeNumber,required this.from});
 
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
@@ -59,7 +59,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
         endDate,
       ):  categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
         userRegionId,
-        routeId,
+        routeNumber,
         currentCategory.toUpperCase(), // Use current category
         firstDate,
         endDate,
@@ -95,6 +95,8 @@ class ServiceAgreementTabBar extends StatelessWidget {
                   SalesManagerServiceAgreementScreenTabBar(
                     onCategorySelected: (category) {
                       print("fromeisis"+from);
+                      print("routenumbe"+routeNumber);
+                      print("regionId"+userRegionId);
                       final dateProvider =
                       Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
                       DateTime day =DateTime.now();
@@ -106,7 +108,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
                       smPro.selectedRoute="All";
                       from == "home"?
                       categoryProvider.fetchServiceAgreementsForSalesManager(userRegionId,category.toUpperCase(),firstDate,endDate):
-                      categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(userRegionId,routeId,category.toUpperCase(),firstDate,endDate);
+                      categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(userRegionId,routeNumber,category.toUpperCase(),firstDate,endDate);
 
                     },
                     ServiceNew: categoryProvider.serviceAgreementsBySalesManager.length,

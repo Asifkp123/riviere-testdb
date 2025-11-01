@@ -867,7 +867,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       final shortageExcessFuture = db
           .collection('SHORTAGE_OR_EXCESS')
           .where('REGION_ID', isEqualTo: regionID)
-          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('ROUTE_NUMBER', arrayContains: routeNo)
           .where('ADDED_BY_TYPE', isEqualTo: "Driver")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
@@ -903,8 +903,277 @@ class BranchManagerSalesProvider extends ChangeNotifier{
       print('❌ Error in getDashBoardCount: $e');
     }
   }
+  Future<void> getDashBoardCountRegionWise() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final regionID = prefs.getString('regionId') ?? '';
 
+      if (regionID.isEmpty) {
+        print('⚠️ regionId not found in SharedPreferences');
+        return;
+      }
 
+      final db = FirebaseFirestore.instance;
+
+      // ✅ Define today's start and end time
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+      // ✅ Query for NEW CUSTOMERS
+      final newCustomerFuture = db
+          .collection('CUSTOMERS')
+          .where('REGION_ID', isEqualTo: regionID)
+          // .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('RECENTLY_ADDED', isEqualTo: 'YES')
+          .get();
+
+      // ✅ Query for ENQUIRIES created today with status SAVED
+      final enquiryFuture = db
+          .collection('ENQUIRIES')
+          .where('REGION_ID', isEqualTo: regionID)
+          // .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
+          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay)
+          .get();
+      final serviceAgreementFuture = db
+          .collection('SERVICE_AGREEMENTS')
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
+          .where('REGION_ID', isEqualTo: regionID)
+          // .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .get();
+
+      // ✅ Query for SHORTAGE_OR_EXCESS (Shortage + Excess)
+      final shortageExcessFuture = db
+          .collection('SHORTAGE_OR_EXCESS')
+          .where('REGION_ID', isEqualTo: regionID)
+          // .where('ROUTE_NUMBER', arrayContains: routeNo)
+          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+          .where('TYPE', whereIn: ['Shortage', 'Excess'])
+          .get();
+
+      final billsBaseQuery = db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionID)
+          // .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+
+      final totalSalesAggregate = await billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get();
+      final totalSalesAmount = totalSalesAggregate.getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+
+      final results = await Future.wait([
+        newCustomerFuture,
+        enquiryFuture,
+        serviceAgreementFuture,
+        shortageExcessFuture,
+      ]);
+
+      // ✅ Assign to your dashboard map
+      branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
+      branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
+      branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
+      branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
+      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = totalSalesAmount;
+
+      notifyListeners();
+    } catch (e) {
+      print('❌ Error in getDashBoardCount: $e');
+    }
+  }
+
+  int _safeIntConversion(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is num) return value.toInt();
+    return 0;
+  }
+  double totalProductSales = 0;
+  Future<void> fetchProductSalesAmount({
+    required String regionId,
+    required String regionName,
+    required DateTime startDate,
+    required DateTime endDate,
+  })
+  async {
+    totalProductSales = 0;
+
+    try {
+      final productSnapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles', 'Accessories'])
+          .get();
+
+      final productPricesMap = <String, double>{};
+
+      for (var doc in productSnapshot.docs) {
+        final id = doc['PRODUCT_ID'];
+        final productPriceMap = doc['PRODUCT_PRICE'] as Map<String, dynamic>?;
+
+        if (productPriceMap != null && productPriceMap.containsKey(regionName)) {
+          final priceData = productPriceMap[regionName] as Map<String, dynamic>?;
+          if (priceData != null) {
+            productPricesMap[id] = (priceData['PRICE'] ?? 0.0).toDouble();
+          }
+        }
+      }
+
+      double fiveGallonPrice = 0.0;
+      final fiveGallonSnapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
+          .get();
+
+      if (fiveGallonSnapshot.docs.isNotEmpty) {
+        final doc = fiveGallonSnapshot.docs.first;
+        final priceMap = doc['PRODUCT_PRICE'] as Map<String, dynamic>?;
+
+        if (priceMap != null && priceMap.containsKey(regionName)) {
+          final priceData = priceMap[regionName] as Map<String, dynamic>?;
+          if (priceData != null) {
+            fiveGallonPrice = (priceData['PRICE'] ?? 0.0).toDouble();
+          }
+        }
+      }
+
+      final billSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .get();
+
+      for (var bill in billSnapshot.docs) {
+        final billData = bill.data();
+        final bottleCount = _safeIntConversion(billData["FILLED_FIVE_GALLON_BOTTLE"]);
+        totalProductSales += bottleCount * fiveGallonPrice;
+        final productData = billData["PRODUCTS"];
+        if (productData is Map<String, dynamic>) {
+          for (var productName in productData.keys) {
+            final productInfo = productData[productName];
+
+            if (productInfo is Map<String, dynamic>) {
+              final quantity = _safeIntConversion(productInfo['QUANTITY']);
+              final plan = productInfo['PLAN'] ?? '';
+              final category = productInfo['CATEGORY'] ?? '';
+              final productId = productInfo['PRODUCT_ID'] ?? '';
+
+              final regionPrice = productPricesMap[productId] ?? 0.0;
+              final isSale = plan == 'Sale' ||
+                  (category == 'Pet Bottles') ||
+                  (category == 'Accessories' && productName == 'Tissue (5pcs)');
+
+              if (quantity > 0 && isSale) {
+                totalProductSales += quantity * regionPrice;
+              }
+            }
+          }
+        }
+      }
+
+      notifyListeners();
+
+    } catch (e) {
+      print("Error in fetchProductSalesAmount: $e");
+    }
+  }
+  Future<void> fetchProductSalesAmountRoute({
+    required String regionId,
+    required String routeNumber,
+    required String regionName,
+    required DateTime startDate,
+    required DateTime endDate,
+  })
+  async {
+    totalProductSales = 0;
+
+    try {
+      final productSnapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles', 'Accessories'])
+          .get();
+
+      final productPricesMap = <String, double>{};
+
+      for (var doc in productSnapshot.docs) {
+        final id = doc['PRODUCT_ID'];
+        final productPriceMap = doc['PRODUCT_PRICE'] as Map<String, dynamic>?;
+
+        if (productPriceMap != null && productPriceMap.containsKey(regionName)) {
+          final priceData = productPriceMap[regionName] as Map<String, dynamic>?;
+          if (priceData != null) {
+            productPricesMap[id] = (priceData['PRICE'] ?? 0.0).toDouble();
+          }
+        }
+      }
+
+      double fiveGallonPrice = 0.0;
+      final fiveGallonSnapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
+          .get();
+
+      if (fiveGallonSnapshot.docs.isNotEmpty) {
+        final doc = fiveGallonSnapshot.docs.first;
+        final priceMap = doc['PRODUCT_PRICE'] as Map<String, dynamic>?;
+
+        if (priceMap != null && priceMap.containsKey(regionName)) {
+          final priceData = priceMap[regionName] as Map<String, dynamic>?;
+          if (priceData != null) {
+            fiveGallonPrice = (priceData['PRICE'] ?? 0.0).toDouble();
+          }
+        }
+      }
+
+      final billSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .get();
+
+      for (var bill in billSnapshot.docs) {
+        final billData = bill.data();
+        final bottleCount = _safeIntConversion(billData["FILLED_FIVE_GALLON_BOTTLE"]);
+        totalProductSales += bottleCount * fiveGallonPrice;
+        final productData = billData["PRODUCTS"];
+        if (productData is Map<String, dynamic>) {
+          for (var productName in productData.keys) {
+            final productInfo = productData[productName];
+
+            if (productInfo is Map<String, dynamic>) {
+              final quantity = _safeIntConversion(productInfo['QUANTITY']);
+              final plan = productInfo['PLAN'] ?? '';
+              final category = productInfo['CATEGORY'] ?? '';
+              final productId = productInfo['PRODUCT_ID'] ?? '';
+
+              final regionPrice = productPricesMap[productId] ?? 0.0;
+              final isSale = plan == 'Sale' ||
+                  (category == 'Pet Bottles') ||
+                  (category == 'Accessories' && productName == 'Tissue (5pcs)');
+
+              if (quantity > 0 && isSale) {
+                totalProductSales += quantity * regionPrice;
+              }
+            }
+          }
+        }
+      }
+
+      notifyListeners();
+
+    } catch (e) {
+      print("Error in fetchProductSalesAmount: $e");
+    }
+  }
 
 
 }
