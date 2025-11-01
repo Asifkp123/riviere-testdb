@@ -10832,22 +10832,28 @@ bool productLoading=false;
   }
 
   void refresh(BuildContext context) {
-    if (isRefreshingPhoneOrders) return;
-    isRefreshingPhoneOrders = true;
-    print("Region list length: ${regionList.length}");
-    print("Unique region count: ${regionList.map((r) => r.regionName).toSet().length}");
-    setSelectedCityIndex(0, 'Pending');
-    _selectedRouteNoPhoneOrder = '';
-    _selectedRouteNoForReport='';
-    setSelectedPhoneOrderStatusIndex(0, 'Pending');
+
+    setSelectedCityIndex(0, 'PENDING');
+    setSelectedRouteForCustomerReport('Route');
+    fetchAllRegions();
+    _selectedRouteNoForReport='Route';
+
+    selectedRegionNameForDSR = "All";
+    selectedRegionForDSR = "All";
+    setSelectedPhoneOrderStatusIndex(0, 'PENDING');
     _fromDate = null;
     _toDate = null;
     searchPhoneOrderController.clear();
-
-    // fetchAllPhoneOrdersForAdmin().then((_) {
-    //   print('Refreshing with selectedCityRegion: $selectedCitys');
-    //   isRefreshingPhoneOrders = false;
-    //   notifyListeners();
+    fetchAdminRoutes();
+   fetchInitialPhoneOrders(
+      toDate: toDate,
+      fromDate:fromDate,
+      regionQuery: selectedRegionForDSR,
+      routeQuery: 'Route',
+      queryText:searchPhoneOrderController.text,
+      statusQuery: selectedStatus,
+    );
+      notifyListeners();
     // });
   }
 
