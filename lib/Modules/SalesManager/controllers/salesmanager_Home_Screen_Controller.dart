@@ -2051,6 +2051,7 @@ int salesmanServiceAgreementsCount = 0;
             email: map["EMAIL_ID"] ?? '',
             addedByName: map["ADDED_BY_NAME"] ?? '',
             addedBy: map["ADDED_BY_ID"] ?? '',
+            regionId: map["REGION_ID"] ?? '',
           ),
         );
       }

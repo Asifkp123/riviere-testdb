@@ -340,18 +340,25 @@ class DashboardScreenProviderForBM with ChangeNotifier {
     showTotalRaisedTickets = true;
     notifyListeners();
   }
-
-  void showMissingAdjustmentScreen() {
+String? fromShortage;
+  void showMissingAdjustmentScreen(String regionId,String routeId,String from) {
     showMissingAdjustment = true;
+    selectedRegionId = regionId;
+    selectedRouteId = routeId;
+    fromShortage = from;
     notifyListeners();
   }
   void backMissing() {
     showMissingAdjustment = false;
     notifyListeners();
   }
+String? fromServi;
 
-  void showServiceAgreementScreen() {
+  void showServiceAgreementScreen(String regionId,String routeId,String from) {
     showServiceAgreement = true;
+    fromServi = from;
+    selectedRegionId = regionId;
+    selectedRouteId = routeId;
     notifyListeners();
   }
 void backAgreement() {

@@ -141,7 +141,11 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
 
     switch (index) {
       case 0:
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
         branchProvider.fetchCurrentStockStatus();
+        branchProvider.fetchManagerSalesReport(widget.regionId,firstDate,endDate);
         break;
       case 2:
         bmSalesProvider.fetchRegionWiseAll();
@@ -315,9 +319,9 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showNewCustomer == true) return NewCustomer();
           if (sidebarProvider.showRouteDetail == true) return RoutePage();
           if (sidebarProvider.showServiceAgreement == true)
-            return ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,);
+            return ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,routeId: '',from: sidebarProvider.fromServi??'',);
           if (sidebarProvider.showMissingAdjustment == true)
-            return MissingAdjustmentAndExcessTabBar(routeId: sidebarProvider.selectedRouteId??'',);
+            return MissingAdjustmentAndExcessTabBar(routeId:sidebarProvider.selectedRouteId??'',regionId: widget.regionId,from: sidebarProvider.fromShortage ?? '',);
           return sections[0];
         case 2:
           if (sidebarProvider.showDriverActive == true)
@@ -331,9 +335,10 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
           if (sidebarProvider.showNewCustomer == true) return NewCustomer();
 
           if (sidebarProvider.showServiceAgreement == true)
-            return  ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,);
+            return  ServiceAgreementTabBar(userPhone:widget.phoneNumber,userRegionId:widget.regionId,routeId: '',from: sidebarProvider.fromServi??'',);
           if (sidebarProvider.showMissingAdjustment == true)
-            return MissingAdjustmentAndExcessTabBar(routeId: sidebarProvider.selectedRouteId??'',);
+            return MissingAdjustmentAndExcessTabBar(routeId:sidebarProvider.selectedRouteId??'',regionId: widget.regionId,from: sidebarProvider.fromShortage ?? '',);
+
           if (sidebarProvider.showBuildSettingsScreen == true)
             return BuildSettingsScreenGM();
           if (sidebarProvider.showAddSalesExecutiveScreen == true)

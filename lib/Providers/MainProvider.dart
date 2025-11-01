@@ -2668,6 +2668,7 @@ class MainProvider with ChangeNotifier {
             email: map["EMAIL_ID"] ?? '',
             addedByName: map['ADDED_BY_NAME'] ?? '',
             addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
+            regionId: map["REGION_ID"] ?? '',
           ));
         }
 
@@ -2689,13 +2690,14 @@ class MainProvider with ChangeNotifier {
   /// for bm route select time ...........
 
   Future<void> fetchServiceAgreementsForSalesManagerBMRoute(
-      String routeId,
+      String addedByRegionId,
+      String routeNumber,
       String agreementType,
       DateTime startDate,
       DateTime endDate,
       )
   async {
-    print("routeid..................."+routeId);
+    print("routeid..................."+routeNumber);
     try {
       // Clear previous data
       isLoadingService = true;
@@ -2705,7 +2707,8 @@ class MainProvider with ChangeNotifier {
 
       final billQuerySnapshot = await FirebaseFirestore.instance
           .collection("SERVICE_AGREEMENTS")
-          .where("ROUTE_ID", isEqualTo: routeId)
+          .where("REGION_ID", isEqualTo: addedByRegionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where("AGREEMENT_TYPE", isEqualTo: agreementType)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -2770,13 +2773,14 @@ class MainProvider with ChangeNotifier {
             email: map["EMAIL_ID"] ?? '',
             addedByName: map['ADDED_BY_NAME'] ?? '',
             addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
+            regionId: map["REGION_ID"] ?? '',
           ));
         }
 
         // Copy to filtered list
         filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
       } else {
-        print("No service agreements found for region: $routeId : $agreementType");
+        print("No service agreements found for region: $routeNumber : $agreementType");
       }
     } catch (e) {
       print("Error fetching service agreements: $e");
@@ -2795,6 +2799,17 @@ class MainProvider with ChangeNotifier {
       filterserviceAgreementsBySalesManager=serviceAgreementsBySalesManager;
     }else{
       filterserviceAgreementsBySalesManager=serviceAgreementsBySalesManager.where((e)=>e.route==routeNumber).toSet().toList();
+    }
+    notifyListeners();
+  }
+  filterServiceAgreementsRegionBM(String routeNumber,String regionId){
+    if(routeNumber=="All"){
+      filterserviceAgreementsBySalesManager=serviceAgreementsBySalesManager;
+    }else{
+      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager
+          .where((e) => e.route == routeNumber && e.regionId == regionId)
+          .toSet()
+          .toList();
     }
     notifyListeners();
   }

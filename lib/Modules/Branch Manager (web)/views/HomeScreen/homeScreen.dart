@@ -384,7 +384,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                 firstDate,
                                                 endDate,
                                               );
-                                              provider.showServiceAgreementScreen();
+                                              provider.showServiceAgreementScreen(regionId??"",'','home');
                                               // callNext(const AssignedToMeScreen(), context);
                                             },
                                             child: Container(
@@ -446,7 +446,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                           child: InkWell(
                                             onTap: () {
                                               final salesManagerPro =Provider.of<BranchManagerProvider>(context, listen: false);
-                                              provider.showMissingAdjustmentScreen();
+                                              provider.showMissingAdjustmentScreen(regionId??'',"","home");
                                               DateTime day = DateTime.now();
                                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));

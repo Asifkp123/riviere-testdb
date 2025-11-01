@@ -490,7 +490,8 @@ int showCustomerIndex = 0;
               serviceDay: map["DELIVERY_DAY"] ?? '',
               email: map["EMAIL_ID"] ?? '',
               addedByName: map['ADDED_BY_NAME']??'',
-              addedBy:map['ADDED_ADMIN_TYPE']??''
+              addedBy:map['ADDED_ADMIN_TYPE']??'',
+                regionId: map["REGION_ID"] ?? '',
           ));
         }
         filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;

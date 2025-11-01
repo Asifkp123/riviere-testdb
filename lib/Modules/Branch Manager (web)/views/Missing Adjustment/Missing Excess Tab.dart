@@ -24,7 +24,9 @@ import 'Widgets/MissingList.dart';
 
 class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
   String routeId;
-  MissingAdjustmentAndExcessTabBar({super.key,required this.routeId});
+  String regionId;
+  String from;
+  MissingAdjustmentAndExcessTabBar({super.key,required this.routeId,required this.regionId,required this.from});
 
 
 
@@ -64,13 +66,24 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                               DateTime day = DateTime.now();
                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                              if(category=="Excess"){
-                                value.fetchExcessProducts(firstDate,endDate,routeId,'All');
-                                value.clearExcessControllers();
-                              }else{
-                                value.clearMissingControllers();
-                                value.fetchMissingProducts(firstDate,endDate,routeId,'All',"Pending");
+                              if (from == "route") {
+                                if (category == "Excess") {
+                                  value.clearExcessControllers();
+                                  value.fetchExcessProducts(firstDate, endDate, routeId, 'All');
+                                } else {
+                                  value.clearMissingControllers();
+                                  value.fetchMissingProducts(firstDate, endDate, routeId, 'All', "Pending");
+                                }
+                              } else if (from == "home") {
+                                if (category == "Excess") {
+                                  value.clearExcessControllers();
+                                  value.fetchExcessProductsRegion(firstDate, endDate, regionId, 'All');
+                                } else {
+                                  value.clearMissingControllers();
+                                  value.fetchMissingProductsRegion(firstDate, endDate, regionId, 'All', "Pending");
+                                }
                               }
+
                             },
                             onToggleIndexChanged: (index) {
                               value.setPageIndex;
@@ -159,11 +172,49 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                               DateTime day = DateTime.now();
                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                               DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                              if (value.selectedRouteCategoryForMissingOrExcessAdjust == "Missing") {
-                                salesManagerPro.fetchMissingProducts(firstDate, endDate, routeId, suggestion.routeName,"Pending");
-                              } else {
-                                salesManagerPro.fetchExcessProducts(firstDate, endDate, routeId, suggestion.routeName);
+                              // if (value.selectedRouteCategoryForMissingOrExcessAdjust == "Missing") {
+                              //   salesManagerPro.fetchMissingProducts(firstDate, endDate, routeId, suggestion.routeName,"Pending");
+                              // } else {
+                              //   salesManagerPro.fetchExcessProducts(firstDate, endDate, routeId, suggestion.routeName);
+                              // }
+
+                              if (from == "route") {
+                                if (value.selectedRouteCategoryForMissingOrExcessAdjust == "Missing") {
+                                  salesManagerPro.fetchMissingProducts(
+                                    firstDate,
+                                    endDate,
+                                    routeId,
+                                    suggestion.routeName,
+                                    "Pending",
+                                  );
+                                } else {
+                                  salesManagerPro.fetchExcessProducts(
+                                    firstDate,
+                                    endDate,
+                                    routeId,
+                                    suggestion.routeName,
+                                  );
+                                }
+                              } else if (from == "home") {
+                                if (value.selectedRouteCategoryForMissingOrExcessAdjust == "Missing") {
+                                  salesManagerPro.fetchMissingProductsRegion(
+                                    firstDate,
+                                    endDate,
+                                    regionId,
+                                    suggestion.routeName,
+                                    "Pending",
+                                  );
+                                } else {
+                                  salesManagerPro.fetchExcessProductsRegion(
+                                    firstDate,
+                                    endDate,
+                                    regionId,
+                                    suggestion.routeName,
+                                  );
+                                }
                               }
+
+
                               // Close the suggestions after selection to prevent re-selection
                               FocusScope.of(context).unfocus();
                             },
@@ -190,7 +241,7 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                         );
                       },
                     ),
-                    _getContentForSelectedCategoryForMissingOrExcess(value.selectedRouteCategoryForMissingOrExcessAdjust,routeId,context)
+                    _getContentForSelectedCategoryForMissingOrExcess(value.selectedRouteCategoryForMissingOrExcessAdjust,routeId,context,regionId,from)
 
                   ],
                 );
@@ -199,17 +250,17 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
         ));
   }
 }
-Widget _getContentForSelectedCategoryForMissingOrExcess(String category,String routeId,BuildContext context) {
+Widget _getContentForSelectedCategoryForMissingOrExcess(String category,String routeId,BuildContext context,String regionId,String from) {
   switch (category) {
     case "Missing":
-      return missingViewScreen(context,routeId);
+      return missingViewScreen(context,routeId,regionId,from);
     case "Excess":
-      return excessViewScreen(context,routeId);
+      return excessViewScreen(context,routeId,regionId,from);
     default:
       return const Center(child: Text("No Data Available"));
   }
 }
-Widget missingViewScreen(BuildContext context,String routeId) {
+Widget missingViewScreen(BuildContext context,String routeId,String regionId,String from) {
 
   final value = Provider.of<BranchManagerProvider>(context, listen: false);
   final sales = Provider.of<BranchManagerProvider>(context, listen: false);
@@ -241,7 +292,24 @@ Widget missingViewScreen(BuildContext context,String routeId) {
                               DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
 
                               salesManagerPro.setMissingFromDate(selectedDate);
-                              salesManagerPro.fetchMissingProducts(firstDate,endDate,routeId,salesManagerPro.selectedRouteForMiss,"Pending");
+                              // salesManagerPro.fetchMissingProducts(firstDate,endDate,routeId,salesManagerPro.selectedRouteForMiss,"Pending");
+                              if (from == "route") {
+                                salesManagerPro.fetchMissingProducts(
+                                  firstDate,
+                                  endDate,
+                                  routeId,
+                                  salesManagerPro.selectedRouteForMiss,
+                                  "Pending",
+                                );
+                              } else if (from == "home") {
+                                salesManagerPro.fetchMissingProductsRegion(
+                                  firstDate,
+                                  endDate,
+                                  regionId,
+                                  salesManagerPro.selectedRouteForMiss,
+                                  "Pending",
+                                );
+                              }
 
                             },
                           );
@@ -288,7 +356,9 @@ Widget missingViewScreen(BuildContext context,String routeId) {
                                 if (!selectedDate.isBefore(salesManagerPro.missingFromDateTime!)) {
                                   DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                   salesManagerPro.setMissingTodDate(selectedDate);
-                                  salesManagerPro.fetchMissingProducts(salesManagerPro.missingFromDateTime!,endDate,routeId,salesManagerPro.selectedRouteForMiss,"Pending");
+                                  from =="route"?
+                                  salesManagerPro.fetchMissingProducts(salesManagerPro.missingFromDateTime!,endDate,routeId,salesManagerPro.selectedRouteForMiss,"Pending"):
+                                  salesManagerPro.fetchMissingProductsRegion(salesManagerPro.missingFromDateTime!,endDate,regionId,salesManagerPro.selectedRouteForMiss,"Pending");
                                 }else{
                                   showSnackbar(context,"Please select a To Date that is after the From Date");
                                 }
@@ -332,6 +402,9 @@ Widget missingViewScreen(BuildContext context,String routeId) {
                   counts: [sales.totalPendingCount, sales.totalApprovedCount, sales.totalRejectCount],
                   selectedCategory: value.selectedShortageSubTab,
                   onCategorySelected: (subTab) {
+                    print("frome.............."+from);
+                    print("regionId............."+regionId);
+                    print("routeId............."+routeId);
                     if (sales.isLoadingMissing) {
                       print("Still loading... ignoring duplicate click");
                       return;
@@ -342,16 +415,24 @@ Widget missingViewScreen(BuildContext context,String routeId) {
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    sales.fetchMissingCounts(firstDate,endDate,routeId,"All");
+                    from == "route"?
+                    sales.fetchMissingCounts(firstDate,endDate,routeId,"All"):
+                    sales.fetchMissingCountsRegion(firstDate,endDate,regionId,"All");
 
                     String routeNumber = sales.selectedRouteForMiss.isNotEmpty
                         ? sales.selectedRouteForMiss
                         : 'All';
-
+                    from == "route"?
                     sales.fetchMissingProducts(
                         firstDate,
                         endDate,
                         routeId,
+                        routeNumber,
+                        subTab
+                    ): sales.fetchMissingProductsRegion(
+                        firstDate,
+                        endDate,
+                        regionId,
                         routeNumber,
                         subTab
                     );
@@ -476,133 +557,13 @@ Widget missingViewScreen(BuildContext context,String routeId) {
                                           fontWeight: FontWeight.w500,
                                           fontSize: 13,
                                         )),
-                                    // SizedBox(
-                                    //   width: width / 3.8,
-                                    //   child: Consumer<BranchManagerProvider>(
-                                    //       builder: (context1, value1, child) {
-                                    //         return Row(
-                                    //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //           children: [
-                                    //             if (!hideIcons)
-                                    //               InkWell(
-                                    //                 onTap: () {
-                                    //                   value1.decrementMissing(item2,context58);
-                                    //                 },
-                                    //                 child: const CircleAvatar(
-                                    //                   radius: 14,
-                                    //                   backgroundColor: blueF3FF,
-                                    //                   child: Icon(
-                                    //                     CupertinoIcons.minus,
-                                    //                     color: blue2C3F,
-                                    //                     size: 17,
-                                    //                   ),
-                                    //                 ),
-                                    //               ),
-                                    //             Text_Widget(
-                                    //               text: item2.quantity.toString(),
-                                    //               // text: value1.valuesMissingCount[index].toString(),
-                                    //               fontSize: 17,
-                                    //               fontweight: wt500,
-                                    //             ),
-                                    //             if (!hideIcons)
-                                    //               InkWell(
-                                    //                 onTap: () {
-                                    //                   value1.incrementMissing(item2,context58);
-                                    //                 },
-                                    //                 child: const CircleAvatar(
-                                    //                   radius: 14,
-                                    //                   backgroundColor: blueF3FF,
-                                    //                   child: Icon(
-                                    //                     CupertinoIcons.plus,
-                                    //                     color: blue2C3F,
-                                    //                     size: 17,
-                                    //                   ),
-                                    //                 ),
-                                    //               ),
-                                    //           ],
-                                    //         );
-                                    //       }),
-                                    // ),
+
                                   ],
                                 ),
                               );
                             }
                         ),
-                        // const SizedBox(
-                        //   height: 20,
-                        // ),
-                        // if (!(item.approvalStatus == "APPROVED" || item.approvalStatus == "REJECT"))
-                        //   sales.approvingDocId == item.docId || sales.rejectingDocId == item.docId
-                        //       ? Center(
-                        //     child: CircularProgressIndicator(
-                        //       strokeWidth: 2,
-                        //       color: Colors.blue,
-                        //     ),
-                        //   )
-                        //       :
-                        //   Row(
-                        //     children: [
-                        //       // Reject Button
-                        //       Expanded(
-                        //         child: InkWell(
-                        //           onTap: () async {
-                        //             await salesManagerPro.sendMissingRejectRequest(item.docId);
-                        //             // clicked item remove from list
-                        //             salesManagerPro.missingProductsList.removeWhere((e) => e.docId == item.docId);
-                        //             salesManagerPro.notifyListeners();
-                        //           },
-                        //           child: Container(
-                        //             padding: const EdgeInsets.symmetric(vertical: 8),
-                        //             decoration: BoxDecoration(
-                        //               color: Colors.red,
-                        //               borderRadius: BorderRadius.circular(28),
-                        //
-                        //             ),
-                        //             child: Center(
-                        //               child:  Text(
-                        //                 "Reject",
-                        //                 style: GoogleFonts.poppins(
-                        //                   color: Colors.white,
-                        //                   fontWeight: FontWeight.w500,
-                        //                   fontSize: 13,
-                        //                 ),
-                        //               ),
-                        //             ),
-                        //           ),
-                        //         ),
-                        //       ),
-                        //       const SizedBox(width: 8),
-                        //       // Approve Button
-                        //       Expanded(
-                        //         child: InkWell(
-                        //           onTap: () async {
-                        //             await salesManagerPro.sendMissingApprovalRequest(item.docId);
-                        //             // clicked item remove from list
-                        //             salesManagerPro.missingProductsList.removeWhere((e) => e.docId == item.docId);
-                        //             salesManagerPro.notifyListeners();
-                        //           },
-                        //           child: Container(
-                        //             padding: const EdgeInsets.symmetric(vertical: 8),
-                        //             decoration: BoxDecoration(
-                        //               color: const Color(0xFF008ED0),
-                        //               borderRadius: BorderRadius.circular(28),
-                        //             ),
-                        //             child: Center(
-                        //               child:Text(
-                        //                 "Approve",
-                        //                 style: GoogleFonts.poppins(
-                        //                   color: Colors.white,
-                        //                   fontWeight: FontWeight.w500,
-                        //                   fontSize: 13,
-                        //                 ),
-                        //               ),
-                        //             ),
-                        //           ),
-                        //         ),
-                        //       ),
-                        //
-                        //     ],
-                        //   ),
+
 
 
                       ],
@@ -624,7 +585,7 @@ Widget missingViewScreen(BuildContext context,String routeId) {
     ),
   );
 }
-Widget excessViewScreen(BuildContext context,String routeId) {
+Widget excessViewScreen(BuildContext context,String routeId,String regionId,String from) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
 
@@ -654,7 +615,9 @@ Widget excessViewScreen(BuildContext context,String routeId) {
                                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                     salesManagerPro.setExcessFromDate(selectedDate);
-                                    salesManagerPro.fetchExcessProducts(firstDate,endDate,routeId,salesManagerPro.selectedRouteForMiss);
+                                    from == "route"?
+                                    salesManagerPro.fetchExcessProducts(firstDate,endDate,routeId,salesManagerPro.selectedRouteForMiss):
+                                    salesManagerPro.fetchExcessProductsRegion(firstDate,endDate,routeId,salesManagerPro.selectedRouteForMiss);
 
                                   },
                                 );
@@ -700,7 +663,9 @@ Widget excessViewScreen(BuildContext context,String routeId) {
                                   if (!selectedDate.isBefore(salesManagerPro.excessFromDateTime!)) {
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                     salesManagerPro.setExcessTodDate(selectedDate);
-                                    salesManagerPro.fetchExcessProducts(salesManagerPro.excessFromDateTime!,endDate,routeId,salesManagerPro.selectedRouteForMiss);
+                                    from == "route"?
+                                    salesManagerPro.fetchExcessProducts(salesManagerPro.excessFromDateTime!,endDate,routeId,salesManagerPro.selectedRouteForMiss):
+                                    salesManagerPro.fetchExcessProductsRegion(salesManagerPro.excessFromDateTime!,endDate,routeId,salesManagerPro.selectedRouteForMiss);
                                   }else{
                                     showSnackbar(context,"Please select a To Date that is after the From Date");
                                   }

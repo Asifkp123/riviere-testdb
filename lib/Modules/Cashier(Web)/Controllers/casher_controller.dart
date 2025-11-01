@@ -879,7 +879,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           .collection("SHORTAGE_OR_EXCESS")
           .where("ADDED_BY", isEqualTo: userId)
           .where("TYPE", isEqualTo: "Shortage")
-          .where("APPROVAL_STATUS", isEqualTo:"PENDING")
+          .where("APPROVAL_STATUS",  whereIn:["PENDING",'REJECT'])
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
