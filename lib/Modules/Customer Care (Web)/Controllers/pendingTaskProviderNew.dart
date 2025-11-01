@@ -393,6 +393,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
   // Build assignee chip
   Widget buildAssigneeChip(String assignee) {
+    print(assignee);
+    print("assigneeassignee");
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -535,9 +537,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
         );
       }
 
-      print(newStatus);
-      print("newStatusnewStatus");
-      print("newStatusnewStatus11212121212");
+
       // Then update server in background
       await _updateServerStatus(docId, newStatus, callType, pendingTasksProvider, context, task);
 
@@ -633,8 +633,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
   // Update server status in background
   Future<void> _updateServerStatus(String docId, String newStatus, String callType,
       PendingTasksProvider pendingTasksProvider, BuildContext context, ActivityModel activity) async {
-    print(callType.toUpperCase());
-    print("callType.toUpperCase()11111");
+
 
     // Check if Phone Order is Rescheduled or Cancelled - use different API
     if (callType.toUpperCase() == 'PHONEORDER' &&
@@ -759,6 +758,65 @@ class PendingTaskProviderNew extends ChangeNotifier {
   // Build status change dialog
   Widget buildStatusChangeDialog(String currentStatus, String docId, String callType, BuildContext context,ActivityModel activity) {
     print("buildStatusChangeDialog called with: status=$currentStatus, docId=$docId, callType=$callType");
+    
+    // 🔥 FIX: Check if phone order is CANCELLED or Rescheduled - show order status instead of call status
+    if (callType.toUpperCase() == 'PHONEORDER') {
+      if (activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED') {
+        // Return non-clickable CANCELLED status chip
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: const Color(0xffFFEBEE), // Light red background
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: const Color(0xffEF5350)), // Red border
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.cancel, size: 16, color: const Color(0xffC62828)), // Dark red icon
+              const SizedBox(width: 6),
+              Text(
+                'CANCELLED',
+                style: TextStyle(
+                  color: const Color(0xffC62828), // Dark red text
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+      
+      if (activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED') {
+        // Return non-clickable Rescheduled status chip
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: const Color(0xffFFF3E0), // Light orange background
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: const Color(0xffFF9800)), // Orange border
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.schedule, size: 16, color: const Color(0xffE65100)), // Dark orange icon
+              const SizedBox(width: 6),
+              Text(
+                'Rescheduled',
+                style: TextStyle(
+                  color: const Color(0xffE65100), // Dark orange text
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+    }
+    
+    // For normal tasks (not cancelled/rescheduled), show regular dropdown
     return PopupMenuButton<String>(
       onSelected: (newStatus) async {
         print("Status change selected: $newStatus");
@@ -769,6 +827,9 @@ class PendingTaskProviderNew extends ChangeNotifier {
       itemBuilder: (context) {
         List<PopupMenuEntry<String>> items = [];
 
+        print(callType.toUpperCase());
+        print(activity.phoneOrderDeliveryStatus.toUpperCase());
+        print("statussssssedddddd");
         // Check if Phone Order is Rescheduled or Cancelled - show Completed option
         bool isPhoneOrderRescheduledOrCancelled =
             callType.toUpperCase() == 'PHONEORDER' &&

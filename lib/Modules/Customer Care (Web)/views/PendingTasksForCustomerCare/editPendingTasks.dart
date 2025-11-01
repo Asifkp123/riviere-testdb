@@ -386,10 +386,25 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                             ),
                             child: Consumer<CustomerCareWebMainProvider>(
                               builder: (context, provider, _) {
+                                final days = [
+                                  "Monday",
+                                  "Tuesday",
+                                  "Wednesday",
+                                  "Thursday",
+                                  "Friday",
+                                  "Saturday",
+                                  "Sunday"
+                                ];
+
+                                // Validate the selected value
+                                final selectedValue = days.contains(provider.selectedDeliveryDay)
+                                    ? provider.selectedDeliveryDay
+                                    : null;
+
                                 return DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
-                                    value: provider.selectedDeliveryDay,
-                                    hint:  Text(
+                                    value: selectedValue, // only valid if in list
+                                    hint: Text(
                                       "Select Delivery Day",
                                       style: GoogleFonts.poppins(
                                         fontSize: 14,
@@ -398,64 +413,25 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                       ),
                                     ),
                                     isExpanded: true,
-                                    icon: const Icon(Icons.arrow_drop_down,
-                                        color: Colors.black),
+                                    icon: const Icon(Icons.arrow_drop_down, color: Colors.black),
                                     style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
                                       color: Colors.black,
                                     ),
-                                    items:  [
-                                      DropdownMenuItem(
-                                          value: "Monday",
-                                          child: Text("Monday", style: GoogleFonts.poppins(
+                                    items: days.map((day) {
+                                      return DropdownMenuItem(
+                                        value: day,
+                                        child: Text(
+                                          day,
+                                          style: GoogleFonts.poppins(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w500,
                                             color: Colors.black,
-                                          ),)),
-                                      DropdownMenuItem(
-                                          value: "Tuesday",
-                                          child: Text("Tuesday", style: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.black,
-                                          ),)),
-                                      DropdownMenuItem(
-                                          value: "Wednesday",
-                                          child: Text("Wednesday", style: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.black,
-                                          ),)),
-                                      DropdownMenuItem(
-                                          value: "Thursday",
-                                          child: Text("Thursday", style: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.black,
-                                          ),)),
-                                      DropdownMenuItem(
-                                          value: "Friday",
-                                          child: Text("Friday", style: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.black,
-                                          ),)),
-                                      DropdownMenuItem(
-                                          value: "Saturday",
-                                          child: Text("Saturday", style: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.black,
-                                          ),)),
-                                      DropdownMenuItem(
-                                          value: "Sunday",
-                                          child: Text("Sunday", style: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.black,
-                                          ),)),
-                                    ],
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
                                     onChanged: (String? newValue) {
                                       if (newValue != null) {
                                         provider.setDeliveryDay(newValue);
@@ -465,6 +441,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                 );
                               },
                             ),
+
+
                           ),
                         ],
                       ),
@@ -1758,7 +1736,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                                     listen: false);
                                                 final success =
                                                     await log.submitData(
-                                                        context, widget.id);
+                                                        context, widget.id,widget.from);
 
                                                 if (success) {
                                                   if (widget.from ==
@@ -3661,20 +3639,18 @@ Widget _buildRegionSelector() {
       const SizedBox(height: 5),
       SizedBox(
         height: 36,
-        child: Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
-          builder: (context, rValue, salesProvider, child) {
+        child: Consumer3<CustomerCareWebMainProvider, SalesExecutiveProvider,AdminProvider>(
+          builder: (context34, rValue, salesProvider, adminProvider,child) {
             return ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: rValue.regionList.length,
               separatorBuilder: (context, index) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final region = rValue.regionList[index];
-                final isSelected = region.regionName == rValue.regionName;
+                final isSelected = region.regionName.trim() == rValue.regionName.trim();
 
                 return InkWell(
                   onTap: () async {
-                    final adminProvider =
-                        Provider.of<AdminProvider>(context, listen: false);
 
                     // ✅ Update region values safely
                     rValue.toggleRegion(region.regionName, region.regionId);
@@ -3702,7 +3678,7 @@ Widget _buildRegionSelector() {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
                       color:
-                          isSelected ? const Color(0xFF3F9DD1) : Colors.white,
+                          isSelected ? Colors.blue : Colors.white,
                       boxShadow: [
                         if (!isSelected)
                           BoxShadow(

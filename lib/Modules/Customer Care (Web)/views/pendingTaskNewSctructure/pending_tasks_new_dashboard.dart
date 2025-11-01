@@ -1523,7 +1523,12 @@ class TasksListPanel extends StatelessWidget {
                 itemCount: pendingTasksProvider.pendingTaskList.length,
                 itemBuilder: (context, index) {
                   final task = pendingTasksProvider.pendingTaskList[index];
-                  print("Building task item: id=${task.id}, status=${task.calledStatus},type=${task.phoneOrderDeliveryStatus}, callType=${task.callType}");
+                  print("task call type: ${task.phoneOrderDeliveryStatus} ");
+                  print("task call typess: ${task.callType} ");
+                  if(task.callType == 'PHONEORDER' && task.phoneOrderDeliveryStatus == 'CANCELLED'){
+                    print("Status button tapped for task: ${task.id}, status: ${task.calledStatus} PhoneOrdstatus: ${task.calledStatus}, callType: ${task.callType} phone order status : ${task.phoneOrderDeliveryStatus}");
+
+                  }
                   return Consumer<PendingTaskProviderNew>(
                     builder: (context,taskProvider,child) {
                       return InkWell(
@@ -1816,14 +1821,14 @@ class TasksListPanel extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: 16),
+                              // const SizedBox(width: 16),
                               // Assignee
-                              // taskProvider.buildAssigneeChip((task.agentName?.isNotEmpty == true) ? task.agentName! : ""),
-                              // const SizedBox(width: 12),
+                              task.attentingBy!.isNotEmpty? taskProvider.buildAssigneeChip((task.attentingBy?.isNotEmpty == true) ? task.attentingBy! : "") :SizedBox(),
+                              const SizedBox(width: 5),
                               // Status Button - wrapped to prevent InkWell interference
                               GestureDetector(
                                 onTap: () {
-                                  print("Status button tapped for task: ${task.id}, status: ${task.calledStatus}, callType: ${task.callType}");
+                                  print("Status button tapped for task: ${task.id}, status: ${task.calledStatus}, callType: ${task.callType} phone order status : ${task.phoneOrderDeliveryStatus}");
                                 },
                                 child: taskProvider.buildStatusChangeDialog(task.calledStatus, task.id, task.callType, context,task),
                               ),

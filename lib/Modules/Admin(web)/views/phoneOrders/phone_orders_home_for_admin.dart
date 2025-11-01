@@ -216,10 +216,16 @@ class FiltersContainer extends StatelessWidget {
               Expanded(
                 child: StatusFilterBar(adminCtrl: adminCtrl, width: width),
               ),
-              ActionButtonsRow(
-                adminCtrl: adminCtrl,
-                width: width,
-                onRefresh: () => adminCtrl.refresh(context),
+              Consumer<AdminProvider>(
+                builder: (context34,value,child) {
+                  return ActionButtonsRow(
+                    adminCtrl: adminCtrl,
+                    width: width,
+                    onRefresh: () {
+                      value.refresh(context);
+                    },
+                  );
+                }
               ),
             ],
           ),
@@ -252,7 +258,10 @@ class OrdersListView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<AdminProvider>(
       builder: (_, value, __) {
-        if (value.filterAdminPhoneOrdersList.isEmpty) {
+
+        if (value.isLoadingPhoneOrders) {
+          return const Center(child:SizedBox(height:40,width:40,child: CircularProgressIndicator(color: Colors.blue,)));
+        }   if (value.filterAdminPhoneOrdersList.isEmpty) {
           return const Center(child: Text("No data found"));
         }
 
