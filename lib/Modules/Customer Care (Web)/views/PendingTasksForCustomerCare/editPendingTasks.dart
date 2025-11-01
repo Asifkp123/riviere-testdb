@@ -1736,7 +1736,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                                     listen: false);
                                                 final success =
                                                     await log.submitData(
-                                                        context, widget.id);
+                                                        context, widget.id,widget.from);
 
                                                 if (success) {
                                                   if (widget.from ==
@@ -3678,7 +3678,7 @@ Widget _buildRegionSelector() {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
                       color:
-                          isSelected ? blueDBF3FF : Colors.white,
+                          isSelected ? Colors.blue : Colors.white,
                       boxShadow: [
                         if (!isSelected)
                           BoxShadow(
