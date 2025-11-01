@@ -6479,6 +6479,7 @@ selectedRouteForVacationCustomer(String route){
   DateTime? missingFromDateTime=DateTime.now();
   DateTime? excessFromDateTime=DateTime.now();
   Future<void> fetchMissingProducts(DateTime? startDate, DateTime? endDate, String routeId, String selectedRoute, String status) async {
+    print("routeId.........."+routeId);
     isLoadingMissing = true;
     notifyListeners();
     totalMissingRequestsCount = 0;
@@ -6585,6 +6586,7 @@ selectedRouteForVacationCustomer(String route){
     }
   }
   Future<void> fetchMissingProductsRegion(DateTime? startDate, DateTime? endDate, String regionId, String selectedRoute, String status) async {
+    print("regionId.........."+regionId);
     isLoadingMissing = true;
     notifyListeners();
     totalMissingRequestsCount = 0;
@@ -6702,6 +6704,85 @@ selectedRouteForVacationCustomer(String route){
       querySnapshot = await db
           .collection('SHORTAGE_OR_EXCESS')
           .where("ROUTE_ID", arrayContains: routeId)
+          .where("TYPE", isEqualTo: "Excess")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      for (final doc in querySnapshot.docs) {
+        final data = doc.data();
+        String docRouteNumber = '';
+        if (data.containsKey('ROUTE_NUMBER')) {
+          final routeList = data['ROUTE_NUMBER'];
+          if (routeList is List && routeList.isNotEmpty) {
+            docRouteNumber = routeList.first.toString();
+          }
+        }
+
+        if (routeNumber != "All" && routeNumber.isNotEmpty) {
+          final routeList = data['ROUTE_NUMBER'];
+          if (routeList is List && !routeList.contains(routeNumber)) {
+            continue;
+          }
+        }
+
+        DateTime addedDate = DateTime.now();
+        if (data['ADDED_DATE'] is Timestamp) {
+          addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        }
+
+        List<ProductsForSalesManagerModel> productList = [];
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          for (var item in otherProducts) {
+            if (item is Map<String, dynamic>) {
+              productList.add(
+                ProductsForSalesManagerModel(
+                  item["productId"] ?? "",
+                  item["productCategory"] ?? "",
+                  item["productName"] ?? "",
+                  item["quantity"] ?? 0,
+                  (item["price"] ?? 0).toDouble(),
+                ),
+              );
+            }
+          }
+        }
+
+        excessProductsList.add(
+          MissingAndExcessModel(
+            doc.id,
+            docRouteNumber,
+            data["ORDER_STATUS"] ?? "",
+            data["TYPE"] ?? "",
+            data["APPROVAL_STATUS"] ?? "",
+            productList,
+            addedDate,
+          ),
+        );
+      }
+
+      isLoadingExcess = false;
+      notifyListeners();
+
+    } catch (e) {
+      isLoadingExcess = false;
+      notifyListeners();
+      print("Error fetching excess products: $e");
+    }
+  }
+  Future<void> fetchExcessProductsRegion(DateTime startDate, DateTime endDate, String regionId, String routeNumber) async {
+    try {
+      print('Fetching excess counts for Route ID: $regionId');
+      isLoadingExcess = true;
+      notifyListeners();
+      excessProductsList.clear();
+
+      var querySnapshot;
+
+      querySnapshot = await db
+          .collection('SHORTAGE_OR_EXCESS')
+          .where("REGION_ID", isEqualTo: regionId)
           .where("TYPE", isEqualTo: "Excess")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)

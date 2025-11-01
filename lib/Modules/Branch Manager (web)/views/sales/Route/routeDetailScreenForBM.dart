@@ -34,6 +34,7 @@ import '../../../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../../../../SalesManager/views/Routes/buidingWidget.dart';
 import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 import '../../../../Salesman/controllers/saleReportScreenController.dart';
+import '../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../New Customers/newCustomerScreen.dart';
 import '../../../Providers/branch_manager_provider.dart';
 import '../Provider/branchManager_sales_provider.dart';
@@ -1678,13 +1679,33 @@ class RouteDetailScreenForBM extends StatelessWidget {
               _buildGridButton(
                   bmSalesPro.branchRouteHomeDashBordMap['SERVICE AGREEMENTS'].toString()??"",
                   "Service Agreement",
-                  "assets/images/notePad.png", provider.showServiceAgreementScreen),
+                  "assets/images/notePad.png",
+                  (){
+                    final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
+                    final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
+                    final mainpro =Provider.of<MainProvider>(context, listen: false);
+                    DateTime now = DateTime.now();
+                    DateTime firstDate = DateTime(now.year, now.month, now.day);
+                    DateTime endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                    dateProvider.initializeServiceAgreementDate(now);
+                    smPro.selectedRoute="All";
+                    smPro.fetchSalesManagerRoutes(regionId??'',);
+                    mainpro.fetchServiceAgreementsForSalesManagerBMRoute(
+                      regionId??'',
+                      routeNumber??'',
+                      "NEW",
+                      firstDate,
+                      endDate,
+                    );
+                    provider.showServiceAgreementScreen('',routeNumber??'',"route");
+                  }
+              ),
               _buildGridButton(
                 bmSalesPro.branchRouteHomeDashBordMap["SHORTAGE_OR_EXCESS"].toString()??"",
                 "Missing Adjustment",
                 "assets/images/playlist_add_check.png",
                     () {
-                  provider.showMissingAdjustmentScreen();
+                  provider.showMissingAdjustmentScreen('',routeId??'',"route");
                   DateTime day = DateTime.now();
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));

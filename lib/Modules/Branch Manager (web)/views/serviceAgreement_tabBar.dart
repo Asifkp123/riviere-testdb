@@ -23,7 +23,9 @@ import '../Branch Controller/dashboardScreenProviderforBM.dart';
 class ServiceAgreementTabBar extends StatelessWidget {
   String userPhone;
   String userRegionId;
-  ServiceAgreementTabBar({super.key,required this.userPhone,required this.userRegionId});
+  String routeId;
+  String from;
+  ServiceAgreementTabBar({super.key,required this.userPhone,required this.userRegionId,required this.routeId,required this.from});
 
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
@@ -49,8 +51,15 @@ class ServiceAgreementTabBar extends StatelessWidget {
       DateTime firstDate = DateTime(picked.year, picked.month, picked.day);
       DateTime endDate = DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
       final currentCategory = categoryProvider.selectedSalesManagerCategory;
+      from == "home"?
       categoryProvider.fetchServiceAgreementsForSalesManager(
         userRegionId,
+        currentCategory.toUpperCase(), // Use current category
+        firstDate,
+        endDate,
+      ):  categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
+        userRegionId,
+        routeId,
         currentCategory.toUpperCase(), // Use current category
         firstDate,
         endDate,
@@ -85,6 +94,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
                 children: [
                   SalesManagerServiceAgreementScreenTabBar(
                     onCategorySelected: (category) {
+                      print("fromeisis"+from);
                       final dateProvider =
                       Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
                       DateTime day =DateTime.now();
@@ -94,7 +104,9 @@ class ServiceAgreementTabBar extends StatelessWidget {
                       final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
                       categoryProvider.setSalesManagerCategory(category);
                       smPro.selectedRoute="All";
-                      categoryProvider.fetchServiceAgreementsForSalesManager(userRegionId,category.toUpperCase(),firstDate,endDate);
+                      from == "home"?
+                      categoryProvider.fetchServiceAgreementsForSalesManager(userRegionId,category.toUpperCase(),firstDate,endDate):
+                      categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(userRegionId,routeId,category.toUpperCase(),firstDate,endDate);
 
                     },
                     ServiceNew: categoryProvider.serviceAgreementsBySalesManager.length,
@@ -284,7 +296,9 @@ class ServiceAgreementTabBar extends StatelessWidget {
                               onSelected: (RoutesForSalesManagerModel suggestion) {
                                 salesManagerPro.selectRouteNumber(suggestion.routeName);
                                 final mainPro =Provider.of<MainProvider>(context, listen: false);
-                                mainPro.filterServiceAgreementsRouteWise(suggestion.routeName);
+                                from == "home"?
+                                mainPro.filterServiceAgreementsRouteWise(suggestion.routeName):
+                                mainPro.filterServiceAgreementsRegionBM(suggestion.routeName,suggestion.regionId);
                                 FocusScope.of(context).unfocus(); // Unfocus after selection
                               },
                             );
