@@ -10835,15 +10835,24 @@ bool productLoading=false;
 
     setSelectedCityIndex(0, 'PENDING');
     setSelectedRouteForCustomerReport('Route');
-    setSelectedRouteForCustomerReport("All");
+    fetchAllRegions();
     _selectedRouteNoForReport='Route';
+
     selectedRegionNameForDSR = "All";
     selectedRegionForDSR = "All";
     setSelectedPhoneOrderStatusIndex(0, 'PENDING');
     _fromDate = null;
     _toDate = null;
     searchPhoneOrderController.clear();
-
+    fetchAdminRoutes();
+   fetchInitialPhoneOrders(
+      toDate: toDate,
+      fromDate:fromDate,
+      regionQuery: selectedRegionForDSR,
+      routeQuery: 'Route',
+      queryText:searchPhoneOrderController.text,
+      statusQuery: selectedStatus,
+    );
       notifyListeners();
     // });
   }

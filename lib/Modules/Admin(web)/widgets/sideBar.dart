@@ -99,11 +99,9 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () {
                 sidebarProvider.setSelectedIndex(1);
-                adminProvider.fetchAllRegions();
                 adminProvider.refresh(context);
                 // adminProvider.fetchAllPhoneOrdersForAdmin();
                 // adminProvider.fetchInitialPhoneOrdersAlgolia();
-                adminProvider.fetchAdminRoutes();
               },
             ),
             SidebarItemForAdmin(
