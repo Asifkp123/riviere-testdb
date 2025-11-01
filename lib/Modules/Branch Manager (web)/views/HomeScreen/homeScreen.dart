@@ -25,6 +25,7 @@ import '../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../Providers/branch_manager_provider.dart';
+import '../sales/Provider/branchManager_sales_provider.dart';
 
 class Product {
   final String image;
@@ -119,8 +120,8 @@ class HomeScreenForBranchManager extends StatelessWidget {
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer2<MainProvider,BranchManagerProvider>(
-      builder: (context, mainPro,value, child) {
+    return Consumer3<MainProvider,BranchManagerProvider,BranchManagerSalesProvider>(
+      builder: (context, mainPro,value, bmSalesPro,child) {
         return Consumer<BranchProvider>(builder: (context, branchValue, child) {
           return LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) {
@@ -281,7 +282,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                             .start,
                                                     children: [
                                                       Text(
-                                                        "118",
+                                                        bmSalesPro.branchRouteHomeDashBordMap['NEW CUSTOMER'].toString()??"",
                                                         style:
                                                             GoogleFonts.inter(
                                                           color: black1111,
@@ -342,7 +343,8 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                         CrossAxisAlignment
                                                             .start,
                                                     children: [
-                                                      Text("280",
+                                                      Text(
+                                                          bmSalesPro.branchRouteHomeDashBordMap['ENQUIRIES'].toString()??"",
                                                           style:
                                                               GoogleFonts.inter(
                                                             color: black1111,
@@ -384,7 +386,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                 firstDate,
                                                 endDate,
                                               );
-                                              provider.showServiceAgreementScreen();
+                                              provider.showServiceAgreementScreen(regionId??"",'','','home',);
                                               // callNext(const AssignedToMeScreen(), context);
                                             },
                                             child: Container(
@@ -418,7 +420,8 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                         CrossAxisAlignment
                                                             .start,
                                                     children: [
-                                                      Text("402",
+                                                      Text(
+                                                          bmSalesPro.branchRouteHomeDashBordMap['SERVICE AGREEMENTS'].toString()??"",
                                                           style:
                                                               GoogleFonts.inter(
                                                             color: black1111,
@@ -446,7 +449,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                           child: InkWell(
                                             onTap: () {
                                               final salesManagerPro =Provider.of<BranchManagerProvider>(context, listen: false);
-                                              provider.showMissingAdjustmentScreen();
+                                              provider.showMissingAdjustmentScreen(regionId??'',"","home");
                                               DateTime day = DateTime.now();
                                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -488,7 +491,8 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                         CrossAxisAlignment
                                                             .start,
                                                     children: [
-                                                      Text("78",
+                                                      Text(
+                                                          bmSalesPro.branchRouteHomeDashBordMap["SHORTAGE_OR_EXCESS"].toString()??"",
                                                           style:
                                                               GoogleFonts.inter(
                                                             color: black1111,
@@ -558,7 +562,8 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                             CrossAxisAlignment
                                                                 .start,
                                                         children: [
-                                                          Text("1,200 AED",
+                                                          Text(
+                                                              "${bmSalesPro.totalProductSales} AED",
                                                               style:
                                                                   GoogleFonts.inter(
                                                                 color: black1111,
@@ -633,8 +638,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                         flex: 2,
                                         child: InkWell(
                                           onTap: () {
-                                            provider
-                                                .showTotalSalesAmountScreen();
+                                            // provider.showTotalSalesAmountScreen();
                                           },
                                           child: Container(
                                             width: width,
@@ -678,7 +682,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                         flex: 2,
                                         child: InkWell(
                                           onTap: () {
-                                            provider.showTotalReceivedScreen();
+                                            // provider.showTotalReceivedScreen();
                                           },
                                           child: Container(
                                             width: width,

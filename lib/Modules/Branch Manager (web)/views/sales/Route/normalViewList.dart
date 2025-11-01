@@ -49,6 +49,8 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue ,String r
               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
               print("routeid.............."+route.id);
               print("regioId.............."+regionId);
+              print("routeNumber.............."+route.routeNo);
+              bmSalesProvider.fetchProductSalesAmountRoute(regionId: regionId,regionName: regionName,routeNumber:route.routeNo,startDate: firstDate,endDate: endDate);
               provider.showRouteDetailScreenForSales(route.id,regionId,route.routeNo,route.regionName,);
               managerProvider.setRouteCurrentDate(day);
               managerProvider.fetchTodayDeliveriesCount(regionId,route.routeNo, firstDate, endDate);

@@ -495,6 +495,8 @@ else if( type=="Cancelled Orders"){
 }
 else if( type=="Rescheduled Orders"){
   type="Rescheduled";
+}else if( type=="Call Back"){
+  type="CALL_BACK";
 }
     // Apply the filter and fetch data
     await   applyInitialPendingFilter(type,context);
@@ -4415,6 +4417,7 @@ finish(context);
     final dateFormatter = DateFormat('yyyy-MM-dd'); // e.g., 2025-04-14
     final timeFormatter = DateFormat('HH:mm:ss'); // e.g., 14:30:45
     final hour12Format = DateFormat('h:mm:ss a'); // e.g., 14:30:45
+    final now = DateTime.now().toLocal();
 
     // Prepare ticketData based on status
     Map<String, dynamic> ticketData = {};
@@ -4425,11 +4428,14 @@ finish(context);
     String? tempCalledTime;
     String? tempCalledComplaintBrief;
     String? tempAttendingBy;
-
+// asdasd
     if (newStatus == "Attending") {
       // Set fields when status is Attending
-      ticketData["COMPLETED_BY_ID"] = calledByID;
-      ticketData["COMPLETED_BY_NAME"] = calledBYName;
+
+      ticketData["ATTENDED_BY"] = calledBYName;
+      ticketData["ATTENDED_DATE"] = dateFormatter.format(now);
+      ticketData["ATTENDED_BY_ID"] = calledByID;
+      ticketData["ATTENDED_TIME"] = timeFormatter.format(now);
       // Clear called fields
       ticketData["CALLED_BY"] = FieldValue.delete();
       ticketData["CALLED_BY_ID"] = FieldValue.delete();
@@ -4442,11 +4448,11 @@ finish(context);
       tempCalledComplaintBrief = "";
     } else if (newStatus == "Completed") {
       // Set fields when status is Completed
-      ticketData["CALLED_BY"] = calledBYName;
-      ticketData["CALLED_BY_ID"] = calledByID;
-      ticketData["CALLED_TIME"] = hour12Format.format(DateTime.now().toLocal());
-      ticketData["CALLED_DATE"] = outputDateFormat.format(DateTime.now().toLocal());
-      ticketData["COMPLAINT_BRIEF"] = cancelledAlertCT.text;
+      ticketData["COMPLETED_BY_NAME"] = calledBYName;
+      ticketData["COMPLETED_BY_ID"] = calledByID;
+      ticketData["COMPLETED_TIME"] = hour12Format.format(DateTime.now().toLocal());
+      ticketData["COMPLETED_DATE"] = outputDateFormat.format(DateTime.now().toLocal());
+      // ticketData["COMPLAINT_BRIEF"] = cancelledAlertCT.text;
       tempCalledBy = calledBYName;
       tempCalledDate = dateFormatter.format(DateTime.now().toLocal());
       tempCalledTime = timeFormatter.format(DateTime.now().toLocal());
@@ -4454,6 +4460,15 @@ finish(context);
       tempAttendingBy = "";
     } else {
       // Clear fields when status is Pending
+      ticketData["ATTENDED_BY"] = FieldValue.delete();
+      ticketData["ATTENDED_DATE"] = FieldValue.delete();
+      ticketData["ATTENDED_BY_ID"] =FieldValue.delete();
+      ticketData["ATTENDED_TIME"] = FieldValue.delete();
+
+
+
+
+
       ticketData["CALLED_BY"] = FieldValue.delete();
       ticketData["CALLED_BY_ID"] = FieldValue.delete();
       ticketData["CALLED_TIME"] = FieldValue.delete();
