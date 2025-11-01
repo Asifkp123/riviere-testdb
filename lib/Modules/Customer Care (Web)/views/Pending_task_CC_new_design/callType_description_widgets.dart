@@ -1713,11 +1713,12 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
   Widget _buildCancelledOrderDetailsLayout(ActivityModel task, BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      // crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         // Cancelled Order Details Section
         Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          // crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Text(
             //   'Cancelled Order Details',
@@ -1731,7 +1732,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
             // Three-column layout: Products, Delivery Info, Payment Info
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              // crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Left Column: Products and Quantity
                 Expanded(
@@ -1742,25 +1743,30 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                         right: BorderSide(color: Colors.grey, width: 0.2),
                       ),
                     ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Column(
                       children: [
-                        Text(
-                          'Products',
-                          style: GoogleFonts.poppins(
-                            color: black5454,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 14,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Quantity',
-                          style: GoogleFonts.poppins(
-                            color: black5454,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 14,
-                          ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Products',
+                              style: GoogleFonts.poppins(
+                                color: black5454,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Quantity',
+                              style: GoogleFonts.poppins(
+                                color: black5454,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 8),
                         // Display real product data
@@ -1783,9 +1789,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildDetailItem('Delivery Date', _getDeliveryDate(task)),
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 15),
                         _buildDetailItem('Urgent Order', _getUrgentOrderStatus(task)),
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 15),
                         _buildDetailItem('Added Agent', _getAgentName(task)),
                       ],
                     ),
@@ -1800,7 +1806,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildDetailItem('Payment Type', _getPaymentType(task)),
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 15),
                         _buildDetailItem('Assigned to', _getSafeString(task.assignedTo)),
                       ],
                     ),
@@ -1825,7 +1831,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                 fontSize: 16,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             Text(
               task.cancellationReason.isNotEmpty
                   ? task.cancellationReason
