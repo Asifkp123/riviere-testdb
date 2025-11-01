@@ -1,5 +1,6 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -1676,11 +1677,11 @@ class TasksListPanel extends StatelessWidget {
                                   final totalWidth = constraints.maxWidth;
 
                                   final idWidth = totalWidth * 0.05;
-                                  final callTypeWidth = totalWidth * 0.16;
+                                  final callTypeWidth = totalWidth * 0.12;
                                   final channelWidth = totalWidth * 0.14;
                                   final agentWidth = totalWidth * 0.16;
-                                  final dateWidth = totalWidth * 0.12;
-                                  final timeWidth = totalWidth * 0.10;
+                                  final dateWidth = totalWidth * 0.14;
+                                  final timeWidth = totalWidth * 0.3;
 
                                   return Row(crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
@@ -1742,7 +1743,7 @@ class TasksListPanel extends StatelessWidget {
                                         width: agentWidth,
                                         child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                           children: [
-                                            Icon(Icons.person, size: 16, color: Colors.grey[600]),
+                                            Icon(Icons.person_outline, size: 16, color: Colors.grey[600]),
                                             const SizedBox(width: 4),
                                             Flexible(
                                               child: Text(
@@ -1765,7 +1766,8 @@ class TasksListPanel extends StatelessWidget {
                                         width: dateWidth,
                                         child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                           children: [
-                                            Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                                            // Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                                            SvgPicture.asset('assets/icons/calendarIcon.svg',width: 16,),
                                             const SizedBox(width: 4),
                                             Flexible(
                                               child: Text(
@@ -1786,7 +1788,8 @@ class TasksListPanel extends StatelessWidget {
                                         width: timeWidth,
                                         child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                           children: [
-                                            Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
+                                            // Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
+                                            SvgPicture.asset('assets/icons/timeHalfPassIcon.svg',width: 16,),
                                             const SizedBox(width: 4),
                                             Flexible(
                                               child: Text(

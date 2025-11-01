@@ -1147,6 +1147,8 @@ selectedRouteForVacationCustomer(String route){
           map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
           map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
           map["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
+          map["ADDED_ADMIN_TYPE"]?.toString() ??"-",
+
 
 
 

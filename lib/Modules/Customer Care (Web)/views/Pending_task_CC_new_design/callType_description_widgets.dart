@@ -53,9 +53,11 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
@@ -164,177 +166,179 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                     padding: const EdgeInsets.symmetric(
                                         vertical: 14, horizontal: 10),
                                     margin: const EdgeInsets.only(bottom: 10,),
-                                    child: Row(
+                                    child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        // Task Icon
-                                        Container(
-                                          width: 40,
-                                          height: 40,
-                                          margin: const EdgeInsets.only(right: 12),
-                                          decoration: BoxDecoration(
-                                            color: val.getColorForCallType(task.callType,task).withOpacity(0.1),
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(8.0),
-                                            child: ColorFiltered(
-                                              colorFilter: ColorFilter.mode(
-                                                val.getColorForCallType(task.callType,task),
-                                                BlendMode.srcIn,
-                                              ),
-                                              child: Image.asset(
-                                                val.getIconForCallType(task.callType,task),
-                                                width: 24,
-                                                height: 24,
-                                                errorBuilder: (context, error, stackTrace) {
-                                                  return Icon(
-                                                    Icons.help_outline,
-                                                    size: 24,
-                                                    color: isSelected
-                                                        ? Colors.white
-                                                        : val.getColorForCallType(task.callType,task),
-                                                  );
-                                                },
+                                        // Row(
+                                        //   crossAxisAlignment: CrossAxisAlignment.start,
+                                        //   children: [
+                                            // // Task Icon
+                                            // Container(
+                                            //   width: 40,
+                                            //   height: 40,
+                                            //   margin: const EdgeInsets.only(right: 12),
+                                            //   decoration: BoxDecoration(
+                                            //     color: val.getColorForCallType(task.callType,task).withOpacity(0.1),
+                                            //     borderRadius: BorderRadius.circular(8),
+                                            //   ),
+                                            //   child: Padding(
+                                            //     padding: const EdgeInsets.all(8.0),
+                                            //     child: ColorFiltered(
+                                            //       colorFilter: ColorFilter.mode(
+                                            //         val.getColorForCallType(task.callType,task),
+                                            //         BlendMode.srcIn,
+                                            //       ),
+                                            //       child: Image.asset(
+                                            //         val.getIconForCallType(task.callType,task),
+                                            //         width: 24,
+                                            //         height: 24,
+                                            //         errorBuilder: (context, error, stackTrace) {
+                                            //           return Icon(
+                                            //             Icons.help_outline,
+                                            //             size: 24,
+                                            //             color: isSelected
+                                            //                 ? Colors.white
+                                            //                 : val.getColorForCallType(task.callType,task),
+                                            //           );
+                                            //         },
+                                            //       ),
+                                            //     ),
+                                            //   ),
+                                            // ),
+                                            // Task Content
+                                            Text(
+                                              (task.customerMessage?.isNotEmpty == true)
+                                                  ? task.customerMessage!
+                                                  : "No message available",
+                                              overflow: TextOverflow.ellipsis,
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: 15,
                                               ),
                                             ),
-                                          ),
-                                        ),
-                                        // Task Content
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                (task.customerMessage?.isNotEmpty == true)
-                                                    ? task.customerMessage!
-                                                    : "No message available",
-                                                overflow: TextOverflow.ellipsis,
-                                                style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w400,
-                                                  fontSize: 15,
+                                        //   ],
+                                        // ),
+                                        const SizedBox(height: 6),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment
+                                              .start,
+                                          crossAxisAlignment: CrossAxisAlignment
+                                              .start,
+                                          children: [
+                                            Column(
+                                              crossAxisAlignment: CrossAxisAlignment
+                                                  .start,
+                                              children: [
+                                                Row(
+                                                  mainAxisAlignment: MainAxisAlignment
+                                                      .spaceBetween,
+                                                  children: [
+                                                    Text("#${index+1}",
+                                                      style: GoogleFonts.poppins(
+                                                        color: black5454,
+                                                        fontWeight: FontWeight
+                                                            .w400,
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 30),
+                                                    Text(task.callType,
+                                                      style: GoogleFonts.poppins(
+                                                        color: black5454,
+                                                        fontWeight: FontWeight
+                                                            .w400,
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
-                                              ),
-
-
-                                              const SizedBox(height: 15),
-                                              Row(
-                                                mainAxisAlignment: MainAxisAlignment
-                                                    .start,
-                                                crossAxisAlignment: CrossAxisAlignment
-                                                    .start,
-                                                children: [
-                                                  Column(
-                                                    crossAxisAlignment: CrossAxisAlignment
-                                                        .start,
-                                                    children: [
-                                                      Row(
-                                                        mainAxisAlignment: MainAxisAlignment
-                                                            .spaceBetween,
-                                                        children: [
-                                                          Text("#${index+1}",
-                                                            style: GoogleFonts.poppins(
-                                                              color: black5454,
-                                                              fontWeight: FontWeight
-                                                                  .w400,
-                                                              fontSize: 12,
-                                                            ),
-                                                          ),
-                                                          const SizedBox(width: 30),
-                                                          Text(task.callType,
-                                                            style: GoogleFonts.poppins(
-                                                              color: black5454,
-                                                              fontWeight: FontWeight
-                                                                  .w400,
-                                                              fontSize: 12,
-                                                            ),
-                                                          ),
-                                                        ],
+                                                Row(
+                                                  children: [
+                                                    // const Icon(
+                                                    //     Icons.calendar_month,
+                                                    //     color: black5454,
+                                                    //     size: 14),
+                                                    SvgPicture.asset('assets/icons/calendarIcon.svg',width: 15,),
+                                                    const SizedBox(width: 4),
+                                                    Text(task.date,
+                                                      style: GoogleFonts.poppins(
+                                                        color: black5454,
+                                                        fontWeight: FontWeight
+                                                            .w400,
+                                                        fontSize: 12,
                                                       ),
-                                                      Row(
-                                                        children: [
-                                                          const Icon(
-                                                              Icons.calendar_month,
-                                                              color: black5454,
-                                                              size: 14),
-                                                          Text(task.date,
-                                                            style: GoogleFonts.poppins(
-                                                              color: black5454,
-                                                              fontWeight: FontWeight
-                                                                  .w400,
-                                                              fontSize: 12,
-                                                            ),
-                                                          ),
-                                                          const SizedBox(width: 65),
-                                                          const Icon(
-                                                              Icons.access_time_rounded,
-                                                              color: black5454, size: 14),
-                                                          Text(task.time,
-                                                            style: GoogleFonts.poppins(
-                                                              color: black5454,
-                                                              fontWeight: FontWeight.w400,
-                                                              fontSize: 12,
-                                                            ),
-                                                          ),
-
-                                                        ],
+                                                    ),
+                                                    const SizedBox(width: 65),
+                                                    // const Icon(
+                                                    //     Icons.access_time_rounded,
+                                                    //     color: black5454, size: 14),
+                                                    SvgPicture.asset('assets/icons/timeHalfPassIcon.svg',width: 15,),
+                                                    const SizedBox(width: 4),
+                                                    Text(task.time,
+                                                      style: GoogleFonts.poppins(
+                                                        color: black5454,
+                                                        fontWeight: FontWeight.w400,
+                                                        fontSize: 12,
                                                       ),
+                                                    ),
 
-                                                      Row(
-                                                        mainAxisAlignment: MainAxisAlignment
-                                                            .spaceEvenly,
-                                                        children: [
-                                                          const Icon(Icons.person_outline,
-                                                              color: black5454, size: 14),
-                                                          Text(
-                                                            (task.agentName?.isNotEmpty ==
-                                                                true)
-                                                                ? task.agentName!
-                                                                : "Unassigned",
-                                                            style: GoogleFonts.poppins(
-                                                              color: black5454,
-                                                              fontWeight: FontWeight.w400,
-                                                              fontSize: 12,
-                                                            ),
-                                                          ),
-                                                          const SizedBox(height: 12),
+                                                  ],
+                                                ),
 
-                                                        ],
+                                                Row(
+                                                  mainAxisAlignment: MainAxisAlignment
+                                                      .spaceEvenly,
+                                                  children: [
+                                                    const Icon(Icons.person_outline,
+                                                        color: black5454, size: 14),
+                                                    Text(
+                                                      (task.agentName?.isNotEmpty ==
+                                                          true)
+                                                          ? task.agentName!
+                                                          : "Unassigned",
+                                                      style: GoogleFonts.poppins(
+                                                        color: black5454,
+                                                        fontWeight: FontWeight.w400,
+                                                        fontSize: 12,
                                                       ),
-                                                       sizedBoxHT10,
-                                                      Row(
-                                                        children: [
-                                                          // Edit Button
-                                                          GestureDetector(
-                                                            onTap: () {},
-                                                            child: taskProvider.buildEditButton(task, context),
-                                                          ),
-                                                          const SizedBox(width: 80),
+                                                    ),
+                                                    const SizedBox(height: 12),
 
-                                                          // Status Button
-                                                          GestureDetector(
-                                                            onTap: () {
-                                                              print("Status button tapped for task: ${task.id}");
-                                                            },
-                                                            child: taskProvider.buildStatusChangeDialog(
-                                                                task.calledStatus,
-                                                                task.id,
-                                                                task.callType,
-                                                                context,
-                                                              task
-                                                            ),
-                                                          ),
-                                                        ],
+                                                  ],
+                                                ),
+                                                sizedBoxHT10,
+                                                Row(
+                                                  children: [
+                                                    // Status Button
+                                                    GestureDetector(
+                                                      onTap: () {
+                                                        print("Status button tapped for task: ${task.id}");
+                                                      },
+                                                      child: taskProvider.buildStatusChangeDialog(
+                                                          task.calledStatus,
+                                                          task.id,
+                                                          task.callType,
+                                                          context,
+                                                          task
                                                       ),
+                                                    ),
 
-                                                    ],
-                                                  ),
-                                                ],
-                                              )
-                                            ],
-                                          ),
-                                        ),
+                                                    const SizedBox(width: 80),
+
+                                                    // Edit Button
+                                                    GestureDetector(
+                                                      onTap: () {},
+                                                      child: taskProvider.buildEditButton(task, context),
+                                                    ),
+
+                                                  ],
+                                                ),
+
+                                              ],
+                                            ),
+                                          ],
+                                        )
                                       ],
                                     ),
                                   ),

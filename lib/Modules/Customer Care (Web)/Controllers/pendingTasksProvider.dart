@@ -2351,11 +2351,11 @@ print("pro.selectedComplaintType");
       String formattedDate = "-";
       if (map["DATE"] != null) {
         if (map["DATE"] is Timestamp) {
-          formattedDate = DateFormat('dd-MM-yyyy').format((map["DATE"] as Timestamp).toDate());
+          formattedDate = DateFormat('dd MMMM yyyy').format((map["DATE"] as Timestamp).toDate());
         } else if (map["DATE"] is String) {
           try {
             DateTime parsedDate = DateTime.parse(map["DATE"]);
-            formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+            formattedDate = DateFormat('dd MMMM yyyy').format(parsedDate);
           } catch (e) {
             formattedDate = map["DATE"];
           }
@@ -2687,6 +2687,8 @@ print("pro.selectedComplaintType");
         map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
         map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
         map["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
+        map["ADDED_ADMIN_TYPE"]?.toString() ??"-",
+
 
 
 

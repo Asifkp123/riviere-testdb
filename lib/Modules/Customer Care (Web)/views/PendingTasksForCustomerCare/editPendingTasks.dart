@@ -13,6 +13,7 @@ import '../../../../GoogleMapLocation/locationPickerWeb.dart';
 import '../../../../Models/newProductModel.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../Widgets/new_addcustomer.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../Admin(web)/widgets/custom_dropdown_for_add_customer.dart';
@@ -76,6 +77,13 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
       backgroundColor: Colors.grey[50],
       body: Consumer<CustomerCareWebMainProvider>(
         builder: (context, log, child) {
+          final bool isCorporate =
+              log.selectedCustomerType ==
+                  "Corporate Customer" ||
+                  log.selectedCustomerType ==
+                      "Corporate" ||
+                  log.selectedCustomerType ==
+                      "CORPORATE";
           // print("selectedRegion: ${log.regionName}, selectedCustomerType: ${log.selectedCustomerType}");
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -202,6 +210,97 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                             ],
                           ),
                           Consumer<CustomerCareWebMainProvider>(
+                              builder: (context, pro, child) {
+                                print(pro.selectedCustomerType);
+                                print("pro.selectedCustomerType");
+
+                                return isCorporate
+                                    ? Column(
+                                  crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                                  children: [
+                                    const SizedBox(height: 30),
+                                    Container(
+                                      height: 50,
+                                      padding:
+                                      const EdgeInsets.symmetric(
+                                          horizontal: 16),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius:
+                                        BorderRadius.circular(
+                                            12),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                        MainAxisAlignment
+                                            .spaceBetween,
+                                        children: [
+                                          const Text(
+                                            "Credit Customer",
+                                            style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight:
+                                                FontWeight.w500),
+                                          ),
+                                          Switch(
+                                            value:
+                                            pro.isCreditCustomer,
+                                            onChanged: (v) => pro
+                                                .toggleCreditCustomer(
+                                                v),
+                                            activeColor:
+                                            Color(0xFF3F9DD1),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 14),
+
+                                    buildFormField(
+                                      controller:
+                                      pro.designationController,
+                                      label: "Designation",
+                                      hint: "Enter designation",
+                                      focusNode: _customerFormData.designationFocus,
+                                      nextFocus: pro.isCreditCustomer
+                                          ? _customerFormData.creditLimitFocus
+                                          : _customerFormData.numberofDispenserFocus,
+                                      isRequired: true,
+                                    ),
+                                    // Credit-only inputs
+                                    if (pro.isCreditCustomer) ...[
+                                      const SizedBox(height: 14),
+                                      buildFormField(
+                                        controller: pro.creditLimitController,
+                                        label: "Credit Limit",
+                                        hint: "Enter credit limit",
+                                        focusNode: _customerFormData.creditLimitFocus,
+                                        isRequired: true,
+                                        keyboardType: TextInputType.number,
+                                        isNumeric: true,
+                                      ),
+                                      const SizedBox(height: 14),
+                                      buildDropdown(
+                                        label: 'Payment Mode',
+                                        options: pro.paymentModeOptions,
+                                        value: pro.selectedPaymentMode ?? pro.paymentModeOptions.first,
+                                        onChanged: (v) { if (v!=null) pro.setPaymentMode(v); },
+                                        isRequired: true,
+                                      ),
+                                      buildDropdown(
+                                        label: 'Payment Term',
+                                        options: pro.paymentTermOptions,
+                                        value: pro.selectedPaymentTerm ?? pro.paymentTermOptions.first,
+                                        onChanged: (v) { if (v!=null) pro.setPaymentTerm(v); },
+                                        isRequired: true,
+                                      ),
+                                    ],
+                                  ],
+                                )
+                                    : const SizedBox();
+                              }),
+                          Consumer<CustomerCareWebMainProvider>(
                               builder: (context, log, child) {
                             return log.selectedCustomerType == "Watchman"
                                 ? _buildFormField(
@@ -216,7 +315,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                 : SizedBox();
                           }),
                           sizedBoxHT10,
-                          Consumer<CustomerCareWebMainProvider>(
+                          log.isCreditCustomer?SizedBox.shrink():  Consumer<CustomerCareWebMainProvider>(
                               builder: (context, tabProvider, child) {
                             return _buildFormField(
                                 controller: log.noOfDispenserController,
@@ -230,8 +329,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                 isNumeric: true,
                                 isRequired: true);
                           }),
-                          sizedBoxHT15,
-                          Row(
+                          log.isCreditCustomer?SizedBox.shrink():    sizedBoxHT15,
+                          log.isCreditCustomer?SizedBox.shrink():   Row(
                             children: [
                               const SizedBox(width: 8),
                               Expanded(
@@ -775,6 +874,30 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                           SizedBox(
                             height: 15,
                           ),
+                          isCorporate?  buildFormField(
+                            controller: log.authorityNameController,
+                            label: "Authority Name",
+                            hint:
+                            "Enter authority name",
+                            focusNode: _customerFormData.authorityNameFocus,
+                            nextFocus: _customerFormData.authorityNumberFocus,
+                            isRequired: true,
+                          ):SizedBox.shrink(),
+                          const SizedBox(height: 14),
+                          Consumer<CustomerCareWebMainProvider>(
+                              builder: (context345, tabProvider, child) {
+                                return ! log.isCreditCustomer?SizedBox.shrink():_buildFormField(
+                                    controller: log.noOfDispenserController,
+                                    // _customerFormData  .numberOfDispenseController,
+                                    label: "Required Bottles",
+                                    hint: "Enter number of bottles",
+                                    focusNode:
+                                    _customerFormData.numberofDispenserFocus,
+                                    nextFocus: _customerFormData.remarkFocus,
+                                    keyboardType: TextInputType.number,
+                                    isNumeric: true,
+                                    isRequired: true);
+                              }),
                           SizedBox(
                             width: 495,
                             child: _buildFormField(
@@ -962,6 +1085,51 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                 }),
                               ],
                             ),
+                          ),
+                          isCorporate?  buildFormField(
+                            controller:
+                            log.authorityNumberController,
+                            label: "Authority Number",
+                            hint: "Enter authority number",
+                            focusNode: _customerFormData.authorityNumberFocus,
+                            nextFocus: _customerFormData.designationFocus,
+                            isRequired: true,
+                            keyboardType: TextInputType.number,
+                            isNumeric: true,
+                          ):SizedBox.shrink(),
+                          const SizedBox(height: 16),
+                          !log.isCreditCustomer?SizedBox.shrink():  Row(
+                            children: [
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _buildFormField(
+                                  controller: log.floorController,
+                                  // _customerFormData.floorController,
+                                  label: "Floor Number",
+                                  hint: "Floor",
+                                  focusNode: _customerFormData.floorFocus,
+                                  nextFocus: _customerFormData.roomNumberFocus,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Consumer<CustomerCareWebMainProvider>(
+                                    builder: (context, pro, child) {
+                                      return _buildFormField(
+                                        controller: log.roomController,
+                                        // _customerFormData.roomNumberController,
+                                        label: "Room Number",
+                                        hint: "Room",
+                                        focusNode:
+                                        _customerFormData.roomNumberFocus,
+                                        nextFocus: pro.selectedIndex == 0
+                                            ? _customerFormData.currentSupplierFocus
+                                            : _customerFormData
+                                            .weeklyConsumptionFocus,
+                                      );
+                                    }),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -3575,5 +3743,77 @@ Widget _buildRegionSelector() {
         ),
       ),
     ],
+  );
+}
+Widget buildDropdown({
+  required String label,
+  required List<String> options,
+  required String value,
+  required Function(String?) onChanged,
+  bool isRequired = false,
+}) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 4),
+          child: Row(
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF545454),
+                ),
+              ),
+              if (isRequired)
+                const Text(
+                  ' *',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.red,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: value,
+              isExpanded: true,
+              icon: const Icon(Icons.keyboard_arrow_down),
+              style: const TextStyle(
+                fontSize: 14,
+                color: Colors.black,
+              ),
+              items: options.map((String option) {
+                return DropdownMenuItem<String>(
+                  value: option,
+                  child: Text(option),
+                );
+              }).toList(),
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 }
