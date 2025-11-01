@@ -495,6 +495,8 @@ else if( type=="Cancelled Orders"){
 }
 else if( type=="Rescheduled Orders"){
   type="Rescheduled";
+}else if( type=="Call Back"){
+  type="CALL_BACK";
 }
     // Apply the filter and fetch data
     await   applyInitialPendingFilter(type,context);
@@ -4458,6 +4460,15 @@ finish(context);
       tempAttendingBy = "";
     } else {
       // Clear fields when status is Pending
+      ticketData["ATTENDED_BY"] = FieldValue.delete();
+      ticketData["ATTENDED_DATE"] = FieldValue.delete();
+      ticketData["ATTENDED_BY_ID"] =FieldValue.delete();
+      ticketData["ATTENDED_TIME"] = FieldValue.delete();
+
+
+
+
+
       ticketData["CALLED_BY"] = FieldValue.delete();
       ticketData["CALLED_BY_ID"] = FieldValue.delete();
       ticketData["CALLED_TIME"] = FieldValue.delete();
