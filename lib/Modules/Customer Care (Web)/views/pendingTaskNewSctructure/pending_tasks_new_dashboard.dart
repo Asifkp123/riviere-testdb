@@ -1546,11 +1546,12 @@ class TasksListPanel extends StatelessWidget {
                           padding: const EdgeInsets.all(16),
                           margin: const EdgeInsets.only(bottom: 8),
                           child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               // Task Icon
                               Container(
-                                width: 45,
-                                height: 45,
+                                // width: 45,
+                                // height: 45,
                                 decoration: BoxDecoration(
                                   color: taskProvider.getColorForCallType(task.callType,task).withOpacity(0.1),
                                 shape: BoxShape.circle,
@@ -1564,8 +1565,8 @@ class TasksListPanel extends StatelessWidget {
                                     ),
                                     child: Image.asset(
                                       taskProvider.getIconForCallType(task.callType,task),
-                                      width: 24,
-                                      height: 24,
+                                      width: 23,
+                                      height: 23,
                                       errorBuilder: (context, error, stackTrace) {
                                         return Icon(
                                           Icons.help_outline,
@@ -1582,6 +1583,7 @@ class TasksListPanel extends StatelessWidget {
                               Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                                     // Customer Message and ID
                               Text(
@@ -1748,6 +1750,7 @@ class TasksListPanel extends StatelessWidget {
                                       Container(alignment: Alignment.centerLeft,
                                         width: agentWidth,
                                         child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                          crossAxisAlignment:CrossAxisAlignment.start,
                                           children: [
                                             Icon(Icons.person_outline, size: 16, color: Colors.grey[600]),
                                             const SizedBox(width: 4),

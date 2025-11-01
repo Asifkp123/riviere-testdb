@@ -2576,10 +2576,21 @@ print("pro.selectedComplaintType");
 
       int serialNumber = startSerialNumber + i;
 
+      // ✅ FIX: Skip cancelled/rescheduled phone orders when viewing "All"
+      // These orders should only appear in their specific categories
+      String callType = map["CALL_TYPE"]?.toString() ?? "-";
+      
+      if ((selectedCallTypeNotifier.value == "ALL" || selectedCallTypeNotifier.value == "All" || selectedCallTypeNotifier.value == null) &&
+          callType.toUpperCase() == "PHONEORDER" &&
+          (phoneOrderStatus.toUpperCase() == "CANCELLED" || phoneOrderStatus.toUpperCase() == "RESCHEDULED")) {
+        print("⏭️ Skipping cancelled/rescheduled phone order in 'All' view: ${doc.id}");
+        continue; // Skip this document
+      }
+
       pendingTaskList.add(ActivityModel(
         serialNumber,
         doc.id,
-        map["CALL_TYPE"]?.toString() ?? "-",
+        callType,
         map["COMPLAINT_BRIEF"]?.toString() ?? "-",
         createdAt,
         map["CUSTOMER_ID"]?.toString() ?? "-",
