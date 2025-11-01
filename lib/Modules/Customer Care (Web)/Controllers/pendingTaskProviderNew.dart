@@ -393,6 +393,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
   // Build assignee chip
   Widget buildAssigneeChip(String assignee) {
+    print(assignee);
+    print("assigneeassignee");
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
