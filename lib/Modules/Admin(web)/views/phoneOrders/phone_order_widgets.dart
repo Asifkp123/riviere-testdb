@@ -102,26 +102,26 @@ class RegionFilterBar extends StatelessWidget {
                 fontWeight: wt400,
               ),
             ),
-            if (count != null) ...[
-              const SizedBox(width: 8),
-              Container(
-                width: width / 41.23,
-                height: 22,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  color: const Color(0x26FFFFFF),
-                ),
-                child: Text(
-                  '$count',
-                  style: GoogleFonts.poppins(
-                    color: whiteFFFF,
-                    fontSize: 14,
-                    fontWeight: wt400,
-                  ),
-                ),
-              ),
-            ],
+            // if (count != null) ...[
+            //   const SizedBox(width: 8),
+            //   Container(
+            //     width: width / 41.23,
+            //     height: 22,
+            //     alignment: Alignment.center,
+            //     decoration: BoxDecoration(
+            //       borderRadius: BorderRadius.circular(18),
+            //       color: const Color(0x26FFFFFF),
+            //     ),
+            //     child: Text(
+            //       '$count',
+            //       style: GoogleFonts.poppins(
+            //         color: whiteFFFF,
+            //         fontSize: 14,
+            //         fontWeight: wt400,
+            //       ),
+            //     ),
+            //   ),
+            // ],
           ],
         ),
       ),

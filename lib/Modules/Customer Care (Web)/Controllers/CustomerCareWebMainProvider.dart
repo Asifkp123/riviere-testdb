@@ -3387,7 +3387,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //
 
 
-  String? get deliveryDay => selectedDeliveryDay;
 
   void setDeliveryDay(String day) {
     _selectedDeliveryDay = day;
@@ -19962,11 +19961,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       weeklyConsumptionController.text =
           data["WEEKLY_CONSUMPTION"]?.toString() ?? "";
-      weeklyConsumptionController.text =
-          data["WEEKLY_CONSUMPTION"]?.toString() ?? "";
-      bottlePriceController.text = (data["CUSTOMER_PRICE"] ?? "").toString();
+
+      previousAmountController.text = (data["CUSTOMER_PRICE"] ?? "").toString();
 
       customerNameController.text = data["CUSTOMER_NAME"] ?? "";
+      messageController.text = data["CUSTOMER_MESSAGE"] ?? "";
+      _selectedCustomerType= data["CUSTOMER_CATEGORY"] ?? "";
+      locationController.text= data["LOCATION"] ?? "";
       _isDoNotDisturb = data["DND_STATUS"] ?? "";
       remarkController.text = data["REMARKS"] ?? "";
       customerBuildingLocation.text = data["BUILDING_LOCATION"] ?? "";
@@ -19974,6 +19975,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       mainRoadController.text = data["MAIN_ROAD"] ?? "";
       landMarkController.text = data["LAND_MARK"] ?? "";
       buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
+      buildingNameController.text = data["BUILDING_NAME"] ?? "";
       floorController.text = data["FLOOR"] ?? "";
       roomController.text = data["ROOM_NUMBER"] ?? "";
       _selectedDeliveryDay = data["DELIVERY_DAY"] ?? "";
