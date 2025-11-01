@@ -537,9 +537,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
         );
       }
 
-      print(newStatus);
-      print("newStatusnewStatus");
-      print("newStatusnewStatus11212121212");
+
       // Then update server in background
       await _updateServerStatus(docId, newStatus, callType, pendingTasksProvider, context, task);
 
@@ -635,8 +633,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
   // Update server status in background
   Future<void> _updateServerStatus(String docId, String newStatus, String callType,
       PendingTasksProvider pendingTasksProvider, BuildContext context, ActivityModel activity) async {
-    print(callType.toUpperCase());
-    print("callType.toUpperCase()11111");
+
 
     // Check if Phone Order is Rescheduled or Cancelled - use different API
     if (callType.toUpperCase() == 'PHONEORDER' &&
