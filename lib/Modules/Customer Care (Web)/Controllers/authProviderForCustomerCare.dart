@@ -14,6 +14,53 @@ class AuthProviderForCustomerCare with ChangeNotifier {
   TextEditingController otpController = TextEditingController();
   bool _isOtpSent = false;
 
+
+
+  // Future<void> deleteByRouteNumbers() async {
+  //   try {
+  //     final List<String> routeNumbers = ['7580', '7546'];
+  //
+  //     for (String collectionName in ['CUSTOMERS', 'SERVICE_AGREEMENTS']) {
+  //       for (String route in routeNumbers) {
+  //         final querySnapshot = await db
+  //             .collection(collectionName)
+  //             .where('ROUTE_NUMBER', isEqualTo: route)
+  //             .get();
+  //
+  //         if (querySnapshot.docs.isEmpty) {
+  //           debugPrint("No documents found in $collectionName for route $route");
+  //           continue;
+  //         }
+  //
+  //         WriteBatch batch = db.batch();
+  //         int counter = 0;
+  //
+  //         for (var doc in querySnapshot.docs) {
+  //           batch.delete(doc.reference);
+  //           counter++;
+  //
+  //           if (counter == 400) {
+  //             await batch.commit();
+  //             batch = db.batch();
+  //             counter = 0;
+  //           }
+  //         }
+  //
+  //         if (counter > 0) {
+  //           await batch.commit();
+  //         }
+  //
+  //         debugPrint("✅ Deleted ${querySnapshot.docs.length} docs from $collectionName where ROUTE_NUMBER == $route");
+  //       }
+  //     }
+  //
+  //     debugPrint("🎯 Deletion process completed successfully.");
+  //   } catch (e, st) {
+  //     debugPrint("❌ Error deleting documents: $e");
+  //     debugPrint(st.toString());
+  //   }
+  // }
+
   bool get isOtpSent => _isOtpSent;
   String _mobileNumber = '';
   String adminId = 'CCLogin${DateTime.now().microsecondsSinceEpoch.toString()}';
