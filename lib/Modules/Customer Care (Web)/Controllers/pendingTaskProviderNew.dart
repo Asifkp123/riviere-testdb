@@ -341,7 +341,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
       case 'SHIFT_LOCATION':
         return Color(0xff00C6E1);
       case 'OTHERCALL':
-        return Colors.grey[600]!;
+        return cl000000;
       case 'NEW CUSTOMER':
         return Colors.blue[600]!;
       case 'PRODUCT RETURN':
@@ -351,7 +351,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
       case 'NEW_CONNECTION':
         return Colors.purple[600]!;
       case 'CALL_BACK':
-        return Colors.indigo[600]!;
+        return Color(0xffFF41C9);
       case 'CANCELLED':
         return Colors.red[600]!;
       case 'RESCHEDULED':
