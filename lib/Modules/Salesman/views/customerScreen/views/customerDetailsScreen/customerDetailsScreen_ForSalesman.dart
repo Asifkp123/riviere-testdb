@@ -2513,7 +2513,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           ),
                           const SizedBox(width: 10),
                           Expanded(
-                            child: Consumer<AdminProvider>(
+                            child: Consumer<SalesManProvider>(
                                 builder: (context, value, child) {
                                   return PrimaryButton_Widget(
                                       text: 'Submit',

@@ -1,6 +1,10 @@
 
 import 'package:flutter/material.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
+///ASIF COMMENTED FOR build issue qr
+
+// import 'package:mobile_scanner/mobile_scanner.dart';
+///ASIF COMMENTED FOR build issue qr
+
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
