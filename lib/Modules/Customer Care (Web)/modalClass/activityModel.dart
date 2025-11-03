@@ -263,6 +263,7 @@ class ActivityModel {
   String addedCustomerRoomNumber;
   String weeklyConsumption;
   String addedCustomerBuildingLocation;
+  String addedAdminType;
 
 
 
@@ -378,6 +379,7 @@ class ActivityModel {
   this. addedCustomerRoomNumber,
   this.weeklyConsumption,
   this.addedCustomerBuildingLocation,
+  this.addedAdminType,
 
 
 
@@ -668,14 +670,29 @@ class ActivityModel {
     }
 
     // Handle other fields with null safety
-    String calledStatus = map["CALLED_STATUS"]?.toString() ?? "-";
+    String phoneOrderDeliveryStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
+    String cancelledOrderStatus = map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
+    
+    // ✅ FIX: For cancelled/rescheduled phone orders, use CANCELLED_ORDER_STATUS instead of CALLED_STATUS
+    // This ensures correct status display across all views
+    String calledStatus;
+    if ((map["CALL_TYPE"]?.toString().toUpperCase() == "PHONEORDER") &&
+        (phoneOrderDeliveryStatus.toUpperCase() == "CANCELLED" || 
+         phoneOrderDeliveryStatus.toUpperCase() == "RESCHEDULED")) {
+      // For cancelled/rescheduled orders, use CANCELLED_ORDER_STATUS field
+      calledStatus = cancelledOrderStatus != "-" ? cancelledOrderStatus : (map["CALLED_STATUS"]?.toString() ?? "Pending");
+      print("🔧 Using CANCELLED_ORDER_STATUS for cancelled/rescheduled order: $calledStatus");
+    } else {
+      // For regular tasks, use CALLED_STATUS field
+      calledStatus = map["CALLED_STATUS"]?.toString() ?? "-";
+    }
+    
     String calledBy = map["CALLED_BY"]?.toString() ?? "-";
     String calledDate = map["CALLED_DATE"]?.toString() ?? "-";
     String calledTime = map["CALLED_TIME"]?.toString() ?? "-";
     String subIssue = map["SUB_ISSUE"]?.toString() ?? "-";
     String subDetailIssue = map["SUB_DETAILS_ISSUE"]?.toString() ?? "-";
     String mainIssue = map["MAIN_ISSUE"]?.toString() ?? "-";
-    String phoneOrderDeliveryStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
     String phoneOrderTransactionStatus = map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
     String cancellationReason = map["CANCELLATION_REASON"]?.toString() ?? "-";
     double shiftLocLat =
@@ -688,7 +705,6 @@ class ActivityModel {
     String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
     String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
     int addedByDsr = map["ADDED_BY_DSR"] ?? 0;
-    String cancelledOrderStatus = map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
 
     print(phoneOrderTransactionStatus+"asdadwdq2e1q2e12e12");
     print(calledStatus);
@@ -809,6 +825,7 @@ class ActivityModel {
       map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
       map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
       map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
+      map["ADDED_ADMIN_TYPE"]?.toString() ??"-",
 
 
 

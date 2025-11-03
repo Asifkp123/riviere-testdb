@@ -53,9 +53,11 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
@@ -66,6 +68,7 @@ import '../../Controllers/CustomerCareWebMainProvider.dart' show CustomerCareWeb
 import '../../Controllers/activityLogsProvider.dart';
 import '../../Controllers/pendingTaskProviderNew.dart';
 import '../../Controllers/pendingTasksProvider.dart';
+import '../../Widgets/appbarWidget/navigation_row_widget.dart';
 import '../../modalClass/activityModel.dart';
 import '../ExistingCustomer_Details.dart';
 
@@ -83,78 +86,79 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
     return Consumer<PendingTaskProviderNew>(
         builder: (context50,taskProvider,child) {
-        return Container(
-          width: screenWidth/1.08,
-          height: screenHeight,
-          color: clF2F2F2,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 8.0, right: 8,top: 8 ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                /// LEFT PANEL - List of tasks
-                Expanded(
-                  flex: 1,
-                  child: Consumer<PendingTaskProviderNew>(
-                    builder: (context1, val, child) {
-                      return Consumer<PendingTasksProvider>(
-                          builder: (context, pendingTasksProvider, child) {
-                            // Show loading state
-                            if (pendingTasksProvider.isLoadingFetchpendingTask) {
-                              return const Center(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    CircularProgressIndicator(),
-                                    SizedBox(height: 16),
-                                    Text(
-                                      'Loading tasks...',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        color: Colors.grey,
-                                        fontWeight: FontWeight.w500,
+        return SingleChildScrollView(
+          child: Container(
+            width: screenWidth/1.08,
+            height: screenHeight,
+            color: clF2F2F2,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 8.0, right: 8,top: 8 ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  /// LEFT PANEL - List of tasks
+                  Expanded(
+                    flex: 1,
+                    child: Consumer<PendingTaskProviderNew>(
+                      builder: (context1, val, child) {
+                        return Consumer<PendingTasksProvider>(
+                            builder: (context, pendingTasksProvider, child) {
+                              // Show loading state
+                              if (pendingTasksProvider.isLoadingFetchpendingTask) {
+                                return const Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      CircularProgressIndicator(),
+                                      SizedBox(height: 16),
+                                      Text(
+                                        'Loading tasks...',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          color: Colors.grey,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }
+                                    ],
+                                  ),
+                                );
+                              }
 
-                            // Show empty state
-                            if (pendingTasksProvider.pendingTaskList.isEmpty) {
-                              return const Center(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(Icons.inbox_outlined, size: 64,
-                                        color: Colors.grey),
-                                    SizedBox(height: 16),
-                                    Text(
-                                      'No pending tasks available',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        color: Colors.grey,
-                                        fontWeight: FontWeight.w500,
+                              // Show empty state
+                              if (pendingTasksProvider.pendingTaskList.isEmpty) {
+                                return const Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.inbox_outlined, size: 64,
+                                          color: Colors.grey),
+                                      SizedBox(height: 16),
+                                      Text(
+                                        'No pending tasks available',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          color: Colors.grey,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }
+                                    ],
+                                  ),
+                                );
+                              }
 
-                            return ListView.builder(
-                              itemCount: pendingTasksProvider.pendingTaskList.length,
-                              itemBuilder: (context, index) {
-                                // Get the actual pending tasks from the PendingTasksProvider
-                                final task = pendingTasksProvider.pendingTaskList[index];
-                                final isSelected = index == val.selectedTaskIndex;
+                              return ListView.builder(
+                                itemCount: pendingTasksProvider.pendingTaskList.length,
+                                itemBuilder: (context, index) {
+                                  // Get the actual pending tasks from the PendingTasksProvider
+                                  final task = pendingTasksProvider.pendingTaskList[index];
+                                  final isSelected = index == val.selectedTaskIndex;
 
-                                return InkWell(
-                                  onTap: () {
-                                    val.selectTask(index);
-                                  },
-                                  child: Container(
-                                    height: 160,
+                                  return InkWell(
+                                    onTap: () {
+                                      val.selectTask(index);
+                                    },
+                                    child: Container(
+                                      height: 160,
                                     decoration: BoxDecoration(
                                         color: isSelected ? stockblue : clFFFFFF,
                                         borderRadius: BorderRadius.circular(6),
@@ -164,74 +168,74 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                     padding: const EdgeInsets.symmetric(
                                         vertical: 14, horizontal: 10),
                                     margin: const EdgeInsets.only(bottom: 10,),
-                                    child: Row(
+                                    child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        // Task Icon
-                                        Container(
-                                          width: 40,
-                                          height: 40,
-                                          margin: const EdgeInsets.only(right: 12),
-                                          decoration: BoxDecoration(
-                                            color: val.getColorForCallType(task.callType,task).withOpacity(0.1),
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(8.0),
-                                            child: ColorFiltered(
-                                              colorFilter: ColorFilter.mode(
-                                                val.getColorForCallType(task.callType,task),
-                                                BlendMode.srcIn,
-                                              ),
-                                              child: Image.asset(
-                                                val.getIconForCallType(task.callType,task),
-                                                width: 24,
-                                                height: 24,
-                                                errorBuilder: (context, error, stackTrace) {
-                                                  return Icon(
-                                                    Icons.help_outline,
-                                                    size: 24,
-                                                    color: isSelected
-                                                        ? Colors.white
-                                                        : val.getColorForCallType(task.callType,task),
-                                                  );
-                                                },
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        // Task Content
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          // Row(
+                                          //   crossAxisAlignment: CrossAxisAlignment.start,
+                                          //   children: [
+                                              // // Task Icon
+                                              // Container(
+                                              //   width: 40,
+                                              //   height: 40,
+                                              //   margin: const EdgeInsets.only(right: 12),
+                                              //   decoration: BoxDecoration(
+                                              //     color: val.getColorForCallType(task.callType,task).withOpacity(0.1),
+                                              //     borderRadius: BorderRadius.circular(8),
+                                              //   ),
+                                              //   child: Padding(
+                                              //     padding: const EdgeInsets.all(8.0),
+                                              //     child: ColorFiltered(
+                                              //       colorFilter: ColorFilter.mode(
+                                              //         val.getColorForCallType(task.callType,task),
+                                              //         BlendMode.srcIn,
+                                              //       ),
+                                              //       child: Image.asset(
+                                              //         val.getIconForCallType(task.callType,task),
+                                              //         width: 24,
+                                              //         height: 24,
+                                              //         errorBuilder: (context, error, stackTrace) {
+                                              //           return Icon(
+                                              //             Icons.help_outline,
+                                              //             size: 24,
+                                              //             color: isSelected
+                                              //                 ? Colors.white
+                                              //                 : val.getColorForCallType(task.callType,task),
+                                              //           );
+                                              //         },
+                                              //       ),
+                                              //     ),
+                                              //   ),
+                                              // ),
+                                              // Task Content
                                               Text(
                                                 (task.customerMessage?.isNotEmpty == true)
                                                     ? task.customerMessage!
                                                     : "No message available",
                                                 overflow: TextOverflow.ellipsis,
-                                                style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w400,
-                                                  fontSize: 15,
-                                                ),
+                                                maxLines: 2,
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: 15,
+
                                               ),
-
-
-                                              const SizedBox(height: 15),
-                                              Row(
-                                                mainAxisAlignment: MainAxisAlignment
-                                                    .start,
-                                                crossAxisAlignment: CrossAxisAlignment
-                                                    .start,
-                                                children: [
-                                                  Column(
-                                                    crossAxisAlignment: CrossAxisAlignment
-                                                        .start,
-                                                    children: [
-                                                      Row(
+                                            ),
+                                        //   ],
+                                          // ),
+                                        const SizedBox(height: 6),
+                                            Column(
+                                              crossAxisAlignment: CrossAxisAlignment
+                                                  .start,
+                                              children: [
+                                                Row(
+                                                  children: [
+                                                    SizedBox(
+                                                      width:190,
+                                                      child: Row(
                                                         mainAxisAlignment: MainAxisAlignment
-                                                            .spaceBetween,
+                                                            .start,
                                                         children: [
                                                           Text("#${index+1}",
                                                             style: GoogleFonts.poppins(
@@ -242,22 +246,61 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                             ),
                                                           ),
                                                           const SizedBox(width: 30),
-                                                          Text(task.callType,
-                                                            style: GoogleFonts.poppins(
-                                                              color: black5454,
-                                                              fontWeight: FontWeight
-                                                                  .w400,
-                                                              fontSize: 12,
+                                                          Center(
+                                                            child: Text(task.callType,
+                                                              style: GoogleFonts.poppins(
+                                                                color: black5454,
+                                                                fontWeight: FontWeight
+                                                                    .w400,
+                                                                fontSize: 12,
+                                                              ),
                                                             ),
                                                           ),
                                                         ],
                                                       ),
-                                                      Row(
+                                                    ),
+                                                    // const SizedBox(width: 55),
+                                                   Expanded(
+                                                     child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                                          children: [
+                                                            Image.asset(
+                                                              _getChannelIcon(task.selectedChannel),
+                                                              width: 16,
+                                                              height: 16,
+                                                              color: Colors.grey[600],
+                                                            ),
+                                                            const SizedBox(width: 4),
+                                                            Flexible(
+                                                              child: Text(
+                                                                task.selectedChannel.isNotEmpty
+                                                                    ? task.selectedChannel
+                                                                    : "Call",
+                                                                // overflow: TextOverflow.ellipsis,
+                                                                style: GoogleFonts.poppins(
+                                                                  color: Colors.grey[600],
+                                                                  fontWeight: FontWeight.w400,
+                                                                  fontSize: 13,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                   ),
+                                                  ],
+                                                ),
+                                                Row(
+                                                  children: [
+                                                    // const Icon(
+                                                    //     Icons.calendar_month,
+                                                    //     color: black5454,
+                                                    //     size: 14),
+                                                    SizedBox(
+                                                      width:190,
+                                                      child: Row(
                                                         children: [
-                                                          const Icon(
-                                                              Icons.calendar_month,
-                                                              color: black5454,
-                                                              size: 14),
+                                                          SvgPicture.asset('assets/icons/calendarIcon.svg',width: 15,),
+                                                          const SizedBox(width: 4),
                                                           Text(task.date,
                                                             style: GoogleFonts.poppins(
                                                               color: black5454,
@@ -266,157 +309,185 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                                               fontSize: 12,
                                                             ),
                                                           ),
-                                                          const SizedBox(width: 65),
-                                                          const Icon(
-                                                              Icons.access_time_rounded,
-                                                              color: black5454, size: 14),
-                                                          Text(task.time,
-                                                            style: GoogleFonts.poppins(
-                                                              color: black5454,
-                                                              fontWeight: FontWeight.w400,
-                                                              fontSize: 12,
-                                                            ),
-                                                          ),
-
                                                         ],
+                                                        ),
+                                                      ),
+                                                      // const SizedBox(width: 65),
+                                                    // const Icon(
+                                                    //     Icons.access_time_rounded,
+                                                    //     color: black5454, size: 14),
+                                                    SvgPicture.asset('assets/icons/timeHalfPassIcon.svg',width: 15,),
+                                                    const SizedBox(width: 4),
+                                                    Text(task.time,
+                                                      style: GoogleFonts.poppins(
+                                                        color: black5454,
+                                                        fontWeight: FontWeight.w400,
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
+
+                                                    ],
+                                                  ),
+
+                                                  // Row(
+                                                  //   mainAxisAlignment: MainAxisAlignment
+                                                  //       .spaceEvenly,
+                                                  //   children: [
+                                                  //     const Icon(Icons.person_outline,
+                                                  //         color: black5454, size: 14),
+                                                  //     Text(
+                                                  //       (task.agentName?.isNotEmpty ==
+                                                  //           true)
+                                                  //           ? task.agentName!
+                                                  //           : "Unassigned",
+                                                  //       style: GoogleFonts.poppins(
+                                                  //         color: black5454,
+                                                  //         fontWeight: FontWeight.w400,
+                                                  //         fontSize: 12,
+                                                  //       ),
+                                                  //     ),
+                                                  //     const SizedBox(height: 12),
+                                                  //
+                                                  //   ],
+                                                  // ),
+                                                  sizedBoxHT10,
+                                                  Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      // Status Button
+                                                      GestureDetector(
+                                                        onTap: () {
+                                                          print("Status button tapped for task: ${task.id}");
+                                                        },
+                                                        child: taskProvider.buildStatusChangeDialog(
+                                                            task.calledStatus,
+                                                            task.id,
+                                                            task.callType,
+                                                            context,
+                                                            task
+                                                        ),
                                                       ),
 
-                                                      Row(
-                                                        mainAxisAlignment: MainAxisAlignment
-                                                            .spaceEvenly,
-                                                        children: [
-                                                          const Icon(Icons.person_outline,
-                                                              color: black5454, size: 14),
-                                                          Text(
-                                                            (task.agentName?.isNotEmpty ==
-                                                                true)
-                                                                ? task.agentName!
-                                                                : "Unassigned",
-                                                            style: GoogleFonts.poppins(
-                                                              color: black5454,
-                                                              fontWeight: FontWeight.w400,
-                                                              fontSize: 12,
-                                                            ),
-                                                          ),
-                                                          const SizedBox(height: 12),
+                                                      // const SizedBox(width: 80),
 
-                                                        ],
-                                                      ),
-                                                       sizedBoxHT10,
-                                                      Row(
-                                                        children: [
-                                                          // Edit Button
-                                                          GestureDetector(
-                                                            onTap: () {},
-                                                            child: taskProvider.buildEditButton(task, context),
-                                                          ),
-                                                          const SizedBox(width: 80),
-
-                                                          // Status Button
-                                                          GestureDetector(
-                                                            onTap: () {
-                                                              print("Status button tapped for task: ${task.id}");
-                                                            },
-                                                            child: taskProvider.buildStatusChangeDialog(
-                                                                task.calledStatus,
-                                                                task.id,
-                                                                task.callType,
-                                                                context,
-                                                              task
-                                                            ),
-                                                          ),
-                                                        ],
+                                                      // Edit Button
+                                                      GestureDetector(
+                                                        onTap: () {},
+                                                        child: taskProvider.buildEditButton(task, context),
                                                       ),
 
                                                     ],
                                                   ),
-                                                ],
-                                              )
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            );
-                          });
-                    },
-                  ),
-                ),
-                const SizedBox(width: 12,),
-                /// RIGHT PANEL - Task details
-                Expanded(
-                  flex: 3,
-                  child: Consumer<PendingTaskProviderNew>(
-                    builder: (context11, val, child) {
-                      return Container(
-                        height: screenHeight-8,
 
-                        color: clFFFFFF,
-                        padding: const EdgeInsets.only(top: 10, left: 12),
-                        child: Consumer<PendingTasksProvider>(
-                          builder: (context1, pendingTasksProvider, child) {
-                            // Check if we have tasks and valid selection
-                            if (pendingTasksProvider.pendingTaskList.isEmpty) {
-                              return const Center(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(Icons.info_outline, size: 64, color: Colors.grey),
-                                    SizedBox(height: 16),
-                                    Text(
-                                      'No tasks to display',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        color: Colors.grey,
-                                        fontWeight: FontWeight.w500,
+                                                ],
+                                              ),
+                                        ],
                                       ),
                                     ),
-                                  ],
-                                ),
+                                  );
+                                },
                               );
-                            }
+                            });
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12,),
+                  /// RIGHT PANEL - Task details
+                  Expanded(
+                    flex: 3,
+                    child: Column(
+                      children: [
+                        const SizedBox(
+                          height: 55,
+                          child: NavigationRowWidget(
+                            backgroundColor: Colors.white,
+                            selectedItemColor: Colors.white,
+                            unselectedItemColor: Colors.white70,
+                            textColor: Colors.white,
+                            brandName: "Rivière",
+                            selectedPage: "Pending Task",
+                            padding: EdgeInsets.symmetric(horizontal: 30, vertical: 5),
+                            brandSpacing: 50,
+                            from: "Table",
+                          ),
+                        ),
+                        Container(
+                          decoration: const BoxDecoration(
+                            border: Border(
+                              bottom: BorderSide(color: Colors.grey, width: 0.2),
+                            ),
+                          ),),
+                        Consumer<PendingTaskProviderNew>(
+                          builder: (context11, val, child) {
+                            return Container(
+                              height: screenHeight/1.1,
 
-                            if (val.selectedTaskIndex < 0 || val.selectedTaskIndex >= pendingTasksProvider.pendingTaskList.length) {
-                              return const Center(
-                                child: Text(
-                                  "Select a task to view details",
-                                  style: TextStyle(color: Colors.grey),
-                                ),
-                              );
-                            }
+                              color: clFFFFFF,
+                              padding: const EdgeInsets.only(top: 10, left: 12),
+                              child: Consumer<PendingTasksProvider>(
+                                builder: (context1, pendingTasksProvider, child) {
+                                  // Check if we have tasks and valid selection
+                                  if (pendingTasksProvider.pendingTaskList.isEmpty) {
+                                    return const Center(
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Icon(Icons.info_outline, size: 64, color: Colors.grey),
+                                          SizedBox(height: 16),
+                                          Text(
+                                            'No tasks to display',
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              color: Colors.grey,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }
 
-                            final selectedTask = pendingTasksProvider.pendingTaskList[val.selectedTaskIndex];
-                            // print("pendingTasksProvider.pendingTaskList[val.selectedTaskIndex]");
-                            // print(pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType);
-                            //
-                            // print("pendingTasksProvider.pendingTaskList[val.selectedTaskIndex]");
-                            return SingleChildScrollView(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Customer Message Section
+                                  if (val.selectedTaskIndex < 0 || val.selectedTaskIndex >= pendingTasksProvider.pendingTaskList.length) {
+                                    return const Center(
+                                      child: Text(
+                                        "Select a task to view details",
+                                        style: TextStyle(color: Colors.grey),
+                                      ),
+                                    );
+                                  }
 
-                                  // pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType == 'NEW_CONNECTION'?const SizedBox():
-                                  _buildCustomerMessageCard(selectedTask,context),
-                                  const SizedBox(height: 10),
-                                  // Phone Order Details Section
-                                  _buildPhoneOrderDetailsCard(selectedTask,context),
-                                  const SizedBox(height: 16),
-                                  // Customer Details Section
-                                  _buildCustomerDetailsCard(selectedTask,context),
-                                ],
+                                  final selectedTask = pendingTasksProvider.pendingTaskList[val.selectedTaskIndex];
+                                  // print("pendingTasksProvider.pendingTaskList[val.selectedTaskIndex]");
+                                  // print(pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType);
+                                  //
+                                  // print("pendingTasksProvider.pendingTaskList[val.selectedTaskIndex]");
+                                  return SingleChildScrollView(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        // Customer Message Section
+
+                                        // pendingTasksProvider.pendingTaskList[val.selectedTaskIndex].callType == 'NEW_CONNECTION'?const SizedBox():
+                                        _buildCustomerMessageCard(selectedTask,context),
+                                        const SizedBox(height: 10),
+                                        // Phone Order Details Section
+                                        selectedTask.callType !='NEW CUSTOMER'?  _buildPhoneOrderDetailsCard(selectedTask,context):SizedBox(),
+                                        selectedTask.callType !='NEW CUSTOMER'? const SizedBox(height: 16):SizedBox(),
+                                        // Customer Details Section
+                                        _buildCustomerDetailsCard(selectedTask,context),
+                                      ],
+                                    ),
+                                  );
+                                },
                               ),
                             );
                           },
                         ),
-                      );
-                    },
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -424,6 +495,24 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
     );
   }
 
+  String _getChannelIcon(String channel) {
+    print(channel);
+    print("channelchannel");
+    switch (channel.toLowerCase()) {
+      case 'call':
+        return 'assets/call_icon_customer_care.png';
+      case 'whatsapp':
+        return 'assets/icons/wati.png';
+      case 'mail':
+        return 'assets/icons/mail.png';
+      case 'app':
+        return 'assets/icons/laptop-phone-sync.png';
+      case 'other':
+        return 'assets/icons/basil_other.png';
+      default:
+        return 'assets/icons/laptop-phone-sync.png';
+    }
+  }
 
 
   Widget _buildCustomerMessageCard(ActivityModel task,BuildContext context) {
@@ -441,10 +530,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               Consumer<PendingTaskProviderNew>(
                 builder: (context, taskProvider, child) {
                   return Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: taskProvider.getColorForCallType(task.callType,task).withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      // borderRadius: BorderRadius.circular(8),
+                      shape: BoxShape.circle
                     ),
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
@@ -453,8 +543,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       ),
                       child: Image.asset(
                         taskProvider.getIconForCallType(task.callType,task),
-                        width: 20,
-                        height: 20,
+                        width: 24,
+                        height: 24,
                         errorBuilder: (context, error, stackTrace) {
                           return Icon(
                             Icons.help_outline,
@@ -484,7 +574,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                               fontSize: 14,
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 5),
                           Text(
                             (task.customerMessage?.isNotEmpty == true) ? task.customerMessage! : "No message available",
                             style: GoogleFonts.poppins(
@@ -497,66 +587,74 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       ),
                     ),
                     const Spacer(),
-                    Expanded(
-                      flex: 1,
-
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Channel',
-                            style: GoogleFonts.poppins(
-                              color:black5454,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            (task.selectedChannel?.isNotEmpty == true) ? task.selectedChannel! : "N/A",
-                            style: GoogleFonts.poppins(
-                              color:black1111,
-                              fontWeight: FontWeight.w500,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    // Expanded(
+                    //   flex: 1,
+                    //
+                    //   child: Column(
+                    //     crossAxisAlignment: CrossAxisAlignment.start,
+                    //     children: [
+                    //       Text(
+                    //         'Channel',
+                    //         style: GoogleFonts.poppins(
+                    //           color:black5454,
+                    //           fontWeight: FontWeight.w400,
+                    //           fontSize: 14,
+                    //         ),
+                    //       ),
+                    //       const SizedBox(height: 8),
+                    //       Text(
+                    //         (task.selectedChannel?.isNotEmpty == true) ? task.selectedChannel! : "N/A",
+                    //         style: GoogleFonts.poppins(
+                    //           color:black1111,
+                    //           fontWeight: FontWeight.w500,
+                    //           fontSize: 14,
+                    //         ),
+                    //       ),
+                    //     ],
+                    //   ),
+                    // ),
                     Consumer4<CustomerCareWebMainProvider,SalesExecutiveProvider,CustomerDetailsProvider,ActivityLogsProvider>(
                       builder: (context, carePro, salesProvider, customerPro, activityLogPro, child) {
                         return
-                          task.callType =="NEW CUSTOMER"?SizedBox():
+                          task.callType =="NEW CUSTOMER"?const SizedBox():
                           InkWell(
                           onTap: () {
 
                             handleSearch(context,task.callType =="NEW_CONNECTION"? task.addedCustomerID:task.customerId, carePro, activityLogPro, customerPro, salesProvider);
                           },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                            Image.asset('assets/icons/1Person.png',width: 20,height: 20,
-                              color:Color(0xff008ED0),
-                            ),
-                              const SizedBox(width: 8),
-                              Text(
-                               "Customer Master",
-
-                                style: GoogleFonts.poppins(
-                                  color:Color(0xff008ED0),
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 14,
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2.0),
+                                child: Image.asset('assets/icons/1Person.png',width: 14,height: 14,
+                                  color:const Color(0xff008ED0),
                                 ),
                               ),
-                              Icon(Icons.arrow_forward_ios_rounded,size: 16,                      color:Color(0xff008ED0),),
-                            ],
+                                const SizedBox(width: 8),
+                                Text(
+                                 "Customer Master",
+
+                                  style: GoogleFonts.poppins(
+                                    color:const Color(0xff008ED0),
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                const Padding(
+                                    padding: EdgeInsets.only(top: 2.0),
+                                    child: Icon(Icons.arrow_forward_ios_rounded,size: 16,color:Color(0xff008ED0),)),
+                              ],
+                            ),
                           ),
                         );
                       }
                     ),
 
-                SizedBox(),
+                const SizedBox(),
                   ],
                 ),
 
@@ -589,11 +687,12 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
+            task.callType.toUpperCase() == 'PHONEORDER' && task.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED'?"Cancelled Order details":
             title,
             style: GoogleFonts.poppins(
               color:black1111,
-              fontWeight: FontWeight.w400,
-              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              fontSize: 15,
             ),
           ),
           const SizedBox(height: 16),
@@ -614,7 +713,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                     const SizedBox(height: 0)
                   else if (task.callType.toUpperCase() == 'OTHERCALL')
                       _buildOtherCallDetailsLayout(task,context)
-                    else if (task.callType.toUpperCase() == 'CALL BACK')
+                    else if (task.callType.toUpperCase() == 'CALL_BACK')
                         _buildCallBackDetailsLayout(task,context)
                       else if (task.callType.toUpperCase() == 'PHONEORDER' && task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED')
                           _buildCancelledOrderDetailsLayout(task,context)
@@ -649,16 +748,13 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: Color(0xffDBF3FF)
                   ),
-                  width: 181,
+                  width: 151,
                   height: 41,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.image,
-                        color: Color(0xff2C3F9D),
-                      ),
-                      const SizedBox(width: 8),
+                      SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+                      const SizedBox(width: 5),
                       Text(
                         'View Image',
                         style: GoogleFonts.poppins(
@@ -734,16 +830,13 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: Color(0xffDBF3FF)
                   ),
-                  width: 181,
+                  width: 151,
                   height: 41,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.image,
-                        color: Color(0xff2C3F9D),
-                      ),
-                      const SizedBox(width: 8),
+                      SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+                      const SizedBox(width: 5),
                       Text(
                         'View Image',
                         style: GoogleFonts.poppins(
@@ -781,8 +874,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                   ? task.complaintBrief
                   : 'No complaint brief available',
               style: GoogleFonts.poppins(
-                color: black1111,
-                fontWeight: FontWeight.w400,
+                color: cl000000,
+                fontWeight: FontWeight.w500,
                 fontSize: 14,
               ),
             ),
@@ -812,6 +905,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
             // First Row
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: _buildDetailItem('Region', _getSafeString(task.shiftedRegion))),
                 Expanded(child: _buildDetailItem('Route', _getSafeString(task.shiftedRoute))),
@@ -823,7 +917,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             const SizedBox(height: 16),
 
             // Second Row
-            Row(
+            Row(crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: _buildDetailItem('Room Number', _getSafeString(task.shiftedRoomNo))),
                 Expanded(child: _buildDetailItem('Bottles Carried During Shift', _getSafeString(task.dsrShift))),
@@ -835,7 +929,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             const SizedBox(height: 16),
 
             // Third Row
-             Row(
+             Row(crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
                 const Expanded(child: SizedBox()), // Empty space
@@ -905,7 +999,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   }
 
   Widget _buildReturnProductDetailsLayout(ActivityModel task, BuildContext context) {
-    return Row(
+    return Row(crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: Container(
@@ -917,9 +1011,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Products',
@@ -982,16 +1078,13 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                         borderRadius: BorderRadius.all(Radius.circular(8)),
                         color: Color(0xffDBF3FF)
                     ),
-                    width: 181,
+                    width: 151,
                     height: 41,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
-                          Icons.image,
-                          color: Color(0xff2C3F9D),
-                        ),
-                        const SizedBox(width: 8),
+                        SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+                        const SizedBox(width: 5),
                         Text(
                           'View Image',
                           style: GoogleFonts.poppins(
@@ -1174,7 +1267,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                           const SizedBox(height: 30),
                           _buildDetailItem('Added Agent', _getAgentName(task)),
                         ]
-                    )
+                    ),
+                    const SizedBox(),
                   ]
               )
           ),
@@ -1263,16 +1357,13 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: Color(0xffDBF3FF)
                   ),
-                  width: 181,
+                  width: 151,
                   height: 41,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.image,
-                        color: Color(0xff2C3F9D),
-                      ),
-                      const SizedBox(width: 8),
+                      SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+                      const SizedBox(width: 5),
                       Text(
                         'View Image',
                         style: GoogleFonts.poppins(
@@ -1375,16 +1466,13 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: Color(0xffDBF3FF)
                   ),
-                  width: 181,
+                  width: 151,
                   height: 41,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.image,
-                        color: Color(0xff2C3F9D),
-                      ),
-                      const SizedBox(width: 8),
+                      SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19,),
+                      const SizedBox(width: 5),
                       Text(
                         'View Image',
                         style: GoogleFonts.poppins(
@@ -1413,23 +1501,19 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Details',
-              style: GoogleFonts.poppins(
-                color: black1111,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-              ),
-            ),
             const SizedBox(height: 16),
 
             // Added Agent and View Image Button
             Row(
+              mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Expanded(
+                SizedBox(
+                  width: 190,
                   child: _buildDetailItem('Added Agent', _getAgentName(task)),
                 ),
-                Expanded(
+                SizedBox(width: 10,),
+                SizedBox(
+                  width: 161,
                   child: task.photo != null
                       ? InkWell(
                     onTap: () {
@@ -1444,16 +1528,13 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                           borderRadius: BorderRadius.all(Radius.circular(8)),
                           color: Color(0xffDBF3FF)
                       ),
-                      width: 181,
+                      width: 151,
                       height: 41,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.image,
-                            color: Color(0xff2C3F9D),
-                          ),
-                          const SizedBox(width: 8),
+                          SvgPicture.asset('assets/icons/blueImageIcon.svg',width: 19),
+                          const SizedBox(width: 5),
                           Text(
                             'View Image',
                             style: GoogleFonts.poppins(
@@ -1508,149 +1589,150 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   }
 
   Widget _buildCallBackDetailsLayout(ActivityModel task, BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Call Back Details Section
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Call Back Details',
-              style: GoogleFonts.poppins(
-                color: black1111,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
+    return  Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Call Back Details Section
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Text(
+              //   'Call Back Details',
+              //   style: GoogleFonts.poppins(
+              //     color: black1111,
+              //     fontWeight: FontWeight.w600,
+              //     fontSize: 16,
+              //   ),
+              // ),
+              // const SizedBox(height: 16),
+
+              // Added Agent and Assigned To
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildDetailItem('Added Agent', _getAgentName(task)),
+                  ),
+                  Expanded(
+                    child: _buildDetailItem('Assigned to', _getSafeString(task.assignedTo)),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 16),
+            ],
+          ),
 
-            // Added Agent and Assigned To
-            Row(
-              children: [
-                Expanded(
-                  child: _buildDetailItem('Added Agent', _getAgentName(task)),
-                ),
-                Expanded(
-                  child: _buildDetailItem('Assigned to', _getSafeString(task.assignedTo)),
-                ),
-              ],
-            ),
-          ],
-        ),
+          // const SizedBox(height: 24),
 
-        const SizedBox(height: 24),
-
-        // Customer Details Section
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Customer Details',
-              style: GoogleFonts.poppins(
-                color: black1111,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Column-based layout to match the image
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Column 1: Region, Customer ID, Floor Number
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildDetailItem('Region', _getSafeString(task.customerRegion)),
-                      const SizedBox(height: 16),
-                      _buildDetailItem('Customer ID', _getSafeString(task.customerId)),
-                      const SizedBox(height: 16),
-                      _buildDetailItem('Floor Number', _getSafeString(task.customerFloorNo)),
-                    ],
-                  ),
-                ),
-
-                // Column 2: Route, Mobile Number, Room Number
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildDetailItem('Route', _getSafeString(task.customerRoute)),
-                      const SizedBox(height: 16),
-                      _buildDetailItem('Mobile Number', _getSafeString(task.customerMainPhoneNumber)),
-                      const SizedBox(height: 16),
-                      _buildDetailItem('Room Number', _getSafeString(task.customerRoomNo)),
-                    ],
-                  ),
-                ),
-
-                // Column 3: Location, Service Day
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildDetailItem('Location', _getSafeString(task.location)),
-                      const SizedBox(height: 16),
-                      _buildDetailItem('Service Day', _getSafeString(task.deliveryDay)),
-                    ],
-                  ),
-                ),
-
-                // Column 4: Customer Type, DSR Bottles
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildDetailItem('Customer Type', _getSafeString(task.customerCategory)),
-                      const SizedBox(height: 16),
-                      _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString()),
-                    ],
-                  ),
-                ),
-
-                // Column 5: Customer Name, Building Name
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildDetailItem('Customer Name', _getSafeString(task.customerName)),
-                      const SizedBox(height: 16),
-                      _buildDetailItem('Building Name', _getSafeString(task.customerBuildingName)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ],
-    );
+          // Customer Details Section
+          // Column(
+          //   crossAxisAlignment: CrossAxisAlignment.start,
+          //   children: [
+          //     Text(
+          //       'Customer Details',
+          //       style: GoogleFonts.poppins(
+          //         color: black1111,
+          //         fontWeight: FontWeight.w500,
+          //         fontSize: 15,
+          //       ),
+          //     ),
+          //     const SizedBox(height: 16),
+          //
+          //     // Column-based layout to match the image
+          //     Row(
+          //       crossAxisAlignment: CrossAxisAlignment.start,
+          //       children: [
+          //         // Column 1: Region, Customer ID, Floor Number
+          //         Expanded(
+          //           child: Column(
+          //             crossAxisAlignment: CrossAxisAlignment.start,
+          //             children: [
+          //               _buildDetailItem('Region', _getSafeString(task.customerRegion)),
+          //               const SizedBox(height: 16),
+          //               _buildDetailItem('Customer ID', _getSafeString(task.customerId)),
+          //               const SizedBox(height: 16),
+          //               _buildDetailItem('Floor Number', _getSafeString(task.customerFloorNo)),
+          //             ],
+          //           ),
+          //         ),
+          //
+          //         // Column 2: Route, Mobile Number, Room Number
+          //         Expanded(
+          //           child: Column(
+          //             crossAxisAlignment: CrossAxisAlignment.start,
+          //             children: [
+          //               _buildDetailItem('Route', _getSafeString(task.customerRoute)),
+          //               const SizedBox(height: 16),
+          //               _buildDetailItem('Mobile Number', _getSafeString(task.customerMainPhoneNumber)),
+          //               const SizedBox(height: 16),
+          //               _buildDetailItem('Room Number', _getSafeString(task.customerRoomNo)),
+          //             ],
+          //           ),
+          //         ),
+          //
+          //         // Column 3: Location, Service Day
+          //         Expanded(
+          //           child: Column(
+          //             crossAxisAlignment: CrossAxisAlignment.start,
+          //             children: [
+          //               _buildDetailItem('Location', _getSafeString(task.location)),
+          //               const SizedBox(height: 16),
+          //               _buildDetailItem('Service Day', _getSafeString(task.deliveryDay)),
+          //             ],
+          //           ),
+          //         ),
+          //
+          //         // Column 4: Customer Type, DSR Bottles
+          //         Expanded(
+          //           child: Column(
+          //             crossAxisAlignment: CrossAxisAlignment.start,
+          //             children: [
+          //               _buildDetailItem('Customer Type', _getSafeString(task.customerCategory)),
+          //               const SizedBox(height: 16),
+          //               _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString()),
+          //             ],
+          //           ),
+          //         ),
+          //
+          //         // Column 5: Customer Name, Building Name
+          //         Expanded(
+          //           child: Column(
+          //             crossAxisAlignment: CrossAxisAlignment.start,
+          //             children: [
+          //               _buildDetailItem('Customer Name', _getSafeString(task.customerName)),
+          //               const SizedBox(height: 16),
+          //               _buildDetailItem('Building Name', _getSafeString(task.customerBuildingName)),
+          //             ],
+          //           ),
+          //         ),
+          //       ],
+          //     ),
+          //   ],
+          // ),
+        ],
+      );
   }
 
   Widget _buildCancelledOrderDetailsLayout(ActivityModel task, BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         // Cancelled Order Details Section
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        Column(mainAxisAlignment: MainAxisAlignment.start,
+          // crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Cancelled Order Details',
-              style: GoogleFonts.poppins(
-                color: black1111,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 16),
+            // Text(
+            //   'Cancelled Order Details',
+            //   style: GoogleFonts.poppins(
+            //     color: black1111,
+            //     fontWeight: FontWeight.w600,
+            //     fontSize: 16,
+            //   ),
+            // ),
+            // const SizedBox(height: 16),
 
             // Three-column layout: Products, Delivery Info, Payment Info
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Row(crossAxisAlignment: CrossAxisAlignment.start,
+              // crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Left Column: Products and Quantity
                 Expanded(
@@ -1662,26 +1744,31 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       ),
                     ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Products',
-                          style: GoogleFonts.poppins(
-                            color: black5454,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 14,
-                          ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Products',
+                              style: GoogleFonts.poppins(
+                                color: black5454,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              'Quantity',
+                              style: GoogleFonts.poppins(
+                                color: black5454,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Quantity',
-                          style: GoogleFonts.poppins(
-                            color: black5454,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 14,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 5),
                         // Display real product data
                         ..._buildProductRows(task),
                       ],
@@ -1702,9 +1789,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildDetailItem('Delivery Date', _getDeliveryDate(task)),
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 15),
                         _buildDetailItem('Urgent Order', _getUrgentOrderStatus(task)),
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 15),
                         _buildDetailItem('Added Agent', _getAgentName(task)),
                       ],
                     ),
@@ -1719,7 +1806,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildDetailItem('Payment Type', _getPaymentType(task)),
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 15),
                         _buildDetailItem('Assigned to', _getSafeString(task.assignedTo)),
                       ],
                     ),
@@ -1744,7 +1831,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                 fontSize: 16,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             Text(
               task.cancellationReason.isNotEmpty
                   ? task.cancellationReason
@@ -1768,8 +1855,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               'Customer Details',
               style: GoogleFonts.poppins(
                 color: black1111,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                fontSize: 15,
               ),
             ),
             const SizedBox(height: 16),
@@ -1969,8 +2056,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               'Customer Details',
               style: GoogleFonts.poppins(
                 color: black1111,
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                fontSize: 15,
               ),
             ),
             const SizedBox(height: 16),
@@ -2052,9 +2139,10 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
   Widget _buildOrderRow(String product, String quantity,) {
     return Container(
-      padding: const EdgeInsets.only(top: 12, bottom : 12, right: 25),
+      padding: const EdgeInsets.only(top: 12, right: 25),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             product,
@@ -2071,7 +2159,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               fontWeight: FontWeight.w500,
               fontSize: 14,
             ),
-            textAlign: TextAlign.center,
+            textAlign: TextAlign.right,
           ),
         ],
       ),
@@ -2133,9 +2221,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
       case 'SHIFT_LOCATION':
         return 'Location Shift Details';
       case 'OTHERCALL':
-        return 'Other Call Details';
+        return 'Details';
       default:
-        return 'Order Details';
+        return 'Call Back Details';
     }
   }
 
@@ -2328,13 +2416,13 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
       case 'Phone Orders':
         if (task.callType.toUpperCase() == 'PHONEORDER' &&
             task.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED') {
-          return SizedBox();
+          return const SizedBox();
           // return _buildRescheduledOrderDetailsLayout(task, context);
         }
      else if (task.callType.toUpperCase() == 'PHONEORDER' && task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED')
 
      {
-          return SizedBox();
+          return const SizedBox();
           // return _buildRescheduledOrderDetailsLayout(task, context);
         }
 
@@ -2384,8 +2472,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2395,9 +2483,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Region', task.customerRegion)),
             Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2405,13 +2493,26 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            Expanded(child: _buildDetailItem('Service Day', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
+            Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
           ],
         ),
+        const SizedBox(height: 12),
+
+        // Third Row
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -2425,8 +2526,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2436,9 +2537,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Region', task.customerRegion)),
             Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2446,13 +2547,27 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Mobile Number, Building Name, Floor, Room, Location
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
-            Expanded(child: _buildDetailItem('Location', task.location)),
           ],
         ),
+
+        const SizedBox(height: 12),
+
+        // Third Row
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -2466,8 +2581,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2475,11 +2590,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // First Row: Current Region, Current Route, Customer Type, Customer Name, Customer ID
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Current Region', task.customerRegion)),
-            Expanded(child: _buildDetailItem('Current Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Region', task.customerRegion)),
+            Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2487,13 +2602,27 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Mobile Number, Current Building, Current Floor, Current Room, DSR Bottles
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Current Building', task.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Current Floor', task.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Current Room', task.customerRoomNo)),
+            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
             Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
+            Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
           ],
         ),
+
+        const SizedBox(height: 12),
+
+        // Third Row
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -2507,8 +2636,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2518,9 +2647,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Region', task.customerRegion)),
             Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2528,13 +2657,28 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Mobile Number, Building Name, Floor, Room, Delivery Day
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
-            Expanded(child: _buildDetailItem('Delivery Day', task.deliveryDay)),
           ],
         ),
+
+        const SizedBox(height: 12),
+
+        // Third Row
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+          ],
+        ),
+
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -2548,8 +2692,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2559,9 +2703,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Region', task.customerRegion)),
             Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2569,13 +2713,26 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Mobile Number, Building Name, Floor, Room, Location
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
-            Expanded(child: _buildDetailItem('Location', task.location)),
           ],
         ),
+
+        const SizedBox(height: 12),
+
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            Expanded(child:SizedBox()),
+            Expanded(child:SizedBox()),
+            Expanded(child:SizedBox()),
+          ],
+        ),
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -2589,8 +2746,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2600,9 +2757,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Region', task.customerRegion)),
             Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
-            Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2610,22 +2767,22 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Building Name, Floor, Room, Location, Street Name
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('WhatsApp Number', task.customerWhatsapp)),
+            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('Required Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
-            Expanded(child: _buildDetailItem('Location', task.location)),
-            Expanded(child: _buildDetailItem('Street Name', task.streetName)),
           ],
         ),
         const SizedBox(height: 12),
 
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Whatsapp Number', task.customerWhatsapp)),
-            Expanded(child: _buildDetailItem('Service Day', task.deliveryDay)),
-            Expanded(child: _buildDetailItem('Required Bottles', task.requiredBottles.toString())),
             Expanded(child: _buildDetailItem('Building Number', task.buildingNumber)),
+            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
             Expanded(child: _buildDetailItem('Building Location', task.buildingLocation)),
+            Expanded(child: _buildDetailItem('Street Name', task.streetName)),
           ],
         ),  const SizedBox(height: 12),
 
@@ -2648,6 +2805,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             const Expanded(child: SizedBox()),
           ],
         ),
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -2661,8 +2819,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2672,9 +2830,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Region', task.customerRegion)),
             Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2682,13 +2840,26 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
-            Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
-            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
-            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
             Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
+            Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
           ],
         ),
+        const SizedBox(height: 12),
+
+        // Third Row
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
+            Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+          ],
+        ),
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -2702,8 +2873,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2713,9 +2884,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Region', task.customerRegion)),
             Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2723,25 +2894,27 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Mobile Number, Building Name, Floor, Room, Location
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
+            // Expanded(child: _buildDetailItem('Location', task.location)),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Second Row: Mobile Number, Building Name, Floor, Room, Location
+        Row(
+          children: [
             Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
-            Expanded(child: _buildDetailItem('Location', task.location)),
+            const Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
+            const Expanded(child:SizedBox()),
           ],
         ),
         const SizedBox(height: 12),
-
-        // Second Row: Mobile Number, Building Name, Floor, Room, Location
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Landmark', task.landMark)),
-            Expanded(child: _buildDetailItem('Street name', task.streetName)),
-            const Expanded(child:SizedBox()),
-            const Expanded(child:SizedBox()),
-            const Expanded(child:SizedBox()),
-          ],
-        ),
       ],
     );
   }
@@ -2755,8 +2928,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2766,9 +2939,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Region', task.customerRegion)),
             Expanded(child: _buildDetailItem('Route', task.customerRoute)),
+            Expanded(child: _buildDetailItem('Location', task.location)),
             Expanded(child: _buildDetailItem('Customer Type', task.customerCategory)),
             Expanded(child: _buildDetailItem('Customer Name', task.customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
           ],
         ),
         const SizedBox(height: 12),
@@ -2776,11 +2949,24 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
         // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Customer ID', task.customerId)),
             Expanded(child: _buildDetailItem('Mobile Number', task.customerMainPhoneNumber)),
+            Expanded(child: _buildDetailItem('Service Day', task.customerDeliveryDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', task.customerBuildingName)),
+          ],
+        ),
+
+        const SizedBox(height: 12),
+
+        // Second Row: Mobile Number, Building Name, Floor, Room, DSR Bottles
+        Row(
+          children: [
             Expanded(child: _buildDetailItem('Floor Number', task.customerFloorNo)),
             Expanded(child: _buildDetailItem('Room Number', task.customerRoomNo)),
-            Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
+            Expanded(child: SizedBox()),
           ],
         ),
       ],
@@ -2796,8 +2982,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           'Customer Details',
           style: GoogleFonts.poppins(
             color:black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         const SizedBox(height: 16),
@@ -2999,9 +3185,9 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            value,
+            value??"-",
             style: GoogleFonts.poppins(
-              color: isClickable ? const Color(0xff2C3F9D) : black1111,
+              color: isClickable ? const Color(0xff008ED0) : black1111,
               fontWeight: FontWeight.w500,
               fontSize: 14,
               decoration: isClickable ? TextDecoration.underline : TextDecoration.none,

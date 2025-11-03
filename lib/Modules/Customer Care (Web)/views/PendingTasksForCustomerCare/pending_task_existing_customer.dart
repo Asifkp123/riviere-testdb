@@ -1186,12 +1186,12 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                                     value. fetchFiveGallonBottlePrice(value.regionList.first.regionName);
                                                                     value. fetchBottlePriceCalculation("0");
                                                                     // value.assignFixedAccessories(context, value.regionList.first.regionName);
-                                                                  await value.fetchDataForEdit(context, activity.id);
+                                                                  await value.fetchDataForEdit(context, activity.customerId);
 
                                                                     Navigator.push(
                                                                         context,
                                                                         MaterialPageRoute(
-                                                                          builder: (context) =>  CustomerFormScreen(id: activity.id,from: "Existing",isEditing: true,
+                                                                          builder: (context) =>  CustomerFormScreen(id: activity.customerId,from: "Existing",isEditing: true,
                                                                             existingMobileNumbers: value.fetchedMobileNumbers,
                                                                             existingWhatsAppIndexes: {0}, // First mobile number is WhatsApp
                                                                             existingManualWhatsApp:value.fetchedWhatsAppNumbers),

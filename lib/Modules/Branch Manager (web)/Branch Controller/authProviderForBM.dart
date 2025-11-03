@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../Providers/branch_manager_provider.dart';
 import '../views/LoginScreen/loginScreenForBM.dart';
+import '../views/sales/Provider/branchManager_sales_provider.dart';
 import '../views/sales/Sales Men/models/BranchSalesManModel.dart';
 
 class AuthProviderForBM with ChangeNotifier {
@@ -298,8 +299,8 @@ class AuthProviderForBM with ChangeNotifier {
 
  late BranchManagerDetails bmDetails;
   Future<void> userAuthorizedForBM(String? phoneNumber, BuildContext context) async {
-    BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(
-        context, listen: false);
+    BranchManagerProvider bmProvider = Provider.of<BranchManagerProvider>(context, listen: false);
+    BranchManagerSalesProvider bmSale = Provider.of<BranchManagerSalesProvider>(context, listen: false);
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
@@ -338,6 +339,8 @@ class AuthProviderForBM with ChangeNotifier {
       bmProvider.fetchCurrentStockStatus();
       bmProvider.fetchSalesExecutives();
       bmProvider.fetchManagerSalesReport(staffRegionId,firstDate,endDate);
+      bmSale.getDashBoardCountRegionWise();
+      bmSale.fetchProductSalesAmount(regionId: staffRegionId,regionName:staffRegion,startDate: firstDate,endDate: endDate);
       callNextReplacement(DashboardScreenForBM(regionId: staffRegionId,phoneNumber: staffPhone,regionName:staffRegion,), context);
 
     }

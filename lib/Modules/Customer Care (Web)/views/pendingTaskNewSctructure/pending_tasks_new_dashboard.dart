@@ -1,5 +1,6 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -85,7 +86,8 @@ class PendingTasksScreen extends StatelessWidget {
                   return Expanded(
                     child: Column(
                       children: [
-                        const SizedBox(
+                        pageValue == 'listing'
+                            ? const SizedBox(
                           height: 60,
                           child: NavigationRowWidget(
                             backgroundColor: Colors.transparent,
@@ -98,7 +100,7 @@ class PendingTasksScreen extends StatelessWidget {
                             brandSpacing: 50,
                             from: "Table",
                           ),
-                        ),
+                        ):const SizedBox(),
                         pageValue == 'listing'
                           ? Expanded(
                               child: Column(
@@ -195,7 +197,7 @@ class LeftSidebar extends StatelessWidget {
                               }
 
                             },
-                              child: Icon(Icons.arrow_back, color: Colors.white, size: 20)),
+                              child: const Icon(Icons.arrow_back, color: Colors.white, size: 20)),
                       ),
                     ),
                     
@@ -695,7 +697,7 @@ class TopHeader extends StatelessWidget {
                                         child: Center(
                                           child: DropdownButtonHideUnderline(
                                             child: DropdownButton2<dynamic>(
-                                              iconStyleData: IconStyleData(
+                                              iconStyleData: const IconStyleData(
                                                 icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
                                               ),
                                               isExpanded: true,
@@ -765,7 +767,7 @@ class TopHeader extends StatelessWidget {
                                         child: Center(
                                           child: DropdownButtonHideUnderline(
                                             child: DropdownButton2<dynamic>(
-                                              iconStyleData: IconStyleData(
+                                              iconStyleData: const IconStyleData(
                                                 icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black, size: 16),
                                               ),
                                               isExpanded: true,
@@ -1521,7 +1523,12 @@ class TasksListPanel extends StatelessWidget {
                 itemCount: pendingTasksProvider.pendingTaskList.length,
                 itemBuilder: (context, index) {
                   final task = pendingTasksProvider.pendingTaskList[index];
-                  print("Building task item: id=${task.id}, status=${task.calledStatus},type=${task.phoneOrderDeliveryStatus}, callType=${task.callType}");
+                  print("task call type: ${task.phoneOrderDeliveryStatus} ");
+                  print("task call typess: ${task.callType} ");
+                  if(task.callType == 'PHONEORDER' && task.phoneOrderDeliveryStatus == 'CANCELLED'){
+                    print("Status button tapped for task: ${task.id}, status: ${task.calledStatus} PhoneOrdstatus: ${task.calledStatus}, callType: ${task.callType} phone order status : ${task.phoneOrderDeliveryStatus}");
+
+                  }
                   return Consumer<PendingTaskProviderNew>(
                     builder: (context,taskProvider,child) {
                       return InkWell(
@@ -1539,11 +1546,12 @@ class TasksListPanel extends StatelessWidget {
                           padding: const EdgeInsets.all(16),
                           margin: const EdgeInsets.only(bottom: 8),
                           child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               // Task Icon
                               Container(
-                                width: 45,
-                                height: 45,
+                                // width: 45,
+                                // height: 45,
                                 decoration: BoxDecoration(
                                   color: taskProvider.getColorForCallType(task.callType,task).withOpacity(0.1),
                                 shape: BoxShape.circle,
@@ -1557,8 +1565,8 @@ class TasksListPanel extends StatelessWidget {
                                     ),
                                     child: Image.asset(
                                       taskProvider.getIconForCallType(task.callType,task),
-                                      width: 24,
-                                      height: 24,
+                                      width: 23,
+                                      height: 23,
                                       errorBuilder: (context, error, stackTrace) {
                                         return Icon(
                                           Icons.help_outline,
@@ -1575,6 +1583,7 @@ class TasksListPanel extends StatelessWidget {
                               Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                                     // Customer Message and ID
                               Text(
@@ -1676,11 +1685,11 @@ class TasksListPanel extends StatelessWidget {
                                   final totalWidth = constraints.maxWidth;
 
                                   final idWidth = totalWidth * 0.05;
-                                  final callTypeWidth = totalWidth * 0.16;
+                                  final callTypeWidth = totalWidth * 0.12;
                                   final channelWidth = totalWidth * 0.14;
                                   final agentWidth = totalWidth * 0.16;
-                                  final dateWidth = totalWidth * 0.12;
-                                  final timeWidth = totalWidth * 0.10;
+                                  final dateWidth = totalWidth * 0.14;
+                                  final timeWidth = totalWidth * 0.3;
 
                                   return Row(crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
@@ -1695,7 +1704,7 @@ class TasksListPanel extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      SizedBox(width:16),
+                                      const SizedBox(width:16),
 
                                       SizedBox(
                                         width: callTypeWidth,
@@ -1708,7 +1717,7 @@ class TasksListPanel extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      SizedBox(width:16),
+                                      const SizedBox(width:16),
                                       Container(alignment: Alignment.centerLeft,
                                         width: channelWidth,
                                         child: Row(mainAxisAlignment: MainAxisAlignment.start,
@@ -1737,12 +1746,13 @@ class TasksListPanel extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                      SizedBox(width:16),
+                                      const SizedBox(width:16),
                                       Container(alignment: Alignment.centerLeft,
                                         width: agentWidth,
                                         child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                          crossAxisAlignment:CrossAxisAlignment.start,
                                           children: [
-                                            Icon(Icons.person, size: 16, color: Colors.grey[600]),
+                                            Icon(Icons.person_outline, size: 16, color: Colors.grey[600]),
                                             const SizedBox(width: 4),
                                             Flexible(
                                               child: Text(
@@ -1760,12 +1770,13 @@ class TasksListPanel extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                      SizedBox(width:16),
+                                      const SizedBox(width:16),
                                       Container(alignment: Alignment.centerLeft,
                                         width: dateWidth,
                                         child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                           children: [
-                                            Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                                            // Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                                            SvgPicture.asset('assets/icons/calendarIcon.svg',width: 16,),
                                             const SizedBox(width: 4),
                                             Flexible(
                                               child: Text(
@@ -1781,12 +1792,13 @@ class TasksListPanel extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                      SizedBox(width:16),
+                                      const SizedBox(width:16),
                                       Container(alignment: Alignment.centerLeft,
                                         width: timeWidth,
                                         child: Row(mainAxisAlignment: MainAxisAlignment.start,
                                           children: [
-                                            Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
+                                            // Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
+                                            SvgPicture.asset('assets/icons/timeHalfPassIcon.svg',width: 16,),
                                             const SizedBox(width: 4),
                                             Flexible(
                                               child: Text(
@@ -1809,21 +1821,21 @@ class TasksListPanel extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: 16),
+                              // const SizedBox(width: 16),
                               // Assignee
-                              // taskProvider.buildAssigneeChip((task.agentName?.isNotEmpty == true) ? task.agentName! : ""),
-                              // const SizedBox(width: 12),
+                              task.attentingBy!.isNotEmpty? taskProvider.buildAssigneeChip((task.attentingBy?.isNotEmpty == true) ? task.attentingBy! : "") :SizedBox(),
+                              const SizedBox(width: 5),
                               // Status Button - wrapped to prevent InkWell interference
                               GestureDetector(
                                 onTap: () {
-                                  print("Status button tapped for task: ${task.id}, status: ${task.calledStatus}, callType: ${task.callType}");
+                                  print("Status button tapped for task: ${task.id}, status: ${task.calledStatus}, callType: ${task.callType} phone order status : ${task.phoneOrderDeliveryStatus}");
                                 },
                                 child: taskProvider.buildStatusChangeDialog(task.calledStatus, task.id, task.callType, context,task),
                               ),
                               const SizedBox(width: 12),
 
                               // Edit Button - wrapped to prevent InkWell interference
-                             ( task.phoneOrderDeliveryStatus=="Rescheduled"|| task.phoneOrderDeliveryStatus=="CANCELLED")?SizedBox():   GestureDetector(
+                             ( task.phoneOrderDeliveryStatus=="Rescheduled"|| task.phoneOrderDeliveryStatus=="CANCELLED")?const SizedBox():   GestureDetector(
                                 onTap: () {}, // Empty onTap to prevent parent InkWell from handling
                                 child: taskProvider.buildEditButton(task, context),
                               ),
