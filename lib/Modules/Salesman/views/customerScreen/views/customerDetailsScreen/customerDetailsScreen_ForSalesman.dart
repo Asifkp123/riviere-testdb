@@ -1670,7 +1670,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              sizedBoxHT10,
                             ],
                           ),
 
