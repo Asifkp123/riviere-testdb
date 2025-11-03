@@ -1031,9 +1031,9 @@ fetchCustomerCategory(){
     'Cheque',
   ];
   List<String> paymentTermsList = [
-    '6 month',
-    '7 month',
-    '8 month',
+    '30 days',
+    '60 days',
+    '90 days',
   ];
 
   /// add enquiry

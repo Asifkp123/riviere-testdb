@@ -1895,55 +1895,56 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             ],
                           ),
                         ),
-                        sizedBoxHT10,
-                        Container(
-                          width: width,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: whiteFFFF,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: 'Salesman Behavior',
-                                fontSize: 14,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              const SizedBox(width: 8),
-                              GestureDetector(
-                                onTap: () {
-                                  setState(() {
-                                    selectedBottleType = 'Salesman Behavior';
-                                    if (selectedBottleType != 'Salesman Behavior') {
-                                        selectedSalesmanBehavior.clear();
-                                       }
-
-                                  });
-                                },
-                                child: Container(
-                                  width: 16,
-                                  height: 16,
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: blue3F9D,
-                                      width: 1,
-                                    ),
-                                    shape: BoxShape.circle,
-                                    color: selectedBottleType ==
-                                        'Salesman Behavior'
-                                        ? blue3F9D
-                                        : Colors.transparent,
-                                  ),
-                                ),
-                              )
-                            ],
-                          ),
-                        ),
+                        ///commented on 3/11/2025 for new changes
+                        // sizedBoxHT10,
+                        // Container(
+                        //   width: width,
+                        //   padding: const EdgeInsets.symmetric(
+                        //       horizontal: 10, vertical: 10),
+                        //   decoration: BoxDecoration(
+                        //     borderRadius: BorderRadius.circular(14),
+                        //     color: whiteFFFF,
+                        //   ),
+                        //   child: Row(
+                        //     mainAxisSize: MainAxisSize.min,
+                        //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //     children: [
+                        //       Text_Widget(
+                        //         text: 'Salesman Behavior',
+                        //         fontSize: 14,
+                        //         fontweight: wt400,
+                        //         color: black1111,
+                        //       ),
+                        //       const SizedBox(width: 8),
+                        //       GestureDetector(
+                        //         onTap: () {
+                        //           setState(() {
+                        //             selectedBottleType = 'Salesman Behavior';
+                        //             if (selectedBottleType != 'Salesman Behavior') {
+                        //                 selectedSalesmanBehavior.clear();
+                        //                }
+                        //
+                        //           });
+                        //         },
+                        //         child: Container(
+                        //           width: 16,
+                        //           height: 16,
+                        //           decoration: BoxDecoration(
+                        //             border: Border.all(
+                        //               color: blue3F9D,
+                        //               width: 1,
+                        //             ),
+                        //             shape: BoxShape.circle,
+                        //             color: selectedBottleType ==
+                        //                 'Salesman Behavior'
+                        //                 ? blue3F9D
+                        //                 : Colors.transparent,
+                        //           ),
+                        //         ),
+                        //       )
+                        //     ],
+                        //   ),
+                        // ),
                         sizedBoxHT10,
                         Container(
                           width: width,
