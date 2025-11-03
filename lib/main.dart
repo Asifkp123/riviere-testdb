@@ -553,15 +553,15 @@ class MyApp extends StatelessWidget {
             //servicetechnician
             //
             // home:SplashScreenForStoreOperator(),
-            // home: SplashScreenForStoreManager(),
+            home: SplashScreenForStoreManager(),
             // home: SplashScreenForSE(),
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
             // home: SplashScreenForDriver(),
-            // home: SplashScreenForSalesMan(),
+            home: SplashScreenForSalesMan(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
-            home: const SplashScreenForSalesMan(),
+            // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
             // home:SplashScreenForBranchManager(),

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/StoreOperator_provider.dart';
+import 'package:riviere/Modules/Store%20Operator/views/transferLog/stockRejectedListScreen.dart';
 import 'package:riviere/Modules/Store%20Operator/views/transferLog/stockTransferApproved.dart';
 import 'package:riviere/Modules/Store%20Operator/views/transferLog/stockTransferPending.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../Driver/views/stockTransferScreen/RejectedStockTransfersScreen.dart';
 
 class StockTransferScreen_StoreOprator extends StatelessWidget {
   const StockTransferScreen_StoreOprator({super.key});
@@ -20,7 +22,7 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => StoreOperator_provider(),
       child: DefaultTabController(
-        length: 2,
+        length: 3,
         child: Consumer<DbProviderForStoreOperator>(
           builder: (context1,value,child) {
             int pendingCount = value.loadedOnlyPendingList.length +
@@ -30,6 +32,10 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
             int approveCount = value.loadedOnlyApprovedList.length +
                 value.unloadedOnlyApprovedList.length +
                 value.loadedAndUnloadedApprovedList.length;
+
+            int rejectedCount = value.loadedOnlyRejectedList.length +
+                value.unloadedOnlyRejectedList.length +
+                value.loadedAndUnloadedRejectedList.length;
 
             return Scaffold(
               backgroundColor: whiteF7F7,
@@ -52,6 +58,8 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
                                 if (index == 1) {
                                   value.getApprovedData();
                                   // value.resetAllStockValues();
+                                }else if(index==2){
+                                  value.getRejectedData();
                                 }
                               },
                               indicatorColor: blue8ED0,
@@ -133,6 +141,41 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
                                     ],
                                   ),
                                 ),
+                                Tab(
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Text('Rejected'),
+                                      const SizedBox(width: 8),
+                                      tabProvider.selectedTabIndex == 1
+                                          ? Container(
+                                        height: 32,
+                                        width: 32,
+                                        decoration: const BoxDecoration(
+                                          color: Colors.white,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            rejectedCount.toString(),
+                                            style: TextStyle(
+                                              color: black1111,
+                                              fontSize: 18,
+                                              fontWeight: wt600,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                          : Text(
+                                        rejectedCount.toString(),
+                                        style: TextStyle(
+                                            color: black1111,
+                                            fontSize: 14,
+                                            fontWeight: wt500),
+                                      ),
+                                    ],
+                                  ),
+                                )
                               ],
                             );
                           },
@@ -146,6 +189,7 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
                 children: [
                   StockTransferPending_storeOperator(),
                   StockTransferApproved_storeOperator(),
+                  Stockrejectedlistscreen(),
                 ],
               ),
             );

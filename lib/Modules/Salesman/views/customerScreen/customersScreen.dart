@@ -160,10 +160,10 @@ class CustomersScreen extends StatelessWidget {
       ) {
     switch (category) {
       case "Customers":
-      // 👇 Hide Customers tab content for BRANCH_MANAGER
-        if (fromWhere == 'BRANCH_MANAGER') {
-          return const SizedBox.shrink();
-        }
+      // // 👇 Hide Customers tab content for BRANCH_MANAGER
+      //   if (fromWhere == 'BRANCH_MANAGER') {
+      //     return const SizedBox.shrink();
+      //   }
         return SalesmanCustomersList(
           userId: userId,
           userName: userName,

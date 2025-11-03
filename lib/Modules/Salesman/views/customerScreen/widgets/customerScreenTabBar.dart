@@ -42,10 +42,10 @@ class CustomerScreenTabBar extends StatelessWidget {
             sizedBoxWT10,
 
             // 👇 Hide "Customers" tab if fromWhere == 'BRANCH_MANAGER'
-            if (fromWhere != 'BRANCH_MANAGER') ...[
+            // if (fromWhere != 'BRANCH_MANAGER') ...[
               _buildTab("Customers", CustomerCount),
               sizedBoxWT10,
-            ],
+            // ],
 
             _buildTab("Enquiries", EnqiriesCount),
             sizedBoxWT10,
