@@ -3830,6 +3830,107 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
+  List<TransferModel2> loadedOnlyRejectedListForInventory = [];
+  List<TransferModel2> unloadedOnlyRejectedListForInventory = [];
+  List<TransferModel2> loadedAndUnloadedRejectedListForInventory = [];
+
+  Future<void> getWarehouseRejected() async {
+    try {
+      await loadCurrentStaffDetails();
+
+      // Validate staff details
+      if (currentStaffDetails?.staffRegionId == null) {
+        print('❌ ERROR: Staff Region ID is NULL');
+        return;
+      }
+
+      // Prepare region ID variations for querying
+      final regionIds = [
+        currentStaffDetails?.staffRegionId,
+        "R${currentStaffDetails?.staffRegionId}"
+      ];
+
+      // Clear previous data
+      loadedOnlyRejectedListForInventory.clear();
+      unloadedOnlyRejectedListForInventory.clear();
+      loadedAndUnloadedRejectedListForInventory.clear();
+
+      Map<String, TransferModel2> loadedItemsForInventory = {};
+      Map<String, TransferModel2> unloadedItemsForInventory = {};
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+          .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
+          .where("TYPE", isEqualTo: "wareHouse")
+          .where("PARTICIPANTS", arrayContains: currentStaffDetails?.staffRegionId)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      // Process each document
+      for (var doc in snapshot.docs) {
+        try {
+          Map<String, dynamic> docData = doc.data() as Map<String, dynamic>;
+
+          // Validate document data
+          if (docData.isEmpty) {
+            print('⚠️ Empty document data');
+            continue;
+          }
+
+          // Convert Timestamp fields to String or DateTime
+          docData = _convertTimestampFields(docData);
+
+          // Create transfer model from document
+          TransferModel2 transferForInventory = TransferModel2.fromJson(docData);
+
+          // Process based on transfer type
+          if (transferForInventory.transferType == "LOADED") {
+            if (unloadedItemsForInventory.containsKey(transferForInventory.transferId)) {
+              // Found matching unloaded transfer
+              loadedAndUnloadedRejectedListForInventory.add(transferForInventory);
+              loadedAndUnloadedRejectedListForInventory
+                  .add(unloadedItemsForInventory[transferForInventory.transferId]!);
+              unloadedItemsForInventory.remove(transferForInventory.transferId);
+            } else {
+              // Store loaded transfer for later matching
+              loadedItemsForInventory[transferForInventory.transferId!] = transferForInventory;
+            }
+          } else if (transferForInventory.transferType == "UNLOADED") {
+            if (loadedItemsForInventory.containsKey(transferForInventory.transferId)) {
+              // Found matching loaded transfer
+              loadedAndUnloadedRejectedListForInventory
+                  .add(loadedItemsForInventory[transferForInventory.transferId]!);
+              loadedAndUnloadedRejectedListForInventory.add(transferForInventory);
+              loadedItemsForInventory.remove(transferForInventory.transferId);
+            } else {
+              // Store unloaded transfer for later matching
+              unloadedItemsForInventory[transferForInventory.transferId!] = transferForInventory;
+            }
+          } else {
+            print('⚠️ Unknown Transfer Type: ${transferForInventory.transferType}');
+          }
+        } catch (e, stackTrace) {
+          print('Error processing individual rejected document: $e');
+          print('Detailed Trace: ${stackTrace.toString()}');
+        }
+      }
+
+      // Add remaining single items to their respective lists
+      loadedOnlyRejectedListForInventory.addAll(loadedItemsForInventory.values);
+      unloadedOnlyRejectedListForInventory.addAll(unloadedItemsForInventory.values);
+
+    } catch (e, stackTrace) {
+      print('🔥 Critical Error in getWarehouseRejected:');
+      print('Error: $e');
+      print('Detailed Trace: ${stackTrace.toString()}');
+    } finally {
+      notifyListeners();
+    }
+  }
+
+
+
 // Helper method to convert Timestamp fields
   Map<String, dynamic> _convertTimestampFields(Map<String, dynamic> docData) {
     final convertedData = Map<String, dynamic>.from(docData);
@@ -8152,26 +8253,40 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
 
-  Future<void> cancelTransfer(String transferId) async {
+  Future<void> cancelTransfer(TransferModel2 transferItem) async {
     try {
       isCancelling = true;
       notifyListeners();
-      QuerySnapshot transferDocs = await FirebaseFirestore.instance
-          .collection("STOCK_TRANSFER")
-          .where("TRANSFER_ID", isEqualTo: transferId)
-          .get();
 
-      WriteBatch batch = FirebaseFirestore.instance.batch();
+      String rejectedBy = currentStaffDetails?.staffId?.isNotEmpty == true
+          ? currentStaffDetails!.staffId
+          : currentStaffDetails?.staffId ?? "Staff";
 
-      for (var doc in transferDocs.docs) {
-        batch.delete(doc.reference);
-      }
+      String rejectedByName = currentStaffDetails?.staffId?.isNotEmpty == true
+          ? currentStaffDetails!.staffName
+          : currentStaffDetails?.staffName ?? "Staff";
 
-      await batch.commit();
+      await db.collection("STOCK_TRANSFER").doc(transferItem.id).set({
+        'REJECTED_BY_ID': rejectedBy,
+        'REJECTED_BY_NAME': rejectedByName,
+        'REJECTED_DATE': DateTime.now(),
+        'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+        'TRANSFER_STATUS': "Rejected"
+      }, SetOptions(merge: true));
+      //
 
+
+      transferItem.transferStatus = "Rejected";
+
+      // Remove from active lists
+      loadedOnlyPendingList.removeWhere((e) => e.transferId == transferItem.transferId);
+      loadedAndUnloadedListForInventory.removeWhere((e) => e.transferId == transferItem.transferId);
+      loadedAndUnloadedList.removeWhere((e) => e.transferId == transferItem.transferId);
 
       await getWarehousePending();
       await getWarehouseApproved();
+      await getWarehouseRejected();
+
       isCancelling = false;
       notifyListeners();
     } catch (e) {
