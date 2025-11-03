@@ -10,6 +10,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/t
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/store_manager_web_controller.dart';
+import 'RejectedStoreTransfersStoreWeb.dart';
 
 class StockTransferTabStoreweb extends StatelessWidget {
   const StockTransferTabStoreweb({super.key});
@@ -79,6 +80,10 @@ class StockTransferTabStoreweb extends StatelessWidget {
       if (!storeManagerProvider.isLoadingForPending) {
         await storeManagerProvider.getPendingTransfer();
       }
+    }else if (category == "Rejected") {
+      if (!storeManagerProvider.isLoadingForRejected) {
+        await storeManagerProvider.getRejectedTransfer();
+      }
     }
   }
 
@@ -99,6 +104,11 @@ class StockTransferTabStoreweb extends StatelessWidget {
         return SizedBox(height:100,child: const Center(child: CircularProgressIndicator()));
       }
       return const StocktransferApprovedStoreweb();
+    } else if (category == "Rejected") {
+      if (provider.isLoadingForApproved) {
+        return SizedBox(height:100,child: const Center(child: CircularProgressIndicator()));
+      }
+      return const Rejectedstoretransfersstoreweb();
     } else {
       return const SizedBox.shrink();
     }
@@ -124,7 +134,7 @@ class TransferButton extends StatelessWidget {
       onTap: onTap,
       child: Container(
         height: height / 15,
-        width: width / 2.5,
+        width: width *0.4,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           color: blue2C3F,
@@ -183,6 +193,17 @@ class CustomTabBarForSmWeb extends StatelessWidget {
                     onCategorySelected("Approved");
                     provider.setTab("Approved");
                     provider.setTabIndex(1);
+                  },
+                ),
+              ),sizedBoxWT5,
+              Expanded(
+                child: _buildTab(
+                  title: "Rejected",
+                  isSelected: selectedCategory == "Rejected",
+                  onTap: () {
+                    onCategorySelected("Rejected");
+                    provider.setTab("Rejected");
+                    provider.setTabIndex(2);
                   },
                 ),
               ),
