@@ -416,7 +416,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                   sizedBoxHT15,
                   InkWell(
                     onTap: () {
-                      showRegisterComplaintDialog(context,customerData.customerId,customerData.customerName);
+                      showRegisterComplaintDialog(context,customerData.customerId,customerData.customerName,customerData);
                     },
                     child: Container(
                       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -444,7 +444,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                           const Spacer(),
                           IconButton(
                             onPressed: () {
-                              showRegisterComplaintDialog(context,customerData.customerId,customerData.customerName);
+                              showRegisterComplaintDialog(context,customerData.customerId,customerData.customerName,customerData);
                             },
                             icon: Icon(
                               Icons.navigate_next_outlined,
@@ -619,7 +619,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
   }
 }
 
-void showRegisterComplaintDialog(BuildContext context,String customerId,String customerName) {
+void showRegisterComplaintDialog(BuildContext context,String customerId,String customerName,CustomerDetailsModel customerData) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
 
@@ -697,98 +697,67 @@ void showRegisterComplaintDialog(BuildContext context,String customerId,String c
 
                     if (isReplacementSelected) ...[
                       sizedBoxHT10,
-                      const Text_Widget(
-                          text: 'Select Replacement Product', fontSize: 11),
+                      const Text_Widget(text: 'Select Replacement Product', fontSize: 11),
                       sizedBoxHT10,
-                      Container(
-                        width: width,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+                      // DYNAMIC LIST FROM customerData.products
+                      ...customerData.products.entries.map((entry) {
+                        final product = entry.value as ProductsModel;
+                        final isSelected = selectedBottleType == product.productName;
+
+                        return Column(
                           children: [
-                            Text_Widget(
-                              text: '5 Gallon Bottle',
-                              fontSize: 14,
-                              fontweight: wt400,
-                              color: black1111,
-                            ),
-                            const SizedBox(width: 8),
-                            GestureDetector(
+                            sizedBoxHT10,
+                            InkWell(
                               onTap: () {
                                 setState(() {
-                                  selectedBottleType = '5 Gallon Bottle';
+                                  selectedBottleType = product.productName;
                                 });
                               },
                               child: Container(
-                                width: 16,
-                                height: 16,
+                                width: width,
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                                 decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: blue3F9D,
-                                    width: 1,
-                                  ),
-                                  shape: BoxShape.circle,
-                                  color:
-                                  selectedBottleType == '5 Gallon Bottle'
-                                      ? blue3F9D
-                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(14),
+                                  color: whiteFFFF,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: product.productName,
+                                      fontSize: 14,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      width: 16,
+                                      height: 16,
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: blue3F9D, width: 1),
+                                        shape: BoxShape.circle,
+                                        color: isSelected ? blue3F9D : Colors.transparent,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            )
-                          ],
-                        ),
-                      ),
-                      sizedBoxHT10,
-                      Container(
-                        width: width,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: 'Hot & Cool Dispenser',
-                              fontSize: 14,
-                              fontweight: wt400,
-                              color: black1111,
                             ),
-                            const SizedBox(width: 8),
-                            GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  selectedBottleType = 'Hot & Cool Dispenser';
-                                });
-                              },
-                              child: Container(
-                                width: 16,
-                                height: 16,
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: blue3F9D,
-                                    width: 1,
-                                  ),
-                                  shape: BoxShape.circle,
-                                  color: selectedBottleType ==
-                                      'Hot & Cool Dispenser'
-                                      ? blue3F9D
-                                      : Colors.transparent,
-                                ),
-                              ),
-                            )
                           ],
+                        );
+                      }).toList(),
+
+                      // If no products, show message
+                      if (customerData.products.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.only(top: 10),
+                          child: Text_Widget(
+                            text: 'No products available for replacement',
+                            fontSize: 12,
+                            color: Colors.red,
+                          ),
                         ),
-                      ),
                     ],
 
                     if (isQualitySelected) ...[
