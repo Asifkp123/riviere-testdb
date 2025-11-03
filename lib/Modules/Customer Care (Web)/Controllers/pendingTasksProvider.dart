@@ -495,6 +495,8 @@ else if( type=="Cancelled Orders"){
 }
 else if( type=="Rescheduled Orders"){
   type="Rescheduled";
+}else if( type=="Call Back"){
+  type="CALL_BACK";
 }
     // Apply the filter and fetch data
     await   applyInitialPendingFilter(type,context);
@@ -2574,10 +2576,21 @@ print("pro.selectedComplaintType");
 
       int serialNumber = startSerialNumber + i;
 
+      // ✅ FIX: Skip cancelled/rescheduled phone orders when viewing "All"
+      // These orders should only appear in their specific categories
+      String callType = map["CALL_TYPE"]?.toString() ?? "-";
+      
+      if ((selectedCallTypeNotifier.value == "ALL" || selectedCallTypeNotifier.value == "All" || selectedCallTypeNotifier.value == null) &&
+          callType.toUpperCase() == "PHONEORDER" &&
+          (phoneOrderStatus.toUpperCase() == "CANCELLED" || phoneOrderStatus.toUpperCase() == "RESCHEDULED")) {
+        print("⏭️ Skipping cancelled/rescheduled phone order in 'All' view: ${doc.id}");
+        continue; // Skip this document
+      }
+
       pendingTaskList.add(ActivityModel(
         serialNumber,
         doc.id,
-        map["CALL_TYPE"]?.toString() ?? "-",
+        callType,
         map["COMPLAINT_BRIEF"]?.toString() ?? "-",
         createdAt,
         map["CUSTOMER_ID"]?.toString() ?? "-",
@@ -4458,6 +4471,15 @@ finish(context);
       tempAttendingBy = "";
     } else {
       // Clear fields when status is Pending
+      ticketData["ATTENDED_BY"] = FieldValue.delete();
+      ticketData["ATTENDED_DATE"] = FieldValue.delete();
+      ticketData["ATTENDED_BY_ID"] =FieldValue.delete();
+      ticketData["ATTENDED_TIME"] = FieldValue.delete();
+
+
+
+
+
       ticketData["CALLED_BY"] = FieldValue.delete();
       ticketData["CALLED_BY_ID"] = FieldValue.delete();
       ticketData["CALLED_TIME"] = FieldValue.delete();

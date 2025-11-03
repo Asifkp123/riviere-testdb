@@ -1523,7 +1523,12 @@ class TasksListPanel extends StatelessWidget {
                 itemCount: pendingTasksProvider.pendingTaskList.length,
                 itemBuilder: (context, index) {
                   final task = pendingTasksProvider.pendingTaskList[index];
-                  print("Building task item: id=${task.id}, status=${task.calledStatus},type=${task.phoneOrderDeliveryStatus}, callType=${task.callType}");
+                  print("task call type: ${task.phoneOrderDeliveryStatus} ");
+                  print("task call typess: ${task.callType} ");
+                  if(task.callType == 'PHONEORDER' && task.phoneOrderDeliveryStatus == 'CANCELLED'){
+                    print("Status button tapped for task: ${task.id}, status: ${task.calledStatus} PhoneOrdstatus: ${task.calledStatus}, callType: ${task.callType} phone order status : ${task.phoneOrderDeliveryStatus}");
+
+                  }
                   return Consumer<PendingTaskProviderNew>(
                     builder: (context,taskProvider,child) {
                       return InkWell(
@@ -1541,11 +1546,12 @@ class TasksListPanel extends StatelessWidget {
                           padding: const EdgeInsets.all(16),
                           margin: const EdgeInsets.only(bottom: 8),
                           child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               // Task Icon
                               Container(
-                                width: 45,
-                                height: 45,
+                                // width: 45,
+                                // height: 45,
                                 decoration: BoxDecoration(
                                   color: taskProvider.getColorForCallType(task.callType,task).withOpacity(0.1),
                                 shape: BoxShape.circle,
@@ -1559,8 +1565,8 @@ class TasksListPanel extends StatelessWidget {
                                     ),
                                     child: Image.asset(
                                       taskProvider.getIconForCallType(task.callType,task),
-                                      width: 24,
-                                      height: 24,
+                                      width: 23,
+                                      height: 23,
                                       errorBuilder: (context, error, stackTrace) {
                                         return Icon(
                                           Icons.help_outline,
@@ -1577,6 +1583,7 @@ class TasksListPanel extends StatelessWidget {
                               Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                                     // Customer Message and ID
                               Text(
@@ -1743,6 +1750,7 @@ class TasksListPanel extends StatelessWidget {
                                       Container(alignment: Alignment.centerLeft,
                                         width: agentWidth,
                                         child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                          crossAxisAlignment:CrossAxisAlignment.start,
                                           children: [
                                             Icon(Icons.person_outline, size: 16, color: Colors.grey[600]),
                                             const SizedBox(width: 4),
@@ -1813,14 +1821,14 @@ class TasksListPanel extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: 16),
+                              // const SizedBox(width: 16),
                               // Assignee
-                              taskProvider.buildAssigneeChip((task.attentingBy?.isNotEmpty == true) ? task.attentingBy! : ""),
-                              const SizedBox(width: 12),
+                              task.attentingBy!.isNotEmpty? taskProvider.buildAssigneeChip((task.attentingBy?.isNotEmpty == true) ? task.attentingBy! : "") :SizedBox(),
+                              const SizedBox(width: 5),
                               // Status Button - wrapped to prevent InkWell interference
                               GestureDetector(
                                 onTap: () {
-                                  print("Status button tapped for task: ${task.id}, status: ${task.calledStatus}, callType: ${task.callType}");
+                                  print("Status button tapped for task: ${task.id}, status: ${task.calledStatus}, callType: ${task.callType} phone order status : ${task.phoneOrderDeliveryStatus}");
                                 },
                                 child: taskProvider.buildStatusChangeDialog(task.calledStatus, task.id, task.callType, context,task),
                               ),

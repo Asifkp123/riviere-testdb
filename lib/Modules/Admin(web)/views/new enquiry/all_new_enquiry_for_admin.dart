@@ -14,6 +14,7 @@ import '../../../../Constants/my_functions.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/pagination_provider.dart';
+import 'new_enquires_for_admin.dart';
 
 Widget allContent(BuildContext context, String selectedCity,) {
   final provider = Provider.of<DashboardScreenProviderForAdmin>(context,listen: false);
@@ -87,6 +88,8 @@ Widget allContent(BuildContext context, String selectedCity,) {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  customerCategoryBadge(enquiry.customerCategory),
+                                  SizedBox(height: 8,),
                                   Row(
                                     children: [
                                       Image.asset('assets/icons/personWithCircle.png',

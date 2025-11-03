@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -405,7 +406,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                           showTitle: false,
                                           borderColor: grey9B9B,
                                           borderRadius: 30, width: 250,
-                                          label: 'Search Executive Name',
+                                          label: 'Search Staff Name',
                                           textColor: grey5454, fontSize: 16,
                                           fontWeight: wt400,
                                           selectedValue: adminController.selectedExecutive,
@@ -495,6 +496,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                       adminController.refresh();
                                       adPro.setSelectedLocRegions(
                                           'All', context);
+                                      adPro.getRoutesByRegion(context,"All");
                                     },
                                     child: Container(
                                         height: 50,
@@ -786,3 +788,17 @@ class NewEnquiresForAdmin extends StatelessWidget {
     );
   }
 }
+
+Widget customerCategoryBadge(String text) => Container(
+  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7.5),
+  decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(20)),
+  child: Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Image.asset('assets/images/user.png', width: 11,height: 11, color: blue3F9D),
+      sizedBoxWT5,
+      Text(text,
+          style: GoogleFonts.poppins(fontSize: 10, color: blue3F9D, fontWeight: wt500)),
+    ],
+  ),
+);

@@ -1198,8 +1198,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                     right: 4,
                                     child: InkWell(
                                       onTap: () {
-                                        value12
-                                            .clearSelectedImage(); // <-- you need to implement this in your provider
+                                        value12.clearSelectedImage(); // <-- you need to implement this in your provider
                                       },
                                       child: Container(
                                         decoration: BoxDecoration(
@@ -1736,7 +1735,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                                     listen: false);
                                                 final success =
                                                     await log.submitData(
-                                                        context, widget.id);
+                                                        context, widget.id,widget.from);
 
                                                 if (success) {
                                                   if (widget.from ==
@@ -3678,7 +3677,7 @@ Widget _buildRegionSelector() {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
                       color:
-                          isSelected ? blueDBF3FF : Colors.white,
+                          isSelected ? Colors.blue : Colors.white,
                       boxShadow: [
                         if (!isSelected)
                           BoxShadow(

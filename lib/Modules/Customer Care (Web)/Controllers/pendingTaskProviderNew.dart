@@ -339,19 +339,19 @@ class PendingTaskProviderNew extends ChangeNotifier {
       case 'PHONEORDER':
         return item.phoneOrderDeliveryStatus=="CANCELLED"?Color(0xffFFCC00):Color(0xff0066FF);
       case 'SHIFT_LOCATION':
-        return Colors.green[600]!;
+        return Color(0xff00C6E1);
       case 'OTHERCALL':
-        return Colors.grey[600]!;
+        return cl000000;
       case 'NEW CUSTOMER':
         return Colors.blue[600]!;
       case 'PRODUCT RETURN':
-        return Colors.green[600]!;
+        return Color(0xff00DA30);
       case 'SERVICE_REQUEST':
         return Colors.orange[600]!;
       case 'NEW_CONNECTION':
         return Colors.purple[600]!;
       case 'CALL_BACK':
-        return Colors.indigo[600]!;
+        return Color(0xffFF41C9);
       case 'CANCELLED':
         return Colors.red[600]!;
       case 'RESCHEDULED':
@@ -757,17 +757,26 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
   // Build status change dialog
   Widget buildStatusChangeDialog(String currentStatus, String docId, String callType, BuildContext context,ActivityModel activity) {
-    print("buildStatusChangeDialog called with: status=$currentStatus, docId=$docId, callType=$callType");
+    // ✅ FIX: Always use the actual status from activity object, not the parameter
+    // This ensures consistent status display across all views (All, Cancelled, Rescheduled)
+    String actualStatus = (activity.calledStatus?.isNotEmpty == true) 
+        ? activity.calledStatus! 
+        : currentStatus;
+    
+    print("buildStatusChangeDialog called with: status=$actualStatus (from activity), parameter=$currentStatus, docId=$docId, callType=$callType");
     return PopupMenuButton<String>(
       onSelected: (newStatus) async {
         print("Status change selected: $newStatus");
-        if (newStatus != currentStatus) {
+        if (newStatus != actualStatus) {
           await changeStatus(docId, newStatus, callType, context);
         }
       },
       itemBuilder: (context) {
         List<PopupMenuEntry<String>> items = [];
 
+        print(callType.toUpperCase());
+        print(activity.phoneOrderDeliveryStatus.toUpperCase());
+        print("statussssssedddddd");
         // Check if Phone Order is Rescheduled or Cancelled - show Completed option
         bool isPhoneOrderRescheduledOrCancelled =
             callType.toUpperCase() == 'PHONEORDER' &&
@@ -785,7 +794,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
         if (isRestrictedCallType) {
           // Show only Pending and Attending (no Completed)
-          if (currentStatus.toLowerCase() != 'pending') {
+          if (actualStatus.toLowerCase() != 'pending') {
             items.add(
               PopupMenuItem(
                 value: 'Pending',
@@ -800,7 +809,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
             );
           }
 
-          if (currentStatus.toLowerCase() != 'attending') {
+          if (actualStatus.toLowerCase() != 'attending') {
             items.add(
               PopupMenuItem(
                 value: 'Attending',
@@ -818,7 +827,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
         else {
           // For TICKET, OTHERCALL, Rescheduled/Cancelled Phone Orders, and other call types
           // Show all three options including Completed
-          if (currentStatus.toLowerCase() != 'pending') {
+          if (actualStatus.toLowerCase() != 'pending') {
             items.add(
               PopupMenuItem(
                 value: 'Pending',
@@ -833,7 +842,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
             );
           }
 
-          if (currentStatus.toLowerCase() != 'attending') {
+          if (actualStatus.toLowerCase() != 'attending') {
             items.add(
               PopupMenuItem(
                 value: 'Attending',
@@ -848,7 +857,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
             );
           }
 
-          if (currentStatus.toLowerCase() != 'completed') {
+          if (actualStatus.toLowerCase() != 'completed') {
             items.add(
               PopupMenuItem(
                 value: 'Completed',
@@ -866,7 +875,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
         return items;
       },
-      child: buildStatusChip(currentStatus),
+      child: buildStatusChip(actualStatus),
     );
   }
 

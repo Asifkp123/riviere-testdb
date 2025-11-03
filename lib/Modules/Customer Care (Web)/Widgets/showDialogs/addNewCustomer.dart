@@ -4439,22 +4439,21 @@ Widget buildDeliveryDayDropdown(
   ];
 
   return Consumer<CustomerCareWebMainProvider>(
-    builder: (context,provider, child) {
-      return
-
-        SizedBox(
+    builder: (context, provider, child) {
+      return SizedBox(
         width: double.infinity,
         child: Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Label
               Padding(
                 padding: const EdgeInsets.only(left: 4, bottom: 4),
                 child: Row(
                   children: [
                     Text(
-                      'Select Service Day',
+                      'Select Service Day(s)',  // ✅ Changed to plural
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
@@ -4464,13 +4463,42 @@ Widget buildDeliveryDayDropdown(
                   ],
                 ),
               ),
+              
+              // ✅ Selected Days Display (Chips)
+              if (provider.selectedDeliveryDays.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: provider.selectedDeliveryDays.map((day) {
+                      return Chip(
+                        label: Text(
+                          day,
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white,
+                          ),
+                        ),
+                        backgroundColor: Colors.blue[600],
+                        deleteIcon: const Icon(Icons.close, size: 16, color: Colors.white),
+                        onDeleted: () {
+                          provider.removeDeliveryDay(day);
+                          serviceDayController.text = provider.selectedDeliveryDays.join(', ');
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ),
+              
+              // Dropdown Row
               Row(
                 children: [
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
-                        // color: const Color(0xFFFF4F4F4),
-                        color:  Colors.white,
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
@@ -4481,58 +4509,62 @@ Widget buildDeliveryDayDropdown(
                         ],
                       ),
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Consumer<CustomerCareWebMainProvider>(
-                        builder: (context, provider, child) {
-                          // Ensure selectedDay is valid; if not, reset to null
-                          if (provider.selectedDeliveryDay != null &&
-                              !defaultDays.contains(provider.selectedDeliveryDay)) {
-                            provider.setDeliveryDayName(
-                                null, -1); // Reset to null to show hint
-                          }
-
-                          return DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              value: provider.selectedDeliveryDay,
-                              isExpanded: true,
-                              hint: Text(
-                                'Select Service Day',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 13,
-                                  color: Colors.grey[400],
-                                ),
-                              ),
-                              icon: const Icon(Icons.keyboard_arrow_down),
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                color: const Color(0xFF545454),
-                              ),
-                              items: defaultDays.map((String day) {
-                                return DropdownMenuItem<String>(
-                                  value: day,
-                                  child: Text(
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: null,  // ✅ Always null to allow repeated selection
+                          isExpanded: true,
+                          hint: Text(
+                            provider.selectedDeliveryDays.isEmpty 
+                                ? 'Select Service Days'
+                                : 'Add more days',
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              color: Colors.grey[400],
+                            ),
+                          ),
+                          icon: const Icon(Icons.keyboard_arrow_down),
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            color: const Color(0xFF545454),
+                          ),
+                          items: defaultDays.map((String day) {
+                            // ✅ Show checkmark for already selected days
+                            bool isSelected = provider.selectedDeliveryDays.contains(day);
+                            return DropdownMenuItem<String>(
+                              value: day,
+                              child: Row(
+                                children: [
+                                  if (isSelected)
+                                    const Icon(Icons.check, size: 16, color: Colors.green),
+                                  if (isSelected)
+                                    const SizedBox(width: 8),
+                                  Text(
                                     day,
                                     style: GoogleFonts.poppins(
                                       fontSize: 14,
-                                      fontWeight: FontWeight.w400,
+                                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                                      color: isSelected ? Colors.green : Colors.black,
                                     ),
                                   ),
-                                );
-                              }).toList(),
-                              onChanged: (String? newValue) {
-                                if (newValue != null) {
-                                  int index = defaultDays.indexOf(newValue);
-                                  provider.setDeliveryDayName(newValue, index);
-                                  serviceDayController.text =
-                                      newValue; // Update the controller
-                                }
-                              },
-                            ),
-                          );
-                        },
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (String? newValue) {
+                            if (newValue != null) {
+                              int index = defaultDays.indexOf(newValue);
+                              provider.setDeliveryDayName(newValue, index);
+                              // Update controller with all selected days
+                              serviceDayController.text = provider.selectedDeliveryDays.join(', ');
+                            }
+                          },
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
+                  
+                  // Clear All Button
                   Container(
                     height: 48,
                     width: 48,
@@ -4554,13 +4586,8 @@ Widget buildDeliveryDayDropdown(
                         size: 20,
                       ),
                       onPressed: () {
-                        // Access the provider and clear the selected day
-                        final provider = Provider.of<CustomerCareWebMainProvider>(
-                            context,
-                            listen: false);
-                        provider.setDeliveryDayName(
-                            null, -1); // Reset to null to show hint
-                        serviceDayController.clear(); // Clear the controller text
+                        provider.clearAllDeliveryDays();
+                        serviceDayController.clear();
                       },
                     ),
                   ),
@@ -4570,6 +4597,6 @@ Widget buildDeliveryDayDropdown(
           ),
         ),
       );
-    }
+    },
   );
 }

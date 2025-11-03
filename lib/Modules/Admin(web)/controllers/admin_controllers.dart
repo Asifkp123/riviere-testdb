@@ -283,27 +283,31 @@ class AdminProvider with ChangeNotifier {
   DateTime? get toDate => _toDate;
 
   Future<void> selectFromDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
+    final picked = await showDatePicker(
       context: context,
       initialDate: _fromDate ?? DateTime.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime(2101),
     );
-    if (picked != null && picked != _fromDate) {
-      _fromDate = picked;
+
+    if (picked != null) {
+      // Set time to start of the selected day (00:00:00)
+      _fromDate = DateTime(picked.year, picked.month, picked.day, 0, 0, 0, 0, 0);
       notifyListeners();
     }
   }
 
   Future<void> selectToDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
+    final picked = await showDatePicker(
       context: context,
       initialDate: _toDate ?? DateTime.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime(2101),
     );
-    if (picked != null && picked != _toDate) {
-      _toDate = picked;
+
+    if (picked != null) {
+      // Set time to end of the selected day (23:59:59)
+      _toDate = DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999, 999);
       notifyListeners();
     }
   }
@@ -11371,6 +11375,14 @@ bool productLoading=false;
     isLoadingPhoneOrders = true;
     notifyListeners();
 
+    // 🧹 Reset pagination data
+    phoneOrderPages = [];
+    phoneOrderCurrentPageIndex = 0;
+    phoneOrderLastDocument = null;
+    phoneOrderDocCount = 0;
+    adminPhoneOrdersList.clear();
+    filterAdminPhoneOrdersList.clear();
+
     try {
       dynamic countQuery = db.collection("PHONE_ORDERS");
       dynamic query = db
@@ -11378,9 +11390,12 @@ bool productLoading=false;
           .orderBy("ADDED_DATE", descending: true)
           .limit(phoneOrderPageSize);
 
-      if (statusQuery != null && statusQuery.isNotEmpty && statusQuery != "All") {
-        countQuery = countQuery.where("PHONE_ORDER_STATUS", isEqualTo: statusQuery);
-        query = query.where("PHONE_ORDER_STATUS", isEqualTo: statusQuery);
+      // Apply filters
+      if (statusQuery != null && statusQuery.isNotEmpty && statusQuery != "All"&& statusQuery != "") {
+        final normalizedStatus = statusQuery.toUpperCase();
+
+        countQuery = countQuery.where("PHONE_ORDER_STATUS", isEqualTo: normalizedStatus);
+        query = query.where("PHONE_ORDER_STATUS", isEqualTo: normalizedStatus);
       }
 
       if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "All") {
@@ -11388,12 +11403,11 @@ bool productLoading=false;
         query = query.where("REGION_ID", isEqualTo: regionQuery);
       }
 
-      if (routeQuery != null && routeQuery.isNotEmpty&& routeQuery != "Route"&& routeQuery != "") {
+      if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "") {
         countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
         query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
       }
 
-      // Apply date filter
       if (fromDate != null && toDate != null) {
         countQuery = countQuery
             .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
@@ -11404,18 +11418,17 @@ bool productLoading=false;
             .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
 
-      // Apply search text on customer name/phone (like SEARCHABLE_FIELD)
       if (queryText != null && queryText.trim().isNotEmpty) {
         final searchText = queryText.toLowerCase().trim();
         countQuery = countQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
         query = query.where("SEARCHABLE_FIELD", arrayContains: searchText);
       }
 
-      // Get total document count
+      // Get total count
       final snapshotCount = await countQuery.count().get(source: AggregateSource.server);
       phoneOrderDocCount = snapshotCount.count ?? 0;
 
-      // Fetch first page of data
+      // Fetch first page
       final value = await query.get();
       if (value.docs.isNotEmpty) {
         phoneOrderPages = [value.docs];
@@ -11427,61 +11440,68 @@ bool productLoading=false;
         filterAdminPhoneOrdersList.clear();
       }
     } catch (e) {
-      print("Error fetching initial phone orders: $e");
+      print("❌ Error fetching initial phone orders: $e");
     } finally {
       isLoadingPhoneOrders = false;
       notifyListeners();
     }
   }
 
+
   Future<void> fetchPhoneOrdersAtPage(int pageIndex) async {
-    if (pageIndex < 0 || pageIndex >= (phoneOrderDocCount / phoneOrderPageSize).ceil())
-      return;
+    if (pageIndex < 0 || pageIndex >= (phoneOrderDocCount / phoneOrderPageSize).ceil()) return;
 
     isLoadingPhoneOrders = true;
     notifyListeners();
 
     try {
-      // Use cached page if available
+      // Cached page available
       if (pageIndex < phoneOrderPages.length) {
         phoneOrderCurrentPageIndex = pageIndex;
-        _processFetchedPhoneOrders(phoneOrderPages[pageIndex],
-            startSerial: pageIndex * phoneOrderPageSize + 1);
+        _processFetchedPhoneOrders(
+          phoneOrderPages[pageIndex],
+          startSerial: pageIndex * phoneOrderPageSize + 1,
+        );
         return;
       }
 
-      // Fetch next pages until the requested page
+      // Load missing pages
       for (int i = phoneOrderPages.length; i <= pageIndex; i++) {
         await fetchNextPhoneOrdersPage();
       }
 
       if (pageIndex < phoneOrderPages.length) {
         phoneOrderCurrentPageIndex = pageIndex;
-        _processFetchedPhoneOrders(phoneOrderPages[pageIndex],
-            startSerial: pageIndex * phoneOrderPageSize + 1);
+        _processFetchedPhoneOrders(
+          phoneOrderPages[pageIndex],
+          startSerial: pageIndex * phoneOrderPageSize + 1,
+        );
       }
     } catch (e) {
-      print("Error fetching phone orders page $pageIndex: $e");
+      print("❌ Error fetching phone orders page $pageIndex: $e");
     } finally {
       isLoadingPhoneOrders = false;
       notifyListeners();
     }
   }
 
+
   Future<void> fetchNextPhoneOrdersPage() async {
     if (phoneOrderLastDocument == null && phoneOrderPages.isNotEmpty) return;
 
-    dynamic query = db.collection("PHONE_ORDERS")
+    dynamic query = db
+        .collection("PHONE_ORDERS")
         .orderBy("ADDED_DATE", descending: true)
         .limit(phoneOrderPageSize);
 
-    if (selectedStatus != null && selectedStatus.isNotEmpty && selectedStatus != "All") {
+    // Apply filters
+    if (selectedStatus != null && selectedStatus!.isNotEmpty && selectedStatus != "All"&& selectedStatus != "") {
       query = query.where("PHONE_ORDER_STATUS", isEqualTo: selectedStatus);
     }
-    if (selectedRegionForDSR != null && selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+    if (selectedRegionForDSR != null && selectedRegionForDSR!.isNotEmpty && selectedRegionForDSR != "All") {
       query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
     }
-    if (selectedRouteNoForReport != null && selectedRouteNoForReport.isNotEmpty) {
+    if (selectedRouteNoForReport != null && selectedRouteNoForReport!.isNotEmpty&& selectedRouteNoForReport!="Route" && selectedRouteNoForReport != "") {
       query = query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
     }
     if (fromDate != null && toDate != null) {
@@ -11489,8 +11509,10 @@ bool productLoading=false;
           .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!))
           .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate!));
     }
-    if (searchPhoneOrderController.text != null &&searchPhoneOrderController.text.trim().isNotEmpty) {
-      query = query.where("SEARCHABLE_FIELD", arrayContains: searchPhoneOrderController.text.toLowerCase().trim());
+    if (searchPhoneOrderController.text.trim().isNotEmpty) {
+      query = query.where(
+          "SEARCHABLE_FIELD",
+          arrayContains: searchPhoneOrderController.text.toLowerCase().trim());
     }
 
     if (phoneOrderLastDocument != null) {
@@ -11502,15 +11524,12 @@ bool productLoading=false;
       if (value.docs.isNotEmpty) {
         phoneOrderPages.add(value.docs);
         phoneOrderLastDocument = value.docs.last;
-        if (phoneOrderCurrentPageIndex == phoneOrderPages.length - 1) {
-          _processFetchedPhoneOrders(value.docs,
-              startSerial: phoneOrderCurrentPageIndex * phoneOrderPageSize + 1);
-        }
       }
     } catch (e) {
-      print("Error fetching next phone orders page: $e");
+      print("❌ Error fetching next phone orders page: $e");
     }
   }
+
 
   void _processFetchedPhoneOrders(List<DocumentSnapshot> docs, {int startSerial = 1}) {
     adminPhoneOrdersList.clear();
@@ -11518,7 +11537,6 @@ bool productLoading=false;
 
     for (int i = 0; i < docs.length; i++) {
       final data = docs[i].data() as Map<String, dynamic>?;
-
       if (data == null) continue;
 
       PhoneOrderModelAdmin order = PhoneOrderModelAdmin.fromMap(data);
