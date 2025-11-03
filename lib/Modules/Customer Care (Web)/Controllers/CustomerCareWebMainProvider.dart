@@ -20386,7 +20386,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       final prefs = await SharedPreferences.getInstance();
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
-
+      // Handle image upload for NEW_CONNECTION
+      if (compressedImage != null) {
+        map['image'] = Blob(compressedImage!);
+        print('New connection image updated to database');
+      }
       final selectedJobRoll = jobRollsList.isNotEmpty
           ? jobRollsList.firstWhere(
             (role) => role.isJobRollSelected,

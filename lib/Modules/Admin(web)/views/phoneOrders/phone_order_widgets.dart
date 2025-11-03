@@ -188,7 +188,6 @@ class StatusFilterBar extends StatelessWidget {
   const StatusFilterBar({required this.adminCtrl, required this.width, super.key});
 
   static const _statuses = ["PENDING", "COMPLETED", "CANCELLED", "RESCHEDULED"];
-
   @override
   Widget build(BuildContext context) {
     return SizedBox(
