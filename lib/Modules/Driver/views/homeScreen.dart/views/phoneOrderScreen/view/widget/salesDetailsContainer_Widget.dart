@@ -515,10 +515,10 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                       return InkWell(
                         onTap: () async {
 
-                          // mainPro.toggleDismiss();
-                          // SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
-                          // provider.weeklyAverageConsumption(customerData.customerId);
-                          // smPro.setDndStatusForCustomer(customerData.enableDndStatus!);
+                          mainPro.toggleDismiss();
+                          SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+                          provider.weeklyAverageConsumption(customerData.customerId);
+                          smPro.setDndStatusForCustomer(customerData.enableDndStatus!);
                           SharedPreferences prefs = await SharedPreferences.getInstance();
                           String? loginType = prefs.getString('loginType') ?? '';
                           if(loginType=='BranchManager'&&kIsWeb){ /// For Branch manager access to customer details
