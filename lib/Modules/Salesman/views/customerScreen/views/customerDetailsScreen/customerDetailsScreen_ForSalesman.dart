@@ -1060,7 +1060,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
             ),
             InkWell(
               onTap: () {
-                showRegisterComplaintDialog(context);
+                showRegisterComplaintDialog(context,customerData,);
               },
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -1543,7 +1543,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
 
   ///ui changes
 
-  void showRegisterComplaintDialog(BuildContext context) {
+  void showRegisterComplaintDialog(BuildContext context,CustomerDetailsModel customerData,) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -1621,98 +1621,65 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
 
                       if (isReplacementSelected) ...[
                         sizedBoxHT10,
-                        const Text_Widget(
-                            text: 'Select Replacement Product', fontSize: 11),
+                        const Text_Widget(text: 'Select Replacement Product', fontSize: 11),
                         sizedBoxHT10,
-                        Container(
-                          width: width,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: whiteFFFF,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+                        ...customerData.products.entries.map((entry) {
+                          final product = entry.value as ProductsModel;
+                          final isSelected = selectedBottleType == product.productName;
+
+                          return Column(
                             children: [
-                              Text_Widget(
-                                text: '5 Gallon Bottle',
-                                fontSize: 14,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              const SizedBox(width: 8),
-                              GestureDetector(
+                              sizedBoxHT10,
+                              InkWell(
                                 onTap: () {
                                   setState(() {
-                                    selectedBottleType = '5 Gallon Bottle';
+                                    selectedBottleType = product.productName;
                                   });
                                 },
                                 child: Container(
-                                  width: 16,
-                                  height: 16,
+                                  width: width,
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                                   decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: blue3F9D,
-                                      width: 1,
-                                    ),
-                                    shape: BoxShape.circle,
-                                    color:
-                                    selectedBottleType == '5 Gallon Bottle'
-                                        ? blue3F9D
-                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(14),
+                                    color: whiteFFFF,
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: product.productName,
+                                        fontSize: 14,
+                                        fontweight: wt400,
+                                        color: black1111,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        width: 16,
+                                        height: 16,
+                                        decoration: BoxDecoration(
+                                          border: Border.all(color: blue3F9D, width: 1),
+                                          shape: BoxShape.circle,
+                                          color: isSelected ? blue3F9D : Colors.transparent,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              )
-                            ],
-                          ),
-                        ),
-                        sizedBoxHT10,
-                        Container(
-                          width: width,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: whiteFFFF,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: 'Hot & Cool Dispenser',
-                                fontSize: 14,
-                                fontweight: wt400,
-                                color: black1111,
                               ),
-                              const SizedBox(width: 8),
-                              GestureDetector(
-                                onTap: () {
-                                  setState(() {
-                                    selectedBottleType = 'Hot & Cool Dispenser';
-                                  });
-                                },
-                                child: Container(
-                                  width: 16,
-                                  height: 16,
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: blue3F9D,
-                                      width: 1,
-                                    ),
-                                    shape: BoxShape.circle,
-                                    color: selectedBottleType ==
-                                        'Hot & Cool Dispenser'
-                                        ? blue3F9D
-                                        : Colors.transparent,
-                                  ),
-                                ),
-                              )
                             ],
+                          );
+                        }).toList(),
+
+                        if (customerData.products.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 10),
+                            child: Text_Widget(
+                              text: 'No products available for replacement',
+                              fontSize: 12,
+                              color: Colors.red,
+                            ),
                           ),
-                        ),
                       ],
 
                       if (isQualitySelected) ...[
@@ -1743,7 +1710,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                 onTap: () {
                                   setState(() {
                                     selectedBottleType = 'Water Quality';
-                                    // Clear water quality issues when toggling off
                                     if (selectedBottleType != 'Water Quality') {
                                       selectedWaterQualityIssues.clear();
                                     }
@@ -1792,7 +1758,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                 onTap: () {
                                   setState(() {
                                     selectedBottleType = 'Bottle Quality';
-                                    // Clear water quality issues when toggling off
                                     if (selectedBottleType != 'Bottle Quality') {
                                       selectedBottleQualityIssues.clear();
                                     }
@@ -1818,7 +1783,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           ),
                         ),
 
-                        // Water Quality specific issues - only show when Water Quality is selected
                         if (isWaterQualitySelected) ...[
                           sizedBoxHT10,
                           const Text_Widget(
@@ -1870,7 +1834,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                 onTap: () {
                                   setState(() {
                                     selectedBottleType = 'Delivery Problems';
-                                    // Clear water quality issues when toggling off
                                     if (selectedBottleType != 'Delivery Problems') {
                                     selectedDeliveryProblems.clear();
                                     }
