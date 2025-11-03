@@ -743,6 +743,7 @@ class CustomerDetailsModel {
       section: map["SECTION"]??"",
       focBottlesCount:map["NUMBER_OF_FOC_BOTTLES"]??0,
       enableDndStatus: (map["DND_STATUS"] ?? "") == "YES" ? true : false,
+      customerTaxCategory: map['CUSTOMER_TAX_CATEGORY'],
 
     );
 
