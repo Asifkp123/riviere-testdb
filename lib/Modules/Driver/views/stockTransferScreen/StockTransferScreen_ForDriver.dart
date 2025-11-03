@@ -9,6 +9,7 @@ import '../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../Provider/Driver_provider.dart';
 import '../../Transfer.dart';
+import 'RejectedStockTransfersScreen.dart';
 import 'StockTransferApprovedScreen_ForDriver.dart';
 import 'StockTransferPendingScreen_ForDriver.dart';
 
@@ -57,7 +58,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Consumer<DriverProvider>(
           builder: (context1, value1, child) {
             return Scaffold(
@@ -110,7 +111,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
                     Consumer<DriverProvider>(
                       builder: (context, provider, _) {
                         return Container(
-                          width: 250,
+                          width: 500,
                           alignment: Alignment.topLeft,
                           child: TabBar(
                             onTap: (index) async{
@@ -120,6 +121,8 @@ class stockTransferScreenForDriver extends StatelessWidget {
                              // await   provider.getStockTransferPending();
                               } else if (index == 1) {
                                 await provider.getStockTransferApproved();
+                              }else if (index == 2) {
+                                await provider.getStockTransferRejected();
                               }
                             },
                             isScrollable: false,
@@ -145,6 +148,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
                             tabs: const [
                               Tab(text: 'Pending'),
                               Tab(text: 'Approved'),
+                              Tab(text: 'Rejected'),
                             ],
                           ),
                         );
@@ -167,6 +171,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
                             children: const [
                               StockTransferPendingScreenForDriver(),
                               StockTransferApprovedScreenForDriver(),
+                              Rejectedstocktransfersscreen(),
                             ],
                           );
                         },

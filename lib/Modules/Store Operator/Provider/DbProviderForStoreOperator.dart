@@ -3802,6 +3802,70 @@ class DbProviderForStoreOperator with ChangeNotifier {
     notifyListeners();
   }
 
+  List<TransferModel> loadedOnlyRejectedList = [];
+  List<TransferModel> unloadedOnlyRejectedList = [];
+  List<TransferModel> loadedAndUnloadedRejectedList = [];
+  bool isLoadingRejected = false;
+
+  Future<void> getRejectedData() async {
+    isLoadingRejected = true;
+    notifyListeners();
+
+    loadedOnlyRejectedList.clear();
+    unloadedOnlyRejectedList.clear();
+    loadedAndUnloadedRejectedList.clear();
+
+    Map<String, TransferModel> loadedItems = {};
+    Map<String, TransferModel> unloadedItems = {};
+
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    try {
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      for (var doc in snapshot.docs) {
+        TransferModel transfer = TransferModel.fromJson(doc.data() as Map<String, dynamic>);
+
+        if (transfer.transferType == "LOADED") {
+          if (unloadedItems.containsKey(transfer.transferId)) {
+            // Found matching unloaded
+            loadedAndUnloadedRejectedList.add(transfer);
+            loadedAndUnloadedRejectedList.add(unloadedItems[transfer.transferId]!);
+            unloadedItems.remove(transfer.transferId);
+          } else {
+            loadedItems[transfer.transferId!] = transfer;
+          }
+        } else if (transfer.transferType == "UNLOADED") {
+          if (loadedItems.containsKey(transfer.transferId)) {
+            // Found matching loaded
+            loadedAndUnloadedRejectedList.add(loadedItems[transfer.transferId]!);
+            loadedAndUnloadedRejectedList.add(transfer);
+            loadedItems.remove(transfer.transferId);
+          } else {
+            unloadedItems[transfer.transferId!] = transfer;
+          }
+        }
+      }
+
+      loadedOnlyRejectedList.addAll(loadedItems.values);
+      unloadedOnlyRejectedList.addAll(unloadedItems.values);
+    } catch (e) {
+      print("Error fetching rejected transfers: $e");
+    }
+
+    isLoadingRejected = false;
+    notifyListeners();
+  }
+
 
   String formatDate(dynamic timestamp) {
     if (timestamp is Timestamp) {

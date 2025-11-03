@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
+
+// import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -77,38 +78,45 @@ class _ScanQrScreenForProductReplaceState extends State<ScanQrScreenForProductRe
             flex: 7,
             child: Consumer<MainProvider>(
               builder: (context, value2, child) {
-                return MobileScanner(
-                    onDetect: (BarcodeCapture barcodeCapture) async {
-                      final barcode = barcodeCapture.barcodes.first;
-                      final String? rawValue = barcode.rawValue;
+                return
+                  ///ASIF COMMENTED FOR build issue qr
 
-                      if (rawValue != null && rawValue != scannedBarcode) {
-                        setState(() {
-                          scannedBarcode = rawValue;
-                        });
+                  ///asif commented for qr code scanner
+                //   MobileScanner(
+                //     onDetect: (BarcodeCapture barcodeCapture) async {
+                //       final barcode = barcodeCapture.barcodes.first;
+                //       final String? rawValue = barcode.rawValue;
+                //
+                //       if (rawValue != null && rawValue != scannedBarcode) {
+                //         setState(() {
+                //           scannedBarcode = rawValue;
+                //         });
+                //
+                //
+                //
+                //         // Find the matching ServiceRequestSalesMan object
+                //         ServiceRequestSalesMan? request;
+                //         try {
+                //           request = value2.listServiceRequestSalesMan.firstWhere(
+                //                 (item) => item.serviceRequestId == rawValue,
+                //           );
+                //         } catch (e) {
+                //           // Handle case where no matching request is found
+                //           ScaffoldMessenger.of(context).showSnackBar(
+                //             SnackBar(content: Text('No matching service request found for barcode: $rawValue')),
+                //           );
+                //           return;
+                //         }
+                //
+                //         // Show the alert dialog with the scanned service request
+                //
+                //       }
+                //     }
+                //
+                // );
+                  ///ASIF COMMENTED FOR build issue qr
 
-
-
-                        // Find the matching ServiceRequestSalesMan object
-                        ServiceRequestSalesMan? request;
-                        try {
-                          request = value2.listServiceRequestSalesMan.firstWhere(
-                                (item) => item.serviceRequestId == rawValue,
-                          );
-                        } catch (e) {
-                          // Handle case where no matching request is found
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('No matching service request found for barcode: $rawValue')),
-                          );
-                          return;
-                        }
-
-                        // Show the alert dialog with the scanned service request
-
-                      }
-                    }
-
-                );
+                  SizedBox();
               },
             ),
           ),
