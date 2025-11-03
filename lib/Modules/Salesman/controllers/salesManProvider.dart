@@ -5997,7 +5997,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        final stock = productStockListForRoute.firstWhere(
              (s) => s.productId == product.productId,
          orElse: () => ProductStockModel("", "", "", "", 0),
-       );
+        );
 
        int remainingStock = stock.stockCount - product.salesCount;
        print("Product: ${product.productName}, Remaining stock: $remainingStock");

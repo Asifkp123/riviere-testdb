@@ -1,5 +1,6 @@
 ///new code
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -19,6 +20,7 @@ import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/ad
 import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryShop_Screen.dart';
 import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryWatchman_Screen.dart';
 import '../../../../controllers/customerDetailScreenController.dart';
+import '../../../../controllers/salesManProvider.dart';
 import '../../../../widgets/AddEnquiry Lists.dart';
 
 class CustomerAddEnquiryScreen extends StatelessWidget {
@@ -188,6 +190,76 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
                   },
                 ),
               ),
+
+
+              // Add this inside your Column widget, perhaps after the customer details section
+
+              const SizedBox(height: 15),
+
+              Consumer<SalesExecutiveProvider>(
+                builder: (context, salesExPro, child) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
+                      // border: Border.all(color: grey.withOpacity(0.3)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Radio<String>(
+
+                                value: 'INCLUDING',
+                                groupValue: salesExPro.customerVatType,
+                                onChanged: (String? value) {
+                                  if (value != null) {
+                                    salesExPro.updateCustomerVatType(value);
+                                  }
+                                },
+                                activeColor: blue8ED0,
+                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              Text_Widget(
+                                text: 'Including Customer',
+                                fontSize: font11,
+                                color: Colors.black,
+                                fontweight: FontWeight.w500,
+                              ),
+                              const SizedBox(width: 15),
+                              Radio<String>(
+                                value: 'EXCLUDING',
+                                groupValue: salesExPro.customerVatType,
+                                onChanged: (String? value) {
+                                  if (value != null) {
+                                    salesExPro.updateCustomerVatType(value);
+                                  }
+                                },
+                                activeColor: blue8ED0,
+                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              Text_Widget(
+                                text: 'Excluding Customer',
+                                fontSize: font11,
+                                color: Colors.black,
+                                fontweight: FontWeight.w500,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+
+
               Consumer<SalesExecutiveProvider>(
                 builder: (context89, value, child) {
                   return value.currentIndexName == "Residence Customer"

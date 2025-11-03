@@ -73,6 +73,10 @@ class CustomerDetailsModel {
   final String? section;
   final int? focBottlesCount;
    bool? enableDndStatus;
+    final String? customerTaxCategory;
+
+  // final String? section;
+
 
   CustomerDetailsModel({
     required this.addedByName,
@@ -144,6 +148,7 @@ class CustomerDetailsModel {
      this.section,
      this.focBottlesCount,
      this.enableDndStatus,
+     this.customerTaxCategory,
   });
 
   factory CustomerDetailsModel.fromAgreement(ServiceAgreementModelForSalesman order) {
@@ -176,6 +181,7 @@ class CustomerDetailsModel {
       requiredBottles: 0,
       customerPrice:0,
       totalAmount: 0,
+
     );
   }
 
@@ -820,6 +826,8 @@ class CustomerDetailsModel {
         : FieldValue.serverTimestamp(),
       "SECTION":section,
       "DND_STATUS": enableDndStatus! ? "YES" : "NO",
+      "CUSTOMER_TAX_CATEGORY":customerTaxCategory
+
     };
   }
 }

@@ -108,6 +108,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                           ? Column(
                               children: [
                                 provider.selectedIndex == 1
+                                ///ASIF NEW CODE
                                     ? AspectRatio(
                                         aspectRatio: 1 / 1.43,
                                         child: Container(
@@ -350,7 +351,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                 salesManPro,
                                                                 child) {
                                                           return DataTable(
-                                                            columnSpacing: 20,
+                                                            columnSpacing: 6,
                                                             horizontalMargin: 3,
                                                             dataRowMinHeight: 7,
                                                             dataRowMaxHeight:
@@ -370,14 +371,14 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                             columns: <DataColumn>[
                                                               DataColumn(
                                                                 label: Text(
-                                                                  "ITEM",
+                                                                  "Sl No",
                                                                   textAlign:
                                                                       TextAlign
                                                                           .center,
                                                                   style:
                                                                       GoogleFonts
                                                                           .inter(
-                                                                    fontSize: 8,
+                                                                    fontSize: 7,
                                                                     color: Colors
                                                                         .black,
                                                                     fontWeight:
@@ -388,14 +389,32 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               ),
                                                               DataColumn(
                                                                 label: Text(
-                                                                  "PRICE",
+                                                                  "Description",
                                                                   textAlign:
                                                                       TextAlign
                                                                           .center,
                                                                   style:
                                                                       GoogleFonts
                                                                           .inter(
-                                                                    fontSize: 8,
+                                                                    fontSize: 7,
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w600,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              DataColumn(
+                                                                label: Text(
+                                                                  "Quantity",
+                                                                  textAlign:
+                                                                      TextAlign
+                                                                          .center,
+                                                                  style:
+                                                                      GoogleFonts
+                                                                          .inter(
+                                                                    fontSize: 7,
                                                                     color: Colors
                                                                         .black,
                                                                     fontWeight:
@@ -407,14 +426,14 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               ),
                                                               DataColumn(
                                                                 label: Text(
-                                                                  "QTY",
+                                                                  "Unit Price",
                                                                   textAlign:
                                                                       TextAlign
                                                                           .center,
                                                                   style:
                                                                       GoogleFonts
                                                                           .inter(
-                                                                    fontSize: 8,
+                                                                    fontSize: 7,
                                                                     color: Colors
                                                                         .black,
                                                                     fontWeight:
@@ -426,77 +445,271 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                               ),
                                                               DataColumn(
                                                                 label: Text(
-                                                                  "TOTAL",
+                                                                  "Gross Amt.",
                                                                   textAlign:
                                                                       TextAlign
                                                                           .center,
                                                                   style:
                                                                       GoogleFonts
                                                                           .inter(
-                                                                    fontSize: 8,
+                                                                    fontSize: 7,
                                                                     color: Colors
                                                                         .black,
                                                                     fontWeight:
                                                                         FontWeight
                                                                             .w600,
                                                                   ),
+                                                                  maxLines: 1,
+                                                                ),
+                                                              ),
+                                                              DataColumn(
+                                                                label: Text(
+                                                                  "VAT",
+                                                                  textAlign:
+                                                                      TextAlign
+                                                                          .center,
+                                                                  style:
+                                                                      GoogleFonts
+                                                                          .inter(
+                                                                    fontSize: 7,
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w600,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              DataColumn(
+                                                                label: Text(
+                                                                  "VAT Amt.",
+                                                                  textAlign:
+                                                                      TextAlign
+                                                                          .center,
+                                                                  style:
+                                                                      GoogleFonts
+                                                                          .inter(
+                                                                    fontSize: 7,
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w600,
+                                                                  ),
+                                                                  maxLines: 1,
+                                                                ),
+                                                              ),
+                                                              DataColumn(
+                                                                label: Text(
+                                                                  "Net Amount",
+                                                                  textAlign:
+                                                                      TextAlign
+                                                                          .center,
+                                                                  style:
+                                                                      GoogleFonts
+                                                                          .inter(
+                                                                    fontSize: 7,
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w600,
+                                                                  ),
+                                                                  maxLines: 1,
                                                                 ),
                                                               ),
                                                             ],
-                                                            rows: items.map((item) =>
-                                                                        DataRow(
-                                                                          cells: [
-                                                                            DataCell(
-                                                                              Text(
-                                                                                item['name'],
-                                                                                textAlign: TextAlign.start,
-                                                                                style: GoogleFonts.inter(
-                                                                                  fontSize: 7.45,
-                                                                                  color: Colors.black,
-                                                                                  fontWeight: FontWeight.w500,
-                                                                                ),
-                                                                                maxLines: 1,
-                                                                              ),
-                                                                            ),
-                                                                            DataCell(
-                                                                              Text(
-                                                                                '${item['rate']} AED',
-                                                                                textAlign: TextAlign.center,
-                                                                                style: GoogleFonts.inter(
-                                                                                  fontSize: 7,
-                                                                                  color: Colors.black,
-                                                                                  fontWeight: FontWeight.w500,
-                                                                                ),
-                                                                                maxLines: 1,
-                                                                              ),
-                                                                            ),
-                                                                            DataCell(
-                                                                              Text(
-                                                                                '${item['quantity']}',
-                                                                                textAlign: TextAlign.center,
-                                                                                style: GoogleFonts.inter(
-                                                                                  fontSize: 7,
-                                                                                  color: Colors.black,
-                                                                                  fontWeight: FontWeight.w500,
-                                                                                ),
-                                                                                maxLines: 1,
-                                                                              ),
-                                                                            ),
-                                                                            DataCell(
-                                                                              Text(
-                                                                                '${item['amount']} AED',
-                                                                                textAlign: TextAlign.center,
-                                                                                style: GoogleFonts.inter(
-                                                                                  fontSize: 7,
-                                                                                  color: Colors.black,
-                                                                                  fontWeight: FontWeight.w800,
-                                                                                ),
-                                                                                maxLines: 1,
-                                                                              ),
-                                                                            ),
-                                                                          ],
-                                                                        ))
-                                                                .toList(),
+                                                            rows: [
+                                                              ...items.asMap().entries.map((entry) {
+                                                                int index = entry.key;
+                                                                var item = entry.value;
+                                                                double quantity = (item['quantity'] is num)
+                                                                    ? item['quantity'].toDouble()
+                                                                    : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                                double unitPrice = (item['rate'] is num)
+                                                                    ? item['rate'].toDouble()
+                                                                    : double.tryParse(item['rate'].toString()) ?? 0;
+                                                                double grossAmount = quantity * unitPrice;
+                                                                double vatPercentage = 5.0;
+                                                                double vatAmount = grossAmount * (vatPercentage / 100);
+                                                                double netAmount = grossAmount + vatAmount;
+
+                                                                return DataRow(
+                                                                  cells: [
+                                                                    DataCell(
+                                                                      Text(
+                                                                        '${index + 1}',
+                                                                        textAlign: TextAlign.center,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w500,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    DataCell(
+                                                                      Text(
+                                                                        item['name'],
+                                                                        textAlign: TextAlign.start,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w500,
+                                                                        ),
+                                                                        maxLines: 2,
+                                                                        overflow: TextOverflow.ellipsis,
+                                                                      ),
+                                                                    ),
+                                                                    DataCell(
+                                                                      Text(
+                                                                        '${quantity.toStringAsFixed(0)}',
+                                                                        textAlign: TextAlign.center,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w500,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    DataCell(
+                                                                      Text(
+                                                                        unitPrice.toStringAsFixed(2),
+                                                                        textAlign: TextAlign.center,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w500,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    DataCell(
+                                                                      Text(
+                                                                        grossAmount.toStringAsFixed(2),
+                                                                        textAlign: TextAlign.center,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w500,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    DataCell(
+                                                                      Text(
+                                                                        '${vatPercentage.toStringAsFixed(0)}%',
+                                                                        textAlign: TextAlign.center,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w500,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    DataCell(
+                                                                      Text(
+                                                                        vatAmount.toStringAsFixed(2),
+                                                                        textAlign: TextAlign.center,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w500,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    DataCell(
+                                                                      Text(
+                                                                        netAmount.toStringAsFixed(2),
+                                                                        textAlign: TextAlign.center,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w800,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                );
+                                                              }).toList(),
+                                                              // Subtotal Row
+                                                              DataRow(
+                                                                cells: [
+                                                                  DataCell(Text('')),
+                                                                  DataCell(
+                                                                    Text(
+                                                                      'Subtotal',
+                                                                      textAlign: TextAlign.end,
+                                                                      style: GoogleFonts.inter(
+                                                                        fontSize: 7,
+                                                                        color: Colors.black,
+                                                                        fontWeight: FontWeight.w600,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                  DataCell(Text('')),
+                                                                  DataCell(Text('')),
+                                                                  DataCell(
+                                                                    Text(
+                                                                      items.fold<double>(0.0, (sum, item) {
+                                                                        double quantity = (item['quantity'] is num)
+                                                                            ? item['quantity'].toDouble()
+                                                                            : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                                        double unitPrice = (item['rate'] is num)
+                                                                            ? item['rate'].toDouble()
+                                                                            : double.tryParse(item['rate'].toString()) ?? 0;
+                                                                        return sum + (quantity * unitPrice);
+                                                                      }).toStringAsFixed(2),
+                                                                      textAlign: TextAlign.center,
+                                                                      style: GoogleFonts.inter(
+                                                                        fontSize: 6.5,
+                                                                        color: Colors.black,
+                                                                        fontWeight: FontWeight.w600,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                  DataCell(Text('')),
+                                                                  DataCell(
+                                                                    Text(
+                                                                      items.fold<double>(0.0, (sum, item) {
+                                                                        double quantity = (item['quantity'] is num)
+                                                                            ? item['quantity'].toDouble()
+                                                                            : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                                        double unitPrice = (item['rate'] is num)
+                                                                            ? item['rate'].toDouble()
+                                                                            : double.tryParse(item['rate'].toString()) ?? 0;
+                                                                        double grossAmount = quantity * unitPrice;
+                                                                        return sum + (grossAmount * 0.05);
+                                                                      }).toStringAsFixed(2),
+                                                                      textAlign: TextAlign.center,
+                                                                      style: GoogleFonts.inter(
+                                                                        fontSize: 6.5,
+                                                                        color: Colors.black,
+                                                                        fontWeight: FontWeight.w600,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                  DataCell(
+                                                                    Text(
+                                                                      items.fold<double>(0.0, (sum, item) {
+                                                                        double quantity = (item['quantity'] is num)
+                                                                            ? item['quantity'].toDouble()
+                                                                            : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                                        double unitPrice = (item['rate'] is num)
+                                                                            ? item['rate'].toDouble()
+                                                                            : double.tryParse(item['rate'].toString()) ?? 0;
+                                                                        double grossAmount = quantity * unitPrice;
+                                                                        double vatAmount = grossAmount * 0.05;
+                                                                        return sum + (grossAmount + vatAmount);
+                                                                      }).toStringAsFixed(2),
+                                                                      textAlign: TextAlign.center,
+                                                                      style: GoogleFonts.inter(
+                                                                        fontSize: 6.5,
+                                                                        color: Colors.black,
+                                                                        fontWeight: FontWeight.w800,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ],
                                                           );
                                                         }),
                                                       ),

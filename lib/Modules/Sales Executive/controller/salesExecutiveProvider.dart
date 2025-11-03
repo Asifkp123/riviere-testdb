@@ -1171,6 +1171,7 @@ if(addedType=="Continue"){
     }else{
       enquiryMap["WHATSAPP_NUMBER"]=enquiryCustomerWhatsappCt.text;
     }
+    enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;
     enquiryMap["REGION"]=region;
     enquiryMap["REGION_ID"]=regionId;
     enquiryMap["ROUTE_NUMBER"]=route;
@@ -4386,6 +4387,20 @@ homeListLoaderOn(){
     }
     return null;
   }
+
+
+
+  // Add to lib/Modules/Sales Executive/controller/salesExecutiveProvider.dart
+
+  String _customerVatType = 'INCLUDING'; // Default value
+
+  String get customerVatType => _customerVatType;
+
+  void updateCustomerVatType(String type) {
+    _customerVatType = type;
+    notifyListeners();
+  }
+
   Future<CustomerDetailsModel?> getCustomerDetailsFromEnquiries(String enquiryId) async {
     debugPrint('Customer enquiryid $enquiryId');
     try {
