@@ -823,7 +823,6 @@ class CustomerDetailsModel {
     };
   }
 }
-
 class FollowUpHistoryModel {
   String remark;
   DateTime followUpDate;
@@ -834,7 +833,6 @@ this.remark,
 this.followUpDate,
 this.addedDate,);
 }
-
 class FiveGallonBottleModel {
   final int deposit;
   final int facility;

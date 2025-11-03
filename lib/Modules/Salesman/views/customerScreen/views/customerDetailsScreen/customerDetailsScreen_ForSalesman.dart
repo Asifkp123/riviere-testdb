@@ -1546,7 +1546,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
   void showRegisterComplaintDialog(BuildContext context,CustomerDetailsModel customerData,) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
+    final exe = Provider.of<SalesExecutiveProvider>(context, listen: false);
+    String selectedBottleProductId = "";
     List<String> selectedComplaints = [];
     List<String> selectedWaterQualityIssues = [];
     List<String> selectedBottleQualityIssues = [];
@@ -1624,6 +1625,55 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         const Text_Widget(text: 'Select Replacement Product', fontSize: 11),
                         sizedBoxHT10,
 
+                        if (customerData.fiveGallonBottle != null)
+                          Column(
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    selectedBottleType = "Five Gallon Bottle";
+                                    selectedBottleProductId = exe.fiveGallonList.isNotEmpty
+                                        ? exe.fiveGallonList.first.productId
+                                        : '';
+                                    print("productid,,,,,,,,,,,,,,,"+selectedBottleProductId);
+                                  });
+                                },
+                                child: Container(
+                                  width: width,
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    color: whiteFFFF,
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: "Five Gallon Bottle",
+                                        fontSize: 14,
+                                        fontweight: wt400,
+                                        color: black1111,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        width: 16,
+                                        height: 16,
+                                        decoration: BoxDecoration(
+                                          border: Border.all(color: blue3F9D, width: 1),
+                                          shape: BoxShape.circle,
+                                          color: selectedBottleType == "Five Gallon Bottle"
+                                              ? blue3F9D
+                                              : Colors.transparent,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              sizedBoxHT10,
+                            ],
+                          ),
+
                         ...customerData.products.entries.map((entry) {
                           final product = entry.value as ProductsModel;
                           final isSelected = selectedBottleType == product.productName;
@@ -1635,6 +1685,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                 onTap: () {
                                   setState(() {
                                     selectedBottleType = product.productName;
+                                    selectedBottleProductId = product.productId;
                                   });
                                 },
                                 child: Container(
@@ -1681,6 +1732,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             ),
                           ),
                       ],
+
 
                       if (isQualitySelected) ...[
                         sizedBoxHT10,
