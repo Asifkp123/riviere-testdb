@@ -1839,6 +1839,125 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
+  List<TransferModel> loadedOnlyRejectedList = [];
+  List<TransferModel> unloadedOnlyRejectedList = [];
+  List<TransferModel> loadedAndUnloadedRejectedList = [];
+  bool isLoadingForRejected = false;
+
+  void setRejectedLoading(bool value) {
+    isLoadingForRejected = value;
+    notifyListeners();
+  }
+
+  Future<void> getRejectedTransfer() async {
+    if (isLoadingForRejected) return;
+    setRejectedLoading(true);
+    try {
+      print("Fetching rejected transfer data...${currentStaffDetails?.staffRegionId}");
+
+      try {
+        loadedOnlyRejectedList.clear();
+        unloadedOnlyRejectedList.clear();
+        loadedAndUnloadedRejectedList.clear();
+      } catch (e) {
+        print("Error clearing previous data: $e");
+        loadedOnlyRejectedList = [];
+        unloadedOnlyRejectedList = [];
+        loadedAndUnloadedRejectedList = [];
+      }
+
+      // Temporary maps to help identify LOADED/UNLOADED pairs
+      Map<String, TransferModel> loadedItems = {};
+      Map<String, TransferModel> unloadedItems = {};
+
+      try {
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate =
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+        QuerySnapshot snapshot = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .where("ADDED_BY_TYPE", whereIn: ["Store Manager", "Store Operator"])
+            .get();
+
+        print("Fetched ${snapshot.docs.length} rejected documents from Firebase");
+
+        for (var doc in snapshot.docs) {
+          try {
+            print("Processing rejected document ID: ${doc.id}");
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            TransferModel transfer = TransferModel.fromJson(data);
+
+            if (transfer.transferType == "LOADED") {
+              if (unloadedItems.containsKey(transfer.transferId)) {
+                print("Found matching UNLOADED item for ${transfer.transferId}");
+                loadedAndUnloadedRejectedList.add(transfer);
+                loadedAndUnloadedRejectedList.add(unloadedItems[transfer.transferId]!);
+                unloadedItems.remove(transfer.transferId);
+              } else {
+                print("Adding to loadedItems: ${transfer.transferId}");
+                loadedItems[transfer.transferId!] = transfer;
+              }
+            } else if (transfer.transferType == "UNLOADED") {
+              if (loadedItems.containsKey(transfer.transferId)) {
+                print("Found matching LOADED item for ${transfer.transferId}");
+                loadedAndUnloadedRejectedList.add(loadedItems[transfer.transferId]!);
+                loadedAndUnloadedRejectedList.add(transfer);
+                loadedItems.remove(transfer.transferId);
+              } else {
+                print("Adding to unloadedItems: ${transfer.transferId}");
+                unloadedItems[transfer.transferId!] = transfer;
+              }
+            }
+          } catch (e, stackTrace) {
+            print("Error processing rejected document ${doc.id}: $e");
+            print("Stack trace: $stackTrace");
+          }
+        }
+      } catch (e, stackTrace) {
+        print("Error fetching rejected documents from Firebase: $e");
+        print("Stack trace: $stackTrace");
+        throw e;
+      }
+
+      try {
+        loadedOnlyRejectedList.addAll(loadedItems.values);
+        print("loadedOnlyRejectedList count: ${loadedOnlyRejectedList.length}");
+
+        unloadedOnlyRejectedList.addAll(unloadedItems.values);
+        print("unloadedOnlyRejectedList count: ${unloadedOnlyRejectedList.length}");
+
+        print("loadedAndUnloadedRejectedList count: ${loadedAndUnloadedRejectedList.length}");
+      } catch (e, stackTrace) {
+        print("Error adding rejected items to lists: $e");
+        print("Stack trace: $stackTrace");
+        throw e;
+      }
+
+      try {
+        notifyListeners();
+        print("Rejected transfer listeners notified");
+      } catch (e, stackTrace) {
+        print("Error notifying listeners for rejected transfers: $e");
+        print("Stack trace: $stackTrace");
+        throw e;
+      }
+    } catch (e, stackTrace) {
+      print("Overall error in getRejectedTransfer: $e");
+      print("Stack trace: $stackTrace");
+    } finally {
+      setRejectedLoading(false);
+      print("getRejectedTransfer function completed");
+    }
+  }
+
+
   List<DeliveryOrder> deliveryOrderList = [];
   DeliveryOrder? totalRow;
   DateTime? _selectedDate;
