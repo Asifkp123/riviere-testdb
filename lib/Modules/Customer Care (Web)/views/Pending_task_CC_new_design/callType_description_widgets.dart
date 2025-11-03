@@ -1713,11 +1713,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
   Widget _buildCancelledOrderDetailsLayout(ActivityModel task, BuildContext context) {
     return Column(
-      // crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         // Cancelled Order Details Section
-        Column(
+        Column(mainAxisAlignment: MainAxisAlignment.start,
           // crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Text(
@@ -1731,7 +1731,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             // const SizedBox(height: 16),
 
             // Three-column layout: Products, Delivery Info, Payment Info
-            Row(
+            Row(crossAxisAlignment: CrossAxisAlignment.start,
               // crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Left Column: Products and Quantity
@@ -1757,7 +1757,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                                 fontSize: 14,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 5),
                             Text(
                               'Quantity',
                               style: GoogleFonts.poppins(
@@ -1768,7 +1768,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 5),
                         // Display real product data
                         ..._buildProductRows(task),
                       ],
