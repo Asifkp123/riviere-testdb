@@ -1858,94 +1858,90 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                             ),
                           ],
                         ),
-                        Text(
-                          "Delivery Day",
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: Color(0xFF545454),
-                            height: 0,
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            Container(
-                              height: 50,
-                              width: 495,
-                              margin: const EdgeInsets.symmetric(vertical: 15),
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: InkWell(
-                                onTap: () async {
-                                  final selectedDay = await showDialog<String>(
-                                    context: context,
-                                    builder: (context) {
-                                      return AlertDialog(
-                                        title: const Text("Select Delivery Day"),
-                                        content: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            for (final day in [
-                                              "Monday",
-                                              "Tuesday",
-                                              "Wednesday",
-                                              "Thursday",
-                                              "Friday",
-                                              "Saturday",
-                                              "Sunday",
-                                            ])
-                                              ListTile(
-                                                title: Text(day),
-                                                onTap: () => Navigator.pop(context, day),
-                                              ),
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                  );
-
-                                  if (selectedDay != null) {
-                                    final provider = Provider.of<CustomerCareWebMainProvider>(
-                                      context,
-                                      listen: false,
-                                    );
-                                    provider.setDeliveryDay(selectedDay);
-                                  }
-                                },
-                                child: Center(
-                                  child: Consumer<CustomerCareWebMainProvider>(
-                                    builder: (context, provider, _) {
-                                      return Text(
-                                        provider.selectedDeliveryDay ?? "Select Delivery Day",
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w500,
-                                          color: Colors.black,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            SizedBox(
-                              width: 495,
-                              child: _buildFormField(
-                                controller: log.landMarkController,
-                                // _customerFormData.streetNameController,
-                                label: "Landmark",
-                                hint: "Enter Landmark",
-                                focusNode: _customerFormData.landMarkFocusNew,
-                                nextFocus: _customerFormData.mainRoadFocus,
-                              ),
-                            ),
-
-                          ],
-                        ),
+                        // ✅ Multi-Day Delivery Selection
+                        buildDeliveryDayDropdown(context, log.customerDeliveryDayNameController),
+                        
+                        const SizedBox(height: 16),
+                        
+                        // Row(
+                        //   children: [
+                        //     Container(
+                        //       height: 50,
+                        //       width: 495,
+                        //       margin: const EdgeInsets.symmetric(vertical: 15),
+                        //       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        //       decoration: BoxDecoration(
+                        //         color: Colors.white,
+                        //         borderRadius: BorderRadius.circular(12),
+                        //       ),
+                        //       child: InkWell(
+                        //         onTap: () async {
+                        //           final selectedDay = await showDialog<String>(
+                        //             context: context,
+                        //             builder: (context) {
+                        //               return AlertDialog(
+                        //                 title: const Text("Select Delivery Day"),
+                        //                 content: Column(
+                        //                   mainAxisSize: MainAxisSize.min,
+                        //                   children: [
+                        //                     for (final day in [
+                        //                       "Monday",
+                        //                       "Tuesday",
+                        //                       "Wednesday",
+                        //                       "Thursday",
+                        //                       "Friday",
+                        //                       "Saturday",
+                        //                       "Sunday",
+                        //                     ])
+                        //                       ListTile(
+                        //                         title: Text(day),
+                        //                         onTap: () => Navigator.pop(context, day),
+                        //                       ),
+                        //                   ],
+                        //                 ),
+                        //               );
+                        //             },
+                        //           );
+                        //
+                        //           if (selectedDay != null) {
+                        //             final provider = Provider.of<CustomerCareWebMainProvider>(
+                        //               context,
+                        //               listen: false,
+                        //             );
+                        //             provider.setDeliveryDay(selectedDay);
+                        //           }
+                        //         },
+                        //         child: Center(
+                        //           child: Consumer<CustomerCareWebMainProvider>(
+                        //             builder: (context, provider, _) {
+                        //               return Text(
+                        //                 provider.selectedDeliveryDay ?? "Select Delivery Day",
+                        //                 style: const TextStyle(
+                        //                   fontSize: 14,
+                        //                   fontWeight: FontWeight.w500,
+                        //                   color: Colors.black,
+                        //                 ),
+                        //               );
+                        //             },
+                        //           ),
+                        //         ),
+                        //       ),
+                        //     ),
+                        //     const SizedBox(width: 16),
+                        //     SizedBox(
+                        //       width: 495,
+                        //       child: _buildFormField(
+                        //         controller: log.landMarkController,
+                        //         // _customerFormData.streetNameController,
+                        //         label: "Landmark",
+                        //         hint: "Enter Landmark",
+                        //         focusNode: _customerFormData.landMarkFocusNew,
+                        //         nextFocus: _customerFormData.mainRoadFocus,
+                        //       ),
+                        //     ),
+                        //
+                        //   ],
+                        // ),
 
                         Text_Widget(
                           text: "Current Supplier",
@@ -4122,109 +4118,6 @@ class mobileNumber extends StatelessWidget {
   }
 }
 
-Widget buildDeliveryDayDropdown() {
-  List<String> defaultDays = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Saturday',
-    'Sunday',
-  ];
-
-  return Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 4),
-          child: Row(
-            children: [
-              Text(
-                'Delivery Day',
-                style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF545454),
-                ),
-              ),
-              const Text(
-                ' *',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.red,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Consumer<CustomerCareWebMainProvider>(
-            builder: (context, provider, child) {
-              // Ensure selectedDay is valid; if not, reset to null
-              if (provider.selectedDeliveryDay != null &&
-                  !defaultDays.contains(provider.selectedDeliveryDay)) {
-                provider.setDeliveryDayName(
-                    defaultDays[0], 0); // Fallback to first day
-              }
-
-              return DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: provider.selectedDeliveryDay,
-                  isExpanded: true,
-                  hint: Text(
-                    'Select Delivery Day',
-                    style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      color: Colors.grey[400],
-                    ),
-                  ),
-                  icon: const Icon(Icons.keyboard_arrow_down),
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: const Color(0xFF545454),
-                  ),
-                  items: defaultDays.map((String day) {
-                    return DropdownMenuItem<String>(
-                      value: day,
-                      child: Text(
-                        day,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (String? newValue) {
-                    if (newValue != null) {
-                      int index = defaultDays.indexOf(newValue);
-                      provider.setDeliveryDayName(newValue, index);
-                    }
-                  },
-                ),
-              );
-            },
-          ),
-        ),
-      ],
-    ),
-  );
-}
 
 Map<String, dynamic> validateForm(
     {
@@ -4266,4 +4159,177 @@ Map<String, dynamic> validateForm(
   }
 
   return validationResult;
+}
+  Widget buildDeliveryDayDropdown(
+    BuildContext context, TextEditingController serviceDayController) {
+  List<String> defaultDays = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Saturday',
+    'Sunday',
+  ];
+
+  return Consumer<CustomerCareWebMainProvider>(
+    builder: (context, provider, child) {
+      return SizedBox(
+        width: double.infinity,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Label
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 4),
+                child: Row(
+                  children: [
+                    Text(
+                      'Select Service Day(s)',  // ✅ Changed to plural
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF545454),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // ✅ Selected Days Display (Chips)
+              if (provider.selectedDeliveryDays.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: provider.selectedDeliveryDays.map((day) {
+                      return Chip(
+                        label: Text(
+                          day,
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white,
+                          ),
+                        ),
+                        backgroundColor: Colors.blue[600],
+                        deleteIcon: const Icon(Icons.close, size: 16, color: Colors.white),
+                        onDeleted: () {
+                          provider.removeDeliveryDay(day);
+                          serviceDayController.text = provider.selectedDeliveryDays.join(', ');
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ),
+
+              // Dropdown Row
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: null,  // ✅ Always null to allow repeated selection
+                          isExpanded: true,
+                          hint: Text(
+                            provider.selectedDeliveryDays.isEmpty
+                                ? 'Select Service Days'
+                                : 'Add more days',
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              color: Colors.grey[400],
+                            ),
+                          ),
+                          icon: const Icon(Icons.keyboard_arrow_down),
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            color: const Color(0xFF545454),
+                          ),
+                          items: defaultDays.map((String day) {
+                            // ✅ Show checkmark for already selected days
+                            bool isSelected = provider.selectedDeliveryDays.contains(day);
+                            return DropdownMenuItem<String>(
+                              value: day,
+                              child: Row(
+                                children: [
+                                  if (isSelected)
+                                    const Icon(Icons.check, size: 16, color: Colors.green),
+                                  if (isSelected)
+                                    const SizedBox(width: 8),
+                                  Text(
+                                    day,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                                      color: isSelected ? Colors.green : Colors.black,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (String? newValue) {
+                            if (newValue != null) {
+                              int index = defaultDays.indexOf(newValue);
+                              provider.setDeliveryDayName(newValue, index);
+                              // Update controller with all selected days
+                              serviceDayController.text = provider.selectedDeliveryDays.join(', ');
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+
+                  // Clear All Button
+                  Container(
+                    height: 48,
+                    width: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.15),
+                          offset: const Offset(0, 3),
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.close,
+                        color: Colors.black,
+                        size: 20,
+                      ),
+                      onPressed: () {
+                        provider.clearAllDeliveryDays();
+                        serviceDayController.clear();
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }
