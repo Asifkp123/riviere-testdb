@@ -263,16 +263,32 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                             ),
                             sizedBoxHT10,
                             (isReceivingDriver || isStoreOperatorOrManager) && isPendingTransfer
-                                ?  PrimaryButton_Widget(
-                              text:'Approve',
-                              backgroundColor: blue8ED0,
-                              width: width / 1,
-                              height: height / 18,
-                              onPressed: () {
-                                print("Approveddddddddddddddddddddddddd");
-                                showDeactivationDialog(context,item);
-                              },
-                            ):SizedBox.shrink(),
+                                ?  Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                PrimaryButton_Widget(
+                                  text: 'Approve',
+                                  backgroundColor: blue8ED0,
+                                  width: width * 0.4,
+                                  height: height / 18,
+                                  onPressed: () {
+                                    print("Approveddddddddddddddddddddddddd");
+                                    showDeactivationDialog(context, item);
+                                  },
+                                ),
+                                PrimaryButton_Widget(
+                                  text: 'Reject',
+                                  backgroundColor: red3B30,
+                                  width: width * 0.4,
+                                  height: height / 18,
+                                  onPressed: () {
+                                    print('${item.transferToRouteId} is RouteID , ${item.id} ID ');
+                                    showRejectionDialog(context, item);
+                                  },
+                                ),
+                              ],
+                            )
+                                :SizedBox.shrink(),
                           ],
                         ),
                       );
@@ -824,6 +840,83 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
       )
   );
 }
+
+void showRejectionDialog(BuildContext context, StockTransferClass item) {
+  showDialog(
+    context: context,
+    barrierDismissible: true,
+    builder: (context) => WillPopScope(
+      onWillPop: () async => false,
+      child: AlertDialog(
+        backgroundColor: whiteFFFF,
+        title: Text(
+          "Reject Transfer",
+          style: GoogleFonts.poppins(fontWeight: wt400),
+        ),
+        content: Text(
+          "Do you want to reject this transfer?",
+          style: GoogleFonts.poppins(color: Colors.black),
+        ),
+        actions: [
+          Consumer2<DriverProvider, StoreManagerWebProvider>(
+            builder: (context, driverProv, storeManagerProv, child) {
+              bool isRejectLoading = driverProv.isItemLoading(item.id ?? '') ||
+                  (item.addedByType == "Driver"
+                      ? driverProv.isCancellingDriverApp
+                      : item.addedByType == "Sales Executive"
+                      ? driverProv.isCancellingDriverApp
+                      : storeManagerProv.isCancelling);
+
+              if (isRejectLoading) {
+                return Center(
+                  child: Image.asset(
+                    'assets/loading.gif',
+                    scale: 5,
+                  ),
+                );
+              }
+
+              return Row(
+                children: [
+                  Expanded(
+                    child: SecondaryButton_Widget(
+                      text: "Cancel",
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ),
+                  sizedBoxWT10,
+                  Expanded(
+                    child: PrimaryButton_Widget(
+                      text: "Reject",
+                      backgroundColor: red3B30,
+                      onPressed: () async {
+                        print("Reject clicked for ${item.transferId} ${item.addedByType}");
+
+                        if (item.addedByType == "Driver") {
+                          await driverProv.rejectTransfer(item);
+                        } else if (item.addedByType == "Store Operator" ||
+                            item.addedByType == "Store Manager") {
+                          await driverProv.rejectTransfer(item);
+                        } else if (item.addedByType == "Sales Executive") {
+                          await driverProv.rejectTransfer(item);
+                        }
+
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 
 class DropDownButton_Widget extends StatefulWidget {
   final List<String> items;
