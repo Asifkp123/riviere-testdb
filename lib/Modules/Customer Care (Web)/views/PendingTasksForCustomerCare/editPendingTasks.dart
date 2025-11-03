@@ -1198,8 +1198,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                     right: 4,
                                     child: InkWell(
                                       onTap: () {
-                                        value12
-                                            .clearSelectedImage(); // <-- you need to implement this in your provider
+                                        value12.clearSelectedImage(); // <-- you need to implement this in your provider
                                       },
                                       child: Container(
                                         decoration: BoxDecoration(

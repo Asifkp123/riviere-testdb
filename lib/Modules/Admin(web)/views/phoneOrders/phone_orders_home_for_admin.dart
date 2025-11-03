@@ -470,44 +470,57 @@ class PaginationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<PaginationProvider>(
-      builder: (_, paginationCtrl, __) {
-        final totalItems = adminCtrl.phoneOrderDocCount ?? 0;
-        final itemsPerPage = adminCtrl.phoneOrderPageSize ?? 10;
-        final totalPages = totalItems > 0 ? (totalItems / itemsPerPage).ceil() : 1;
-        final currentIdx = adminCtrl.phoneOrderCurrentPageIndex ?? 0;
-        final currentPage = currentIdx + 1;
+    final totalItems = adminCtrl.phoneOrderDocCount;
+    final itemsPerPage = adminCtrl.phoneOrderPageSize;
+    final totalPages = totalItems > 0 ? (totalItems / itemsPerPage).ceil() : 1;
+    final currentIdx = adminCtrl.phoneOrderCurrentPageIndex;
+    final currentPage = currentIdx + 1;
 
-        return Container(
-          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width - 32),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _pageBtn(
-                icon: Icons.chevron_left,
-                enabled: currentIdx > 0,
-                onTap: () => _fetchPage(currentIdx - 1, adminCtrl),
-              ),
-
-              // Show up to 5 pages (centered around current)
-              ..._visiblePages(currentPage, totalPages).map((p) => _pageBtn(
-                text: p.toString(),
-                selected: p == currentPage,
-                onTap: () => _fetchPage(p - 1, adminCtrl),
-              )),
-
-              _pageBtn(
-                icon: Icons.chevron_right,
-                enabled: currentIdx < totalPages - 1,
-                onTap: () => _fetchPage(currentIdx + 1, adminCtrl),
-              ),
-            ],
+    return Container(
+      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width - 32),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // ⏮ Go to First
+          _pageBtn(
+            icon: Icons.first_page,
+            enabled: currentIdx > 0,
+            onTap: () => adminCtrl.fetchPhoneOrdersAtPage(0),
           ),
-        );
-      },
+
+          // ◀ Previous
+          _pageBtn(
+            icon: Icons.chevron_left,
+            enabled: currentIdx > 0,
+            onTap: () => adminCtrl.fetchPhoneOrdersAtPage(currentIdx - 1),
+          ),
+
+          // Page numbers
+          ..._visiblePages(currentPage, totalPages).map((p) => _pageBtn(
+            text: p.toString(),
+            selected: p == currentPage,
+            onTap: () => adminCtrl.fetchPhoneOrdersAtPage(p - 1),
+          )),
+
+          // ▶ Next
+          _pageBtn(
+            icon: Icons.chevron_right,
+            enabled: currentIdx < totalPages - 1,
+            onTap: () => adminCtrl.fetchPhoneOrdersAtPage(currentIdx + 1),
+          ),
+
+          // ⏭ Go to Last
+          _pageBtn(
+            icon: Icons.last_page,
+            enabled: currentIdx < totalPages - 1,
+            onTap: () => adminCtrl.fetchPhoneOrdersAtPage(totalPages - 1),
+          ),
+        ],
+      ),
     );
   }
 
+  // Calculate visible page numbers
   List<int> _visiblePages(int current, int total) {
     const max = 5;
     int start = current > 3 ? current - 2 : 1;
@@ -515,14 +528,13 @@ class PaginationBar extends StatelessWidget {
     return List.generate(total < max ? total : max, (i) => start + i);
   }
 
-  void _fetchPage(int pageIdx, AdminProvider ctrl) {
-    ctrl.fetchPhoneOrdersAtPage(
-      pageIdx,
-
-    );
-  }
-
-  Widget _pageBtn({IconData? icon, String? text, bool selected = false, bool enabled = true, VoidCallback? onTap}) {
+  Widget _pageBtn({
+    IconData? icon,
+    String? text,
+    bool selected = false,
+    bool enabled = true,
+    VoidCallback? onTap,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: GestureDetector(
@@ -531,25 +543,27 @@ class PaginationBar extends StatelessWidget {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: selected ? blue3F9D : whiteFFFF,
+            color: selected ? Colors.blueAccent : Colors.white,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: grey9B9B),
+            border: Border.all(color: Colors.grey),
           ),
           child: Center(
             child: text != null
-                ? Text_Widget(
-              text: text,
-              fontSize: 16,
-              fontweight: FontWeight.w500,
-              color: selected ? whiteFFFF : black1111,
+                ? Text(
+              text,
+              style: TextStyle(
+                color: selected ? Colors.white : Colors.black,
+                fontWeight: FontWeight.w500,
+              ),
             )
-                : Icon(icon, color: selected ? whiteFFFF : black1111, size: 24),
+                : Icon(icon, color: selected ? Colors.white : Colors.black),
           ),
         ),
       ),
     );
   }
 }
+
 // import 'dart:async';
 //
 // import 'package:flutter/material.dart';

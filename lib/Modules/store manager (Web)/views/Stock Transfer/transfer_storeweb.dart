@@ -2060,7 +2060,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                           child: dashPro.routeVisible == false
                               ? PrimaryButton_Widget(
                                   text: 'Continue',
-                                  onPressed: () {
+                                  onPressed: () async {
                                     bool isSelectionValid = false;
 
                                     if (storeManagerProvider.staffType == "Sales Executive") {
@@ -2071,7 +2071,6 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
 
                                       isSelectionValid = value1.selected.isNotEmpty;
                                     } else {
-                                      // No type selected
                                       isSelectionValid = false;
                                     }
                                     if (!isSelectionValid) {
@@ -2082,13 +2081,15 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                           backgroundColor: Colors.red,
                                         ),
                                       );
-                                      return; // Don't proceed further
+                                      return;
                                     }
-                                    final provider =
-                                    // iam change db provider to Storemanager provider ....
-                                        Provider.of<StoreManagerWebProvider>(
-                                            context,
-                                            listen: false);
+                                    final providernew = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                    bool isStockValid = await providernew.validateAllStocksBeforeContinue(context);
+
+                                    if (!isStockValid) {
+                                      return;
+                                    }
+                                    final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
                                     final dash = Provider.of<
                                             DashboardScreenProviderForStoreManager>(
                                         context,
@@ -2133,7 +2134,6 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                         'remark': item.additionalController!.text,
                                     })
                                         .toList();
-                                    // Process loaded pet bottles
                                     List<Map<String, dynamic>>
                                         loadedPetBottleData = value1.loadingList
                                             .where((item) =>
@@ -2155,7 +2155,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                 })
                                             .toList();
 
-                                    // Process loaded accessories - only if they have quantity > 0
+
                                     List<Map<String, dynamic>>loadedAccessoriesData = value1.loadingList.where((item) =>
                                                 item.productCategory ==
                                                     "Accessories" &&
@@ -2175,7 +2175,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                 })
                                             .toList();
 
-                                    // Process unloaded pet bottles - only if they have quantity > 0
+
                                     List<Map<String, dynamic>>
                                         unloadedPetBottleData = value1
                                             .unloadedList
@@ -2198,7 +2198,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                 })
                                             .toList();
 
-                                    // Process unloaded accessories - only if they have quantity > 0
+
                                     List<Map<String, dynamic>>
                                         unloadedAccessoriesData = value1
                                             .unloadedList
@@ -2221,7 +2221,6 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                 })
                                             .toList();
 
-                                    // Create or update the otherProducts map
                                     Map<String, dynamic> otherProducts =
                                         provider.stockTransferData
                                                     ?.otherProducts !=
@@ -2232,7 +2231,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                 as Map<String, dynamic>)
                                             : {};
 
-                                    // Update the LOADED list in otherProducts
+
                                     otherProducts['LOADED'] = [
                                       ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
                                           .where((product) =>
@@ -2246,7 +2245,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                         ...loadedOthersData,
                                     ];
 
-                                    // Update the UNLOADED list in otherProducts
+
                                     otherProducts['UNLOADED'] = [
                                       ...(otherProducts['UNLOADED'] as List<dynamic>? ?? [])
                                           .where((product) =>
@@ -2265,7 +2264,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       ...unloadedDamageData,
                                     ];
 
-                                    // Update the stock transfer data
+
                                     value1.updateStockTransferData(
                                         StockTransferClassForStoreManager(
                                       fiveGallonBottle: int.tryParse(value1
@@ -2293,7 +2292,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 )
                               : PrimaryButton_Widget(
                             text: 'Continue',
-                            onPressed: () {
+                            onPressed: () async {
                               final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
 
                               if (value1.staffType == null || value1.staffType.isEmpty) {
@@ -2306,30 +2305,31 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 );
                                 return;
                               }
+                              bool isStockValid = await provider.validateAllStocksBeforeContinue(context);
 
+                              if (!isStockValid) {
+                                return;
+                              }
                               bool hasAtLeastOneCount = false;
 
-                              // Check loading five gallon bottles
                               if ((int.tryParse(provider.loadingFiveGallonBottleController.text) ?? 0) > 0) {
                                 hasAtLeastOneCount = true;
                               }
 
-                              // Check loaded empty five gallon bottles
                               if ((int.tryParse(provider.loadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
                                 hasAtLeastOneCount = true;
                               }
 
-                              // Check unloaded five gallon bottles
+
                               if ((int.tryParse(provider.unloadedFiveGallonBottleController.text) ?? 0) > 0) {
                                 hasAtLeastOneCount = true;
                               }
 
-                              // Check unloaded empty five gallon bottles
+
                               if ((int.tryParse(provider.unloadedEmptyFiveGallonBottleController.text) ?? 0) > 0) {
                                 hasAtLeastOneCount = true;
                               }
 
-                              // Check loaded pet bottles and accessories
                               for (var item in provider.loadingList) {
                                 if ((int.tryParse(item.controller.text) ?? 0) > 0) {
                                   hasAtLeastOneCount = true;
@@ -2468,7 +2468,6 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                   ...unloadedDamageData,
                                 ];
 
-                                // Update the stock transfer data
                                 provider.updateStockTransferData(StockTransferClassForStoreManager(
                                   fiveGallonBottle: int.tryParse(provider.loadingFiveGallonBottleController.text) ?? 0,
                                   emptyFiveGallonBottle: int.tryParse(provider.loadedEmptyFiveGallonBottleController.text) ?? 0,
@@ -2947,7 +2946,6 @@ class BottleInputWidget extends StatelessWidget {
                       style: const TextStyle(fontSize: 14),
                       onTap: () {
                         if (fieldIndex != null) {
-                          // Unloading section identify ചെയ്യാനുള്ള better logic
                           bool isUnloadingSection = controller == provider.unloadedFiveGallonBottleController ||
                               controller == provider.unloadedEmptyFiveGallonBottleController;
 
