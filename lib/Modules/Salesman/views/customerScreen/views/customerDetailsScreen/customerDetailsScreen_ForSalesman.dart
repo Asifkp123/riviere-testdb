@@ -2625,11 +2625,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
     return InkWell(
       onTap: () {
         setState(() {
-          if (isSelected) {
-            selectedComplaints.remove(complaint);
-          } else {
+          // if (isSelected) {
+          //   selectedComplaints.remove(complaint);
+          // } else {
+          //   selectedComplaints.add(complaint);
+          // }
+            selectedComplaints.clear();
             selectedComplaints.add(complaint);
-          }
         });
       },
       child: Container(
@@ -2651,12 +2653,14 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
             GestureDetector(
               onTap: () {
                 setState(() {
-                  if (isSelected) {
-                    selectedComplaints.remove(complaint);
-
-                  } else {
+                  // if (isSelected) {
+                  //   selectedComplaints.remove(complaint);
+                  //
+                  // } else {
+                  //   selectedComplaints.add(complaint);
+                  // }
+                    selectedComplaints.clear();
                     selectedComplaints.add(complaint);
-                  }
                 });
               },
               child: Container(
