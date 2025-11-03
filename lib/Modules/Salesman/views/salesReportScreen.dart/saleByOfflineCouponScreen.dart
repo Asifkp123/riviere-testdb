@@ -153,7 +153,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                 builder: (context,sa,_) {
                   return  Container_Widget(
                       backgroundColor:blueE0F4,
-                      title: 'Sale By Coupon',
+                      title: 'Sales By Coupon',
                       paymentData:"${sa.amountFormat(sa.totalSalesCouponDetails.toDouble())}AED",
                       countData: sa.totalSalesCouponCountDetails.toString(),
                       textColor: blue51C2);
