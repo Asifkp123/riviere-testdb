@@ -1006,10 +1006,12 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext(SalesByCreditCutomersForCashier(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index == 7) {
+                                  print("DKEMKLMLRF");
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'LOST');
                                   callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index  == 6) {
+                                  print("DEMKFLMRFLRF");
                                   cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
                                   callNext( CouponSaleForCashier(fromWhere: 'CASHIER',), context);
                                 } else if  (index  == 8) {

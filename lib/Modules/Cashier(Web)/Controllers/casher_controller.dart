@@ -2806,11 +2806,12 @@ bool isLoadingDailySettlement=false;
 
     if (snapshot.docs.isNotEmpty) {
       for (var element in snapshot.docs) {
+        print("ekjfewdlks ${element.id}");
+
         Map<String, dynamic> map = element.data();
         couponReportList.add(SalesReportModelForSe.fromMap(map));
       }
       notifyListeners();
-      print("ekjfewdlks");
     } else {
       print("No coupons found in this range.");
     }
