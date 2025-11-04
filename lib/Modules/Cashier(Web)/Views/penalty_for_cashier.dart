@@ -515,7 +515,6 @@ class BottleLossForCashier extends StatelessWidget {
                 // Customer ID
                 _buildCell(i == 0 ? (row['customer id'] ?? '') : '',
                     flex: 1.2, center: true),
-
                 // Product Name
                 _buildCell(product['productName'] ?? '', flex: 2, left: true),
 
