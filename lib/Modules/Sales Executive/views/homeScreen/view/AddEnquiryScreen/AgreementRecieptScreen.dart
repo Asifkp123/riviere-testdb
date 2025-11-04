@@ -61,8 +61,6 @@ class AgreementReceiptScreenSE extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
     return PopScope(
       canPop: false,
@@ -622,275 +620,109 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                     grey9B9B.withOpacity(0.5),
                                               ),
                                               sizedBoxHT5,
-                                              
-                                              ///bill to and invoice details row
-                                              Row(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  // Bill to container
-                                                  Expanded(
-                                                    flex: 3,
-                                                    child: Container(
-                                                      // height: height / 8,
-                                                      padding: const EdgeInsets.all(10),
-                                                      decoration: BoxDecoration(
-                                                        color: Colors.white,
-                                                        borderRadius: BorderRadius.circular(6),
-                                                        border: Border.all(
-                                                          color: grey9B9B.withOpacity(0.3),
-                                                          width: 1,
-                                                        ),
-                                                      ),
-                                                      child: Column(
-                                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                                        children: [
-                                                          Text(
-                                                            "Bill to:",
-                                                            style: GoogleFonts.inter(
-                                                              fontSize: 9,
-                                                              color: Colors.black,
-                                                              fontWeight: FontWeight.w600,
-                                                            ),
-                                                          ),
-                                                          sizedBoxHT3,
-                                                          Consumer<SalesExecutiveProvider>(
-                                                              builder: (context34, salesExPro, child) {
-                                                                return Column(
-                                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                                  children: [
-                                                                    Text(
-                                                                      customerData.customerName,
-                                                                      style: GoogleFonts.inter(
-                                                                        fontSize: 9,
-                                                                        color: Colors.black,
-                                                                        fontWeight: FontWeight.w500,
-                                                                      ),
-                                                                    ),
-                                                                    Row(
-                                                                      children: [
-                                                                        Text(
-                                                                          "${customerData.buildingName}, ${customerData.buildingNumber}",
-                                                                          style: GoogleFonts.inter(
-                                                                            fontSize: 9,
-                                                                            color: Colors.black,
-                                                                            fontWeight: FontWeight.w400,
-                                                                          ),
-                                                                        ),
-                                                                      ],
-                                                                    ),
-                                                                    Text(
-                                                                      "TEL: ${customerData.customerPhone}",
-                                                                      style: GoogleFonts.inter(
-                                                                        fontSize: 9,
-                                                                        color: Colors.black,
-                                                                        fontWeight: FontWeight.w400,
-                                                                      ),
-                                                                    ),
-                                                                    Text(
-                                                                      "${customerData.region}, ${customerData.route}",
-                                                                      style: GoogleFonts.inter(
-                                                                        fontSize: 9,
-                                                                        color: Colors.black,
-                                                                        fontWeight: FontWeight.w400,
-                                                                      ),
-                                                                    ),
-                                                                    // sizedBoxHT3,
-
-                                                                    Text(
-                                                                      "${customerData.location}, ${customerData.mainRoad}",
-                                                                      style: GoogleFonts.inter(
-                                                                        fontSize: 9,
-                                                                        color: Colors.black,
-                                                                        fontWeight: FontWeight.w400,
-                                                                      ),
-                                                                    ),
-                                                                    // sizedBoxHT5,
-                                                                    Text(
-                                                                      "TRN : ${customerData.route}_$docId",
-                                                                      style: GoogleFonts.inter(
-                                                                        fontSize: 9,
-                                                                        color: Colors.black,
-                                                                        fontWeight: FontWeight.w400,
-                                                                      ),
-                                                                    ),
-                                                                  ],
-                                                                );
-                                                              }),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 10),
-                                                  // Date and Invoice Number table
-                                                  Expanded(
-                                                    flex: 2,
-                                                    child: Consumer<SalesExecutiveProvider>(
-                                                        builder: (context34, salesExPro, child) {
-                                                          return Column(
-                                                            children: [
-                                                              Container(
-                                                                decoration: BoxDecoration(
-                                                                  borderRadius: BorderRadius.circular(6),
-                                                                  border: Border.all(
-                                                                    color: grey9B9B.withOpacity(0.3),
-                                                                    width: 1,
+                                              ///bill to
+                                              Container(
+                                                child:  Row(
+                                                  crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.start,
+                                                  children: [
+                                                    Expanded(
+                                                      child: Consumer<
+                                                          SalesExecutiveProvider>(
+                                                          builder: (context34,
+                                                              salesExPro, child) {
+                                                            return Column(
+                                                              crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
+                                                              children: [
+                                                                Text(
+                                                                  customerData.customerName,
+                                                                  style: GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 10,
+                                                                    color:
+                                                                    Colors.black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w700,
                                                                   ),
                                                                 ),
-                                                                child: Column(
-                                                                  children: [
-                                                                    // Header row
-                                                                    Container(
-                                                                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-                                                                      decoration: BoxDecoration(
-                                                                        color: grey9B9B.withOpacity(0.1),
-                                                                        borderRadius: const BorderRadius.only(
-                                                                          topLeft: Radius.circular(5),
-                                                                          topRight: Radius.circular(5),
-                                                                        ),
-                                                                      ),
-                                                                      child: Row(
-                                                                        children: [
-                                                                          Expanded(
-                                                                            child: Text(
-                                                                              "Date",
-                                                                              style: GoogleFonts.inter(
-                                                                                fontSize: 8,
-                                                                                color: Colors.black,
-                                                                                fontWeight: FontWeight.w600,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                          Expanded(
-                                                                            child: Text(
-                                                                              "Invoice Number",
-                                                                              textAlign: TextAlign.right,
-                                                                              style: GoogleFonts.inter(
-                                                                                fontSize: 8,
-                                                                                color: Colors.black,
-                                                                                fontWeight: FontWeight.w600,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                        ],
-                                                                      ),
-                                                                    ),
-                                                                    // Value row
-                                                                    Container(
-                                                                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-                                                                      child: Row(
-                                                                        children: [
-                                                                          Expanded(
-                                                                            child: Text(
-                                                                              outputDateFormat.format(DateTime.now()),
-                                                                              style: GoogleFonts.inter(
-                                                                                fontSize: 8,
-                                                                                color: Colors.black,
-                                                                                fontWeight: FontWeight.w400,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                          Expanded(
-                                                                            child: Text(
-                                                                              '${customerData.route}_$docId',
-                                                                              textAlign: TextAlign.right,
-                                                                              style: GoogleFonts.inter(
-                                                                                fontSize: 8,
-                                                                                color: Colors.black,
-                                                                                fontWeight: FontWeight.w400,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                        ],
-                                                                      ),
-                                                                    ),
-                                                                  ],
+                                                                Text(
+                                                                  "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
+                                                                  style: GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 8,
+                                                                    color:
+                                                                    Colors.black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w500,
+                                                                  ),
+                                                                  maxLines: 1,
                                                                 ),
-                                                              ),
-                                                              const SizedBox(height: 8),
-                                                              // Payment Mode and Terms table
-                                                              // Container(
-                                                              //   decoration: BoxDecoration(
-                                                              //     borderRadius: BorderRadius.circular(6),
-                                                              //     border: Border.all(
-                                                              //       color: grey9B9B.withOpacity(0.3),
-                                                              //       width: 1,
-                                                              //     ),
-                                                              //   ),
-                                                              //   child: Column(
-                                                              //     children: [
-                                                              //       // Header row
-                                                              //       Container(
-                                                              //         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-                                                              //         decoration: BoxDecoration(
-                                                              //           color: grey9B9B.withOpacity(0.1),
-                                                              //           borderRadius: const BorderRadius.only(
-                                                              //             topLeft: Radius.circular(5),
-                                                              //             topRight: Radius.circular(5),
-                                                              //           ),
-                                                              //         ),
-                                                              //         child: Row(
-                                                              //           children: [
-                                                              //             Expanded(
-                                                              //               child: Text(
-                                                              //                 "P.O.Number",
-                                                              //                 style: GoogleFonts.inter(
-                                                              //                   fontSize: 8,
-                                                              //                   color: Colors.black,
-                                                              //                   fontWeight: FontWeight.w600,
-                                                              //                 ),
-                                                              //               ),
-                                                              //             ),
-                                                              //             Expanded(
-                                                              //               child: Text(
-                                                              //                 "Terms",
-                                                              //                 textAlign: TextAlign.right,
-                                                              //                 style: GoogleFonts.inter(
-                                                              //                   fontSize: 8,
-                                                              //                   color: Colors.black,
-                                                              //                   fontWeight: FontWeight.w600,
-                                                              //                 ),
-                                                              //               ),
-                                                              //             ),
-                                                              //           ],
-                                                              //         ),
-                                                              //       ),
-                                                              //       // Value row
-                                                              //       Container(
-                                                              //         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-                                                              //         child: Row(
-                                                              //           children: [
-                                                              //             Expanded(
-                                                              //               child: Text(
-                                                              //                 docId,
-                                                              //                 style: GoogleFonts.inter(
-                                                              //                   fontSize: 8,
-                                                              //                   color: Colors.black,
-                                                              //                   fontWeight: FontWeight.w400,
-                                                              //                 ),
-                                                              //               ),
-                                                              //             ),
-                                                              //             Expanded(
-                                                              //               child: Text(
-                                                              //                 salesExPro.salesPaymentType.join(", ").toUpperCase(),
-                                                              //                 textAlign: TextAlign.right,
-                                                              //                 style: GoogleFonts.inter(
-                                                              //                   fontSize: 8,
-                                                              //                   color: Colors.black,
-                                                              //                   fontWeight: FontWeight.w400,
-                                                              //                 ),
-                                                              //               ),
-                                                              //             ),
-                                                              //           ],
-                                                              //         ),
-                                                              //       ),
-                                                              //     ],
-                                                              //   ),
-                                                              // ),
-                                                            ],
-                                                          );
-                                                        }),
-                                                  ),
-                                                ],
+                                                                Text(
+                                                                  customerData
+                                                                      .customerPhone,
+                                                                  style: GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 8,
+                                                                    color:
+                                                                    Colors.black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w500,
+                                                                  ),
+                                                                ),
+                                                                Text(
+                                                                  customerData.email,
+                                                                  style: GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 8,
+                                                                    color:
+                                                                    Colors.black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w500,
+                                                                  ),
+                                                                ),
+                                                                sizedBoxHT5,
+                                                                Text(
+                                                                  'Invoice No          :  ${customerData.route}_$docId',
+                                                                  style: const TextStyle(
+                                                                      fontWeight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                      fontSize: 10),
+                                                                ),
+                                                                Consumer<SalesExecutiveProvider>(
+                                                                    builder: (context34, salesExPro, child) {
+                                                                      return Text(
+                                                                        'Payment Mode  : ${salesExPro.salesPaymentType.join(", ").toUpperCase()}',
+                                                                        style: const TextStyle(
+                                                                            fontWeight:
+                                                                            FontWeight
+                                                                                .w500,
+                                                                            fontSize: 10),
+                                                                      );
+                                                                    }),
+                                                                Text(
+                                                                  'Date & Time       : ${outputDateTimeInvoiceFormat.format(DateTime.now())}',
+                                                                  style: const TextStyle(
+                                                                      fontWeight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                      fontSize: 10),
+                                                                ),
+                                                              ],
+                                                            );
+                                                          }),
+                                                    ),
+                                                  ],
+                                                ),
+
                                               ),
 
                                               sizedBoxHT10,
