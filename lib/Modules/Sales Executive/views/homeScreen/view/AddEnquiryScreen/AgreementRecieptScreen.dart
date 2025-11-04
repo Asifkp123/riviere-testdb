@@ -620,106 +620,111 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                     grey9B9B.withOpacity(0.5),
                                               ),
                                               sizedBoxHT5,
-                                              Row(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.start,
-                                                children: [
-                                                  Expanded(
-                                                    child: Consumer<
-                                                            SalesExecutiveProvider>(
-                                                        builder: (context34,
-                                                            salesExPro, child) {
-                                                      return Column(
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .start,
-                                                        children: [
-                                                          Text(
-                                                            customerData.customerName,
-                                                            style: GoogleFonts
-                                                                .inter(
-                                                              fontSize: 10,
-                                                              color:
-                                                                  Colors.black,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w700,
-                                                            ),
-                                                          ),
-                                                          Text(
-                                                            "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
-                                                            style: GoogleFonts
-                                                                .inter(
-                                                              fontSize: 8,
-                                                              color:
-                                                                  Colors.black,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                            ),
-                                                            maxLines: 1,
-                                                          ),
-                                                          Text(
-                                                            customerData
-                                                                .customerPhone,
-                                                            style: GoogleFonts
-                                                                .inter(
-                                                              fontSize: 8,
-                                                              color:
-                                                                  Colors.black,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                            ),
-                                                          ),
-                                                          Text(
-                                                            customerData.email,
-                                                            style: GoogleFonts
-                                                                .inter(
-                                                              fontSize: 8,
-                                                              color:
-                                                                  Colors.black,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                            ),
-                                                          ),
-                                                          sizedBoxHT5,
-                                                          Text(
-                                                            'Invoice No          :  ${customerData.route}_$docId',
-                                                            style: const TextStyle(
-                                                                fontWeight:
+                                              ///bill to
+                                              Container(
+                                                child:  Row(
+                                                  crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.start,
+                                                  children: [
+                                                    Expanded(
+                                                      child: Consumer<
+                                                          SalesExecutiveProvider>(
+                                                          builder: (context34,
+                                                              salesExPro, child) {
+                                                            return Column(
+                                                              crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
+                                                              children: [
+                                                                Text(
+                                                                  customerData.customerName,
+                                                                  style: GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 10,
+                                                                    color:
+                                                                    Colors.black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w700,
+                                                                  ),
+                                                                ),
+                                                                Text(
+                                                                  "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
+                                                                  style: GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 8,
+                                                                    color:
+                                                                    Colors.black,
+                                                                    fontWeight:
                                                                     FontWeight
                                                                         .w500,
-                                                                fontSize: 10),
-                                                          ),
-                                                          Consumer<SalesExecutiveProvider>(
-                                                              builder: (context34, salesExPro, child) {
-                                                            return Text(
-                                                              'Payment Mode  : ${salesExPro.salesPaymentType.join(", ").toUpperCase()}',
-                                                              style: const TextStyle(
-                                                                  fontWeight:
+                                                                  ),
+                                                                  maxLines: 1,
+                                                                ),
+                                                                Text(
+                                                                  customerData
+                                                                      .customerPhone,
+                                                                  style: GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 8,
+                                                                    color:
+                                                                    Colors.black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w500,
+                                                                  ),
+                                                                ),
+                                                                Text(
+                                                                  customerData.email,
+                                                                  style: GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 8,
+                                                                    color:
+                                                                    Colors.black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w500,
+                                                                  ),
+                                                                ),
+                                                                sizedBoxHT5,
+                                                                Text(
+                                                                  'Invoice No          :  ${customerData.route}_$docId',
+                                                                  style: const TextStyle(
+                                                                      fontWeight:
                                                                       FontWeight
                                                                           .w500,
-                                                                  fontSize: 10),
+                                                                      fontSize: 10),
+                                                                ),
+                                                                Consumer<SalesExecutiveProvider>(
+                                                                    builder: (context34, salesExPro, child) {
+                                                                      return Text(
+                                                                        'Payment Mode  : ${salesExPro.salesPaymentType.join(", ").toUpperCase()}',
+                                                                        style: const TextStyle(
+                                                                            fontWeight:
+                                                                            FontWeight
+                                                                                .w500,
+                                                                            fontSize: 10),
+                                                                      );
+                                                                    }),
+                                                                Text(
+                                                                  'Date & Time       : ${outputDateTimeInvoiceFormat.format(DateTime.now())}',
+                                                                  style: const TextStyle(
+                                                                      fontWeight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                      fontSize: 10),
+                                                                ),
+                                                              ],
                                                             );
                                                           }),
-                                                          Text(
-                                                            'Date & Time       : ${outputDateTimeInvoiceFormat.format(DateTime.now())}',
-                                                            style: const TextStyle(
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w500,
-                                                                fontSize: 10),
-                                                          ),
-                                                        ],
-                                                      );
-                                                    }),
-                                                  ),
-                                                ],
+                                                    ),
+                                                  ],
+                                                ),
+
                                               ),
+
                                               sizedBoxHT10,
                                               Container(
                                                 padding:
