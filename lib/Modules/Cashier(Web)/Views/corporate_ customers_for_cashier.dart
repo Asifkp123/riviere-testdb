@@ -464,31 +464,46 @@ class CorporateCustomersForCashier extends StatelessWidget {
   }
 
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
-    final double amount = (row['totalAmount'] ?? 0).toDouble();
-    final double price = (row['price'] ?? 0).toDouble();
-    final int qty = (row['qty'] ?? 0);
+    final double totalAmount = (row['totalAmount'] ?? 0).toDouble();
     final DateTime? time = row['time'];
+    final List products = row['products'] ?? [];
 
-    return Container(
-      color: index.isEven ? Colors.white : Colors.grey.shade50,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-      child: Row(
-        children: [
-          _buildCell('${index + 1}', Alignment.center, flex: 0.5),
-          _buildCell(row['customer name'] ?? '', Alignment.centerLeft, flex: 2),
-          _buildCell(row['customer phone'] ?? '', Alignment.center, flex: 1.5),
-          _buildCell(row['customer id'] ?? '', Alignment.center, flex: 1.2),
-          _buildCell(row['product'] ?? '', Alignment.centerLeft, flex: 2),
-          _buildCell('${price.toStringAsFixed(2)} AED', Alignment.center, flex: 1),
-          _buildCell('$qty', Alignment.center, flex: 0.8),
-          _buildCell('${amount.toStringAsFixed(2)} AED', Alignment.center, flex: 1.2),
-          _buildCell(
-            time != null ? outputTimeFormat.format(time) : '-',
-            Alignment.center,
-            flex: 1.2,
+    // If no products found, add one blank line to keep UI consistent
+    final productList = products.isNotEmpty
+        ? List<Map<String, dynamic>>.from(products)
+        : [
+      {'productName': '-', 'price': 0.0, 'qty': 0}
+    ];
+
+    return Column(
+      children: List.generate(productList.length, (i) {
+        final product = productList[i];
+        final String productName = product['productName'] ?? '-';
+        final double price = (product['price'] ?? 0).toDouble();
+        final double qty = (product['qty'] ?? 0).toDouble();
+
+        return Container(
+          color: index.isEven ? Colors.white : Colors.grey.shade50,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          child: Row(
+            children: [
+              _buildCell(i == 0 ? '${index + 1}' : '', Alignment.center, flex: 0.5),
+              _buildCell(i == 0 ? (row['customer name'] ?? '') : '', Alignment.centerLeft, flex: 2),
+              _buildCell(i == 0 ? (row['customer phone'] ?? '') : '', Alignment.center, flex: 1.5),
+              _buildCell(i == 0 ? (row['customer id'] ?? '') : '', Alignment.center, flex: 1.2),
+              _buildCell(productName, Alignment.centerLeft, flex: 2),
+              _buildCell('${price.toStringAsFixed(2)} AED', Alignment.center, flex: 1),
+              _buildCell('$qty', Alignment.center, flex: 0.8),
+              _buildCell(i == 0 ? '${totalAmount.toStringAsFixed(2)} AED' : '', Alignment.center, flex: 1.2),
+              _buildCell(
+                i == 0 && time != null ? outputTimeFormat.format(time) : '',
+                Alignment.center,
+                flex: 1.2,
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      }),
     );
   }
 

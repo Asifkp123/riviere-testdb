@@ -996,6 +996,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext(SalesByCardForCashier(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index == 4) {
+                                  print("jnfkjrnenferf");
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CREDIT');
                                   callNext(CorporateCustomersForCashier(fromWhere: 'CASHIER'), context);
                                 }
