@@ -8870,7 +8870,9 @@ bool servicePickUpLoader=false;
       String bottleType,
       int bottleCount,
       String complaintDetails,
-      {Map<String, dynamic>? additionalData})
+      String fiveGallonId,
+      {Map<String, dynamic>? additionalData}
+      )
   async {
     String complaintId =
         'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
@@ -8957,8 +8959,11 @@ bool servicePickUpLoader=false;
       'FORWARDED_BY_ID': forwardedById,
       'FORWARDED_BY_NAME': forwardedByName,
       'MAIN_ISSUE': bottleType,
+      'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
       // 'SUB_ISSUE': additionalData,
-      'SUB_ISSUE': additionalData?.values.first?.toString() ?? '',
+      'SUB_ISSUE': (additionalData != null && additionalData.values.isNotEmpty)
+          ? additionalData.values.first.toString()
+          : '',
       // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
       'CREATED_AT': FieldValue.serverTimestamp(),
       'CALL_TYPE': "TICKET",
