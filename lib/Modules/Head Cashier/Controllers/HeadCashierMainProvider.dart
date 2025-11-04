@@ -3574,81 +3574,132 @@ DateTime selectedDateForCashier=DateTime.now();
 
   List<Map<String, dynamic>> customersByPaymentTypeList = [];
 
-  Future<void> fetchCustomersByPaymentTypeForHeadCashier(String fromWhere,String regionId,DateTime startDate,DateTime endDate) async {
+  Future<void> fetchCustomersByPaymentTypeForHeadCashier(
+      String fromWhere,
+      String regionId,
+      DateTime startDate,
+      DateTime endDate) async {
 
+    print(fromWhere+' FRHJB RHJFR ');
     customersByPaymentTypeList.clear();
-    // DateTime startDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day);
-    // DateTime endDate = DateTime(selectedCashierDateTime.year, selectedCashierDateTime.month, selectedCashierDateTime.day, 23, 59, 59, 999);
-    QuerySnapshot<Map<String, dynamic>>?  billsSnapshot;
-    switch(fromWhere){
+
+    QuerySnapshot<Map<String, dynamic>>? billsSnapshot;
+
+    switch (fromWhere) {
       case "CASH":
-        billsSnapshot= await db.collection('BILLS')
+        billsSnapshot = await db
+            .collection('BILLS')
             .where("REGION_ID", isEqualTo: regionId)
             .where("CASH", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .get();
         break;
+
       case "CARD":
-        billsSnapshot= await db.collection('BILLS')
+        billsSnapshot = await db
+            .collection('BILLS')
             .where("REGION_ID", isEqualTo: regionId)
             .where("CARD", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .get();
         break;
-      case "CREDIT":
-      // billsSnapshot = await db.collection('BILLS')
-      //      .where("REGION_ID", isEqualTo: regionId)
-      //     .where("CREDIT", isGreaterThan: 0)
-      //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-      //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-      //     .get();
 
-        billsSnapshot = await db.collection('BILLS')
+      case "CREDIT":
+        billsSnapshot = await db
+            .collection('BILLS')
             .where("REGION_ID", isEqualTo: regionId)
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .get();
         break;
+
       case "LOST":
-        billsSnapshot=await db.collection("BILLS")
+        billsSnapshot = await db
+            .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .get();
         break;
+
       default:
         break;
     }
+
     customersByPaymentTypeList.clear();
-    if(billsSnapshot!=null){
+
+    if (billsSnapshot != null) {
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
-        // double totalAmount=0;
-        // if(fromWhere=="LOST"){
-        //   totalAmount=data["GRAND_TOTAL"]??0;
-        // }else{
-        //   totalAmount=data[fromWhere]??0;
-        // }
-        double totalAmount=0;
-        if(fromWhere=="LOST"){
-          totalAmount=data["TOTAL_PRICE"]??0;
-        }else if(fromWhere=="CREDIT"){
-          totalAmount=data["GRAND_TOTAL"]??0;
-        }else{
-          totalAmount=data[fromWhere]??0;
+
+        double totalAmount = 0;
+        if (fromWhere == "LOST") {
+          totalAmount = (data["TOTAL_PRICE"] ?? 0).toDouble();
+        } else if (fromWhere == "CREDIT") {
+          totalAmount = (data["GRAND_TOTAL"] ?? 0).toDouble();
+        } else {
+          totalAmount = (data[fromWhere] ?? 0).toDouble();
         }
+
+        /// ✅ Extract product details
+        List<Map<String, dynamic>> productsList = [];
+        if (data["PRODUCTS"] != null) {
+          var productsData = data["PRODUCTS"];
+
+          if (productsData is Map) {
+            productsData.forEach((key, value) {
+              if (value is Map<String, dynamic>) {
+                productsList.add({
+                  'productName': value["NAME"] ?? "",
+                  'category': value["CATEGORY"] ?? "",
+                  'price': (value["PRICE"] ?? 0).toDouble(),
+                  'qty': (value["QUANTITY"] ?? 0).toDouble(),
+                  'agreementType': value["AGREEMENT_TYPE"] ?? "",
+                  'plan': value["PLAN"] ?? "",
+                  'productId': value["PRODUCT_ID"] ?? "",
+                  'returnProductId': value["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': value["IMAGE_URL"] ?? "",
+                });
+              }
+            });
+          } else if (productsData is List) {
+            for (var product in productsData) {
+              if (product is Map<String, dynamic>) {
+                productsList.add({
+                  'productName': product["NAME"] ?? "",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': (product["PRICE"] ?? 0).toDouble(),
+                  'qty': (product["QUANTITY"] ?? 0).toDouble(),
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
+            }
+          }
+        }
+
+
+        print('productsList  ${doc.id}');
+        print('${productsList} FRHJB RHJFR ');
+
         customersByPaymentTypeList.add({
-          'customer name': data["CUSTOMER_NAME"]??"",
-          'customer phone': data["CUSTOMER_PHONE"]??"",
-          'customer id': data["CUSTOMER_ID"]??"",
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
           'totalAmount': totalAmount,
           'time': data["ADDED_BY_DATE"].toDate(),
+          'products': productsList, // ✅ Added here
         });
       }
     }
+
     notifyListeners();
   }
 
