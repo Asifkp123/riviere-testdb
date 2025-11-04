@@ -342,9 +342,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: [
-        "Replacement",
-      ])
+          .where('CALL_TYPE', whereIn: ["Replacement"])
           .where("ADDED_BY", isEqualTo: "Salesman")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
@@ -353,20 +351,28 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .get();
 
-
-      List allDocs = [...snapshot1.docs, ...snapshot2.docs];
-
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
 
+      List<QueryDocumentSnapshot> allDocs = [
+        ...snapshot1.docs,
+        ...snapshot2.docs
+      ];
+
       for (var doc in allDocs) {
-        pendingCustomerCareList.add(doc.data());
+        try {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          CustomerCareTaskClass customerCareTask = CustomerCareTaskClass.fromJson(data);
+          pendingCustomerCareList.add(customerCareTask);
+        } catch (docError) {
+          print("Error processing document ${doc.id}: $docError");
+          continue;
+        }
       }
 
       filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
-      notifyListeners();
+      print("Total fetched: ${filteredPendingCustomerCareList.length}");
 
-      print("Total fetched: ${allDocs.length}");
     } catch (e) {
       print("Error fetching tasks: $e");
     }
