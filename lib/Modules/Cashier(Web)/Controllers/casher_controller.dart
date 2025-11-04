@@ -2676,61 +2676,102 @@ bool isLoadingDailySettlement=false;
   List<Map<String, dynamic>> customersCreditList = [];
 
 
-  Future<void> fetchCustomersCredit(String staffId, DateTime startDate, DateTime endDate) async {
+  Future<void> fetchCustomersCredit(
+      String staffId,
+      DateTime startDate,
+      DateTime endDate,
+      ) async {
     customersCreditList.clear();
-    totalSalesByCreditAmount = 0; // Reset before fetch
+    totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
 
+    try {
+      // 🔹 Get total count first
+      final countSnapshot = await db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .count()
+          .get();
 
-    final countSnapshot = await db
-        .collection("BILLS")
-        .where("ADDED_BY_ID", isEqualTo: staffId)
-        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .count()
-        .get();
+      totalCreditCount = countSnapshot.count ?? 0;
 
-    totalCreditCount = countSnapshot.count ?? 0;
+      // 🔹 Fetch all matching bills
+      final billsSnapshot = await db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_BY_DATE', descending: true)
+          .get();
 
-    final billsSnapshot = await db
-        .collection("BILLS")
-        .where("ADDED_BY_ID", isEqualTo: staffId)
-        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .orderBy('ADDED_BY_DATE', descending: true)
-        .get();
+      for (var doc in billsSnapshot.docs) {
+        final data = doc.data();
 
-    for (var doc in billsSnapshot.docs) {
-      final data = doc.data();
+        // ✅ Parse grand total safely
+        double grandTotalAmount = 0;
+        final grandTotal = data["GRAND_TOTAL"];
+        if (grandTotal is int) {
+          grandTotalAmount = grandTotal.toDouble();
+        } else if (grandTotal is double) {
+          grandTotalAmount = grandTotal;
+        } else if (grandTotal is String) {
+          grandTotalAmount = double.tryParse(grandTotal) ?? 0.0;
+        }
 
-      final grandTotal = data["GRAND_TOTAL"];
-      double grandTotalAmount = 0;
-      if (grandTotal is int) {
-        grandTotalAmount = grandTotal.toDouble();
-      } else if (grandTotal is double) {
-        grandTotalAmount = grandTotal;
-      } else if (grandTotal is String) {
-        grandTotalAmount = double.tryParse(grandTotal) ?? 0.0;
+        totalSalesByCreditAmount += grandTotalAmount;
+
+        // ✅ Parse product list
+        List<Map<String, dynamic>> productsList = [];
+        if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
+          final Map<String, dynamic> productsMap =
+          (data["PRODUCTS"] is Map<String, dynamic>)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
+
+          productsMap.forEach((key, value) {
+            if (value is Map) {
+              final product = Map<String, dynamic>.from(value);
+              productsList.add({
+                'productName': product["NAME"] ?? "",
+                'category': product["CATEGORY"] ?? "",
+                'price': (product["PRICE"] ?? 0).toDouble(),
+                'qty': (product["QUANTITY"] ?? 0).toDouble(),
+                'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                'plan': product["PLAN"] ?? "",
+                'productId': product["PRODUCT_ID"] ?? "",
+                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                'imageUrl': product["IMAGE_URL"] ?? "",
+              });
+            }
+          });
+        }
+
+        // ✅ Add to list
+        customersCreditList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': data["CASH"] ?? 0,
+          'by card': data["CARD"] ?? 0,
+          'totalAmount': grandTotalAmount,
+          'time': data["ADDED_BY_DATE"] != null
+              ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.now(),
+          'products': productsList,
+        });
       }
 
-      totalSalesByCreditAmount += grandTotalAmount;
-
-      customersCreditList.add({
-        'customer name': data["CUSTOMER_NAME"] ?? "",
-        'customer phone': data["CUSTOMER_PHONE"] ?? "",
-        'customer id': data["CUSTOMER_ID"] ?? "",
-        'by cash': data["CASH"] ?? 0,
-        'by card': data["CARD"] ?? 0,
-        'totalAmount': grandTotalAmount,
-        'time': data["ADDED_BY_DATE"].toDate(),
-      });
+      notifyListeners();
+      print("✅ Total credit sales: $totalSalesByCreditAmount");
+      print("✅ ${customersCreditList.length} credit customers found for $staffId");
+    } catch (e, st) {
+      print("❌ Error in fetchCustomersCredit: $e");
+      print(st);
     }
-
-    notifyListeners();
-    print("Total credit sales: $totalSalesByCreditAmount");
-    print("${customersCreditList.length} customers found for staff $staffId");
   }
 
   Future<void> fetchCustomersCreditDash(String regionId, DateTime startDate, DateTime endDate) async {
@@ -2806,11 +2847,12 @@ bool isLoadingDailySettlement=false;
 
     if (snapshot.docs.isNotEmpty) {
       for (var element in snapshot.docs) {
+        print("ekjfewdlks ${element.id}");
+
         Map<String, dynamic> map = element.data();
         couponReportList.add(SalesReportModelForSe.fromMap(map));
       }
       notifyListeners();
-      print("ekjfewdlks");
     } else {
       print("No coupons found in this range.");
     }

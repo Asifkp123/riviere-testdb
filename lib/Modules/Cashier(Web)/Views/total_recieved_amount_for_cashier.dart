@@ -11,6 +11,8 @@ import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
 import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../Controllers/casher_controller.dart';
 
 class TotalReceivedAmountForCashier extends StatelessWidget {
@@ -291,52 +293,57 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
-        fromWhere == "FINANCE"||fromWhere=="BM"?
-        Expanded(
+        fromWhere == "FINANCE" || fromWhere == "BM"
+            ? Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
-              builder: (context34,cashierPro,child) {
-                return cashierPro.customersByCashReceivedList.isNotEmpty?
-                ListView.separated(
-                  itemCount: cashierPro.customersByCashReceivedList.length,
-                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
-                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersByCashReceivedList[index],index),
-                ):Container(
-                  height: height/2,
-                  alignment:Alignment.center,
-                  child:  Text_Widget(
+              builder: (context34, cashierPro, child) {
+                return cashierPro.couponReportList.isNotEmpty
+                    ? ListView.separated(
+                  itemCount: cashierPro.couponReportList.length,
+                  separatorBuilder: (_, __) =>
+                  const Divider(color: greyDADA, height: 1),
+                  itemBuilder: (context, index) => _buildPaymentRow(
+                      cashierPro.couponReportList[index], index),
+                )
+                    : Container(
+                  height: height / 2,
+                  alignment: Alignment.center,
+                  child: Text_Widget(
                     text: "No Data found",
                     fontSize: font14,
                     fontweight: wt500,
                     color: Colors.black,
                   ),
                 );
-              }
-          ),
-        ):
-        Expanded(
+              }),
+        )
+            : Expanded(
           child: Consumer<CashierProvider>(
-              builder: (context34,cashierPro,child) {
-                return cashierPro.customersByCashReceivedList.isNotEmpty?
-                  ListView.separated(
-                  itemCount: cashierPro.customersByCashReceivedList.length,
-                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
-                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersByCashReceivedList[index],index),
-                ):Container(
-                  height: height/2,
-                  alignment:Alignment.center,
-                  child:  Text_Widget(
+              builder: (context34, cashierPro, child) {
+                return cashierPro.couponReportList.isNotEmpty
+                    ? ListView.separated(
+                  itemCount: cashierPro.couponReportList.length,
+                  separatorBuilder: (_, __) =>
+                  const Divider(color: greyDADA, height: 1),
+                  itemBuilder: (context, index) => _buildPaymentRow(
+                      cashierPro.couponReportList[index], index),
+                )
+                    : Container(
+                  height: height / 2,
+                  alignment: Alignment.center,
+                  child: Text_Widget(
                     text: "No Data found",
                     fontSize: font14,
                     fontweight: wt500,
                     color: Colors.black,
                   ),
                 );
-              }
-          ),
+              }),
         ),
       ],
     );
   }
+
   Widget _buildTableHeader() {
     const headers = [
       'SL No.',
@@ -346,9 +353,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Product',
       'Price',
       'Qty',
-      'Cash',
-      'Card',
-      'Total',
+      'Amount',
       'Time'
     ];
 
@@ -360,9 +365,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       'Product': 2,
       'Price': 1,
       'Qty': 0.8,
-      'Cash': 1,
-      'Card': 1,
-      'Total': 1,
+      'Amount': 1,
       'Time': 1.2,
     };
 
@@ -395,13 +398,35 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     );
   }
 
-  Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
+  Widget _buildPaymentRow(SalesReportModelForSe row, int index) {
+    // Collect all products
     List<Map<String, dynamic>> productList = [];
-    if (row['products'] != null && row['products'] is List) {
-      productList = List<Map<String, dynamic>>.from(row['products']);
+
+    // Add Five Gallon Bottle if exists
+    if (row.fiveGallonBottle.totalCount > 0) {
+      productList.add({
+        'productName': '5 Gallon Bottle',
+        'price': row.fiveGallonBottle.totalPrice / row.fiveGallonBottle.totalCount,
+        'qty': row.fiveGallonBottle.totalCount,
+      });
     }
+
+    // Add other products from products map
+    if (row.products.isNotEmpty) {
+      row.products.forEach((key, value) {
+        if (value is ProductsModel) {
+          productList.add({
+            'productName': value.productName ?? '',
+            'price': value.price ?? 0,
+            'qty': value.quantity ?? 0,
+          });
+        }
+      });
+    }
+
+    // If no products, add empty row
     if (productList.isEmpty) {
-      productList.add({'productName': '', 'price': 0, 'qty': 0});
+      productList.add({'productName': 'No products', 'price': 0, 'qty': 0});
     }
 
     return Column(
@@ -414,34 +439,38 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           ),
           child: Row(
             children: [
+              // SL No - only show on first row
               _buildCell('${i == 0 ? index + 1 : ''}', flex: 0.5, center: true),
-              _buildCell(i == 0 ? (row['customer name'] ?? '') : '',
-                  flex: 2, left: true),
-              _buildCell(i == 0 ? (row['customer phone'] ?? '') : '',
-                  flex: 1.5, center: true),
-              _buildCell(i == 0 ? (row['customer id'] ?? '') : '',
-                  flex: 1.2, center: true),
-              _buildCell(product['productName'] ?? '',
-                  flex: 2, left: true),
-              _buildCell((product['price'] ?? 0).toStringAsFixed(2),
-                  flex: 1, center: true),
+
+              // Customer Name - only show on first row
+              _buildCell(i == 0 ? row.customerName : '', flex: 2, left: true),
+
+              // Mobile number - only show on first row
+              _buildCell(i == 0 ? row.phone : '', flex: 1.5, center: true),
+
+              // Customer Id - only show on first row
+              _buildCell(i == 0 ? row.customerId : '', flex: 1.2, center: true),
+
+              // Product Name - show on each row
+              _buildCell(product['productName'] ?? '', flex: 2, left: true),
+
+              // Price - show on each row
+              _buildCell(
+                  '${(product['price'] ?? 0).toStringAsFixed(2)} AED',
+                  flex: 1,
+                  center: true),
+
+              // Quantity - show on each row
               _buildCell((product['qty'] ?? 0).toString(), flex: 0.8, center: true),
+
+              // Total Amount - only show on first row
               _buildCell(
-                  i == 0 ? '${(row['by cash'] ?? 0).toStringAsFixed(2)} AED' : '',
+                  i == 0 ? '${row.coupon.toStringAsFixed(2)} AED' : '',
                   flex: 1,
                   center: true),
-              _buildCell(
-                  i == 0 ? '${(row['by card'] ?? 0).toStringAsFixed(2)} AED' : '',
-                  flex: 1,
-                  center: true),
-              _buildCell(
-                  i == 0
-                      ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'
-                      : '',
-                  flex: 1,
-                  center: true),
-              _buildCell(
-                  i == 0 ? outputTimeFormat.format(row['time']) : '',
+
+              // Time - only show on first row
+              _buildCell(i == 0 ? outputTimeFormat.format(row.saleDate) : '',
                   flex: 1.2,
                   center: true),
             ],
@@ -451,7 +480,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     );
   }
 
-  /// ✅ Helper for consistent text cells
+  /// Helper for consistent text cells
   Widget _buildCell(String text,
       {required double flex, bool left = false, bool center = false}) {
     return Expanded(
@@ -459,8 +488,9 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Align(
-          alignment:
-          left ? Alignment.centerLeft : (center ? Alignment.center : Alignment.centerRight),
+          alignment: left
+              ? Alignment.centerLeft
+              : (center ? Alignment.center : Alignment.centerRight),
           child: Text(
             text,
             overflow: TextOverflow.ellipsis,
