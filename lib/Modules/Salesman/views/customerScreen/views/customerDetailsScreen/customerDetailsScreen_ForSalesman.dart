@@ -2672,6 +2672,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                           isReplacementSelected || (isQualitySelected && selectedBottleType != 'Water Quality')
                                               ? bottleCount : 0,
                                           complaintDetailsController.text,
+                                          selectedBottleProductId,
                                            additionalData: additionalData,
                                         );
 

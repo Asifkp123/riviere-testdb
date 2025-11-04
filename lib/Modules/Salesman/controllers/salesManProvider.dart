@@ -8870,10 +8870,21 @@ bool servicePickUpLoader=false;
       String bottleType,
       int bottleCount,
       String complaintDetails,
-      {Map<String, dynamic>? additionalData})
+      String fiveGallonId,
+      {Map<String, dynamic>? additionalData}
+      )
   async {
-    String complaintId =
-        'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
+    String complaintId = 'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
+    String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
+    final prefs = await SharedPreferences.getInstance();
+
+
+    String? userIdSalesMn = prefs.getString('userId');
+    String? region =   prefs.getString('region');
+    String? regionId = prefs.getString('regionId');
+    String? jobRole = prefs.getString('job_role');
+    String? section = prefs.getString('section');
+
 
     // Create the complaint data map
     Map<String, dynamic> complaintData = {
@@ -8886,7 +8897,26 @@ bool servicePickUpLoader=false;
       "CUSTOMER_ID": userId,
       "CUSTOMER_NAME": userName,
       "ADDED_DATE": DateTime.now(),
-      "ADDED_BY": userId
+      "ADDED_BY": userId,
+      'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+    };
+    Map<String, dynamic> complaintDataSalesMan = {
+      "COMPLAINT_ID": complaintIdSale,
+      "ADDED_BY_ID": userIdSalesMn,
+      "ADDED_BY": jobRole,
+      "REGION_ID": regionId,
+      "CALL_TYPE":  selectedComplaints.isNotEmpty
+    ? selectedComplaints.first
+        : '',
+      "BOTTLE_TYPE": bottleType,
+      "BOTTLE_COUNT": bottleCount,
+      "COMPLAINT_DETAILS": complaintDetails,
+      "CALL_TYPE_STATUS": "PENDING",
+      "CUSTOMER_ID": userId,
+      "CUSTOMER_NAME": userName,
+      "ADDED_DATE": DateTime.now(),
+      "CREATED_AT": DateTime.now(),
+      'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
     };
 
     // Add any additional data if provided
@@ -8927,7 +8957,7 @@ bool servicePickUpLoader=false;
     customerDoc.data() as Map<String, dynamic>;
 
     // Retrieve forwarded user details from SharedPreferences
-    final prefs = await SharedPreferences.getInstance();
+
     String forwardedById = prefs.getString('userId') ?? 'Unknown';
     String forwardedByName = prefs.getString('userName') ?? 'Unknown';
     String designationID = prefs.getString('job_role') ?? 'Unknown';
@@ -8958,7 +8988,9 @@ bool servicePickUpLoader=false;
       'FORWARDED_BY_NAME': forwardedByName,
       'MAIN_ISSUE': bottleType,
       // 'SUB_ISSUE': additionalData,
-      'SUB_ISSUE': additionalData?.values.first?.toString() ?? '',
+      'SUB_ISSUE': (additionalData != null && additionalData.values.isNotEmpty)
+          ? additionalData.values.first.toString()
+          : '',
       // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
       'CREATED_AT': FieldValue.serverTimestamp(),
       'CALL_TYPE': "TICKET",
@@ -8974,6 +9006,10 @@ bool servicePickUpLoader=false;
         .collection("CUSTOMER_COMPLAINTS")
         .doc(complaintId)
         .set(complaintData, SetOptions(merge: true));
+    db
+        .collection("CUSTOMER_CARE_LOGS")
+        .doc(complaintIdSale)
+        .set(complaintDataSalesMan, SetOptions(merge: true));
 
     // getCustomerComplaints();
     notifyListeners();
