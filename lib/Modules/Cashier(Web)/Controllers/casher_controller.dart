@@ -2581,6 +2581,7 @@ bool isLoadingDailySettlement=false;
           });
         }
 
+        print(" FKKIRJFRJFRF "+productsList.toString());
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
