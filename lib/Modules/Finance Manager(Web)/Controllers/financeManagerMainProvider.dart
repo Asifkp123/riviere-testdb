@@ -5425,7 +5425,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   List<Map<String, dynamic>> customersByCashReceivedList = [];
   Future<void> fetchCustomersByCashReceivedForHC(DateTime firstDate, DateTime endDate) async {
     customersByCashReceivedList.clear();
-    final billsSnapshot= await db.collection('BILLS')
+
+    final billsSnapshot = await db.collection('BILLS')
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
         .get();
@@ -5434,23 +5435,36 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
+
+      print(doc.id+' KFNRJRNF ');
+      // Safely extract the PRODUCTS map (if it exists)
+      Map<String, dynamic> productsMap = {};
+      if (data.containsKey('PRODUCTS') && data['PRODUCTS'] is Map) {
+        productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
+        print(' MFERMFERFMREF ' +productsMap.toString());
+      }
+
       customersByCashReceivedList.add({
-        'customer name': data["CUSTOMER_NAME"]??"",
-        'customer phone': data["CUSTOMER_PHONE"]??"",
-        'customer id': data["CUSTOMER_ID"]??"",
-        'by cash': data["CASH"]??0,
-        'by card': data["CARD"]??0,
-        'totalAmount': data["GRAND_TOTAL"]??0,
-        'time': data["ADDED_BY_DATE"].toDate(),
+        'customer name': data["CUSTOMER_NAME"] ?? "",
+        'customer phone': data["CUSTOMER_PHONE"] ?? "",
+        'customer id': data["CUSTOMER_ID"] ?? "",
+        'by cash': data["CASH"] ?? 0,
+        'by card': data["CARD"] ?? 0,
+        'totalAmount': data["GRAND_TOTAL"] ?? 0,
+        'time': data["ADDED_BY_DATE"]?.toDate(),
+        'products': productsMap, // ✅ include all product details here
       });
     }
+
     notifyListeners();
   }
-  Future<void> fetchCustomersByCashReceivedForBM(DateTime firstDate, DateTime endDate,String regionId) async {
+  Future<void> fetchCustomersByCashReceivedForBM(
+      DateTime firstDate, DateTime endDate, String regionId) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    // String? regionId = prefs.getString('regionId');
     customersByCashReceivedList.clear();
-    final billsSnapshot= await db.collection('BILLS')
+
+    final billsSnapshot = await db
+        .collection('BILLS')
         .where("REGION_ID", isEqualTo: regionId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -5460,43 +5474,90 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
+
+      print('${doc.id} 🔹 BILL FETCHED FOR BM');
+
+      // ✅ Safely extract the PRODUCTS map
+      Map<String, dynamic> productsMap = {};
+      if (data.containsKey('PRODUCTS') && data['PRODUCTS'] is Map) {
+        productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
+        print('🔸 PRODUCTS MAP: $productsMap');
+      }
+
       customersByCashReceivedList.add({
-        'customer name': data["CUSTOMER_NAME"]??"",
-        'customer phone': data["CUSTOMER_PHONE"]??"",
-        'customer id': data["CUSTOMER_ID"]??"",
-        'by cash': data["CASH"]??0,
-        'by card': data["CARD"]??0,
-        'totalAmount': data["GRAND_TOTAL"]??0,
-        'time': data["ADDED_BY_DATE"].toDate(),
+        'customer name': data["CUSTOMER_NAME"] ?? "",
+        'customer phone': data["CUSTOMER_PHONE"] ?? "",
+        'customer id': data["CUSTOMER_ID"] ?? "",
+        'by cash': data["CASH"] ?? 0,
+        'by card': data["CARD"] ?? 0,
+        'totalAmount': data["GRAND_TOTAL"] ?? 0,
+        'time': data["ADDED_BY_DATE"]?.toDate(),
+        'products': productsMap, // ✅ Include product details
       });
     }
+
     notifyListeners();
   }
-  Future<void> fetchCustomersByCashReceivedForBMCash(DateTime firstDate, DateTime endDate,String cashierID) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    // String? regionId = prefs.getString('regionId');
-    customersByCashReceivedList.clear();
-    final billsSnapshot= await db.collection('BILLS')
-        .where("SETTLED_BY", isEqualTo: cashierID)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .get();
-
+  Future<void> fetchCustomersByCashReceivedForBMCash(
+      DateTime firstDate,
+      DateTime endDate,
+      String cashierID,
+      ) async {
     customersByCashReceivedList.clear();
 
-    for (var doc in billsSnapshot.docs) {
-      final data = doc.data();
-      customersByCashReceivedList.add({
-        'customer name': data["CUSTOMER_NAME"]??"",
-        'customer phone': data["CUSTOMER_PHONE"]??"",
-        'customer id': data["CUSTOMER_ID"]??"",
-        'by cash': data["CASH"]??0,
-        'by card': data["CARD"]??0,
-        'totalAmount': data["GRAND_TOTAL"]??0,
-        'time': data["ADDED_BY_DATE"].toDate(),
-      });
+    try {
+      final billsSnapshot = await db
+          .collection('BILLS')
+          .where("SETTLED_BY", isEqualTo: cashierID)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      customersByCashReceivedList.clear();
+
+      for (var doc in billsSnapshot.docs) {
+        final data = doc.data();
+
+        // Extract PRODUCTS map (if exists)
+        final Map<String, dynamic> productsMap =
+        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
+
+        // Convert products map to a list of product details
+        List<Map<String, dynamic>> productsList = [];
+        productsMap.forEach((key, value) {
+          if (value is Map<String, dynamic>) {
+            productsList.add({
+              'productName': value["NAME"] ?? "",
+              'category': value["CATEGORY"] ?? "",
+              'price': value["PRICE"] ?? 0,
+              'qty': value["QUANTITY"] ?? 0,
+              'agreementType': value["AGREEMENT_TYPE"] ?? "",
+              'plan': value["PLAN"] ?? "",
+              'productId': value["PRODUCT_ID"] ?? "",
+              'returnProductId': value["RETURN_PRODUCT_ID"] ?? "",
+              'imageUrl': value["IMAGE_URL"] ?? "",
+            });
+          }
+        });
+
+        customersByCashReceivedList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': data["CASH"] ?? 0,
+          'by card': data["CARD"] ?? 0,
+          'totalAmount': data["GRAND_TOTAL"] ?? 0,
+          'time': data["ADDED_BY_DATE"].toDate(),
+          'products': productsList, // 👈 all product details
+        });
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching BM Cash Customers: $e");
     }
-    notifyListeners();
   }
 
   Future<void> fetchCustomersByCashReceivedForHCStaff(DateTime firstDate, DateTime endDate,String staffId) async {
