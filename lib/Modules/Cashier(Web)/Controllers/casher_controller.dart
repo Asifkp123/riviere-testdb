@@ -2786,61 +2786,117 @@ bool isLoadingDailySettlement=false;
       }
     }
 
-  Future<void> fetchCustomersCreditDash(String regionId, DateTime startDate, DateTime endDate) async {
+  Future<void> fetchCustomersCreditDash(
+      String regionId, DateTime startDate, DateTime endDate) async {
     customersCreditList.clear();
-    totalSalesByCreditAmount = 0; // Reset before fetch
+    totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
 
+    try {
+      // 🔹 Get total count first
+      final countSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .count()
+          .get();
 
-    final countSnapshot = await db
-        .collection("BILLS")
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .count()
-        .get();
+      totalCreditCount = countSnapshot.count ?? 0;
 
-    totalCreditCount = countSnapshot.count ?? 0;
+      // 🔹 Fetch actual bills
+      final billsSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_BY_DATE', descending: true)
+          .get();
 
-    final billsSnapshot = await db
-        .collection("BILLS")
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .orderBy('ADDED_BY_DATE', descending: true)
-        .get();
+      for (var doc in billsSnapshot.docs) {
+        final data = doc.data();
 
-    for (var doc in billsSnapshot.docs) {
-      final data = doc.data();
+        // 🔹 Parse GRAND_TOTAL safely
+        final grandTotal = data["GRAND_TOTAL"];
+        double grandTotalAmount = 0;
+        if (grandTotal is int) {
+          grandTotalAmount = grandTotal.toDouble();
+        } else if (grandTotal is double) {
+          grandTotalAmount = grandTotal;
+        } else if (grandTotal is String) {
+          grandTotalAmount = double.tryParse(grandTotal) ?? 0.0;
+        }
 
-      final grandTotal = data["GRAND_TOTAL"];
-      double grandTotalAmount = 0;
-      if (grandTotal is int) {
-        grandTotalAmount = grandTotal.toDouble();
-      } else if (grandTotal is double) {
-        grandTotalAmount = grandTotal;
-      } else if (grandTotal is String) {
-        grandTotalAmount = double.tryParse(grandTotal) ?? 0.0;
+        totalSalesByCreditAmount += grandTotalAmount;
+
+        // 🔹 Parse PRODUCTS (same logic as SalesReportModelForSe)
+        List<Map<String, dynamic>> productsList = [];
+
+        if (data['PRODUCTS'] != null) {
+          var productsData = data['PRODUCTS'];
+
+          if (productsData is Map) {
+            productsData.forEach((key, value) {
+              if (value is Map<String, dynamic>) {
+                // Optional: parse into model (if needed later)
+                // products[key] = ProductsModel.fromMap(value);
+
+                productsList.add({
+                  'productName': value["NAME"] ?? "",
+                  'category': value["CATEGORY"] ?? "",
+                  'price': (value["PRICE"] ?? 0).toDouble(),
+                  'qty': (value["QUANTITY"] ?? 0).toDouble(),
+                  'agreementType': value["AGREEMENT_TYPE"] ?? "",
+                  'plan': value["PLAN"] ?? "",
+                  'productId': value["PRODUCT_ID"] ?? "",
+                  'returnProductId': value["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': value["IMAGE_URL"] ?? "",
+                });
+              }
+            });
+          } else if (productsData is List) {
+            for (var value in productsData) {
+              if (value is Map<String, dynamic>) {
+                productsList.add({
+                  'productName': value["NAME"] ?? "",
+                  'category': value["CATEGORY"] ?? "",
+                  'price': (value["PRICE"] ?? 0).toDouble(),
+                  'qty': (value["QUANTITY"] ?? 0).toDouble(),
+                  'agreementType': value["AGREEMENT_TYPE"] ?? "",
+                  'plan': value["PLAN"] ?? "",
+                  'productId': value["PRODUCT_ID"] ?? "",
+                  'returnProductId': value["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': value["IMAGE_URL"] ?? "",
+                });
+              }
+            }
+          }
+        }
+
+        // 🔹 Add record to list
+        customersCreditList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': data["CASH"] ?? 0,
+          'by card': data["CARD"] ?? 0,
+          'totalAmount': grandTotalAmount,
+          'time': data["ADDED_BY_DATE"] is Timestamp
+              ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
+              : null,
+          'products': productsList, // ✅ Added full products list
+        });
       }
 
-      totalSalesByCreditAmount += grandTotalAmount;
+      notifyListeners();
 
-      customersCreditList.add({
-        'customer name': data["CUSTOMER_NAME"] ?? "",
-        'customer phone': data["CUSTOMER_PHONE"] ?? "",
-        'customer id': data["CUSTOMER_ID"] ?? "",
-        'by cash': data["CASH"] ?? 0,
-        'by card': data["CARD"] ?? 0,
-        'totalAmount': grandTotalAmount,
-        'time': data["ADDED_BY_DATE"].toDate(),
-      });
+      print("✅ Total credit sales: $totalSalesByCreditAmount");
+      print("✅ ${customersCreditList.length} customers found for region $regionId");
+    } catch (e, st) {
+      debugPrint("❌ Error fetching credit customers: $e\n$st");
     }
-
-    notifyListeners();
-    print("Total credit sales: $totalSalesByCreditAmount");
-    print("${customersCreditList.length} customers found for region $regionId");
   }
 
   /// fetch coupons
