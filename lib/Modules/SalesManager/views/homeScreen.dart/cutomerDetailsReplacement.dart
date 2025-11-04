@@ -1,0 +1,597 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/EditCustomerProfileScreen/editCustomerDetails.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
+import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../../../../Constants/SizedBox.dart';
+import '../../../../../../Constants/fontSize.dart';
+import '../../../../../../Constants/fontWeights.dart';
+import '../../../../../../Constants/myColors.dart';
+import '../../../../../../Providers/MainProvider.dart';
+import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../modalClass/modalClass.dart';
+
+
+class CustomerDetailsScreenReplacement extends StatelessWidget {
+  final CustomerCareTaskClass customerData;
+  CustomerDetailsScreenReplacement({super.key,required this.customerData,});
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    var container = WillPopScope(
+      onWillPop: () async {
+        Navigator.pop(context, customerData); // return updated data
+        return false; // prevent default pop (since we already popped)
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: whiteFFFF,
+        ),
+        child: Row(
+          children: [
+            const CircleAvatar(
+              backgroundColor: yellowFBE6,
+              child: ImageIcon(AssetImage('assets/icons/markVacation_Img.png'),
+                  color: yellowD300, size: 20),
+            ),
+            sizedBoxWT10,
+            Text_Widget(
+              text: "Mark Vacation",
+              fontSize: font14,
+            ),
+            const Spacer(),
+            IconButton(
+              onPressed: () {
+                showMarkVacationDialog(context);
+
+              }
+              //  => showMarkVacationDialog(context)
+              ,
+              icon: const Icon(
+                Icons.navigate_next_outlined,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      appBar: Appbar_Widget(
+        title: 'Customer Details',
+        onBackPressed: () {
+          back(context);
+        },
+        height: height / 12.7,
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+
+            Consumer<MainProvider>(builder: (context565, value, _) {
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                padding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                margin: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: grey.withOpacity(0.1),
+                      spreadRadius: 0.5,
+                      blurRadius: 1,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    sizedBoxHT10,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Column(
+                          children: [
+                            sizedBoxHT10,
+                            const CircleAvatar(
+                              radius: 22,
+                              backgroundColor: whiteFFFF,
+                              backgroundImage:
+                              AssetImage('assets/icons/person2_Icon.png'),
+                            ),
+                          ],
+                        ),
+                        sizedBoxWT10,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: customerData.customerName,
+                              fontSize: font14,
+                              fontweight: wt500,
+                            ),
+                            Text_Widget(
+                              text: customerData.customerPhone,
+                              fontSize: font14,
+                            ),
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.person_2_outlined,
+                                    color: blue3F9D,
+                                    size: 12,
+                                  ),
+                                  // Padding(
+                                  //   padding: const EdgeInsets.only(left: 2),
+                                  //   child: Text_Widget(
+                                  //     text: customerData.classification,
+                                  //     fontSize: font10,
+                                  //     color: blue3F9D,
+                                  //   ),
+                                  // )
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+
+                    Row(
+                      children: [
+                        FittedBox(
+                          child: Container(
+                            margin: const EdgeInsets.only(top: 16),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 11, horizontal: 20),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: greyF4F5,
+                            ),
+                            child: Column(
+                              children: [
+                                Text_Widget(
+                                    text: 'Customer Status', fontSize: font10),
+                                sizedBoxHT3,
+                                Text_Widget(
+                                  text: customerData!.customerStatus,
+                                  fontSize: font16,
+                                  fontweight: wt700,
+                                  color: greenCB00,
+                                )
+                              ],
+                            ),
+                          ),
+                        ),
+                        sizedBoxWT5,
+                        Expanded(
+                          child: Container(
+                            margin: const EdgeInsets.only(top: 16),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 11, horizontal: 10),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: greyF4F5,
+                            ),
+                            child: Column(
+                              children: [
+                                Text_Widget(
+                                    text: 'Weekly Average Consumption',
+                                    fontSize: font10),
+                                sizedBoxHT3,
+                                Consumer<SalesManagerHomeScreenProvider>(
+                                    builder: (context3,sxP,child) {
+                                      return Text_Widget(
+                                        text:
+                                        sxP.customerAverageConsumption.toString(),
+                                        fontSize: font16,
+                                        fontweight: wt700,
+                                        color: blue8ED0,
+                                      );
+                                    }
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                                text: "Customer Price",
+                                color: grey9B9B,
+                                fontSize: font12),
+                            sizedBoxHT5,
+                            Text_Widget(
+                                text:
+                                "${customerData.customerPrice.toStringAsFixed(2)} AED",
+                                fontSize: font14),
+                          ],
+                        ),
+                        Expanded(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  print('map Button clicked');
+                                  // launchMaps(customerData.latitude,
+                                  //     customerData.longitude);
+                                },
+                                child: Image.asset(
+                                  'assets/mapButton.png',
+                                  scale: 2.5,
+                                ),
+                              ),
+                              sizedBoxWT20,
+                              InkWell(
+                                onTap: () {
+                                  whatsappLaunch(
+                                      number: customerData.customerPhone, message: '');
+                                },
+                                child: Image.asset(
+                                  'assets/whatsAppButton.png',
+                                  scale: 2.5,
+                                ),
+                              ),
+                              sizedBoxWT20,
+                              InkWell(
+                                onTap: () {
+                                  launchUrl(
+                                      Uri.parse("tel://${customerData.customerPhone}"));
+                                },
+                                child: Image.asset(
+                                  'assets/callButton.png',
+                                  scale: 2.3,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT10,
+                    Text_Widget(
+                        text: "DSR Bottles",
+                        color: grey9B9B,
+                        fontSize: font12),
+                    sizedBoxHT5,
+                    Text_Widget(
+                        text: customerData.dsrBottles.toString(),
+                        fontSize: font14),
+                    sizedBoxHT10,
+                    Text_Widget(
+                        text: "Building Name",
+                        color: grey9B9B,
+                        fontSize: font12),
+                    sizedBoxHT5,
+
+                    Text_Widget(
+                        text: customerData.buildingName, fontSize: font14),
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        SizedBox(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              sizedBoxHT10,
+                              Text_Widget(
+                                  text: "Region",
+                                  color: grey9B9B,
+                                  fontSize: font12),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: customerData.region, fontSize: font14),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              sizedBoxHT10,
+                              Text_Widget(
+                                  text: "Route",
+                                  color: grey9B9B,
+                                  fontSize: font12),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: customerData.routeNumber, fontSize: font14),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              sizedBoxHT10,
+                              Text_Widget(
+                                  text: "Floor",
+                                  color: grey9B9B,
+                                  fontSize: font12),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: customerData.floor, fontSize: font14),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              sizedBoxHT10,
+                              Text_Widget(
+                                  text: "Room Number",
+                                  color: grey9B9B,
+                                  fontSize: font12),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: customerData.roomNumber,
+                                  fontSize: font14),
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                    sizedBoxHT10,
+
+                    // Expanded content
+                    if (value.isExpanded)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              // SizedBox(
+                              //   child: Column(
+                              //     crossAxisAlignment: CrossAxisAlignment.start,
+                              //     children: [
+                              //       sizedBoxHT10,
+                              //       Text_Widget(
+                              //           text: "Service Day",
+                              //           color: grey9B9B,
+                              //           fontSize: font12),
+                              //       sizedBoxHT5,
+                              //       // Text_Widget(
+                              //       //     text:
+                              //       //     customerData.serviceDay,
+                              //       //     fontSize: font14),
+                              //     ],
+                              //   ),
+                              // ),
+
+                              SizedBox(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  // mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    sizedBoxHT10,
+                                    Text_Widget(
+                                        text: "Customer ID",
+                                        color: grey9B9B,
+                                        fontSize: font12),
+                                    sizedBoxHT5,
+                                    Text_Widget(
+                                        text: customerData.customerId,
+                                        fontSize: font14),
+                                  ],
+                                ),
+                              )
+                            ],
+                          ),
+                          Row(
+                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              SizedBox(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    sizedBoxHT10,
+                                    Text_Widget(
+                                        text: "Whatsapp",
+                                        color: grey9B9B,
+                                        fontSize: font12),
+                                    sizedBoxHT5,
+                                    Text_Widget(
+                                        text: customerData.customerWhatsapp.toString(),
+                                        fontSize: font14),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(
+                                width: width / 4.5,
+                              ),
+                              // SizedBox(
+                              //   child: Column(
+                              //     crossAxisAlignment: CrossAxisAlignment.start,
+                              //     children: [
+                              //       sizedBoxHT10,
+                              //       Text_Widget(
+                              //           text: "Next Service Date",
+                              //           color: grey9B9B,
+                              //           fontSize: font12),
+                              //       sizedBoxHT5,
+                              //       Text_Widget(
+                              //           text: customerData.lastServiceDate != null
+                              //               ? DateFormat('dd MMM yyyy').format(customerData.lastServiceDate!.add(const Duration(days: 7)))
+                              //               : '', fontSize: font14),
+                              //     ],
+                              //   ),
+                              // )
+                            ],
+                          ),
+                          sizedBoxHT10,
+                          Text_Widget(
+                              text: "Email ID",
+                              color: grey9B9B,
+                              fontSize: font12),
+                          sizedBoxHT5,
+                          Text_Widget(
+                              text: (customerData.emailId ?? '').isEmpty ? 'Nil' : customerData.emailId!,
+                              fontSize: font14),
+                          sizedBoxHT10,
+                          Text_Widget(
+                              text: "Building Location",
+                              color: grey9B9B,
+                              fontSize: font12),
+                          sizedBoxHT5,
+                          Text_Widget(
+                              text: customerData.buildingLocation??'',
+                              fontSize: font14),
+                          sizedBoxHT10,
+                          Text_Widget(
+                              text: "Location",
+                              color: grey9B9B,
+                              fontSize: font12),
+                          sizedBoxHT5,
+                          Text_Widget(
+                              text: customerData.location, fontSize: font14),
+                          sizedBoxHT10,
+                          Text_Widget(
+                              text: "Street Name",
+                              color: grey9B9B,
+                              fontSize: font12),
+                          sizedBoxHT5,
+                          Text_Widget(
+                              text:customerData.streetName.isNotEmpty? customerData.streetName:"Nil", fontSize: font14),
+                          sizedBoxHT10,
+                          Text_Widget(
+                              text: "Main Road",
+                              color: grey9B9B,
+                              fontSize: font12),
+                          sizedBoxHT5,
+                          Text_Widget(
+                              text: customerData.mainRoad.isNotEmpty?customerData.mainRoad:'Nil', fontSize: font14),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              // SizedBox(
+                              //   child: Column(
+                              //     crossAxisAlignment: CrossAxisAlignment.start,
+                              //     children: [
+                              //       sizedBoxHT10,
+                              //       Text_Widget(
+                              //           text: "Salesman",
+                              //           color: grey9B9B,
+                              //           fontSize: font12),
+                              //       sizedBoxHT5,
+                              //       Text_Widget(
+                              //           text: customerData.addedByType?.toLowerCase()=='salesman'?customerData.addedByName:"NIL",
+                              //           fontSize: font14),
+                              //     ],
+                              //   ),
+                              // ),
+                              // SizedBox(
+                              //   child: Column(
+                              //     crossAxisAlignment: CrossAxisAlignment.start,
+                              //     children: [
+                              //       sizedBoxHT10,
+                              //       Text_Widget(
+                              //           text: "Sales Executive",
+                              //           color: grey9B9B,
+                              //           fontSize: font12),
+                              //       sizedBoxHT5,
+                              //       Text_Widget(
+                              //           text: customerData.addedByType?.toLowerCase()=='sales executive'?customerData.addedByName:"NIL",
+                              //           fontSize: font14),
+                              //     ],
+                              //   ),
+                              // )
+                            ],
+                          ),
+                          // sizedBoxHT10,
+                          // Text_Widget(
+                          //     text: "Previous Supplier",
+                          //     color: grey9B9B,
+                          //     fontSize: font12),
+                          // sizedBoxHT5,
+                          // Text_Widget(
+                          //     text: customerData.previousSupplier.isEmpty?'Nil':customerData.previousSupplier,
+                          //     fontSize: font14),
+                          // sizedBoxHT10,
+                          Text_Widget(
+                              text: "Remarks",
+                              color: grey9B9B,
+                              fontSize: font12),
+                          sizedBoxHT5,
+                          Text_Widget(
+                              text: (customerData.remarks ?? '').isEmpty ? 'Nil' : customerData.remarks!,
+                              fontSize: font14),
+                        ],
+                      ),
+
+                    InkWell(
+                      onTap: () {
+                        value.toggle(); // Toggle function from provider
+                      },
+                      child: Container(
+                          margin: EdgeInsets.symmetric(vertical: 8),
+                          padding: const EdgeInsets.all(5),
+                          width: width / 1.2,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            color: greyF4F5,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text_Widget(
+                                text: value.isExpanded
+                                    ? 'View Less'
+                                    : 'View More',
+                                fontSize: font16,
+                                color: blue3F9D,
+                              ),
+                            ],
+                          )),
+                    ),
+                  ],
+                ),
+              );
+            }),
+
+          ],
+        ),
+      ),
+    );
+  }
+
+
+
+}

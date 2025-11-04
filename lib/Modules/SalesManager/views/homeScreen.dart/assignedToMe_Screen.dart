@@ -18,6 +18,7 @@ import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../Customers/widgets/CustomCustomersTabBar.dart';
+import 'cutomerDetailsReplacement.dart';
 class AssignedToMeScreen extends StatelessWidget {
   String addedById;
   String addedByName;
@@ -117,627 +118,637 @@ Widget pending(BuildContext context, String addedById,
             itemBuilder: (context, index) {
               final task = provider.filteredPendingCustomerCareList[index];
               bool isThisTaskUpdating = provider.updatingTaskIds.contains(task.id);
-              return Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.1),
-                      spreadRadius: 1,
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  // mainAxisAlignment: MainAxisAlignment.start,
-                  // crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: blueFAFC,
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                _getIconForCallType(task.callType),
-                                color: blue2C3F,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                task.callType,
-                                style: GoogleFonts.inter(
-                                  color: blue2C3F,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          "Customer Care",
-                          style: GoogleFonts.inter(
-                            color: Colors.blue[600],
-                            fontWeight: FontWeight.w500,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 15),
-                    if (task.callType == 'SERVICE_REQUEST') ...[
+              return InkWell(
+                onTap: () {
+                  if (task.callType == "Replacement") {
+                    provider.weeklyAverageConsumption(task.customerId);
+                    callNext(CustomerDetailsScreenReplacement(customerData: task), context);
+                  }
+                },
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.1),
+                        spreadRadius: 1,
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    // mainAxisAlignment: MainAxisAlignment.start,
+                    // crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                task.mainIssue ?? '-',
-                                style: GoogleFonts.poppins(
-                                  color: Color(0xff008ED0),
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 17,
+
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: blueFAFC,
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  _getIconForCallType(task.callType),
+                                  color: blue2C3F,
+                                  size: 18,
                                 ),
-                              ),
-                              // Complaint Brief
-                              SizedBox(
-                                width: width*.82,
-                                child: Text(
-                                  task.complaintBrief ?? '-',
+                                const SizedBox(width: 6),
+                                Text(
+                                  task.callType,
+                                  style: GoogleFonts.inter(
+                                    color: blue2C3F,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            "Customer Care",
+                            style: GoogleFonts.inter(
+                              color: Colors.blue[600],
+                              fontWeight: FontWeight.w500,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 15),
+                      if (task.callType == 'SERVICE_REQUEST') ...[
+                        Row(
+                          children: [
+                            Column(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  task.mainIssue ?? '-',
+                                  style: GoogleFonts.poppins(
+                                    color: Color(0xff008ED0),
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 17,
+                                  ),
+                                ),
+                                // Complaint Brief
+                                SizedBox(
+                                  width: width*.82,
+                                  child: Text(
+                                    task.complaintBrief ?? '-',
+                                    style: GoogleFonts.inter(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                                // Customer Message
+                                Text(
+                                  (task.customerMessage == null || task.customerMessage.trim().isEmpty)
+                                      ? 'No data'
+                                      : task.customerMessage,
                                   style: GoogleFonts.inter(
                                     color: Colors.black,
                                     fontWeight: FontWeight.w500,
                                     fontSize: 12,
                                   ),
                                 ),
-                              ),
-                              // Customer Message
-                              Text(
-                                (task.customerMessage == null || task.customerMessage.trim().isEmpty)
-                                    ? 'No data'
-                                    : task.customerMessage,
-                                style: GoogleFonts.inter(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Text(
-                            task.formattedDate,
-                            style: GoogleFonts.inter(
-                              color: Colors.grey[600],
-                              fontWeight: FontWeight.w400,
-                              fontSize: 12,
-                            ),
-                          ),
-                          sizedBoxWT10,
-                          Text(
-                            task.formattedTime,
-                            style: GoogleFonts.inter(
-                              color: Colors.grey[600],
-                              fontWeight: FontWeight.w400,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 15),
-                    ],
-
-                    if (task.callType == 'TICKET') ...[
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  "assets/mask.png",
-                                  width: 20,
-                                  height: 20,
-                                  color: Colors.black,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    task.mainIssue ?? '-',
-                                    style: GoogleFonts.inter(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
                               ],
                             ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  "assets/mask.png",
-                                  width: 20,
-                                  height: 20,
-                                  color: Colors.black,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    task.subIssue ?? '-',
-                                    style: GoogleFonts.inter(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              task.formattedDate,
+                              style: GoogleFonts.inter(
+                                color: Colors.grey[600],
+                                fontWeight: FontWeight.w400,
+                                fontSize: 12,
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            Text(
+                              task.formattedTime,
+                              style: GoogleFonts.inter(
+                                color: Colors.grey[600],
+                                fontWeight: FontWeight.w400,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 15),
+                      ],
+
+                      if (task.callType == 'TICKET') ...[
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                children: [
+                                  Image.asset(
+                                    "assets/mask.png",
+                                    width: 20,
+                                    height: 20,
+                                    color: Colors.black,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      task.mainIssue ?? '-',
+                                      style: GoogleFonts.inter(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 14,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  "assets/mask.png",
-                                  width: 20,
-                                  height: 20,
-                                  color: Colors.black,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    task.subDetailsIssue ?? '-',
-                                    style: GoogleFonts.inter(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                children: [
+                                  Image.asset(
+                                    "assets/mask.png",
+                                    width: 20,
+                                    height: 20,
+                                    color: Colors.black,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      task.subIssue ?? '-',
+                                      style: GoogleFonts.inter(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 14,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-
-                    // Location Details Rows
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        children: [
-                          Image.asset(
-                            "assets/images/globeSearch.png",
-                            width: 20,
-                            height: 20,
-                            color: Colors.black,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                             task.region,
-                              style: GoogleFonts.inter(
-                                color: Colors.black,
-                                fontWeight: FontWeight.w400,
-                                fontSize: 14,
+                                ],
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        children: [
-                          Image.asset(
-                            "assets/images/location.png",
-                            width: 20,
-                            height: 20,
-                            color: Colors.black,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              task.location,
-                              style: GoogleFonts.inter(
-                                color: Colors.black,
-                                fontWeight: FontWeight.w400,
-                                fontSize: 14,
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                children: [
+                                  Image.asset(
+                                    "assets/mask.png",
+                                    width: 20,
+                                    height: 20,
+                                    color: Colors.black,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      task.subDetailsIssue ?? '-',
+                                      style: GoogleFonts.inter(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
+                          ],
+                        ),
+                      ],
 
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        children: [
-                          Image.asset(
-                            "assets/images/road.png",
-                            width: 20,
-                            height: 20,
-                            color: Colors.black,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              task.mainRoad,
-                              style: GoogleFonts.inter(
-                                color: Colors.black,
-                                fontWeight: FontWeight.w400,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        children: [
-                          Image.asset(
-                            "assets/images/streetBoard.png",
-                            width: 20,
-                            height: 20,
-                            color: Colors.black,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              task.streetName,
-                              style: GoogleFonts.inter(
-                                color: Colors.black,
-                                fontWeight: FontWeight.w400,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        children: [
-                          Image.asset(
-                            "assets/images/buildings.png",
-                            width: 20,
-                            height: 20,
-                            color:Colors.black,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              task.buildingName,
-                              style: GoogleFonts.inter(
-                                color: Colors.black,
-                                fontWeight: FontWeight.w400,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(
-                        children: [
-                          Image.asset(
-                            "assets/icons/routeIcon.png",
-                            width: 20,
-                            height: 20,
-                            color:Colors.black,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              task.routeNumber,
-                              style: GoogleFonts.inter(
-                                color: Colors.black,
-                                fontWeight: FontWeight.w400,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (task.complaintBrief != null && task.complaintBrief!.trim().isNotEmpty) ...[
+                      // Location Details Rows
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Row(
                           children: [
-                            Text(
-                              "Customer Message -",
-                              style: GoogleFonts.poppins(
-                                color: Colors.grey,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 14,
-                              ),
+                            Image.asset(
+                              "assets/images/globeSearch.png",
+                              width: 20,
+                              height: 20,
+                              color: Colors.black,
                             ),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 5),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                task.complaintBrief!,
-                                style: GoogleFonts.poppins(
+                               task.region,
+                                style: GoogleFonts.inter(
                                   color: Colors.black,
                                   fontWeight: FontWeight.w400,
                                   fontSize: 14,
                                 ),
-                                maxLines: null,
-                                softWrap: true,
-                                overflow: TextOverflow.visible,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ] else ...[
-                      const SizedBox(),
-                    ],
+
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/location.png",
+                              width: 20,
+                              height: 20,
+                              color: Colors.black,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                task.location,
+                                style: GoogleFonts.inter(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/road.png",
+                              width: 20,
+                              height: 20,
+                              color: Colors.black,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                task.mainRoad,
+                                style: GoogleFonts.inter(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/streetBoard.png",
+                              width: 20,
+                              height: 20,
+                              color: Colors.black,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                task.streetName,
+                                style: GoogleFonts.inter(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/buildings.png",
+                              width: 20,
+                              height: 20,
+                              color:Colors.black,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                task.buildingName,
+                                style: GoogleFonts.inter(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(
+                          children: [
+                            Image.asset(
+                              "assets/icons/routeIcon.png",
+                              width: 20,
+                              height: 20,
+                              color:Colors.black,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                task.routeNumber,
+                                style: GoogleFonts.inter(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (task.complaintBrief != null &&
+                          task.complaintBrief!.trim().isNotEmpty &&
+                          task.callType != "Replacement") ...[
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            children: [
+                              Text(
+                                "Customer Message -",
+                                style: GoogleFonts.poppins(
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  task.complaintBrief!,
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 14,
+                                  ),
+                                  maxLines: null,
+                                  softWrap: true,
+                                  overflow: TextOverflow.visible,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ] else ...[
+                        const SizedBox(),
+                      ],
 
 
 
-                    // const SizedBox(height: 16),
-                    // task.callTypeStatus == "REQUESTED"
-                    //     ? SizedBox()
-                    //     : isThisTaskUpdating
-                    //     ? CircularProgressIndicator()
-                    //     : Container(
-                    //   width: double.infinity,
-                    //   padding: const EdgeInsets.symmetric(vertical: 10),
-                    //   decoration: BoxDecoration(
-                    //     color: blue008E,
-                    //     borderRadius: BorderRadius.circular(18),
-                    //   ),
-                    //   child: InkWell(
-                    //     onTap: () {
-                    //       showDialog(
-                    //         context: context,
-                    //         builder: (context) => AlertDialog(
-                    //           title: Text("Confirm Assignment"),
-                    //           content: Text("Do you want to assign this task to the route?"),
-                    //           actions: [
-                    //             TextButton(
-                    //               onPressed: () {
-                    //                 Navigator.of(context).pop();
-                    //               },
-                    //               child: Text("Cancel"),
-                    //             ),
-                    //             TextButton(
-                    //               onPressed: () {
-                    //                 Navigator.of(context).pop();
-                    //                 provider.updateTaskOnAssign(
-                    //                   regionId: regionId,
-                    //                   addedById: addedById,
-                    //                   addedByName: addedByName,
-                    //                   docId: task.id,
-                    //                   context: context,
-                    //                 );
-                    //               },
-                    //               child: Text("OK"),
-                    //             ),
-                    //           ],
-                    //         ),
-                    //       );
-                    //     },
-                    //     borderRadius: BorderRadius.circular(8),
-                    //     child: Row(
-                    //       mainAxisAlignment: MainAxisAlignment.center,
-                    //       children: [
-                    //         Image.asset(
-                    //           "assets/images/assignIcon.png",
-                    //           scale: 3.5,
-                    //           color: Colors.white,
-                    //         ),
-                    //         const SizedBox(width: 8),
-                    //         Text(
-                    //           "Assign to Route",
-                    //           style: GoogleFonts.poppins(
-                    //             color: Colors.white,
-                    //             fontWeight: FontWeight.w500,
-                    //             fontSize: 14,
-                    //           ),
-                    //         ),
-                    //       ],
-                    //     ),
-                    //   ),
-                    // ),
+                      // const SizedBox(height: 16),
+                      // task.callTypeStatus == "REQUESTED"
+                      //     ? SizedBox()
+                      //     : isThisTaskUpdating
+                      //     ? CircularProgressIndicator()
+                      //     : Container(
+                      //   width: double.infinity,
+                      //   padding: const EdgeInsets.symmetric(vertical: 10),
+                      //   decoration: BoxDecoration(
+                      //     color: blue008E,
+                      //     borderRadius: BorderRadius.circular(18),
+                      //   ),
+                      //   child: InkWell(
+                      //     onTap: () {
+                      //       showDialog(
+                      //         context: context,
+                      //         builder: (context) => AlertDialog(
+                      //           title: Text("Confirm Assignment"),
+                      //           content: Text("Do you want to assign this task to the route?"),
+                      //           actions: [
+                      //             TextButton(
+                      //               onPressed: () {
+                      //                 Navigator.of(context).pop();
+                      //               },
+                      //               child: Text("Cancel"),
+                      //             ),
+                      //             TextButton(
+                      //               onPressed: () {
+                      //                 Navigator.of(context).pop();
+                      //                 provider.updateTaskOnAssign(
+                      //                   regionId: regionId,
+                      //                   addedById: addedById,
+                      //                   addedByName: addedByName,
+                      //                   docId: task.id,
+                      //                   context: context,
+                      //                 );
+                      //               },
+                      //               child: Text("OK"),
+                      //             ),
+                      //           ],
+                      //         ),
+                      //       );
+                      //     },
+                      //     borderRadius: BorderRadius.circular(8),
+                      //     child: Row(
+                      //       mainAxisAlignment: MainAxisAlignment.center,
+                      //       children: [
+                      //         Image.asset(
+                      //           "assets/images/assignIcon.png",
+                      //           scale: 3.5,
+                      //           color: Colors.white,
+                      //         ),
+                      //         const SizedBox(width: 8),
+                      //         Text(
+                      //           "Assign to Route",
+                      //           style: GoogleFonts.poppins(
+                      //             color: Colors.white,
+                      //             fontWeight: FontWeight.w500,
+                      //             fontSize: 14,
+                      //           ),
+                      //         ),
+                      //       ],
+                      //     ),
+                      //   ),
+                      // ),
 
-                    if (task.photo != null) ...[
-                      const SizedBox(height: 12),
+                      if (task.photo != null) ...[
+                        const SizedBox(height: 12),
 
-                      GestureDetector(
-                        onTap: () {
-                          showDialog(
-                            context: context,
-                            barrierDismissible: true,
-                            builder: (context) {
-                              return Dialog(
-                                backgroundColor: Colors.transparent,
-                                insetPadding: const EdgeInsets.all(16),
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    Positioned.fill(
-                                      child: BackdropFilter(
-                                        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                                        child: Container(
-                                          color: transparent
+                        GestureDetector(
+                          onTap: () {
+                            showDialog(
+                              context: context,
+                              barrierDismissible: true,
+                              builder: (context) {
+                                return Dialog(
+                                  backgroundColor: Colors.transparent,
+                                  insetPadding: const EdgeInsets.all(16),
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Positioned.fill(
+                                        child: BackdropFilter(
+                                          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                                          child: Container(
+                                            color: transparent
+                                          ),
                                         ),
                                       ),
-                                    ),
 
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(16),
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: Colors.transparent,
-                                          borderRadius: BorderRadius.circular(16),
-                                        ),
-                                        padding: const EdgeInsets.all(8),
-                                        child: Image.memory(
-                                          task.photo! as Uint8List,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (context, error, stackTrace) {
-                                            return Center(
-                                              child: Column(
-                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                children: [
-                                                  Icon(
-                                                    Icons.broken_image,
-                                                    size: 50,
-                                                    color: Colors.grey[400],
-                                                  ),
-                                                  const SizedBox(height: 8),
-                                                  Text(
-                                                    'Image loading failed',
-                                                    style: TextStyle(
-                                                      color: Colors.grey[600],
-                                                      fontSize: 12,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                    ),
-
-                                    // 🔹 Close button (Top-right)
-                                    Positioned(
-                                      top: 10,
-                                      right: 10,
-                                      child: GestureDetector(
-                                        onTap: () => Navigator.pop(context),
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(16),
                                         child: Container(
                                           decoration: BoxDecoration(
-                                            color: Colors.black.withOpacity(0.6),
-                                            shape: BoxShape.circle,
+                                            color: Colors.transparent,
+                                            borderRadius: BorderRadius.circular(16),
                                           ),
-                                          padding: const EdgeInsets.all(6),
-                                          child: const Icon(
-                                            Icons.close,
-                                            color: Colors.white,
-                                            size: 20,
+                                          padding: const EdgeInsets.all(8),
+                                          child: Image.memory(
+                                            task.photo! as Uint8List,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (context, error, stackTrace) {
+                                              return Center(
+                                                child: Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Icon(
+                                                      Icons.broken_image,
+                                                      size: 50,
+                                                      color: Colors.grey[400],
+                                                    ),
+                                                    const SizedBox(height: 8),
+                                                    Text(
+                                                      'Image loading failed',
+                                                      style: TextStyle(
+                                                        color: Colors.grey[600],
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            },
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          );
-                        },
 
-                        // 🔹 Show “Image” text before tap
-                        child: Text(
-                          'Image',
-                          style: TextStyle(
-                            color: Colors.blueAccent,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                            decoration: TextDecoration.underline,
+                                      // 🔹 Close button (Top-right)
+                                      Positioned(
+                                        top: 10,
+                                        right: 10,
+                                        child: GestureDetector(
+                                          onTap: () => Navigator.pop(context),
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.black.withOpacity(0.6),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            padding: const EdgeInsets.all(6),
+                                            child: const Icon(
+                                              Icons.close,
+                                              color: Colors.white,
+                                              size: 20,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            );
+                          },
+
+                          // 🔹 Show “Image” text before tap
+                          child: Text(
+                            'Image',
+                            style: TextStyle(
+                              color: Colors.blueAccent,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ],
+
+
+                      const SizedBox(height: 20),
+                      task.callTypeStatus=="REQUESTED" || task.callType =="Replacement"?
+                      const SizedBox():
+                      isThisTaskUpdating ?
+                      const CircularProgressIndicator():
+                      /// Case handled by sales manager
+                      // task.callType == "TICKET" &&
+                      //     task.mainIssue != "Replacement" &&
+                      //     task.mainIssue != "Other" &&
+                      //     task.mainIssue != "Equipment Issue"?
+                      // const SizedBox():
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        decoration: BoxDecoration(
+                            color: blue008E,
+                            borderRadius: BorderRadius.circular(18)
+                        ),
+                        child: InkWell(
+                          onTap: () {
+                           provider.updateTaskOnAssign(
+                             regionId: regionId,
+                             addedById: addedById,
+                             addedByName: addedByName,
+                             docId: task.id,
+                             cutomerRoute: task.routeNumber,
+                             context: context
+                           );
+                          },
+                          borderRadius: BorderRadius.circular(8),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                "assets/images/assignIcon.png",
+                                scale: 3.5,
+                                color: Colors.white,
+                              ),
+                              const SizedBox(width: 8),
+
+                              Text(
+                                "Assign Task ",
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ],
-
-
-                    const SizedBox(height: 20),
-                    task.callTypeStatus=="REQUESTED"?
-                    const SizedBox():
-                    isThisTaskUpdating ?
-                    const CircularProgressIndicator():
-                    /// Case handled by sales manager
-                    // task.callType == "TICKET" &&
-                    //     task.mainIssue != "Replacement" &&
-                    //     task.mainIssue != "Other" &&
-                    //     task.mainIssue != "Equipment Issue"?
-                    // const SizedBox():
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                          color: blue008E,
-                          borderRadius: BorderRadius.circular(18)
-                      ),
-                      child: InkWell(
-                        onTap: () {
-                         provider.updateTaskOnAssign(
-                           regionId: regionId,
-                           addedById: addedById,
-                           addedByName: addedByName,
-                           docId: task.id,
-                           cutomerRoute: task.routeNumber,
-                           context: context
-                         );
-                        },
-                        borderRadius: BorderRadius.circular(8),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/images/assignIcon.png",
-                              scale: 3.5,
-                              color: Colors.white,
-                            ),
-                            const SizedBox(width: 8),
-
-                            Text(
-                              "Assign Task ",
-                              style: GoogleFonts.poppins(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               );
             },

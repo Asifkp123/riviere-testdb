@@ -2801,4 +2801,55 @@ rejectDiscountPrice(String discountPrice,String itemId,) async {
     notifyListeners();
   }
 
+
+
+
+  /// fetch customer weekly consum....
+
+  double customerAverageConsumption = 0.0;
+
+  Future<double> weeklyAverageConsumption(String customerId) async {
+    print('Fetching weekly average consumption for: $customerId');
+    customerAverageConsumption = 0.0;
+    try {
+      final totalAggSnap = await db
+          .collection('BILLS')
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+          .get();
+
+      final totalBottles =
+          totalAggSnap.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toDouble() ?? 0.0;
+
+      print("Total bottles filled: $totalBottles");
+      if (totalBottles == 0.0) {
+        print("No bottles found for this customer.");
+        return 0.0;
+      }
+      final countAggSnap = await db
+          .collection('BILLS')
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0)
+          .aggregate(count())
+          .get();
+
+      final deliveryCount = countAggSnap.count ?? 0;
+      print("Delivery count (non-zero bottles): $deliveryCount");
+      if (deliveryCount == 0) {
+        print("No valid deliveries found for this customer.");
+        return 0.0;
+      }
+
+      customerAverageConsumption = totalBottles / deliveryCount;
+
+      print("Average consumption per delivery: $customerAverageConsumption");
+    } catch (e, st) {
+      print("Error in weeklyAverageConsumption: $e");
+      print(st);
+    }
+
+    notifyListeners();
+    return customerAverageConsumption;
+  }
+
 }
