@@ -2541,62 +2541,134 @@ bool isLoadingDailySettlement=false;
         break;
     }
     customersByPaymentTypeList.clear();
-  if(billsSnapshot!=null){
-    for (var doc in billsSnapshot.docs) {
-      final data = doc.data();
-      double totalAmount=0;
-      // if(fromWhere=="LOST" || fromWhere=="CREDIT"){
-      //   totalAmount=data["GRAND_TOTAL"]??0;
-      // }else{
-      //   totalAmount=data[fromWhere]??0;
-      // }
-      if(fromWhere=="LOST"){
-        totalAmount=data["TOTAL_PRICE"]??0;
-      }else if(fromWhere=="CREDIT"){
-        totalAmount=data["GRAND_TOTAL"]??0;
-      }else{
-        totalAmount=data[fromWhere]??0;
+    if (billsSnapshot != null) {
+      for (var doc in billsSnapshot.docs) {
+        print(doc.id+' KRNFKRNRF ');
+        final data = doc.data();
+        double totalAmount = 0;
+
+        if (fromWhere == "LOST") {
+          totalAmount = (data["TOTAL_PRICE"] ?? 0).toDouble();
+        } else if (fromWhere == "CREDIT") {
+          totalAmount = (data["GRAND_TOTAL"] ?? 0).toDouble();
+        } else {
+          totalAmount = (data[fromWhere] ?? 0).toDouble();
+        }
+
+        // ✅ Extract PRODUCTS if available (only for BILLS, not LOST)
+        List<Map<String, dynamic>> productsList = [];
+        if (fromWhere != "LOST" && data.containsKey("PRODUCTS")) {
+          final Map<String, dynamic> productsMap =
+          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
+
+          productsMap.forEach((key, value) {
+            if (value is Map) {
+              final product = Map<String, dynamic>.from(value);
+              productsList.add({
+                'productName': product["NAME"] ?? "",
+                'category': product["CATEGORY"] ?? "",
+                'price': (product["PRICE"] ?? 0).toDouble(),
+                'qty': (product["QUANTITY"] ?? 0).toDouble(),
+                'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                'plan': product["PLAN"] ?? "",
+                'productId': product["PRODUCT_ID"] ?? "",
+                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                'imageUrl': product["IMAGE_URL"] ?? "",
+              });
+            }
+          });
+        }
+
+        customersByPaymentTypeList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'totalAmount': totalAmount,
+          'time': data["ADDED_BY_DATE"] != null
+              ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.now(),
+          'products': productsList, // ✅ Added same as in fetchCustomersByCashReceived
+        });
       }
-      // if(fromWhere=="LOST"){
-      //   totalAmount=data["GRAND_TOTAL"]??0;
-      // }else{
-      //   totalAmount=data[fromWhere]??0;
-      // }
-      customersByPaymentTypeList.add({
-        'customer name': data["CUSTOMER_NAME"]??"",
-        'customer phone': data["CUSTOMER_PHONE"]??"",
-        'customer id': data["CUSTOMER_ID"]??"",
-        'totalAmount': totalAmount,
-        'time': data["ADDED_BY_DATE"].toDate(),
-      });
     }
-  }
     notifyListeners();
   }
 
   List<Map<String, dynamic>> customersByCashReceivedList = [];
-  Future<void> fetchCustomersByCashReceived(String staffId,DateTime startDate,DateTime endDate ) async {
+  Future<void> fetchCustomersByCashReceived(
+      String staffId,
+      DateTime startDate,
+      DateTime endDate,
+      ) async {
     customersByCashReceivedList.clear();
-    final billsSnapshot= await db.collection('BILLS')
-        .where("ADDED_BY_ID",isEqualTo: staffId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .where("CUSTOMER_CATEGORY", whereIn: ["Residence Customer", "Watchman", "Corporate Customer", "Shop"])
-        .get();
 
-    for (var doc in billsSnapshot.docs) {
-      final data = doc.data();
-      customersByCashReceivedList.add({
-        'customer name': data["CUSTOMER_NAME"] ?? "",
-        'customer phone': data["CUSTOMER_PHONE"] ?? "",
-        'customer id': data["CUSTOMER_ID"] ?? "",
-        'by cash': data["CASH"] ?? 0,
-        'by card': data["CARD"] ?? 0,
-        'totalAmount': data["GRAND_TOTAL"] ?? 0,
-        'time': data["ADDED_BY_DATE"].toDate(),
-      });
+    try {
+      final billsSnapshot = await db
+          .collection('BILLS')
+          .where("ADDED_BY_ID", isEqualTo: staffId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("CUSTOMER_CATEGORY", whereIn: [
+        "Residence Customer",
+        "Watchman",
+        "Corporate Customer",
+        "Shop"
+      ])
+          .get();
+
+      customersByCashReceivedList.clear();
+
+      for (var doc in billsSnapshot.docs) {
+        final data = doc.data();
+
+        // ✅ Extract PRODUCTS map safely
+        final Map<String, dynamic> productsMap =
+        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
+
+
+        // ✅ Convert each product entry into a structured list
+        List<Map<String, dynamic>> productsList = [];
+        productsMap.forEach((key, value) {
+          if (value is Map) {
+            final product = Map<String, dynamic>.from(value);
+            productsList.add({
+              'productName': product["NAME"] ?? "",
+              'category': product["CATEGORY"] ?? "",
+              'price': (product["PRICE"] ?? 0).toDouble(),
+              'qty': (product["QUANTITY"] ?? 0).toDouble(),
+              'agreementType': product["AGREEMENT_TYPE"] ?? "",
+              'plan': product["PLAN"] ?? "",
+              'productId': product["PRODUCT_ID"] ?? "",
+              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+              'imageUrl': product["IMAGE_URL"] ?? "",
+            });
+          }
+        });
+
+        // ✅ Add complete customer + product details
+        customersByCashReceivedList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': (data["CASH"] ?? 0).toDouble(),
+          'by card': (data["CARD"] ?? 0).toDouble(),
+          'totalAmount': (data["GRAND_TOTAL"] ?? 0).toDouble(),
+          'time': data["ADDED_BY_DATE"] != null
+              ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.now(),
+          'products': productsList, // 👈 contains all purchased items
+        });
+      }
+
+      notifyListeners();
+    } catch (e, stack) {
+      print("❌ Error fetching customers by cash received: $e");
+      print(stack);
     }
-    notifyListeners();
   }
 
   double totalSalesByCreditAmount = 0;

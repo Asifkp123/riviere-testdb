@@ -88,7 +88,7 @@ class Stockrejectedlistscreen extends StatelessWidget {
                                         text: transfer.transferStatus?? 'No Status',
                                         fontSize: font14,
                                         fontweight: wt500,
-                                        color: greenB315,
+                                        color: redFF4200,
                                       ),
                                       Text_Widget(
                                         text: value.formatTime(transfer.addedDate ?? 'No Time'),

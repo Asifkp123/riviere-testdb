@@ -259,58 +259,128 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   List<CustomerCareTaskClass> pendingCustomerCareList = [];
   List<CustomerCareTaskClass> filteredPendingCustomerCareList = [];
   bool pendingPhoneOrdersLoading = false;
+  // Future fetchCustomerTask(String staffId) async {
+  //   pendingPhoneOrdersLoading = true;
+  //   notifyListeners();
+  //
+  //   print("Searching for sstsffId: $staffId");
+  //
+  //   try {
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+  //
+  //     QuerySnapshot snapshot = await db
+  //         .collection("CUSTOMER_CARE_LOGS")
+  //         .where('CALL_TYPE', whereIn: [
+  //           "OTHERCALL",
+  //           "TICKET",
+  //           "SERVICE_REQUEST",
+  //           "NEW_CONNECTION",
+  //           "SHIFT_LOCATION",
+  //         ])
+  //         .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+  //         .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+  //         .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+  //         .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+  //         .orderBy("CREATED_AT", descending: true)
+  //         .get();
+  //     pendingCustomerCareList.clear();
+  //     filteredPendingCustomerCareList.clear();
+  //     if (snapshot.docs.isNotEmpty) {
+  //       for (var doc in snapshot.docs) {
+  //         try {
+  //           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //
+  //           CustomerCareTaskClass customerCareTask =
+  //               CustomerCareTaskClass.fromJson(data);
+  //           pendingCustomerCareList.add(customerCareTask);
+  //         } catch (docError) {
+  //           print("Error processing document: $docError");
+  //         }
+  //       }
+  //       filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
+  //       print("Final List Length: ${filteredPendingCustomerCareList.length}");
+  //     } else {
+  //       print("No documents found matching the criteria");
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching data from customer care: $e");
+  //   } finally {
+  //     pendingPhoneOrdersLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future fetchCustomerTask(String staffId) async {
     pendingPhoneOrdersLoading = true;
     notifyListeners();
-
-    print("Searching for sstsffId: $staffId");
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    print("Searching for staffId: $staffId");
+    print("Searching for regionId: $regionId");
 
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-      QuerySnapshot snapshot = await db
+      QuerySnapshot snapshot1 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
-            "OTHERCALL",
-            "TICKET",
-            "SERVICE_REQUEST",
-            "NEW_CONNECTION",
-            "SHIFT_LOCATION",
-          ])
+        "OTHERCALL",
+        "TICKET",
+        "SERVICE_REQUEST",
+        "NEW_CONNECTION",
+        "SHIFT_LOCATION",
+      ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
           .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .orderBy("CREATED_AT", descending: true)
           .get();
+
+      QuerySnapshot snapshot2 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: ["Replacement"])
+          .where("ADDED_BY", isEqualTo: "Salesman")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
+          .get();
+
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
-      if (snapshot.docs.isNotEmpty) {
-        for (var doc in snapshot.docs) {
-          try {
-            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-            CustomerCareTaskClass customerCareTask =
-                CustomerCareTaskClass.fromJson(data);
-            pendingCustomerCareList.add(customerCareTask);
-          } catch (docError) {
-            print("Error processing document: $docError");
-          }
+      List<QueryDocumentSnapshot> allDocs = [
+        ...snapshot1.docs,
+        ...snapshot2.docs
+      ];
+
+      for (var doc in allDocs) {
+        try {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          CustomerCareTaskClass customerCareTask = CustomerCareTaskClass.fromJson(data);
+          pendingCustomerCareList.add(customerCareTask);
+        } catch (docError) {
+          print("Error processing document ${doc.id}: $docError");
+          continue;
         }
-        filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
-        print("Final List Length: ${filteredPendingCustomerCareList.length}");
-      } else {
-        print("No documents found matching the criteria");
       }
+
+      filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
+      print("Total fetched: ${filteredPendingCustomerCareList.length}");
+
     } catch (e) {
-      print("Error fetching data from customer care: $e");
-    } finally {
-      pendingPhoneOrdersLoading = false;
-      notifyListeners();
+      print("Error fetching tasks: $e");
     }
+
+    pendingPhoneOrdersLoading = false;
+    notifyListeners();
   }
+
   Future fetchCustomerTaskAssigned(String staffId) async {
     pendingPhoneOrdersLoading = true;
     notifyListeners();

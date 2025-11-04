@@ -700,6 +700,7 @@ void showRegisterComplaintDialog(BuildContext context,String customerId,String c
                       const Text_Widget(text: 'Select Replacement Product', fontSize: 11),
                       sizedBoxHT10,
 
+                      // DYNAMIC LIST FROM customerData.products
                       ...customerData.products.entries.map((entry) {
                         final product = entry.value as ProductsModel;
                         final isSelected = selectedBottleType == product.productName;
@@ -747,6 +748,7 @@ void showRegisterComplaintDialog(BuildContext context,String customerId,String c
                         );
                       }).toList(),
 
+                      // If no products, show message
                       if (customerData.products.isEmpty)
                         const Padding(
                           padding: EdgeInsets.only(top: 10),
@@ -767,6 +769,7 @@ void showRegisterComplaintDialog(BuildContext context,String customerId,String c
                         onTap: (){
                           setState(() {
                             selectedBottleType = 'Water Quality';
+                            // Clear water quality issues when toggling off
                             if (selectedBottleType != 'Water Quality') {
                               selectedWaterQualityIssues.clear();
                             }
@@ -815,6 +818,7 @@ void showRegisterComplaintDialog(BuildContext context,String customerId,String c
                         onTap: () {
                           setState(() {
                             selectedBottleType = 'Bottle Quality';
+                            // Clear water quality issues when toggling off
                             if (selectedBottleType != 'Bottle Quality') {
                               selectedBottleQualityIssues.clear();
                             }

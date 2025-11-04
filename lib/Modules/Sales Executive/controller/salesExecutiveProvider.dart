@@ -1031,9 +1031,9 @@ fetchCustomerCategory(){
     'Cheque',
   ];
   List<String> paymentTermsList = [
-    '6 month',
-    '7 month',
-    '8 month',
+    '30 days',
+    '60 days',
+    '90 days',
   ];
 
   /// add enquiry
@@ -1171,6 +1171,7 @@ if(addedType=="Continue"){
     }else{
       enquiryMap["WHATSAPP_NUMBER"]=enquiryCustomerWhatsappCt.text;
     }
+    enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;
     enquiryMap["REGION"]=region;
     enquiryMap["REGION_ID"]=regionId;
     enquiryMap["ROUTE_NUMBER"]=route;
@@ -1476,7 +1477,8 @@ if(fromWhere == "NEW"){
 
 
   addEnquiryForExistingCustomer(BuildContext context,String route,String region,String regionId,String userName,String userId,
-      String userPhone,String docId,String addedType,String fromWhere,) async {
+      String userPhone,String docId,String addedType,String fromWhere,)
+  async {
     HashMap<String, Object> customerMap = HashMap();
 
     DateTime now = DateTime.now();
@@ -2281,6 +2283,9 @@ if(fromWhere == "NEW"){
         "TOTAL_COUNT":facilityQuantity+depositQuantity,
         "DEPOSIT_PRICE":fiveGallonBottlePrice,
         "FACILITY_PRICE":waterPrice,
+        "PRODUCT_ID": fiveGallonList.isNotEmpty
+            ? fiveGallonList.first.productId
+            : '',
       };
 
       for (var petBottle in petBottleList.where((product) => product.isSelected).toSet().toList()) {
@@ -2357,6 +2362,7 @@ if(fromWhere == "NEW"){
     notifyListeners();
   }
   addExistingCustomerProducts(String key,String customerId,BuildContext context) async {
+    print("cliked........");
     HashMap<String, Object> enquiryMap = HashMap();
      Map<String, dynamic> productsMap = {};
     String newCode = key.replaceFirst("EN", "");
@@ -2377,6 +2383,9 @@ if(fromWhere == "NEW"){
         "TOTAL_COUNT": deposit + facility,
         "DEPOSIT_PRICE":20,
         "FACILITY_PRICE":6.5,
+        "PRODUCT_ID": fiveGallonList.isNotEmpty
+            ? fiveGallonList.first.productId
+            : '',
       };
       for (var accessories in existingAccessoriesList.where((product) =>
       product.productSaleQuantity.text.isNotEmpty||product.productSaleQuantity.text!="0").toSet().toList()) {
@@ -4386,6 +4395,20 @@ homeListLoaderOn(){
     }
     return null;
   }
+
+
+
+  // Add to lib/Modules/Sales Executive/controller/salesExecutiveProvider.dart
+
+  String _customerVatType = 'INCLUDING'; // Default value
+
+  String get customerVatType => _customerVatType;
+
+  void updateCustomerVatType(String type) {
+    _customerVatType = type;
+    notifyListeners();
+  }
+
   Future<CustomerDetailsModel?> getCustomerDetailsFromEnquiries(String enquiryId) async {
     debugPrint('Customer enquiryid $enquiryId');
     try {
