@@ -317,6 +317,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString('regionId');
     print("Searching for staffId: $staffId");
+    print("Searching for regionId: $regionId");
 
     try {
       DateTime day = DateTime.now();

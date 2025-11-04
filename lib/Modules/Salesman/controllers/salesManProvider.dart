@@ -8900,12 +8900,14 @@ bool servicePickUpLoader=false;
       "ADDED_BY": userId,
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
     };
-    Map<String, dynamic> complaintDataSales = {
+    Map<String, dynamic> complaintDataSalesMan = {
       "COMPLAINT_ID": complaintIdSale,
       "ADDED_BY_ID": userIdSalesMn,
       "ADDED_BY": jobRole,
       "REGION_ID": regionId,
-      "CALL_TYPE": selectedComplaints,
+      "CALL_TYPE":  selectedComplaints.isNotEmpty
+    ? selectedComplaints.first
+        : '',
       "BOTTLE_TYPE": bottleType,
       "BOTTLE_COUNT": bottleCount,
       "COMPLAINT_DETAILS": complaintDetails,
@@ -9007,7 +9009,7 @@ bool servicePickUpLoader=false;
     db
         .collection("CUSTOMER_CARE_LOGS")
         .doc(complaintIdSale)
-        .set(complaintDataSales, SetOptions(merge: true));
+        .set(complaintDataSalesMan, SetOptions(merge: true));
 
     // getCustomerComplaints();
     notifyListeners();
