@@ -974,6 +974,7 @@ class CashierHomeScreen extends StatelessWidget {
                             }
                             return InkWell(
                               onTap: () async {
+                                print(index.toString()+' INDEXXX ');
                                 DateTime day = cashierPro.selectedCashierDateTime;
                                 DateTime startDate = DateTime(day.year, day.month, day.day);
                                 DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
@@ -996,6 +997,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext(SalesByCardForCashier(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index == 4) {
+                                  print("jnfkjrnenferf");
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CREDIT');
                                   callNext(CorporateCustomersForCashier(fromWhere: 'CASHIER'), context);
                                 }
@@ -1005,17 +1007,21 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext(SalesByCreditCutomersForCashier(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index == 7) {
+                                  print("DKEMKLMLRF");
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'LOST');
                                   callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index  == 6) {
+                                  print("DEMKFLMRFLRF");
                                   cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
                                   callNext( CouponSaleForCashier(fromWhere: 'CASHIER',), context);
                                 } else if  (index  == 8) {
+                                  print("FLKMKLREMLF ");
                                   await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Shortage');
                                   callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Shortage'), context);
                                 }
                                 else if (index == 9) {
+                                  print("N KFKJERFNERFN  ");
                                   await cashierPro.fetchDepositReturns(cashierPro.searchStaffId,'');
                                   callNext(DepositReturn(fromWhere: 'CASHIER'), context);
                                 }

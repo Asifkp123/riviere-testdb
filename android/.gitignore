@@ -1,15 +1,10 @@
-# Gradle & Android build files
+# Gradle build folders and wrapper
 .gradle/
 build/
 **/build/
 gradle.properties
 gradle-wrapper.properties
 gradle-wrapper.jar
-settings.gradle
-build.gradle
-android/build.gradle
-android/app/build.gradle
-android/settings.gradle
 
 # Flutter-specific
 .flutter-plugins
