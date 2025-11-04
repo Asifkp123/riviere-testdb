@@ -542,7 +542,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                 "Tax Invoice",
                                                 style:
                                                 GoogleFonts.inter(
-                                                  fontSize: 10,
+                                                  fontSize: 14,
                                                   color: Colors.black,
                                                   fontWeight:
                                                   FontWeight.w800,
@@ -550,10 +550,10 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                               ),
                                               sizedBoxHT3,
                                               Text(
-                                                "TRN: 100264623800003",
+                                                "TRN: ${customerData.route}_$docId",
                                                 style:
                                                 GoogleFonts.inter(
-                                                  fontSize: 9,
+                                                  fontSize: 11,
                                                   color: Colors.black,
                                                   fontWeight:
                                                   FontWeight.w500,
@@ -1131,7 +1131,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                     ),
                                                                     DataCell(
                                                                       Text(
-                                                                        item['name'] + "(" + item['saleType'] + ")",
+                                                                        item['name'],
                                                                         textAlign: TextAlign.start,
                                                                         style: GoogleFonts.inter(
                                                                           fontSize: 6.5,
@@ -1455,7 +1455,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                           ),
                                           sizedBoxHT3,
                                           Text(
-                                            "TRN: 100264623800003",
+                                            "TRN: ${customerData.route}_$docId",
                                             style: GoogleFonts.inter(
                                               fontSize: 11,
                                               color: Colors.black,
