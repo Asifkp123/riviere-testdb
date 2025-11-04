@@ -314,7 +314,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   Future fetchCustomerTask(String staffId) async {
     pendingPhoneOrdersLoading = true;
     notifyListeners();
-
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
     print("Searching for staffId: $staffId");
 
     try {
@@ -341,9 +342,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
-        "OTHERCALL",
+        "Replacement",
       ])
-          .where("ADDED_BY", isEqualTo: staffId)
+          .where("ADDED_BY", isEqualTo: "Salesman")
+          .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
           .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
