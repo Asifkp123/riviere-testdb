@@ -356,49 +356,57 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
   }
 
   Widget _buildMainTableSection(BuildContext context) {
-    var height=MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     return Column(
       children: [
         _buildTableHeader(),
-        fromWhere=="FINANCE"||fromWhere=="BM"?
-        Expanded(
+        fromWhere == "FINANCE" || fromWhere == "BM"
+            ? Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
-              builder: (context34,cashierPro,child) {
-                return  cashierPro.customersCreditList.isNotEmpty? ListView.separated(
-                  itemCount: cashierPro.customersCreditList.length,
-                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
-                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersCreditList[index],index),
-                ):Container(
-                  height: height/2,
-                  alignment:Alignment.center,
-                  child:  Text_Widget(
-                    text: "No Data found",
-                    fontSize: font14,
-                    fontweight: wt500,
-                    color: Colors.black,
-                  ),
-                );
-              }
+            builder: (context34, financePro, child) {
+              return financePro.customersCreditList.isNotEmpty
+                  ? ListView.separated(
+                itemCount: financePro.customersCreditList.length,
+                separatorBuilder: (_, __) =>
+                const Divider(color: greyDADA, height: 1),
+                itemBuilder: (context, index) => _buildPaymentRow(
+                    financePro.customersCreditList[index], index),
+              )
+                  : Container(
+                height: height / 2,
+                alignment: Alignment.center,
+                child: Text_Widget(
+                  text: "No Data found",
+                  fontSize: font14,
+                  fontweight: wt500,
+                  color: Colors.black,
+                ),
+              );
+            },
           ),
-        ):
-        Expanded(
+        )
+            : Expanded(
           child: Consumer<CashierProvider>(
-              builder: (context34,cashierPro,child) {
-                return  cashierPro.customersCreditList.isNotEmpty? ListView.separated(
-                  itemCount: cashierPro.customersCreditList.length,
-                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
-                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersCreditList[index],index),
-                ):Container(
-                  height: height/2,
-                  alignment:Alignment.center,
-                  child:  Text_Widget(
-                    text: "No Data found",
-                    fontSize: font14,
-                    fontweight: wt500,
-                    color: Colors.black,
-                  ),
-                );
-              }
+            builder: (context34, cashierPro, child) {
+              return cashierPro.customersCreditList.isNotEmpty
+                  ? ListView.separated(
+                itemCount: cashierPro.customersCreditList.length,
+                separatorBuilder: (_, __) =>
+                const Divider(color: greyDADA, height: 1),
+                itemBuilder: (context, index) => _buildPaymentRow(
+                    cashierPro.customersCreditList[index], index),
+              )
+                  : Container(
+                height: height / 2,
+                alignment: Alignment.center,
+                child: Text_Widget(
+                  text: "No Data found",
+                  fontSize: font14,
+                  fontweight: wt500,
+                  color: Colors.black,
+                ),
+              );
+            },
           ),
         ),
       ],
@@ -406,22 +414,44 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    const headers = ['SL No.','Customer Name', 'Mobile number', 'Customer Id',"Amount","Time"];
+    const headers = [
+      'SL No.',
+      'Customer Name',
+      'Mobile number',
+      'Customer Id',
+      'Product',
+      'Qty',
+      'Time'
+    ];
+
+    final flexMap = {
+      'SL No.': 0.5,
+      'Customer Name': 2,
+      'Mobile number': 1.5,
+      'Customer Id': 1.2,
+      'Product': 2,
+      'Qty': 0.8,
+      'Time': 1.2,
+    };
+
     return Container(
       color: blueF3FF,
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       child: Row(
         children: headers.map((header) {
-          final isProductColumn = header == 'Customer Name';
+          final flex = flexMap[header] ?? 1;
           return Expanded(
-            flex:1,
-            child: Align(
-              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
+            flex: flex.round(),
+            child: Center(
               child: Text(
                 header,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
+                  textStyle: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: black1111,
+                  ),
                 ),
               ),
             ),
@@ -431,97 +461,91 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
     );
   }
 
-  Widget _buildPaymentRow(Map<String, dynamic> row,int index) {
+  Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
+    List<Map<String, dynamic>> productList =
+    List<Map<String, dynamic>>.from(row['products'] ?? []);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 1,
-            child: Text(
-              '${index + 1}',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
-                ),
+    // Ensure at least one line even if no products
+    if (productList.isEmpty) {
+      productList.add({
+        'productName': 'No Products',
+        'qty': 0,
+      });
+    }
+
+    return Column(
+      children: List.generate(productList.length, (i) {
+        final product = productList[i];
+
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: Colors.black12)),
+          ),
+          child: Row(
+            children: [
+              // SL No - only on first row
+              _buildCell(i == 0 ? '${index + 1}' : '', flex: 0.5, center: true),
+
+              // Customer Name - only on first row
+              _buildCell(i == 0 ? (row['customer name'] ?? '') : '',
+                  flex: 2, left: true),
+
+              // Mobile Number - only on first row
+              _buildCell(i == 0 ? (row['customer phone'] ?? '') : '',
+                  flex: 1.5, center: true),
+
+              // Customer ID - only on first row
+              _buildCell(i == 0 ? (row['customer id'] ?? '') : '',
+                  flex: 1.2, center: true),
+
+              // Product Name
+              _buildCell(product['productName'] ?? '', flex: 2, left: true),
+
+              // Qty
+              _buildCell((product['qty'] ?? 0).toString(),
+                  flex: 0.8, center: true),
+
+              // Time - only on first row
+              _buildCell(
+                  i == 0 ? outputTimeFormat.format(row['time']) : '',
+                  flex: 1.2,
+                  center: true),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+
+  /// Helper for consistent cells
+  Widget _buildCell(String text,
+      {required double flex, bool left = false, bool center = false}) {
+    return Expanded(
+      flex: flex.round(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Align(
+          alignment: left
+              ? Alignment.centerLeft
+              : (center ? Alignment.center : Alignment.centerRight),
+          child: Text(
+            text,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 3,
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Colors.black,
               ),
             ),
           ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(row['customer name'] ?? '', style:GoogleFonts.poppins(
-                textStyle:  TextStyle(
-                  fontSize: 14,
-                  fontWeight:wt500,
-                  color:  Colors.black,
-                ),
-              )),
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(row['customer phone'] ?? '', style:GoogleFonts.poppins(
-                textStyle:  TextStyle(
-                  fontSize: 14,
-                  fontWeight:wt500,
-                  color:  Colors.black,
-                ),
-              )),
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(row['customer id'] ?? '', style:GoogleFonts.poppins(
-                textStyle:  TextStyle(
-                  fontSize: 14,
-                  fontWeight:wt500,
-                  color:  Colors.black,
-                ),
-              )),
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text('${row['totalAmount'].toStringAsFixed(2)} AED',  style:GoogleFonts.poppins(
-                textStyle:  TextStyle(
-                  fontSize: 14,
-                  fontWeight:wt500,
-                  color:  Colors.black,
-                ),),
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(outputTimeFormat.format(row['time']),
-                textAlign: TextAlign.right,
-                style:GoogleFonts.poppins(
-                  textStyle:  TextStyle(
-                    fontSize: 14,
-                    fontWeight:wt500,
-                    color:  Colors.black,
-                  ),),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
+
 
 
 }
