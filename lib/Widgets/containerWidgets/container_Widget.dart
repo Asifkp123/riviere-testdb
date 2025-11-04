@@ -64,10 +64,10 @@ class Container_Widget extends StatelessWidget {
             height: 12,
           ),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            mainAxisAlignment:  title=='Sales By Coupon'?MainAxisAlignment.center:MainAxisAlignment.spaceEvenly,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
+             title=='Sales By Coupon'?SizedBox(): Column(
                 children: [
                   Text_Widget(
                     text: 'Payments',
@@ -82,7 +82,7 @@ class Container_Widget extends StatelessWidget {
                   ),
                 ],
               ),
-              Container(
+              title=='Sales By Coupon'?SizedBox():    Container(
                 margin: const EdgeInsets.only(top: 10, bottom: 10),
                 width: 1,
                 height: 25,

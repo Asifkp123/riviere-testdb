@@ -153,7 +153,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                 builder: (context,sa,_) {
                   return  Container_Widget(
                       backgroundColor:blueE0F4,
-                      title: 'Sale By Coupon',
+                      title: 'Sales By Coupon',
                       paymentData:"${sa.amountFormat(sa.totalSalesCouponDetails.toDouble())}AED",
                       countData: sa.totalSalesCouponCountDetails.toString(),
                       textColor: blue51C2);
@@ -171,7 +171,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                     
                     if(provider.filterCouponReportList.isEmpty){
                       return Center(
-                        child: Text("No Data Found",style: GoogleFonts.poppins(
+                        child: Text("No Data Found!",style: GoogleFonts.poppins(
                             fontSize: font14,
                             color: black0000,
                         )
