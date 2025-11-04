@@ -73,6 +73,10 @@ class CustomerDetailsModel {
   final String? section;
   final int? focBottlesCount;
    bool? enableDndStatus;
+    final String? customerTaxCategory;
+
+  // final String? section;
+
 
   CustomerDetailsModel({
     required this.addedByName,
@@ -144,6 +148,7 @@ class CustomerDetailsModel {
      this.section,
      this.focBottlesCount,
      this.enableDndStatus,
+     this.customerTaxCategory,
   });
 
   factory CustomerDetailsModel.fromAgreement(ServiceAgreementModelForSalesman order) {
@@ -176,6 +181,7 @@ class CustomerDetailsModel {
       requiredBottles: 0,
       customerPrice:0,
       totalAmount: 0,
+
     );
   }
 
@@ -737,6 +743,7 @@ class CustomerDetailsModel {
       section: map["SECTION"]??"",
       focBottlesCount:map["NUMBER_OF_FOC_BOTTLES"]??0,
       enableDndStatus: (map["DND_STATUS"] ?? "") == "YES" ? true : false,
+      customerTaxCategory: map['CUSTOMER_TAX_CATEGORY'],
 
     );
 
@@ -820,10 +827,11 @@ class CustomerDetailsModel {
         : FieldValue.serverTimestamp(),
       "SECTION":section,
       "DND_STATUS": enableDndStatus! ? "YES" : "NO",
+      "CUSTOMER_TAX_CATEGORY":customerTaxCategory
+
     };
   }
 }
-
 class FollowUpHistoryModel {
   String remark;
   DateTime followUpDate;
@@ -834,7 +842,6 @@ this.remark,
 this.followUpDate,
 this.addedDate,);
 }
-
 class FiveGallonBottleModel {
   final int deposit;
   final int facility;
