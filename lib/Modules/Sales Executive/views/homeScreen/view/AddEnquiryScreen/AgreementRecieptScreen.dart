@@ -710,7 +710,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                             ),
                                                             // sizedBoxHT5,
                                                             Text(
-                                                              "TRN : ${customerData.route}_$docId",
+                                                              "TRN : ${customerData.trnNumber}",
                                                               style: GoogleFonts.inter(
                                                                 fontSize: 9,
                                                                 color: Colors.black,
