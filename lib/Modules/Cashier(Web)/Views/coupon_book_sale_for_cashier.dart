@@ -271,7 +271,7 @@ class CouponSaleForCashier extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _buildSummaryColumn('${cashierPro.totalSalesCouponCount}', 'Count'),
-                  _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
+                  _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} ', 'Payments'),
                 ],
               );
             },
@@ -297,7 +297,7 @@ class CouponSaleForCashier extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildSummaryColumn('${cashierPro.totalSalesCouponCount}', 'Count'),
-                    _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
+                    // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} ', 'Payments'),
                   ],
                 );
               }
@@ -434,15 +434,15 @@ class CouponSaleForCashier extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    const headers = [
+    final headers = [
       'SL No.',
       'Customer Name',
       'Mobile number',
       'Customer Id',
       'Product',
-      'Price',
+      fromWhere=="CASHIER"?"Coupon Count":'Price',
       'Qty',
-      'Amount',
+      fromWhere=="CASHIER"?'': 'Amount',
       'Time'
     ];
 
@@ -450,11 +450,12 @@ class CouponSaleForCashier extends StatelessWidget {
       'SL No.': 0.5,
       'Customer Name': 2.0,
       'Mobile number': 1.5,
-      'Customer Id': 1.2,
-      'Product': 2.2, // 👈 slightly more for long product names
+      'Customer Id': 2.2,
+      'Product': 2.2,
+      'Coupon Count': 0.5,
       'Price': 1.0,
       'Qty': 0.8,
-      'Amount': 1.0,
+      'Amount':fromWhere=="CASHIER"?0.0: 1.0,
       'Time': 1.2,
     };
 
@@ -547,7 +548,7 @@ class CouponSaleForCashier extends StatelessWidget {
           // Mobile number
           _buildMultiLineCell(
             iText: [row.phone],
-            flex: 1.5,
+            flex: 2.5,
             center: true,
           ),
 

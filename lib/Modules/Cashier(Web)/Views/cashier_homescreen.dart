@@ -1125,8 +1125,8 @@ class CashierHomeScreen extends StatelessWidget {
                                             ),
                                           ],
                                         ),
-                                        SizedBox(width: width / 16),
-                                        Column(
+                                        headname[index]=="Sales By Coupon"?SizedBox.shrink(): SizedBox(width: width / 16),
+                                        headname[index]=="Sales By Coupon"?SizedBox.shrink():  Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Row(

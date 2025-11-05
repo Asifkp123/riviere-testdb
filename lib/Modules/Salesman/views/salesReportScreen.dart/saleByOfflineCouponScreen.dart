@@ -44,7 +44,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
       appBar: Appbar_Widget(
         fontSize: 16,
         fontWeight: wt600,
-        title: 'Sale By Coupon',
+        title: 'Sales By Coupon',
         onBackPressed: () {
           Navigator.pop(context);
         },
@@ -230,7 +230,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                                 ),
                                 if (!item.isExpandedList)
                                   Text_Widget(
-                                    text: "${item.coupon} AED", fontSize: font12,fontweight: FontWeight.w600,),
+                                    text: "${item.couponCount} ", fontSize: font12,fontweight: FontWeight.w600,),
 
                               ],
                             ),
@@ -383,7 +383,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                                           ],
                                         ),
                                         Text_Widget(
-                                          text: "${item.coupon} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                          text: "${item.couponCount} ", fontSize: font14,fontweight: FontWeight.w600,),
                                       ],
                                     ),
                                   ),
