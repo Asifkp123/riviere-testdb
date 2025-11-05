@@ -409,7 +409,10 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           userPhone,
                           region,
                           regionId,
-                          route,taskId)
+                          route,taskId,
+                    null
+
+                  )
                       : null,
                   child: Text(
                     'Resend OTP',

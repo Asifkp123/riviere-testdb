@@ -5490,7 +5490,9 @@ int lostFacilityFiveGallon=0;
      notifyListeners();
    }
    Future<void> sendOTPForNewAgreement(BuildContext context, String phoneNumber,String fromResendOtp,String docId,String customerId,
-       String fromWhere,String userId,String userName,String userPhone,String region,String regionId,String route,String taskId) async {
+       String fromWhere,String userId,String userName,String userPhone,String region,String regionId,String route,String taskId,
+  CustomerDetailsModel? customerData
+       ) async {
      otpLoader(true);
      if (canResendOtp) {
        ScaffoldMessenger.of(context).showSnackBar(
