@@ -342,7 +342,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: ["Replacement"])
+          .where('CALL_TYPE', whereIn: ["Replacement","Service Issue","Quality","Equipment Issue","Support Agent","Other"])
           .where("ADDED_BY", isEqualTo: "Salesman")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
@@ -431,6 +431,76 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       pendingPhoneOrdersLoading = false;
       notifyListeners();
     }
+  }
+
+  Future fetchCustomerTaskCompleted(String staffId) async {
+    pendingPhoneOrdersLoading = true;
+    notifyListeners();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    print("Searching for staffId: $staffId");
+    print("Searching for regionId: $regionId");
+
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      QuerySnapshot snapshot1 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: [
+        "OTHERCALL",
+        "TICKET",
+        "SERVICE_REQUEST",
+        "NEW_CONNECTION",
+        "SHIFT_LOCATION",
+      ])
+          .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
+          .get();
+
+      QuerySnapshot snapshot2 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: ["Replacement","Service Issue","Quality","Equipment Issue","Support Agent","Other"])
+          .where("ADDED_BY", isEqualTo: "Salesman")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
+          .get();
+
+      pendingCustomerCareList.clear();
+      filteredPendingCustomerCareList.clear();
+
+      List<QueryDocumentSnapshot> allDocs = [
+        ...snapshot1.docs,
+        ...snapshot2.docs
+      ];
+
+      for (var doc in allDocs) {
+        try {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          CustomerCareTaskClass customerCareTask = CustomerCareTaskClass.fromJson(data);
+          pendingCustomerCareList.add(customerCareTask);
+        } catch (docError) {
+          print("Error processing document ${doc.id}: $docError");
+          continue;
+        }
+      }
+
+      filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
+      print("Total fetched: ${filteredPendingCustomerCareList.length}");
+
+    } catch (e) {
+      print("Error fetching tasks: $e");
+    }
+
+    pendingPhoneOrdersLoading = false;
+    notifyListeners();
   }
   bool isUpdating = false;
   Set<String> updatingTaskIds = {};
@@ -2916,6 +2986,35 @@ rejectDiscountPrice(String discountPrice,String itemId,) async {
         'REJECT_REMARK': remark,
         'REJECTED_BY_ID': userId,
         'REJECTED_STATUS': "REJECTED",
+      }, SetOptions(merge: true));
+
+      filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
+      notifyListeners();
+    } catch (e) {
+      print('Error adding reject remark: $e');
+    }
+  }
+
+  Future<void> addCompletedRemark(String docId, String remark) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('userId');
+      String? userName = prefs.getString('userName');
+      DateTime completedTime = DateTime.now();
+      await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
+        'COMPLETED_REMARK': remark,
+        'COMPLETED_BY_ID': userId,
+        'COMPLETED_BY_NAME': userName,
+        'COMPLETED_BY_DATE': completedTime,
+        'CALL_TYPE_STATUS': "COMPLETED",
+      }, SetOptions(merge: true));
+
+      await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
+        'COMPLETED_REMARK': remark,
+        'COMPLETED_BY_ID': userId,
+        'COMPLETED_BY_NAME': userName,
+        'COMPLETED_BY_DATE': completedTime,
+        'CALL_TYPE_STATUS': "COMPLETED",
       }, SetOptions(merge: true));
 
       filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);

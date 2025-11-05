@@ -55,7 +55,7 @@ class AssignedToMeScreen extends StatelessWidget {
             return Column(
               children: [
                 CustomCustomerTabBarSm(
-                  categories:  const ["Pending", "Assigned"],
+                  categories:  const ["Pending", "Assigned", "Completed"],
                   selectedCategory: selectedCategoryForAssignedToMe,
                   onCategorySelected: (category) {
                     value.setRouteForAssignedToMeCategory(category);
@@ -67,6 +67,9 @@ class AssignedToMeScreen extends StatelessWidget {
                       salesManagerProvider.fetchCustomerTask(addedById);
                     } else if (index == 1) {
                       salesManagerProvider.fetchCustomerTaskAssigned(addedById);
+
+                    }else if (index == 2) {
+                      salesManagerProvider.fetchCustomerTaskCompleted(addedById);
 
                     }
                   },
@@ -91,6 +94,15 @@ Widget pending(BuildContext context, String addedById,
     String addedRegion,
     String regionId
     ) {
+
+  final validTypes = [
+    "Replacement",
+    "Service Issue",
+    "Quality",
+    "Equipment Issue",
+    "Support Agent",
+    "Other"
+  ];
 
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
@@ -120,7 +132,7 @@ Widget pending(BuildContext context, String addedById,
               bool isThisTaskUpdating = provider.updatingTaskIds.contains(task.id);
               return InkWell(
                 onTap: () {
-                  if (task.callType == "Replacement") {
+                  if (task.callType == "Replacement"&& task.callTypeStatus !="COMPLETED") {
                     provider.weeklyAverageConsumption(task.customerId);
                     provider.setInitialCount(task.bottleCount!.toInt());
                     callNext(CustomerDetailsScreenReplacement(customerData: task), context);
@@ -485,7 +497,7 @@ Widget pending(BuildContext context, String addedById,
                       ),
                       if (task.complaintBrief != null &&
                           task.complaintBrief!.trim().isNotEmpty &&
-                          task.callType != "Replacement") ...[
+                          !validTypes.contains(task.callType)) ...[
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: Row(
@@ -697,7 +709,10 @@ Widget pending(BuildContext context, String addedById,
 
 
                       const SizedBox(height: 20),
-                      task.callTypeStatus=="REQUESTED" || task.callType =="Replacement"?
+                      task.callTypeStatus=="REQUESTED" || task.callType =="Replacement" ||
+                          task.callType =="Service Issue" || task.callType =="Quality" ||
+                          task.callType =="Equipment Issue" || task.callType =="Support Agent" ||
+                          task.callType =="Other"?
                       const SizedBox():
                       isThisTaskUpdating ?
                       const CircularProgressIndicator():
@@ -748,6 +763,35 @@ Widget pending(BuildContext context, String addedById,
                           ),
                         ),
                       ),
+                      (task.callType =="Service Issue" || task.callType =="Quality" ||
+                          task.callType =="Equipment Issue" || task.callType =="Support Agent" ||
+                          task.callType =="Other")&& task.callTypeStatus !="COMPLETED"?
+                          InkWell(
+                            onTap: (){
+                              provider.weeklyAverageConsumption(task.customerId);
+                              provider.setInitialCount(task.bottleCount!.toInt());
+                              callNext(CustomerDetailsScreenReplacement(customerData: task), context);
+                            },
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(vertical: 7),
+                              decoration: BoxDecoration(
+                                  color: clFFFFFF,
+                                  border: Border.all(color: blue008E,width: 2),
+                                  borderRadius: BorderRadius.circular(18)
+                              ),
+                              child: Center(
+                                child: Text(
+                                  "Complete",
+                                  style: GoogleFonts.poppins(
+                                    color: blue008E,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ):SizedBox(),
                     ],
                   ),
                 ),
@@ -823,6 +867,8 @@ Widget _getContentForSelectedCategoryForSalesManagerRouter(
     case "Pending":
       return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId);
     case "Assigned":
+      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId);
+      case "Completed":
       return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId);
     default:
       return const Center(child: Text("No Data Available"));
