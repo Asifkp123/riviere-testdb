@@ -23,92 +23,92 @@ class CouponSaleForCashier extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<DashboardScreenProvider>(
-      builder: (context33,dashPro,child) {
-        return LayoutBuilder(
-          builder: (context,BoxConstraints constraints) {
-            print("fromeeeeeeeeee"+fromWhere);
-            return Scaffold(
-              backgroundColor: whiteFFFF,
-              body: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  child:Column(
-                    children: [
-
-                      Row(
+        builder: (context33,dashPro,child) {
+          return LayoutBuilder(
+              builder: (context,BoxConstraints constraints) {
+                print("fromeeeeeeeeee"+fromWhere);
+                return Scaffold(
+                  backgroundColor: whiteFFFF,
+                  body: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      child:Column(
                         children: [
-                          InkWell(
-                            onTap: () {
-                              if(fromWhere=="CASHIER"){
-                                back(context);
-                              }else if(fromWhere=="HC"){
-                                back(context);
-                              }else if(fromWhere=="FINANCE"){
-                                dashPro.backSale();
-                              }else if(fromWhere=="BM"){
-                                back(context);
-                              }
-                              else{
-                                // hcDPro.backToPreviousScreen();
-                              }
 
-                            },
-                            child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                          Row(
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  if(fromWhere=="CASHIER"){
+                                    back(context);
+                                  }else if(fromWhere=="HC"){
+                                    back(context);
+                                  }else if(fromWhere=="FINANCE"){
+                                    dashPro.backSale();
+                                  }else if(fromWhere=="BM"){
+                                    back(context);
+                                  }
+                                  else{
+                                    // hcDPro.backToPreviousScreen();
+                                  }
+
+                                },
+                                child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                              ),
+                              sizedBoxWT10,
+                              Text_Widget(
+                                text: 'Sale by Coupon',
+                                fontSize: 16,
+                                fontweight: wt600,
+                                color: black1111,
+                              ),
+                            ],
                           ),
-                          sizedBoxWT10,
-                          Text_Widget(
-                            text: 'Sale by Coupon',
-                            fontSize: 16,
-                            fontweight: wt600,
-                            color: black1111,
+                          sizedBoxHT20,
+
+
+                          Expanded(
+                            child: Row(
+                              children: [
+
+                                constraints.maxWidth>1000? Expanded(
+                                  flex: 1,
+                                  child: _buildSummarySection(),
+                                ):_buildSummarySection(),
+
+                                sizedBoxWT10,
+
+                                Expanded(
+                                  flex: 4,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          offset: const Offset(0, 4),
+                                          blurRadius: 10,
+                                          spreadRadius: -2,
+                                          color: Colors.black.withOpacity(0.1),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Expanded(child: _buildMainTableSection(context))
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
-                      ),
-                      sizedBoxHT20,
-
-
-                      Expanded(
-                        child: Row(
-                          children: [
-
-                            constraints.maxWidth>1000? Expanded(
-                              flex: 1,
-                              child: _buildSummarySection(),
-                            ):_buildSummarySection(),
-
-                            sizedBoxWT10,
-
-                            Expanded(
-                              flex: 4,
-                              child: Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      offset: const Offset(0, 4),
-                                      blurRadius: 10,
-                                      spreadRadius: -2,
-                                      color: Colors.black.withOpacity(0.1),
-                                    ),
-                                  ],
-                                ),
-                                child: Column(
-                                  children: [
-                                    Expanded(child: _buildMainTableSection(context))
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  )
-              ),
-            );
-          }
-        );
-      }
+                      )
+                  ),
+                );
+              }
+          );
+        }
     );
   }
   Widget _buildSummarySection() {
@@ -271,7 +271,7 @@ class CouponSaleForCashier extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _buildSummaryColumn('${cashierPro.totalSalesCouponCount}', 'Count'),
-                  _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} ', 'Payments'),
+                  _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
                 ],
               );
             },
@@ -297,7 +297,7 @@ class CouponSaleForCashier extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildSummaryColumn('${cashierPro.totalSalesCouponCount}', 'Count'),
-                    // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} ', 'Payments'),
+                    // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
                   ],
                 );
               }
@@ -440,22 +440,22 @@ class CouponSaleForCashier extends StatelessWidget {
       'Mobile number',
       'Customer Id',
       'Product',
-      fromWhere=="CASHIER"?"Coupon Count":'Price',
-      'Qty',
-      fromWhere=="CASHIER"?'': 'Amount',
+      fromWhere=="CASHIER"?'Coupon Count':'Price',
+        'Qty',
+      fromWhere=="CASHIER"?'':'Amount',
       'Time'
     ];
 
     final flexMap = {
-      'SL No.': 0.5,
+      'SL No.': 0.8,
       'Customer Name': 2.0,
       'Mobile number': 1.5,
-      'Customer Id': 2.2,
-      'Product': 2.2,
-      'Coupon Count': 0.5,
+      'Customer Id': 1.2,
+      'Product': 1.8, // 👈 slightly more for long product names
+      'Coupon Count': 1.2,
       'Price': 1.0,
       'Qty': 0.8,
-      'Amount':fromWhere=="CASHIER"?0.0: 1.0,
+      'Amount': 1.0,
       'Time': 1.2,
     };
 
@@ -463,7 +463,7 @@ class CouponSaleForCashier extends StatelessWidget {
       color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       child: Row(
-        children: headers.map((header) {
+        children: headers.where((h) => h.isNotEmpty).map((header) {
           final flex = (flexMap[header]! * 10).round();
           final isLeftAlign = ['Customer Name', 'Product'].contains(header);
           final isRightAlign = ['Price', 'Amount'].contains(header);
@@ -476,7 +476,7 @@ class CouponSaleForCashier extends StatelessWidget {
                   : (isRightAlign ? Alignment.centerRight : Alignment.center),
               child: Text(
                 header,
-                textAlign: TextAlign.center,
+                // textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
                   textStyle: const TextStyle(
                     fontSize: 15,
@@ -534,7 +534,7 @@ class CouponSaleForCashier extends StatelessWidget {
           // SL No
           _buildMultiLineCell(
             iText: ['${index + 1}'],
-            flex: 0.5,
+            flex: 0.8,
             center: true,
           ),
 
@@ -548,7 +548,7 @@ class CouponSaleForCashier extends StatelessWidget {
           // Mobile number
           _buildMultiLineCell(
             iText: [row.phone],
-            flex: 2.5,
+            flex: 1.5,
             center: true,
           ),
 
@@ -562,12 +562,12 @@ class CouponSaleForCashier extends StatelessWidget {
           // Product (multi-line)
           _buildMultiLineCell(
             iText: productList.map<String>((p) => p['productName']?.toString() ?? '-').toList(),
-            flex: 2.2,
+            flex: 1.8,
             left: true,
           ),
 
           // Price (multi-line)
-          _buildMultiLineCell(
+          fromWhere=="CASHIER"?SizedBox.shrink(): _buildMultiLineCell(
             iText: productList
                 .map<String>((p) => '${(p['price'] ?? 0).toStringAsFixed(2)} AED')
                 .toList(),
@@ -584,9 +584,10 @@ class CouponSaleForCashier extends StatelessWidget {
 
           // Amount (only once)
           _buildMultiLineCell(
-            iText: ['${row.coupon.toStringAsFixed(2)} AED'],
-            flex: 1.0,
+            iText: [  fromWhere!="CASHIER"?'${row.coupon.toStringAsFixed(2)} AED ':'${row.couponCount} '],
+            flex: fromWhere!="CASHIER"?1.0:1.2,
             right: true,
+
           ),
 
           // Time (only once)
