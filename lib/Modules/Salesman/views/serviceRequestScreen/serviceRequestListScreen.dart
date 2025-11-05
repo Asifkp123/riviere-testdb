@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
@@ -25,8 +26,10 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Sales Executive/views/homeScreen/view/TaskScreenForSe/cancelledDeliveries_screen.dart';
 import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
+import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../models/serviceRequestSalesman.dart';
 import '../../models/ticketPendingModel.dart';
+import '../customerDetailsForReplacement/cutomerdetiailsForReplcement.dart';
 import '../serviceAgreementScreen/views/ServiceAgreementForRetrun.dart'; // Assuming this exists
 
 
@@ -147,6 +150,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExe= Provider.of<SalesExecutiveProvider>(context, listen: false);
     SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context, listen: false);
+    SalesManagerHomeScreenProvider provider= Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
     switch (category) {
       case "Pending":
         return Consumer<Servicerequestcontrollers>(
@@ -321,6 +325,13 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       addedByPhone:addedbyPhone, customerData: customerDetailsModel, taskId:myTicketModelSm.docId,), context);
                                   }
                                   break;
+
+                                case "Replacement":
+                                  provider.weeklyAverageConsumption(myTicketModelSm.customerId);
+                                  provider.setInitialCount(myTicketModelSm.bottleCount!.toInt());
+                                  callNext(SalesDetailsContainer_Widget_forReplacement(customerData: myTicketModelSm,), context);
+                                  break;
+
                                 default:
                                   salesmanPro.otherCallRemarkCt.clear();
                                   showOtherCallCompletedDialog(context,myTicketModelSm.docId);
@@ -1632,6 +1643,44 @@ class TicketCard extends StatelessWidget {
                 Expanded(
                   child: Text_Widget(
                     text: ticket.complaintBrief,
+                    fontSize: font12,
+                    color: Colors.black87,
+                    fontweight: wt400,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+
+      case "Replacement":
+        return Column(
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.find_replace,
+                  size: 30,
+                  color: Colors.red,
+                ),
+
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text_Widget(
+                    text: "Replacement",
+                    fontSize: font15,
+                    color: Colors.black87,
+                    fontweight: wt500,
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                SizedBox(width: width * .085),
+                Expanded(
+                  child: Text_Widget(
+                    text: ticket.bottleType??'',
                     fontSize: font12,
                     color: Colors.black87,
                     fontweight: wt400,
