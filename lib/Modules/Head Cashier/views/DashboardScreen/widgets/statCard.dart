@@ -495,36 +495,39 @@ class HeadCashierShortageExcess extends StatelessWidget {
       ],
     );
   }
-
   Widget _buildTableHeader() {
     final headers = ['SL No.', 'Route', 'Product', 'Qty', 'Price'];
 
     final flexMap = {
-      'SL No.': 1,
-      'Route': 4,
-      'Product': 2,
-      'Qty': 1,
-      'Price': 1,
+      'SL No.': 0.8,
+      'Route': 3.0,
+      'Product': 2.2,
+      'Qty': 0.8,
+      'Price': 1.0,
     };
 
     return Container(
       color: blueF3FF,
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: headers.map((header) {
+          final isLeftAligned = header == 'Route' || header == 'Product';
           return Expanded(
-            flex: flexMap[header]!,
-            child: Align(
-              alignment: (header == 'Product' || header == 'Route')
-                  ? Alignment.centerLeft
-                  : Alignment.center,
-              child: Text(
-                header,
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: black1111,
+            flex: (flexMap[header]! * 10).toInt(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6.0),
+              child: Align(
+                alignment: isLeftAligned ? Alignment.centerLeft : Alignment.center,
+                child: Text(
+                  header,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: black1111,
+                    ),
                   ),
                 ),
               ),
@@ -535,27 +538,51 @@ class HeadCashierShortageExcess extends StatelessWidget {
     );
   }
 
-
-
-
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
     final List products = row['products'] ?? [];
 
-    return Padding(
+    final flexMap = {
+      'SL No.': 0.8,
+      'Route': 3.0,
+      'Product': 2.2,
+      'Qty': 0.8,
+      'Price': 1.0,
+    };
+
+    return Container(
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Colors.black12, width: 0.8)),
+      ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 🔹 Route Header Row (aligned with table columns)
+          // 🔹 Route Header Row (Main Row)
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // SL No
+              // SL No.
               Expanded(
-                flex: 1,
+                flex: (flexMap['SL No.']! * 10).toInt(),
                 child: Text(
                   '${index + 1}',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black,
+                  ),
+                ),
+              ),
+
+              // Route
+              Expanded(
+                flex: (flexMap['Route']! * 10).toInt(),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    row['route'] ?? '',
+                    style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: Colors.black,
@@ -563,100 +590,89 @@ class HeadCashierShortageExcess extends StatelessWidget {
                   ),
                 ),
               ),
-              // Route
-              Expanded(
-                flex: 4,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    row['route'] ?? '',
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              // Empty placeholders for Product, Qty, Price to keep alignment
-              const Expanded(flex: 2, child: SizedBox()),
-              const Expanded(flex: 1, child: SizedBox()),
-              const Expanded(flex: 1, child: SizedBox()),
+
+              // Empty placeholders (align with Product, Qty, Price)
+              Expanded(flex: (flexMap['Product']! * 10).toInt(), child: const SizedBox()),
+              Expanded(flex: (flexMap['Qty']! * 10).toInt(), child: const SizedBox()),
+              Expanded(flex: (flexMap['Price']! * 10).toInt(), child: const SizedBox()),
             ],
           ),
 
           const SizedBox(height: 4),
 
-          // 🔹 Products list (aligned perfectly under Product/Qty/Price headers)
-          ...products.map((prod) {
-            final double price = (prod['price'] ?? 0).toDouble();
-            final double qty = (prod['qty'] ?? 0).toDouble();
-            final double total = price * qty;
+          // 🔹 Product List (top aligned neatly under columns)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: products.map<Widget>((prod) {
+              final double price = (prod['price'] ?? 0).toDouble();
+              final double qty = (prod['qty'] ?? 0).toDouble();
+              final double total = price * qty;
 
-            return Row(
-              children: [
-                // Empty columns for SL No. and Route
-                const Expanded(flex: 1, child: SizedBox()),
-                const Expanded(flex: 4, child: SizedBox()),
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Empty columns for SL No. and Route
+                    Expanded(flex: (flexMap['SL No.']! * 10).toInt(), child: const SizedBox()),
+                    Expanded(flex: (flexMap['Route']! * 10).toInt(), child: const SizedBox()),
 
-                // Product Name
-                Expanded(
-                  flex: 2,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      prod['productName'] ?? '',
-                      style: GoogleFonts.poppins(
-                        textStyle: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black87,
+                    // Product Name
+                    Expanded(
+                      flex: (flexMap['Product']! * 10).toInt(),
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 4.0),
+                        child: Text(
+                          prod['productName'] ?? '-',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black87,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),
-                  ),
-                ),
 
-                // Quantity
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    qty.toStringAsFixed(0),
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black87,
+                    // Quantity
+                    Expanded(
+                      flex: (flexMap['Qty']! * 10).toInt(),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          qty.toStringAsFixed(0),
+                          style: GoogleFonts.poppins(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w400,
+                            color: Colors.black87,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
 
-                // Amount (price × qty)
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    '${total.toStringAsFixed(2)} AED',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
+                    // Price (total = qty × price)
+                    Expanded(
+                      flex: (flexMap['Price']! * 10).toInt(),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          '${total.toStringAsFixed(2)} AED',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            );
-          }).toList(),
+              );
+            }).toList(),
+          ),
 
-
-          const SizedBox(height: 6),
-          const Divider(thickness: 0.6, color: Colors.grey),
+          const SizedBox(height: 4),
         ],
       ),
     );
