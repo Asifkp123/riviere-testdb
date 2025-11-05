@@ -500,8 +500,8 @@ class HeadCashierShortageExcess extends StatelessWidget {
 
     final flexMap = {
       'SL No.': 0.8,
-      'Route': 3.0,
-      'Product': 2.2,
+      'Route': 1.0,
+      'Product': 2.5,
       'Qty': 0.8,
       'Price': 1.0,
     };
@@ -543,8 +543,8 @@ class HeadCashierShortageExcess extends StatelessWidget {
 
     final flexMap = {
       'SL No.': 0.8,
-      'Route': 3.0,
-      'Product': 2.2,
+      'Route': 1.0,
+      'Product': 2.5,
       'Qty': 0.8,
       'Price': 1.0,
     };
