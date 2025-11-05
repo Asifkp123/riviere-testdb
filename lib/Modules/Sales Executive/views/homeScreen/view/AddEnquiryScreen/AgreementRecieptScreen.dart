@@ -503,7 +503,10 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                               //                                                         }),
                               //                                                       ),
                               ///ASIF NEW CODE
-                                  ? AspectRatio(
+                                  ?
+                              customerData.creditCustomerStatus == "PENDING"?
+
+                              AspectRatio(
                                 aspectRatio: 1 / 1.43,
                                 child: Container(
                                   width: double.infinity,
@@ -540,6 +543,907 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                             children: [
                                               Text(
                                                 "Tax Invoice",
+                                                style:
+                                                GoogleFonts.inter(
+                                                  fontSize: 14,
+                                                  color: Colors.black,
+                                                  fontWeight:
+                                                  FontWeight.w800,
+                                                ),
+                                              ),
+                                              sizedBoxHT3,
+                                              Text(
+                                                "TRN: ${customerData.route}_$docId",
+                                                style:
+                                                GoogleFonts.inter(
+                                                  fontSize: 11,
+                                                  color: Colors.black,
+                                                  fontWeight:
+                                                  FontWeight.w500,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          Column(
+                                            crossAxisAlignment:
+                                            CrossAxisAlignment.end,
+                                            children: [
+                                              Image.asset(
+                                                "assets/images/Logo.png",
+                                                scale: 4,
+                                              ),
+                                              const SizedBox(
+                                                height: 2,
+                                              ),
+                                              Text(
+                                                "Riviere-Mineral-Water",
+                                                style:
+                                                GoogleFonts.inter(
+                                                  fontSize: 8,
+                                                  color: Colors.black,
+                                                  fontWeight:
+                                                  FontWeight.w500,
+                                                ),
+                                              ),
+                                              Text(
+                                                "Desalination & Filling Factory ",
+                                                style:
+                                                GoogleFonts.inter(
+                                                  fontSize: 8,
+                                                  color: Colors.black,
+                                                  fontWeight:
+                                                  FontWeight.w400,
+                                                ),
+                                              ),
+                                              Text(
+                                                "Toll Free 800 50005",
+                                                style:
+                                                GoogleFonts.inter(
+                                                  fontSize: 8,
+                                                  color: Colors.black,
+                                                  fontWeight:
+                                                  FontWeight.w400,
+                                                ),
+                                              ),
+                                              Text(
+                                                "E-mail: info@rivierewater.com",
+                                                style:
+                                                GoogleFonts.inter(
+                                                  fontSize: 8,
+                                                  color: Colors.black,
+                                                  fontWeight:
+                                                  FontWeight.w400,
+                                                ),
+                                              )
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                      sizedBoxHT10,
+                                      Divider(
+                                        color:
+                                        grey9B9B.withOpacity(0.5),
+                                      ),
+                                      sizedBoxHT5,
+
+                                      ///bill to and invoice details row
+                                      Row(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          // Bill to container
+                                          Expanded(
+                                            flex: 3,
+                                            child: Container(
+                                              // height: height / 8,
+                                              padding: const EdgeInsets.all(10),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius: BorderRadius.circular(6),
+                                                border: Border.all(
+                                                  color: grey9B9B.withOpacity(0.3),
+                                                  width: 1,
+                                                ),
+                                              ),
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    "Bill to:",
+                                                    style: GoogleFonts.inter(
+                                                      fontSize: 9,
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                  sizedBoxHT3,
+                                                  Consumer<SalesExecutiveProvider>(
+                                                      builder: (context34, salesExPro, child) {
+                                                        return Column(
+                                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                                          children: [
+                                                            Text(
+                                                              customerData.customerName,
+                                                              style: GoogleFonts.inter(
+                                                                fontSize: 9,
+                                                                color: Colors.black,
+                                                                fontWeight: FontWeight.w500,
+                                                              ),
+                                                            ),
+                                                            Row(
+                                                              children: [
+                                                                Text(
+                                                                  "${customerData.buildingName}, ${customerData.buildingNumber}",
+                                                                  style: GoogleFonts.inter(
+                                                                    fontSize: 9,
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                            Text(
+                                                              "TEL: ${customerData.customerPhone}",
+                                                              style: GoogleFonts.inter(
+                                                                fontSize: 9,
+                                                                color: Colors.black,
+                                                                fontWeight: FontWeight.w400,
+                                                              ),
+                                                            ),
+                                                            Text(
+                                                              "${customerData.region}, ${customerData.route}",
+                                                              style: GoogleFonts.inter(
+                                                                fontSize: 9,
+                                                                color: Colors.black,
+                                                                fontWeight: FontWeight.w400,
+                                                              ),
+                                                            ),
+                                                            // sizedBoxHT3,
+
+                                                            Text(
+                                                              "${customerData.location}, ${customerData.mainRoad}",
+                                                              style: GoogleFonts.inter(
+                                                                fontSize: 9,
+                                                                color: Colors.black,
+                                                                fontWeight: FontWeight.w400,
+                                                              ),
+                                                            ),
+                                                            // sizedBoxHT5,
+                                                            Text(
+                                                              "TRN : ${customerData.route}_$docId",
+                                                              style: GoogleFonts.inter(
+                                                                fontSize: 9,
+                                                                color: Colors.black,
+                                                                fontWeight: FontWeight.w400,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        );
+                                                      }),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          // Date and Invoice Number table
+                                          Expanded(
+                                            flex: 2,
+                                            child: Consumer<SalesExecutiveProvider>(
+                                                builder: (context34, salesExPro, child) {
+                                                  return Column(
+                                                    children: [
+                                                      Container(
+                                                        decoration: BoxDecoration(
+                                                          borderRadius: BorderRadius.circular(6),
+                                                          border: Border.all(
+                                                            color: grey9B9B.withOpacity(0.3),
+                                                            width: 1,
+                                                          ),
+                                                        ),
+                                                        child: Column(
+                                                          children: [
+                                                            // Header row
+                                                            Container(
+                                                              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                                                              decoration: BoxDecoration(
+                                                                color: grey9B9B.withOpacity(0.1),
+                                                                borderRadius: const BorderRadius.only(
+                                                                  topLeft: Radius.circular(5),
+                                                                  topRight: Radius.circular(5),
+                                                                ),
+                                                              ),
+                                                              child: Row(
+                                                                children: [
+                                                                  Expanded(
+                                                                    child: Text(
+                                                                      "Date",
+                                                                      style: GoogleFonts.inter(
+                                                                        fontSize: 8,
+                                                                        color: Colors.black,
+                                                                        fontWeight: FontWeight.w600,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                  Expanded(
+                                                                    child: Text(
+                                                                      "Invoice Number",
+                                                                      textAlign: TextAlign.right,
+                                                                      style: GoogleFonts.inter(
+                                                                        fontSize: 8,
+                                                                        color: Colors.black,
+                                                                        fontWeight: FontWeight.w600,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                            // Value row
+                                                            Container(
+                                                              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                                                              child: Row(
+                                                                children: [
+                                                                  Expanded(
+                                                                    child: Text(
+                                                                      outputDateFormat.format(DateTime.now()),
+                                                                      style: GoogleFonts.inter(
+                                                                        fontSize: 8,
+                                                                        color: Colors.black,
+                                                                        fontWeight: FontWeight.w400,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                  Expanded(
+                                                                    child: Text(
+                                                                      '${customerData.route}_$docId',
+                                                                      textAlign: TextAlign.right,
+                                                                      style: GoogleFonts.inter(
+                                                                        fontSize: 8,
+                                                                        color: Colors.black,
+                                                                        fontWeight: FontWeight.w400,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 8),
+                                                      // Payment Mode and Terms table
+                                                      // Container(
+                                                      //   decoration: BoxDecoration(
+                                                      //     borderRadius: BorderRadius.circular(6),
+                                                      //     border: Border.all(
+                                                      //       color: grey9B9B.withOpacity(0.3),
+                                                      //       width: 1,
+                                                      //     ),
+                                                      //   ),
+                                                      //   child: Column(
+                                                      //     children: [
+                                                      //       // Header row
+                                                      //       Container(
+                                                      //         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                                                      //         decoration: BoxDecoration(
+                                                      //           color: grey9B9B.withOpacity(0.1),
+                                                      //           borderRadius: const BorderRadius.only(
+                                                      //             topLeft: Radius.circular(5),
+                                                      //             topRight: Radius.circular(5),
+                                                      //           ),
+                                                      //         ),
+                                                      //         child: Row(
+                                                      //           children: [
+                                                      //             Expanded(
+                                                      //               child: Text(
+                                                      //                 "P.O.Number",
+                                                      //                 style: GoogleFonts.inter(
+                                                      //                   fontSize: 8,
+                                                      //                   color: Colors.black,
+                                                      //                   fontWeight: FontWeight.w600,
+                                                      //                 ),
+                                                      //               ),
+                                                      //             ),
+                                                      //             Expanded(
+                                                      //               child: Text(
+                                                      //                 "Terms",
+                                                      //                 textAlign: TextAlign.right,
+                                                      //                 style: GoogleFonts.inter(
+                                                      //                   fontSize: 8,
+                                                      //                   color: Colors.black,
+                                                      //                   fontWeight: FontWeight.w600,
+                                                      //                 ),
+                                                      //               ),
+                                                      //             ),
+                                                      //           ],
+                                                      //         ),
+                                                      //       ),
+                                                      //       // Value row
+                                                      //       Container(
+                                                      //         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                                                      //         child: Row(
+                                                      //           children: [
+                                                      //             Expanded(
+                                                      //               child: Text(
+                                                      //                 docId,
+                                                      //                 style: GoogleFonts.inter(
+                                                      //                   fontSize: 8,
+                                                      //                   color: Colors.black,
+                                                      //                   fontWeight: FontWeight.w400,
+                                                      //                 ),
+                                                      //               ),
+                                                      //             ),
+                                                      //             Expanded(
+                                                      //               child: Text(
+                                                      //                 salesExPro.salesPaymentType.join(", ").toUpperCase(),
+                                                      //                 textAlign: TextAlign.right,
+                                                      //                 style: GoogleFonts.inter(
+                                                      //                   fontSize: 8,
+                                                      //                   color: Colors.black,
+                                                      //                   fontWeight: FontWeight.w400,
+                                                      //                 ),
+                                                      //               ),
+                                                      //             ),
+                                                      //           ],
+                                                      //         ),
+                                                      //       ),
+                                                      //     ],
+                                                      //   ),
+                                                      // ),
+                                                    ],
+                                                  );
+                                                }),
+                                          ),
+                                        ],
+                                      ),
+
+                                      sizedBoxHT10,
+                                      Container(
+                                        padding:
+                                        const EdgeInsets.all(1),
+                                        decoration: BoxDecoration(
+                                            borderRadius:
+                                            BorderRadius.circular(
+                                                5),
+                                            border: Border.all(
+                                                color: grey.shade300)),
+                                        child: Consumer<
+                                            SalesExecutiveProvider>(
+                                            builder: (context34,
+                                                salesmanPro, child) {
+                                              return Column(
+                                                children: [
+                                                  SizedBox(
+                                                    width: double.infinity,
+                                                    child: Consumer<SalesExecutiveProvider>(
+                                                        builder: (context55,
+                                                            salesManPro,
+                                                            child) {
+                                                          return DataTable(
+                                                            columnSpacing: 6,
+                                                            horizontalMargin: 3,
+                                                            dataRowMinHeight: 7,
+                                                            dataRowMaxHeight:
+                                                            18,
+                                                            headingRowColor:
+                                                            MaterialStateColor
+                                                                .resolveWith(
+                                                                  (states) =>
+                                                              whiteFFFF,
+                                                            ),
+                                                            dividerThickness:
+                                                            1.01,
+                                                            showBottomBorder:
+                                                            true,
+                                                            headingRowHeight:
+                                                            20,
+                                                            columns: <DataColumn>[
+                                                              DataColumn(
+                                                                label: Text(
+                                                                  "Sl No",
+                                                                  textAlign:
+                                                                  TextAlign
+                                                                      .center,
+                                                                  style:
+                                                                  GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 7,
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              DataColumn(
+                                                                label: Text(
+                                                                  "Description",
+                                                                  textAlign:
+                                                                  TextAlign
+                                                                      .center,
+                                                                  style:
+                                                                  GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 7,
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              DataColumn(
+                                                                label: Text(
+                                                                  "Quantity",
+                                                                  textAlign:
+                                                                  TextAlign
+                                                                      .center,
+                                                                  style:
+                                                                  GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 7,
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                  ),
+                                                                  maxLines: 1,
+                                                                ),
+                                                              ),
+                                                              DataColumn(
+                                                                label: Text(
+                                                                  "Unit Price",
+                                                                  textAlign:
+                                                                  TextAlign
+                                                                      .center,
+                                                                  style:
+                                                                  GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 7,
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                  ),
+                                                                  maxLines: 1,
+                                                                ),
+                                                              ),
+                                                              DataColumn(
+                                                                label: Text(
+                                                                  "Gross Amt.",
+                                                                  textAlign:
+                                                                  TextAlign
+                                                                      .center,
+                                                                  style:
+                                                                  GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 7,
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                  ),
+                                                                  maxLines: 1,
+                                                                ),
+                                                              ),
+                                                              DataColumn(
+                                                                label: Text(
+                                                                  "VAT",
+                                                                  textAlign:
+                                                                  TextAlign
+                                                                      .center,
+                                                                  style:
+                                                                  GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 7,
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              DataColumn(
+                                                                label: Text(
+                                                                  "VAT Amt.",
+                                                                  textAlign:
+                                                                  TextAlign
+                                                                      .center,
+                                                                  style:
+                                                                  GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 7,
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                  ),
+                                                                  maxLines: 1,
+                                                                ),
+                                                              ),
+                                                              DataColumn(
+                                                                label: Text(
+                                                                  "Net Amount",
+                                                                  textAlign:
+                                                                  TextAlign
+                                                                      .center,
+                                                                  style:
+                                                                  GoogleFonts
+                                                                      .inter(
+                                                                    fontSize: 7,
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                  ),
+                                                                  maxLines: 1,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                            rows: [
+                                                              ...items.asMap().entries.map((entry) {
+                                                                int index = entry.key;
+                                                                var item = entry.value;
+                                                                double quantity = (item['quantity'] is num)
+                                                                    ? item['quantity'].toDouble()
+                                                                    : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                                double rate = (item['rate'] is num)
+                                                                    ? item['rate'].toDouble()
+                                                                    : double.tryParse(item['rate'].toString()) ?? 0;
+
+                                                                // Calculate unitPrice based on tax category
+                                                                double unitPrice;
+                                                                if (customerData.customerTaxCategory == "INCLUDING") {
+                                                                  print(rate);
+                                                                  print("raterate111");
+                                                                  // Rate includes VAT, extract base price
+                                                                  unitPrice = rate / 1.05;
+                                                                } else {
+
+                                                                  print("raterate");
+                                                                  print(customerData.customerTaxCategory);
+
+                                                                  // Rate is base price (EXCLUDING)
+                                                                  unitPrice = rate;
+                                                                }
+
+                                                                double grossAmount = quantity * unitPrice;
+                                                                double vatPercentage = 5.0;
+                                                                double vatAmount = grossAmount * (vatPercentage / 100);
+                                                                double netAmount = grossAmount + vatAmount;
+
+                                                                return DataRow(
+                                                                  cells: [
+                                                                    DataCell(
+                                                                      Text(
+                                                                        '${index + 1}',
+                                                                        textAlign: TextAlign.center,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w500,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    DataCell(
+                                                                      Text(
+                                                                        item['name'],
+                                                                        textAlign: TextAlign.start,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w500,
+                                                                        ),
+                                                                        maxLines: 2,
+                                                                        overflow: TextOverflow.ellipsis,
+                                                                      ),
+                                                                    ),
+                                                                    DataCell(
+                                                                      Text(
+                                                                        '${quantity.toStringAsFixed(0)}',
+                                                                        textAlign: TextAlign.center,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w500,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    DataCell(
+                                                                      Text(
+                                                                        unitPrice.toStringAsFixed(2),
+                                                                        textAlign: TextAlign.center,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w500,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    DataCell(
+                                                                      Text(
+                                                                        grossAmount.toStringAsFixed(2),
+                                                                        textAlign: TextAlign.center,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w500,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    DataCell(
+                                                                      Text(
+                                                                        '${vatPercentage.toStringAsFixed(0)}%',
+                                                                        textAlign: TextAlign.center,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w500,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    DataCell(
+                                                                      Text(
+                                                                        vatAmount.toStringAsFixed(2),
+                                                                        textAlign: TextAlign.center,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w500,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    DataCell(
+                                                                      Text(
+                                                                        netAmount.toStringAsFixed(2),
+                                                                        textAlign: TextAlign.center,
+                                                                        style: GoogleFonts.inter(
+                                                                          fontSize: 6.5,
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w800,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                );
+                                                              }).toList(),
+                                                              // Subtotal Row
+                                                              DataRow(
+                                                                cells: [
+                                                                  DataCell(Text('')),
+                                                                  DataCell(
+                                                                    Text(
+                                                                      'Subtotal',
+                                                                      textAlign: TextAlign.end,
+                                                                      style: GoogleFonts.inter(
+                                                                        fontSize: 7,
+                                                                        color: Colors.black,
+                                                                        fontWeight: FontWeight.w600,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                  DataCell(Text('')),
+                                                                  DataCell(Text('')),
+                                                                  DataCell(
+                                                                    Text(
+                                                                      items.fold<double>(0.0, (sum, item) {
+                                                                        double quantity = (item['quantity'] is num)
+                                                                            ? item['quantity'].toDouble()
+                                                                            : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                                        double rate = (item['rate'] is num)
+                                                                            ? item['rate'].toDouble()
+                                                                            : double.tryParse(item['rate'].toString()) ?? 0;
+
+                                                                        // Calculate unitPrice based on tax category
+                                                                        double unitPrice;
+                                                                        if (customerData.customerTaxCategory == "INCLUDING") {
+                                                                          unitPrice = rate / 1.05;
+                                                                        } else {
+                                                                          unitPrice = rate;
+                                                                        }
+
+                                                                        return sum + (quantity * unitPrice);
+                                                                      }).toStringAsFixed(2),
+                                                                      textAlign: TextAlign.center,
+                                                                      style: GoogleFonts.inter(
+                                                                        fontSize: 6.5,
+                                                                        color: Colors.black,
+                                                                        fontWeight: FontWeight.w600,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                  DataCell(Text('')),
+                                                                  DataCell(
+                                                                    Text(
+                                                                      items.fold<double>(0.0, (sum, item) {
+                                                                        double quantity = (item['quantity'] is num)
+                                                                            ? item['quantity'].toDouble()
+                                                                            : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                                        double rate = (item['rate'] is num)
+                                                                            ? item['rate'].toDouble()
+                                                                            : double.tryParse(item['rate'].toString()) ?? 0;
+
+                                                                        // Calculate unitPrice based on tax category
+                                                                        double unitPrice;
+                                                                        if (customerData.customerTaxCategory == "INCLUDING") {
+                                                                          unitPrice = rate / 1.05;
+                                                                        } else {
+                                                                          unitPrice = rate;
+                                                                        }
+
+                                                                        double grossAmount = quantity * unitPrice;
+                                                                        return sum + (grossAmount * 0.05);
+                                                                      }).toStringAsFixed(2),
+                                                                      textAlign: TextAlign.center,
+                                                                      style: GoogleFonts.inter(
+                                                                        fontSize: 6.5,
+                                                                        color: Colors.black,
+                                                                        fontWeight: FontWeight.w600,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                  DataCell(
+                                                                    Text(
+                                                                      items.fold<double>(0.0, (sum, item) {
+                                                                        double quantity = (item['quantity'] is num)
+                                                                            ? item['quantity'].toDouble()
+                                                                            : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                                        double rate = (item['rate'] is num)
+                                                                            ? item['rate'].toDouble()
+                                                                            : double.tryParse(item['rate'].toString()) ?? 0;
+
+                                                                        // Calculate unitPrice based on tax category
+                                                                        double unitPrice;
+                                                                        if (customerData.customerTaxCategory == "INCLUDING") {
+                                                                          unitPrice = rate / 1.05;
+                                                                        } else {
+                                                                          unitPrice = rate;
+                                                                        }
+
+                                                                        double grossAmount = quantity * unitPrice;
+                                                                        double vatAmount = grossAmount * 0.05;
+                                                                        return sum + (grossAmount + vatAmount);
+                                                                      }).toStringAsFixed(2),
+                                                                      textAlign: TextAlign.center,
+                                                                      style: GoogleFonts.inter(
+                                                                        fontSize: 6.5,
+                                                                        color: Colors.black,
+                                                                        fontWeight: FontWeight.w800,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ],
+                                                          );
+                                                        }),
+                                                  ),
+                                                  sizedBoxHT10,
+                                                  Padding(
+                                                    padding:
+                                                    const EdgeInsets
+                                                        .only(right: 8),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .end,
+                                                      children: [
+                                                        RichText(
+                                                          text: TextSpan(
+                                                            children: [
+                                                              TextSpan(
+                                                                text:
+                                                                "Total Amount",
+                                                                style: GoogleFonts
+                                                                    .inter(
+                                                                  fontSize:
+                                                                  9,
+                                                                  color: Colors
+                                                                      .black,
+                                                                  fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
+                                                                ),
+                                                              ),
+                                                              TextSpan(
+                                                                text:
+                                                                ": ",
+                                                                style: GoogleFonts
+                                                                    .inter(
+                                                                  fontSize:
+                                                                  9,
+                                                                  color: Colors
+                                                                      .black,
+                                                                  fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
+                                                                ),
+                                                              ),
+                                                              TextSpan(
+                                                                text:
+                                                                "${totalAmount.toStringAsFixed(2)} AED",
+                                                                style: GoogleFonts
+                                                                    .inter(
+                                                                  fontSize:
+                                                                  9,
+                                                                  color: Colors
+                                                                      .black,
+                                                                  fontWeight:
+                                                                  FontWeight
+                                                                      .w800,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        )
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  sizedBoxHT5,
+                                                ],
+                                              );
+                                            }),
+                                      ),
+                                      const Spacer(),
+                                      Center(
+                                        child: Text(
+                                          "Thank you",
+                                          style: GoogleFonts.inter(
+                                            fontSize: 7,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ):
+
+                              AspectRatio(
+                                aspectRatio: 1 / 1.43,
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 20),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
+                                    // Background color of the container
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Color(0x1A000000),
+                                        // Matches #0000001A
+                                        offset: Offset(0, 0),
+                                        // No horizontal or vertical offset
+                                        blurRadius: 6,
+                                        // Creates a 6px blur
+                                        spreadRadius: 0, // No spread
+                                      ),
+                                    ],
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                        mainAxisAlignment:
+                                        MainAxisAlignment
+                                            .spaceBetween,
+                                        children: [
+                                          Column(
+                                            crossAxisAlignment:
+                                            CrossAxisAlignment
+                                                .start,
+                                            children: [
+                                              Text(
+                                                "Delivery Note",
                                                 style:
                                                 GoogleFonts.inter(
                                                   fontSize: 14,
