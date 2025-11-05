@@ -158,6 +158,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                       provider.setProcessing(true); // Set the flag to true
                                       try {
                                         provider.clearAddEnquiryControllers();
+                                        provider.setCustomerWaterPrice(customerData.customerPrice);
                                         await provider.fetchLocation(provider.selectedRoute,region);
                                         await provider.fetchSuppliers();
                                         final prefs = await SharedPreferences.getInstance();
@@ -1132,6 +1133,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                   onPressed: () {
                     // if(!provider.isNotFollowUp){
                       provider.clearAddEnquiryControllers();
+                      provider.setCustomerWaterPrice(customerData.customerPrice);
                       provider.continueEnquiryOff();
                       provider.updateIndex(customerData.classification);
                       for(var element in salesManPro.couponsDataList){
@@ -1140,7 +1142,9 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                       provider.fetchPetBottlesAndAccessories(region);
                       // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
                       ///ASIF COMMENTED FOR WEB
-                      callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',
+                      callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone,
+                        region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive',
+                        customerId: customerData.customerId, fromAddedEnquiry: '',
                         customerCategory: customerData.classification, customerData: customerData, taskId: taskId,), context);
 
                     // }
