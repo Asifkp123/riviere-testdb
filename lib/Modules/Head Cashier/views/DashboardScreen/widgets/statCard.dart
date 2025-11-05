@@ -500,10 +500,10 @@ class HeadCashierShortageExcess extends StatelessWidget {
 
     final flexMap = {
       'SL No.': 0.8,
-      'Route': 1.0,
-      'Product': 2.5,
+      'Route': 1.2,   // Compact width for short numeric route IDs
+      'Product': 3.5, // More room for long product names
       'Qty': 0.8,
-      'Price': 1.0,
+      'Price': 1.2,
     };
 
     return Container(
@@ -543,10 +543,10 @@ class HeadCashierShortageExcess extends StatelessWidget {
 
     final flexMap = {
       'SL No.': 0.8,
-      'Route': 1.0,
-      'Product': 2.5,
+      'Route': 1.2,
+      'Product': 3.5,
       'Qty': 0.8,
-      'Price': 1.0,
+      'Price': 1.2,
     };
 
     return Container(
@@ -557,7 +557,7 @@ class HeadCashierShortageExcess extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 🔹 Route Header Row (Main Row)
+          /// 🔹 Route Header Row (Main Row)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -579,7 +579,7 @@ class HeadCashierShortageExcess extends StatelessWidget {
               Expanded(
                 flex: (flexMap['Route']! * 10).toInt(),
                 child: Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: Alignment.center,
                   child: Text(
                     row['route'] ?? '',
                     style: GoogleFonts.poppins(
@@ -591,7 +591,7 @@ class HeadCashierShortageExcess extends StatelessWidget {
                 ),
               ),
 
-              // Empty placeholders (align with Product, Qty, Price)
+              // Empty placeholders (align columns)
               Expanded(flex: (flexMap['Product']! * 10).toInt(), child: const SizedBox()),
               Expanded(flex: (flexMap['Qty']! * 10).toInt(), child: const SizedBox()),
               Expanded(flex: (flexMap['Price']! * 10).toInt(), child: const SizedBox()),
@@ -600,28 +600,25 @@ class HeadCashierShortageExcess extends StatelessWidget {
 
           const SizedBox(height: 4),
 
-          // 🔹 Product List (top aligned neatly under columns)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: products.map<Widget>((prod) {
-              final double price = (prod['price'] ?? 0).toDouble();
-              final double qty = (prod['qty'] ?? 0).toDouble();
-              final double total = price * qty;
+          /// 🔹 Product Rows (Top-aligned neatly)
+          Padding(
+            padding: const EdgeInsets.only(left: 0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Empty space for SL No. and Route columns
+                Expanded(flex: (flexMap['SL No.']! * 10).toInt(), child: const SizedBox()),
+                Expanded(flex: (flexMap['Route']! * 10).toInt(), child: const SizedBox()),
 
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Empty columns for SL No. and Route
-                    Expanded(flex: (flexMap['SL No.']! * 10).toInt(), child: const SizedBox()),
-                    Expanded(flex: (flexMap['Route']! * 10).toInt(), child: const SizedBox()),
-
-                    // Product Name
-                    Expanded(
-                      flex: (flexMap['Product']! * 10).toInt(),
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 4.0),
+                // Product Column (stacked texts aligned at top)
+                Expanded(
+                  flex: (flexMap['Product']! * 10).toInt(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.start, // 👈 aligns to top
+                    children: products.map<Widget>((prod) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 2.0),
                         child: Text(
                           prod['productName'] ?? '-',
                           style: GoogleFonts.poppins(
@@ -632,14 +629,21 @@ class HeadCashierShortageExcess extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ),
+                      );
+                    }).toList(),
+                  ),
+                ),
 
-                    // Quantity
-                    Expanded(
-                      flex: (flexMap['Qty']! * 10).toInt(),
-                      child: Align(
-                        alignment: Alignment.center,
+                // Qty Column (stacked numbers, top aligned)
+                Expanded(
+                  flex: (flexMap['Qty']! * 10).toInt(),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: products.map<Widget>((prod) {
+                      final double qty = (prod['qty'] ?? 0).toDouble();
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 2.0),
                         child: Text(
                           qty.toStringAsFixed(0),
                           style: GoogleFonts.poppins(
@@ -648,14 +652,23 @@ class HeadCashierShortageExcess extends StatelessWidget {
                             color: Colors.black87,
                           ),
                         ),
-                      ),
-                    ),
+                      );
+                    }).toList(),
+                  ),
+                ),
 
-                    // Price (total = qty × price)
-                    Expanded(
-                      flex: (flexMap['Price']! * 10).toInt(),
-                      child: Align(
-                        alignment: Alignment.center,
+                // Price Column (top aligned)
+                Expanded(
+                  flex: (flexMap['Price']! * 10).toInt(),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: products.map<Widget>((prod) {
+                      final double price = (prod['price'] ?? 0).toDouble();
+                      final double qty = (prod['qty'] ?? 0).toDouble();
+                      final double total = price * qty;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 2.0),
                         child: Text(
                           '${total.toStringAsFixed(2)} AED',
                           style: GoogleFonts.poppins(
@@ -664,19 +677,20 @@ class HeadCashierShortageExcess extends StatelessWidget {
                             color: Colors.black,
                           ),
                         ),
-                      ),
-                    ),
-                  ],
+                      );
+                    }).toList(),
+                  ),
                 ),
-              );
-            }).toList(),
+              ],
+            ),
           ),
 
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
         ],
       ),
     );
   }
+
 
 
 
