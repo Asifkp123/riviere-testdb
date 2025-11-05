@@ -9778,6 +9778,7 @@ class SalesManProvider extends ChangeNotifier {
         'CREDIT_CUSTOMER': customerDataSalesMan.isCreditCustomer,
         'APPROVED_CREDIT_CUSTOMER': customerDataSalesMan.approvedCreditCustomer,
         'DSR_BOTTLES': customerDataSalesMan.dsrBottles,
+        'CUSTOMER_CATEGORY': customerDataSalesMan.classification,
       },
     };
 
