@@ -421,34 +421,36 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
       'Customer Id',
       'Product',
       'Qty',
+      'Price',
       'Time'
     ];
 
     final flexMap = {
-      'SL No.': 0.5,
-      'Customer Name': 2,
-      'Mobile number': 1.5,
+      'SL No.': 0.6,
+      'Customer Name': 1.8,
+      'Mobile number': 1.3,
       'Customer Id': 1.2,
-      'Product': 2,
-      'Qty': 0.8,
+      'Product': 1.6,
+      'Qty': 0.7,
+      'Price': 0.9,
       'Time': 1.2,
     };
 
     return Container(
       color: blueF3FF,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       child: Row(
         children: headers.map((header) {
           final flex = flexMap[header] ?? 1;
           return Expanded(
-            flex: flex.round(),
+            flex: (flex * 10).round(), // smoother proportional layout
             child: Center(
               child: Text(
                 header,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
                   textStyle: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w600,
                     color: black1111,
                   ),
@@ -465,11 +467,12 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
     List<Map<String, dynamic>> productList =
     List<Map<String, dynamic>>.from(row['products'] ?? []);
 
-    // Ensure at least one line even if no products
+    // Ensure at least one product entry
     if (productList.isEmpty) {
       productList.add({
         'productName': 'No Products',
         'qty': 0,
+        'price': 0,
       });
     }
 
@@ -483,32 +486,40 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
             border: Border(bottom: BorderSide(color: Colors.black12)),
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // SL No - only on first row
-              _buildCell(i == 0 ? '${index + 1}' : '', flex: 0.5, center: true),
+              // SL No
+              _buildCell(i == 0 ? '${index + 1}' : '', flex: 0.6, center: true),
 
-              // Customer Name - only on first row
+              // Customer Name
               _buildCell(i == 0 ? (row['customer name'] ?? '') : '',
-                  flex: 2, left: true),
+                  flex: 1.8, left: true),
 
-              // Mobile Number - only on first row
+              // Mobile Number
               _buildCell(i == 0 ? (row['customer phone'] ?? '') : '',
-                  flex: 1.5, center: true),
+                  flex: 1.3, center: true),
 
-              // Customer ID - only on first row
+              // Customer ID
               _buildCell(i == 0 ? (row['customer id'] ?? '') : '',
                   flex: 1.2, center: true),
 
               // Product Name
-              _buildCell(product['productName'] ?? '', flex: 2, left: true),
+              _buildCell(product['productName'] ?? '', flex: 1.6, left: true),
 
               // Qty
-              _buildCell((product['qty'] ?? 0).toString(),
-                  flex: 0.8, center: true),
+              _buildCell('${product['qty'] ?? 0}', flex: 0.7, center: true),
 
-              // Time - only on first row
+              // Price
+              _buildCell('₹${product['price']?.toStringAsFixed(2) ?? '0.00'}',
+                  flex: 0.9, right: true),
+
+              // Time
               _buildCell(
-                  i == 0 ? outputTimeFormat.format(row['time']) : '',
+                  i == 0
+                      ? (row['time'] != null
+                      ? outputTimeFormat.format(row['time'])
+                      : '')
+                      : '',
                   flex: 1.2,
                   center: true),
             ],
@@ -518,24 +529,26 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
     );
   }
 
-  /// Helper for consistent cells
+  /// Common cell builder
   Widget _buildCell(String text,
-      {required double flex, bool left = false, bool center = false}) {
+      {required double flex, bool left = false, bool center = false, bool right = false}) {
     return Expanded(
-      flex: flex.round(),
+      flex: (flex * 10).round(),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Align(
           alignment: left
               ? Alignment.centerLeft
-              : (center ? Alignment.center : Alignment.centerRight),
+              : (center
+              ? Alignment.center
+              : (right ? Alignment.centerRight : Alignment.center)),
           child: Text(
             text,
             overflow: TextOverflow.ellipsis,
-            maxLines: 3,
+            maxLines: 2,
             style: GoogleFonts.poppins(
               textStyle: const TextStyle(
-                fontSize: 14,
+                fontSize: 13.5,
                 fontWeight: FontWeight.w500,
                 color: Colors.black,
               ),
@@ -545,6 +558,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
       ),
     );
   }
+
 
 
 

@@ -249,22 +249,45 @@ class CouponBookSaleDetailScreenForHeadCashier extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    const headers = ['SL No.', 'Customer Name', 'Mobile number', 'Customer Id', "Amount", "Time"];
+    const headers = [
+      'SL No.',
+      'Customer Name',
+      'Mobile number',
+      'Customer Id',
+      'Product',
+      'Qty',
+      'Amount',
+      'Time',
+    ];
+
+    final flexMap = {
+      'SL No.': 1,
+      'Customer Name': 2,
+      'Mobile number': 2,
+      'Customer Id': 2,
+      'Product': 2,
+      'Qty': 1,
+      'Amount': 1,
+      'Time': 2,
+    };
+
     return Container(
       color: blueF3FF,
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
       child: Row(
         children: headers.map((header) {
-          final isProductColumn = header == 'Customer Name';
           return Expanded(
-            flex: 1,
+            flex: flexMap[header]!,
             child: Align(
-              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
+              alignment: _getColumnAlignment(header),
               child: Text(
                 header,
-                textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
+                  textStyle: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: black1111,
+                  ),
                 ),
               ),
             ),
@@ -273,12 +296,32 @@ class CouponBookSaleDetailScreenForHeadCashier extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildPaymentRow(SalesReportModelForSe row, int index) {
+    final List<Map<String, dynamic>> products = row.productsList ?? [];
+
+    print(row.productsList.length.toString() + ' RJFNRRF ');
+
+    // Calculate total amount and quantity from products
+    double totalAmount = 0.0;
+    int totalQty = 0;
+    String productNames = '';
+
+    for (var prod in products) {
+      final double price = (prod['price'] ?? 0).toDouble();
+      final double qty = (prod['qty'] ?? 0).toDouble();
+      totalAmount += price * qty;
+      totalQty += qty.toInt();
+
+      // Concatenate product names
+      if (productNames.isNotEmpty) productNames += ', ';
+      productNames += prod['productName']?.toString() ?? 'Unknown';
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
       child: Row(
         children: [
+          // SL No. - flex: 1
           Expanded(
             flex: 1,
             child: Text(
@@ -293,89 +336,139 @@ class CouponBookSaleDetailScreenForHeadCashier extends StatelessWidget {
               ),
             ),
           ),
+          // Customer Name - flex: 2
           Expanded(
-            flex: 1,
+            flex: 2,
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                  row.customerName,
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: 14,
-                      fontWeight: wt500,
-                      color: Colors.black,
-                    ),
-                  )
+                row.customerName,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: 14,
+                    fontWeight: wt500,
+                    color: Colors.black,
+                  ),
+                ),
               ),
             ),
           ),
+          // Mobile number - flex: 2
+          Expanded(
+            flex: 2,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(
+                row.phone,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: 14,
+                    fontWeight: wt500,
+                    color: Colors.black,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // Customer Id - flex: 2
+          Expanded(
+            flex: 2,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(
+                row.customerId,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: 14,
+                    fontWeight: wt500,
+                    color: Colors.black,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // Product - flex: 2
+          Expanded(
+            flex: 2,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(
+                productNames.isNotEmpty ? productNames : '-',
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: 14,
+                    fontWeight: wt500,
+                    color: Colors.black,
+                  ),
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+          // Qty - flex: 1
           Expanded(
             flex: 1,
             child: Align(
               alignment: Alignment.center,
               child: Text(
-                  row.phone,
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: 14,
-                      fontWeight: wt500,
-                      color: Colors.black,
-                    ),
-                  )
+                totalQty.toString(),
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: 14,
+                    fontWeight: wt500,
+                    color: Colors.black,
+                  ),
+                ),
               ),
             ),
           ),
+          // Amount - flex: 1
           Expanded(
             flex: 1,
             child: Align(
               alignment: Alignment.center,
               child: Text(
-                  row.customerId,
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: 14,
-                      fontWeight: wt500,
-                      color: Colors.black,
-                    ),
-                  )
+                '${totalAmount.toStringAsFixed(2)}',
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: 14,
+                    fontWeight: wt500,
+                    color: Colors.black,
+                  ),
+                ),
               ),
             ),
           ),
+          // Time - flex: 2
           Expanded(
-            flex: 1,
+            flex: 2,
             child: Align(
               alignment: Alignment.center,
               child: Text(
-                  '${row.coupon.toStringAsFixed(2)} AED',
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: 14,
-                      fontWeight: wt500,
-                      color: Colors.black,
-                    ),
-                  )
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(
-                  outputTimeFormat.format(row.saleDate),
-                  textAlign: TextAlign.right,
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: 14,
-                      fontWeight: wt500,
-                      color: Colors.black,
-                    ),
-                  )
+                outputTimeFormat.format(row.saleDate),
+                textAlign: TextAlign.right,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: 14,
+                    fontWeight: wt500,
+                    color: Colors.black,
+                  ),
+                ),
               ),
             ),
           ),
         ],
       ),
     );
+  }  Alignment _getColumnAlignment(String columnName) {
+    switch (columnName) {
+      case 'Customer Name':
+      case 'Product':
+        return Alignment.centerLeft;
+      default:
+        return Alignment.center;
+    }
   }
+
 }
