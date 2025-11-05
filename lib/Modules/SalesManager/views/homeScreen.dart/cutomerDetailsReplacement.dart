@@ -1,16 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
-import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
-import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/views/EditCustomerProfileScreen/editCustomerDetails.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
-import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -18,10 +11,9 @@ import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
-import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../modalClass/modalClass.dart';
 
@@ -585,7 +577,307 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                 ),
               );
             }),
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.2),
+                    spreadRadius: 1,
+                    blurRadius: 3,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: "Replacement",
+                    fontSize: font16,
+                    fontweight: wt600,
+                    color: blue3F9D,
+                  ),
+                  sizedBoxHT10,
 
+                  Text_Widget(
+                    text: "Product Name",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: grey9B9B,
+                  ),
+                  Text_Widget(
+                    text: customerData.bottleType ?? 'N/A',
+                    fontSize: font13,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
+                  sizedBoxHT8,
+
+                  Text_Widget(
+                    text: "Complaint",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: grey9B9B,
+                  ),
+                  Text_Widget(
+                    text: customerData.callType ?? 'N/A',
+                    fontSize: font13,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
+                  sizedBoxHT8,
+
+                  Text_Widget(
+                    text: "Complaint Details",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: grey9B9B,
+                  ),
+                  Text_Widget(
+                    text: (customerData.complaintDetails ?? '').isEmpty
+                        ? 'Nil'
+                        : customerData.complaintDetails!,
+                    fontSize: font13,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
+                  sizedBoxHT12,
+
+                  Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Text_Widget(
+                      text: DateFormat('dd MMM yyyy, hh:mm a').format(
+                        customerData.addedDate is DateTime
+                            ? customerData.addedDate as DateTime
+                            : (DateTime.tryParse(customerData.addedDate?.toString() ?? '') ?? DateTime.now()),
+                      ),
+                      fontSize: font12,
+                      color: grey9B9B,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Consumer<SalesManagerHomeScreenProvider>(
+              builder: (context, value, _) {
+                return Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.2),
+                        spreadRadius: 1,
+                        blurRadius: 3,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                        text: "Bottle Count",
+                        fontSize: font14,
+                        fontweight: wt600,
+                        color: Colors.black,
+                      ),
+                      Row(
+                        children: [
+                          IconButton(
+                            icon: Icon(Icons.remove_circle_outline, color: blue3F9D),
+                            onPressed: () {
+                              value.decrementBottleCount();
+                            },
+                          ),
+                          Text_Widget(
+                            text: value.bottleCount.toString(),
+                            fontSize: font16,
+                            fontweight: wt600,
+                            color: Colors.black,
+                          ),
+                          IconButton(
+                            icon: Icon(Icons.add_circle_outline, color: blue3F9D),
+                            onPressed: () {
+                              value.incrementBottleCount();
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            Consumer<SalesManagerHomeScreenProvider>(
+              builder: (context, value, _) {
+                return Container(
+                  margin: const EdgeInsets.all(16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: SecondaryButton_Widget(
+                          height: 34,
+                          onPressed: () {
+                            TextEditingController remarkController = TextEditingController();
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext dialogContext) {
+                                return AlertDialog(
+                                  backgroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  title: Text_Widget(
+                                    text: 'Reject Replacement',
+                                    fontSize: font16,
+                                    fontweight: wt600,
+                                    color: Colors.black,
+                                  ),
+                                  content: TextField(
+                                    controller: remarkController,
+                                    decoration: InputDecoration(
+                                      hintText: 'Enter your remark here...',
+                                      border: OutlineInputBorder(),
+                                      contentPadding: const EdgeInsets.symmetric(
+                                        vertical: 8,
+                                        horizontal: 10,
+                                      ),
+                                    ),
+                                    maxLines: 2,
+                                    style: const TextStyle(fontSize: 13),
+                                  ),
+
+                                  actions: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Expanded(
+                                          child: SecondaryButton_Widget(
+                                            height: 34,
+                                            text: 'Cancel',
+                                            onPressed: () {
+                                              Navigator.of(dialogContext).pop();
+                                            },
+                                          ),
+                                        ),
+                                        sizedBoxWT10,
+                                        Expanded(
+                                          child: PrimaryButton_Widget(
+                                            height: 34,
+                                            text: 'Confirm',
+                                            onPressed: () async {
+                                              if (remarkController.text.trim().isEmpty) {
+                                                ScaffoldMessenger.of(context).showSnackBar(
+                                                  const SnackBar(
+                                                    content: Text('Please enter a remark before confirming.'),
+                                                    backgroundColor: Colors.redAccent,
+                                                    duration: Duration(seconds: 2),
+                                                  ),
+                                                );
+                                                return;
+                                              }
+                                              Navigator.of(dialogContext).pop();
+                                              await value.addRejectRemark(customerData.id, remarkController.text);
+                                              Navigator.pop(context, customerData);
+                                            },
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          },
+
+                          text: 'Reject',
+                          fontSize: 13,
+                        ),
+                      ),
+                      sizedBoxWT10,
+                      Expanded(
+                        child: PrimaryButton_Widget(
+                          height: 34,
+                          text: 'Approve',
+                          fontSize: 13,
+                          onPressed: () async {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext dialogContext) {
+                                return AlertDialog(
+                                  backgroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  title: Text_Widget(
+                                    text: 'Confirm Approval',
+                                    fontSize: font16,
+                                    fontweight: wt600,
+                                    color: Colors.black,
+                                  ),
+                                  content: Text_Widget(
+                                    text: 'Are you sure you want to approve this replacement with ${value.bottleCount} bottles?',
+                                    fontSize: font14,
+                                    color: grey9B9B,
+                                  ),
+                                  actions: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Expanded(
+                                          child: SecondaryButton_Widget(
+                                            // width: 150,
+                                            height: 34,
+                                            onPressed: () {
+                                              Navigator.of(dialogContext).pop(); // Close dialog
+                                            },
+                                            text: 'Cancel',
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        sizedBoxWT10,
+                                        Expanded(
+                                          child: PrimaryButton_Widget(
+                                            height: 34,
+                                            // width: 150,
+                                            text: 'Confirm',
+                                            fontSize: 13,
+                                            onPressed: ()  {
+                                              Navigator.of(dialogContext).pop();
+                                               value.updateBottleCount(
+                                                customerData.id,
+                                                value.bottleCount,
+                                              );
+
+                                              Navigator.pop(context, customerData);
+                                            },
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
+                                  ],
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),

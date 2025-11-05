@@ -168,7 +168,7 @@ class LoginScreen_CustomerCare extends StatelessWidget {
                       ),
                       sizedBoxHT25,
                       PrimaryButton_Widget(
-                        text: "Log Innn",
+                        text: "Log In",
                         width: width / 2.8,
                         height: height/18,
                         onPressed: () async {

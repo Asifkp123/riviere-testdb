@@ -122,6 +122,7 @@ Widget pending(BuildContext context, String addedById,
                 onTap: () {
                   if (task.callType == "Replacement") {
                     provider.weeklyAverageConsumption(task.customerId);
+                    provider.setInitialCount(task.bottleCount!.toInt());
                     callNext(CustomerDetailsScreenReplacement(customerData: task), context);
                   }
                 },
@@ -720,7 +721,7 @@ Widget pending(BuildContext context, String addedById,
                              addedById: addedById,
                              addedByName: addedByName,
                              docId: task.id,
-                             cutomerRoute: task.routeNumber,
+                             customerRoute: task.routeNumber,
                              context: context
                            );
                           },
@@ -789,7 +790,6 @@ Widget _buildImageWidget(String imageByteString) {
       },
     );
   } catch (e) {
-    // Error ഉണ്ടായാൽ placeholder കാണിക്കുക
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

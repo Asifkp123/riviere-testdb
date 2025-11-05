@@ -7599,7 +7599,8 @@ void selectCoupon(String couponId) {
       String regionId,
       String routeNumber,
       String fromWhere,
-      String userId) async {
+      String userId)
+  async {
 
     ticketPendingTasks.clear();
 
@@ -7612,7 +7613,8 @@ void selectCoupon(String couponId) {
         "TICKET",
         "SHIFT_LOCATION",
         "OTHERCALL",
-        "PRODUCT RETURN"
+        "PRODUCT RETURN",
+        "Replacement"
       ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
@@ -8901,6 +8903,8 @@ bool servicePickUpLoader=false;
     };
     Map<String, dynamic> complaintDataSalesMan = {
       "COMPLAINT_ID": complaintIdSale,
+      "DOC_ID": complaintIdSale,
+      "CALLED_STATUS":"Pending",
       "ADDED_BY_ID": userIdSalesMn,
       "ADDED_BY": jobRole,
       "REGION_ID": regionId,
@@ -8912,6 +8916,7 @@ bool servicePickUpLoader=false;
       "ADDED_DATE": DateTime.now(),
       "CREATED_AT": DateTime.now(),
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+      "ASSIGNED_ROUTE":customerDataSalesMan?.route??'',
 
 
       if (customerDataSalesMan != null) ...{

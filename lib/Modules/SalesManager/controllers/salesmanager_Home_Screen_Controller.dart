@@ -440,7 +440,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     required String docId,
     required String addedByName,
     required String regionId,
-    required String cutomerRoute,
+    required String customerRoute,
   })
   async {
     try {
@@ -524,7 +524,7 @@ String callType=taskData['CALL_TYPE']??"";
             'REQUESTED_TYPE_NAME': addedByName,
             'REQUESTED_DATE': DateTime.now(),
             'CALL_TYPE_STATUS': 'REQUESTED',
-            "ASSIGNED_ROUTE":cutomerRoute,
+            "ASSIGNED_ROUTE":customerRoute,
           }, SetOptions(merge: true));
 
           pendingCustomerCareList.removeWhere((task) => task.id == docId);
@@ -2807,7 +2807,6 @@ rejectDiscountPrice(String discountPrice,String itemId,) async {
   /// fetch customer weekly consum....
 
   double customerAverageConsumption = 0.0;
-
   Future<double> weeklyAverageConsumption(String customerId) async {
     print('Fetching weekly average consumption for: $customerId');
     customerAverageConsumption = 0.0;
@@ -2850,6 +2849,80 @@ rejectDiscountPrice(String discountPrice,String itemId,) async {
 
     notifyListeners();
     return customerAverageConsumption;
+  }
+
+
+  /// bottle count update.......
+
+  int bottleCount = 0;
+
+  void setInitialCount(int count) {
+    bottleCount = count;
+    notifyListeners();
+  }
+
+  void incrementBottleCount() {
+    bottleCount++;
+    notifyListeners();
+  }
+
+  void decrementBottleCount() {
+    if (bottleCount > 0) {
+      bottleCount--;
+      notifyListeners();
+    }
+  }
+
+  Future<void> updateBottleCount(String docId, int newBottleCount) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('userId');
+
+      final complaintsDoc = await db.collection('CUSTOMER_COMPLAINTS').doc(docId).get();
+      if (complaintsDoc.exists) {
+        await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
+          'BOTTLE_COUNT': newBottleCount,
+          'APPROVED_BY_ID': userId,
+          'APPROVED_STATUS': "APPROVED",
+        }, SetOptions(merge: true));
+      }
+
+      final careLogsDoc = await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
+      if (careLogsDoc.exists) {
+        await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
+          'BOTTLE_COUNT': newBottleCount,
+          'APPROVED_BY_ID': userId,
+          'APPROVED_STATUS': "APPROVED",
+        }, SetOptions(merge: true));
+      }
+
+      filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
+      notifyListeners();
+    } catch (e) {
+      print('Error updating bottle count: $e');
+    }
+  }
+  Future<void> addRejectRemark(String docId, String remark) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('userId');
+      await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
+        'REJECT_REMARK': remark,
+        'REJECTED_BY_ID': userId,
+        'REJECTED_STATUS': "REJECTED",
+      }, SetOptions(merge: true));
+
+      await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
+        'REJECT_REMARK': remark,
+        'REJECTED_BY_ID': userId,
+        'REJECTED_STATUS': "REJECTED",
+      }, SetOptions(merge: true));
+
+      filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
+      notifyListeners();
+    } catch (e) {
+      print('Error adding reject remark: $e');
+    }
   }
 
 }
