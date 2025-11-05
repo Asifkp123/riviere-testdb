@@ -941,6 +941,7 @@ fetchCustomerCategory(){
   TextEditingController enquiryCustomerDeliveryDayCt = TextEditingController();
   TextEditingController existingDepositCt = TextEditingController();
   TextEditingController existingFacilityCt = TextEditingController();
+  TextEditingController enquiryTrnNumberController  = TextEditingController();
 
   DateTime enquiryFollowUpDate=DateTime.now();
   double enquiryBuildingLocationLatitude=0;
@@ -1172,6 +1173,7 @@ if(addedType=="Continue"){
       enquiryMap["WHATSAPP_NUMBER"]=enquiryCustomerWhatsappCt.text;
     }
     enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;
+    enquiryMap["TRN_NUMBER"]=enquiryTrnNumberController.text;
     enquiryMap["REGION"]=region;
     enquiryMap["REGION_ID"]=regionId;
     enquiryMap["ROUTE_NUMBER"]=route;

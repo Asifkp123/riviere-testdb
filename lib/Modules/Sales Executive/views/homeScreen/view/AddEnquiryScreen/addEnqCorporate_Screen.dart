@@ -393,6 +393,31 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
             return TextFormField_Widget(
+              controller: provider.enquiryTrnNumberController,
+              showMandatoryIcon: false,
+              title: "TRN Number",
+              keyboardType: TextInputType.phone,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                // LengthLimitingTextInputFormatter(10),
+              ],
+              validator: (value) {
+                // if (value == null || value.isEmpty) {
+                //   return 'Please enter your phone number';
+                // } else if (value.length != 10) {
+                //   return 'Phone number must be 10 digits long';
+                // }
+                return null;
+              },
+            );
+          }),
+
+          const SizedBox(
+            height: 5,
+          ),
+          Consumer<SalesExecutiveProvider>(
+              builder: (context12, provider, child) {
+            return TextFormField_Widget(
               onPressed: () {
                 provider.setSelectedLocation();
                 showLocationBottomSheet(
