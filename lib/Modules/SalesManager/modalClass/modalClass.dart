@@ -260,6 +260,16 @@ class CustomerCareTaskClass {
   String? callTypeStatus;
   Uint8List? photo;
 
+  String? addedBy;
+  String? addedById;
+  int? bottleCount;
+  String? bottleType;
+  String? complaintDetails;
+  String? complaintId;
+  String? filledFiveGallonBottleId;
+  double? latitude;
+  double? longitude;
+
   CustomerCareTaskClass({
     required this.addedAdminType,
     required this.addedByName,
@@ -361,6 +371,16 @@ class CustomerCareTaskClass {
     this.shiftingLocation,
     this.callTypeStatus,
     this.photo,
+
+    this.addedBy,
+    this.addedById,
+    this.bottleCount,
+    this.bottleType,
+    this.complaintDetails,
+    this.complaintId,
+    this.filledFiveGallonBottleId,
+    this.latitude,
+    this.longitude,
   });
   String get formattedDate {
     try {
@@ -454,6 +474,8 @@ class CustomerCareTaskClass {
         print("Error handling image data: $e");
       }
     }
+
+
 
 
     return CustomerCareTaskClass(
@@ -581,6 +603,24 @@ class CustomerCareTaskClass {
       shiftingLocation: json['SHIFTING_LOCATION'] ?? '-',
       callTypeStatus: json['CALL_TYPE_STATUS'] ?? '-',
       photo: imageBytes,
+
+      addedBy: json['ADDED_BY'] ?? '-',
+      addedById: json['ADDED_BY_ID']?.toString() ?? '-',
+      bottleCount: json['BOTTLE_COUNT'] is int
+          ? json['BOTTLE_COUNT']
+          : int.tryParse(json['BOTTLE_COUNT']?.toString() ?? '0') ?? 0,
+      bottleType: json['BOTTLE_TYPE'] ?? '-',
+      complaintDetails: json['COMPLAINT_DETAILS'] ?? '-',
+      complaintId: json['COMPLAINT_ID']?.toString() ?? '-',
+      filledFiveGallonBottleId: json['FILLED_FIVE_GALLON_BOTTLE_ID']?.toString() ?? '-',
+      latitude: (json['LATITUDE'] is String
+          ? double.tryParse(json['LATITUDE']) ?? 0.0
+          : json['LATITUDE'] ?? 0.0)
+          .toDouble(),
+      longitude: (json['LONGITUDE'] is String
+          ? double.tryParse(json['LONGITUDE']) ?? 0.0
+          : json['LONGITUDE'] ?? 0.0)
+          .toDouble(),
     );
   }
 
@@ -685,6 +725,14 @@ class CustomerCareTaskClass {
       'SHIFTING_DATE': shiftingDate,
       'SHIFTING_LOCATION': shiftingLocation,
       'image':photo,
+
+      'ADDED_BY': addedBy,
+      'ADDED_BY_ID': addedById,
+      'BOTTLE_COUNT': bottleCount,
+      'BOTTLE_TYPE': bottleType,
+      'COMPLAINT_DETAILS': complaintDetails,
+      'COMPLAINT_ID': complaintId,
+      'FILLED_FIVE_GALLON_BOTTLE_ID': filledFiveGallonBottleId,
     };
   }
 }
