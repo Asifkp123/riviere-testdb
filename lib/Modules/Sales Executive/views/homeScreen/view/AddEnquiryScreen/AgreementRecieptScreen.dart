@@ -898,6 +898,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                       ),
 
                                       sizedBoxHT10,
+                                      ///table for items
                                       Container(
                                         padding:
                                         const EdgeInsets.all(1),
@@ -3540,26 +3541,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                                     ),
                                     TextSpan(
                                       text:
-                                      items.fold<double>(0.0, (sum, item) {
-                                        double quantity = (item['quantity'] is num)
-                                            ? item['quantity'].toDouble()
-                                            : double.tryParse(item['quantity'].toString()) ?? 0;
-                                        double rate = (item['rate'] is num)
-                                            ? item['rate'].toDouble()
-                                            : double.tryParse(item['rate'].toString()) ?? 0;
-
-                                        // Calculate unitPrice based on tax category
-                                        double unitPrice;
-                                        if (customerData.customerTaxCategory == "INCLUDING") {
-                                          unitPrice = rate / 1.05;
-                                        } else {
-                                          unitPrice = rate;
-                                        }
-
-                                        double grossAmount = quantity * unitPrice;
-                                        double vatAmount = grossAmount * 0.05;
-                                        return sum + (grossAmount + vatAmount);
-                                      }).toStringAsFixed(2),
+                                      "${items.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0).toStringAsFixed(2)} AED",
                                       style: GoogleFonts
                                           .inter(
                                         fontSize:
