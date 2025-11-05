@@ -2103,6 +2103,8 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                     route: customerData.route,
                                     billid: docId,
                                     region: customerData.region, context: context,
+                                    model: customerData,
+
                                   );
                                   var random = Random();
                                   int randomNumber = random.nextInt(99);

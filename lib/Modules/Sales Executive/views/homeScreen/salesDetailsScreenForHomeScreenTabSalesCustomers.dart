@@ -882,7 +882,8 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                 paymentType:customerData.paymentType.join(','),
                                                 items: items,
                                                 totalAmount:totalAmount,
-                                                route: customerData.route,billid:customerData.customerId.substring(2),region: customerData.region, context: context
+                                                route: customerData.route,billid:customerData.customerId.substring(2),region: customerData.region, context: context,
+                                              model: customerData,
                                             );
                                         
                                             // await Printing.layoutPdf(onLayout: (_) => pdfBytes);
@@ -1026,6 +1027,8 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               billid: customerData.customerId.substring(2),
                                               region: customerData.region,
                                               context: context,
+                                              model: customerData,
+
                                             );
                                             // View PDF only (no download/share)
                                             await Printing.layoutPdf(onLayout: (_) async => pdfBytes);
