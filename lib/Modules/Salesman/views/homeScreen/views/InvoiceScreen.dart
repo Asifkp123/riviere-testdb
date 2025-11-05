@@ -687,7 +687,17 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                   ),
                                                 ),
                                                 TextSpan(
-                                                  text: "AED $invoiceTotalAmount",
+                                                  text: "${tableItems.fold<double>(0.0, (sum, item) {
+                                                    double quantity = item.quantity.toDouble();
+                                                    double rate = item.price;
+                                                    double unitPrice = customerData.customerTaxCategory == "INCLUDING"
+                                                        ? rate / 1.05
+                                                        : rate;
+                                                    double grossAmount = quantity * unitPrice;
+                                                    double vatAmount = grossAmount * 0.05;
+                                                    return sum + (grossAmount + vatAmount);
+                                                  }).toStringAsFixed(2)} AED",
+
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
@@ -1440,8 +1450,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                       text: "${tableItems.fold<double>(0.0, (sum, item) {
                                                         double quantity = item.quantity.toDouble();
                                                         double rate = item.price;
-                                                        double unitPrice = customerData.customerTaxCategory == "INCLUDING" 
-                                                            ? rate / 1.05 
+                                                        double unitPrice = customerData.customerTaxCategory == "INCLUDING"
+                                                            ? rate / 1.05
                                                             : rate;
                                                         double grossAmount = quantity * unitPrice;
                                                         double vatAmount = grossAmount * 0.05;
@@ -2098,7 +2108,19 @@ class ServiceAgreementContainer extends StatelessWidget {
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
                       ),
-                    )
+                    ),
+
+                    Text(
+                      'TRN: 100264623800003',
+                      style:
+                      GoogleFonts.inter(
+                        fontSize: 11,
+                        color: Colors.black,
+                        fontWeight:
+                        FontWeight.w500,
+                      ),
+                    ),
+
                   ],
                 ),
                 Column(
@@ -2608,8 +2630,16 @@ class ServiceAgreementContainer extends StatelessWidget {
                                       ),
                                     ),
                                     TextSpan(
-                                      text:
-                                      "${tableItems.fold(0.0, (price, item) => price +item.amount).toStringAsFixed(2)} AED",
+                                      text: "${tableItems.fold<double>(0.0, (sum, item) {
+                                        double quantity = item.quantity.toDouble();
+                                        double rate = item.price;
+                                        double unitPrice = customerData.customerTaxCategory == "INCLUDING"
+                                            ? rate / 1.05
+                                            : rate;
+                                        double grossAmount = quantity * unitPrice;
+                                        double vatAmount = grossAmount * 0.05;
+                                        return sum + (grossAmount + vatAmount);
+                                      }).toStringAsFixed(2)} AED",
                                       style: GoogleFonts
                                           .inter(
                                         fontSize:

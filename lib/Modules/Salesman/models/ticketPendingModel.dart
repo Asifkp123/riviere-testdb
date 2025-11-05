@@ -26,6 +26,25 @@ class TicketModelSm {
   final String complaintBrief;
   final String enquiryId;
 
+
+  String? addedBy;
+  String? addedById;
+  int? bottleCount;
+  String? bottleType;
+  String? complaintDetails;
+  String? complaintId;
+  String? filledFiveGallonBottleId;
+  double? latitude;
+  double? longitude;
+  String customerStatus;
+  String? customerWhatsapp;
+  String? emailId;
+  String? buildingLocation;
+  String location;
+  String mainRoad;
+  final String streetName;
+  String? remarks;
+  String addedDate;
   TicketModelSm({
     required this.docId,
     required this.assignedRoute,
@@ -51,6 +70,28 @@ class TicketModelSm {
     required this.buildingNumber,
     required this.complaintBrief,
     required this.enquiryId,
+
+
+    this.addedBy,
+    this.addedById,
+    this.bottleCount,
+    this.bottleType,
+    this.complaintDetails,
+    this.complaintId,
+    this.filledFiveGallonBottleId,
+    this.latitude,
+    this.longitude,
+    required this.customerStatus,
+    this.customerWhatsapp,
+    this.emailId,
+    this.buildingLocation,
+    required this.location,
+    required this.mainRoad,
+    required this.streetName,
+    this.remarks,
+    required this.addedDate,
+
+
   });
 
   factory TicketModelSm.fromMap(Map<String, dynamic> map,String docId) {
@@ -78,6 +119,34 @@ class TicketModelSm {
       customerPrice: (map['DSR_BOTTLES'] ??0).toDouble(),
       buildingNumber: map['BUILDING_NUMBER'] ?? '',
       complaintBrief: map['COMPLAINT_BRIEF'] ?? '', enquiryId:map['ENQUIRY_ID'] ?? '',
+
+
+      addedBy: map['ADDED_BY'] ?? '-',
+      addedById: map['ADDED_BY_ID']?.toString() ?? '-',
+      bottleCount: map['BOTTLE_COUNT'] is int
+          ? map['BOTTLE_COUNT']
+          : int.tryParse(map['BOTTLE_COUNT']?.toString() ?? '0') ?? 0,
+      bottleType: map['BOTTLE_TYPE'] ?? '-',
+      complaintDetails: map['COMPLAINT_DETAILS'] ?? '-',
+      complaintId: map['COMPLAINT_ID']?.toString() ?? '-',
+      filledFiveGallonBottleId: map['FILLED_FIVE_GALLON_BOTTLE_ID']?.toString() ?? '-',
+      latitude: (map['LATITUDE'] is String
+          ? double.tryParse(map['LATITUDE']) ?? 0.0
+          : map['LATITUDE'] ?? 0.0)
+          .toDouble(),
+      longitude: (map['LONGITUDE'] is String
+          ? double.tryParse(map['LONGITUDE']) ?? 0.0
+          : map['LONGITUDE'] ?? 0.0)
+          .toDouble(),
+      customerStatus: map['CUSTOMER_STATUS'] ?? '-',
+      customerWhatsapp: map['CUSTOMER_WHATSAP']?.toString() ?? '-',
+      emailId: map['EMAIL_ID'] ?? '-',
+      buildingLocation: map['BUILDING_LOCATION'] ?? '-',
+      location: map['LOCATION'] ?? '-',
+      mainRoad: map['MAIN_ROAD'] ?? '-',
+      streetName: map['STREET_NAME'] ?? '-',
+      remarks: map['REMARKS'] ?? '-',
+      addedDate: map['ADDED_DATE']?.toString() ?? '-',
     );
   }
   Map<String, dynamic> toMap() {
@@ -102,6 +171,23 @@ class TicketModelSm {
       'SUB_ISSUE': subIssue,
       'SUB_DETAILS_ISSUE': subDetailsIssue,
       'ENQUIRY_ID': enquiryId,
+
+      'ADDED_BY': addedBy,
+      'ADDED_BY_ID': addedById,
+      'BOTTLE_COUNT': bottleCount,
+      'BOTTLE_TYPE': bottleType,
+      'COMPLAINT_DETAILS': complaintDetails,
+      'COMPLAINT_ID': complaintId,
+      'FILLED_FIVE_GALLON_BOTTLE_ID': filledFiveGallonBottleId,
+      'CUSTOMER_STATUS': customerStatus,
+      'CUSTOMER_WHATSAP': customerWhatsapp,
+      'EMAIL_ID': emailId,
+      'BUILDING_LOCATION': buildingLocation,
+      'LOCATION': location,
+      'MAIN_ROAD': mainRoad,
+      'STREET_NAME': streetName,
+      'REMARKS': remarks,
+      'ADDED_DATE': addedDate,
     };
   }
 }
