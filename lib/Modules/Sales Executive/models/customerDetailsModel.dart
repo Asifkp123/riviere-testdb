@@ -34,6 +34,7 @@ class CustomerDetailsModel {
   final String whatsappNumber;
   final String email;
   final String buildingLocation;
+  final String trnNumber;
   final String streetName;
   final String mainRoad;
   final String landMark;
@@ -109,6 +110,7 @@ class CustomerDetailsModel {
     this.whatsappNumber = '',
     this.email = '',
     this.buildingLocation = '',
+    this.trnNumber = '',
     this.streetName = '',
     this.mainRoad = '',
     this.landMark = '',
@@ -214,6 +216,7 @@ class CustomerDetailsModel {
       whatsappNumber: '+97150123456',
       email: 'ahmed.mansouri@example.com',
       buildingLocation: 'Marina Walk',
+        trnNumber: '0',
       streetName: 'Marina Promenade',
       mainRoad: 'Sheikh Zayed Road',
       landMark: 'Near Marina Mall',
@@ -320,6 +323,7 @@ class CustomerDetailsModel {
     String? whatsappNumber,
     String? email,
     String? buildingLocation,
+    String? trnNumber,
     String? streetName,
     String? mainRoad,
     String? landMark,
@@ -391,6 +395,7 @@ class CustomerDetailsModel {
       whatsappNumber: whatsappNumber ?? this.whatsappNumber,
       email: email ?? this.email,
       buildingLocation: buildingLocation ?? this.buildingLocation,
+        trnNumber: trnNumber ?? this.trnNumber,
       streetName: streetName ?? this.streetName,
       mainRoad: mainRoad ?? this.mainRoad,
       landMark: landMark ?? this.landMark,
@@ -519,6 +524,7 @@ class CustomerDetailsModel {
       whatsappNumber: whatsappNumber,
       email: email,
       buildingLocation: buildingLocation,
+      trnNumber: trnNumber,
       streetName: streetName,
       mainRoad: mainRoad,
       landMark: landMark,
@@ -692,6 +698,7 @@ class CustomerDetailsModel {
       whatsappNumber: map['WHATSAPP_NUMBER'] ?? '',
       email: map['EMAIL_ID'] ?? '',
       buildingLocation: map['BUILDING_LOCATION'] ?? '',
+      trnNumber: map['TRN_NUMBER'] ?? '',
       streetName: map['STREET_NAME'] ?? '',
       mainRoad: map['MAIN_ROAD'] ?? '',
       landMark: map['LAND_MARK'] ?? '',
@@ -782,6 +789,7 @@ class CustomerDetailsModel {
       'WHATSAPP_NUMBER': whatsappNumber,
       'EMAIL_ID': email,
       'BUILDING_LOCATION': buildingLocation,
+      'TRN_NUMBER': trnNumber,
       'STREET_NAME': streetName,
       'MAIN_ROAD': mainRoad,
       'LAND_MARK': landMark,
