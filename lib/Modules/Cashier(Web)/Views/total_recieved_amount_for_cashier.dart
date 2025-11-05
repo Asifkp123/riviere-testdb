@@ -338,22 +338,58 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     );
   }
   Widget _buildTableHeader() {
-    const headers = ['SL No.','Customer Name', 'Mobile number', 'Customer Id','Product','Price','Qty',"Cash","Card","Total","Time"];
+    final headers = [
+      'SL No.',
+      'Customer Name',
+      'Mobile number',
+      'Customer Id',
+      'Product',
+      'Price',
+      'Qty',
+      'Cash',
+      'Card',
+      'Total',
+      'Time'
+    ];
+
+    // Adjusted flex for better spacing
+    final flexMap = {
+      'SL No.': 0.7,
+      'Customer Name': 2.0,
+      'Mobile number': 1.6,
+      'Customer Id': 1.5,
+      'Product': 2.8,
+      'Price': 1.0,
+      'Qty': 0.9,
+      'Cash': 1.1,
+      'Card': 1.1,
+      'Total': 1.2,
+      'Time': 1.2,
+    };
+
     return Container(
+      width: double.infinity,
       color: blueF3FF,
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       child: Row(
         children: headers.map((header) {
-          final isProductColumn = header == 'Customer Name';
           return Expanded(
-            flex:1,
-            child: Align(
-              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
-              child: Text(
-                header,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
+            flex: (flexMap[header]! * 10).toInt(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6.0), // space between columns
+              child: Align(
+                alignment: (header == 'Customer Name' || header == 'Product')
+                    ? Alignment.centerLeft
+                    : Alignment.center,
+                child: Text(
+                  header,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: black1111,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -362,229 +398,104 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
-    // ✅ Convert product list safely
     List<Map<String, dynamic>> productList = [];
     if (row['products'] != null && row['products'] is List) {
       productList = List<Map<String, dynamic>>.from(row['products']);
     }
 
-    // If no products exist, still show one empty row
     if (productList.isEmpty) {
-      productList.add({'productName': '', 'price': 0, 'qty': 0});
+      productList.add({'productName': '', 'price': 0.0, 'qty': 0});
     }
+
+    final flexMap = {
+      'SL No.': 0.7,
+      'Customer Name': 2.0,
+      'Mobile number': 1.6,
+      'Customer Id': 1.5,
+      'Product': 2.8,
+      'Price': 1.0,
+      'Qty': 0.9,
+      'Cash': 1.1,
+      'Card': 1.1,
+      'Total': 1.2,
+      'Time': 1.2,
+    };
 
     return Column(
       children: List.generate(productList.length, (i) {
         final product = productList[i];
 
         return Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
           decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: Colors.black12)),
+            border: Border(bottom: BorderSide(color: Color(0xFFE0E0E0))),
           ),
           child: Row(
             children: [
-              // SL No. (only on first row)
-              Expanded(
-                flex: 1,
-                child: Text(
-                  i == 0 ? '${index + 1}' : '',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-              ),
-
-              // Customer Name (only on first row)
-              Expanded(
-                flex: 1,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    i == 0 ? (row['customer name'] ?? '') : '',
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Mobile number (only on first row)
-              Expanded(
-                flex: 1,
-                child: Align(
-                  alignment: Alignment.center,
-                  child: Text(
-                    i == 0 ? (row['customer phone'] ?? '') : '',
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Customer ID (only on first row)
-              Expanded(
-                flex: 1,
-                child: Align(
-                  alignment: Alignment.center,
-                  child: Text(
-                    i == 0 ? (row['customer id'] ?? '') : '',
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Product Name
-              Expanded(
-                flex: 1,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    product['productName'] ?? '',
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Price
-              Expanded(
-                flex: 1,
-                child: Align(
-                  alignment: Alignment.center,
-                  child: Text(
-                    (product['price'] ?? 0).toStringAsFixed(2),
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Qty
-              Expanded(
-                flex: 1,
-                child: Align(
-                  alignment: Alignment.center,
-                  child: Text(
-                    (product['qty'] ?? 0).toString(),
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Cash (only on first row)
-              Expanded(
-                flex: 1,
-                child: Align(
-                  alignment: Alignment.center,
-                  child: Text(
-                    i == 0 ? '${(row['by cash'] ?? 0).toStringAsFixed(2)} AED' : '',
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Card (only on first row)
-              Expanded(
-                flex: 1,
-                child: Align(
-                  alignment: Alignment.center,
-                  child: Text(
-                    i == 0 ? '${(row['by card'] ?? 0).toStringAsFixed(2)} AED' : '',
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Total (only on first row)
-              Expanded(
-                flex: 1,
-                child: Align(
-                  alignment: Alignment.center,
-                  child: Text(
-                    i == 0 ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED' : '',
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Time (only on first row)
-              Expanded(
-                flex: 1,
-                child: Align(
-                  alignment: Alignment.center,
-                  child: Text(
-                    i == 0 ? outputTimeFormat.format(row['time']) : '',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              _buildCell('${i == 0 ? index + 1 : ''}', flexMap['SL No.']!),
+              _buildCell(i == 0 ? (row['customer name'] ?? '') : '',
+                  flexMap['Customer Name']!,
+                  alignLeft: true),
+              _buildCell(i == 0 ? (row['customer phone'] ?? '') : '',
+                  flexMap['Mobile number']!),
+              _buildCell(i == 0 ? (row['customer id'] ?? '') : '',
+                  flexMap['Customer Id']!),
+              _buildCell(product['productName'] ?? '', flexMap['Product']!,
+                  alignLeft: true),
+              _buildCell((product['price'] ?? 0).toStringAsFixed(2),
+                  flexMap['Price']!),
+              _buildCell((product['qty'] ?? 0).toString(), flexMap['Qty']!),
+              _buildCell(
+                  i == 0
+                      ? '${(row['by cash'] ?? 0).toStringAsFixed(2)} AED'
+                      : '',
+                  flexMap['Cash']!),
+              _buildCell(
+                  i == 0
+                      ? '${(row['by card'] ?? 0).toStringAsFixed(2)} AED'
+                      : '',
+                  flexMap['Card']!),
+              _buildCell(
+                  i == 0
+                      ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'
+                      : '',
+                  flexMap['Total']!),
+              _buildCell(
+                  i == 0 ? outputTimeFormat.format(row['time']) : '',
+                  flexMap['Time']!),
             ],
           ),
         );
       }),
     );
   }
+
+  Widget _buildCell(String text, double flex,
+      {bool alignLeft = false, double fontSize = 13}) {
+    return Expanded(
+      flex: (flex * 10).toInt(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6.0), // spacing between columns
+        child: Align(
+          alignment: alignLeft ? Alignment.centerLeft : Alignment.center,
+          child: Text(
+            text,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.w500,
+                color: Colors.black,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+
 }
