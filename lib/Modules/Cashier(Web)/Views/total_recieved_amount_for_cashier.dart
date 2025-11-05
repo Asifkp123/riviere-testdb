@@ -76,7 +76,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                           sizedBoxWT10,
 
                           Expanded(
-                            flex: 3,
+                            flex: 4,
                             child: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
