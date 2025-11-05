@@ -33,7 +33,7 @@ class SalesByCashDetailScreenForHeadCashier extends StatelessWidget {
         return Row(
           children: [
             Expanded(
-              flex: 3,
+              flex: 4,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
