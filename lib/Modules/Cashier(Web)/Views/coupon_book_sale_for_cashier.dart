@@ -271,7 +271,7 @@ class CouponSaleForCashier extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _buildSummaryColumn('${cashierPro.totalSalesCouponCount}', 'Count'),
-                  _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
+                  _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} ', 'Payments'),
                 ],
               );
             },
@@ -297,7 +297,7 @@ class CouponSaleForCashier extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildSummaryColumn('${cashierPro.totalSalesCouponCount}', 'Count'),
-                    _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
+                    // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} ', 'Payments'),
                   ],
                 );
               }
@@ -434,15 +434,15 @@ class CouponSaleForCashier extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    const headers = [
+    final headers = [
       'SL No.',
       'Customer Name',
       'Mobile number',
       'Customer Id',
       'Product',
-      'Price',
+      fromWhere=="CASHIER"?"Coupon Count":'Price',
       'Qty',
-      'Amount',
+      fromWhere=="CASHIER"?'': 'Amount',
       'Time'
     ];
 
@@ -450,11 +450,12 @@ class CouponSaleForCashier extends StatelessWidget {
       'SL No.': 0.5,
       'Customer Name': 2.0,
       'Mobile number': 1.5,
-      'Customer Id': 1.2,
-      'Product': 2.0,
+      'Customer Id': 2.2,
+      'Product': 1.5,
+      'Coupon Count': 0.5,
       'Price': 1.0,
       'Qty': 0.8,
-      'Amount': 1.0,
+      'Amount':fromWhere=="CASHIER"?0.0: 1.0,
       'Time': 1.2,
     };
 
@@ -463,7 +464,7 @@ class CouponSaleForCashier extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       child: Row(
         children: headers.map((header) {
-          final flex = flexMap[header] ?? 1.0;
+          final flex = flexMap[header] ?? 0.0;
           final isLeftAlign = ['Customer Name', 'Product'].contains(header);
           return Expanded(
             flex: flex.round(),
@@ -538,14 +539,14 @@ class CouponSaleForCashier extends StatelessWidget {
               _buildCell(i == 0 ? row.phone : '', flex: 1.5, center: true),
 
               // Customer Id - only show on first row
-              _buildCell(i == 0 ? row.customerId : '', flex: 1.2, center: true),
+              _buildCell(i == 0 ? row.customerId : '', flex: 2.2, center: true),
 
               // Product Name - show on each row
               _buildCell(product['productName'] ?? '', flex: 2, left: true),
 
               // Price - show on each row
               _buildCell(
-                  '${(product['price'] ?? 0).toStringAsFixed(2)} AED',
+                  fromWhere=="CASHIER"?'${ row.couponCount}':'${(product['price'] ?? 0).toStringAsFixed(2)} AED',
                   flex: 1,
                   center: true),
 
@@ -553,8 +554,8 @@ class CouponSaleForCashier extends StatelessWidget {
               _buildCell((product['qty'] ?? 0).toString(), flex: 0.8, center: true),
 
               // Total Amount - only show on first row
-              _buildCell(
-                  i == 0 ? '${row.coupon.toStringAsFixed(2)} AED' : '',
+            fromWhere=="CASHIER"?SizedBox(): _buildCell(
+                  i == 0 ?  ('${ row.coupon.toStringAsFixed(2)} AED') : '',
                   flex: 1,
                   center: true),
 

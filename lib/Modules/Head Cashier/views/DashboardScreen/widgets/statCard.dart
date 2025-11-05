@@ -108,7 +108,7 @@ class StatCardForHeadCashier extends StatelessWidget {
                   ],
                 ),
                 Spacer(),
-                Column(
+              title== 'Sales By Coupon'?SizedBox.shrink():  Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(

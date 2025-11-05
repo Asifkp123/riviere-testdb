@@ -255,8 +255,8 @@ class CouponBookSaleDetailScreenForHeadCashier extends StatelessWidget {
       'Mobile number',
       'Customer Id',
       'Product',
-      'Qty',
-      'Amount',
+      'Coupon Count',
+      // 'Amount',
       'Time',
     ];
 
@@ -266,8 +266,8 @@ class CouponBookSaleDetailScreenForHeadCashier extends StatelessWidget {
       'Mobile number': 2,
       'Customer Id': 2,
       'Product': 2,
-      'Qty': 1,
-      'Amount': 1,
+      'Coupon Count': 1,
+      // 'Amount': 1,
       'Time': 2,
     };
 
@@ -281,6 +281,7 @@ class CouponBookSaleDetailScreenForHeadCashier extends StatelessWidget {
             child: Align(
               alignment: _getColumnAlignment(header),
               child: Text(
+                textAlign: TextAlign.center,
                 header,
                 style: GoogleFonts.poppins(
                   textStyle: const TextStyle(
@@ -391,7 +392,7 @@ class CouponBookSaleDetailScreenForHeadCashier extends StatelessWidget {
           Expanded(
             flex: 2,
             child: Align(
-              alignment: Alignment.center,
+              alignment: Alignment.centerLeft,
               child: Text(
                 productNames.isNotEmpty ? productNames : '-',
                 style: GoogleFonts.poppins(
@@ -407,29 +408,29 @@ class CouponBookSaleDetailScreenForHeadCashier extends StatelessWidget {
             ),
           ),
           // Qty - flex: 1
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(
-                totalQty.toString(),
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    fontSize: 14,
-                    fontWeight: wt500,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          // Expanded(
+          //   flex: 1,
+          //   child: Align(
+          //     alignment: Alignment.center,
+          //     child: Text(
+          //       totalQty.toString(),
+          //       style: GoogleFonts.poppins(
+          //         textStyle: TextStyle(
+          //           fontSize: 14,
+          //           fontWeight: wt500,
+          //           color: Colors.black,
+          //         ),
+          //       ),
+          //     ),
+          //   ),
+          // ),
           // Amount - flex: 1
           Expanded(
             flex: 1,
             child: Align(
               alignment: Alignment.center,
               child: Text(
-                '${totalAmount.toStringAsFixed(2)}',
+                '${ row.couponCount}',
                 style: GoogleFonts.poppins(
                   textStyle: TextStyle(
                     fontSize: 14,
