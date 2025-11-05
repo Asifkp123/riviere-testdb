@@ -2674,6 +2674,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                           complaintDetailsController.text,
                                           selectedBottleProductId,
                                            additionalData: additionalData,
+                                          customerDataSalesMan: customerData,
+
                                         );
 
                                         // Close loading dialog

@@ -249,22 +249,52 @@ class CouponBookSaleDetailScreenForHeadCashier extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    const headers = ['SL No.', 'Customer Name', 'Mobile number', 'Customer Id', "Amount", "Time"];
+    const headers = [
+      'SL No.',
+      'Customer Name',
+      'Mobile number',
+      'Customer Id',
+      'Product',
+      'Qty',
+      'Amount',
+      'Time',
+    ];
+
+    final flexMap = {
+      'SL No.': 0.8,
+      'Customer Name': 1.8,
+      'Mobile number': 1.5,
+      'Customer Id': 1.6,
+      'Product': 2.6,
+      'Qty': 0.8,
+      'Amount': 1.0,
+      'Time': 1.2,
+    };
+
     return Container(
       color: blueF3FF,
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: headers.map((header) {
-          final isProductColumn = header == 'Customer Name';
+          final isLeftAligned =
+              header == 'Customer Name' || header == 'Product';
           return Expanded(
-            flex: 1,
-            child: Align(
-              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
-              child: Text(
-                header,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
+            flex: (flexMap[header]! * 10).toInt(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6.0),
+              child: Align(
+                alignment: isLeftAligned ? Alignment.centerLeft : Alignment.center,
+                child: Text(
+                  header,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: black1111,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -275,107 +305,97 @@ class CouponBookSaleDetailScreenForHeadCashier extends StatelessWidget {
   }
 
   Widget _buildPaymentRow(SalesReportModelForSe row, int index) {
+    final List<Map<String, dynamic>> products = row.productsList ?? [];
+
+    // Calculate total amount and quantity
+    double totalAmount = 0.0;
+    int totalQty = 0;
+    String productNames = '';
+
+    for (var prod in products) {
+      final double price = (prod['price'] ?? 0).toDouble();
+      final double qty = (prod['qty'] ?? 0).toDouble();
+      totalAmount += price * qty;
+      totalQty += qty.toInt();
+
+      if (productNames.isNotEmpty) productNames += ', ';
+      productNames += prod['productName']?.toString() ?? 'Unknown';
+    }
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start, // 👈 Align everything to top
         children: [
+          // SL No.
+          _buildCell('${index + 1}', 0.8, align: Alignment.center),
+          // Customer Name
+          _buildCell(row.customerName, 1.8, align: Alignment.centerLeft),
+          // Mobile number
+          _buildCell(row.phone, 1.5, align: Alignment.center),
+          // Customer Id
+          _buildCell(row.customerId, 1.6, align: Alignment.center),
+
+          // Product (top aligned + multi-line)
           Expanded(
-            flex: 1,
-            child: Text(
-              '${index + 1}',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
+            flex: (2.6 * 10).toInt(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6.0),
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Text(
+                  productNames.isNotEmpty ? productNames : '-',
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black,
+                    ),
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),
           ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                  row.customerName,
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: 14,
-                      fontWeight: wt500,
-                      color: Colors.black,
-                    ),
-                  )
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(
-                  row.phone,
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: 14,
-                      fontWeight: wt500,
-                      color: Colors.black,
-                    ),
-                  )
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(
-                  row.customerId,
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: 14,
-                      fontWeight: wt500,
-                      color: Colors.black,
-                    ),
-                  )
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(
-                  '${row.coupon.toStringAsFixed(2)} AED',
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: 14,
-                      fontWeight: wt500,
-                      color: Colors.black,
-                    ),
-                  )
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(
-                  outputTimeFormat.format(row.saleDate),
-                  textAlign: TextAlign.right,
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: 14,
-                      fontWeight: wt500,
-                      color: Colors.black,
-                    ),
-                  )
-              ),
-            ),
-          ),
+
+          // Qty
+          _buildCell(totalQty.toString(), 0.8, align: Alignment.center),
+
+          // Amount
+          _buildCell(totalAmount.toStringAsFixed(2), 1.0, align: Alignment.center),
+
+          // Time
+          _buildCell(outputTimeFormat.format(row.saleDate), 1.2,
+              align: Alignment.center),
         ],
       ),
     );
   }
+
+  Widget _buildCell(String text, double flex, {Alignment align = Alignment.center}) {
+    return Expanded(
+      flex: (flex * 10).toInt(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6.0),
+        child: Align(
+          alignment: align,
+          child: Text(
+            text,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Colors.black,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+
 }

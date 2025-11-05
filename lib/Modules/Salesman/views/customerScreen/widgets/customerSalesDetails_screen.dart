@@ -1865,7 +1865,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                   if (authPro.fixedOtpList.contains("9048521267")){
                                     callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: 'EnquiryDetails', userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route, taskId: taskId,), context);
                                   }else{
-                                    salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,"EnquiryDetails",userId,userName,userPhone,region,regionId,route,taskId);
+                                    salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,"EnquiryDetails",userId,userName,userPhone,region,regionId,route,taskId,customerData);
                                   }
                                 }
                               }

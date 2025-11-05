@@ -272,22 +272,30 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
     );
   }
 
-  Widget _buildCheckbox(
+  RenderObjectWidget _buildCheckbox(
       BuildContext context,
       CustomerCareWebMainProvider provider,
       int index,
       String from,
       String? selectedComplaint,
-      ) {
+      )  {
     print("$from mhhltmlnmtlnm provider.chosenComplaint ${provider.chosenComplaint}");
 
     //  Only show Route if complaint is Other or Replacement
     if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Route') {
+
       if (provider.chosenComplaint == null ||
           !(provider.chosenComplaint == 'Other' || provider.chosenComplaint == 'Replacement')) {
         return SizedBox.shrink();
       }
+      // Instead of await, call this without waiting
+      provider.fetchRoutesData(context);
+      // Show route selection alert
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        showRouteSelectionAlert(context, provider);
+      });
     }
+
     if (provider.fetchRaiseTicketJobRolesList[index].jobRollName == 'Sales Executive') {
       if (provider.chosenComplaint == null || !(provider.chosenComplaint == 'Other')) {
         return SizedBox.shrink();

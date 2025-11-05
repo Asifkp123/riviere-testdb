@@ -430,40 +430,40 @@ class BottleLossForCashier extends StatelessWidget {
     ];
 
     final flexMap = {
-      'SL No.': 0.5,
-      'Customer Name': 2,
+      'SL No.': 0.6,
+      'Customer Name': 2.0,
       'Mobile Number': 1.5,
       'Customer Id': 1.2,
-      'Product': 2,
+      'Product': 2.4, // a bit more room for long names
       'Quantity': 0.8,
-      'Price': 1,
+      'Price': 1.0,
       'Amount': 1.2,
       'Time': 1.2,
     };
 
     return Container(
       color: blueF3FF,
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: headers.map((header) {
-          final flex = flexMap[header] ?? 1;
+          final flex = (flexMap[header]! * 10).round();
           final isLeftAlign = ['Customer Name', 'Product'].contains(header);
+          final isRightAlign = ['Price', 'Amount', 'Quantity'].contains(header);
+
           return Expanded(
-            flex: flex.round(),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Align(
-                alignment:
-                isLeftAlign ? Alignment.centerLeft : Alignment.center,
-                child: Text(
-                  header,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: black1111,
-                    ),
+            flex: flex,
+            child: Align(
+              alignment: isLeftAlign
+                  ? Alignment.centerLeft
+                  : (isRightAlign ? Alignment.centerRight : Alignment.center),
+              child: Text(
+                header,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: black1111,
                   ),
                 ),
               ),
@@ -475,108 +475,139 @@ class BottleLossForCashier extends StatelessWidget {
   }
 
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
-    // Extract product list safely
+    // ✅ Parse product list safely
     List<Map<String, dynamic>> productList = [];
     if (row['products'] != null && row['products'] is List) {
       productList = List<Map<String, dynamic>>.from(row['products']);
     }
 
-    // Fallback if no product data
     if (productList.isEmpty) {
-      productList.add({
-        'productName': '',
-        'qty': 0,
-        'price': 0.0,
-      });
+      productList.add({'productName': '-', 'qty': 0, 'price': 0.0});
     }
 
-    final isEvenRow = index % 2 == 0;
+    final isEvenRow = index.isEven;
 
-    return Column(
-      children: [
-        ...List.generate(productList.length, (i) {
-          final product = productList[i];
-          return Container(
-            color: isEvenRow ? Colors.grey.shade50 : Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-            child: Row(
-              children: [
-                // SL No.
-                _buildCell(i == 0 ? '${index + 1}' : '', flex: 0.5, center: true),
+    return Container(
+      color: isEvenRow ? Colors.grey.shade50 : Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start, // 👈 Top-aligned layout
+        children: [
+          // SL No.
+          _buildMultiLineCell(
+            texts: ['${index + 1}'],
+            flex: 0.6,
+            center: true,
+          ),
 
-                // Customer Name
-                _buildCell(i == 0 ? (row['customer name'] ?? '') : '',
-                    flex: 2, left: true),
+          // Customer Name
+          _buildMultiLineCell(
+            texts: [row['customer name'] ?? ''],
+            flex: 2.0,
+            left: true,
+          ),
 
-                // Mobile Number
-                _buildCell(i == 0 ? (row['customer phone'] ?? '') : '',
-                    flex: 1.5, center: true),
+          // Mobile Number
+          _buildMultiLineCell(
+            texts: [row['customer phone'] ?? ''],
+            flex: 1.5,
+            center: true,
+          ),
 
-                // Customer ID
-                _buildCell(i == 0 ? (row['customer id'] ?? '') : '',
-                    flex: 1.2, center: true),
+          // Customer Id
+          _buildMultiLineCell(
+            texts: [row['customer id'] ?? ''],
+            flex: 1.2,
+            center: true,
+          ),
 
-                // Product Name
-                _buildCell(product['productName'] ?? '', flex: 2, left: true),
+          // Product — multiple lines
+          _buildMultiLineCell(
+            texts: productList.map<String>((p) => p['productName']?.toString() ?? '-').toList(),
+            flex: 2.4,
+            left: true,
+          ),
 
-                // Quantity
-                _buildCell(
-                    (product['qty'] ?? 0).toStringAsFixed(0), flex: 0.8, center: true),
+          // Quantity — multiple lines, right-aligned
+          _buildMultiLineCell(
+            texts: productList
+                .map<String>((p) => ((p['qty'] ?? 0) is double)
+                ? (p['qty'] as double).toStringAsFixed(0)
+                : (p['qty'] ?? 0).toString())
+                .toList(),
+            flex: 0.8,
+            right: true,
+          ),
 
-                // Price
-                _buildCell(
-                    (product['price'] ?? 0).toStringAsFixed(2), flex: 1, center: true),
+          // Price — multiple lines, right-aligned
+          _buildMultiLineCell(
+            texts: productList
+                .map<String>((p) =>
+            '${(p['price'] ?? 0).toDouble().toStringAsFixed(2)} AED')
+                .toList(),
+            flex: 1.0,
+            right: true,
+          ),
 
-                // Total Amount (only on first line)
-                _buildCell(
-                    i == 0
-                        ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED'
-                        : '',
-                    flex: 1.2,
-                    center: true),
+          // Total Amount — single line (on first row)
+          _buildMultiLineCell(
+            texts: ['${(row['totalAmount'] ?? 0).toDouble().toStringAsFixed(2)} AED'],
+            flex: 1.2,
+            right: true,
+          ),
 
-                // Time (only on first line)
-                _buildCell(
-                    i == 0
-                        ? outputTimeFormat.format(row['time'] ?? DateTime.now())
-                        : '',
-                    flex: 1.2,
-                    center: true),
-              ],
-            ),
-          );
-        }),
-        const Divider(color: greyDADA, height: 1),
-      ],
+          // Time — single line (on first row)
+          _buildMultiLineCell(
+            texts: [outputTimeFormat.format(row['time'] ?? DateTime.now())],
+            flex: 1.2,
+            center: true,
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildCell(String text,
-      {required double flex, bool left = false, bool center = false}) {
+  /// 🔹 Top-aligned multi-line text cells (handles alignment + padding)
+  Widget _buildMultiLineCell({
+    required List<String> texts,
+    required double flex,
+    bool left = false,
+    bool center = false,
+    bool right = false,
+  }) {
     return Expanded(
-      flex: flex.round(),
+      flex: (flex * 10).round(),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Align(
-          alignment: left
-              ? Alignment.centerLeft
-              : (center ? Alignment.center : Alignment.centerRight),
-          child: Text(
-            text,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.poppins(
-              textStyle: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Colors.black,
+        child: Column(
+          crossAxisAlignment: left
+              ? CrossAxisAlignment.start
+              : (right ? CrossAxisAlignment.end : CrossAxisAlignment.center),
+          mainAxisAlignment: MainAxisAlignment.start, // 👈 top-aligned
+          children: texts
+              .map(
+                (text) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 1),
+              child: Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
+                ),
               ),
             ),
-          ),
+          )
+              .toList(),
         ),
       ),
     );
   }
+
 
 }
 

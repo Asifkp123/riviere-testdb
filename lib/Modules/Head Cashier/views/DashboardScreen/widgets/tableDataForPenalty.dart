@@ -39,22 +39,52 @@ class TableDataForPenaltyForHeadCashier extends StatelessWidget {
     );
   }
   Widget _buildTableHeader() {
-    const headers = ['SL No.','Customer Name', 'Mobile number', 'Customer Id',"Amount","Time"];
+    const headers = [
+      'SL No.',
+      'Customer Name',
+      'Mobile number',
+      'Customer Id',
+      'Product',
+      'Qty',
+      'Price',
+      'Amount',
+      'Time'
+    ];
+
+    final flexMap = {
+      'SL No.': 0.7,
+      'Customer Name': 2.0,
+      'Mobile number': 1.5,
+      'Customer Id': 1.4,
+      'Product': 2.8,
+      'Qty': 0.9,
+      'Price': 1.0,
+      'Amount': 1.2,
+      'Time': 1.2,
+    };
+
     return Container(
       color: blueF3FF,
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       child: Row(
         children: headers.map((header) {
-          final isProductColumn = header == 'Customer Name';
+          final isLeftAligned = header == 'Customer Name' || header == 'Product';
           return Expanded(
-            flex:1,
-            child: Align(
-              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
-              child: Text(
-                header,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
+            flex: (flexMap[header]! * 10).toInt(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6.0),
+              child: Align(
+                alignment: isLeftAligned ? Alignment.centerLeft : Alignment.center,
+                child: Text(
+                  header,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: black1111,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -63,95 +93,171 @@ class TableDataForPenaltyForHeadCashier extends StatelessWidget {
       ),
     );
   }
-  Widget _buildPaymentRow(Map<String, dynamic> row,int index) {
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 1,
-            child: Text(
-              '${index + 1}',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
+  Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
+    final List products = row['products'] ?? [];
+
+    final flexMap = {
+      'SL No.': 0.7,
+      'Customer Name': 2.0,
+      'Mobile number': 1.5,
+      'Customer Id': 1.4,
+      'Product': 2.8,
+      'Qty': 0.9,
+      'Price': 1.0,
+      'Amount': 1.2,
+      'Time': 1.2,
+    };
+
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Color(0xFFE0E0E0))),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start, // ⬅ top align
+          children: [
+            _buildCell('${index + 1}', flexMap['SL No.']!),
+            _buildCell(row['customer name'] ?? '', flexMap['Customer Name']!,
+                alignLeft: true),
+            _buildCell(row['customer phone'] ?? '', flexMap['Mobile number']!),
+            _buildCell(row['customer id'] ?? '', flexMap['Customer Id']!),
+
+            // 🔹 Product column — show all products stacked vertically (aligned to top)
+            Expanded(
+              flex: (flexMap['Product']! * 10).toInt(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start, // ⬅ top align
+                  children: products.isNotEmpty
+                      ? products.map<Widget>((prod) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 2.0),
+                      child: Text(
+                        prod['productName'] ?? '-',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    );
+                  }).toList()
+                      : [
+                    Text(
+                      '-',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(row['customer name'] ?? '', style:GoogleFonts.poppins(
-                textStyle:  TextStyle(
-                  fontSize: 14,
-                  fontWeight:wt500,
-                  color:  Colors.black,
+
+            // 🔹 Qty column (match product stacking)
+            Expanded(
+              flex: (flexMap['Qty']! * 10).toInt(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: products.isNotEmpty
+                      ? products.map<Widget>((prod) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 2.0),
+                      child: Text(
+                        '${prod['qty'] ?? 0}',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    );
+                  }).toList()
+                      : [
+                    Text('0',
+                        style: GoogleFonts.poppins(
+                            fontSize: 13, color: Colors.black87))
+                  ],
                 ),
-              )),
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(row['customer phone'] ?? '', style:GoogleFonts.poppins(
-                textStyle:  TextStyle(
-                  fontSize: 14,
-                  fontWeight:wt500,
-                  color:  Colors.black,
-                ),
-              )),
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(row['customer id'] ?? '', style:GoogleFonts.poppins(
-                textStyle:  TextStyle(
-                  fontSize: 14,
-                  fontWeight:wt500,
-                  color:  Colors.black,
-                ),
-              )),
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text('${row['totalAmount'].toStringAsFixed(2)} AED',  style:GoogleFonts.poppins(
-                textStyle:  TextStyle(
-                  fontSize: 14,
-                  fontWeight:wt500,
-                  color:  Colors.black,
-                ),),
               ),
             ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(outputTimeFormat.format(row['time']),
-                textAlign: TextAlign.right,
-                style:GoogleFonts.poppins(
-                  textStyle:  TextStyle(
-                    fontSize: 14,
-                    fontWeight:wt500,
-                    color:  Colors.black,
-                  ),),
+
+            // 🔹 Price column (match product stacking)
+            Expanded(
+              flex: (flexMap['Price']! * 10).toInt(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: products.isNotEmpty
+                      ? products.map<Widget>((prod) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 2.0),
+                      child: Text(
+                        '${(prod['price'] ?? 0).toStringAsFixed(2)} AED',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    );
+                  }).toList()
+                      : [
+                    Text('0.00 AED',
+                        style: GoogleFonts.poppins(
+                            fontSize: 13, color: Colors.black87))
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+
+            // 🔹 Amount column (single-line)
+            _buildCell('${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED',
+                flexMap['Amount']!),
+
+            // 🔹 Time column (single-line)
+            _buildCell(outputTimeFormat.format(row['time']),
+                flexMap['Time']!),
+          ],
+        ),
       ),
     );
   }
+
+  Widget _buildCell(String text, double flex,
+      {bool alignLeft = false, double fontSize = 13}) {
+    return Expanded(
+      flex: (flex * 10).toInt(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6.0),
+        child: Align(
+          alignment: alignLeft ? Alignment.centerLeft : Alignment.center,
+          child: Text(
+            text,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.w500,
+                color: Colors.black,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+
 }

@@ -5490,7 +5490,9 @@ int lostFacilityFiveGallon=0;
      notifyListeners();
    }
    Future<void> sendOTPForNewAgreement(BuildContext context, String phoneNumber,String fromResendOtp,String docId,String customerId,
-       String fromWhere,String userId,String userName,String userPhone,String region,String regionId,String route,String taskId) async {
+       String fromWhere,String userId,String userName,String userPhone,String region,String regionId,String route,String taskId,
+  CustomerDetailsModel? customerData
+       ) async {
      otpLoader(true);
      if (canResendOtp) {
        ScaffoldMessenger.of(context).showSnackBar(
@@ -7599,7 +7601,8 @@ void selectCoupon(String couponId) {
       String regionId,
       String routeNumber,
       String fromWhere,
-      String userId) async {
+      String userId)
+  async {
 
     ticketPendingTasks.clear();
 
@@ -7612,7 +7615,8 @@ void selectCoupon(String couponId) {
         "TICKET",
         "SHIFT_LOCATION",
         "OTHERCALL",
-        "PRODUCT RETURN"
+        "PRODUCT RETURN",
+        "Replacement"
       ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
@@ -8871,7 +8875,7 @@ bool servicePickUpLoader=false;
       int bottleCount,
       String complaintDetails,
       String fiveGallonId,
-      {Map<String, dynamic>? additionalData}
+      {Map<String, dynamic>? additionalData,CustomerDetailsModel? customerDataSalesMan, }
       )
   async {
     String complaintId = 'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
@@ -8886,7 +8890,6 @@ bool servicePickUpLoader=false;
     String? section = prefs.getString('section');
 
 
-    // Create the complaint data map
     Map<String, dynamic> complaintData = {
       "COMPLAINT_ID": complaintId,
       "COMPLAINT_TYPES": selectedComplaints,
@@ -8902,21 +8905,56 @@ bool servicePickUpLoader=false;
     };
     Map<String, dynamic> complaintDataSalesMan = {
       "COMPLAINT_ID": complaintIdSale,
+      "DOC_ID": complaintIdSale,
+      "CALLED_STATUS":"Pending",
       "ADDED_BY_ID": userIdSalesMn,
       "ADDED_BY": jobRole,
       "REGION_ID": regionId,
-      "CALL_TYPE":  selectedComplaints.isNotEmpty
-    ? selectedComplaints.first
-        : '',
+      "CALL_TYPE": selectedComplaints.isNotEmpty ? selectedComplaints.first : '',
       "BOTTLE_TYPE": bottleType,
       "BOTTLE_COUNT": bottleCount,
       "COMPLAINT_DETAILS": complaintDetails,
       "CALL_TYPE_STATUS": "PENDING",
-      "CUSTOMER_ID": userId,
-      "CUSTOMER_NAME": userName,
       "ADDED_DATE": DateTime.now(),
       "CREATED_AT": DateTime.now(),
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+      "ASSIGNED_ROUTE":customerDataSalesMan?.route??'',
+
+
+      if (customerDataSalesMan != null) ...{
+        'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
+        'CUSTOMER_NAME': customerDataSalesMan.customerName,
+        'CUSTOMER_ID': customerDataSalesMan.customerId,
+        // 'CUSTOMER_PHONE_NUMBERS': customerDataSalesMan.customerPhoneNumbers,
+        'BUILDING_NAME': customerDataSalesMan.buildingName,
+        'BUILDING_NUMBER': customerDataSalesMan.buildingNumber,
+        'LOCATION': customerDataSalesMan.location,
+        'REGION': customerDataSalesMan.region,
+        'ROUTE_NUMBER': customerDataSalesMan.route,
+        'ROOM_NUMBER': customerDataSalesMan.roomNumber,
+        'MAIN_ROAD': customerDataSalesMan.mainRoad,
+        'LAND_MARK': customerDataSalesMan.landMark,
+
+
+        'EMAIL_ID': customerDataSalesMan.email,
+        'STREET_NAME': customerDataSalesMan.streetName,
+        'CUSTOMER_WHATSAP': customerDataSalesMan.whatsappNumber,
+        // 'CUSTOMER_WHATSAPP_NUMBERS': customerDataSalesMan.customerWhatsappNumbers ?? [],
+        'CUSTOMER_PRICE': customerDataSalesMan.customerPrice,
+        'CUSTOMER_STATUS': customerDataSalesMan.customerStatus,
+        'DND_STATUS': customerDataSalesMan.dndStatus,
+        // 'PAYMENT_MODE': customerDataSalesMan.paymentMode,
+        // 'PAYMENT_TYPE': customerDataSalesMan.paymentType,
+        'LATITUDE': customerDataSalesMan.latitude,
+        'LONGITUDE': customerDataSalesMan.longitude,
+        'SECTION': customerDataSalesMan.section,
+        'REMARKS': customerDataSalesMan.remarks,
+        'WEEKLY_CONSUMPTION': customerDataSalesMan.weeklyConsumption,
+        'CUSTOMER_BACHELOR': customerDataSalesMan.isBachelor,
+        'CREDIT_CUSTOMER': customerDataSalesMan.isCreditCustomer,
+        'APPROVED_CREDIT_CUSTOMER': customerDataSalesMan.approvedCreditCustomer,
+        'DSR_BOTTLES': customerDataSalesMan.dsrBottles,
+      },
     };
 
     // Add any additional data if provided

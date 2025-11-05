@@ -421,36 +421,43 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
       'Customer Id',
       'Product',
       'Qty',
+      'Price',
       'Time'
     ];
 
     final flexMap = {
-      'SL No.': 0.5,
-      'Customer Name': 2,
-      'Mobile number': 1.5,
-      'Customer Id': 1.2,
-      'Product': 2,
+      'SL No.': 0.7,
+      'Customer Name': 1.8,
+      'Mobile number': 1.4,
+      'Customer Id': 1.3,
+      'Product': 2.5, // More space for long product names
       'Qty': 0.8,
+      'Price': 0.9,
       'Time': 1.2,
     };
 
     return Container(
       color: blueF3FF,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: headers.map((header) {
-          final flex = flexMap[header] ?? 1;
+          final isLeftAligned = header == 'Customer Name' || header == 'Product';
           return Expanded(
-            flex: flex.round(),
-            child: Center(
-              child: Text(
-                header,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: black1111,
+            flex: (flexMap[header]! * 10).toInt(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6.0),
+              child: Align(
+                alignment: isLeftAligned ? Alignment.centerLeft : Alignment.center,
+                child: Text(
+                  header,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: black1111,
+                    ),
                   ),
                 ),
               ),
@@ -465,77 +472,155 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
     List<Map<String, dynamic>> productList =
     List<Map<String, dynamic>>.from(row['products'] ?? []);
 
-    // Ensure at least one line even if no products
+    // Ensure at least one product entry
     if (productList.isEmpty) {
       productList.add({
         'productName': 'No Products',
         'qty': 0,
+        'price': 0,
       });
     }
 
-    return Column(
-      children: List.generate(productList.length, (i) {
-        final product = productList[i];
+    final flexMap = {
+      'SL No.': 0.7,
+      'Customer Name': 1.8,
+      'Mobile number': 1.4,
+      'Customer Id': 1.3,
+      'Product': 2.5,
+      'Qty': 0.8,
+      'Price': 0.9,
+      'Time': 1.2,
+    };
 
-        return Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: Colors.black12)),
-          ),
-          child: Row(
-            children: [
-              // SL No - only on first row
-              _buildCell(i == 0 ? '${index + 1}' : '', flex: 0.5, center: true),
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Colors.black12, width: 1)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start, // ⬅ aligns all to top
+          children: [
+            // SL No.
+            _buildCell(i: 0, text: '${index + 1}', flex: flexMap['SL No.']!, align: Alignment.center),
 
-              // Customer Name - only on first row
-              _buildCell(i == 0 ? (row['customer name'] ?? '') : '',
-                  flex: 2, left: true),
+            // Customer Name
+            _buildCell(i: 0, text: row['customer name'] ?? '', flex: flexMap['Customer Name']!, align: Alignment.centerLeft),
 
-              // Mobile Number - only on first row
-              _buildCell(i == 0 ? (row['customer phone'] ?? '') : '',
-                  flex: 1.5, center: true),
+            // Mobile Number
+            _buildCell(i: 0, text: row['customer phone'] ?? '', flex: flexMap['Mobile number']!, align: Alignment.center),
 
-              // Customer ID - only on first row
-              _buildCell(i == 0 ? (row['customer id'] ?? '') : '',
-                  flex: 1.2, center: true),
+            // Customer ID
+            _buildCell(i: 0, text: row['customer id'] ?? '', flex: flexMap['Customer Id']!, align: Alignment.center),
 
-              // Product Name
-              _buildCell(product['productName'] ?? '', flex: 2, left: true),
+            // Product Name (stacked list, top-aligned)
+            Expanded(
+              flex: (flexMap['Product']! * 10).toInt(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start, // 👈 top-aligned
+                  children: productList.map<Widget>((prod) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 2.0),
+                      child: Text(
+                        prod['productName'] ?? '-',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ),
 
-              // Qty
-              _buildCell((product['qty'] ?? 0).toString(),
-                  flex: 0.8, center: true),
+            // Qty (top aligned)
+            Expanded(
+              flex: (flexMap['Qty']! * 10).toInt(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: productList.map<Widget>((prod) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 2.0),
+                      child: Text(
+                        '${prod['qty'] ?? 0}',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ),
 
-              // Time - only on first row
-              _buildCell(
-                  i == 0 ? outputTimeFormat.format(row['time']) : '',
-                  flex: 1.2,
-                  center: true),
-            ],
-          ),
-        );
-      }),
+            // Price (top aligned)
+            Expanded(
+              flex: (flexMap['Price']! * 10).toInt(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: productList.map<Widget>((prod) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 2.0),
+                      child: Text(
+                        '₹${(prod['price'] ?? 0).toStringAsFixed(2)}',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ),
+
+            // Time (only once)
+            _buildCell(
+              i: 0,
+              text: row['time'] != null ? outputTimeFormat.format(row['time']) : '',
+              flex: flexMap['Time']!,
+              align: Alignment.center,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-  /// Helper for consistent cells
-  Widget _buildCell(String text,
-      {required double flex, bool left = false, bool center = false}) {
+  Widget _buildCell({
+    required String text,
+    required double flex,
+    required Alignment align,
+    int i = 0,
+  }) {
     return Expanded(
-      flex: flex.round(),
+      flex: (flex * 10).toInt(),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 6.0),
         child: Align(
-          alignment: left
-              ? Alignment.centerLeft
-              : (center ? Alignment.center : Alignment.centerRight),
+          alignment: align,
           child: Text(
             text,
             overflow: TextOverflow.ellipsis,
-            maxLines: 3,
+            maxLines: 2,
             style: GoogleFonts.poppins(
               textStyle: const TextStyle(
-                fontSize: 14,
+                fontSize: 13.5,
                 fontWeight: FontWeight.w500,
                 color: Colors.black,
               ),
@@ -545,6 +630,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
       ),
     );
   }
+
 
 
 
