@@ -3495,7 +3495,8 @@ DateTime selectedDateForCashier=DateTime.now();
     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
     try {
-      QuerySnapshot<Map<String, dynamic>> snapshot = await db.collection('SHORTAGE_OR_EXCESS')
+      QuerySnapshot<Map<String, dynamic>> snapshot = await db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("TYPE", isEqualTo: type)
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
@@ -3506,20 +3507,37 @@ DateTime selectedDateForCashier=DateTime.now();
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+
+        // Route numbers
         String routeNumbers = (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
 
-        for (var product in otherProducts) {
-          int quantity = product["quantity"] ?? 0;
-          double price = (product["PRICE"] ?? 0.0).toDouble();
-
-          customersByPaymentTypeList.add({
-            'route': routeNumbers,
-            'product_name': product["productName"] ?? "",
-            'quantity': quantity,
-            'price': price,
-          });
+        // Build product list
+        List<Map<String, dynamic>> productsList = [];
+        if (data["OTHER_PRODUCTS"] != null && data["OTHER_PRODUCTS"] is List) {
+          for (var product in data["OTHER_PRODUCTS"]) {
+            if (product is Map<String, dynamic>) {
+              productsList.add({
+                'productName': product["productName"] ?? "",
+                'category': product["productCategory"] ?? "",
+                'price': (product["PRICE"] ?? 0).toDouble(),
+                'qty': (product["quantity"] ?? 0).toDouble(),
+                'offPrice': (product["OFF_PRICE"] ?? 0).toDouble(),
+                'offerPrice': (product["OFFER_PRICE"] ?? 0).toDouble(),
+                'productId': product["productId"] ?? "",
+                'transferId': product["transferId"] ?? "",
+              });
+            }
+          }
         }
+
+        // Add entry to main list
+        customersByPaymentTypeList.add({
+          'route': routeNumbers,
+          'products': productsList,
+          'type': type,
+          'regionId': regionId,
+          'addedDate': data["ADDED_DATE"],
+        });
       }
     } catch (e, st) {
       print("Error fetching $type data: $e");
@@ -3549,6 +3567,7 @@ DateTime selectedDateForCashier=DateTime.now();
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
+          print('${element.id} JJKKKKDKDJ ');
           Map<String, dynamic> map = element.data();
           couponReportListForHC.add(SalesReportModelForSe.fromMap(map));
           totalSalesCouponAmount += (map['COUPON'] ?? 0.0).toDouble();

@@ -497,26 +497,34 @@ class HeadCashierShortageExcess extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    final headers = ['SL No.', 'Route', 'Product', 'Quantity', 'Amount'];
+    final headers = ['SL No.', 'Route', 'Product', 'Qty', 'Price'];
+
+    final flexMap = {
+      'SL No.': 1,
+      'Route': 4,
+      'Product': 2,
+      'Qty': 1,
+      'Price': 1,
+    };
 
     return Container(
       color: blueF3FF,
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
       child: Row(
         children: headers.map((header) {
-          final isProductColumn = header == 'Product';
           return Expanded(
-            flex: isProductColumn ? 2 : 1,
+            flex: flexMap[header]!,
             child: Align(
-              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
+              alignment: (header == 'Product' || header == 'Route')
+                  ? Alignment.centerLeft
+                  : Alignment.center,
               child: Text(
                 header,
-                textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
                   textStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: black1111
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: black1111,
                   ),
                 ),
               ),
@@ -528,92 +536,133 @@ class HeadCashierShortageExcess extends StatelessWidget {
   }
 
 
+
+
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
+    final List products = row['products'] ?? [];
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-      child: Row(
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+      child: Column(
         children: [
-          // SL No
-          Expanded(
-            flex: 1,
-            child: Text(
-              '${index + 1}',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
-                ),
-              ),
-            ),
-          ),
-          // Route
-          Expanded(
-            flex: 1,
-            child: Text(
-              row['route'] ?? '',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
-                ),
-              ),
-            ),
-          ),
-          // Product Name
-          Expanded(
-            flex: 2,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                row['product_name'] ?? '',
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black,
+          // 🔹 Route Header Row (aligned with table columns)
+          Row(
+            children: [
+              // SL No
+              Expanded(
+                flex: 1,
+                child: Text(
+                  '${index + 1}',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
-          // Quantity
-          Expanded(
-            flex: 1,
-            child: Text(
-              '${row['quantity'] ?? 0}',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
+              // Route
+              Expanded(
+                flex: 4,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    row['route'] ?? '',
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
+              // Empty placeholders for Product, Qty, Price to keep alignment
+              const Expanded(flex: 2, child: SizedBox()),
+              const Expanded(flex: 1, child: SizedBox()),
+              const Expanded(flex: 1, child: SizedBox()),
+            ],
           ),
-          // Amount (Price)
-          Expanded(
-            flex: 1,
-            child: Text(
-              '${(row['price'] as num?)?.toStringAsFixed(2) ?? '0.00'} AED',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
+
+          const SizedBox(height: 4),
+
+          // 🔹 Products list (aligned perfectly under Product/Qty/Price headers)
+          ...products.map((prod) {
+            final double price = (prod['price'] ?? 0).toDouble();
+            final double qty = (prod['qty'] ?? 0).toDouble();
+            final double total = price * qty;
+
+            return Row(
+              children: [
+                // Empty columns for SL No. and Route
+                const Expanded(flex: 1, child: SizedBox()),
+                const Expanded(flex: 4, child: SizedBox()),
+
+                // Product Name
+                Expanded(
+                  flex: 2,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      prod['productName'] ?? '',
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ),
+
+                // Quantity
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    qty.toStringAsFixed(0),
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Amount (price × qty)
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    '${total.toStringAsFixed(2)} AED',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }).toList(),
+
+
+          const SizedBox(height: 6),
+          const Divider(thickness: 0.6, color: Colors.grey),
         ],
       ),
     );
   }
+
+
 
 }
 

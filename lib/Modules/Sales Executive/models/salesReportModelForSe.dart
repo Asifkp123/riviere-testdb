@@ -5,174 +5,220 @@ import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.da
 
 import '../../SalesManager/modalClass/coupenModel.dart';
 
-class SalesReportModelForSe {
-  String customerId;
-  String customerName;
-  String customerType;
-  String buildingName;
-  String invoiceId;
-  String phone;
-  String floorNumber;
-  String roomNumber;
-  int bottleCount;
-  List<dynamic> paymentType;
-  List<dynamic> agreements;
-  DateTime saleDate;
-  bool isExpandedList;
-  double totalAmount;
-  double totalBillAmount;
-  double totalPrice;
-  double couponAmount;
-  List<String> coupons;
-  int waterQuantity;
-  Map<String, dynamic> products;
-  final Map<String, dynamic> couponDataList;
-  String agreementType;
-  FiveGallonBottleModel fiveGallonBottle;
-  String approvedCreditCustomer;
-  double depositReturnAmount;
-  double cash;
-  double card;
-  double coupon;
-  double credit;
-  double couponBook; //
-  double couponAmountBook;
-  Map<String, dynamic> couponData;
-  SalesReportModelForSe({
-    required this.customerId,
-    required this.customerName,
-    required this.customerType,
-    required this.buildingName,
-    required this.invoiceId,
-    required this.phone,
-    required this.floorNumber,
-    required this.roomNumber,
-    required this.bottleCount,
-    required this.paymentType,
-    required this.agreements,
-    required this.saleDate,
-    required this.totalAmount,
-    required this.totalBillAmount,
-    required this.totalPrice,
-    required this.couponAmount,
-    required this.isExpandedList,
-    required this.coupons,
-    required this.waterQuantity,
-    required this.products,
-    required this.couponDataList,
-    required this.agreementType,
-    FiveGallonBottleModel? fiveGallonBottle,
-    required this.approvedCreditCustomer,
-    required this.depositReturnAmount,
-    required this.cash,
-    required this.card,
-    required this.coupon,
-    required this.credit,
-    required this.couponBook,
-    required this.couponAmountBook,
-    required this.couponData,
-  }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
-    deposit: 0,
-    facility: 0,
-    totalPrice: 0,
-    totalCount: 0,
-    depositPrice: 0,
-    facilityPrice: 0,
-  );
+  class SalesReportModelForSe {
+    String customerId;
+    String customerName;
+    String customerType;
+    String buildingName;
+    String invoiceId;
+    String phone;
+    String floorNumber;
+    String roomNumber;
+    int bottleCount;
+    List<dynamic> paymentType;
+    List<dynamic> agreements;
+    DateTime saleDate;
+    bool isExpandedList;
+    double totalAmount;
+    double totalBillAmount;
+    double totalPrice;
+    double couponAmount;
+    List<String> coupons;
+    int waterQuantity;
+    Map<String, dynamic> products;
+    List<Map<String, dynamic>> productsList; // ✅ Added field
+    final Map<String, dynamic> couponDataList;
+    String agreementType;
+    FiveGallonBottleModel fiveGallonBottle;
+    String approvedCreditCustomer;
+    double depositReturnAmount;
+    double cash;
+    double card;
+    double coupon;
+    double credit;
+    double couponBook;
+    double couponAmountBook;
+    Map<String, dynamic> couponData;
 
-  factory SalesReportModelForSe.fromMap(Map<String, dynamic> map) {
-    // Handle saleDate
-    DateTime saleDate = DateTime.now();
-    if (map['ADDED_BY_DATE'] != null && map['ADDED_BY_DATE'] is Timestamp) {
-      saleDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
-    }
+    SalesReportModelForSe({
+      required this.customerId,
+      required this.customerName,
+      required this.customerType,
+      required this.buildingName,
+      required this.invoiceId,
+      required this.phone,
+      required this.floorNumber,
+      required this.roomNumber,
+      required this.bottleCount,
+      required this.paymentType,
+      required this.agreements,
+      required this.saleDate,
+      required this.totalAmount,
+      required this.totalBillAmount,
+      required this.totalPrice,
+      required this.couponAmount,
+      required this.isExpandedList,
+      required this.coupons,
+      required this.waterQuantity,
+      required this.products,
+      required this.productsList, // ✅ required
+      required this.couponDataList,
+      required this.agreementType,
+      FiveGallonBottleModel? fiveGallonBottle,
+      required this.approvedCreditCustomer,
+      required this.depositReturnAmount,
+      required this.cash,
+      required this.card,
+      required this.coupon,
+      required this.credit,
+      required this.couponBook,
+      required this.couponAmountBook,
+      required this.couponData,
+    }) : fiveGallonBottle = fiveGallonBottle ??
+        FiveGallonBottleModel(
+          deposit: 0,
+          facility: 0,
+          totalPrice: 0,
+          totalCount: 0,
+          depositPrice: 0,
+          facilityPrice: 0,
+        );
 
-    // Handle coupons list (extract names)
-    List<String> couponNames = [];
-    if (map['COUPONS'] != null) {
-      if (map['COUPONS'] is List) {
-        List<dynamic> coupons = map['COUPONS'];
-        couponNames = coupons.map<String>((coupon) => coupon["NAME"].toString()).toList();
-      } else if (map['COUPONS'] is Map) {
-        Map<String, dynamic> couponMap = map['COUPONS'];
-        couponNames = couponMap.values.map<String>((coupon) => coupon["NAME"].toString()).toList();
-      } else {
-        debugPrint("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
+    factory SalesReportModelForSe.fromMap(Map<String, dynamic> map) {
+      // Handle saleDate
+      DateTime saleDate = DateTime.now();
+      if (map['ADDED_BY_DATE'] != null && map['ADDED_BY_DATE'] is Timestamp) {
+        saleDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
       }
-    }
 
-    // Handle products
-    FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
-      deposit: 0,
-      facility: 0,
-      totalPrice: 0,
-      totalCount: 0,
-      depositPrice: 0,
-      facilityPrice: 0,
-    );
-    if (map['FIVE_GALLON_BOTTLE'] != null) {
-      try {
-        fiveGallonBottle = FiveGallonBottleModel.fromMap(
-            map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
-      } catch (e) {
-        print('Error parsing FIVE_GALLON_BOTTLE: $e');
+      // Handle coupons list
+      List<String> couponNames = [];
+      if (map['COUPONS'] != null) {
+        if (map['COUPONS'] is List) {
+          List<dynamic> coupons = map['COUPONS'];
+          couponNames =
+              coupons.map<String>((coupon) => coupon["NAME"].toString()).toList();
+        } else if (map['COUPONS'] is Map) {
+          Map<String, dynamic> couponMap = map['COUPONS'];
+          couponNames =
+              couponMap.values.map<String>((coupon) => coupon["NAME"].toString()).toList();
+        }
       }
-    }
-    Map<String, ProductsModel> products = {};
-    if (map['PRODUCTS'] != null) {
-      final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
-      productsMap.forEach((key, value) {
-        products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
-      });
-    }
 
-    Map<String, CouponModel> couponsList = {};
-    if (map['COUPON_DATA'] != null) {
-      try {
-        final couponMap = map['COUPON_DATA'] as Map<String, dynamic>;
-        couponMap.forEach((key, value) {
-          couponsList[key] = CouponModel.fromMap(value as Map<String, dynamic>);
-        });
-      } catch (e) {
-        print('Error parsing PRODUCTS: $e');
+      // Handle FIVE_GALLON_BOTTLE
+      FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
+        deposit: 0,
+        facility: 0,
+        totalPrice: 0,
+        totalCount: 0,
+        depositPrice: 0,
+        facilityPrice: 0,
+      );
+      if (map['FIVE_GALLON_BOTTLE'] != null) {
+        try {
+          fiveGallonBottle = FiveGallonBottleModel.fromMap(
+              map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+        } catch (e) {
+          print('Error parsing FIVE_GALLON_BOTTLE: $e');
+        }
       }
-    }
-    return SalesReportModelForSe(
-      customerId: map["CUSTOMER_ID"] ?? "",
-      customerName: map["CUSTOMER_NAME"] ?? "",
-      customerType: map["CUSTOMER_CATEGORY"] ?? "",
-      buildingName: map["BUILDING_NAME"] ?? "",
-      invoiceId: map["INVOICE_NUMBER"] ?? "",
-      phone: map["CUSTOMER_PHONE"] ?? "",
-      floorNumber: map["FLOOR"] ?? "",
-      roomNumber: map["ROOM_NUMBER"] ?? "",
-      bottleCount: map["DSR_BOTTLES"] ?? 0,
-      paymentType: map["PAYMENT_TYPE"] is List ? map["PAYMENT_TYPE"] : [map["PAYMENT_TYPE"]],
-      agreements: map["AGREEMENTS"] is List ? map["AGREEMENTS"] : [map["AGREEMENTS"]],
-      saleDate: saleDate,
-      totalAmount: (map["GRAND_TOTAL"] ?? 0).toDouble(),
-      totalBillAmount: (map["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-      totalPrice: (map["TOTAL_PRICE"] ?? 0).toDouble(),
-      couponAmount: (map["COUPON_AMOUNT"] ?? 0).toDouble(),
-      isExpandedList: false,
-      coupons: couponNames,
-      waterQuantity: map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
-      products: products,
-      couponDataList: couponsList,
-      agreementType: map["AGREEMENT_TYPE"] ?? '',
-      fiveGallonBottle: fiveGallonBottle,
-      approvedCreditCustomer: map["APPROVED_CREDIT_CUSTOMER"] ?? '',
-      depositReturnAmount: (map["RETURN_AMOUNT"] ?? 0).toDouble(),
-      cash: (map["CASH"] ?? 0).toDouble(),
-      card: (map["CARD"] ?? 0).toDouble(),
-      coupon: (map["COUPON"] ?? 0).toDouble(),
-      credit: (map["CREDIT"] ?? 0).toDouble(),
-      couponBook: (map["COUPON"] ?? 0).toDouble(),
-      couponAmountBook: (map["COUPON_AMOUNT"] ?? 0).toDouble(),
-      couponData: map["COUPON_DATA"] ?? {},
 
-    );
+      // Handle PRODUCTS — both as Map<ProductsModel> and List<Map<String, dynamic>>
+      Map<String, ProductsModel> products = {};
+      List<Map<String, dynamic>> productsList = [];
+
+      if (map['PRODUCTS'] != null) {
+        var productsData = map['PRODUCTS'];
+
+        if (productsData is Map) {
+          productsData.forEach((key, value) {
+            if (value is Map<String, dynamic>) {
+              products[key] = ProductsModel.fromMap(value);
+              productsList.add({
+                'productName': value["NAME"] ?? "",
+                'category': value["CATEGORY"] ?? "",
+                'price': (value["PRICE"] ?? 0).toDouble(),
+                'qty': (value["QUANTITY"] ?? 0).toDouble(),
+                'agreementType': value["AGREEMENT_TYPE"] ?? "",
+                'plan': value["PLAN"] ?? "",
+                'productId': value["PRODUCT_ID"] ?? "",
+                'returnProductId': value["RETURN_PRODUCT_ID"] ?? "",
+                'imageUrl': value["IMAGE_URL"] ?? "",
+              });
+            }
+          });
+        } else if (productsData is List) {
+          for (var value in productsData) {
+            if (value is Map<String, dynamic>) {
+              productsList.add({
+                'productName': value["NAME"] ?? "",
+                'category': value["CATEGORY"] ?? "",
+                'price': (value["PRICE"] ?? 0).toDouble(),
+                'qty': (value["QUANTITY"] ?? 0).toDouble(),
+                'agreementType': value["AGREEMENT_TYPE"] ?? "",
+                'plan': value["PLAN"] ?? "",
+                'productId': value["PRODUCT_ID"] ?? "",
+                'returnProductId': value["RETURN_PRODUCT_ID"] ?? "",
+                'imageUrl': value["IMAGE_URL"] ?? "",
+              });
+            }
+          }
+        }
+      }
+
+
+      // Handle COUPON_DATA
+      Map<String, CouponModel> couponsList = {};
+      if (map['COUPON_DATA'] != null) {
+        try {
+          final couponMap = map['COUPON_DATA'] as Map<String, dynamic>;
+          couponMap.forEach((key, value) {
+            couponsList[key] = CouponModel.fromMap(value as Map<String, dynamic>);
+          });
+        } catch (e) {
+          print('Error parsing COUPON_DATA: $e');
+        }
+      }
+
+      return SalesReportModelForSe(
+        customerId: map["CUSTOMER_ID"] ?? "",
+        customerName: map["CUSTOMER_NAME"] ?? "",
+        customerType: map["CUSTOMER_CATEGORY"] ?? "",
+        buildingName: map["BUILDING_NAME"] ?? "",
+        invoiceId: map["INVOICE_NUMBER"] ?? "",
+        phone: map["CUSTOMER_PHONE"] ?? "",
+        floorNumber: map["FLOOR"] ?? "",
+        roomNumber: map["ROOM_NUMBER"] ?? "",
+        bottleCount: map["DSR_BOTTLES"] ?? 0,
+        paymentType: map["PAYMENT_TYPE"] is List
+            ? map["PAYMENT_TYPE"]
+            : [map["PAYMENT_TYPE"]],
+        agreements: map["AGREEMENTS"] is List
+            ? map["AGREEMENTS"]
+            : [map["AGREEMENTS"]],
+        saleDate: saleDate,
+        totalAmount: (map["GRAND_TOTAL"] ?? 0).toDouble(),
+        totalBillAmount: (map["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+        totalPrice: (map["TOTAL_PRICE"] ?? 0).toDouble(),
+        couponAmount: (map["COUPON_AMOUNT"] ?? 0).toDouble(),
+        isExpandedList: false,
+        coupons: couponNames,
+        waterQuantity: map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+        products: products,
+        productsList: productsList, // ✅ now parsed
+        couponDataList: couponsList,
+        agreementType: map["AGREEMENT_TYPE"] ?? '',
+        fiveGallonBottle: fiveGallonBottle,
+        approvedCreditCustomer: map["APPROVED_CREDIT_CUSTOMER"] ?? '',
+        depositReturnAmount: (map["RETURN_AMOUNT"] ?? 0).toDouble(),
+        cash: (map["CASH"] ?? 0).toDouble(),
+        card: (map["CARD"] ?? 0).toDouble(),
+        coupon: (map["COUPON"] ?? 0).toDouble(),
+        credit: (map["CREDIT"] ?? 0).toDouble(),
+        couponBook: (map["COUPON"] ?? 0).toDouble(),
+        couponAmountBook: (map["COUPON_AMOUNT"] ?? 0).toDouble(),
+        couponData: map["COUPON_DATA"] ?? {},
+      );
+    }
   }
 
-
-}
