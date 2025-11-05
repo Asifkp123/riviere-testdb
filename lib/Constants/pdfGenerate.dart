@@ -1007,7 +1007,9 @@ class AgreementPDFGenerator {
                   pw.Text('Inside (ICAD - Building #504 - Al Jazair St - 1)', style: pw.TextStyle(font: font, fontSize: 7)),
                   pw.Text('Toll Free 800 50005', style: pw.TextStyle(font: font, fontSize: 8)),
                   pw.Text('email: info@rivierawater.com', style: pw.TextStyle(font: font, fontSize: 8)),
-                ],
+                  pw.Text('TRN: 100264623800003', style: pw.TextStyle(font: font, fontSize: 8),
+
+                  )],
               ),
               pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
