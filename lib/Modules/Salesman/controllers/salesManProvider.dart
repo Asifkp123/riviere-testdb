@@ -6066,7 +6066,9 @@ class SalesManProvider extends ChangeNotifier {
       String region,
       String regionId,
       String route,
-      String taskId) async {
+      String taskId,
+  CustomerDetailsModel? customerData
+       ) async {
     otpLoader(true);
     if (canResendOtp) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -8325,7 +8327,8 @@ class SalesManProvider extends ChangeNotifier {
   /// route pending tasks
   List<TicketModelSm> ticketPendingTasks = [];
   Future<void> fetchAssignedPendingTasks(String regionId, String routeNumber,
-      String fromWhere, String userId) async {
+      String fromWhere, String userId)
+  async {
     ticketPendingTasks.clear();
 
     QuerySnapshot<Map<String, dynamic>> querySnapshot;
@@ -8337,8 +8340,9 @@ class SalesManProvider extends ChangeNotifier {
             "TICKET",
             "SHIFT_LOCATION",
             "OTHERCALL",
-            "PRODUCT RETURN"
-          ])
+            "PRODUCT RETURN",
+          "Replacement"
+      ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
           .where("CALLED_STATUS", isEqualTo: "Pending")
@@ -9696,7 +9700,7 @@ class SalesManProvider extends ChangeNotifier {
       int bottleCount,
       String complaintDetails,
       String fiveGallonId,
-      {Map<String, dynamic>? additionalData}) async {
+      {Map<String, dynamic>? additionalData,CustomerDetailsModel? customerDataSalesMan, }) async {
     String complaintId =
         'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
     String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
@@ -9708,7 +9712,7 @@ class SalesManProvider extends ChangeNotifier {
     String? jobRole = prefs.getString('job_role');
     String? section = prefs.getString('section');
 
-    // Create the complaint data map
+
     Map<String, dynamic> complaintData = {
       "COMPLAINT_ID": complaintId,
       "COMPLAINT_TYPES": selectedComplaints,
@@ -9724,6 +9728,8 @@ class SalesManProvider extends ChangeNotifier {
     };
     Map<String, dynamic> complaintDataSalesMan = {
       "COMPLAINT_ID": complaintIdSale,
+      "DOC_ID": complaintIdSale,
+      "CALLED_STATUS":"Pending",
       "ADDED_BY_ID": userIdSalesMn,
       "ADDED_BY": jobRole,
       "REGION_ID": regionId,
@@ -9733,11 +9739,46 @@ class SalesManProvider extends ChangeNotifier {
       "BOTTLE_COUNT": bottleCount,
       "COMPLAINT_DETAILS": complaintDetails,
       "CALL_TYPE_STATUS": "PENDING",
-      "CUSTOMER_ID": userId,
-      "CUSTOMER_NAME": userName,
       "ADDED_DATE": DateTime.now(),
       "CREATED_AT": DateTime.now(),
       'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+      "ASSIGNED_ROUTE":customerDataSalesMan?.route??'',
+
+
+      if (customerDataSalesMan != null) ...{
+        'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
+        'CUSTOMER_NAME': customerDataSalesMan.customerName,
+        'CUSTOMER_ID': customerDataSalesMan.customerId,
+        // 'CUSTOMER_PHONE_NUMBERS': customerDataSalesMan.customerPhoneNumbers,
+        'BUILDING_NAME': customerDataSalesMan.buildingName,
+        'BUILDING_NUMBER': customerDataSalesMan.buildingNumber,
+        'LOCATION': customerDataSalesMan.location,
+        'REGION': customerDataSalesMan.region,
+        'ROUTE_NUMBER': customerDataSalesMan.route,
+        'ROOM_NUMBER': customerDataSalesMan.roomNumber,
+        'MAIN_ROAD': customerDataSalesMan.mainRoad,
+        'LAND_MARK': customerDataSalesMan.landMark,
+
+
+        'EMAIL_ID': customerDataSalesMan.email,
+        'STREET_NAME': customerDataSalesMan.streetName,
+        'CUSTOMER_WHATSAP': customerDataSalesMan.whatsappNumber,
+        // 'CUSTOMER_WHATSAPP_NUMBERS': customerDataSalesMan.customerWhatsappNumbers ?? [],
+        'CUSTOMER_PRICE': customerDataSalesMan.customerPrice,
+        'CUSTOMER_STATUS': customerDataSalesMan.customerStatus,
+        'DND_STATUS': customerDataSalesMan.dndStatus,
+        // 'PAYMENT_MODE': customerDataSalesMan.paymentMode,
+        // 'PAYMENT_TYPE': customerDataSalesMan.paymentType,
+        'LATITUDE': customerDataSalesMan.latitude,
+        'LONGITUDE': customerDataSalesMan.longitude,
+        'SECTION': customerDataSalesMan.section,
+        'REMARKS': customerDataSalesMan.remarks,
+        'WEEKLY_CONSUMPTION': customerDataSalesMan.weeklyConsumption,
+        'CUSTOMER_BACHELOR': customerDataSalesMan.isBachelor,
+        'CREDIT_CUSTOMER': customerDataSalesMan.isCreditCustomer,
+        'APPROVED_CREDIT_CUSTOMER': customerDataSalesMan.approvedCreditCustomer,
+        'DSR_BOTTLES': customerDataSalesMan.dsrBottles,
+      },
     };
 
     // Add any additional data if provided

@@ -311,34 +311,74 @@ class CashierProvider with ChangeNotifier {
     });
     notifyListeners();
   }
-  Future<void> fetchCustomersByCashReceivedForHC(String regionId,BuildContext context) async {
+  Future<void> fetchCustomersByCashReceivedForHC(
+      String regionId, BuildContext context) async {
     customersByCashReceivedList.clear();
 
     final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
-    DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
-    DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+    DateTime firstDate = DateTime(
+        dateProvider.selectedDate.year,
+        dateProvider.selectedDate.month,
+        dateProvider.selectedDate.day);
+    DateTime endDate = DateTime(
+        dateProvider.selectedDate.year,
+        dateProvider.selectedDate.month,
+        dateProvider.selectedDate.day,
+        23, 59, 59, 999);
 
-    final billsSnapshot= await db.collection('BILLS')
-        .where("REGION_ID",isEqualTo: regionId)
+    final billsSnapshot = await db
+        .collection('BILLS')
+        .where("REGION_ID", isEqualTo: regionId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .where("CUSTOMER_CATEGORY", whereIn: ["Residence Customer", "Watchman", "Corporate Customer", "Shop"])
+        .where("CUSTOMER_CATEGORY",
+        whereIn: ["Residence Customer", "Watchman", "Corporate Customer", "Shop"])
         .get();
 
     customersByCashReceivedList.clear();
 
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
+
+      // 🔹 Parse products (same logic you provided)
+      List<Map<String, dynamic>> productsList = [];
+      if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
+        final Map<String, dynamic> productsMap = Map<String, dynamic>.from(data["PRODUCTS"]);
+
+        productsMap.forEach((key, value) {
+          if (value is Map) {
+            final product = Map<String, dynamic>.from(value);
+
+            productsList.add({
+              'productName': product["NAME"] ?? "",
+              'category': product["CATEGORY"] ?? "",
+              'price': (product["PRICE"] ?? 0).toDouble(),
+              'qty': (product["QUANTITY"] ?? 0).toDouble(),
+              'agreementType': product["AGREEMENT_TYPE"] ?? "",
+              'plan': product["PLAN"] ?? "",
+              'productId': product["PRODUCT_ID"] ?? "",
+              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+              'imageUrl': product["IMAGE_URL"] ?? "",
+            });
+          }
+        });
+      }
+
+      // 🔹 Add to list
       customersByCashReceivedList.add({
-        'customer name': data["CUSTOMER_NAME"]??"",
-        'customer phone': data["CUSTOMER_PHONE"]??"",
-        'customer id': data["CUSTOMER_ID"]??"",
-        'by cash': data["CASH"]??0,
-        'by card': data["CARD"]??0,
-        'totalAmount': data["GRAND_TOTAL"]??0,
-        'time': data["ADDED_BY_DATE"].toDate(),
+        'customer name': data["CUSTOMER_NAME"] ?? "",
+        'customer phone': data["CUSTOMER_PHONE"] ?? "",
+        'customer id': data["CUSTOMER_ID"] ?? "",
+        'by cash': data["CASH"] ?? 0,
+        'by card': data["CARD"] ?? 0,
+        'totalAmount': data["GRAND_TOTAL"] ?? 0,
+        'time': data["ADDED_BY_DATE"] != null
+            ? data["ADDED_BY_DATE"].toDate()
+            : DateTime.now(),
+        'products': productsList, // ✅ include parsed product list
       });
     }
+
     notifyListeners();
   }
 

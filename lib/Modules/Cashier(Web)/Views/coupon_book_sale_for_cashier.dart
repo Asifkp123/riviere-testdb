@@ -78,7 +78,7 @@ class CouponSaleForCashier extends StatelessWidget {
                             sizedBoxWT10,
 
                             Expanded(
-                              flex: 3,
+                              flex: 4,
                               child: Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
@@ -451,7 +451,7 @@ class CouponSaleForCashier extends StatelessWidget {
       'Customer Name': 2.0,
       'Mobile number': 1.5,
       'Customer Id': 2.2,
-      'Product': 1.5,
+      'Product': 2.2,
       'Coupon Count': 0.5,
       'Price': 1.0,
       'Qty': 0.8,
@@ -464,12 +464,16 @@ class CouponSaleForCashier extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       child: Row(
         children: headers.map((header) {
-          final flex = flexMap[header] ?? 0.0;
+          final flex = (flexMap[header]! * 10).round();
           final isLeftAlign = ['Customer Name', 'Product'].contains(header);
+          final isRightAlign = ['Price', 'Amount'].contains(header);
+
           return Expanded(
-            flex: flex.round(),
+            flex: flex,
             child: Align(
-              alignment: isLeftAlign ? Alignment.centerLeft : Alignment.center,
+              alignment: isLeftAlign
+                  ? Alignment.centerLeft
+                  : (isRightAlign ? Alignment.centerRight : Alignment.center),
               child: Text(
                 header,
                 textAlign: TextAlign.center,
@@ -489,10 +493,10 @@ class CouponSaleForCashier extends StatelessWidget {
   }
 
   Widget _buildPaymentRow(SalesReportModelForSe row, int index) {
-    // Collect all products
+    // ✅ Collect all products
     List<Map<String, dynamic>> productList = [];
 
-    // Add Five Gallon Bottle if exists
+    // Add 5 Gallon Bottle if exists
     if (row.fiveGallonBottle.totalCount > 0) {
       productList.add({
         'productName': '5 Gallon Bottle',
@@ -501,7 +505,7 @@ class CouponSaleForCashier extends StatelessWidget {
       });
     }
 
-    // Add other products from products map
+    // Add normal products
     if (row.products.isNotEmpty) {
       row.products.forEach((key, value) {
         if (value is ProductsModel) {
@@ -514,89 +518,129 @@ class CouponSaleForCashier extends StatelessWidget {
       });
     }
 
-    // If no products, add empty row
+    // Add fallback
     if (productList.isEmpty) {
       productList.add({'productName': 'No products', 'price': 0, 'qty': 0});
     }
 
-    return Column(
-      children: List.generate(productList.length, (i) {
-        final product = productList[i];
-        return Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: Colors.black12)),
+    final isEvenRow = index % 2 == 0;
+
+    return Container(
+      color: isEvenRow ? Colors.grey.shade50 : Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start, // 👈 Top alignment here
+        children: [
+          // SL No
+          _buildMultiLineCell(
+            iText: ['${index + 1}'],
+            flex: 0.5,
+            center: true,
           ),
-          child: Row(
-            children: [
-              // SL No - only show on first row
-              _buildCell('${i == 0 ? index + 1 : ''}', flex: 0.5, center: true),
 
-              // Customer Name - only show on first row
-              _buildCell(i == 0 ? row.customerName : '', flex: 2, left: true),
-
-              // Mobile number - only show on first row
-              _buildCell(i == 0 ? row.phone : '', flex: 1.5, center: true),
-
-              // Customer Id - only show on first row
-              _buildCell(i == 0 ? row.customerId : '', flex: 2.2, center: true),
-
-              // Product Name - show on each row
-              _buildCell(product['productName'] ?? '', flex: 2, left: true),
-
-              // Price - show on each row
-              _buildCell(
-                  fromWhere=="CASHIER"?'${ row.couponCount}':'${(product['price'] ?? 0).toStringAsFixed(2)} AED',
-                  flex: 1,
-                  center: true),
-
-              // Quantity - show on each row
-              _buildCell((product['qty'] ?? 0).toString(), flex: 0.8, center: true),
-
-              // Total Amount - only show on first row
-            fromWhere=="CASHIER"?SizedBox(): _buildCell(
-                  i == 0 ?  ('${ row.coupon.toStringAsFixed(2)} AED') : '',
-                  flex: 1,
-                  center: true),
-
-              // Time - only show on first row
-              _buildCell(i == 0 ? outputTimeFormat.format(row.saleDate) : '',
-                  flex: 1.2,
-                  center: true),
-            ],
+          // Customer Name
+          _buildMultiLineCell(
+            iText: [row.customerName],
+            flex: 2,
+            left: true,
           ),
-        );
-      }),
+
+          // Mobile number
+          _buildMultiLineCell(
+            iText: [row.phone],
+            flex: 2.5,
+            center: true,
+          ),
+
+          // Customer ID
+          _buildMultiLineCell(
+            iText: [row.customerId],
+            flex: 1.2,
+            center: true,
+          ),
+
+          // Product (multi-line)
+          _buildMultiLineCell(
+            iText: productList.map<String>((p) => p['productName']?.toString() ?? '-').toList(),
+            flex: 2.2,
+            left: true,
+          ),
+
+          // Price (multi-line)
+          _buildMultiLineCell(
+            iText: productList
+                .map<String>((p) => '${(p['price'] ?? 0).toStringAsFixed(2)} AED')
+                .toList(),
+            flex: 1,
+            right: true,
+          ),
+
+          // Qty (multi-line)
+          _buildMultiLineCell(
+            iText: productList.map<String>((p) => (p['qty'] ?? 0).toString()).toList(),
+            flex: 0.8,
+            center: true,
+          ),
+
+          // Amount (only once)
+          _buildMultiLineCell(
+            iText: ['${row.coupon.toStringAsFixed(2)} AED'],
+            flex: 1.0,
+            right: true,
+          ),
+
+          // Time (only once)
+          _buildMultiLineCell(
+            iText: [outputTimeFormat.format(row.saleDate)],
+            flex: 1.2,
+            center: true,
+          ),
+        ],
+      ),
     );
   }
 
-  /// Helper for consistent text cells
-  Widget _buildCell(String text,
-      {required double flex, bool left = false, bool center = false}) {
+  /// 🔹 Top-aligned multi-line text cells
+  Widget _buildMultiLineCell({
+    required List<String> iText,
+    required double flex,
+    bool left = false,
+    bool center = false,
+    bool right = false,
+  }) {
     return Expanded(
-      flex: flex.round(),
+      flex: (flex * 10).round(),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Align(
-          alignment: left
-              ? Alignment.centerLeft
-              : (center ? Alignment.center : Alignment.centerRight),
-          child: Text(
-            text,
-            overflow: TextOverflow.ellipsis,
-            maxLines: 3,
-            style: GoogleFonts.poppins(
-              textStyle: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Colors.black,
+        child: Column(
+          crossAxisAlignment: left
+              ? CrossAxisAlignment.start
+              : (right ? CrossAxisAlignment.end : CrossAxisAlignment.center),
+          mainAxisAlignment: MainAxisAlignment.start, // 👈 aligns content to top
+          children: iText
+              .map(
+                (t) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 1.2),
+              child: Text(
+                t,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
+                ),
               ),
             ),
-          ),
+          )
+              .toList(),
         ),
       ),
     );
   }
+
 
 
 }
