@@ -603,8 +603,8 @@ Consumer<SalesManagerHomeScreenProvider>(
                             ),
                             sizedBoxWT10,
                             Expanded(
-                              child: Consumer<DriverProvider>(
-                                builder: (context2,value,child) {
+                              child: Consumer2<DriverProvider,SalesManProvider>(
+                                builder: (context2,value,sale,child) {
                                   return PrimaryButton_Widget(
                                     height: 34,
                                     // width: 150,
@@ -615,12 +615,17 @@ Consumer<SalesManagerHomeScreenProvider>(
                                       List<String>? routeIdList = prefs.getStringList('routeId');
 
                                       String routeId = (routeIdList != null && routeIdList.isNotEmpty) ? routeIdList.first : '';
-
-                                      value.addReplacementDamageAdd(
+                                      sale.updateReplacementStatus(customerData.docId);
+                                      if (customerData.bottleType == "Five Gallon Bottle") {
+                                        await value.addReplacementDamageAdd(
                                           count: customerData.bottleCount!.toInt(),
                                           ticketId: customerData.docId,
                                           routeNumber: customerData.routeNumber,
-                                          regionId: customerData.regionId, routeId:routeId??'',context: context);
+                                          regionId: customerData.regionId,
+                                          routeId: routeId,
+                                          context: context,
+                                        );
+                                      }
                                       Navigator.of(context).pop();
                                       Navigator.of(context).pop();
                                     },

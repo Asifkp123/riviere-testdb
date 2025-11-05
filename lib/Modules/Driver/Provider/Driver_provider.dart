@@ -10076,7 +10076,9 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-  /// for salesMen repelce clik time add the damage.........
+  /// for salesMen replace clik time add the damage.........
+
+
 bool isReplacing = false;
   Future<void> addReplacementDamageAdd({
     required int count,
@@ -11614,6 +11616,9 @@ bool isShortageLoading = false;
       print("Error submitting damage: $e");
     }
   }
+
+
+
 
 }
 
