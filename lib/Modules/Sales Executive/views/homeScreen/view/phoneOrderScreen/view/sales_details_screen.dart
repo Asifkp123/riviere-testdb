@@ -30,10 +30,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../../Constants/myAlerts.dart';
 import '../../../../../../../Widgets/TextFormField_Widget.dart';
+import '../../../../../../Driver/Provider/Driver_provider.dart';
+import '../../../../../../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import '../../../../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../../../../../Salesman/views/navBarScreen/navBarScreen.dart';
 import '../../../../../controller/serviceAgreementControllerForSE.dart';
 import '../../../../../models/customerDetailsModel.dart';
+import '../../../../navBar/bottomNavigation_Widget.dart';
 
 class SalesDetailsScreen extends StatelessWidget {
   String addedById;
@@ -50,6 +54,8 @@ class SalesDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(fromWhere);
+    print("fromWhere");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
@@ -2237,6 +2243,7 @@ class SalesDetailsScreen extends StatelessWidget {
     SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
     ServiceAgreementProviderForSE agreementPro=Provider.of<ServiceAgreementProviderForSE>(context,listen: false);
     SalesExecutiveProvider salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+    DriverProvider driverPro = Provider.of<DriverProvider>(context, listen: false);
 
     if (salesmanPro.salesDetailsGrandTotal > 0&&salesmanPro.salesDetailsGrandTotal-salesmanPro.bankTransferAmount>0) {
       if (salesmanPro.selectedPaymentTypes.isEmpty && customerData.approvedCreditCustomer != "YES") {
@@ -2290,19 +2297,71 @@ class SalesDetailsScreen extends StatelessWidget {
     final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     categoryProvider.selectCategory("Pending");
 
-    Future.delayed(const Duration(seconds: 4), () {
-      back(context);
-      callNextReplacement(
-        InvoiceScreenForSalesMan(
-          customerData: customerData,
-          billId: key,
-          totalAmount: salesmanPro.salesDetailsGrandTotal,
-          userPhone: addedByPhone,
-          fromWhere: fromWhere,
-          userDesignation: userDesignation,
-        ),
-        context,
-      );
+    Future.delayed(const Duration(seconds: 4), () async {
+      if (salesmanPro.selectedPaymentTypes.length == 1 &&
+          salesmanPro.selectedPaymentTypes.contains("Coupon")) {
+        final prefs = await SharedPreferences.getInstance();
+
+        String? userId = prefs.getString('userId');
+        String? userName = prefs.getString('userName');
+        String? phoneNumber = prefs.getString('phoneNumber');
+        String? route = prefs.getString('route');
+        String? region = prefs.getString('region');
+        String? regionId = prefs.getString('regionId');
+        String? jobRole = prefs.getString('job_role');
+        String smJobRole = prefs.getString('SM_job_role') ?? '';
+        List<String>? routeId = prefs.getStringList('routeId');
+        // String jobRole=
+
+        if ((jobRole == "Driver" || smJobRole == "Driver") ||
+            (userDesignation == "Driver" && fromWhere == "PHONE_ORDER")) {
+          DateTime day = DateTime.now();
+          DateTime firstDate = DateTime(day.year, day.month, day.day);
+          DateTime endDate = firstDate.add(
+              const Duration(hours: 23, seconds: 59, minutes: 59));
+          driverPro.fetchSharedToDriverPendingBuilding(
+              firstDate, endDate, route!, regionId!);
+          pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!,
+            userName: userName!,
+            userPhone: phoneNumber!,
+            userRouteNumber: route,
+            userRegionId: regionId!,
+            userRegion: region!,
+            userDesignation: jobRole!,
+            userRouteId: routeId!.first,), context);
+        } else if (jobRole == "Sales Executive" ||
+            (userDesignation == "Sales Executive" &&
+                fromWhere == "PHONE_ORDER")) {
+          pushAndRemoveUntil(BottomNavigation(userId: userId!,
+            userName: userName!,
+            userPhone: phoneNumber!,
+            region: region!,
+            regionId: regionId!,), context);
+        } else {
+          pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!,
+            userName: userName!,
+            userPhone: phoneNumber!,
+            region: region!,
+            regionId: regionId!,
+            route: route!,
+            userDesignation: jobRole!,
+            routeId: routeId!.first,), context);
+        }
+      }
+      else {
+        back(context);
+        callNextReplacement(
+          InvoiceScreenForSalesMan(
+            customerData: customerData,
+            billId: key,
+            totalAmount: salesmanPro.salesDetailsGrandTotal,
+            userPhone: addedByPhone,
+            fromWhere: fromWhere,
+            userDesignation: userDesignation,
+          ),
+          context,
+        );
+      }
     });
 
     salesmanPro.isResendOtpLoader(false);

@@ -692,6 +692,7 @@ class SalesManProvider extends ChangeNotifier {
       await _updateRouteVacationStatus(
           regionId, routeNumber, today, section, todayDate);
 
+      print('today  '+today);
       // ✅ Step 2: Now fetch ACTIVE customers (status already updated)
       final results = await Future.wait([
         db
@@ -9987,6 +9988,46 @@ class SalesManProvider extends ChangeNotifier {
     } catch (e) {
       print('Error updating bottle count: $e');
     }
+  }
+
+
+  /// lost adjustment increment decrement .............
+
+  int inHandFiveGallonQty = 0;
+  Map<String, int> inHandProductQty = {};
+  void incrementFiveGallon() {
+    inHandFiveGallonQty++;
+    notifyListeners();
+  }
+
+  void decrementFiveGallon() {
+    if (inHandFiveGallonQty > 0) {
+      inHandFiveGallonQty--;
+      notifyListeners();
+    }
+  }
+
+  void incrementInHandProduct(String productId) {
+    if (!inHandProductQty.containsKey(productId)) {
+      inHandProductQty[productId] = 0;
+    }
+    inHandProductQty[productId] = inHandProductQty[productId]! + 1;
+    notifyListeners();
+  }
+
+  void decrementInHandProduct(String productId) {
+    if (inHandProductQty.containsKey(productId) &&
+        inHandProductQty[productId]! > 0) {
+      inHandProductQty[productId] = inHandProductQty[productId]! - 1;
+      notifyListeners();
+    }
+  }
+
+  TextEditingController requestRemarkController = TextEditingController();
+
+  void clearRequestRemark() {
+    requestRemarkController.clear();
+    notifyListeners();
   }
 
 
