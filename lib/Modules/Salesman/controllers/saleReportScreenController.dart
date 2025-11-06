@@ -149,7 +149,7 @@ for(var element in filterSalesByCardList){
 
         // Counts
         billsBaseQuery.where("CARD", isGreaterThan: 0).count().get(),
-        billsBaseQuery.where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer').count().get(),
+        billsBaseQuery.where("GRAND_TOTAL", isNotEqualTo: 0).where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer').count().get(),
         billsBaseQuery.where("CASH", isGreaterThan: 0).count().get(),
         billsBaseQuery.where("COUPON", isGreaterThan: 0).count().get(),
 
@@ -1309,6 +1309,7 @@ for(var item in filterCorporateReportList){
 
       // Get total card payment count
       final salesCount = await db.collection("BILLS")
+          .where("GRAND_TOTAL", isNotEqualTo: 0)
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
           .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
