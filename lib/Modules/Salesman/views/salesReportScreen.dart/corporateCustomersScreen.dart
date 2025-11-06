@@ -145,9 +145,17 @@ class CorporateCustomersScreenSM extends StatelessWidget {
             sizedBoxHT10,
             Consumer<SaleReportScreenProvider>(
                 builder: (context88, provider, child) {
+                  final filteredList = provider.filterCorporateReportList.where((row) {
+                    final double totalAmount = (row.totalAmount?? 0).toDouble();
+                    if ( totalAmount == 0) {
+                      return false;
+                    }
+                    return true;
+                  }).toList();
+
                   return provider.isLoadingCorporatePayments?
                   Image.asset('assets/loading.gif', scale: 4.5,):
-                  provider.filterCorporateReportList.isEmpty?SizedBox(
+                  filteredList.isEmpty?SizedBox(
                     height: height/2,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -164,11 +172,11 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                     ),
                   ):
                   ListView.builder(
-                      itemCount:provider.filterCorporateReportList.length,
+                      itemCount:filteredList.length,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context5, index) {
-                        var item=provider.filterCorporateReportList[index];
+                        var item=filteredList[index];
                         return InkWell(
                           onTap: () {
                             provider.paymentCorporateExpand(index);

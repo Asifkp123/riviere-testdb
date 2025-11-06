@@ -401,7 +401,6 @@ class CorporateCustomersForCashier extends StatelessWidget {
                 return true;
               }).toList();
 
-              final int filteredCount = filteredList.length;
 
               return ListView.separated(
                 itemCount:  filteredList.length,
