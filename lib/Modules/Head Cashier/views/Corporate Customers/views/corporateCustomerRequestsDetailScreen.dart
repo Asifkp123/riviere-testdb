@@ -108,7 +108,6 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
                       try {
                         await value.acceptCorporateCustomerRequest(
                             corporateCustomerRequest!.customerId);
-
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: const Text(
