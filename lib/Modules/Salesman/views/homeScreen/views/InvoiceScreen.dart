@@ -36,6 +36,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(fromWhere);
+    print("fromWherefromWhere");
     SalesManProvider salesmanPro=Provider.of<SalesManProvider>(context,listen: false);
     var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
@@ -61,7 +63,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                     salesmanPro.isAgreementGenerated?Column(
                 children: [
                   provider.selectedIndexforinvoice == 1&&salesmanPro.shouldShowInvoice()
-                      ? AspectRatio(
+                      ?
+                  AspectRatio(
                     aspectRatio: 1 / 1.41,
                     child: Container(
                       width: double.infinity,
@@ -637,7 +640,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                   var item = entry.value;
                                                   double quantity = item.quantity.toDouble();
                                                   double rate = item.price;
-                                                  
+
                                                   // Calculate unitPrice based on tax category
                                                   double unitPrice;
                                                   if (customerData.customerTaxCategory == "INCLUDING") {
@@ -647,7 +650,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                     // Rate is base price (EXCLUDING)
                                                     unitPrice = rate;
                                                   }
-                                                  
+
                                                   double grossAmount = quantity * unitPrice;
                                                   double vatPercentage = 5.0;
                                                   double vatAmount = grossAmount * (vatPercentage / 100);
@@ -770,7 +773,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                         tableItems.fold<double>(0.0, (sum, item) {
                                                           double quantity = item.quantity.toDouble();
                                                           double rate = item.price;
-                                                          
+
                                                           // Calculate unitPrice based on tax category
                                                           double unitPrice;
                                                           if (customerData.customerTaxCategory == "INCLUDING") {
@@ -778,7 +781,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                           } else {
                                                             unitPrice = rate;
                                                           }
-                                                          
+
                                                           return sum + (quantity * unitPrice);
                                                         }).toStringAsFixed(2),
                                                         textAlign: TextAlign.center,
@@ -795,7 +798,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                         tableItems.fold<double>(0.0, (sum, item) {
                                                           double quantity = item.quantity.toDouble();
                                                           double rate = item.price;
-                                                          
+
                                                           // Calculate unitPrice based on tax category
                                                           double unitPrice;
                                                           if (customerData.customerTaxCategory == "INCLUDING") {
@@ -803,7 +806,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                           } else {
                                                             unitPrice = rate;
                                                           }
-                                                          
+
                                                           double grossAmount = quantity * unitPrice;
                                                           return sum + (grossAmount * 0.05);
                                                         }).toStringAsFixed(2),
@@ -820,7 +823,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                         tableItems.fold<double>(0.0, (sum, item) {
                                                           double quantity = item.quantity.toDouble();
                                                           double rate = item.price;
-                                                          
+
                                                           // Calculate unitPrice based on tax category
                                                           double unitPrice;
                                                           if (customerData.customerTaxCategory == "INCLUDING") {
@@ -828,7 +831,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                           } else {
                                                             unitPrice = rate;
                                                           }
-                                                          
+
                                                           double grossAmount = quantity * unitPrice;
                                                           double vatAmount = grossAmount * 0.05;
                                                           return sum + (grossAmount + vatAmount);
@@ -921,8 +924,12 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                       :
                   ServiceAgreementContainer(customerData: customerData, totalAmount: totalAmount, userPhone: userPhone,),
                 ],
-              ):
-                    salesmanPro.shouldShowInvoice()?AspectRatio(
+              )
+                        :
+                    salesmanPro.shouldShowInvoice()?
+                    ///bill to and invoice details container
+                    ///here11
+                    AspectRatio(
                       aspectRatio: 1 / 1.41,
                       child: Container(
                         width: double.infinity,
@@ -1209,13 +1216,16 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                             sizedBoxHT10,
 
                             /// new table with VAT
+                            /// needed adjust quanity and price based on coupen sale ,dont show sale done by payment type coupen,
+                            /// because coupen is already they purchased coupen with payment and tax
                             Container(
                               padding: const EdgeInsets.all(1),
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(5),
                                   border:Border.all(color: grey.shade300)
                               ),
-                              child:Consumer<SalesManProvider>(
+                              child:
+                              Consumer<SalesManProvider>(
                                   builder: (context53, salesManPro, child) {
                                     List<SalesTableItem> tableItems = [];
                                     if (salesManPro.dsrSaleCount > 0) {
@@ -1399,7 +1409,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                       var item = entry.value;
                                                       double quantity = item.quantity.toDouble();
                                                       double rate = item.price;
-                                                      
+
                                                       // Calculate unitPrice based on tax category
                                                       double unitPrice;
                                                       if (customerData.customerTaxCategory == "INCLUDING") {
@@ -1409,7 +1419,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                         // Rate is base price (EXCLUDING)
                                                         unitPrice = rate;
                                                       }
-                                                      
+
                                                       double grossAmount = quantity * unitPrice;
                                                       double vatPercentage = 5.0;
                                                       double vatAmount = grossAmount * (vatPercentage / 100);
@@ -1532,7 +1542,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                             tableItems.fold<double>(0.0, (sum, item) {
                                                               double quantity = item.quantity.toDouble();
                                                               double rate = item.price;
-                                                              
+
                                                               // Calculate unitPrice based on tax category
                                                               double unitPrice;
                                                               if (customerData.customerTaxCategory == "INCLUDING") {
@@ -1540,7 +1550,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                               } else {
                                                                 unitPrice = rate;
                                                               }
-                                                              
+
                                                               return sum + (quantity * unitPrice);
                                                             }).toStringAsFixed(2),
                                                             textAlign: TextAlign.center,
@@ -1557,7 +1567,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                             tableItems.fold<double>(0.0, (sum, item) {
                                                               double quantity = item.quantity.toDouble();
                                                               double rate = item.price;
-                                                              
+
                                                               // Calculate unitPrice based on tax category
                                                               double unitPrice;
                                                               if (customerData.customerTaxCategory == "INCLUDING") {
@@ -1565,7 +1575,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                               } else {
                                                                 unitPrice = rate;
                                                               }
-                                                              
+
                                                               double grossAmount = quantity * unitPrice;
                                                               return sum + (grossAmount * 0.05);
                                                             }).toStringAsFixed(2),
@@ -1582,7 +1592,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                             tableItems.fold<double>(0.0, (sum, item) {
                                                               double quantity = item.quantity.toDouble();
                                                               double rate = item.price;
-                                                              
+
                                                               // Calculate unitPrice based on tax category
                                                               double unitPrice;
                                                               if (customerData.customerTaxCategory == "INCLUDING") {
@@ -1590,7 +1600,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                               } else {
                                                                 unitPrice = rate;
                                                               }
-                                                              
+
                                                               double grossAmount = quantity * unitPrice;
                                                               double vatAmount = grossAmount * 0.05;
                                                               return sum + (grossAmount + vatAmount);
