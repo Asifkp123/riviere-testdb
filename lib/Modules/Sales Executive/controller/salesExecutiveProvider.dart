@@ -16559,6 +16559,19 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     notifyListeners();
   }
 
+  void updatePetBottlePrice(String productId, String newValue) {
+    final index = petBottleList.indexWhere((element) => element.productId == productId);
+    if (index != -1) {
+      final parsedPrice = double.tryParse(newValue) ?? 0.0;
+
+      // Update both the controller text and the price values
+      petBottleList[index].priceController.text = newValue;
+      petBottleList[index].editedPrice = parsedPrice;
+      petBottleList[index].price = parsedPrice;
+
+      notifyListeners();
+    }
+  }
 
 
 }
