@@ -229,8 +229,8 @@ class SalesmanSalesList extends StatelessWidget {
     salesExPro.clearPickUpControllers();
     mainPro.toggleDismiss();
     salesExPro.setFollowupNotRequired(false);
-
     if (item.enquiryStatus != "SALE") {
+      salesExPro.getCustomerWiseBottlePrice(item.enquiryId,'ENQUIRY',);
       salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
         if (customerDetailsModel != null) {
           if (item.customerCategory == "Watchman") {
@@ -256,6 +256,7 @@ class SalesmanSalesList extends StatelessWidget {
         }
       });
     } else {
+      salesExPro.getCustomerWiseBottlePrice(item.customerId,'SALES',);
       salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
         if (customerDetailsModel != null) {
           if (item.customerCategory == "Watchman") {

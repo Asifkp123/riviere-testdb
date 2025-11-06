@@ -1554,7 +1554,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                         ),
                                         Text_Widget(
                                           text:
-                                          "${provider.waterPrice*(provider.facilityQuantity+provider.depositQuantity)} AED",
+                                          "${customerData.customerPrice*(provider.facilityQuantity+provider.depositQuantity)} AED",
                                           fontSize: font14,
                                         ),
                                       ],

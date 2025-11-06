@@ -63,6 +63,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                     provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                       if (customerDetailsModel != null) {
                         if(item.enquiryStatus!="SALE"){
+                          provider.getCustomerWiseBottlePrice(item.enquiryId,'ENQUIRY',);
                           provider.fetchPetBottlesAndAccessories(region);
                           if(item.customerCategory=="Watchman"){
                             provider.fetchFocRequestStatus(customerDetailsModel.customerId);
@@ -70,6 +71,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                           callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName,
                             userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY', fromTasks: '', taskId: '',), context);
                         }else{
+                          provider.getCustomerWiseBottlePrice(item.customerId,'SALES',);
                           if(item.customerCategory=="Watchman"){
                             provider.fetchFocRequestStatus(customerDetailsModel.customerId);
                           }
