@@ -33,6 +33,7 @@ Widget corporateCutomerList(BuildContext context) {
             
                 return InkWell(onTap: () {//callNext(CorporateCustomer2DetailScreenForHeadCashier(customerId: item.id,), context);
                 provider.showCorporateCustomer2Screen(item.id,item);
+                value.poController.text=item.poNumber;
                 value.getGrandTotal(item.customerId);
                 print('Selected Customer ID: ${item.customerId}'); // Debugging line
               },

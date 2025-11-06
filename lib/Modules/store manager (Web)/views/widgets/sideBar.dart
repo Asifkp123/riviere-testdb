@@ -111,20 +111,30 @@ class Sidebar extends StatelessWidget {
                 unselectedicon:
                     "assets/storeManager/unselectedstoreoperator.png",
                 selectedicon: "assets/storeManager/selectedstoreoperator.png",
-                label: 'Store Operator',
+                label: 'Vendors',
                 selected: sidebarProvider.selectedIndex == 5,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(5);
+                }),
+
+            SidebarItem(
+                unselectedicon:
+                    "assets/storeManager/unselectedstoreoperator.png",
+                selectedicon: "assets/storeManager/selectedstoreoperator.png",
+                label: 'Store Operator',
+                selected: sidebarProvider.selectedIndex == 6,
+                onTap: () {
+                  sidebarProvider.setSelectedIndex(6);
                 }),
             SidebarItem(
                 unselectedicon:
                 "assets/storeManager/deliveryOrder.png",iconSize: 40,
                 selectedicon: "assets/storeManager/vector.png",
                 label: 'Delivery Order',
-                selected: sidebarProvider.selectedIndex == 6,
+                selected: sidebarProvider.selectedIndex == 7,
                 onTap: () {
                   DateTime today = DateTime.now();
-                  sidebarProvider.setSelectedIndex(6);
+                  sidebarProvider.setSelectedIndex(7);
                   value.getDeliveryOrder(today);
                 }),
             SidebarItem(
@@ -134,7 +144,7 @@ class Sidebar extends StatelessWidget {
                 iconSize: 40,
                 selectedicon: "assets/storeManager/notification-01.png",
                 label: 'Notifications',
-                selected: sidebarProvider.selectedIndex == 7,
+                selected: sidebarProvider.selectedIndex == 8,
                 onTap: ()  {
                   StoreManagerNotificationProvider storeManagerNotificationProvider =
                   Provider.of<StoreManagerNotificationProvider>(context, listen: false);
@@ -143,7 +153,7 @@ class Sidebar extends StatelessWidget {
                   storeManagerNotificationProvider.fetchLowStockProducts();
                   storeManagerNotificationProvider.changeNotificationStatus();
                   // DateTime today = DateTime.now();
-                  sidebarProvider.setSelectedIndex(7);
+                  sidebarProvider.setSelectedIndex(8);
                   // value.getDeliveryOrder(today);
                 }),
             sizedBoxHT25,
