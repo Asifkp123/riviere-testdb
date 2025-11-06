@@ -2122,6 +2122,7 @@ DateTime selectedDateForCashier=DateTime.now();
               billsData['lastServiceDate'],
               billsData['dueDate'],
               map["REGION_ID"]?.toString() ?? '',
+              map["PO_NUMBER"]?.toString() ?? '',
             ),
           );
         }
@@ -2313,6 +2314,8 @@ DateTime selectedDateForCashier=DateTime.now();
               billsData['lastServiceDate'],
               billsData['dueDate'],
               map["REGION_ID"]?.toString() ?? '',
+              map["PO_NUMBER"]?.toString() ?? '',
+
             ),
           );
         }
@@ -2694,8 +2697,7 @@ DateTime selectedDateForCashier=DateTime.now();
   }
 
   /// fetch corporate customer requests
-
-
+  TextEditingController poController =TextEditingController();
   List<CustomerEnquiry> corporateCustomerRequestDetails = [];
   List<CustomerEnquiry> filterCorporateCustomerRequestDetails = [];
   bool requestLoader=false;
@@ -3764,6 +3766,7 @@ DateTime selectedDateForCashier=DateTime.now();
         db.collection("ENQUIRIES").doc(enquirySnapshot.docs.first.id);
 
         batch.set(enquiryDocRef, {
+          "PO_NUMBER": poController.text,
           "APPROVED_CREDIT_CUSTOMER": "YES",
           "CREDIT_CUSTOMER_STATUS": "APPROVED",
           "CREDIT_CUSTOMER": "YES",
@@ -3781,6 +3784,7 @@ DateTime selectedDateForCashier=DateTime.now();
         db.collection("CUSTOMERS").doc(customerSnapshot.docs.first.id);
 
         batch.set(customerDocRef, {
+          "PO_NUMBER": poController.text,
           "CREDIT_CUSTOMER": "YES",
           "CREDIT_CUSTOMER_STATUS": "APPROVED",
           "APPROVED_CREDIT_CUSTOMER": "YES",
@@ -3799,10 +3803,80 @@ DateTime selectedDateForCashier=DateTime.now();
       await fetchCorporateCustomersDateWiseRequests(DateTime.now(), DateTime.now());
 
       copUpdating = false;
+      poController.clear();
       notifyListeners();
     } catch (e) {
       copUpdating = false;
       print("⚠️ Error accepting corporate customer request: $e");
+      notifyListeners();
+      rethrow;
+    }
+  }
+  ///update corporate customer po function
+  Future<void> updateCorporateCustomerPONumber(String customerId) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? staffName = prefs.getString('staffName');
+      String? staffId = prefs.getString('staffId');
+
+      copUpdating = true;
+      notifyListeners();
+
+      QuerySnapshot enquirySnapshot = await db
+          .collection("ENQUIRIES")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .get();
+
+      QuerySnapshot customerSnapshot = await db
+          .collection("CUSTOMERS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .get();
+
+      if (enquirySnapshot.docs.isEmpty && customerSnapshot.docs.isEmpty) {
+        print("❌ No documents found with CUSTOMER_ID: $customerId");
+        copUpdating = false;
+        notifyListeners();
+        throw Exception("Customer record not found");
+      }
+
+      WriteBatch batch = db.batch();
+
+      if (enquirySnapshot.docs.isNotEmpty) {
+        DocumentReference enquiryDocRef =
+        db.collection("ENQUIRIES").doc(enquirySnapshot.docs.first.id);
+
+        batch.set(enquiryDocRef, {
+          "PO_NUMBER": poController.text,
+          "UPDATED_BY": staffName,
+          "UPDATED_BY_ID": staffId,
+          "UPDATED_DATE": DateTime.now(),
+        }, SetOptions(merge: true));
+      }
+
+      if (customerSnapshot.docs.isNotEmpty) {
+        DocumentReference customerDocRef =
+        db.collection("CUSTOMERS").doc(customerSnapshot.docs.first.id);
+
+        batch.set(customerDocRef, {
+          "PO_NUMBER": poController.text,
+          "UPDATED_BY": staffName,
+          "UPDATED_BY_ID": staffId,
+          "UPDATED_DATE": DateTime.now(),
+        }, SetOptions(merge: true));
+      }
+
+      await batch.commit();
+
+      print("✅ PO Number updated successfully for $customerId");
+
+      await fetchCorporateCustomersDateWiseRequests(DateTime.now(), DateTime.now());
+
+      copUpdating = false;
+      poController.clear();
+      notifyListeners();
+    } catch (e) {
+      copUpdating = false;
+      print("⚠️ Error updating PO number: $e");
       notifyListeners();
       rethrow;
     }

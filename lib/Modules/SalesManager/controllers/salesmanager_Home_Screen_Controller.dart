@@ -3045,6 +3045,7 @@ rejectDiscountPrice(String discountPrice,String itemId,) async {
         await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
           'APPROVED_BY_ID': userId,
           'APPROVED_STATUS': "APPROVED",
+          'CALL_TYPE_STATUS': "APPROVED",
         }, SetOptions(merge: true));
       }
 
@@ -3053,6 +3054,7 @@ rejectDiscountPrice(String discountPrice,String itemId,) async {
         await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
           'APPROVED_BY_ID': userId,
           'APPROVED_STATUS': "APPROVED",
+          'CALL_TYPE_STATUS': "APPROVED",
         }, SetOptions(merge: true));
       }
 

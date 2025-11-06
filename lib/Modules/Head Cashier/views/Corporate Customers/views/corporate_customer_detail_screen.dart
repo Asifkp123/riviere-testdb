@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -438,11 +440,82 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
           label: 'Previous Supplier',
           value: customer.currentSupplier,
         ),
+          Consumer<HeadCashierMainProvider>(
+              builder: (context45,v,child) {
+                return _buildFormField(
+                  label: 'P.O Number',
+                  controller: v.poController,
+                );
+              }
+          ),
             ]
           : [],
     );
   }
+  Widget _buildFormField({
+    required String label,
+    required TextEditingController controller,
+    Color? labelColor,
+    Color? textColor,
+    FontWeight? labelWeight,
+    double? fontSize,
+    String? hintText,
+    bool readOnly = false,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text_Widget(
+            text: label,
+            fontSize: 12,
+            fontweight: labelWeight ?? wt400,
+            color: labelColor ?? grey9B9B,
+          ),
+          const SizedBox(height: 4),
+          SizedBox(width: 200,
+            height: 45,
+            child: TextFormField(
+              controller: controller,
+              readOnly: readOnly,
+              keyboardType: keyboardType,
+              style: GoogleFonts.poppins(
+                fontSize: fontSize ?? 14,
+                color: textColor ?? Colors.black,
+                fontWeight: FontWeight.w400,
+              ),
+              enabled: true,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(30)
+              ],
+              decoration: InputDecoration(
 
+                hintText: hintText,
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 10,
+                  horizontal: 12,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: Colors.grey),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: Colors.grey),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: Colors.grey),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
   Widget _buildInfoColumn2(bool isExpanded,CorporateCustomerModel customer) {
     return _buildInfoColumnContent(
       [

@@ -52,6 +52,7 @@ class CorporateCustomerModel {
   DateTime? lastServiceDate;
   String dueDate;
   String routeId;
+  String poNumber;
 
 
   CorporateCustomerModel(
@@ -108,6 +109,7 @@ class CorporateCustomerModel {
       this.lastServiceDate,
       this.dueDate,
       this.routeId,
+      this.poNumber,
 
   );
 }

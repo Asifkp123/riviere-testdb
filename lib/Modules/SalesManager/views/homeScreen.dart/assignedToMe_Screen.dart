@@ -832,7 +832,7 @@ Widget pending(BuildContext context, String addedById,
                           ):SizedBox(),
 
 
-                      if (task.callType == "LostAdjustment")
+                      if (task.callType == "LostAdjustment" && task.approvedStatus != "APPROVED")
                         InkWell(
                           onTap: (){
                             provider.weeklyAverageConsumption(task.customerId);
