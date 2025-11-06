@@ -9987,4 +9987,44 @@ class SalesManProvider extends ChangeNotifier {
   }
 
 
+  /// lost adjustment increment decrement .............
+
+  int inHandFiveGallonQty = 0;
+  Map<String, int> inHandProductQty = {};
+  void incrementFiveGallon() {
+    inHandFiveGallonQty++;
+    notifyListeners();
+  }
+
+  void decrementFiveGallon() {
+    if (inHandFiveGallonQty > 0) {
+      inHandFiveGallonQty--;
+      notifyListeners();
+    }
+  }
+
+  void incrementInHandProduct(String productId) {
+    if (!inHandProductQty.containsKey(productId)) {
+      inHandProductQty[productId] = 0;
+    }
+    inHandProductQty[productId] = inHandProductQty[productId]! + 1;
+    notifyListeners();
+  }
+
+  void decrementInHandProduct(String productId) {
+    if (inHandProductQty.containsKey(productId) &&
+        inHandProductQty[productId]! > 0) {
+      inHandProductQty[productId] = inHandProductQty[productId]! - 1;
+      notifyListeners();
+    }
+  }
+
+  TextEditingController requestRemarkController = TextEditingController();
+
+  void clearRequestRemark() {
+    requestRemarkController.clear();
+    notifyListeners();
+  }
+
+
 }
