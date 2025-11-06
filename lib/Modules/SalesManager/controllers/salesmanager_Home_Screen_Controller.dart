@@ -351,12 +351,24 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .get();
 
+      QuerySnapshot snapshot3 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', isEqualTo: "LostAdjustment")
+          .where("ADDED_BY", arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
+          .get();
+
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
 
       List<QueryDocumentSnapshot> allDocs = [
         ...snapshot1.docs,
-        ...snapshot2.docs
+        ...snapshot2.docs,
+        ...snapshot3.docs
       ];
 
       for (var doc in allDocs) {
@@ -384,14 +396,20 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   Future fetchCustomerTaskAssigned(String staffId) async {
     pendingPhoneOrdersLoading = true;
     notifyListeners();
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
 
-    print("Searching for sstsffId: $staffId");
+    print("Searching for staffId: $staffId");
+    print("Searching for regionId: $regionId");
 
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
-      QuerySnapshot snapshot = await db
+      DateTime endDate =
+      firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+
+      QuerySnapshot snapshot1 = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
         "OTHERCALL",
@@ -406,32 +424,51 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .orderBy("REQUESTED_DATE", descending: true)
           .get();
+
+
+      QuerySnapshot snapshot2 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', isEqualTo: "LostAdjustment")
+          .where("ADDED_BY", arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("APPROVED_STATUS", isEqualTo: "APPROVED")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
+          .get();
+
+
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
-      if (snapshot.docs.isNotEmpty) {
-        for (var doc in snapshot.docs) {
-          try {
-            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-            CustomerCareTaskClass customerCareTask =
-            CustomerCareTaskClass.fromJson(data);
-            pendingCustomerCareList.add(customerCareTask);
-          } catch (docError) {
-            print("Error processing document: $docError");
-          }
+      List<QueryDocumentSnapshot> allDocs = [
+        ...snapshot1.docs,
+        ...snapshot2.docs,
+      ];
+
+      for (var doc in allDocs) {
+        try {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          CustomerCareTaskClass customerCareTask =
+          CustomerCareTaskClass.fromJson(data);
+          pendingCustomerCareList.add(customerCareTask);
+        } catch (docError) {
+          print("Error processing document ${doc.id}: $docError");
+          continue;
         }
-        filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
-        print("Final List Length: ${filteredPendingCustomerCareList.length}");
-      } else {
-        print("No documents found matching the criteria");
       }
+
+      filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
+      print("Total fetched (assigned): ${filteredPendingCustomerCareList.length}");
+
     } catch (e) {
-      print("Error fetching data from customer care: $e");
+      print("Error fetching assigned tasks: $e");
     } finally {
       pendingPhoneOrdersLoading = false;
       notifyListeners();
     }
   }
+
 
   Future fetchCustomerTaskCompleted(String staffId) async {
     pendingPhoneOrdersLoading = true;
@@ -2994,6 +3031,39 @@ rejectDiscountPrice(String discountPrice,String itemId,) async {
       print('Error adding reject remark: $e');
     }
   }
+
+
+  /// update the lost adjustment data's...........
+
+  Future<void> updateLostAdjustment(String docId,) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('userId');
+
+      final complaintsDoc = await db.collection('CUSTOMER_COMPLAINTS').doc(docId).get();
+      if (complaintsDoc.exists) {
+        await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
+          'APPROVED_BY_ID': userId,
+          'APPROVED_STATUS': "APPROVED",
+        }, SetOptions(merge: true));
+      }
+
+      final careLogsDoc = await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
+      if (careLogsDoc.exists) {
+        await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
+          'APPROVED_BY_ID': userId,
+          'APPROVED_STATUS': "APPROVED",
+        }, SetOptions(merge: true));
+      }
+
+      filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
+      notifyListeners();
+    } catch (e) {
+      print('Error updating bottle count: $e');
+    }
+  }
+
+
 
   Future<void> addCompletedRemark(String docId, String remark) async {
     try {
