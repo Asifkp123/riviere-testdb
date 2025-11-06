@@ -456,7 +456,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
     salesExecutiveProvider.fetchDeliveryDays();
     salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId, staffRoute);
-    // salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion); /// Dont remove this code
+    salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
     await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
     await salesManProvider.fetchPetBottlesAndTissue();
     salesManProvider.fetchCoupons(staffRegionId);

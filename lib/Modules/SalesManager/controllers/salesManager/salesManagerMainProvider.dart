@@ -3793,6 +3793,7 @@ resetFocDate(){
   }
 
   num fiveGallonBottleCountForSm = 0;
+  double totalPriceAmount = 0;
   List<ProductDetail> productReportPetBottlesForSm = [];
   List<ProductDetail> productReportAccessoriesForSm = [];
   List<ProductDetail> others = [];
@@ -3825,6 +3826,7 @@ resetFocDate(){
       productReportAccessoriesForSm.clear();
       others.clear();
       fiveGallonBottleCountForSm = 0;
+      totalPriceAmount = 0;
       notifyListeners();
 
       // print("Fetching Pet Bottles and Accessories from PRODUCTS...");
@@ -3924,6 +3926,10 @@ resetFocDate(){
           final bottleCount = _safeIntConversion(bottleData);
           fiveGallonBottleCountForSm += bottleCount;
 
+          final customerPrice = double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ?? 0;
+          totalPriceAmount += customerPrice * bottleCount;
+
+          print('Customer Price: $customerPrice | Bottle Count: $bottleCount | Subtotal: ${customerPrice * bottleCount} | Bill: $billId');
           // Step 5: Process Pet Bottles and Accessories
           final productData = billData["PRODUCTS"];
           if (productData is Map<String, dynamic>) {
@@ -4123,6 +4129,11 @@ resetFocDate(){
           final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
           final bottleCount = _safeIntConversion(bottleData);
           fiveGallonBottleCountForSm += bottleCount;
+
+          final customerPrice = double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ?? 0;
+          totalPriceAmount += customerPrice * bottleCount;
+
+          print('Customer Price: $customerPrice | Bottle Count: $bottleCount | Subtotal: ${customerPrice * bottleCount} | Bill: $billId');
 
           // Step 5: Process Pet Bottles and Accessories
           final productData = billData["PRODUCTS"];
