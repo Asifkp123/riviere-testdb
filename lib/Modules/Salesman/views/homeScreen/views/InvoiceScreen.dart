@@ -36,6 +36,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(fromWhere);
+    print("fromWherefromWhere");
     SalesManProvider salesmanPro=Provider.of<SalesManProvider>(context,listen: false);
     var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
@@ -141,7 +143,18 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                       color: Colors.black,
                                       fontWeight: FontWeight.w400,
                                     ),
-                                  )
+                                  ),
+                                  Text(
+                                    'TRN: 100264623800003',
+                                    style:
+                                    GoogleFonts.inter(
+                                      fontSize: 8,
+                                      color: Colors.black,
+                                      fontWeight:
+                                      FontWeight.w400,
+                                    ),
+                                  ),
+
                                 ],
                               ),
                             ],
@@ -947,15 +960,6 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
-                                    sizedBoxHT3,
-                                    Text(
-                                      "TRN: 100264623800003",
-                                      style: GoogleFonts.inter(
-                                        fontSize: 9,
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
                                   ],
                                 ),
                                 Column(
@@ -999,7 +1003,18 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                         color: Colors.black,
                                         fontWeight: FontWeight.w400,
                                       ),
-                                    )
+                                    ),
+                                    Text(
+                                      'TRN: 100264623800003',
+                                      style:
+                                      GoogleFonts.inter(
+                                        fontSize: 8,
+                                        color: Colors.black,
+                                        fontWeight:
+                                        FontWeight.w400,
+                                      ),
+                                    ),
+
                                   ],
                                 ),
                               ],
