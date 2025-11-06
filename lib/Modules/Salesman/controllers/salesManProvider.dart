@@ -18,9 +18,11 @@ import '../../../Constants/myColors.dart';
 import '../../../Models/couponModel.dart';
 import '../../../Models/productModel.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../../Store Operator/modals/class.dart';
 import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
@@ -61,6 +63,156 @@ class SalesManProvider extends ChangeNotifier {
 
   notifyOnPress() {
     notifyListeners();
+  }
+
+
+  // fetch products .....
+  List<ProductClass> accessoriesList = [];
+  List<ProductClass> petBottlesList = [];
+  List<ProductClass> fiveGallonList = [];
+  List<ProductClass> emptyFiveGallonList = [];
+  List<LoadedClass> loadingList = [];
+  List<UnloadedClass> unloadedList = [];
+  static double _extractDouble(Map<dynamic, dynamic> data, String key) {
+    var value = data[key];
+    if (value is double) {
+      return value;
+    } else if (value is num) {
+      return value.toDouble();
+    } else if (value is String) {
+      return double.tryParse(value) ?? 0.0;
+    }
+    return 0.0;
+  }
+
+  Map<String, RegionPrice> _extractRegionalPrices(Map<String, dynamic> data) {
+    Map<String, dynamic> regionsMap = data["PRODUCT_PRICE"] ?? {};
+    Map<String, RegionPrice> regionalPrices = {};
+
+    for (String regionName in regionsMap.keys) {
+      var regionData = regionsMap[regionName];
+      if (regionData is Map) {
+        regionalPrices[regionName] = RegionPrice(
+          price: _extractDouble(regionData, "PRICE"),
+          offerPrice: _extractDouble(regionData, "OFFER_PRICE"),
+          offPrice: _extractDouble(regionData, "OFF_PRICE"),
+        );
+      }
+    }
+    return regionalPrices;
+  }
+
+  Future<void> getAllProducts() async {
+    try {
+      accessoriesList.clear();
+      petBottlesList.clear();
+      fiveGallonList.clear();
+
+      var productData = await db.collection("PRODUCTS").get();
+
+
+      if (productData.docs.isNotEmpty) {
+        for (var doc in productData.docs) {
+          Map<String, dynamic> productMap = doc.data();
+
+          Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(productMap);
+
+          LoadedClass loadedProduct = LoadedClass(
+            productId: productMap['PRODUCT_ID'] ?? '',
+            productName: productMap['PRODUCT_NAME'] ?? '',
+            productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+            subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
+            productImage: productMap['PRODUCT_IMAGE'] ?? '',
+            quantity: 0,
+            regionalPrices: regionalPrices,
+
+          );
+
+          UnloadedClass unloadedProduct = UnloadedClass(
+            productId: productMap['PRODUCT_ID'] ?? '',
+            productName: productMap['PRODUCT_NAME'] ?? '',
+            productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+            subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
+            productImage: productMap['PRODUCT_IMAGE'] ?? '',
+            quantity: 0,
+            regionalPrices: regionalPrices,
+
+          );
+
+
+
+          // Check product category
+          switch (productMap['PRODUCT_CATEGORY_NAME']) {
+            case 'Accessories':
+            case 'Others':
+              ProductClass accessoryProduct = ProductClass(
+                productMap['PRODUCT_ID'] ?? '',
+                productMap['PRODUCT_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_ID'] ?? '',
+                productMap['PRODUCT_IMAGE'] ?? '',
+                productMap['PRODUCT_DESCRIPTION'] ?? '',
+                productMap['ADDED_BY'] ?? '',
+                productMap['ADDED_BY_NAME'] ?? '',
+                productMap['ADDED_TIME'] != null
+                    ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                    : DateTime.now(),
+                regionalPrices,
+              );
+              accessoriesList.add(accessoryProduct);
+              loadingList.add(loadedProduct);
+              unloadedList.add(unloadedProduct);
+              break;
+
+            case 'Pet Bottles':
+              ProductClass petBottleProduct = ProductClass(
+                productMap['PRODUCT_ID'] ?? '',
+                productMap['PRODUCT_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_ID'] ?? '',
+                productMap['PRODUCT_IMAGE'] ?? '',
+                productMap['PRODUCT_DESCRIPTION'] ?? '',
+                productMap['ADDED_BY'] ?? '',
+                productMap['ADDED_BY_NAME'] ?? '',
+                productMap['ADDED_TIME'] != null
+                    ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                    : DateTime.now(),
+                regionalPrices,
+              );
+
+
+              petBottlesList.add(petBottleProduct);
+              loadingList.add(loadedProduct);
+              unloadedList.add(unloadedProduct);
+              break;
+
+            case 'Five Gallon Bottle':
+              ProductClass fiveGallonProduct = ProductClass(
+                productMap['PRODUCT_ID'] ?? '',
+                productMap['PRODUCT_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_ID'] ?? '',
+                productMap['PRODUCT_IMAGE'] ?? '',
+                productMap['PRODUCT_DESCRIPTION'] ?? '',
+                productMap['ADDED_BY'] ?? '',
+                productMap['ADDED_BY_NAME'] ?? '',
+                productMap['ADDED_TIME'] != null
+                    ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                    : DateTime.now(),
+                regionalPrices,
+              );
+              fiveGallonList.add(fiveGallonProduct);
+              loadingList.add(loadedProduct);
+              unloadedList.add(unloadedProduct);
+              break;
+          }
+        }
+        notifyListeners();
+
+      }
+    } catch (error) {
+      print("Error fetching products: $error");
+    }
   }
 
   Future<Map<String, String?>> getUserData() async {
@@ -9772,9 +9924,10 @@ class SalesManProvider extends ChangeNotifier {
   Future<void> addCustomerComplaint(
       String userId,
       String userName,
-      List<String> selectedComplaints,
+      String selectedComplaints,
       String bottleType,
       int bottleCount,
+      String mainSubIssue,
       String complaintDetails,
       String fiveGallonId,
       {Map<String, dynamic>? additionalData,CustomerDetailsModel? customerDataSalesMan, }) async {
@@ -9793,8 +9946,10 @@ class SalesManProvider extends ChangeNotifier {
     Map<String, dynamic> complaintData = {
       "COMPLAINT_ID": complaintId,
       "COMPLAINT_TYPES": selectedComplaints,
-      "BOTTLE_TYPE": bottleType,
-      "BOTTLE_COUNT": bottleCount,
+      "BOTTLE_TYPE": selectedComplaints == 'Replacement'? bottleType:'',
+      "BOTTLE_COUNT": selectedComplaints == 'Replacement'? bottleCount:'',
+      "MAIN_ISSUE": selectedComplaints != 'Replacement'? bottleType:'',
+      "SUB_ISSUE": selectedComplaints != 'Replacement'?mainSubIssue:'',
       "COMPLAINT_DETAILS": complaintDetails,
       "STATUS": "PENDING",
       "CUSTOMER_ID": userId,
@@ -9810,10 +9965,11 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_BY_ID": userIdSalesMn,
       "ADDED_BY": jobRole,
       "REGION_ID": regionId,
-      "CALL_TYPE":
-          selectedComplaints.isNotEmpty ? selectedComplaints.first : '',
-      "BOTTLE_TYPE": bottleType,
-      "BOTTLE_COUNT": bottleCount,
+      "CALL_TYPE": selectedComplaints,
+      "BOTTLE_TYPE": selectedComplaints == 'Replacement'? bottleType:'',
+      "BOTTLE_COUNT": selectedComplaints == 'Replacement'? bottleCount:'',
+      "MAIN_ISSUE": selectedComplaints != 'Replacement'? bottleType:'',
+      "SUB_ISSUE": selectedComplaints != 'Replacement'?mainSubIssue:'',
       "COMPLAINT_DETAILS": complaintDetails,
       "CALL_TYPE_STATUS": "PENDING",
       "ADDED_DATE": DateTime.now(),
@@ -10025,6 +10181,123 @@ class SalesManProvider extends ChangeNotifier {
     requestRemarkController.clear();
     notifyListeners();
   }
+
+  /// add adjusted data to data base ....
+
+  Future<void> addLostAdjustMend(CustomerDetailsModel customerDataSalesMan, String remark,)
+  async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      String? userId = prefs.getString('userId');
+      String? jobRole = prefs.getString('job_role');
+      String? route = prefs.getString('route');
+      final FirebaseFirestore db = FirebaseFirestore.instance;
+      String docId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      Map<String, dynamic> productsMap = {};
+
+      inHandProductQty.forEach((productId, qty) {
+        if (qty > 0) {
+          String productName = "";
+
+          final product = cancelledAccessoriesList.firstWhere(
+                (item) => item.productId == productId,
+            orElse: () => ProductsModel(
+              productId: productId,
+              productName: "",
+              price: 0,
+            ),
+          );
+
+          productName = product.productName;
+
+          productsMap[productId] = {
+            "PRODUCT_ID": productId,
+            "PRODUCT_NAME": productName,
+            "QUANTITY": qty,
+          };
+        }
+      });
+
+      if (inHandFiveGallonQty > 0) {
+        String fiveGallonId = fiveGallonList.isNotEmpty
+            ? fiveGallonList.first.productId
+            : '';
+
+        productsMap["FIVE_GALLON_BOTTLE"] = {
+          "PRODUCT_ID": fiveGallonId,
+          "PRODUCT_NAME": "Five Gallon Bottle",
+          "QUANTITY": inHandFiveGallonQty,
+        };
+      }
+
+
+      if (productsMap.isEmpty) {
+        print(" No products to add!");
+        return;
+      }
+
+      final logData = {
+        "CALLED_STATUS":"Pending",
+        "FROM":"LOST_ADJUSTMENT",
+        "ADDED_BY_ID": userId,
+        "ADDED_BY": jobRole,
+        "CALL_TYPE": 'LostAdjustment',
+        "CALL_TYPE_STATUS": "PENDING",
+        "ADDED_DATE": DateTime.now(),
+        "CREATED_AT": DateTime.now(),
+        "ASSIGNED_ROUTE":route,
+        'DOC_ID': docId,
+        'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
+        'CUSTOMER_NAME': customerDataSalesMan.customerName,
+        'CUSTOMER_ID': customerDataSalesMan.customerId,
+        'BUILDING_NAME': customerDataSalesMan.buildingName,
+        'BUILDING_NUMBER': customerDataSalesMan.buildingNumber,
+        'LOCATION': customerDataSalesMan.location,
+        'REGION': customerDataSalesMan.region,
+        'REGION_ID': customerDataSalesMan.regionId,
+        'ROUTE_NUMBER': customerDataSalesMan.route,
+        'ROUTE_ID': customerDataSalesMan.routeId,
+        'ROOM_NUMBER': customerDataSalesMan.roomNumber,
+        'MAIN_ROAD': customerDataSalesMan.mainRoad,
+        'LAND_MARK': customerDataSalesMan.landMark,
+        'EMAIL_ID': customerDataSalesMan.email,
+        'STREET_NAME': customerDataSalesMan.streetName,
+        'CUSTOMER_WHATSAPP': customerDataSalesMan.whatsappNumber,
+        'CUSTOMER_PRICE': customerDataSalesMan.customerPrice,
+        'CUSTOMER_STATUS': customerDataSalesMan.customerStatus,
+        'DND_STATUS': customerDataSalesMan.dndStatus,
+        'LATITUDE': customerDataSalesMan.latitude,
+        'LONGITUDE': customerDataSalesMan.longitude,
+        'SECTION': customerDataSalesMan.section,
+        'REMARK': remark,
+        'WEEKLY_CONSUMPTION': customerDataSalesMan.weeklyConsumption,
+        'CUSTOMER_BACHELOR': customerDataSalesMan.isBachelor,
+        'CREDIT_CUSTOMER': customerDataSalesMan.isCreditCustomer,
+        'APPROVED_CREDIT_CUSTOMER': customerDataSalesMan.approvedCreditCustomer,
+        'DSR_BOTTLES': customerDataSalesMan.dsrBottles,
+        'CUSTOMER_CATEGORY': customerDataSalesMan.classification,
+        'PRODUCTS': productsMap,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+      };
+
+      await db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(logData);
+
+      print(" CUSTOMER_CARE_LOGS added successfully with ID: $docId");
+      clearInHandControllers();
+
+    } catch (e) {
+      print(" Error adding CUSTOMER_CARE_LOGS: $e");
+    }
+  }
+  void clearInHandControllers() {
+    inHandProductQty.clear();
+    inHandFiveGallonQty = 0;
+    notifyListeners();
+  }
+
+
 
 
 }

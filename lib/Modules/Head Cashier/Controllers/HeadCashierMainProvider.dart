@@ -3739,39 +3739,48 @@ DateTime selectedDateForCashier=DateTime.now();
       copUpdating = true;
       notifyListeners();
 
-      // print('Searching for Customer ID: $customerId');
-
-     QuerySnapshot querySnapshot = await db.collection("ENQUIRIES")
+      QuerySnapshot enquirySnapshot = await db
+          .collection("ENQUIRIES")
           .where("CUSTOMER_ID", isEqualTo: customerId)
           .get();
 
-      if (querySnapshot.docs.isEmpty) {
+      QuerySnapshot customerSnapshot = await db
+          .collection("CUSTOMERS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .get();
+
+      if (enquirySnapshot.docs.isEmpty && customerSnapshot.docs.isEmpty) {
         print("No documents found with CUSTOMER_ID: $customerId");
         copUpdating = false;
         notifyListeners();
         throw Exception("Customer record not found");
       }
-Map<dynamic,dynamic>map=querySnapshot.docs.first.data() as Map<dynamic,dynamic>;
-      // print('Found ${querySnapshot.docs.length} documents with CUSTOMER_ID: $customerId');
+
       WriteBatch batch = db.batch();
 
-      DocumentReference docRef = db.collection("ENQUIRIES").doc(querySnapshot.docs.first.id);
+      // ✅ If ENQUIRIES has data — update it
+      if (enquirySnapshot.docs.isNotEmpty) {
+        DocumentReference enquiryDocRef =
+        db.collection("ENQUIRIES").doc(enquirySnapshot.docs.first.id);
 
-      batch.set(docRef, {
-        "APPROVED_CREDIT_CUSTOMER": "YES",
-        "CREDIT_CUSTOMER_STATUS": "APPROVED",
-        "CREDIT_CUSTOMER": "YES",
-        "HEAD_CASHIER_APPROVAL": "APPROVED",
-        "HEAD_CASHIER_APPROVAL_TYPE": staffJobRole,
-        "HEAD_CASHIER_APPROVAL_TYPE_ID": staffId,
-        "HEAD_CASHIER_APPROVAL_NAME": staffName,
-        "HEAD_CASHIER_APPROVAL_DATE": DateTime.now(),
-      }, SetOptions(merge: true));
+        batch.set(enquiryDocRef, {
+          "APPROVED_CREDIT_CUSTOMER": "YES",
+          "CREDIT_CUSTOMER_STATUS": "APPROVED",
+          "CREDIT_CUSTOMER": "YES",
+          "HEAD_CASHIER_APPROVAL": "APPROVED",
+          "HEAD_CASHIER_APPROVAL_TYPE": staffJobRole,
+          "HEAD_CASHIER_APPROVAL_TYPE_ID": staffId,
+          "HEAD_CASHIER_APPROVAL_NAME": staffName,
+          "HEAD_CASHIER_APPROVAL_DATE": DateTime.now(),
+        }, SetOptions(merge: true));
+      }
 
-      final customerQuery=await db.collection("CUSTOMERS").doc(querySnapshot.docs.first.id).get();
-      if(customerQuery.exists){
+      // ✅ If CUSTOMERS has data — update it
+      if (customerSnapshot.docs.isNotEmpty) {
+        DocumentReference customerDocRef =
+        db.collection("CUSTOMERS").doc(customerSnapshot.docs.first.id);
 
-        batch.set(customerQuery.reference, {
+        batch.set(customerDocRef, {
           "CREDIT_CUSTOMER": "YES",
           "CREDIT_CUSTOMER_STATUS": "APPROVED",
           "APPROVED_CREDIT_CUSTOMER": "YES",
@@ -3785,20 +3794,95 @@ Map<dynamic,dynamic>map=querySnapshot.docs.first.data() as Map<dynamic,dynamic>;
 
       await batch.commit();
 
-      // print('Successfully updated ${querySnapshot.docs.length} documents');
+      print("✅ Corporate customer request approved for $customerId");
 
       await fetchCorporateCustomersDateWiseRequests(DateTime.now(), DateTime.now());
 
       copUpdating = false;
       notifyListeners();
-
     } catch (e) {
       copUpdating = false;
-      print("Error accepting corporate customer request: $e");
+      print("⚠️ Error accepting corporate customer request: $e");
       notifyListeners();
       rethrow;
     }
   }
+
+//   Future<void> acceptCorporateCustomerRequest(String customerId) async {
+//     try {
+//       SharedPreferences prefs = await SharedPreferences.getInstance();
+//       String? savedRegionId = prefs.getString('staffRegionId');
+//       String? savedRegion = prefs.getString('staffRegion');
+//       String? staffName = prefs.getString('staffName');
+//       String? staffId = prefs.getString('staffId');
+//       String? staffJobRole = prefs.getString('staffJobRole');
+//
+//       copUpdating = true;
+//       notifyListeners();
+//
+//       // print('Searching for Customer ID: $customerId');
+//
+//      QuerySnapshot querySnapshot = await db.collection("ENQUIRIES")
+//           .where("CUSTOMER_ID", isEqualTo: customerId)
+//           .get();
+//      QuerySnapshot queryCustomerSnapshot = await db.collection("CUSTOMERS")
+//           .where("CUSTOMER_ID", isEqualTo: customerId)
+//           .get();
+//
+//       if (querySnapshot.docs.isEmpty&&queryCustomerSnapshot.docs.isEmpty) {
+//         print("No documents found with CUSTOMER_ID: $customerId");
+//         copUpdating = false;
+//         notifyListeners();
+//         throw Exception("Customer record not found");
+//       }
+// Map<dynamic,dynamic>map=querySnapshot.docs.first.data() as Map<dynamic,dynamic>;
+//       // print('Found ${querySnapshot.docs.length} documents with CUSTOMER_ID: $customerId');
+//       WriteBatch batch = db.batch();
+//
+//       DocumentReference docRef = db.collection("ENQUIRIES").doc(querySnapshot.docs.first.id);
+//
+//       batch.set(docRef, {
+//         "APPROVED_CREDIT_CUSTOMER": "YES",
+//         "CREDIT_CUSTOMER_STATUS": "APPROVED",
+//         "CREDIT_CUSTOMER": "YES",
+//         "HEAD_CASHIER_APPROVAL": "APPROVED",
+//         "HEAD_CASHIER_APPROVAL_TYPE": staffJobRole,
+//         "HEAD_CASHIER_APPROVAL_TYPE_ID": staffId,
+//         "HEAD_CASHIER_APPROVAL_NAME": staffName,
+//         "HEAD_CASHIER_APPROVAL_DATE": DateTime.now(),
+//       }, SetOptions(merge: true));
+//
+//       final customerQuery=await db.collection("CUSTOMERS").doc(querySnapshot.docs.first.id).get();
+//       if(customerQuery.exists){
+//
+//         batch.set(customerQuery.reference, {
+//           "CREDIT_CUSTOMER": "YES",
+//           "CREDIT_CUSTOMER_STATUS": "APPROVED",
+//           "APPROVED_CREDIT_CUSTOMER": "YES",
+//           "HEAD_CASHIER_APPROVAL": "APPROVED",
+//           "CUSTOMER_CATEGORY": "Corporate Customer",
+//           "UPDATED_BY": staffName,
+//           "UPDATED_BY_ID": staffId,
+//           "UPDATED_DATE": DateTime.now(),
+//         }, SetOptions(merge: true));
+//       }
+//
+//       await batch.commit();
+//
+//       // print('Successfully updated ${querySnapshot.docs.length} documents');
+//
+//       await fetchCorporateCustomersDateWiseRequests(DateTime.now(), DateTime.now());
+//
+//       copUpdating = false;
+//       notifyListeners();
+//
+//     } catch (e) {
+//       copUpdating = false;
+//       print("Error accepting corporate customer request: $e");
+//       notifyListeners();
+//       rethrow;
+//     }
+//   }
 /// paind unpaid filtter ......
 
   String selectedPaymentFilter = 'All';

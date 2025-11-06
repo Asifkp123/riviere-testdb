@@ -186,6 +186,20 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                         text: 'Request',
                         fontSize: font14,
                           onPressed: () {
+                            final bool userEnteredAnyQty =
+                                (salesmanPro.inHandFiveGallonQty > 0) ||
+                                    (salesmanPro.inHandProductQty.values.any((q) => q > 0));
+
+                            if (!userEnteredAnyQty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Please set quantity for Five Gallon or any accessory before requesting."),
+                                  backgroundColor: Colors.redAccent,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                              return;
+                            }
                             showDialog(
                               context: context,
                               builder: (BuildContext dialogContext) {
@@ -262,13 +276,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                                   }
 
                                                   Navigator.of(dialogContext).pop();
-
-
-                                                  // await salesmanPro.sendCancelRequest(
-                                                  //   customerData.id,
-                                                  //   salesmanPro.requestRemarkController.text.trim(),
-                                                  // );
-
+                                                  salesmanPro.addLostAdjustMend(customerData, salesmanPro.requestRemarkController.text.trim(),);
                                                   salesmanPro.clearRequestRemark();
 
                                                   ScaffoldMessenger.of(context).showSnackBar(
@@ -279,6 +287,9 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                                       duration: Duration(seconds: 2),
                                                     ),
                                                   );
+                                                  Navigator.of(context).pop();
+                                                  Navigator.of(context).pop();
+                                                  // Navigator.of(context).pop();
                                                 },
                                               ),
                                             ),
