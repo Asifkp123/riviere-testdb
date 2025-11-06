@@ -373,7 +373,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
       children: [
         _buildTableHeader(),
         Expanded(
-          child: Consumer(
+          child:  Consumer(
             builder: (context, provider, _) {
               final dataList = (fromWhere == "FINANCE" || fromWhere == "BM")
                   ? context.watch<FinanaceManagerMainProvider>().customersByPaymentTypeList
@@ -392,13 +392,23 @@ class CorporateCustomersForCashier extends StatelessWidget {
                   ),
                 );
               }
+              final filteredList = dataList.where((row) {
+                final double totalAmount = (row['totalAmount'] ?? 0).toDouble();
+
+                if (fromWhere == "CASHIER" && totalAmount == 0) {
+                  return false;
+                }
+                return true;
+              }).toList();
+
+              final int filteredCount = filteredList.length;
 
               return ListView.separated(
-                itemCount: dataList.length,
+                itemCount:  filteredList.length,
                 separatorBuilder: (_, __) =>
                 const Divider(color: greyDADA, height: 1),
                 itemBuilder: (context, index) =>
-                    _buildPaymentRow(dataList[index], index),
+                    _buildPaymentRow(filteredList[index], index),
               );
             },
           ),
