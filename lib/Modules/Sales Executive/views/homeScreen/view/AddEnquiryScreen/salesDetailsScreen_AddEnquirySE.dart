@@ -1604,7 +1604,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     ),
                                     Text_Widget(
                                       text:
-                                      "${provider.waterPrice*(provider.facilityQuantity+provider.depositQuantity)} AED",
+                                      "${double.parse(provider.enquiryCustomerWaterPriceCt.text)*(provider.facilityQuantity+provider.depositQuantity)} AED",
                                       fontSize: font14,
                                     ),
                                   ],

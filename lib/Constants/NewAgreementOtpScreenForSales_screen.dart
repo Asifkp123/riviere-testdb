@@ -226,7 +226,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                        'name': 'Water',
                        'type': 'Sale',
                        'quantity': totalCount,
-                       'rate': '6.5',
+                       'rate': double.parse(provider.enquiryCustomerWaterPriceCt.text),
                        // 'rate': customerDetailsModel.currentPrice.toString(),
                        'amount': totalWaterPrice.toString(),
                      });

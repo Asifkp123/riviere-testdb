@@ -436,6 +436,35 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     });
   }
 
+  Future<void> getCustomerWiseBottlePrice(String id, String from) async {
+    try {
+      final collectionName = from == 'ENQUIRY' ? 'ENQUIRIES' : 'CUSTOMERS';
+      final docSnapshot = await db.collection(collectionName).doc(id).get();
+
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data() ?? {};
+
+        final priceValue = data['CUSTOMER_PRICE'];
+        if (priceValue != null) {
+          waterPrice = double.tryParse(priceValue.toString()) ?? 0.0;
+        } else {
+          waterPrice = 0.0;
+        }
+        print(waterPrice.toString()+' FK RFRKFRnnFNR '+from);
+        notifyListeners();
+      } else {
+        // Document not found — set default value
+        waterPrice = 0.0;
+        notifyListeners();
+      }
+    } catch (e) {
+      // Handle Firestore or parsing errors gracefully
+      print('❌ Error fetching customer bottle price: $e');
+      waterPrice = 0.0;
+      notifyListeners();
+    }
+  }
+
   @override
   void dispose() {
     _debounceTimer?.cancel();
@@ -1193,7 +1222,8 @@ if(addedType=="Continue"){
     enquiryMap["REMARKS"]=enquiryCustomerRemarkCt.text;
     enquiryMap["DELIVERY_DAY"]=enquiryCustomerDeliveryDayCt.text;
     enquiryMap["LOCATION"]=enquiryCustomerLocationCt.text;
-    enquiryMap["CUSTOMER_PRICE"]=waterPrice;
+    // enquiryMap["CUSTOMER_PRICE"]=waterPrice;
+    enquiryMap["CUSTOMER_PRICE"]= double.parse(enquiryCustomerWaterPriceCt.text);
     enquiryMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
     enquiryMap["CURRENT_PRICE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
     enquiryMap["LATITUDE"]=enquiryBuildingLocationLatitude;
@@ -1316,7 +1346,8 @@ if(addedType=="Continue"){
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
       customerMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
       customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
-      customerMap["CUSTOMER_PRICE"] =waterPrice;
+      // customerMap["CUSTOMER_PRICE"] =waterPrice;
+      customerMap["CUSTOMER_PRICE"] =double.parse(enquiryCustomerWaterPriceCt.text);
       customerMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
       customerMap["CURRENT_PRICE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
       customerMap["LATITUDE"] = enquiryBuildingLocationLatitude;
@@ -1421,7 +1452,7 @@ if(addedType=="Continue"){
         enquiryCustomerFloorCt.text,
         enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text),
         enquiryCustomerRequiredBottleCt.text.isEmpty?0:int.parse(enquiryCustomerRequiredBottleCt.text),
-        waterPrice, // BOTTLE_PRIZE from your map
+        double.parse(enquiryCustomerWaterPriceCt.text), // BOTTLE_PRIZE from your map
         now,
         enquiryFollowUpDate,DateTime.now().add(const Duration(days: 7)),
       enquiryCustomerWhatsappCt.text,
@@ -2132,7 +2163,8 @@ if(fromWhere == "NEW"){
     enquiryCustomerFloorCt.clear();
     enquiryCustomerRoomNumberCt.clear();
     enquiryCustomerRequiredBottleCt.clear();
-    enquiryCustomerWaterPriceCt.text='6.5';
+    enquiryCustomerWaterPriceCt.clear();
+    // enquiryCustomerWaterPriceCt.text='6.5';
     enquiryCustomerCreditLimitCt.clear();
     enquiryCustomerNoOfDispenserCt.clear();
     enquiryCustomerRemarkCt.clear();
@@ -2183,6 +2215,11 @@ if(fromWhere == "NEW"){
     numberOfCoupons=0;
     notifyListeners();
   }
+
+  void setCustomerWaterPrice(double price){
+    enquiryCustomerWaterPriceCt.text = price.toString();
+  }
+
   bool isContinueEnquiry=false;
   continueEnquiryOn(){
     isContinueEnquiry=true;
@@ -2277,14 +2314,14 @@ if(fromWhere == "NEW"){
     // enquiryMap["PAYMENT_TYPE"] = [salesPaymentType.isEmpty ? "CASH" : salesPaymentType];
       enquiryMap["PAYMENT_TYPE"] = salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;
       enquiryMap["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
-      double totalFiveGallonPrice=depositQuantity*fiveGallonBottlePrice+facilityQuantity*waterPrice;
+      double totalFiveGallonPrice=depositQuantity*fiveGallonBottlePrice+facilityQuantity* double.parse(enquiryCustomerWaterPriceCt.text);
       enquiryMap["FIVE_GALLON_BOTTLE"]={
         "DEPOSIT":depositQuantity,
         "FACILITY":facilityQuantity,
         "TOTAL_PRICE":totalFiveGallonPrice,
         "TOTAL_COUNT":facilityQuantity+depositQuantity,
         "DEPOSIT_PRICE":fiveGallonBottlePrice,
-        "FACILITY_PRICE":waterPrice,
+        "FACILITY_PRICE": double.parse(enquiryCustomerWaterPriceCt.text),
         "PRODUCT_ID": fiveGallonList.isNotEmpty
             ? fiveGallonList.first.productId
             : '',
@@ -2464,7 +2501,7 @@ if(fromWhere == "NEW"){
       "TOTAL_PRICE": totalFiveGallonPrice,
       "TOTAL_COUNT": facilityQuantity + depositQuantity,
       "DEPOSIT_PRICE": fiveGallonBottlePrice,
-      "FACILITY_PRICE": waterPrice,
+      "FACILITY_PRICE": double.parse(enquiryCustomerWaterPriceCt.text),
     };
 
     // Add pet bottle products
@@ -3925,7 +3962,7 @@ setSelectedCurrentSupplier(){
         .where((coupon) => coupon.isSelected!)
         .map((item) =>item.price )
         .fold(0.0, (total, price) => total + price);
-    double waterTotal = waterPrice * (facilityQuantity + depositQuantity);
+    double waterTotal = double.parse(enquiryCustomerWaterPriceCt.text) * (facilityQuantity + depositQuantity);
     saleGrandTotalAmount= fiveGallonTotal + petBottleTotal + couponAmount+accessoriesTotal+couponsTotal+waterTotal;
     notifyListeners();
   }
