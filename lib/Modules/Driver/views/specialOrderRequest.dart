@@ -1862,11 +1862,183 @@ class damageDialog extends StatelessWidget {
 }
 
 
+/// for salesMan replace.....
+
+class damageDialogSalesMan extends StatelessWidget {
+  final VoidCallback onSubmit;
+
+  damageDialogSalesMan({required this.onSubmit});
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 1,
+      child: Consumer<DriverProvider>(
+        builder: (context1, value, child) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Tab Bar
+              Text(
+                "Filled Gallon",
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+
+              SizedBox(height: 16),
+
+              // Tab Content
+              SizedBox(
+                height: 300,
+                child: TabBarView(
+                  children: [
+                    // Filled Gallon Tab
+                    _buildDamageListMSales(
+                      value: value,
+                      category: "Five Gallon Filled Damage Bottle",
+                    ),
+
+                  ],
+                ),
+              ),
+
+              SizedBox(height: 16),
+
+              // Buttons
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: SecondaryButton_Widget(
+                      text: "Cancel",
+                      onPressed: () {
+                        value.loadingFiveGallonBottleController.clear();
+                        value.loadedEmptyFiveGallonBottleController.clear();
+
+                        for (var item in value.unloadedList) {
+                          item.controller.clear();
+                          if (item.additionalController != null) {
+                            item.additionalController!.clear();
+                          }
+                        }
+                        back(context);
+                      },
+                    ),
+                  ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: PrimaryButton_Widget(
+                      text: "Submit",
+                      onPressed: () async {
+                        // Calculate totals from damage items
+                        int totalFilledCount = 0;
+                        int totalEmptyCount = 0;
+                        bool hasValue = false;
+
+                        for (var item in value.unloadedList) {
+                          int quantity = int.tryParse(item.controller.text) ?? 0;
+                          if (quantity > 0) {
+                            hasValue = true;
+                            if (item.productCategory == "Five Gallon Filled Damage Bottle") {
+                              totalFilledCount += quantity;
+                            } else if (item.productCategory == "Five Gallon Empty Damage Bottle") {
+                              totalEmptyCount += quantity;
+                            }
+                          }
+                        }
+
+                        if (hasValue) {
+                          // Set totals to existing controllers
+                          value.loadingFiveGallonBottleController.text = totalFilledCount.toString();
+                          value.loadedEmptyFiveGallonBottleController.text = totalEmptyCount.toString();
+
+                          onSubmit();
+
+                          // Use existing addDamage() function
+                          if (value.hasTodayDamageData) {
+                            final damageData = await value.fetchTodayDamage();
+                            if (damageData != null) {
+                              await value.updateDamage(damageData.id);
+                            }
+                          } else {
+                            await value.addDamage();
+                          }
+
+                          // value.checkTodayDamageData();
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text("Please enter at least one product quantity"),
+                              backgroundColor: Colors.red,
+                              behavior: SnackBarBehavior.floating,
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        }
+                      },
+                      textColor: whiteFFFF,
+                      backgroundColor: blue3F9D,
+                      fontSize: 13,
+                      fontweight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+
+  Widget _buildDamageListMSales({
+    required DriverProvider value,
+    required String category,
+  }) {
+    final damageList = value.unloadedList
+        .where((item) =>
+    item.productCategory == category && item.productName != "Others")
+        .toList();
+
+    return ListView.builder(
+      padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+      itemCount: damageList.length,
+      itemBuilder: (context, index) {
+        final item = damageList[index];
+
+        if (item.productName == "Others") {
+          return const SizedBox.shrink();
+        }
+
+
+        return Padding(
+          padding: EdgeInsets.only(bottom: 2),
+          child: damageTextFiled(
+            controller: item.controller,
+            iconData: Icons.arrow_downward_sharp,
+            productColor: redD0CA,
+            backgroundColor: Colors.white,
+            quantityBoxColor: whiteF7F7,
+            bottleText: item.productName,
+            packageImagePath: 'assets/icons/package-received.png',
+            showAdditionalTextField: item.productName == "Others",
+            // additionalController: item.additionalController,
+            // additionalHint: 'Type here',
+          ),
+        );
+      },
+    );
+  }
+}
+
 class MarkDamagePage extends StatefulWidget {
   @override
   State<MarkDamagePage> createState() => _MarkDamagePageState();
 }
-
 class _MarkDamagePageState extends State<MarkDamagePage> {
   void initState() {
     super.initState();
@@ -2122,6 +2294,13 @@ class _MarkDamagePageState extends State<MarkDamagePage> {
   }
 }
 
+
+/// for salesMan replce
+
+
+
+
+
 class _KeepAliveWrapper extends StatefulWidget {
   final Widget child;
 
@@ -2130,7 +2309,6 @@ class _KeepAliveWrapper extends StatefulWidget {
   @override
   State<_KeepAliveWrapper> createState() => _KeepAliveWrapperState();
 }
-
 class _KeepAliveWrapperState extends State<_KeepAliveWrapper>
     with AutomaticKeepAliveClientMixin {
   @override
