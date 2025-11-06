@@ -2058,6 +2058,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                       ),
                                                                     ),
                                                                     DataCell(
+
                                                                       Text(
                                                                         item['name'],
                                                                         textAlign: TextAlign.start,

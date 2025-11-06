@@ -2297,53 +2297,72 @@ class SalesDetailsScreen extends StatelessWidget {
     final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     categoryProvider.selectCategory("Pending");
 
-    Future.delayed(const Duration(seconds: 4), () {
-      if (salesmanPro.selectedPaymentTypes.length == 1 && salesmanPro.selectedPaymentTypes.contains("Coupon")) {
-        onPressed: () async {
-          final prefs = await SharedPreferences.getInstance();
+    Future.delayed(const Duration(seconds: 4), () async {
+      if (salesmanPro.selectedPaymentTypes.length == 1 &&
+          salesmanPro.selectedPaymentTypes.contains("Coupon")) {
+        final prefs = await SharedPreferences.getInstance();
 
-          String? userId = prefs.getString('userId');
-          String? userName = prefs.getString('userName');
-          String? phoneNumber = prefs.getString('phoneNumber');
-          String? route =  prefs.getString('route');
-          String? region =   prefs.getString('region');
-          String? regionId = prefs.getString('regionId');
-          String? jobRole = prefs.getString('job_role');
-          String smJobRole = prefs.getString('SM_job_role')??'';
-          List<String>? routeId = prefs.getStringList('routeId');
-          // String jobRole=
+        String? userId = prefs.getString('userId');
+        String? userName = prefs.getString('userName');
+        String? phoneNumber = prefs.getString('phoneNumber');
+        String? route = prefs.getString('route');
+        String? region = prefs.getString('region');
+        String? regionId = prefs.getString('regionId');
+        String? jobRole = prefs.getString('job_role');
+        String smJobRole = prefs.getString('SM_job_role') ?? '';
+        List<String>? routeId = prefs.getStringList('routeId');
+        // String jobRole=
 
-          if((jobRole=="Driver"||smJobRole=="Driver")||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
-            DateTime day = DateTime.now();
-            DateTime firstDate = DateTime(day.year, day.month, day.day);
-            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-            driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!,regionId!);
-            pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!, userName: userName!, userPhone: phoneNumber!, userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!, userRouteId: routeId!.first,), context);
-          }else if(jobRole=="Sales Executive"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
-            pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
-          } else{
-            pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!,
-              regionId: regionId!, route: route!, userDesignation: jobRole!, routeId: routeId!.first,), context);
-          }
-        };
-
+        if ((jobRole == "Driver" || smJobRole == "Driver") ||
+            (userDesignation == "Driver" && fromWhere == "PHONE_ORDER")) {
+          DateTime day = DateTime.now();
+          DateTime firstDate = DateTime(day.year, day.month, day.day);
+          DateTime endDate = firstDate.add(
+              const Duration(hours: 23, seconds: 59, minutes: 59));
+          driverPro.fetchSharedToDriverPendingBuilding(
+              firstDate, endDate, route!, regionId!);
+          pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!,
+            userName: userName!,
+            userPhone: phoneNumber!,
+            userRouteNumber: route,
+            userRegionId: regionId!,
+            userRegion: region!,
+            userDesignation: jobRole!,
+            userRouteId: routeId!.first,), context);
+        } else if (jobRole == "Sales Executive" ||
+            (userDesignation == "Sales Executive" &&
+                fromWhere == "PHONE_ORDER")) {
+          pushAndRemoveUntil(BottomNavigation(userId: userId!,
+            userName: userName!,
+            userPhone: phoneNumber!,
+            region: region!,
+            regionId: regionId!,), context);
+        } else {
+          pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!,
+            userName: userName!,
+            userPhone: phoneNumber!,
+            region: region!,
+            regionId: regionId!,
+            route: route!,
+            userDesignation: jobRole!,
+            routeId: routeId!.first,), context);
+        }
       }
       else {
         back(context);
         callNextReplacement(
-        InvoiceScreenForSalesMan(
-          customerData: customerData,
-          billId: key,
-          totalAmount: salesmanPro.salesDetailsGrandTotal,
-          userPhone: addedByPhone,
-          fromWhere: fromWhere,
-          userDesignation: userDesignation,
-        ),
-        context,
-      );
-    }
-    }
-    );
+          InvoiceScreenForSalesMan(
+            customerData: customerData,
+            billId: key,
+            totalAmount: salesmanPro.salesDetailsGrandTotal,
+            userPhone: addedByPhone,
+            fromWhere: fromWhere,
+            userDesignation: userDesignation,
+          ),
+          context,
+        );
+      }
+    });
 
     salesmanPro.isResendOtpLoader(false);
   }

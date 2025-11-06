@@ -96,11 +96,206 @@ class ServiceAgreementSubscreen extends StatelessWidget {
             }
           ),
           floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+          // floatingActionButton: Padding(
+          //   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          //   child: Consumer<ServiceAgreementProviderForSalesMan>(
+          //       builder: (context86, provider,child) {
+          //       return Row(
+          //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //         children: [
+          //           Expanded(
+          //             child: SecondaryButton_Widget(
+          //               text: 'Cancel',
+          //               fontSize: font14,
+          //               onPressed: () {
+          //                 SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context,listen: false);
+          //                 salesmanPro.clearLostControllers();
+          //                 salesmanPro.clearReturnControllers();
+          //                 salesmanPro.clearExtraAgreementControllers();
+          //                 salesmanPro.clearCancelAgreement();
+          //                 back(context);
+          //               },
+          //             ),
+          //           ),
+          //           const SizedBox(width: 5),
+          //           Expanded(
+          //             child: Consumer<AuthProviderForSalesMan>(
+          //               builder: (context699,authPro,child) {
+          //                 return PrimaryButton_Widget(
+          //                   text: 'Get OTP',
+          //                   fontSize: font14,
+          //                   onPressed: salesmanPro.isOtpLoading
+          //                 ? null :()=>runOnce(() async
+          //                   {
+          //
+          //                     final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+          //                     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+          //                     final authPro = Provider.of<AuthProviderForSalesMan>(context, listen: false);
+          //                     final service = AgreementService(salesmanPro, authPro, salesExPro);
+          //                     await service.handleAgreement(
+          //                       context,
+          //                       category: provider.serviceAgreementCategory,
+          //                       customerData: customerData,
+          //                       fromWhere: fromWhere,
+          //                       phoneOrderId: phoneOrderId,
+          //                       fromShiftLocation: fromShiftLocation,
+          //                       callNextReplacement: callNextReplacement,
+          //                     );
+          //
+          //                   }
+          //                   ),
+          //                   child: salesmanPro.isOtpLoading
+          //                       ? const SizedBox(
+          //                     height: 20,
+          //                     width: 20,
+          //                     child: CircularProgressIndicator(
+          //                       color: Colors.white,
+          //                       strokeWidth: 2,
+          //                     ),
+          //                   ): null,
+          //                 );
+          //               }
+          //             ),
+          //           ),
+          //
+          //         ],
+          //       );
+          //     }
+          //   ),
+          // ),
           floatingActionButton: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Consumer<ServiceAgreementProviderForSalesMan>(
-                builder: (context86, provider,child) {
-                return Row(
+            child: Consumer2<ServiceAgreementProviderForSalesMan, SalesManProvider>(
+              builder: (context86, provider, salesmanPro, child) {
+
+                final hasLostItems =
+                    salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0) ||
+                        salesmanPro.lostFacilityFiveGallon > 0 ||
+                        salesmanPro.lostDepositFiveGallon > 0;
+
+                final isCancelTab = provider.serviceAgreementCategory == "Cancel";
+
+                final showRequestButton = isCancelTab && hasLostItems;
+
+
+                return showRequestButton
+                    ? Row(
+                  children: [
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: 'Request',
+                        fontSize: font14,
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext dialogContext) {
+                                return Consumer<SalesManProvider>(
+                                  builder: (context, salesmanPro, child) {
+                                    return AlertDialog(
+                                      backgroundColor: Colors.white,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      title:  Text_Widget(
+                                        text: 'Confirm Request',
+                                        fontSize: font16,
+                                        fontweight: wt600,
+                                        color: Colors.black,
+                                      ),
+                                      content: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text_Widget(
+                                            text: "Are you sure you want to apply this lost adjustment amount?",
+                                            fontSize: font14,
+                                            color: grey9B9B,
+                                          ),
+                                          sizedBoxHT10,
+                                          TextField(
+                                            controller: salesmanPro.requestRemarkController,
+                                            decoration: InputDecoration(
+                                              hintText: 'Enter your remark here...',
+                                              border: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              contentPadding: const EdgeInsets.symmetric(
+                                                  vertical: 8, horizontal: 10),
+                                            ),
+                                            maxLines: 2,
+                                            style: const TextStyle(fontSize: 13),
+                                          ),
+                                        ],
+                                      ),
+                                      actions: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: SecondaryButton_Widget(
+                                                height: 34,
+                                                text: 'Cancel',
+                                                onPressed: () {
+                                                  Navigator.of(dialogContext).pop();
+                                                  salesmanPro.clearRequestRemark();
+                                                },
+                                              ),
+                                            ),
+                                            sizedBoxWT10,
+                                            Expanded(
+                                              child: PrimaryButton_Widget(
+                                                height: 34,
+                                                text: 'Confirm',
+                                                onPressed: () async {
+                                                  if (salesmanPro.requestRemarkController.text
+                                                      .trim()
+                                                      .isEmpty) {
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      const SnackBar(
+                                                        content: Text(
+                                                            'Please enter a remark before confirming.'),
+                                                        backgroundColor: Colors.redAccent,
+                                                        duration: Duration(seconds: 2),
+                                                      ),
+                                                    );
+                                                    return;
+                                                  }
+
+                                                  Navigator.of(dialogContext).pop();
+
+
+                                                  // await salesmanPro.sendCancelRequest(
+                                                  //   customerData.id,
+                                                  //   salesmanPro.requestRemarkController.text.trim(),
+                                                  // );
+
+                                                  salesmanPro.clearRequestRemark();
+
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    const SnackBar(
+                                                      content:
+                                                      Text('Request sent successfully.'),
+                                                      backgroundColor: Colors.green,
+                                                      duration: Duration(seconds: 2),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                );
+                              },
+                            );
+                          },
+                      ),
+                    ),
+                  ],
+                )
+                    : Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
@@ -108,7 +303,8 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                         text: 'Cancel',
                         fontSize: font14,
                         onPressed: () {
-                          SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context,listen: false);
+                          SalesManProvider salesmanPro =
+                          Provider.of<SalesManProvider>(context, listen: false);
                           salesmanPro.clearLostControllers();
                           salesmanPro.clearReturnControllers();
                           salesmanPro.clearExtraAgreementControllers();
@@ -117,21 +313,29 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                         },
                       ),
                     ),
+
                     const SizedBox(width: 5),
+
                     Expanded(
                       child: Consumer<AuthProviderForSalesMan>(
-                        builder: (context699,authPro,child) {
+                        builder: (context699, authPro, child) {
                           return PrimaryButton_Widget(
                             text: 'Get OTP',
                             fontSize: font14,
                             onPressed: salesmanPro.isOtpLoading
-                          ? null :()=>runOnce(() async
-                            {
-
-                              final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-                              final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
-                              final authPro = Provider.of<AuthProviderForSalesMan>(context, listen: false);
-                              final service = AgreementService(salesmanPro, authPro, salesExPro);
+                                ? null
+                                : () => runOnce(() async {
+                              final salesExPro = Provider.of<SalesExecutiveProvider>(
+                                  context,
+                                  listen: false);
+                              final salesmanPro =
+                              Provider.of<SalesManProvider>(context,
+                                  listen: false);
+                              final authPro =
+                              Provider.of<AuthProviderForSalesMan>(context,
+                                  listen: false);
+                              final service = AgreementService(
+                                  salesmanPro, authPro, salesExPro);
                               await service.handleAgreement(
                                 context,
                                 category: provider.serviceAgreementCategory,
@@ -141,9 +345,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                 fromShiftLocation: fromShiftLocation,
                                 callNextReplacement: callNextReplacement,
                               );
-
-                            }
-                            ),
+                            }),
                             child: salesmanPro.isOtpLoading
                                 ? const SizedBox(
                               height: 20,
@@ -152,17 +354,18 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                 color: Colors.white,
                                 strokeWidth: 2,
                               ),
-                            ): null,
+                            )
+                                : null,
                           );
-                        }
+                        },
                       ),
                     ),
-
                   ],
                 );
-              }
+              },
             ),
           ),
+
         );
   }
 

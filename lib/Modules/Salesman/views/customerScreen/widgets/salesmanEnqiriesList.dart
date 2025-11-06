@@ -32,7 +32,7 @@ class SalesmanEnquiriesList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (context, constraints) {
+      builder: (context11, constraints) {
         bool isWeb = constraints.maxWidth > 800;
         var height = MediaQuery.of(context).size.height;
 
@@ -231,6 +231,7 @@ class SalesmanEnquiriesList extends StatelessWidget {
         salesExPro.setFollowupNotRequired(false);
 
         if (item.enquiryStatus != "SALE") {
+          salesExPro.getCustomerWiseBottlePrice(item.enquiryId,'ENQUIRY',);
           salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
             if (customerDetailsModel != null) {
               if (item.customerCategory == "Watchman") {
@@ -257,6 +258,7 @@ class SalesmanEnquiriesList extends StatelessWidget {
             }
           });
         } else {
+          salesExPro.getCustomerWiseBottlePrice(item.customerId,'SALES',);
           salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
             if (customerDetailsModel != null) {
               if (item.customerCategory == "Watchman") {

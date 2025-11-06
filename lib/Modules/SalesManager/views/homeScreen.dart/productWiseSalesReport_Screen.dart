@@ -167,7 +167,8 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                               return ProductStatusCard(
                                   text: "5 Gallon Bottle",
                                   productImage: 'assets/bottle_Img.png',
-                                  count: salesReportPro.fiveGallonBottleCountForSm.toInt(), total: salesReportPro.fiveGallonBottleCountForSm*salesReportPro.fiveGallonPriceForSm,
+                                  count: salesReportPro.fiveGallonBottleCountForSm.toInt(), total: salesReportPro.totalPriceAmount,
+                              // salesReportPro.fiveGallonBottleCountForSm*salesReportPro.fiveGallonPriceForSm,
                               );
                             }
                         ),
@@ -343,7 +344,7 @@ class ProductStatusCard extends StatelessWidget {
             ),
           ),
           Expanded(
-            flex: 1,
+            flex: 2,
             child: Align(
               alignment: Alignment.centerRight,
               child: Text_Widget(
