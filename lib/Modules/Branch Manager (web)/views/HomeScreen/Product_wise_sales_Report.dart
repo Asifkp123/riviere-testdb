@@ -175,7 +175,8 @@ class ProductWiseSalesReport extends StatelessWidget {
                                   return ProductStatusCard(
                                     text: "5 Gallon Bottle",
                                     productImage: 'assets/bottle_Img.png',
-                                    count: salesReportPro.fiveGallonBottleCountForSm.toInt(), total: salesReportPro.fiveGallonBottleCountForSm*salesReportPro.fiveGallonPriceForSm,
+                                    count: salesReportPro.fiveGallonBottleCountForSm.toInt(), total: salesReportPro.totalPriceAmount,
+                                  // salesReportPro.fiveGallonBottleCountForSm*salesReportPro.fiveGallonPriceForSm,
                                   );
                                 }
                             ),
