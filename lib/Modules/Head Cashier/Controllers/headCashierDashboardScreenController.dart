@@ -185,6 +185,7 @@ String customerId="";
     customer = cop;
     showCorporateCustomer2DetailScreen = true;
     customerId=id;
+
     notifyListeners();
   }
 

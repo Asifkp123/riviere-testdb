@@ -3418,6 +3418,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               billsData['lastServiceDate'],
               billsData['dueDate'],
               map["REGION_ID"]?.toString() ?? '',
+              map["PO_NUMBER"]?.toString() ?? '',
+
 
             ),
           );
