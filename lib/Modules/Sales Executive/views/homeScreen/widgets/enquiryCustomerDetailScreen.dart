@@ -384,14 +384,14 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                             Text_Widget(
                                 text: customerData.buildingLocation, fontSize: font14),
                             sizedBoxHT10,
-                            Text_Widget(
-                                text: "TRN Number",
+                            customerData.trnNumber.isEmpty?SizedBox():  Text_Widget(
+                                text: "TR Number",
                                 color: grey9B9B,
                                 fontSize: font12),
-                            sizedBoxHT5,
-                            Text_Widget(
+                            customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT5,
+                            customerData.trnNumber.isEmpty?SizedBox():   Text_Widget(
                                 text: customerData.trnNumber, fontSize: font14),
-                            sizedBoxHT10,
+                            customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT10,
                             Text_Widget(
                                 text: "Street Name",
                                 color: grey9B9B,

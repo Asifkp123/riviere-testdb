@@ -2148,6 +2148,7 @@ if(fromWhere == "NEW"){
     }
     customerPhoneControllers.clear(); // Clear the list
     customerPhoneControllers.add(TextEditingController());
+    enquiryTrnNumberController.clear();
     enquiryCustomerNameCt.clear();
     enquiryCustomerPhoneCt.clear();
     enquiryCustomerEmailCt.clear();
