@@ -451,6 +451,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     salesManProvider.fetchBuildingsRouteWise(staffRegionId, staffRoute),
     salesManProvider.fetchBuildingsFloorsWise(staffRegionId, staffRoute),
     salesManProvider.fetchBuildingsRoomsWise(staffRegionId, staffRoute),
+
     // salesManRequestProvider.fetchPendingServiceRequests(staffRoute,staffRegionId),
     ]);
 
@@ -463,6 +464,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
 // Call void-returning methods separately
     salesExecutiveProvider.couponPlusCoolerInDb();
     salesExecutiveProvider.freshCoolerIdInDb();
+    salesManProvider.getAllProducts();
 
 
     pushAndRemoveUntil(

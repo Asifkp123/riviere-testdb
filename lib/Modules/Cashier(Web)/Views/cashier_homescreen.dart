@@ -462,84 +462,84 @@ class CashierHomeScreen extends StatelessWidget {
                       ),
                       Row(
                         children: [
-                          Visibility(visible:fromWhere != 'BRANCH_MANAGER',
-                            child: InkWell(
-                              onTap: () {
-                                print("ddddddddddddddddd");
-                                if (fromWhere == 'ROUTE') {
-                                  final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
-
-                                  SearchSalesmanDetailsModel? selectedSalesman;
-
-                                  try {
-                                    selectedSalesman = cashierProvider.searchedSalesMansList
-                                        .firstWhere((element) => element.isSelected);
-                                  } catch (e) {
-                                    selectedSalesman = null;
-                                  }
-
-                                  final staffIdToUse = selectedSalesman != null ? selectedSalesman.staffId : docId;
-                                  final staffNameToUse = selectedSalesman != null ? selectedSalesman.staffName : staffName;
-                                  final staffJobRolee= selectedSalesman != null ? selectedSalesman.staffJobRole : staffJobRole;
-                                  print("Selected Staff ID (ROUTE): $staffIdToUse");
-                                  print("Selected Staff Name : $staffNameToUse");
-                                  cashierProvider.creditSearchController.clear();
-                                  cashierProvider.filterStartDate = null;
-                                  cashierProvider.filterEndDate = null;
-                                  callNext(CreditSettlementScreen(staffId: staffIdToUse,
-                                    route: routeNumber,
-                                    staffName: staffNameToUse,staffJobRole: staffJobRolee,
-                                    routeList: routeList,
-                                    isSelectedStaff: true,
-                                    fromWhere: 'DASHBOARD',
-                                    autoOpenDialog: true,
-                                  ), context);
-                                } else if (fromWhere == 'SALES_EXECUTIVE') {
-                                  final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
-                                  cashierProvider.creditSearchController.clear();
-                                  cashierProvider.filterStartDate = null;
-                                  cashierProvider.filterEndDate = null;
-                                  callNext(CreditSettlementScreen(staffId: docId,
-                                    route: routeNumber ,staffName: staffName,staffJobRole: staffJobRole,
-                                    routeList: routeList,
-                                    isSelectedStaff: true,
-                                    fromWhere: 'DASHBOARD',
-                                    autoOpenDialog: true,
-                                  ), context);
-                                }
-                              },
-                              child: Container(
-                                  height: 40,
-                                  width: 185,
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(9),
-                                      image: const DecorationImage(
-                                          image: AssetImage(
-                                              "assets/images/settlebg.png"),
-                                          fit: BoxFit.cover)),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Icon(
-                                        Icons.credit_card,
-                                        color: whiteFFFF,
-                                        size: 15,
-                                      ),
-                                      const SizedBox(
-                                        width: 5,
-                                      ),
-                                      Text(
-                                        "Credit Settlement",
-                                        style: GoogleFonts.poppins(
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 14,
-                                          color: whiteFFFF,
-                                        ),
-                                      ),
-                                    ],
-                                  )),
-                            ),
-                          ),
+                          // Visibility(visible:fromWhere != 'BRANCH_MANAGER',
+                          //   child: InkWell(
+                          //     onTap: () {
+                          //       print("ddddddddddddddddd");
+                          //       if (fromWhere == 'ROUTE') {
+                          //         final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+                          //
+                          //         SearchSalesmanDetailsModel? selectedSalesman;
+                          //
+                          //         try {
+                          //           selectedSalesman = cashierProvider.searchedSalesMansList
+                          //               .firstWhere((element) => element.isSelected);
+                          //         } catch (e) {
+                          //           selectedSalesman = null;
+                          //         }
+                          //
+                          //         final staffIdToUse = selectedSalesman != null ? selectedSalesman.staffId : docId;
+                          //         final staffNameToUse = selectedSalesman != null ? selectedSalesman.staffName : staffName;
+                          //         final staffJobRolee= selectedSalesman != null ? selectedSalesman.staffJobRole : staffJobRole;
+                          //         print("Selected Staff ID (ROUTE): $staffIdToUse");
+                          //         print("Selected Staff Name : $staffNameToUse");
+                          //         cashierProvider.creditSearchController.clear();
+                          //         cashierProvider.filterStartDate = null;
+                          //         cashierProvider.filterEndDate = null;
+                          //         callNext(CreditSettlementScreen(staffId: staffIdToUse,
+                          //           route: routeNumber,
+                          //           staffName: staffNameToUse,staffJobRole: staffJobRolee,
+                          //           routeList: routeList,
+                          //           isSelectedStaff: true,
+                          //           fromWhere: 'DASHBOARD',
+                          //           autoOpenDialog: true,
+                          //         ), context);
+                          //       } else if (fromWhere == 'SALES_EXECUTIVE') {
+                          //         final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+                          //         cashierProvider.creditSearchController.clear();
+                          //         cashierProvider.filterStartDate = null;
+                          //         cashierProvider.filterEndDate = null;
+                          //         callNext(CreditSettlementScreen(staffId: docId,
+                          //           route: routeNumber ,staffName: staffName,staffJobRole: staffJobRole,
+                          //           routeList: routeList,
+                          //           isSelectedStaff: true,
+                          //           fromWhere: 'DASHBOARD',
+                          //           autoOpenDialog: true,
+                          //         ), context);
+                          //       }
+                          //     },
+                          //     child: Container(
+                          //         height: 40,
+                          //         width: 185,
+                          //         decoration: BoxDecoration(
+                          //             borderRadius: BorderRadius.circular(9),
+                          //             image: const DecorationImage(
+                          //                 image: AssetImage(
+                          //                     "assets/images/settlebg.png"),
+                          //                 fit: BoxFit.cover)),
+                          //         child: Row(
+                          //           mainAxisAlignment: MainAxisAlignment.center,
+                          //           children: [
+                          //             const Icon(
+                          //               Icons.credit_card,
+                          //               color: whiteFFFF,
+                          //               size: 15,
+                          //             ),
+                          //             const SizedBox(
+                          //               width: 5,
+                          //             ),
+                          //             Text(
+                          //               "Credit Settlement",
+                          //               style: GoogleFonts.poppins(
+                          //                 fontWeight: FontWeight.w500,
+                          //                 fontSize: 14,
+                          //                 color: whiteFFFF,
+                          //               ),
+                          //             ),
+                          //           ],
+                          //         )),
+                          //   ),
+                          // ),
                           SizedBox(
                             width: width / 60,
                           ),
@@ -1575,11 +1575,94 @@ class CashierHomeScreen extends StatelessWidget {
                                                     )
                                                   ],
                                                 ),
+
                                               ],
                                             ),
                                           ),
+
                                         ],),
-                                      )
+                                      ),
+                                      SizedBox(height:10),
+                                      Align(alignment: Alignment.bottomRight,
+                                        child: Visibility(visible:fromWhere != 'BRANCH_MANAGER',
+                                          child: InkWell(
+                                            onTap: () {
+                                              print("ddddddddddddddddd");
+                                              if (fromWhere == 'ROUTE') {
+                                                final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+
+                                                SearchSalesmanDetailsModel? selectedSalesman;
+
+                                                try {
+                                                  selectedSalesman = cashierProvider.searchedSalesMansList
+                                                      .firstWhere((element) => element.isSelected);
+                                                } catch (e) {
+                                                  selectedSalesman = null;
+                                                }
+
+                                                final staffIdToUse = selectedSalesman != null ? selectedSalesman.staffId : docId;
+                                                final staffNameToUse = selectedSalesman != null ? selectedSalesman.staffName : staffName;
+                                                final staffJobRolee= selectedSalesman != null ? selectedSalesman.staffJobRole : staffJobRole;
+                                                print("Selected Staff ID (ROUTE): $staffIdToUse");
+                                                print("Selected Staff Name : $staffNameToUse");
+                                                cashierProvider.creditSearchController.clear();
+                                                cashierProvider.filterStartDate = null;
+                                                cashierProvider.filterEndDate = null;
+                                                callNext(CreditSettlementScreen(staffId: staffIdToUse,
+                                                  route: routeNumber,
+                                                  staffName: staffNameToUse,staffJobRole: staffJobRolee,
+                                                  routeList: routeList,
+                                                  isSelectedStaff: true,
+                                                  fromWhere: 'DASHBOARD',
+                                                  autoOpenDialog: true,
+                                                ), context);
+                                              } else if (fromWhere == 'SALES_EXECUTIVE') {
+                                                final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+                                                cashierProvider.creditSearchController.clear();
+                                                cashierProvider.filterStartDate = null;
+                                                cashierProvider.filterEndDate = null;
+                                                callNext(CreditSettlementScreen(staffId: docId,
+                                                  route: routeNumber ,staffName: staffName,staffJobRole: staffJobRole,
+                                                  routeList: routeList,
+                                                  isSelectedStaff: true,
+                                                  fromWhere: 'DASHBOARD',
+                                                  autoOpenDialog: true,
+                                                ), context);
+                                              }
+                                            },
+                                            child: Container(
+                                                height: 40,
+                                                width: 185,
+                                                decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(9),
+                                                    image: const DecorationImage(
+                                                        image: AssetImage(
+                                                            "assets/images/settlebg.png"),
+                                                        fit: BoxFit.cover)),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    const Icon(
+                                                      Icons.credit_card,
+                                                      color: whiteFFFF,
+                                                      size: 15,
+                                                    ),
+                                                    const SizedBox(
+                                                      width: 5,
+                                                    ),
+                                                    Text(
+                                                      "Credit Settlement",
+                                                      style: GoogleFonts.poppins(
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: 14,
+                                                        color: whiteFFFF,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )),
+                                          ),
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
