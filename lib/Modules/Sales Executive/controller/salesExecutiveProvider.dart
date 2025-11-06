@@ -436,8 +436,33 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     });
   }
 
-  void getCustmerWiseBottlePrice(String customerID){
+  Future<void> getCustomerWiseBottlePrice(String id, String from) async {
+    try {
+      final collectionName = from == 'ENQUIRY' ? 'ENQUIRIES' : 'CUSTOMERS';
+      final docSnapshot = await db.collection(collectionName).doc(id).get();
 
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data() ?? {};
+
+        final priceValue = data['CUSTOMER_PRICE'];
+        if (priceValue != null) {
+          waterPrice = double.tryParse(priceValue.toString()) ?? 0.0;
+        } else {
+          waterPrice = 0.0;
+        }
+        print(waterPrice.toString()+' FK RFRKFRnnFNR '+from);
+        notifyListeners();
+      } else {
+        // Document not found — set default value
+        waterPrice = 0.0;
+        notifyListeners();
+      }
+    } catch (e) {
+      // Handle Firestore or parsing errors gracefully
+      print('❌ Error fetching customer bottle price: $e');
+      waterPrice = 0.0;
+      notifyListeners();
+    }
   }
 
   @override
