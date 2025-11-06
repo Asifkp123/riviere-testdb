@@ -121,7 +121,10 @@ class TicketModelSm {
       complaintBrief: map['COMPLAINT_BRIEF'] ?? '', enquiryId:map['ENQUIRY_ID'] ?? '',
 
 
-      addedBy: map['ADDED_BY'] ?? '-',
+      addedBy: map['ADDED_BY'] is List
+          ? (map['ADDED_BY'] as List).join(', ')
+          : map['ADDED_BY']?.toString() ?? '-',
+
       addedById: map['ADDED_BY_ID']?.toString() ?? '-',
       bottleCount: map['BOTTLE_COUNT'] is int
           ? map['BOTTLE_COUNT']

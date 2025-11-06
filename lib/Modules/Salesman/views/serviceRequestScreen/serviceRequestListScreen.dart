@@ -1691,6 +1691,45 @@ class TicketCard extends StatelessWidget {
           ],
         );
 
+      case "LostAdjustment":
+        return Column(
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.close,
+                  size: 30,
+                  color: Colors.red,
+                ),
+
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text_Widget(
+                    text: "Lost Adjustment",
+                    fontSize: font15,
+                    color: Colors.black87,
+                    fontweight: wt500,
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                SizedBox(width: width * .085),
+                // Expanded(
+                //   child: Text_Widget(
+                //     text: ticket.bottleType??'',
+                //     fontSize: font12,
+                //     color: Colors.black87,
+                //     fontweight: wt400,
+                //   ),
+                // ),
+              ],
+            ),
+          ],
+        );
+
+
       default:
         return Column(
           children: [

@@ -269,6 +269,8 @@ class CustomerCareTaskClass {
   String? filledFiveGallonBottleId;
   double? latitude;
   double? longitude;
+  String? approvedStatus;
+
 
   CustomerCareTaskClass({
     required this.addedAdminType,
@@ -381,6 +383,8 @@ class CustomerCareTaskClass {
     this.filledFiveGallonBottleId,
     this.latitude,
     this.longitude,
+    this.approvedStatus,
+
   });
   String get formattedDate {
     try {
@@ -625,6 +629,8 @@ class CustomerCareTaskClass {
           ? double.tryParse(json['LONGITUDE']) ?? 0.0
           : json['LONGITUDE'] ?? 0.0)
           .toDouble(),
+      approvedStatus: json['APPROVED_STATUS'] ?? '-',
+
     );
   }
 
@@ -737,6 +743,8 @@ class CustomerCareTaskClass {
       'COMPLAINT_DETAILS': complaintDetails,
       'COMPLAINT_ID': complaintId,
       'FILLED_FIVE_GALLON_BOTTLE_ID': filledFiveGallonBottleId,
+      'APPROVED_STATUS': approvedStatus,
+
     };
   }
 }

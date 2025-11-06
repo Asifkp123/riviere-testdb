@@ -8494,7 +8494,9 @@ class SalesManProvider extends ChangeNotifier {
             "SHIFT_LOCATION",
             "OTHERCALL",
             "PRODUCT RETURN",
-          "Replacement"
+          "Replacement",
+        "LostAdjustment"
+
       ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
