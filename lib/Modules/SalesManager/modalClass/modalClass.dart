@@ -260,7 +260,7 @@ class CustomerCareTaskClass {
   String? callTypeStatus;
   Uint8List? photo;
 
-  String? addedBy;
+  List<String>? addedBy;
   String? addedById;
   int? bottleCount;
   String? bottleType;
@@ -604,7 +604,11 @@ class CustomerCareTaskClass {
       callTypeStatus: json['CALL_TYPE_STATUS'] ?? '-',
       photo: imageBytes,
 
-      addedBy: json['ADDED_BY'] ?? '-',
+      addedBy: json['ADDED_BY'] is List
+          ? List<String>.from(json['ADDED_BY'])
+          : json['ADDED_BY'] != null
+          ? [json['ADDED_BY'].toString()]
+          : [],
       addedById: json['ADDED_BY_ID']?.toString() ?? '-',
       bottleCount: json['BOTTLE_COUNT'] is int
           ? json['BOTTLE_COUNT']
