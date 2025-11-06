@@ -356,14 +356,21 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                             child:Consumer<SalesManProvider>(
                                 builder: (context53, salesManPro, child) {
                                   List<SalesTableItem> tableItems = [];
-                                  if (salesManPro.dsrSaleCount > 0) {
+                                  // Calculate water quantity excluding coupon payments
+                                  int waterQuantityForInvoice = salesManPro.dsrSaleCount;
+                                  if (salesManPro.selectedPaymentTypes.contains("Coupon")) {
+                                    // Subtract coupon quantity from total water count
+                                    waterQuantityForInvoice = salesManPro.dsrSaleCount - salesManPro.numberOfCoupons;
+                                  }
+                                  
+                                  if (waterQuantityForInvoice > 0) {
                                     tableItems.add(
                                       SalesTableItem(
                                         itemName: 'Water',
                                         saleType: 'Sale',
                                         price: customerData.customerPrice,
-                                        quantity: salesManPro.dsrSaleCount,
-                                        amount: customerData.customerPrice *salesManPro.dsrSaleCount,
+                                        quantity: waterQuantityForInvoice,
+                                        amount: customerData.customerPrice * waterQuantityForInvoice,
                                       ),
                                     );
                                   }
@@ -1228,14 +1235,21 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                               Consumer<SalesManProvider>(
                                   builder: (context53, salesManPro, child) {
                                     List<SalesTableItem> tableItems = [];
-                                    if (salesManPro.dsrSaleCount > 0) {
+                                    // Calculate water quantity excluding coupon payments
+                                    int waterQuantityForInvoice = salesManPro.dsrSaleCount;
+                                    if (salesManPro.selectedPaymentTypes.contains("Coupon")) {
+                                      // Subtract coupon quantity from total water count
+                                      waterQuantityForInvoice = salesManPro.dsrSaleCount - salesManPro.numberOfCoupons;
+                                    }
+                                    
+                                    if (waterQuantityForInvoice > 0) {
                                       tableItems.add(
                                         SalesTableItem(
                                           itemName: 'Water',
                                           saleType: 'Sale',
                                           price: customerData.customerPrice,
-                                          quantity: salesManPro.dsrSaleCount,
-                                          amount: customerData.customerPrice *salesManPro.dsrSaleCount,
+                                          quantity: waterQuantityForInvoice,
+                                          amount: customerData.customerPrice * waterQuantityForInvoice,
                                         ),
                                       );
                                     }
