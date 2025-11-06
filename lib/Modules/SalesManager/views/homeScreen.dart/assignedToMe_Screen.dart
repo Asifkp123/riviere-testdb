@@ -92,7 +92,8 @@ Widget pending(BuildContext context, String addedById,
     String addedByName,
     String addedByPhone,
     String addedRegion,
-    String regionId
+    String regionId,
+    String from
     ) {
 
   final validTypes = [
@@ -132,7 +133,7 @@ Widget pending(BuildContext context, String addedById,
               bool isThisTaskUpdating = provider.updatingTaskIds.contains(task.id);
               return InkWell(
                 onTap: () {
-                  if (task.callType == "Replacement"&& task.callTypeStatus !="COMPLETED") {
+                  if ((task.callType == "Replacement" && task.callTypeStatus !="COMPLETED")|| from =="Completed") {
                     provider.weeklyAverageConsumption(task.customerId);
                     provider.setInitialCount(task.bottleCount!.toInt());
                     callNext(CustomerDetailsScreenReplacement(customerData: task), context);
@@ -865,11 +866,11 @@ Widget _getContentForSelectedCategoryForSalesManagerRouter(
     ) {
   switch (category) {
     case "Pending":
-      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId);
+      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId,'Pending');
     case "Assigned":
-      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId);
+      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId,'Assigned');
       case "Completed":
-      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId);
+      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId,'Completed');
     default:
       return const Center(child: Text("No Data Available"));
   }
