@@ -15,6 +15,10 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/sideBar.dart';
 import '../../Customer Care (Web)/Controllers/authProviderForCustomerCare.dart';
 import '../../Driver/views/homeScreen.dart/homeScreen.dart';
+import '../../General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
+import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
+import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
+import '../../Head Cashier/views/DashboardScreen/views/DashboardScreenForHeadCashier.dart';
 import '../../store manager (Web)/Controllers/authProviderForStoreManager.dart';
 import '../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../store manager (Web)/views/LoginScreen/loginScreenForStoreManager.dart';
@@ -43,6 +47,10 @@ class CashierMainHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    HeadCashierDashboardScreenProvider headProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    HeadCashierMainProvider value = Provider.of<HeadCashierMainProvider>(context);
+    ServiceAgreementProviderGM dateProvider =
+    Provider.of<ServiceAgreementProviderGM>(context, listen: false);
     return Container(
       decoration: const BoxDecoration(
           image: DecorationImage(
@@ -247,34 +255,35 @@ class CashierMainHomeScreen extends StatelessWidget {
                         }
                       ),
                       const SizedBox(
-                        width: 50,
+                        width: 40,
                       ),
-                      InkWell(
-                        onTap: () {
-                          CashierProvider cashierProvider =
-                              Provider.of<CashierProvider>(context,
-                                  listen: false);
-                          cashierProvider.filterStartDate = null;
-                          cashierProvider.filterEndDate = null;
+                      Material(
+                        color: Colors.transparent, // so your background image remains visible
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(9),
+                          onTap: () {
+                            CashierProvider cashierProvider =
+                            Provider.of<CashierProvider>(context, listen: false);
+                            cashierProvider.filterStartDate = null;
+                            cashierProvider.filterEndDate = null;
 
-                          cashierProvider.getCreditSettlementReport(regionId);
-                          cashierProvider.clearFiltersForCredit();
+                            cashierProvider.getCreditSettlementReport(regionId);
+                            cashierProvider.clearFiltersForCredit();
 
-                          callNext(
-                              CreditSettlementScreen(
-                                regionid: regionId, fromWhere: 'HOME',
-                              ),
-                              context);
-                        },
-                        child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
+                            callNext(
+                              CreditSettlementScreen(regionid: regionId, fromWhere: 'HOME'),
+                              context,
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                             decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(9),
-                                image: const DecorationImage(
-                                    image: AssetImage(
-                                        "assets/images/settlebg.png"),
-                                    fit: BoxFit.cover)),
+                              borderRadius: BorderRadius.circular(9),
+                              image: const DecorationImage(
+                                image: AssetImage("assets/images/settlebg.png"),
+                                fit: BoxFit.cover,
+                              ),
+                            ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -283,9 +292,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                   color: whiteFFFF,
                                   size: 20,
                                 ),
-                                const SizedBox(
-                                  width: 5,
-                                ),
+                                const SizedBox(width: 5),
                                 Text(
                                   "Credit Settlement",
                                   style: GoogleFonts.poppins(
@@ -295,7 +302,90 @@ class CashierMainHomeScreen extends StatelessWidget {
                                   ),
                                 ),
                               ],
-                            )),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(
+                        width: 40,
+                      ),
+                      Consumer<HeadCashierDashboardScreenProvider>(
+                        builder: (contextd,val,childd) {
+                          return
+
+                            val.loaderOn?
+                            Center(child: SizedBox(
+                                width: 80,height: 90,
+                                child: Center(child: CircularProgressIndicator(
+                                  color: Colors.blue,
+                                )))):
+                            InkWell(
+                            onTap: () async {
+                              headProvider.buttonLoaderOn();
+
+                              DateTime firstDate = DateTime(
+                                dateProvider.selectedDate.year,
+                                dateProvider.selectedDate.month,
+                                dateProvider.selectedDate.day,
+                              );
+                              DateTime endDate = DateTime(
+                                dateProvider.selectedDate.year,
+                                dateProvider.selectedDate.month,
+                                dateProvider.selectedDate.day,
+                                23, 59, 59, 999,
+                              );
+
+                              print("Fetching counts for date: $firstDate");
+
+                              // Fetch data BEFORE navigating
+                              await Future.wait([
+                                headProvider.fetchHeadCashierRoutesByRegion(),
+                                headProvider.fetchExecutiveDetailsByRegion(),
+                                value.fetchSeOrRouteSalesReportForHeadCashier(regionId, firstDate, endDate),
+                                value.fetchCouponSalesForHeadCashier(regionId, firstDate, endDate),
+                                headProvider.fetchSettlementCountForDate(firstDate, endDate),
+                              ]);
+                              headProvider.buttonLoaderOff();
+                              // Navigate AFTER data is fetched
+                              if (context.mounted) {
+                                callNext(
+                                  DashboardScreenForHeadCashier(adminRegionId: regionId),
+                                  context,
+                                );
+                              }
+                            },
+                            child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(9),
+                                    image: const DecorationImage(
+                                        image: AssetImage(
+                                            "assets/images/settlebg.png"),
+                                        fit: BoxFit.cover)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(
+                                      Icons.credit_card,
+                                      color: whiteFFFF,
+                                      size: 20,
+                                    ),
+                                    const SizedBox(
+                                      width: 5,
+                                    ),
+                                    Text(
+                                      "Region Sales Report",
+                                      style: GoogleFonts.poppins(
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 14,
+                                        color: whiteFFFF,
+                                      ),
+                                    ),
+                                  ],
+                                )),
+                          );
+                        }
                       ),
                     ],
                   ),

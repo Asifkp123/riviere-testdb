@@ -3220,7 +3220,7 @@ DateTime selectedDateForCashier=DateTime.now();
     if (isFetchingSalesReport) {
       return;
     }
-    print("staring.............");
+    print("staring.............${regionId} ${startDate} ${endDate}");
     try {
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();
