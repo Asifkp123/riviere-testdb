@@ -27,10 +27,19 @@ class TableDataForCorporateCustomerForHeadCashier extends StatelessWidget {
         Expanded(
           child: Consumer<HeadCashierMainProvider>(
               builder: (context34,cashierPro,child) {
-                return cashierPro.customersByPaymentTypeList.isNotEmpty?ListView.separated(
-                  itemCount: cashierPro.customersByPaymentTypeList.length,
+                final filteredList = cashierPro.customersByPaymentTypeList.where((row) {
+                  final double totalAmount = (row['totalAmount'] ?? 0).toDouble();
+
+                  if ( totalAmount == 0) {
+                    return false;
+                  }
+                  return true;
+                }).toList();
+
+                return filteredList.isNotEmpty?ListView.separated(
+                  itemCount: filteredList.length,
                   separatorBuilder: (_, __) => Divider(color: greyDADA, height: 1),
-                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersByPaymentTypeList[index],index),
+                  itemBuilder: (context, index) => _buildPaymentRow(filteredList[index],index),
                 ):Center(child: Text("No data found"));
               }
           ),
