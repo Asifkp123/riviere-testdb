@@ -423,7 +423,6 @@ class SubserviceAgreementCancel extends StatelessWidget {
                       ),
                       sizedBoxHT10,
 
-                      // 🔹 Five Gallon Bottle section
                       Container(
                         margin: const EdgeInsets.symmetric(vertical: 6),
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -469,7 +468,6 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 12),
 
-                                // ➕ Increment
                                 InkWell(
                                   onTap: () {
                                     salesmanPro.incrementFiveGallon();
@@ -490,7 +488,6 @@ class SubserviceAgreementCancel extends StatelessWidget {
                         ),
                       ),
 
-                      // 🔹 Accessories Section
                       ListView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -520,7 +517,6 @@ class SubserviceAgreementCancel extends StatelessWidget {
 
                                 Row(
                                   children: [
-                                    // ➖ Decrement Button
                                     InkWell(
                                       onTap: () {
                                         salesmanPro.decrementInHandProduct(item.productId);
@@ -545,7 +541,6 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 12),
 
-                                    // ➕ Increment Button
                                     InkWell(
                                       onTap: () {
                                         salesmanPro.incrementInHandProduct(item.productId);

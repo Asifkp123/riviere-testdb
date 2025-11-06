@@ -395,7 +395,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
             return TextFormField_Widget(
               controller: provider.enquiryTrnNumberController,
               showMandatoryIcon: false,
-              title: "TRN Number",
+              title: "TR Number",
               keyboardType: TextInputType.phone,
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,

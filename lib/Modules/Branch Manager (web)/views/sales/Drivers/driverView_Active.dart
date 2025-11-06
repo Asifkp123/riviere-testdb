@@ -350,6 +350,7 @@ class DriverViewActive extends StatelessWidget {
                                                         bmSalesProvider.fetchCreditAmount(bmPro.driverItem.staffId,bmPro.driverItem.staffRoute.first);
                                                         bmSalesProvider.fetchTotalPaidCreditAmount(bmPro.driverItem.staffRoute.first);
                                                         cashierProvider.fetchCreditAmount(bmPro.driverItem.staffId);
+                                                        cashierProvider.clearRouteBool();
                                                         callNext(CashierHomeScreen(docId: bmPro.driverItem.staffId, fromWhere: 'BRANCH_MANAGER',
                                                           regionId: '', routeNumber: '',searchedModel: searchedModel,
                                                           queryId: '', cashierId: '', staffName: '', routeList: '',

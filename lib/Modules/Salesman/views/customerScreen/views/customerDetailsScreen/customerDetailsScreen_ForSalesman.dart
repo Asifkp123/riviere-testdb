@@ -520,6 +520,14 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           Text_Widget(
                               text: customerData.location, fontSize: font14),
                           sizedBoxHT10,
+                          customerData.trnNumber.isEmpty?SizedBox():  Text_Widget(
+                              text: "TR Number",
+                              color: grey9B9B,
+                              fontSize: font12),
+                          customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT5,
+                          customerData.trnNumber.isEmpty?SizedBox():   Text_Widget(
+                              text: customerData.trnNumber, fontSize: font14),
+                          customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT10,
                           Text_Widget(
                               text: "Street Name",
                               color: grey9B9B,
