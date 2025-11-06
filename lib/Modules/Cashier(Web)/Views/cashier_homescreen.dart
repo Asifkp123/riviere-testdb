@@ -679,6 +679,50 @@ class CashierHomeScreen extends StatelessWidget {
                                   );
                                 }
                             ),
+                            SizedBox(width: 15,),
+                            Consumer<CashierProvider>(
+                                builder: (context58, cashierPro,child){
+                                return Container(
+                                  height: 45,width: 100,
+                                  decoration:  BoxDecoration(
+                                      color:cashierPro.isRouteReportSelected?blue8ED0:Colors.white,
+                                      border: Border.all(color:cashierPro.isRouteReportSelected?blue8ED0:Colors.grey, ),
+                                      borderRadius: const BorderRadius.all(Radius.circular(15))
+                                  ),
+                                  child: ElevatedButton(
+                                    onPressed: () async {
+                                      if (cashierPro.isFetchingSalesReport) return;
+                                      cashierPro.setRouteWiseSelected();
+                                      DateTime day = DateTime.now();
+                                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                      cashierPro.clearSettlementControllers();
+                                      cashierPro.fetchCreditAmountRouteWise(routeNumber);
+                                      cashierPro.cashSettledOrNotRouteWise(routeNumber,firstDate,endDate);
+                                      cashierPro.selectCashierDate(day);
+                                      await cashierPro.fetchSeOrRouteAllSalesReport(routeNumber, firstDate, endDate,isSalesmenRequired: true);
+                                      cashierPro.setSearchFocused(false);
+                                      FocusScope.of(context).unfocus();
+                                    },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor:cashierPro.isRouteReportSelected? Colors.blueAccent:Colors.white,
+                                      shape:
+                                      RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                    ),
+                                    child: Text(
+                                      'ROUTE',
+                                      style: GoogleFonts.poppins(
+                                        color: cashierPro.isRouteReportSelected?Colors.white:Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+                            ),
+
                           ],
                         ),
                       ),

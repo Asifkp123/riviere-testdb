@@ -474,6 +474,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                               item.staffId,item.staffPhone,
                                               item.creditLimit,item.routeNumber,item.region,item.regionId,item.queryCategory,item.staffJobRole
                                           );
+                                          cashierPro.clearRouteBool();
 
                                           callNext(
                                             CashierHomeScreen(
@@ -528,6 +529,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                                                 item.queryCategory,
                                                 item.staffJobRole
                                             );
+                                            cashierPro.clearRouteBool();
                                             callNext(
                                               CashierHomeScreen(
                                                 docId: firstDoc,

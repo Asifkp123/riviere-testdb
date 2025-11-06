@@ -331,6 +331,7 @@ String userId;
                                   cashierPro.setSearchStaffDetails(
                                       item.staffJobRole,item.staffName,item.staffId,item.staffPhone, item.searchType,
                                       item.routeNumber, item.creditLimit);
+                                  cashierPro.clearRouteBool();
                                   callNext(
                                     CashierHomeScreen(
                                       docId: item.docId,
@@ -383,6 +384,7 @@ String userId;
                                         cashierPro.searchedSalesMansList.first.staffPhone,
                                         "ROUTE",
                                         item.routeNumber,cashierPro.searchedSalesMansList.first.creditLimit);
+                                    cashierPro.clearRouteBool();
                                     Navigator.of(context).pop(); // Close loading dialog
                                     callNext(
                                       CashierHomeScreen(
