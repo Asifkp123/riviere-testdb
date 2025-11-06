@@ -8375,8 +8375,65 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   List<TicketModelSm> completedAssignedTasksList = [];
-  Future<void> fetchCompletedAssignedTasks(String regionId, String routeNumber,
-      String fromWhere, String userId) async {
+  // Future<void> fetchCompletedAssignedTasks(
+  //     String regionId,
+  //     String routeNumber,
+  //     String fromWhere,
+  //     String userId)
+  // async {
+  //
+  //   completedAssignedTasksList.clear();
+  //
+  //   QuerySnapshot<Map<String, dynamic>> querySnapshot;
+  //
+  //   if (fromWhere == "SM") {
+  //     querySnapshot = await db
+  //         .collection("CUSTOMER_CARE_LOGS")
+  //         .where("CALL_TYPE", whereIn: [
+  //       "TICKET",
+  //       "SHIFT_LOCATION",
+  //       "OTHERCALL",
+  //       "PRODUCT RETURN",
+  //
+  //     ])
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+  //         .where("CALLED_STATUS", isEqualTo: "Completed")
+  //         .get();
+  //   }
+  //   else {
+  //     querySnapshot = await db
+  //         .collection("CUSTOMER_CARE_LOGS")
+  //         .where("CALL_TYPE", whereIn: [
+  //       "TICKET", "OTHERCALL","NEW CUSTOMER",
+  //       "NEW_CONNECTION",
+  //
+  //       // "PRODUCT RETURN"
+  //     ]).where("REGION_ID", isEqualTo: regionId)
+  //         .where('ASSIGNED_EXECUTIVE_STAFF_ID', arrayContains: userId)
+  //         .where("CALLED_STATUS", isEqualTo: "Completed")
+  //         .get();
+  //   }
+  //
+  //
+  //
+  //   if (querySnapshot.docs.isNotEmpty) {
+  //     completedAssignedTasksList.clear();
+  //     for (var doc in querySnapshot.docs) {
+  //       completedAssignedTasksList.add(
+  //         TicketModelSm.fromMap(doc.data(), doc.id),
+  //       );
+  //     }
+  //     notifyListeners();
+  //   }
+  // }
+
+  Future<void> fetchCompletedAssignedTasks(
+      String regionId,
+      String routeNumber,
+      String fromWhere,
+      String userId)
+  async {
     completedAssignedTasksList.clear();
 
     QuerySnapshot<Map<String, dynamic>> querySnapshot;
@@ -8388,8 +8445,9 @@ class SalesManProvider extends ChangeNotifier {
             "TICKET",
             "SHIFT_LOCATION",
             "OTHERCALL",
-            "PRODUCT RETURN"
-          ])
+            "PRODUCT RETURN",
+
+      ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
           .where("CALLED_STATUS", isEqualTo: "Completed")
@@ -8408,9 +8466,27 @@ class SalesManProvider extends ChangeNotifier {
           .where("CALLED_STATUS", isEqualTo: "Completed")
           .get();
     }
+
     if (querySnapshot.docs.isNotEmpty) {
       completedAssignedTasksList.clear();
       for (var doc in querySnapshot.docs) {
+        completedAssignedTasksList.add(
+          TicketModelSm.fromMap(doc.data(), doc.id),
+        );
+      }
+      notifyListeners();
+    }
+
+    QuerySnapshot<Map<String, dynamic>> replacementSnapshot = await db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "Replacement")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+        .where("CALLED_STATUS", isEqualTo: "Completed")
+        .get();
+
+    if (replacementSnapshot.docs.isNotEmpty) {
+      for (var doc in replacementSnapshot.docs) {
         completedAssignedTasksList.add(
           TicketModelSm.fromMap(doc.data(), doc.id),
         );
@@ -9878,4 +9954,37 @@ class SalesManProvider extends ChangeNotifier {
     // getCustomerComplaints();
     notifyListeners();
   }
+
+
+  /// replace update code....
+
+  Future<void> updateReplacementStatus(String docId,) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('userId');
+
+      final complaintsDoc = await db.collection('CUSTOMER_COMPLAINTS').doc(docId).get();
+      if (complaintsDoc.exists) {
+        await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
+          'REPLACED_BY_ID': userId,
+          'CALLED_STATUS': "Completed",
+          'CALL_TYPE_STATUS': "COMPLETED",
+        }, SetOptions(merge: true));
+      }
+
+      final careLogsDoc = await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
+      if (careLogsDoc.exists) {
+        await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
+          'REPLACED_BY_ID': userId,
+          'CALLED_STATUS': "Completed",
+          'CALL_TYPE_STATUS': "COMPLETED",
+        }, SetOptions(merge: true));
+      }
+
+    } catch (e) {
+      print('Error updating bottle count: $e');
+    }
+  }
+
+
 }

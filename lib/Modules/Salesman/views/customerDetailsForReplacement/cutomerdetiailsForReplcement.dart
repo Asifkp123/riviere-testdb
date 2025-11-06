@@ -417,7 +417,6 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                     ),
 
                     sizedBoxHT10,
-                    if (value.isExpandedCustomerDetails)
                       Column(
                         children: [
                           sizedBoxHT10,
@@ -462,51 +461,6 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                           )
                         ],
                       ),
-
-                    // InkWell(
-                    //   onTap: () {
-                    //     if(value.isExpandedCustomerDetails){
-                    //       value.toggleDismiss();
-                    //     }else{
-                    //       value.toggle();
-                    //     }
-                    //   },
-                    //   child: Container(
-                    //       margin: const EdgeInsets.only(top: 8),
-                    //       padding: const EdgeInsets.all(4),
-                    //       // width: width / 1.1,
-                    //       alignment: Alignment.center,
-                    //       decoration: BoxDecoration(
-                    //         borderRadius: BorderRadius.circular(16),
-                    //         color: blueF3FF,
-                    //       ),
-                    //       child: Row(
-                    //         mainAxisAlignment: MainAxisAlignment.center,
-                    //         children: [
-                    //           const Column(
-                    //             children: [
-                    //               Icon(
-                    //                 Icons.keyboard_arrow_up_outlined,
-                    //                 color: blue3F9D,
-                    //                 size: 10,
-                    //               ),
-                    //               Icon(
-                    //                 Icons.keyboard_arrow_down_outlined,
-                    //                 color: blue3F9D,
-                    //                 size: 10,
-                    //               ),
-                    //             ],
-                    //           ),
-                    //           sizedBoxWT3,
-                    //           Text_Widget(
-                    //             text: value.isExpandedCustomerDetails ? 'View Less' : 'View More',
-                    //             fontSize: font11,
-                    //             color: blue3F9D,
-                    //             fontweight: wt500,
-                    //           ),
-                    //         ],
-                    //       )),
-                    // ),
                   ],
                 ),
               ),
@@ -649,8 +603,8 @@ Consumer<SalesManagerHomeScreenProvider>(
                             ),
                             sizedBoxWT10,
                             Expanded(
-                              child: Consumer<DriverProvider>(
-                                builder: (context2,value,child) {
+                              child: Consumer2<DriverProvider,SalesManProvider>(
+                                builder: (context2,value,sale,child) {
                                   return PrimaryButton_Widget(
                                     height: 34,
                                     // width: 150,
@@ -658,13 +612,22 @@ Consumer<SalesManagerHomeScreenProvider>(
                                     fontSize: 13,
                                     onPressed: () async {
                                       SharedPreferences prefs = await SharedPreferences.getInstance();
-                                      String? routeId = prefs.getString('routeId');
-                                      customerData.bottleType == "Five Gallon Bottle"?
-                                      value.addReplacementDamageAdd(
+                                      List<String>? routeIdList = prefs.getStringList('routeId');
+
+                                      String routeId = (routeIdList != null && routeIdList.isNotEmpty) ? routeIdList.first : '';
+                                      sale.updateReplacementStatus(customerData.docId);
+                                      if (customerData.bottleType == "Five Gallon Bottle") {
+                                        await value.addReplacementDamageAdd(
                                           count: customerData.bottleCount!.toInt(),
                                           ticketId: customerData.docId,
                                           routeNumber: customerData.routeNumber,
-                                          regionId: customerData.regionId, routeId:routeId??'',context: context):back(context);
+                                          regionId: customerData.regionId,
+                                          routeId: routeId,
+                                          context: context,
+                                        );
+                                      }
+                                      Navigator.of(context).pop();
+                                      Navigator.of(context).pop();
                                     },
                                   );
                                 }

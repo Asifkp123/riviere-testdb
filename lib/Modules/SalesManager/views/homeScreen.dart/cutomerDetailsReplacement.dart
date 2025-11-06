@@ -597,7 +597,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text_Widget(
-                    text: "Replacement",
+                    text: customerData.callType,
                     fontSize: font16,
                     fontweight: wt600,
                     color: blue3F9D,
@@ -663,7 +663,9 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                 ],
               ),
             ),
-            Consumer<SalesManagerHomeScreenProvider>(
+            customerData.callType =="Service Issue" || customerData.callType =="Quality" ||
+                customerData.callType =="Equipment Issue" || customerData.callType =="Support Agent" ||
+                customerData.callType =="Other"?SizedBox(): Consumer<SalesManagerHomeScreenProvider>(
               builder: (context, value, _) {
                 return Container(
                   width: double.infinity,
@@ -717,7 +719,95 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                 );
               },
             ),
+            customerData.callType =="Service Issue" || customerData.callType =="Quality" ||
+                customerData.callType =="Equipment Issue" || customerData.callType =="Support Agent" ||
+                customerData.callType =="Other"?
             Consumer<SalesManagerHomeScreenProvider>(
+                builder: (context, value, _) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 15.0,vertical: 10),
+                      child: SecondaryButton_Widget(
+                        height: 34,
+                        width: width,
+                        onPressed: () {
+                          TextEditingController remarkController = TextEditingController();
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext dialogContext) {
+                              return AlertDialog(
+                                backgroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                title: Text_Widget(
+                                  text: 'Complete ${customerData.callType}',
+                                  fontSize: font16,
+                                  fontweight: wt600,
+                                  color: Colors.black,
+                                ),
+                                content: TextField(
+                                  controller: remarkController,
+                                  decoration: InputDecoration(
+                                    hintText: 'Enter your remark here...',
+                                    border: OutlineInputBorder(),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 8,
+                                      horizontal: 10,
+                                    ),
+                                  ),
+                                  maxLines: 2,
+                                  style: const TextStyle(fontSize: 13),
+                                ),
+
+                                actions: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: SecondaryButton_Widget(
+                                          height: 34,
+                                          text: 'Cancel',
+                                          onPressed: () {
+                                            Navigator.of(dialogContext).pop();
+                                          },
+                                        ),
+                                      ),
+                                      sizedBoxWT10,
+                                      Expanded(
+                                        child: PrimaryButton_Widget(
+                                          height: 34,
+                                          text: 'Confirm',
+                                          onPressed: () async {
+                                            if (remarkController.text.trim().isEmpty) {
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                const SnackBar(
+                                                  content: Text('Please enter a remark before confirming.'),
+                                                  backgroundColor: Colors.redAccent,
+                                                  duration: Duration(seconds: 2),
+                                                ),
+                                              );
+                                              return;
+                                            }
+                                            Navigator.of(dialogContext).pop();
+                                            await value.addCompletedRemark(customerData.id, remarkController.text);
+                                            Navigator.pop(context, customerData);
+                                          },
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              );
+                            },
+                          );
+                        },
+
+                        text: 'Complete',
+                        fontSize: 13,
+                      ),
+                    );
+                  }
+                ): Consumer<SalesManagerHomeScreenProvider>(
               builder: (context, value, _) {
                 return Container(
                   margin: const EdgeInsets.all(16),

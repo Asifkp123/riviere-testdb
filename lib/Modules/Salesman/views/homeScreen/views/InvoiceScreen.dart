@@ -36,6 +36,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(fromWhere);
+    print("fromWherefromWhere");
     SalesManProvider salesmanPro=Provider.of<SalesManProvider>(context,listen: false);
     var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
@@ -97,15 +99,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
-                                  sizedBoxHT3,
-                                  Text(
-                                    "TRN: ${customerData.route}_$billId",
-                                    style: GoogleFonts.inter(
-                                      fontSize: 11,
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
+
                                 ],
                               ),
                               Column(
@@ -149,7 +143,18 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                       color: Colors.black,
                                       fontWeight: FontWeight.w400,
                                     ),
-                                  )
+                                  ),
+                                  Text(
+                                    'TRN: 100264623800003',
+                                    style:
+                                    GoogleFonts.inter(
+                                      fontSize: 8,
+                                      color: Colors.black,
+                                      fontWeight:
+                                      FontWeight.w400,
+                                    ),
+                                  ),
+
                                 ],
                               ),
                             ],
@@ -523,10 +528,10 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                               return const SizedBox.shrink();
                                             }
                                             return DataTable(
-                                              columnSpacing: 13,
-                                              horizontalMargin: 2,
+                                              columnSpacing: 6,
+                                              horizontalMargin: 3,
                                               dataRowMinHeight: 7,
-                                              dataRowMaxHeight: 20,
+                                              dataRowMaxHeight: 18,
                                               headingRowColor: MaterialStateColor.resolveWith(
                                                     (states) => whiteFFFF,
                                               ),
@@ -536,10 +541,10 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                               columns: <DataColumn>[
                                                 DataColumn(
                                                   label: Text(
-                                                    "ITEM",
+                                                    "Sl No",
                                                     textAlign: TextAlign.center,
                                                     style: GoogleFonts.inter(
-                                                      fontSize: 8,
+                                                      fontSize: 7,
                                                       color: Colors.black,
                                                       fontWeight: FontWeight.w600,
                                                     ),
@@ -547,10 +552,21 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                 ),
                                                 DataColumn(
                                                   label: Text(
-                                                    "SALE TYPE",
+                                                    "Description",
                                                     textAlign: TextAlign.center,
                                                     style: GoogleFonts.inter(
-                                                      fontSize: 8,
+                                                      fontSize: 7,
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ),
+                                                DataColumn(
+                                                  label: Text(
+                                                    "Quantity",
+                                                    textAlign: TextAlign.center,
+                                                    style: GoogleFonts.inter(
+                                                      fontSize: 7,
                                                       color: Colors.black,
                                                       fontWeight: FontWeight.w600,
                                                     ),
@@ -559,10 +575,10 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                 ),
                                                 DataColumn(
                                                   label: Text(
-                                                    "PRICE",
+                                                    "Unit Price",
                                                     textAlign: TextAlign.center,
                                                     style: GoogleFonts.inter(
-                                                      fontSize: 8,
+                                                      fontSize: 7,
                                                       color: Colors.black,
                                                       fontWeight: FontWeight.w600,
                                                     ),
@@ -571,10 +587,10 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                 ),
                                                 DataColumn(
                                                   label: Text(
-                                                    "QTY",
+                                                    "Gross Amt.",
                                                     textAlign: TextAlign.center,
                                                     style: GoogleFonts.inter(
-                                                      fontSize: 8,
+                                                      fontSize: 7,
                                                       color: Colors.black,
                                                       fontWeight: FontWeight.w600,
                                                     ),
@@ -583,80 +599,253 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                 ),
                                                 DataColumn(
                                                   label: Text(
-                                                    "TOTAL",
+                                                    "VAT",
                                                     textAlign: TextAlign.center,
                                                     style: GoogleFonts.inter(
-                                                      fontSize: 8,
+                                                      fontSize: 7,
                                                       color: Colors.black,
                                                       fontWeight: FontWeight.w600,
                                                     ),
+                                                  ),
+                                                ),
+                                                DataColumn(
+                                                  label: Text(
+                                                    "VAT Amt.",
+                                                    textAlign: TextAlign.center,
+                                                    style: GoogleFonts.inter(
+                                                      fontSize: 7,
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
+                                                    maxLines: 1,
+                                                  ),
+                                                ),
+                                                DataColumn(
+                                                  label: Text(
+                                                    "Net Amount",
+                                                    textAlign: TextAlign.center,
+                                                    style: GoogleFonts.inter(
+                                                      fontSize: 7,
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
+                                                    maxLines: 1,
                                                   ),
                                                 ),
                                               ],
-                                              rows: tableItems.map((item) => DataRow(
-                                                cells: [
-                                                  DataCell(
-                                                    Text(
-                                                      item.itemName,
-                                                      textAlign: TextAlign.start,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7.45,
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                              rows: [
+                                                ...tableItems.asMap().entries.map((entry) {
+                                                  int index = entry.key;
+                                                  var item = entry.value;
+                                                  double quantity = item.quantity.toDouble();
+                                                  double rate = item.price;
+                                                  
+                                                  // Calculate unitPrice based on tax category
+                                                  double unitPrice;
+                                                  if (customerData.customerTaxCategory == "INCLUDING") {
+                                                    // Rate includes VAT, extract base price
+                                                    unitPrice = rate / 1.05;
+                                                  } else {
+                                                    // Rate is base price (EXCLUDING)
+                                                    unitPrice = rate;
+                                                  }
+                                                  
+                                                  double grossAmount = quantity * unitPrice;
+                                                  double vatPercentage = 5.0;
+                                                  double vatAmount = grossAmount * (vatPercentage / 100);
+                                                  double netAmount = grossAmount + vatAmount;
+
+                                                  return DataRow(
+                                                    cells: [
+                                                      DataCell(
+                                                        Text(
+                                                          '${index + 1}',
+                                                          textAlign: TextAlign.center,
+                                                          style: GoogleFonts.inter(
+                                                            fontSize: 6.5,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w500,
+                                                          ),
+                                                        ),
                                                       ),
-                                                      maxLines: 1,
-                                                    ),
-                                                  ),
-                                                  DataCell(
-                                                    Text(
-                                                      item.saleType,
-                                                      textAlign: TextAlign.center,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7,
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                      DataCell(
+                                                        Text(
+                                                          '${item.itemName} (${item.saleType})',
+                                                          textAlign: TextAlign.start,
+                                                          style: GoogleFonts.inter(
+                                                            fontSize: 6.5,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w500,
+                                                          ),
+                                                          maxLines: 2,
+                                                          overflow: TextOverflow.ellipsis,
+                                                        ),
                                                       ),
-                                                      maxLines: 1,
-                                                    ),
-                                                  ),
-                                                  DataCell(
-                                                    Text(
-                                                      item.price.toStringAsFixed(2),
-                                                      textAlign: TextAlign.center,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7,
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                      DataCell(
+                                                        Text(
+                                                          '${quantity.toStringAsFixed(0)}',
+                                                          textAlign: TextAlign.center,
+                                                          style: GoogleFonts.inter(
+                                                            fontSize: 6.5,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w500,
+                                                          ),
+                                                        ),
                                                       ),
-                                                      maxLines: 1,
-                                                    ),
-                                                  ),
-                                                  DataCell(
-                                                    Text(
-                                                      item.quantity.toString(),
-                                                      textAlign: TextAlign.center,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7,
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                      DataCell(
+                                                        Text(
+                                                          unitPrice.toStringAsFixed(2),
+                                                          textAlign: TextAlign.center,
+                                                          style: GoogleFonts.inter(
+                                                            fontSize: 6.5,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w500,
+                                                          ),
+                                                        ),
                                                       ),
-                                                      maxLines: 1,
-                                                    ),
-                                                  ),
-                                                  DataCell(
-                                                    Text(
-                                                      item.amount.toStringAsFixed(2),
-                                                      textAlign: TextAlign.center,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7,
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w800,
+                                                      DataCell(
+                                                        Text(
+                                                          grossAmount.toStringAsFixed(2),
+                                                          textAlign: TextAlign.center,
+                                                          style: GoogleFonts.inter(
+                                                            fontSize: 6.5,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w500,
+                                                          ),
+                                                        ),
                                                       ),
-                                                      maxLines: 1,
+                                                      DataCell(
+                                                        Text(
+                                                          '${vatPercentage.toStringAsFixed(0)}%',
+                                                          textAlign: TextAlign.center,
+                                                          style: GoogleFonts.inter(
+                                                            fontSize: 6.5,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w500,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      DataCell(
+                                                        Text(
+                                                          vatAmount.toStringAsFixed(2),
+                                                          textAlign: TextAlign.center,
+                                                          style: GoogleFonts.inter(
+                                                            fontSize: 6.5,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w500,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      DataCell(
+                                                        Text(
+                                                          netAmount.toStringAsFixed(2),
+                                                          textAlign: TextAlign.center,
+                                                          style: GoogleFonts.inter(
+                                                            fontSize: 6.5,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w800,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  );
+                                                }).toList(),
+                                                // Subtotal Row
+                                                DataRow(
+                                                  cells: [
+                                                    DataCell(Text('')),
+                                                    DataCell(
+                                                      Text(
+                                                        'Subtotal',
+                                                        textAlign: TextAlign.end,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 7,
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w600,
+                                                        ),
+                                                      ),
                                                     ),
-                                                  ),
-                                                ],
-                                              )).toList(),
+                                                    DataCell(Text('')),
+                                                    DataCell(Text('')),
+                                                    DataCell(
+                                                      Text(
+                                                        tableItems.fold<double>(0.0, (sum, item) {
+                                                          double quantity = item.quantity.toDouble();
+                                                          double rate = item.price;
+                                                          
+                                                          // Calculate unitPrice based on tax category
+                                                          double unitPrice;
+                                                          if (customerData.customerTaxCategory == "INCLUDING") {
+                                                            unitPrice = rate / 1.05;
+                                                          } else {
+                                                            unitPrice = rate;
+                                                          }
+                                                          
+                                                          return sum + (quantity * unitPrice);
+                                                        }).toStringAsFixed(2),
+                                                        textAlign: TextAlign.center,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 6.5,
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w600,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    DataCell(Text('')),
+                                                    DataCell(
+                                                      Text(
+                                                        tableItems.fold<double>(0.0, (sum, item) {
+                                                          double quantity = item.quantity.toDouble();
+                                                          double rate = item.price;
+                                                          
+                                                          // Calculate unitPrice based on tax category
+                                                          double unitPrice;
+                                                          if (customerData.customerTaxCategory == "INCLUDING") {
+                                                            unitPrice = rate / 1.05;
+                                                          } else {
+                                                            unitPrice = rate;
+                                                          }
+                                                          
+                                                          double grossAmount = quantity * unitPrice;
+                                                          return sum + (grossAmount * 0.05);
+                                                        }).toStringAsFixed(2),
+                                                        textAlign: TextAlign.center,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 6.5,
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w600,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    DataCell(
+                                                      Text(
+                                                        tableItems.fold<double>(0.0, (sum, item) {
+                                                          double quantity = item.quantity.toDouble();
+                                                          double rate = item.price;
+                                                          
+                                                          // Calculate unitPrice based on tax category
+                                                          double unitPrice;
+                                                          if (customerData.customerTaxCategory == "INCLUDING") {
+                                                            unitPrice = rate / 1.05;
+                                                          } else {
+                                                            unitPrice = rate;
+                                                          }
+                                                          
+                                                          double grossAmount = quantity * unitPrice;
+                                                          double vatAmount = grossAmount * 0.05;
+                                                          return sum + (grossAmount + vatAmount);
+                                                        }).toStringAsFixed(2),
+                                                        textAlign: TextAlign.center,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 6.5,
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w800,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
                                             );
                                           }
                                       ),
@@ -771,15 +960,6 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
-                                    sizedBoxHT3,
-                                    Text(
-                                      "TRN: 100264623800003",
-                                      style: GoogleFonts.inter(
-                                        fontSize: 9,
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
                                   ],
                                 ),
                                 Column(
@@ -823,7 +1003,18 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                         color: Colors.black,
                                         fontWeight: FontWeight.w400,
                                       ),
-                                    )
+                                    ),
+                                    Text(
+                                      'TRN: 100264623800003',
+                                      style:
+                                      GoogleFonts.inter(
+                                        fontSize: 8,
+                                        color: Colors.black,
+                                        fontWeight:
+                                        FontWeight.w400,
+                                      ),
+                                    ),
+
                                   ],
                                 ),
                               ],
@@ -2630,16 +2821,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                                       ),
                                     ),
                                     TextSpan(
-                                      text: "${tableItems.fold<double>(0.0, (sum, item) {
-                                        double quantity = item.quantity.toDouble();
-                                        double rate = item.price;
-                                        double unitPrice = customerData.customerTaxCategory == "INCLUDING"
-                                            ? rate / 1.05
-                                            : rate;
-                                        double grossAmount = quantity * unitPrice;
-                                        double vatAmount = grossAmount * 0.05;
-                                        return sum + (grossAmount + vatAmount);
-                                      }).toStringAsFixed(2)} AED",
+                                      text:
+                                      "${tableItems.fold(0.0, (price, item) => price +item.amount).toStringAsFixed(2)} AED",
                                       style: GoogleFonts
                                           .inter(
                                         fontSize:
@@ -2650,8 +2833,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                                         FontWeight
                                             .w800,
                                       ),
-                                    ),
-                                  ],
+                                    ),                                  ],
                                 ),
                               )
                             ],

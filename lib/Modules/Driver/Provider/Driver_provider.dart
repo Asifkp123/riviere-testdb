@@ -10076,7 +10076,9 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-  /// for salesMen repelce clik time add the damage.........
+  /// for salesMen replace clik time add the damage.........
+
+
 bool isReplacing = false;
   Future<void> addReplacementDamageAdd({
     required int count,
@@ -10093,10 +10095,13 @@ bool isReplacing = false;
 
       isReplacing = true;
       notifyListeners();
+      salesManProvider.ticketPendingTasks.removeWhere((task) => task.docId == ticketId);
+      salesManProvider.notifyListeners();
       Map<String, dynamic> damageData = {
         "ID": id,
-        "ROUTE_NUMBER": routeNumber,
+        "ROUTE_NUMBER": [routeNumber],
         "REGION_ID": regionId,
+        "ROUTE_ID": [routeId],
         "ADDED_BY_TYPE": "Driver",
         "ADDED_DATE": now,
         "FROM": "SALESMAN_REPLACE",
@@ -10109,9 +10114,6 @@ bool isReplacing = false;
       await calculateCurrentStockReplacement(regionId,routeId,routeNumber);
       await getDamageDataHomeReplace(routeNumber, regionId);
       await fetchDriverStatus(routeId);
-
-      salesManProvider.ticketPendingTasks.removeWhere((task) => task.docId == ticketId);
-      notifyListeners();
 
       isReplacing = false;
       notifyListeners();
@@ -10451,7 +10453,7 @@ bool isReplacing = false;
         }
       }
 
-      print("Final Stock => Filled: $finalFilledStock, Empty: $finalEmptyStock, DamageFilled: $totalDamagedFilled, DamageEmpty: $totalDamagedEmpty");
+      print("Final Stock => Filled replace: $finalFilledStock, Empty: $finalEmptyStock, DamageFilled: $totalDamagedFilled, DamageEmpty: $totalDamagedEmpty");
 
       await batch.commit();
       print("STOCKS and PRODUCTS updated successfully");
@@ -11614,6 +11616,9 @@ bool isShortageLoading = false;
       print("Error submitting damage: $e");
     }
   }
+
+
+
 
 }
 
