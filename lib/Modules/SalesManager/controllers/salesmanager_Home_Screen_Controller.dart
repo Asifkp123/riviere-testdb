@@ -342,7 +342,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: ["Replacement","Service Issue","Quality","Equipment Issue","Support Agent","Other"])
+          .where('CALL_TYPE', whereIn: ["Replacement","Service Issue","Quality","Equipment Issue","Support Agent","Other","LostAdjustment"])
           .where("ADDED_BY", isEqualTo: "Salesman")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
