@@ -845,4 +845,14 @@ String regionId="";
     }
   }
 
+  bool loaderOn=false;
+
+  void buttonLoaderOn(){
+    loaderOn=true;
+    notifyListeners();
+  }
+  void buttonLoaderOff(){
+    loaderOn=false;
+    notifyListeners();
+  }
 }
