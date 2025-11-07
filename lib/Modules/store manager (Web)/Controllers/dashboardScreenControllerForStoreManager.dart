@@ -662,17 +662,17 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
 
-      final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
-          ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
-          : 0;
-
-      totalDepositCount += depositCount;
 
       if (type == 'EXTRA') {
         extraAgreement += totalCount;
       } else if (type == 'NEW') {
         newAgreement += totalCount;
       } else if (type == 'RETURN') {
+        final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
+            ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
+            : 0;
+
+        totalDepositCount += depositCount;
         returnAgreement += totalCount;
       } else if (type == 'CANCEL') {
         cancelAgreement += totalCount;
@@ -1089,17 +1089,17 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
 
-      final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
-          ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
-          : 0;
-
-      totalDepositCount += depositCount;
 
       if (type == 'EXTRA') {
         extraAgreement += totalCount;
       } else if (type == 'NEW') {
         newAgreement += totalCount;
       } else if (type == 'RETURN') {
+        final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
+            ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
+            : 0;
+
+        totalDepositCount += depositCount;
         returnAgreement += totalCount;
       } else if (type == 'CANCEL') {
         cancelAgreement += totalCount;
