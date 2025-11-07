@@ -15,6 +15,7 @@ import '../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 import '../modal/modalClass.dart';
+import '../modal/vendorModel.dart';
 import 'authProviderForStoreManager.dart';
 
 class StoreManagerWebProvider with ChangeNotifier {
@@ -56,7 +57,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('staffRegionId');
@@ -106,7 +107,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('staffRegionId');
@@ -160,7 +161,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('staffRegionId');
@@ -218,7 +219,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
 
       QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
@@ -1516,7 +1517,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       routeCurrentPage++;
       notifyListeners();
 
-      Future.delayed(Duration(seconds: 2), () {
+      Future.delayed(const Duration(seconds: 2), () {
         isLoadingMoreRoutes = false;
         notifyListeners();
       });
@@ -1529,7 +1530,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       executiveCurrentPage++;
       notifyListeners();
 
-      Future.delayed(Duration(seconds: 2), () {
+      Future.delayed(const Duration(seconds: 2), () {
         isLoadingMoreExecutives = false;
         notifyListeners();
       });
@@ -4439,7 +4440,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(
-          Duration(hours: 23, seconds: 59, minutes: 59));
+          const Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
@@ -4498,7 +4499,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(
-          Duration(hours: 23, seconds: 59, minutes: 59));
+          const Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
@@ -5344,7 +5345,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       final countSnapshot = await db
           .collection('STOCK_TRANSFER')
           // .where('ADDED_BY_TYPE', whereIn: ["Store Manager", 'Store Operator'])
@@ -6772,7 +6773,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
+            const SnackBar(
               content: Text("Inventory added successfully!"),
               backgroundColor: Colors.green,
             ),
@@ -6782,7 +6783,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         print("No items to add to inventory");
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
+            const SnackBar(
               content: Text("Please add at least one item"),
               backgroundColor: Colors.orange,
             ),
@@ -7235,7 +7236,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         if (currentStock < requestedQuantity) {
           hasShownStockWarning[warningKey] = true;
-          Timer(Duration(seconds: 5), () {
+          Timer(const Duration(seconds: 5), () {
             hasShownStockWarning.remove(warningKey);
           });
 
@@ -7248,10 +7249,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                       "Current Stock: $currentStock\n"
                       "Requested Quantity: $requestedQuantity\n",
                   // "Shortage: ${requestedQuantity - currentStock}",
-                  style: TextStyle(fontSize: 14),
+                  style: const TextStyle(fontSize: 14),
                 ),
                 backgroundColor: Colors.orange,
-                duration: Duration(seconds: 4),
+                duration: const Duration(seconds: 4),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -7323,7 +7324,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (currentStock < requestedQuantity) {
         hasShownStockWarning[warningKey] = true;
 
-        Timer(Duration(seconds: 5), () {
+        Timer(const Duration(seconds: 5), () {
           hasShownStockWarning.remove(warningKey);
         });
 
@@ -7336,10 +7337,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                     "Current Stock: $currentStock\n"
                     "Requested Quantity: $requestedQuantity\n",
                 // "Shortage: ${requestedQuantity - currentStock}",
-                style: TextStyle(fontSize: 14),
+                style: const TextStyle(fontSize: 14),
               ),
               backgroundColor: Colors.orange,
-              duration: Duration(seconds: 4),
+              duration: const Duration(seconds: 4),
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -7368,28 +7369,28 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       String loadedDocumentId = DateTime
           .now()
-          .add(Duration(milliseconds: 5))
+          .add(const Duration(milliseconds: 5))
           .millisecondsSinceEpoch
           .toString();
       String unloadedDocumentId = DateTime
           .now()
-          .add(Duration(milliseconds: 6))
+          .add(const Duration(milliseconds: 6))
           .millisecondsSinceEpoch
           .toString();
 
       String loadedTransferIdWareHouse = DateTime
           .now()
-          .add(Duration(milliseconds: 1))
+          .add(const Duration(milliseconds: 1))
           .millisecondsSinceEpoch
           .toString();
       String unloadedTransferIdWareHouse = DateTime
           .now()
-          .add(Duration(milliseconds: 2))
+          .add(const Duration(milliseconds: 2))
           .millisecondsSinceEpoch
           .toString();
       String commonIdWareHouse = DateTime
           .now()
-          .add(Duration(milliseconds: 3))
+          .add(const Duration(milliseconds: 3))
           .millisecondsSinceEpoch
           .toString();
 
@@ -7746,7 +7747,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       damageStockSubscription?.cancel();
 
@@ -7909,7 +7910,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .set(purchaseData);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Purchase added successfully')),
+        const SnackBar(content: Text('Purchase added successfully')),
       );
     } catch (e) {
       print('Error adding purchase: $e');
@@ -7946,7 +7947,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .set(purchaseData);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(' added successfully')),
+        const SnackBar(content: Text(' added successfully')),
       );
     } catch (e) {
       print('Error adding : $e');
@@ -8327,27 +8328,27 @@ class StoreManagerWebProvider with ChangeNotifier {
           : this.selectedRouteId;
       String LdocumentId = DateTime
           .now()
-          .add(Duration(milliseconds: 5))
+          .add(const Duration(milliseconds: 5))
           .millisecondsSinceEpoch
           .toString();
       String UdocumentId = DateTime
           .now()
-          .add(Duration(milliseconds: 6))
+          .add(const Duration(milliseconds: 6))
           .millisecondsSinceEpoch
           .toString();
       String loadedTransferId = DateTime
           .now()
-          .add(Duration(milliseconds: 1))
+          .add(const Duration(milliseconds: 1))
           .millisecondsSinceEpoch
           .toString();
       String unloadedTransferId = DateTime
           .now()
-          .add(Duration(milliseconds: 2))
+          .add(const Duration(milliseconds: 2))
           .millisecondsSinceEpoch
           .toString();
       String commonId = DateTime
           .now()
-          .add(Duration(milliseconds: 3))
+          .add(const Duration(milliseconds: 3))
           .millisecondsSinceEpoch
           .toString();
       String operatorId = currentStaffDetails?.staffId ??'';
@@ -9752,7 +9753,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       final querySnapshot = await db
           .collection('DAILY_CLOSING')
@@ -11240,7 +11241,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       final countSnapshot = await  db
           .collection('STOCK_TRANSFER')
           .where('INVENTORY_STATUS', isEqualTo: status)
@@ -11350,7 +11351,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_BY_TYPE', isEqualTo: 'Store Manager')
@@ -11409,7 +11410,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       String? staffRegionId = prefs.getString('staffRegionId');
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -11469,7 +11470,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -12008,7 +12009,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Region ID: $operatorRegionId");
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       QuerySnapshot result = await FirebaseFirestore.instance
           .collection('DAILY_CLOSING')
           .where('ADDED_ROUTE_NUMBER', isEqualTo: routeNumber)
@@ -12029,7 +12030,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
 
       QuerySnapshot result = await FirebaseFirestore.instance
@@ -12058,9 +12059,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Please select staff type first");
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Please select staff type first"),
+            content: const Text("Please select staff type first"),
             backgroundColor: Colors.red,
-            duration: Duration(seconds: 2),
+            duration: const Duration(seconds: 2),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -12078,7 +12079,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         SnackBar(
           content: Text("Please select ${staffType.toLowerCase()} first"),
           backgroundColor: Colors.red,
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -12098,9 +12099,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Current stocks loaded successfully"),
+          content: const Text("Current stocks loaded successfully"),
           backgroundColor: Colors.green,
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -12111,9 +12112,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Failed to load current stocks"),
+          content: const Text("Failed to load current stocks"),
           backgroundColor: Colors.red,
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -12181,7 +12182,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           SnackBar(
             content: Text("No stocks found for $staffType: $typeName"),
             backgroundColor: Colors.red,
-            duration: Duration(seconds: 2),
+            duration: const Duration(seconds: 2),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -12203,9 +12204,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         print("No products found in stock document");
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("No products found in stock"),
+            content: const Text("No products found in stock"),
             backgroundColor: Colors.orange,
-            duration: Duration(seconds: 2),
+            duration: const Duration(seconds: 2),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -12282,7 +12283,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           SnackBar(
             content: Text("All stocks are zero for $staffType: $typeName"),
             backgroundColor: Colors.orange,
-            duration: Duration(seconds: 3),
+            duration: const Duration(seconds: 3),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -12305,7 +12306,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('staffRegionId');
@@ -12529,8 +12530,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         title: Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: Colors.red, size: 30),
-            SizedBox(width: 10),
+            const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 30),
+            const SizedBox(width: 10),
             Text(
               'Stock Shortage!',
               style: TextStyle(
@@ -12546,7 +12547,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'Following items have insufficient stock:',
                 style: TextStyle(
                   fontSize: 14,
@@ -12554,10 +12555,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                   color: Colors.black87,
                 ),
               ),
-              SizedBox(height: 15),
+              const SizedBox(height: 15),
               ...errors.map((error) => Container(
-                margin: EdgeInsets.only(bottom: 12),
-                padding: EdgeInsets.all(12),
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.red.shade50,
                   borderRadius: BorderRadius.circular(8),
@@ -12568,31 +12569,31 @@ class StoreManagerWebProvider with ChangeNotifier {
                   children: [
                     Text(
                       error['name'],
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: Colors.black,
                       ),
                     ),
-                    SizedBox(height: 6),
+                    const SizedBox(height: 6),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Available:', style: TextStyle(fontSize: 13, color: Colors.black54)),
-                        Text('${error['available']}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        const Text('Available:', style: TextStyle(fontSize: 13, color: Colors.black54)),
+                        Text('${error['available']}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                       ],
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Entered:', style: TextStyle(fontSize: 13, color: Colors.black54)),
-                        Text('${error['entered']}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.red)),
+                        const Text('Entered:', style: TextStyle(fontSize: 13, color: Colors.black54)),
+                        Text('${error['entered']}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.red)),
                       ],
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Shortage:', style: TextStyle(fontSize: 13, color: Colors.black54)),
+                        const Text('Shortage:', style: TextStyle(fontSize: 13, color: Colors.black54)),
                         Text('${error['shortage']}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.red.shade700)),
                       ],
                     ),
@@ -12605,7 +12606,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(
+            child: const Text(
               'OK',
               style: TextStyle(
                 fontSize: 16,
@@ -12624,7 +12625,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   bool isLoadingAddVendor = false;
 
-  Future<void> addVendors(BuildContext context) async {
+  Future<void> addVendors(BuildContext context,String from,String editedId) async {
     isLoadingAddVendor = true;
     notifyListeners();
     try{
@@ -12637,19 +12638,34 @@ class StoreManagerWebProvider with ChangeNotifier {
       String id = DateTime.now().millisecondsSinceEpoch.toString();
       Map<String,dynamic> map = Map();
 
+      if(from != 'edit'){
+        map["ADDED_BY_ID"] = staffID??"";
+        map["ADDED_BY_NAME"] = staffName??"";
+        map["ADDED_BY_PHONE"] = staffPhone??"";
+        map["ADDED_DATE"] = DateTime.now();
+        map["VENDOR_ID"] = id;
+      }
+      else{
+        map["EDITED_BY_ID"] = staffID??"";
+        map["EDITED_BY_NAME"] = staffName??"";
+        map["EDITED_BY_PHONE"] = staffPhone??"";
+        map["EDITED_DATE"] = DateTime.now();
+      }
       map["VENDOR_NAME"] = vendorNameController.text.trim()??"";
-      map["VENDOR_ID"] = id;
       map["DESCRIPTION"] = vendorDescriptionController.text.trim()??"";
-      map["ADDED_BY_ID"] = staffID??"";
-      map["ADDED_BY_NAME"] = staffName??"";
-      map["ADDED_BY_PHONE"] = staffPhone??"";
-      map["ADDED_DATE"] = DateTime.now();
 
-      db.collection("VENDORS").doc(id).set(map,SetOptions(merge: true));
+      if(from != 'edit') {
+        db.collection("VENDORS").doc(id).set(map, SetOptions(merge: true));
+      }
+      else{
+        db.collection("VENDORS").doc(editedId).set(map, SetOptions(merge: true));
+      }
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-              "Vendor Added Successfully"),
+            from != 'edit'?
+              "Vendor Added Successfully":"Vendor Edited Successfully"),
           backgroundColor: Colors.green,
         ),
       );
@@ -12666,6 +12682,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         ),
       );
     }
+    fetchVendors();
     finish(context);
     isLoadingAddVendor = false;
     notifyListeners();
@@ -12674,6 +12691,61 @@ class StoreManagerWebProvider with ChangeNotifier {
   void clearVendors(){
     vendorNameController.clear();
     vendorDescriptionController.clear();
+    notifyListeners();
+  }
+
+
+  List<VendorModel>vendorModelList = [];
+  bool isVendorsListLoader = false;
+
+  Future<void> fetchVendors() async {
+    isVendorsListLoader = true;
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? staffID = prefs.getString('staffId');
+      if (staffID == null) {
+        debugPrint("No staff ID found in SharedPreferences");
+        isVendorsListLoader = false;
+        return;
+      }
+      var querySnapshot = await db
+          .collection("VENDORS")
+          .where("ADDED_BY_ID", isEqualTo: staffID)
+          .get();
+
+      vendorModelList = querySnapshot.docs.map((doc) {
+        return VendorModel.fromMap(doc.data());
+      }).toList();
+
+    } catch (e) {
+      isVendorsListLoader = false;
+      debugPrint("Failed to fetch vendors: $e");
+    }
+    isVendorsListLoader = false;
+    notifyListeners();
+  }
+
+  void fetchToEditVendor(VendorModel model){
+    vendorNameController.text = model.vendorName;
+    vendorDescriptionController.text = model.description;
+    notifyListeners();
+  }
+
+  void deleteVendor(String vendorId,BuildContext context){
+    try{
+      db.collection("VENDORS").doc(vendorId).delete();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Vendor Deleted Successfully"),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+    catch(e){
+      debugPrint("failed to delete vendor : $e");
+    }
+    finish(context);
+    fetchVendors();
     notifyListeners();
   }
 
