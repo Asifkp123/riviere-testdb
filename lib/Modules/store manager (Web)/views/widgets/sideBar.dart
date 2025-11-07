@@ -21,7 +21,7 @@ class Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<DashboardScreenProviderForStoreManager>(context);
+        Provider.of<DashboardScreenProviderForStoreManager>(context,listen: false);
 
     return Consumer<StoreManagerWebProvider>(builder: (context1, value, child) {
       return Container(
@@ -115,6 +115,7 @@ class Sidebar extends StatelessWidget {
                 selected: sidebarProvider.selectedIndex == 5,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(5);
+                  value.fetchVendors();
                 }),
 
             SidebarItem(

@@ -5125,6 +5125,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   int returnAgreementCount = 0;
   int lostAgreementCount = 0;
   int balance = 0;
+  int totalDepositCount = 0;
   bool isLoadingDailyClosingRoute = false;
   List<ProductSummary> dailyProductSummaryList = [];
   Future<void> fetchDailyFinalClosingCounts({required String routeNumber,}) async {
@@ -5148,6 +5149,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     int returnAgreement = 0;
     int cancelAgreement = 0;
     int lostAgreement = 0;
+    totalDepositCount = 0;
 
     // print('===== DEBUG VALUES =====');
     // print('empty = $empty');
@@ -5249,6 +5251,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
       final totalCount = (fiveGallonBottle?['TOTAL_COUNT'] is num)
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
+      final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
+          ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
+          : 0;
+
+      totalDepositCount += depositCount;
 
       if (type == 'EXTRA') {
         extraAgreement += totalCount;
@@ -5309,6 +5316,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     int returnAgreement = 0;
     int cancelAgreement = 0;
     int lostAgreement = 0;
+    totalDepositCount = 0;
 
     // print('===== DEBUG VALUES =====');
     // print('loaded = $loaded');
@@ -5407,6 +5415,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
       final totalCount = (fiveGallonBottle?['TOTAL_COUNT'] is num)
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
+      final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
+          ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
+          : 0;
+
+      totalDepositCount += depositCount;
 
       if (type == 'EXTRA') {
         extraAgreement += totalCount;

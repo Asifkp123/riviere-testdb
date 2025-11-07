@@ -512,6 +512,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   int lostAgreementCount = 0;
   int balance = 0;
   bool isLoadingDailyClosingRoute = false;
+  int totalDepositCount = 0;
+
 
   Future<void> fetchDailyFinalClosingCountsStoreManager({required String routeNumber,}) async {
     isLoadingDailyClosingRoute = true;
@@ -534,6 +536,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     int returnAgreement = 0;
     int cancelAgreement = 0;
     int lostAgreement = 0;
+    totalDepositCount = 0;
 
     print('===== DEBUG VALUES =====');
     print('loaded = $loaded');
@@ -659,6 +662,12 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
 
+      final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
+          ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
+          : 0;
+
+      totalDepositCount += depositCount;
+
       if (type == 'EXTRA') {
         extraAgreement += totalCount;
       } else if (type == 'NEW') {
@@ -687,6 +696,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     cancelAgreementCount=cancelAgreement;
     lostAgreementCount=lostAgreement;
     totalEmptybottleCount=emptybottle;
+    this.totalDepositCount = totalDepositCount;
+
 
     print("Total Loaded: $totalLoadedCount");
     print("Total Empty: $totalEmptyCount");
@@ -996,6 +1007,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     int returnAgreement = 0;
     int cancelAgreement = 0;
     int lostAgreement = 0;
+    totalDepositCount = 0;
 
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
@@ -1076,6 +1088,12 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       final totalCount = (fiveGallonBottle?['TOTAL_COUNT'] is num)
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
+
+      final depositCount = (fiveGallonBottle?['DEPOSIT'] is num)
+          ? (fiveGallonBottle!['DEPOSIT'] as num).toInt()
+          : 0;
+
+      totalDepositCount += depositCount;
 
       if (type == 'EXTRA') {
         extraAgreement += totalCount;

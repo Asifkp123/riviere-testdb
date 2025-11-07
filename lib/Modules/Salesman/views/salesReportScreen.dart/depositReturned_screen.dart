@@ -372,6 +372,7 @@ class DepositReturnedScreen extends StatelessWidget {
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
+
                                             Text_Widget(
                                               text: 'Five Gallon - Deposit (${item.fiveGallonBottle.deposit})',
                                               fontSize: font11,
