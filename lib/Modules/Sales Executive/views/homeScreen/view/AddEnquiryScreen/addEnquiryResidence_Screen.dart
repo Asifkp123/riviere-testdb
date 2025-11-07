@@ -1323,7 +1323,8 @@ const SizedBox(height: 10,),
                                     }
                                     value3.clearCouponQRVariables();
 
-                                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '', taskId: taskId,), context);
+                                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '', taskId: taskId,                                                customerTaxCategory:value3.customerVatType ,
+                                    ), context);
 
                                   }else{
                                    showSnackbar(context, "Please select customer category");
@@ -1344,7 +1345,8 @@ const SizedBox(height: 10,),
                                         customerId= "CT$newCode";
                                       }
                                       value3.clearCouponQRVariables();
-                                      callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '', taskId: taskId,), context);
+                                      callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '', taskId: taskId,                                                customerTaxCategory:value3.customerVatType ,
+                                      ), context);
                                     }else{
                                      showSnackbar(context, "Please select customer category");
                                     }

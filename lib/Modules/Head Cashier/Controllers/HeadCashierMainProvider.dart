@@ -13,6 +13,7 @@ import 'package:pdf/pdf.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/myColors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:universal_html/js.dart';
 
@@ -3813,7 +3814,14 @@ DateTime selectedDateForCashier=DateTime.now();
     }
   }
   ///update corporate customer po function
-  Future<void> updateCorporateCustomerPONumber(String customerId) async {
+  bool isPOEditing = false;
+
+  void togglePOEditing() {
+    isPOEditing = !isPOEditing;
+    notifyListeners();
+  }
+  Future<void> updateCorporateCustomerPONumber(
+ String customerId) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffName = prefs.getString('staffName');
@@ -3869,18 +3877,41 @@ DateTime selectedDateForCashier=DateTime.now();
 
       print("✅ PO Number updated successfully for $customerId");
 
-      await fetchCorporateCustomersDateWiseRequests(DateTime.now(), DateTime.now());
+      fetchCorporateCustomerHead(DateTime.now(), DateTime.now());
 
       copUpdating = false;
-      poController.clear();
       notifyListeners();
+
+      // // ✅ Show floating snackbar
+      // ScaffoldMessenger.of(context).showSnackBar(
+      //   SnackBar(
+      //     content: const Text(
+      //       'P.O Number updated successfully',
+      //       style: TextStyle(
+      //         fontFamily: 'Poppins',
+      //         fontSize: 14,
+      //         fontWeight: FontWeight.w500,
+      //       ),
+      //     ),
+      //     behavior: SnackBarBehavior.floating,
+      //     backgroundColor: blue3F9D,
+      //     margin: const EdgeInsets.all(16),
+      //     shape: RoundedRectangleBorder(
+      //       borderRadius: BorderRadius.circular(12),
+      //     ),
+      //     duration: const Duration(seconds: 2),
+      //   ),
+      // );
     } catch (e) {
       copUpdating = false;
       print("⚠️ Error updating PO number: $e");
       notifyListeners();
-      rethrow;
+
+
+
     }
   }
+
 
 //   Future<void> acceptCorporateCustomerRequest(String customerId) async {
 //     try {
