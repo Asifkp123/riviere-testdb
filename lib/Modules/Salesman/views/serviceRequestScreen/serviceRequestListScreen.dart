@@ -327,10 +327,29 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   }
                                   break;
 
+                                // case "Replacement":
+                                //   provider.weeklyAverageConsumption(myTicketModelSm.customerId);
+                                //   provider.setInitialCount(myTicketModelSm.bottleCount!.toInt());
+                                //   callNext(SalesDetailsContainer_Widget_forReplacement(customerData: myTicketModelSm,), context);
+                                //   break;
                                 case "Replacement":
-                                  provider.weeklyAverageConsumption(myTicketModelSm.customerId);
-                                  provider.setInitialCount(myTicketModelSm.bottleCount!.toInt());
-                                  callNext(SalesDetailsContainer_Widget_forReplacement(customerData: myTicketModelSm,), context);
+                                  if (myTicketModelSm.callTypeStatus == "APPROVED") {
+                                    provider.weeklyAverageConsumption(myTicketModelSm.customerId);
+                                    provider.setInitialCount(myTicketModelSm.bottleCount!.toInt());
+                                    callNext(
+                                      SalesDetailsContainer_Widget_forReplacement(
+                                        customerData: myTicketModelSm,
+                                      ),
+                                      context,
+                                    );
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text(
+                                        "Replacement will be available only after Sales Manager approval.",
+                                      ),
+                                      )
+                                    );
+                                  }
                                   break;
 
                                 case "LostAdjustment":
