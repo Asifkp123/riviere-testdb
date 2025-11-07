@@ -1769,6 +1769,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                 customerId: customerId,
                                                 fromAddedEnquiry: '',
                                                 taskId: taskId,
+                                                customerTaxCategory:value3.customerVatType ,
                                               ),
                                               context);
                                         } else {
@@ -1808,6 +1809,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                   customerId: customerId,
                                                   fromAddedEnquiry: '',
                                                   taskId: taskId,
+                                                  customerTaxCategory:value3.customerVatType ,
+
                                                 ),
                                                 context);
                                           } else {

@@ -30,10 +30,10 @@ import '../../../../controller/serviceAgreementControllerForSE.dart';
 
 class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType,customerId;
-  String docId,fromAddedEnquiry,taskId;
+  String docId,fromAddedEnquiry,taskId,customerTaxCategory;
    SalesDetailsScreen_AddEnquirySE({super.key,required this.docId,required this.userId,required this.userName,
      required this.userPhone,required this.region,required this.regionId,required this.route,
-     required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,required this.taskId,});
+     required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,required this.taskId,required this.customerTaxCategory,});
   @override
   Widget build(BuildContext context) {
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context);
@@ -1844,24 +1844,107 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         thickness: 1,
                       ),
                       sizedBoxHT3,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text_Widget(
-                            text: 'Total ',
-                            fontSize: font14,
-                            fontweight: wt600,
-                          ),
-                          Consumer<SalesExecutiveProvider>(
-                              builder: (context56, provider, child) {
-                                return Text_Widget(
-                                  text: '${provider.saleGrandTotalAmount.toStringAsFixed(2)} AED',
-                                  fontSize: font14,
-                                  fontweight: wt600,
-                                );
-                              }
-                          ),
-                        ],
+                      Consumer<SalesExecutiveProvider>(
+                        builder: (context56, provider, child) {
+                          // Calculate total deposit amount (NO VAT on deposits)
+                          // 1. Five Gallon deposits (Deposit quantity * price)
+                          double depositAmount = provider.depositQuantity * provider.fiveGallonBottlePrice;
+                          
+                          // 2. Accessories with Deposit plan
+                          double accessoriesDepositAmount = provider.accessoriesList
+                              .where((item) => item.isSelected && item.plans == "Deposit")
+                              .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+                          
+                          // Total deposit amount (excluded from VAT)
+                          double totalDepositAmount = depositAmount + accessoriesDepositAmount;
+                          
+                          // Taxable amount = Total - All deposits
+                          double taxableAmount = provider.saleGrandTotalAmount - totalDepositAmount;
+                          
+                          double vatAmount = 0.0;
+                          double finalTotal = provider.saleGrandTotalAmount; // Default: no VAT
+                          
+                          // Calculate VAT ONLY on taxable items (excluding deposits)
+                          // Only for EXCLUDING customers (or empty tax category = treat as EXCLUDING)
+                          if ((customerTaxCategory == "EXCLUDING" || (customerTaxCategory.isEmpty || customerTaxCategory == "")) && taxableAmount > 0) {
+                            vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
+                            finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+                          }
+                          
+                          return Column(
+                            children: [
+                              // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
+                              if ((customerTaxCategory == "EXCLUDING" || (customerTaxCategory.isEmpty || customerTaxCategory == "")) && taxableAmount > 0) ...[
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Subtotal',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                    ),
+                                    Text_Widget(
+                                      text: '${taxableAmount.toStringAsFixed(2)} AED',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT5,
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'VAT (5%)',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                    ),
+                                    Text_Widget(
+                                      text: '${vatAmount.toStringAsFixed(2)} AED',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                    ),
+                                  ],
+                                ),
+                                if (totalDepositAmount > 0) ...[
+                                  sizedBoxHT5,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Deposit (No VAT)',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                      Text_Widget(
+                                        text: '${totalDepositAmount.toStringAsFixed(2)} AED',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                                sizedBoxHT5,
+                              ],
+                              // Total - always shown
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                    text: 'Total',
+                                    fontSize: font14,
+                                    fontweight: wt600,
+                                  ),
+                                  Text_Widget(
+                                    text: '${finalTotal.toStringAsFixed(2)} AED',
+                                    fontSize: font14,
+                                    fontweight: wt600,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),
