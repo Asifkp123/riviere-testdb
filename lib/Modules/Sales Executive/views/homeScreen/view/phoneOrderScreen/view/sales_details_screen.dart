@@ -39,7 +39,8 @@ import '../../../../../controller/serviceAgreementControllerForSE.dart';
 import '../../../../../models/customerDetailsModel.dart';
 import '../../../../navBar/bottomNavigation_Widget.dart';
 
-class SalesDetailsScreen extends StatelessWidget {
+class
+extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
@@ -2131,47 +2132,163 @@ class SalesDetailsScreen extends StatelessWidget {
                           thickness: 1,
                         ),
                         sizedBoxHT5,
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: 'Total',
-                              fontSize: font14,
-                              fontweight: wt600,
-                            ),
-                            Consumer<SalesManProvider>(
-                              builder: (context23,saleManPro,child) {
-                                return Text_Widget(
-                                 text: "${saleManPro.salesDetailsGrandTotal} AED",
-                                 // text: "${saleManPro.salesDetailsGrandTotal-saleManPro.returnAgreementGrandTotal} AED",
-                                  fontSize: font14,
-                                  fontweight: wt600,
-                                );
-                              }
-                            ),
-                          ],
+                        Consumer<SalesManProvider>(
+                          builder: (context23, saleManPro, child) {
+                            // Calculate total deposit amount (NO VAT on deposits)
+                            // Only count deposits that are PART OF THIS SALE
+                            
+                            // 1. Extra Agreement deposits (Five Gallon bottles added as deposit)
+                            double extraAgreementDepositAmount = saleManPro.extraFiveGallonTotalPrice;
+                            
+                            // 2. Extra Agreement items with Deposit plan
+                            double extraAgreementItemsDeposit = saleManPro.getSelectedExtraAgreementItems()
+                                .where((item) => item.plans == "Deposit")
+                                .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+                            
+                            // Total deposit amount (excluded from VAT)
+                            // Note: We don't include customerData.fiveGallonBottle.deposit here because
+                            // that's the EXISTING deposit the customer already has, not part of this sale
+                            double totalDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit;
+                            
+                            // Taxable amount = Total - All deposits
+                            double taxableAmount = saleManPro.salesDetailsGrandTotal - totalDepositAmount;
+                            
+                            double vatAmount = 0.0;
+                            double finalTotal = saleManPro.salesDetailsGrandTotal; // Default: no VAT
+
+                            // Calculate VAT ONLY on taxable items (excluding ALL deposits)
+                            // Only for EXCLUDING customers (or empty/null tax category = treat as EXCLUDING)
+                            if ((customerData.customerTaxCategory == "EXCLUDING" || (customerData.customerTaxCategory?.isEmpty ?? true)) && taxableAmount > 0) {
+                              vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
+                              finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+                            }
+
+                            return Column(
+                              children: [
+                                // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
+                                if ((customerData.customerTaxCategory == "EXCLUDING" || (customerData.customerTaxCategory?.isEmpty ?? true)) && taxableAmount > 0) ...[
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Subtotal',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                      Text_Widget(
+                                        text: '${taxableAmount.toStringAsFixed(2)} AED',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT5,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'VAT (5%)',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                      Text_Widget(
+                                        text: '${vatAmount.toStringAsFixed(2)} AED',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                    ],
+                                  ),
+                                  if (totalDepositAmount > 0) ...[
+                                    sizedBoxHT5,
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: 'Deposit (No VAT)',
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
+                                        Text_Widget(
+                                          text: '${totalDepositAmount.toStringAsFixed(2)} AED',
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                  sizedBoxHT5,
+                                ],
+                                // Total - always shown
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Total',
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                    Text_Widget(
+                                      text: "${finalTotal.toStringAsFixed(2)} AED",
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            );
+                          },
                         ),
                         sizedBoxHT5,
                         if(fromWhere=="PHONE_ORDER"&&salesmanPro.salesDetailsGrandTotal-salesmanPro.bankTransferAmount>0)
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: 'Payable Amount',
-                              fontSize: font14,
-                              fontweight: wt600,
-                            ),
-                            Consumer<SalesManProvider>(
-                              builder: (context23,saleManPro,child) {
-                                return Text_Widget(
-                                 text: "${saleManPro.salesDetailsGrandTotal-saleManPro.bankTransferAmount} AED",
-                                 // text: "${saleManPro.salesDetailsGrandTotal-saleManPro.returnAgreementGrandTotal} AED",
+                        Consumer<SalesManProvider>(
+                          builder: (context24, saleManPro, child) {
+                            // Calculate total deposit amount (NO VAT on deposits)
+                            // Only count deposits that are PART OF THIS SALE
+                            
+                            // 1. Extra Agreement deposits (Five Gallon bottles added as deposit)
+                            double extraAgreementDepositAmount = saleManPro.extraFiveGallonTotalPrice;
+                            
+                            // 2. Extra Agreement items with Deposit plan
+                            double extraAgreementItemsDeposit = saleManPro.getSelectedExtraAgreementItems()
+                                .where((item) => item.plans == "Deposit")
+                                .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+                            
+                            // Total deposit amount (excluded from VAT)
+                            // Note: We don't include customerData.fiveGallonBottle.deposit here because
+                            // that's the EXISTING deposit the customer already has, not part of this sale
+                            double totalDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit;
+                            
+                            // Taxable amount = Total - All deposits
+                            double taxableAmount = saleManPro.salesDetailsGrandTotal - totalDepositAmount;
+                            
+                            double vatAmount = 0.0;
+                            double finalTotal = saleManPro.salesDetailsGrandTotal; // Default: no VAT
+
+                            // Calculate VAT ONLY on taxable items (excluding ALL deposits)
+                            // Only for EXCLUDING customers (or empty/null tax category = treat as EXCLUDING)
+                            if ((customerData.customerTaxCategory == "EXCLUDING" || (customerData.customerTaxCategory?.isEmpty ?? true)) && taxableAmount > 0) {
+                              vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
+                              finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+                            }
+
+                            double payableAmount = finalTotal - saleManPro.bankTransferAmount;
+
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: 'Payable Amount',
                                   fontSize: font14,
                                   fontweight: wt600,
-                                );
-                              }
-                            ),
-                          ],
+                                ),
+                                Text_Widget(
+                                  text: "${payableAmount.toStringAsFixed(2)} AED",
+                                  fontSize: font14,
+                                  fontweight: wt600,
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),
