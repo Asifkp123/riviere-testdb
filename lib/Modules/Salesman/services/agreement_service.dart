@@ -209,3 +209,139 @@ class AgreementService {
     }
   }
 }
+
+
+
+class AgreementServiceForLostAdjustment {
+  final SalesManProvider salesmanPro;
+  final AuthProviderForSalesMan authPro;
+  final SalesExecutiveProvider salesExPro;
+
+  AgreementServiceForLostAdjustment(
+      this.salesmanPro,
+      this.authPro,
+      this.salesExPro,
+      );
+
+  Future<void> handleAgreementForLostAdjustment(
+      BuildContext context, {
+        required String category,
+        required CustomerDetailsModel customerData,
+        required String fromWhere,
+        required String phoneOrderId,
+        required String fromShiftLocation,
+        required Function callNextReplacement,
+      }) async {
+    switch (category) {
+      case "Lost":
+        await _handleLost(context, customerData, fromWhere, phoneOrderId, fromShiftLocation, callNextReplacement);
+        break;
+      default:
+        await _handleCancel(context, customerData, fromWhere, phoneOrderId, fromShiftLocation, callNextReplacement);
+        break;
+    }
+  }
+
+  Future<void> _verifyOrSendOtp(
+      BuildContext context, {
+        required String category,
+        required String phoneNumber,
+        required CustomerDetailsModel customerData,
+        required String fromWhere,
+        required String phoneOrderId,
+        required String fromShiftLocation,
+        required Function callNextReplacement,
+      }) async {
+
+    if (authPro.fixedOtpList.contains("9048521267")) {
+      callNextReplacement(
+        AgreementOtpVerificationSalesManScreen(
+          category: category,
+          phoneNumber: "9048521267",
+          customerDetailsModel: customerData,
+          fromWhere: fromWhere,
+          phoneOrderId: phoneOrderId,
+          fromShiftLocation: fromShiftLocation,
+        ),
+        context,
+      );
+    } else {
+      salesmanPro.sendOTPForAgreement(
+        context,
+        customerData.customerPhone,
+        // 'New',
+        category,
+        customerData,
+        fromWhere,
+        phoneOrderId,
+        fromShiftLocation,
+      );
+    }
+  }
+
+  // ------------------------ CASE HANDLERS ------------------------
+
+
+  Future<void> _handleLost(
+      BuildContext context,
+      CustomerDetailsModel customerData,
+      String fromWhere,
+      String phoneOrderId,
+      String fromShiftLocation,
+      Function callNextReplacement,
+      )
+  async {
+    if (salesmanPro.fiveGallonLostDeposit != 0 ||
+        salesmanPro.fiveGallonLostFacility != 0 ||
+        salesmanPro.getSelectedLostAgreementItems()
+            .any((e) => e.salesCount != 0)) {
+      await _verifyOrSendOtp(
+        context,
+        category: "Lost",
+        phoneNumber: customerData.customerPhone,
+        customerData: customerData,
+        fromWhere: fromWhere,
+        phoneOrderId: phoneOrderId,
+        fromShiftLocation: fromShiftLocation,
+        callNextReplacement: callNextReplacement,
+      );
+    } else {
+      showSnackbar(context, "Please add the lost agreement count");
+    }
+  }
+
+  Future<void> _handleCancel(
+      BuildContext context,
+      CustomerDetailsModel customerData,
+      String fromWhere,
+      String phoneOrderId,
+      String fromShiftLocation,
+      Function callNextReplacement,
+      )
+  async {
+
+    print("wwwwwwwwwwwwwwwwwwwwwwwwww ${salesmanPro.checkCompleteProductCancelled(customerData)}");
+    if(salesmanPro.checkCompleteProductCancelled(customerData)){
+      if (customerData.fiveGallonBottle.deposit != 0 ||
+          customerData.fiveGallonBottle.facility != 0 ||
+          salesmanPro.cancelledAccessoriesList
+              .any((e) => e.salesCount != 0)) {
+        await _verifyOrSendOtp(
+          context,
+          category: "Cancel",
+          phoneNumber: customerData.customerPhone,
+          customerData: customerData,
+          fromWhere: fromWhere,
+          phoneOrderId: phoneOrderId,
+          fromShiftLocation: fromShiftLocation,
+          callNextReplacement: callNextReplacement,
+        );
+      } else {
+        showSnackbar(context, "No agreement found");
+
+      }
+    }else{
+      showSnackbar(context, "Cannot cancel. Five-gallon bottles or accessories are insufficient");
+    }
+  }
+}

@@ -30,6 +30,7 @@ import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.da
 import '../../models/serviceRequestSalesman.dart';
 import '../../models/ticketPendingModel.dart';
 import '../customerDetailsForReplacement/cutomerdetiailsForReplcement.dart';
+import '../lostAdjustment/lostAdjustment.dart';
 import '../serviceAgreementScreen/views/ServiceAgreementForRetrun.dart'; // Assuming this exists
 
 
@@ -332,6 +333,18 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   callNext(SalesDetailsContainer_Widget_forReplacement(customerData: myTicketModelSm,), context);
                                   break;
 
+                                case "LostAdjustment":
+                                  final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
+
+                                  final dataToUse = updatedCustomerData;
+                                  salesmanPro.clearLostControllers();
+                                  salesmanPro.setLostAccessoriesList(dataToUse!);
+                                  salesmanPro.setCancelledFiveGallon(dataToUse);
+                                  salesmanPro.setCancelAgreementItems(dataToUse);
+                                  salesmanPro.cancelGrandTotal(dataToUse);
+
+                                  callNext(LostAdjustment(customerData: dataToUse), context);
+                                  break;
                                 default:
                                   salesmanPro.otherCallRemarkCt.clear();
                                   showOtherCallCompletedDialog(context,myTicketModelSm.docId);

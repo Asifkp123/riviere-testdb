@@ -2078,7 +2078,8 @@ class SalesManProvider extends ChangeNotifier {
 
   Future<CustomerDetailsModel?> getCustomerDetails(
     String customerId,
-  ) async {
+  )
+  async {
     try {
       debugPrint('Customer id $customerId');
       // fetchPhoneOrderProducts(phoneOrderId!);
@@ -10186,11 +10187,12 @@ class SalesManProvider extends ChangeNotifier {
 
   /// add adjusted data to data base ....
 
-  Future<void> addLostAdjustMend(CustomerDetailsModel customerDataSalesMan, String remark,)
+  Future<void> addLostAdjustMend(CustomerDetailsModel customerDataSalesMan, String remark,BuildContext context)
   async {
     try {
+      print("clikedddddddddddddddddddd");
       final prefs = await SharedPreferences.getInstance();
-
+      final salesmanPro = Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
       String? userId = prefs.getString('userId');
       String? jobRole = prefs.getString('job_role');
       String? route = prefs.getString('route');
@@ -10236,8 +10238,37 @@ class SalesManProvider extends ChangeNotifier {
 
 
       if (productsMap.isEmpty) {
-        print(" No products to add!");
-        return;
+        if (customerDataSalesMan.customerStatus == "Cancel" ||
+            salesmanPro.serviceAgreementCategory == "Cancel") {
+
+          cancelledAccessoriesList.forEach((item) {
+            if (item.salesCount > 0) {
+              productsMap[item.productId] = {
+                "PRODUCT_ID": item.productId,
+                "PRODUCT_NAME": item.productName,
+                "QUANTITY": item.salesCount,
+              };
+            }
+          });
+
+          if (fiveGallonCancelQuantity > 0) {
+            productsMap["FIVE_GALLON_BOTTLE"] = {
+              "PRODUCT_ID": "FIVE_GALLON",
+              "PRODUCT_NAME": "Five Gallon Bottle (Cancel)",
+              "QUANTITY": fiveGallonCancelQuantity,
+            };
+          }
+        }
+
+        if (productsMap.isEmpty) {
+          print(" No products to add!");
+          return;
+        }
+      }
+      String callType = "LostAdjustment";
+      if (customerDataSalesMan.customerStatus == "Cancel" ||
+          salesmanPro.serviceAgreementCategory == "Cancel") {
+        callType = "CancelAgreement";
       }
 
       final logData = {
@@ -10245,7 +10276,7 @@ class SalesManProvider extends ChangeNotifier {
         "FROM":"LOST_ADJUSTMENT",
         "ADDED_BY_ID": userId,
         "ADDED_BY": ["Salesman","Sales Executive","Driver"],
-        "CALL_TYPE": 'LostAdjustment',
+        "CALL_TYPE": callType,
         "CALL_TYPE_STATUS": "PENDING",
         "ADDED_DATE": DateTime.now(),
         "CREATED_AT": DateTime.now(),
@@ -10298,6 +10329,10 @@ class SalesManProvider extends ChangeNotifier {
     inHandFiveGallonQty = 0;
     notifyListeners();
   }
+
+
+  /// fetch customer for lostAdjustment............
+
 
 
 
