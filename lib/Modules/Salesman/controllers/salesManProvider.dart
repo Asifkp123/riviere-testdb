@@ -10266,11 +10266,15 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
       String callType = "LostAdjustment";
-      if (customerDataSalesMan.customerStatus == "Cancel" ||
-          salesmanPro.serviceAgreementCategory == "Cancel") {
+
+      bool hasLostItems =
+          inHandProductQty.values.any((q) => q > 0) || inHandFiveGallonQty > 0;
+
+      if (!hasLostItems &&
+          (customerDataSalesMan.customerStatus == "Cancel" ||
+              salesmanPro.serviceAgreementCategory == "Cancel")) {
         callType = "CancelAgreement";
       }
-
       final logData = {
         "CALLED_STATUS":"Pending",
         "FROM":"LOST_ADJUSTMENT",
@@ -10319,7 +10323,7 @@ class SalesManProvider extends ChangeNotifier {
 
       print(" CUSTOMER_CARE_LOGS added successfully with ID: $docId");
       clearInHandControllers();
-
+      removeCustomerFromFilter(customerDataSalesMan.customerId);
     } catch (e) {
       print(" Error adding CUSTOMER_CARE_LOGS: $e");
     }
