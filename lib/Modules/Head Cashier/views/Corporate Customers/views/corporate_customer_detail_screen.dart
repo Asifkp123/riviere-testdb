@@ -15,6 +15,10 @@ import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../Salesman/controllers/salesManProvider.dart';
+import 'invoice_screen.dart';
+
 class CorporateCustomer2DetailScreenForHeadCashier extends StatefulWidget {
     final String customerId;
     final CorporateCustomerModel? customer;
@@ -836,15 +840,35 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text_Widget(
-          text: 'Payment Method',
-          fontSize: 14,
-          fontweight: wt400,
-          color: grey5454,
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text_Widget(
+                  text: 'Payment Method',
+                  fontSize: 14,
+                  fontweight: wt400,
+                  color: grey5454,
+                ),
+                sizedBoxHT10,
+                _buildPaymentMethodOptions(context),
+                sizedBoxHT10,
+              ],
+            ),
+            Consumer2<SalesManProvider,HeadCashierDashboardScreenProvider>(
+              builder: (context354,salesmanPro,headPro,child) {
+                return PrimaryButton_Widget(text: "Invoice", onPressed: () async {
+                  final customerDetailsModel = await salesmanPro.getCustomerDetails(customer!.customerId);
+                  final billId =
+                  DateTime.now().microsecondsSinceEpoch.toString();
+                  headPro.showCorporateInvoiceScreen(customerDetailsModel!);
+                });
+              }
+            ),
+          ],
         ),
-        sizedBoxHT10,
-        _buildPaymentMethodOptions(context),
-        sizedBoxHT10,
+
         Row(
           children: [
             Consumer<HeadCashierProvider>(
