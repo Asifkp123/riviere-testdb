@@ -10329,10 +10329,10 @@ class SalesManProvider extends ChangeNotifier {
       clearInHandControllers();
       removeCustomerFromFilter(customerDataSalesMan.customerId);
       print("Updating customer document for ID: ${customerDataSalesMan.customerId}");
-      await db.collection("CUSTOMERS").doc(customerDataSalesMan.customerId).update({
-        'LAST_SERVICE_DATE': DateTime.now(),
-        'LAST_UPDATED': FieldValue.serverTimestamp(),
-      });
+      // await db.collection("CUSTOMERS").doc(customerDataSalesMan.customerId).update({
+      //   'LAST_SERVICE_DATE': DateTime.now(),
+      //   'LAST_UPDATED': FieldValue.serverTimestamp(),
+      // });
     } catch (e) {
       print(" Error adding CUSTOMER_CARE_LOGS: $e");
     }
