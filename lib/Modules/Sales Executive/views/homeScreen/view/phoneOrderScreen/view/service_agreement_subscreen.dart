@@ -168,14 +168,26 @@ class ServiceAgreementSubscreen extends StatelessWidget {
             child: Consumer2<ServiceAgreementProviderForSalesMan, SalesManProvider>(
               builder: (context86, provider, salesmanPro, child) {
 
+                // final hasLostItems =
+                //     salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0) ||
+                //         salesmanPro.lostFacilityFiveGallon > 0 ||
+                //         salesmanPro.lostDepositFiveGallon > 0;
+                //
+                // final isCancelTab = provider.serviceAgreementCategory == "Cancel";
+                //
+                // final showRequestButton = isCancelTab && hasLostItems;
                 final hasLostItems =
                     salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0) ||
                         salesmanPro.lostFacilityFiveGallon > 0 ||
                         salesmanPro.lostDepositFiveGallon > 0;
 
+                final hasCancelItems =
+                    salesmanPro.fiveGallonCancelQuantity > 0 ||
+                        salesmanPro.cancelledAccessoriesList.any((e) => e.salesCount != 0);
+
                 final isCancelTab = provider.serviceAgreementCategory == "Cancel";
 
-                final showRequestButton = isCancelTab && hasLostItems;
+                final showRequestButton = isCancelTab && (hasLostItems || hasCancelItems);
 
 
                 return showRequestButton
@@ -186,20 +198,40 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                         text: 'Request',
                         fontSize: font14,
                           onPressed: () {
-                            final bool userEnteredAnyQty =
-                                (salesmanPro.inHandFiveGallonQty > 0) ||
-                                    (salesmanPro.inHandProductQty.values.any((q) => q > 0));
-
-                            if (!userEnteredAnyQty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Please set quantity for Five Gallon or any accessory before requesting."),
-                                  backgroundColor: Colors.redAccent,
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                              return;
+                            if (isCancelTab) {
+                              if (!salesmanPro.checkCompleteProductCancelled(customerData)) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Please complete product cancellation before requesting."),
+                                    backgroundColor: Colors.redAccent,
+                                    duration: Duration(seconds: 2),
+                                  ),
+                                );
+                                return;
+                              }
                             }
+                            final hasLostItems =
+                                salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0) ||
+                                    salesmanPro.lostFacilityFiveGallon > 0 ||
+                                    salesmanPro.lostDepositFiveGallon > 0;
+
+                            if (hasLostItems) {
+                              final bool userEnteredAnyQty =
+                                  (salesmanPro.inHandFiveGallonQty > 0) ||
+                                      (salesmanPro.inHandProductQty.values.any((q) => q > 0));
+
+                              if (!userEnteredAnyQty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Please set quantity for Five Gallon or any accessory before requesting."),
+                                    backgroundColor: Colors.redAccent,
+                                    duration: Duration(seconds: 2),
+                                  ),
+                                );
+                                return;
+                              }
+                            }
+
                             showDialog(
                               context: context,
                               builder: (BuildContext dialogContext) {
@@ -276,7 +308,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                                   }
 
                                                   Navigator.of(dialogContext).pop();
-                                                  salesmanPro.addLostAdjustMend(customerData, salesmanPro.requestRemarkController.text.trim(),);
+                                                  salesmanPro.addLostAdjustMend(customerData, salesmanPro.requestRemarkController.text.trim(),context);
                                                   salesmanPro.clearRequestRemark();
 
                                                   ScaffoldMessenger.of(context).showSnackBar(

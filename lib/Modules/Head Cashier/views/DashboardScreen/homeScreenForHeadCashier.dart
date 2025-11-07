@@ -60,6 +60,7 @@ import '../../../Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import '../../Controllers/HeadCashierMainProvider.dart';
 import '../../Controllers/authProviderForHC.dart';
 import '../Cashiers/cashier_edit_screen.dart';
+import '../Corporate Customers/views/invoice_screen.dart';
 import '../LoginScreen/loginScreenForHC.dart';
 
 class HomeScreenForHeadCashier extends StatelessWidget {
@@ -600,7 +601,9 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 5
                                 ? CorporateCustomersRequestListScreen()
                                 : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
-                                ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId,customer:sidebarProvider.customer ,)
+                                ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId,customer:sidebarProvider.customer ) :
+                            sidebarProvider.showCorporateCustomerInvoiceScreen == true && sidebarProvider.selectedIndex == 5
+                                ? CorporateCustomerInvoiceScreen(customerData: sidebarProvider.customerData!,billId:   DateTime.now().microsecondsSinceEpoch.toString(), )
                                 : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
                                 ?  TotalSalesAmountForCashier(fromWhere:"HC",)
                                 : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1

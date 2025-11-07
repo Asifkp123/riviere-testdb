@@ -617,7 +617,7 @@ Consumer<SalesManagerHomeScreenProvider>(
                                       String routeId = (routeIdList != null && routeIdList.isNotEmpty) ? routeIdList.first : '';
                                       sale.updateReplacementStatus(customerData.docId);
                                       if (customerData.bottleType == "Five Gallon Bottle") {
-                                        await value.addReplacementDamageAdd(
+                                         value.addReplacementDamageAdd(
                                           count: customerData.bottleCount!.toInt(),
                                           ticketId: customerData.docId,
                                           routeNumber: customerData.routeNumber,
