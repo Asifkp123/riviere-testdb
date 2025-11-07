@@ -1322,7 +1322,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                   }
                                   value3.clearCouponQRVariables();
                                   callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere,
-                                    loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '', taskId: taskId,), context);
+                                    loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '', taskId: taskId,
+                                      customerTaxCategory: value3.customerVatType
+                                  ), context);
 
                                 }else{
                                   showSnackbar(context, "Please select customer category");
@@ -1344,7 +1346,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                     }
                                     value3.clearCouponQRVariables();
                                     callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone,
-                                      region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '', taskId:taskId,), context);
+                                      region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '', taskId:taskId,
+                                        customerTaxCategory: value3.customerVatType
+                                    ), context);
                                   }else{
                                     showSnackbar(context, "Please select customer category");
                                   }
