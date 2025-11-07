@@ -608,6 +608,14 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                             // shouldShowInvoiceForSaleCompleted(summaryData)
                             Consumer2<SalesManProvider, ServiceAgreementProviderForSalesMan>(
                                 builder: (context23, salesManPro, serviceProvider, child) {
+                                  final bool showDeliveryNote = !(customerData.creditCustomerStatus == "PENDING" ||
+                                      (customerData.creditCustomerStatus?.isEmpty ?? true));
+                                  final String documentTitle = showDeliveryNote ? "Delivery Note" : "Tax Invoice";
+                                  final String shareLabel = showDeliveryNote ? "Share Delivery Note" : "Share Invoice";
+                                  final String viewLabel = showDeliveryNote ? "View Delivery Note" : "View Invoice";
+                                  final String formattedAgreement = summary.agreementType.isNotEmpty
+                                      ? summary.agreementType[0] + summary.agreementType.substring(1).toLowerCase()
+                                      : '';
                                   return salesManPro.shouldShowInvoiceForSaleCompleted(summaryData)?
                                   Container(
                                     margin: const EdgeInsets.only(top: 15,bottom: 10),
@@ -618,7 +626,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text_Widget(
-                                          text: "Tax Invoice",
+                                          text: documentTitle,
                                           fontSize: 15,
                                           color: blue3F9D,
                                           fontweight: wt500,
@@ -633,12 +641,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                   : () async {
                                                 salesManPro.invoiceLoaderAt(index,true);
                                                 await ServiceAgreementsPdfExportInDb.downloadInvoiceForCompleteSale(
-                                                  agreementType: summary.agreementType.isNotEmpty
-                                                      ? summary.agreementType[0] +
-                                                      summary.agreementType
-                                                          .substring(1)
-                                                          .toLowerCase()
-                                                      : '',
+                                                  agreementType: formattedAgreement,
                                                   customerData: customerData,
                                                   totalAmount: summary.grandTotal,
                                                   context: context,
@@ -671,7 +674,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                     ),
                                                     const SizedBox(width: 7),
                                                     Text_Widget(
-                                                      text: "Share Invoice",
+                                                      text: shareLabel,
                                                       fontSize: 13,
                                                       fontweight: wt500,
                                                     )
@@ -685,12 +688,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                   : () async {
                                                 salesManPro.viewInvoiceLoaderAt(index,true);
                                                 final pdfBytes = await ServiceAgreementsPdfExportInDb.generateInvoicePdfBytes(
-                                                  agreementType: summary.agreementType.isNotEmpty
-                                                      ? summary.agreementType[0] +
-                                                      summary.agreementType
-                                                          .substring(1)
-                                                          .toLowerCase()
-                                                      : '',
+                                                  agreementType: formattedAgreement,
                                                   customerData: customerData,
                                                   totalAmount: summary.grandTotal,
                                                   context: context,
@@ -700,7 +698,21 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
 
                                                 Navigator.push(
                                                   context,
-                                                  MaterialPageRoute(builder: (_) => InvoicePreviewScreen(pdfBytes: pdfBytes, fromWhere: 'Invoice',)),
+                                                  MaterialPageRoute(
+                                                    builder: (_) => InvoicePreviewScreen(
+                                                      pdfBytes: pdfBytes,
+                                                      fromWhere: documentTitle,
+                                                      meta: {
+                                                        'title': documentTitle,
+                                                        'customer': 'Customer: ${customerData.customerName}',
+                                                        'billId': '${showDeliveryNote ? 'Delivery Note #' : 'Invoice #'}: ${summary.billId}',
+                                                        if (showDeliveryNote)
+                                                          'deliveryType': 'Delivery Type: Standard Delivery'
+                                                        else if (formattedAgreement.isNotEmpty)
+                                                          'agreement': 'Agreement: $formattedAgreement',
+                                                      },
+                                                    ),
+                                                  ),
                                                 );
                                                 salesManPro.viewInvoiceLoaderAt(index,false);
                                               },
@@ -725,7 +737,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                     Icon(Icons.remove_red_eye,color: blue3F9D,),
                                                     const SizedBox(width: 7),
                                                     Text_Widget(
-                                                      text: "View Invoice",
+                                                      text: viewLabel,
                                                       fontSize: 13,
                                                       fontweight: wt500,
                                                     )

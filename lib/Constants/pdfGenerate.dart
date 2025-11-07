@@ -52,7 +52,7 @@ class InvoicePDFGenerator {
 
     // Get tax category from context
     final SalesExecutiveProvider salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
-    final String taxCategory = model?.customerTaxCategory ?? "INCLUDING";
+    final String taxCategory = model?.customerTaxCategory ?? "EXCLUDING";
 
     // Page 1: Invoice Details
     pdf.addPage(
