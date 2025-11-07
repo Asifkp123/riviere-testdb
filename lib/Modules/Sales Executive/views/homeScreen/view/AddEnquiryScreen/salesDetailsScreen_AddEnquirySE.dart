@@ -1865,8 +1865,8 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           double finalTotal = provider.saleGrandTotalAmount; // Default: no VAT
                           
                           // Calculate VAT ONLY on taxable items (excluding deposits)
-                          // Only for EXCLUDING customers (or empty/null tax category = treat as EXCLUDING)
-                          if ((customerTaxCategory == "EXCLUDING" || (customerTaxCategory?.isEmpty ?? true)) && taxableAmount > 0) {
+                          // Only for EXCLUDING customers (or empty tax category = treat as EXCLUDING)
+                          if ((customerTaxCategory == "EXCLUDING" || customerTaxCategory.isEmpty) && taxableAmount > 0) {
                             vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
                             finalTotal = taxableAmount + vatAmount + totalDepositAmount;
                           }
@@ -1874,7 +1874,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           return Column(
                             children: [
                               // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
-                              if ((customerTaxCategory == "EXCLUDING" || (customerTaxCategory?.isEmpty ?? true)) && taxableAmount > 0) ...[
+                              if ((customerTaxCategory == "EXCLUDING" || customerTaxCategory.isEmpty) && taxableAmount > 0) ...[
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
