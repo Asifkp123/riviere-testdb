@@ -135,6 +135,31 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  TextFormField_Widget(
+                    title: "Purchased From",
+                    titleColor: grey5454,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return '';
+                      }
+                      return null;
+                    },
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(borderSide: BorderSide.none),
+                      hintText: 'Non Electronics',
+                      hintStyle: TextStyle(
+                        color: grey5454,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      contentPadding: EdgeInsets.only(left: 10, top: 0, bottom: 0),
+                      alignLabelWithHint: true,
+                    ),
+                    controller: value6.noonElectronics,
+                  ),
+                  sizedBoxHT10,
+
                   Text_Widget(
                       text: 'Accessories',
                       fontSize: font14,
@@ -150,7 +175,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                     final filteredProducts = value2.inventoryProducts
                         .where((product) =>
                     !fiveGallonProductIds.contains(product.productId) &&
-                        product.productCategoryName == "Accessories" &&
+                        (product.productCategoryName == "Accessories" || product.productCategoryName == "Pet Bottles")&&
                         !product.productName.trim().toLowerCase().startsWith("used")) // Case insensitive + Trim
                         .toList();
 
@@ -176,29 +201,6 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                       },
                     );
                   }),
-                  TextFormField_Widget(
-                    title: "Purchased From",
-                    titleColor: grey5454,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return '';
-                      }
-                      return null;
-                    },
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(borderSide: BorderSide.none),
-                      hintText: 'Non Electronics',
-                      hintStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w400,
-                      ),
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      contentPadding: EdgeInsets.only(left: 10, top: 0, bottom: 0),
-                      alignLabelWithHint: true,
-                    ),
-                    controller: value6.noonElectronics,
-                  ),
                 ],
               ),
             ],

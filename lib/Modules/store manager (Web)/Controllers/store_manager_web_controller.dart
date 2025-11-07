@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Models/allStoreDetailsModel.dart';
@@ -12616,6 +12617,64 @@ class StoreManagerWebProvider with ChangeNotifier {
         ],
       ),
     );
+  }
+
+  TextEditingController vendorNameController = TextEditingController();
+  TextEditingController vendorDescriptionController = TextEditingController();
+
+  bool isLoadingAddVendor = false;
+
+  Future<void> addVendors(BuildContext context) async {
+    isLoadingAddVendor = true;
+    notifyListeners();
+    try{
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      String? staffName = prefs.getString('staffName');
+      String? staffID = prefs.getString('staffId');
+      String? staffPhone = prefs.getString('staffPhoneNumber');
+
+      String id = DateTime.now().millisecondsSinceEpoch.toString();
+      Map<String,dynamic> map = Map();
+
+      map["VENDOR_NAME"] = vendorNameController.text.trim()??"";
+      map["VENDOR_ID"] = id;
+      map["DESCRIPTION"] = vendorDescriptionController.text.trim()??"";
+      map["ADDED_BY_ID"] = staffID??"";
+      map["ADDED_BY_NAME"] = staffName??"";
+      map["ADDED_BY_PHONE"] = staffPhone??"";
+      map["ADDED_DATE"] = DateTime.now();
+
+      db.collection("VENDORS").doc(id).set(map,SetOptions(merge: true));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              "Vendor Added Successfully"),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+    catch(e){
+      isLoadingAddVendor = false;
+      notifyListeners();
+      print("failed to add vendors: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              "Failed To Add Vendor"),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+    finish(context);
+    isLoadingAddVendor = false;
+    notifyListeners();
+  }
+
+  void clearVendors(){
+    vendorNameController.clear();
+    vendorDescriptionController.clear();
+    notifyListeners();
   }
 
 }

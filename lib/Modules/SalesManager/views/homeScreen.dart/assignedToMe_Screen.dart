@@ -102,7 +102,8 @@ Widget pending(BuildContext context, String addedById,
     "Quality",
     "Equipment Issue",
     "Support Agent",
-    "Other"
+    "Other",
+    "LostAdjustment"
   ];
 
   var height = MediaQuery.of(context).size.height;
@@ -496,6 +497,41 @@ Widget pending(BuildContext context, String addedById,
                           ],
                         ),
                       ),
+                      // Row(
+                      //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //   children: [
+                      //
+                      //     Row(
+                      //       children: [
+                      //         const Icon(Icons.calendar_today, size: 16, color: Colors.black54),
+                      //         const SizedBox(width: 6),
+                      //         Text(
+                      //           task.formattedDate,
+                      //           style: GoogleFonts.inter(
+                      //             color: Colors.black54,
+                      //             fontSize: 13,
+                      //             fontWeight: FontWeight.w400,
+                      //           ),
+                      //         ),
+                      //       ],
+                      //     ),
+                      //     Row(
+                      //       children: [
+                      //         const Icon(Icons.access_time, size: 16, color: Colors.black54),
+                      //         const SizedBox(width: 6),
+                      //         Text(
+                      //           task.formattedTime,
+                      //           style: GoogleFonts.inter(
+                      //             color: Colors.black54,
+                      //             fontSize: 13,
+                      //             fontWeight: FontWeight.w400,
+                      //           ),
+                      //         ),
+                      //       ],
+                      //     ),
+                      //   ],
+                      // ),
+
                       if (task.complaintBrief != null &&
                           task.complaintBrief!.trim().isNotEmpty &&
                           !validTypes.contains(task.callType)) ...[
@@ -713,7 +749,8 @@ Widget pending(BuildContext context, String addedById,
                       task.callTypeStatus=="REQUESTED" || task.callType =="Replacement" ||
                           task.callType =="Service Issue" || task.callType =="Quality" ||
                           task.callType =="Equipment Issue" || task.callType =="Support Agent" ||
-                          task.callType =="Other"?
+                          task.callType == "Other" ||
+                          task.callType == "LostAdjustment" ?
                       const SizedBox():
                       isThisTaskUpdating ?
                       const CircularProgressIndicator():
@@ -793,6 +830,35 @@ Widget pending(BuildContext context, String addedById,
                               ),
                             ),
                           ):SizedBox(),
+
+
+                      if (task.callType == "LostAdjustment" && task.approvedStatus != "APPROVED")
+                        InkWell(
+                          onTap: (){
+                            provider.weeklyAverageConsumption(task.customerId);
+                            provider.setInitialCount(task.bottleCount!.toInt());
+                            callNext(CustomerDetailsScreenReplacement(customerData: task,from: "lost",), context);
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 7),
+                            decoration: BoxDecoration(
+                                color: blue3F9D,
+                                // border: Border.all(color: blue008E,width: 2),
+                                borderRadius: BorderRadius.circular(18)
+                            ),
+                            child: Center(
+                              child: Text(
+                                "Adjustment",
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
                     ],
                   ),
                 ),

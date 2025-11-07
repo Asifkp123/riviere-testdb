@@ -114,69 +114,93 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                     ),
                   ),
 
-                  Consumer<SalesExecutiveProvider>(
-                    builder: (context3,provider,child) {
-                      return ListView.builder(
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: provider.petBottleList.length,
-                          shrinkWrap: true,
-                          itemBuilder: (BuildContext context59, int index) {
-                            var item =provider.petBottleList[index];
-                            return InkWell(
-                              onTap: () {
-                                if(item.isSelected){
-                                  provider.unselectPetBottles(item.productName);
-                                }else{
-                                  provider.selectPetBottles(item.productName);
-                                }
-                              },
-                              child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 10, horizontal: 10),
-                                  margin: const EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 5),
-                                  width: width / 1.1,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(15),
-                                    color:  provider.petBottleList[index].isSelected ? blueF3FF : whiteFFFF,
-                                    border:  provider.petBottleList[index].isSelected
-                                        ? Border.all(color: blue3F9D, width: 1)
-                                        : null,
+            Consumer<SalesExecutiveProvider>(
+              builder: (context3, provider, child) {
+                return ListView.builder(
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: provider.petBottleList.length,
+                  shrinkWrap: true,
+                  itemBuilder: (BuildContext context59, int index) {
+                    var item = provider.petBottleList[index];
+                    return InkWell(
+                      onTap: () {
+                        if (item.isSelected) {
+                          provider.unselectPetBottles(item.productName);
+                        } else {
+                          provider.selectPetBottles(item.productName);
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                        width: width / 1.1,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(15),
+                          color: item.isSelected ? blueF3FF : whiteFFFF,
+                          border: item.isSelected
+                              ? Border.all(color: blue3F9D, width: 1)
+                              : null,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              height: height / 19,
+                              width: width / 8,
+                              margin: const EdgeInsets.only(right: 10),
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: grey0D0D,
+                                    blurRadius: 1,
+                                    spreadRadius: 1,
                                   ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                          height: height / 19,
-                                          width: width / 8,
-                                          margin: const EdgeInsets.only(right: 10),
-                                          padding: EdgeInsets.all(6),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(10),
-                                            boxShadow: const [
-                                              BoxShadow(
-                                                color: grey0D0D,
-                                                blurRadius: 1,
-                                                spreadRadius: 1,
-                                              ),
-                                            ],
-                                            color: whiteFFFF,
-                                          ),
-                                          child: Image.network( provider.petBottleList[index].productImage)),
-                                      Text_Widget(
-                                        text:  provider.petBottleList[index].productName,
-                                        fontSize: font12,
-                                      ),
-                                      Spacer(),
-                                      Text_Widget(
-                                        text: '${provider.petBottleList[index].price} AED',
-                                        fontSize: font12,
-                                      )
-                                    ],
-                                  )),
-                            );
-                          });
-                    }
-                  ),
+                                ],
+                                color: whiteFFFF,
+                              ),
+                              child: Image.network(item.productImage),
+                            ),
+                            Text_Widget(
+                              text: item.productName,
+                              fontSize: font12,
+                            ),
+                            const Spacer(),
+
+                            /// 👇 REPLACED PRICE TEXT WITH TEXTFORMFIELD
+                            SizedBox(
+                              width: 70,
+                              height: 35,
+                              child: TextFormField(
+                                controller: item.priceController,
+                                keyboardType: TextInputType.number,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: font12),
+                                decoration: InputDecoration(
+                                  contentPadding: const EdgeInsets.symmetric(vertical: 5),
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  hintText: 'Price',
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                    borderSide: BorderSide(color: blue3F9D, width: 1),
+                                  ),
+                                ),
+                                onChanged: (value) {
+                                  provider.updatePetBottlePrice(item.productId, value);
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            const Text("AED", style: TextStyle(fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
 
                   // Accessories Section
                   Padding(

@@ -185,6 +185,7 @@ String customerId="";
     customer = cop;
     showCorporateCustomer2DetailScreen = true;
     customerId=id;
+
     notifyListeners();
   }
 
@@ -844,4 +845,14 @@ String regionId="";
     }
   }
 
+  bool loaderOn=false;
+
+  void buttonLoaderOn(){
+    loaderOn=true;
+    notifyListeners();
+  }
+  void buttonLoaderOff(){
+    loaderOn=false;
+    notifyListeners();
+  }
 }

@@ -24,6 +24,7 @@ import '../../../../Constants/myColors.dart';
 import '../DeliveryOrderReport/deliveryOrderReportScreen.dart';
 import '../NotificationsScreen/NotificationsScreen.dart';
 import '../Stock Transfer/dailyClosingPageForStoreManager.dart';
+import '../Vendors/vendorList_Screen.dart';
 
 class HomeScreenForStoreManagerWeb extends StatelessWidget {
   String? regionId;
@@ -45,6 +46,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
       InventoryTransferHomeForSMWeb(),
       InventoryReportForSMWeb(),
       CurrentStatusStoremanager(),
+      VendorsListScreen(),
       StoreOperatorsScreen(),
       DeliveryOrderReportScreen(),
       StoreManagerNotificationScreen(),
@@ -143,7 +145,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         }
         break;
 
-      case 5:
+      case 6:
         if (sidebarProvider.showStockTransfer == true) {
           return StockTransfer_StoreManager();
         } else if (sidebarProvider.showStoreOperator == true) {

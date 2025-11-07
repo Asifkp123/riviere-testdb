@@ -8494,7 +8494,9 @@ class SalesManProvider extends ChangeNotifier {
             "SHIFT_LOCATION",
             "OTHERCALL",
             "PRODUCT RETURN",
-          "Replacement"
+          "Replacement",
+        "LostAdjustment"
+
       ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
@@ -10242,7 +10244,7 @@ class SalesManProvider extends ChangeNotifier {
         "CALLED_STATUS":"Pending",
         "FROM":"LOST_ADJUSTMENT",
         "ADDED_BY_ID": userId,
-        "ADDED_BY": jobRole,
+        "ADDED_BY": ["Salesman","Sales Executive","Driver"],
         "CALL_TYPE": 'LostAdjustment',
         "CALL_TYPE_STATUS": "PENDING",
         "ADDED_DATE": DateTime.now(),

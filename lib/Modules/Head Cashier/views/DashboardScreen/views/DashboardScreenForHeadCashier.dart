@@ -53,8 +53,9 @@ class _DashboardScreenForHeadCashierState extends State<DashboardScreenForHeadCa
                     sizedBoxWT15,
                     Expanded(child: StatusCard(title: 'Closed', count: cashierMainPro.completedSettlementCount)),
                     sizedBoxWT15,
-                   Expanded(child: StatusCard(title: 'Pending Routes', count: cashierMainPro.pendingSettlementCount)),
-                ],);
+                    Expanded(child: StatusCard(title: 'Pending Routes', count: cashierMainPro.pendingSettlementCount)),
+                  ],
+                );
               },
             ),
             sizedBoxHT5,
@@ -89,7 +90,7 @@ class _DashboardScreenForHeadCashierState extends State<DashboardScreenForHeadCa
                               color: black0000,
                             ),
                             sizedBoxHT10,
-                            SizedBox(
+                            const SizedBox(
                               height: 25,
                               width: 25,
                               child: CircularProgressIndicator(strokeWidth: 2),
@@ -128,7 +129,7 @@ class _DashboardScreenForHeadCashierState extends State<DashboardScreenForHeadCa
                               color: black0000,
                             ),
                             sizedBoxHT10,
-                            SizedBox(
+                            const SizedBox(
                               height: 25,
                               width: 25,
                               child: CircularProgressIndicator(strokeWidth: 2),
@@ -167,7 +168,7 @@ class _DashboardScreenForHeadCashierState extends State<DashboardScreenForHeadCa
                               color: black0000,
                             ),
                             sizedBoxHT10,
-                            SizedBox(
+                            const SizedBox(
                               height: 25,
                               width: 25,
                               child: CircularProgressIndicator(strokeWidth: 2),
@@ -191,7 +192,11 @@ class _DashboardScreenForHeadCashierState extends State<DashboardScreenForHeadCa
               color: greyF3F3,
             ),
             const SizedBox(height: 16),
-            StatsGridForHeadCashier(adminRegionId: widget.adminRegionId),
+            // WRAP THE PROBLEMATIC WIDGET WITH MATERIAL
+            Material(
+              color: Colors.transparent,
+              child: StatsGridForHeadCashier(adminRegionId: widget.adminRegionId),
+            ),
             const SizedBox(height: 16),
           ],
         ),

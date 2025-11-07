@@ -526,8 +526,17 @@ class CashierProvider with ChangeNotifier {
   // }
 
   void setSalesmanSelectionItemWiseSr(String staffId) {
+    isRouteReportSelected=false;
     for (int i = 0; i < searchedSalesMansList.length; i++) {
       searchedSalesMansList[i].isSelected = searchedSalesMansList[i].staffId == staffId;
+    }
+    notifyListeners();
+  }
+
+  void setRouteWiseSelected() {
+    isRouteReportSelected=true;
+    for (int i = 0; i < searchedSalesMansList.length; i++) {
+      searchedSalesMansList[i].isSelected = false;
     }
     notifyListeners();
   }
@@ -2146,6 +2155,30 @@ fetchCreditAmount(String staffId) async {
   totalCreditAmountForStaff=totalCreditAmount-totalSettleAmount;
   notifyListeners();
 }
+
+  fetchCreditAmountRouteWise(String routeNo) async {
+    print("RouteID....................."+routeNo);
+    totalCreditAmountForStaff=0;
+    final results = await Future.wait([
+      db.collection("CREDIT_SETTLEMENT")
+          .where('TYPE', isEqualTo: "CREDIT")
+          .where('ROUTE_NUMBER', arrayContains: routeNo)
+          .aggregate(sum('CREDIT_AMOUNT'))
+          .get(),
+      db.collection("CREDIT_SETTLEMENT")
+          .where('TYPE', isEqualTo: "SETTLED")
+          .where('ROUTE_NUMBER', arrayContains: routeNo)
+          .aggregate(sum('RECEIVED_AMOUNT'))
+          .get(),
+    ]);
+    final totalCreditQuery = results[0] as AggregateQuerySnapshot;
+    final totalSettledQuery = results[1] as AggregateQuerySnapshot;
+    double totalCreditAmount  = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+    double totalSettleAmount  = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+    totalCreditAmountForStaff=totalCreditAmount-totalSettleAmount;
+    notifyListeners();
+  }
+
 bool isLoadingDailySettlement=false;
   notifyLoader(bool value){
     isLoadingDailySettlement=value;
@@ -2375,6 +2408,15 @@ bool isLoadingDailySettlement=false;
     final snapshot = await db
         .collection('CASHIER_SETTLEMENT')
         .where('STAFF_ID', isEqualTo: staffId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .get();
+    return snapshot.docs.isNotEmpty;
+  }
+  Future<bool> cashSettledOrNotRouteWise(String routeNo,DateTime startDate,DateTime endDate) async {
+    final snapshot = await db
+        .collection('CASHIER_SETTLEMENT')
+        .where('ROUTE_NUMBER', arrayContains: routeNo)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
         .get();
@@ -3361,6 +3403,348 @@ clearSearchTabInHome(String queryId,String userId) async {
     notifyListeners();
   }
 
+
+  Future<void> fetchSeOrRouteAllSalesReport(String routeID, DateTime startDate, DateTime endDate, {bool isSalesmenRequired=false})
+  async {
+    print("fetchSeOrRouteSalesReport called with ROUTE : $routeID, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
+    if (isFetchingSalesReport) {
+      return;
+    }
+    print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
+    try {
+
+      cashierSalesReportAmountList.clear();
+      cashierSalesReportCountList.clear();
+      isFetchingSalesReport = true;
+      depositReturnedAmount=0;
+      totalSalesAmount = 0;
+      totalSalesByCardAmount = 0;
+      totalSalesByCashAmount = 0;
+      totalSalesByCashAmountCount = 0;
+      totalSalesByCorporateCustomers = 0;
+      totalSalesByCorporateCustomersCount = 0;
+      totalPenalty = 0;
+      totalPenaltyCount = 0;
+      totalSaleCreditAmount = 0;
+      totalSaleCreditCount = 0;
+      totalSalesCouponAmount = 0;
+      totalSalesCouponCount = 0;
+      shortageAmount=0;
+      shortageCount=0;
+      excessCount=0;
+      excessAmount=0;
+      totalCreditCustomerAmount = 0;
+      totalCreditCustomerCount = 0;
+      depositReturnedCount = 0;
+
+      print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
+      final results = await Future.wait([
+        // Total Sales Amount
+        db
+            .collection("BILLS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('TOTAL_SALES_AMOUNT'))
+            .get(),
+        // Card Payments Amount
+        db
+            .collection("BILLS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("PAYMENT_TYPE", arrayContains: "CARD")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CARD'))
+            .get(),
+        // Card Payments Count
+        db
+            .collection("BILLS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("CARD", isGreaterThan: 0)
+            .count()
+            .get(),
+
+        // Corporate Customer Amount
+        db.collection("BILLS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('GRAND_TOTAL'))
+            .get(),
+
+        // Corporate Customer Count
+        db.collection("BILLS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
+            .where("GRAND_TOTAL", isNotEqualTo:0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .count()
+            .get(),
+
+        db
+            .collection("BILLS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+        // .where("PAYMENT_TYPE", arrayContains: "CASH")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CASH'))
+            .get(),
+        db
+            .collection("BILLS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("CASH", isGreaterThan: 0)
+            .count()
+            .get(),
+
+
+        // Credit Payments Amount
+        db
+            .collection("BILLS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("PAYMENT_TYPE", arrayContains: "CREDIT")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CREDIT'))
+            .get(),
+        // Credit Payments Count
+        db.collection("BILLS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("CREDIT", isGreaterThan: 0)
+            .count()
+            .get(),
+
+        // lost.....
+        db.collection("SERVICE_AGREEMENTS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('TOTAL_PRICE'))
+            .get(),
+        db.collection("SERVICE_AGREEMENTS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .count()
+            .get(),
+
+        db.collection("SERVICE_AGREEMENTS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('RETURN_AMOUNT'))
+            .get(),
+        /// coupon book sale
+
+        db.collection("BILLS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('COUPON'))
+            .get(),
+        // Credit Payments Count
+        db.collection("BILLS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("COUPON", isGreaterThan: 0)
+            .count()
+            .get(),
+
+        db.collection("BILLS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CREDIT'))
+            .get(),
+
+        db.collection("BILLS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .count()
+            .get(),
+
+
+        db.collection("SERVICE_AGREEMENTS")
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .count()
+            .get(),
+
+
+      ]);
+
+      QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("ROUTE_NUMBER", arrayContains: routeID)
+          .where("TYPE", isEqualTo: "Shortage")
+          .where("APPROVAL_STATUS", whereIn: ["PENDING", "REJECT"])
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+
+      for (var doc in shortageSnapshot.docs) {
+        final data = doc.data();
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+
+        for (var product in otherProducts) {
+          int qty = product["quantity"] ?? 0;
+          double price = (product["PRICE"] ?? 0.0).toDouble();
+          shortageAmount += price * qty;
+          shortageCount += qty;
+        }
+      }
+
+
+      QuerySnapshot<Map<String, dynamic>> excessSnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("ROUTE_NUMBER", arrayContains: routeID)
+          .where("TYPE", isEqualTo: "Excess")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+;
+      print("Total excess documents: ${excessSnapshot.docs.length}");
+      for (var doc in excessSnapshot.docs) {
+        final data = doc.data();
+        print("=== Document ${doc.id} ===");
+        print("Full document: $data");
+
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+
+        for (var product in otherProducts) {
+          int qty = product["quantity"] ?? 0;
+          double price = (product["PRICE"] ?? 0.0).toDouble();
+          excessAmount += price * qty;
+          excessCount += qty;
+        }
+      }
+
+      totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
+      totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
+      totalCountByCard = results[2].count ?? 0;
+      totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
+      totalSalesByCorporateCustomersCount = results[4].count ?? 0;
+      totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
+      totalSalesByCashAmountCount = results[6].count ?? 0;
+      totalSaleCreditAmount = results[7].getSum('CREDIT') ?? 0;
+      totalSaleCreditCount = results[8].count ?? 0;
+      totalPenalty = results[9].getSum('TOTAL_PRICE') ?? 0;
+      totalPenaltyCount = results[10].count ?? 0;
+      depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
+      totalSalesCouponAmount = results[12].getSum('COUPON') ?? 0;
+      totalSalesCouponCount = results[13].count ?? 0;
+      totalCreditCustomerAmount = results[14].getSum('CREDIT') ?? 0;
+      totalCreditCustomerCount = results[15].count ?? 0;
+      depositReturnedCount  = results[16].count ?? 0;
+
+
+
+      // shortageAmount = results[15].getSum('PRICE') ?? 0;
+      // shortageCount  = results[16].count ?? 0;
+      // excessAmount   = results[17].getSum('PRICE') ?? 0;
+      // excessCount    = results[18].count ?? 0;
+
+
+      print("totalcreditCount  $totalSaleCreditCount");
+      print("totalcreditAmount  $totalSaleCreditAmount");
+      print("excessAmount  $excessAmount");
+
+      if (isSalesmenRequired) {
+        print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
+        cashierSalesReportAmountList = [
+          totalSalesAmount, // index 0 totel sale amount
+          // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
+          (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),
+          totalSalesByCashAmount, // index 2
+          totalSalesByCardAmount, // index 3
+          totalSalesByCorporateCustomers,
+          totalSaleCreditAmount,// index 4 (Corporate Customers)
+          totalSalesCouponAmount, // index 5 (Penalty)
+          totalPenalty, // 7
+          shortageAmount,
+          depositReturnedAmount,
+          // excessAmount,
+        ];
+        cashierSalesReportCountList = [
+          0, // index 0
+          0, // index 1
+          totalSalesByCashAmountCount, // index 2
+          totalCountByCard, // index 3
+          totalSalesByCorporateCustomersCount,
+          totalSaleCreditCount,
+          totalSalesCouponCount, // index 5 (Penalty)
+          totalPenaltyCount, // index 5 (Penalty)
+          shortageCount,
+          depositReturnedCount
+          // excessCount,
+        ];
+      } else {
+        cashierSalesReportAmountList = [
+          totalSalesAmount, // index 0
+          (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),  // index 1 total received amount
+          totalSalesByCashAmount, // index 2
+          totalSalesByCardAmount, // index 3
+          totalSalesByCorporateCustomers,
+          totalSaleCreditAmount,// index 4 (Corporate Customers)
+          totalSalesCouponAmount, // index 5 (Penalty)
+          totalPenalty, // 7
+          shortageAmount,
+          depositReturnedAmount
+
+          // excessAmount,
+        ];
+        cashierSalesReportCountList = [
+          0, // index 0
+          0, // index 1
+          totalSalesByCashAmountCount, // index 2
+          totalCountByCard, // index 3
+          totalSalesByCorporateCustomersCount,
+          totalSaleCreditCount,
+          totalSalesCouponCount, // index 5 (Penalty)
+          totalPenaltyCount, // index 5 (Penalty)
+          shortageCount,
+          depositReturnedCount
+          // excessCount,
+        ];
+      }
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error: $e");
+    } finally {
+      isFetchingSalesReport = false;
+    }
+  }
+
+  bool isRouteReportSelected = false;
+
+  void clearRouteBool(){
+    isRouteReportSelected = false;
+    notifyListeners();
+  }
 
 
 }

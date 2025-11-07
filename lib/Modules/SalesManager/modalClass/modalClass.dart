@@ -260,7 +260,7 @@ class CustomerCareTaskClass {
   String? callTypeStatus;
   Uint8List? photo;
 
-  String? addedBy;
+  List<String>? addedBy;
   String? addedById;
   int? bottleCount;
   String? bottleType;
@@ -269,6 +269,8 @@ class CustomerCareTaskClass {
   String? filledFiveGallonBottleId;
   double? latitude;
   double? longitude;
+  String? approvedStatus;
+
 
   CustomerCareTaskClass({
     required this.addedAdminType,
@@ -381,6 +383,8 @@ class CustomerCareTaskClass {
     this.filledFiveGallonBottleId,
     this.latitude,
     this.longitude,
+    this.approvedStatus,
+
   });
   String get formattedDate {
     try {
@@ -604,7 +608,11 @@ class CustomerCareTaskClass {
       callTypeStatus: json['CALL_TYPE_STATUS'] ?? '-',
       photo: imageBytes,
 
-      addedBy: json['ADDED_BY'] ?? '-',
+      addedBy: json['ADDED_BY'] is List
+          ? List<String>.from(json['ADDED_BY'])
+          : json['ADDED_BY'] != null
+          ? [json['ADDED_BY'].toString()]
+          : [],
       addedById: json['ADDED_BY_ID']?.toString() ?? '-',
       bottleCount: json['BOTTLE_COUNT'] is int
           ? json['BOTTLE_COUNT']
@@ -621,6 +629,8 @@ class CustomerCareTaskClass {
           ? double.tryParse(json['LONGITUDE']) ?? 0.0
           : json['LONGITUDE'] ?? 0.0)
           .toDouble(),
+      approvedStatus: json['APPROVED_STATUS'] ?? '-',
+
     );
   }
 
@@ -733,6 +743,8 @@ class CustomerCareTaskClass {
       'COMPLAINT_DETAILS': complaintDetails,
       'COMPLAINT_ID': complaintId,
       'FILLED_FIVE_GALLON_BOTTLE_ID': filledFiveGallonBottleId,
+      'APPROVED_STATUS': approvedStatus,
+
     };
   }
 }
