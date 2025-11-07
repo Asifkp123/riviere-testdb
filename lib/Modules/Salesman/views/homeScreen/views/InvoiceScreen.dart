@@ -243,7 +243,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                   ),
                                                 ),
                                                 Text(
-                                                  "TRN : ${customerData.route}_$billId",
+                                                  "TRN : ${customerData.trnNumber}",
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
@@ -365,7 +365,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                     // Subtract coupon quantity from total water count
                                     waterQuantityForInvoice = salesManPro.dsrSaleCount - salesManPro.numberOfCoupons;
                                   }
-                                  
+
                                   if (waterQuantityForInvoice > 0) {
                                     tableItems.add(
                                       SalesTableItem(
@@ -1790,7 +1790,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                     ),
                                                   ),
                                                   Text(
-                                                    "TRN : ${customerData.route}_$billId",
+                                                    "TRN : ${customerData.trnNumber}",
                                                     style: GoogleFonts.inter(
                                                       fontSize: 9,
                                                       color: Colors.black,

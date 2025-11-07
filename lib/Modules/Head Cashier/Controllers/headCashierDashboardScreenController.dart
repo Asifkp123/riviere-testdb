@@ -3,6 +3,7 @@ import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../model/CorpurateCustomerListModel.dart';
 import '../model/routeModelHeadCashier.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -65,6 +66,7 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   bool? showTotalSalesAmountDetailScreen;
   bool? showTotalReceivedDetailScreen;
   bool? showCorporateCustomer2DetailScreen;
+  bool? showCorporateCustomerInvoiceScreen;
   bool? showPaymentHistoryScreen;
   bool? showHeadCashierInfoScreen;
   bool? showHeadCashierEditPage;
@@ -186,6 +188,12 @@ String customerId="";
     showCorporateCustomer2DetailScreen = true;
     customerId=id;
 
+    notifyListeners();
+  }
+   CustomerDetailsModel? customerData;
+  void showCorporateInvoiceScreen(CustomerDetailsModel customerDatas) {
+    customerData=customerDatas;
+    showCorporateCustomerInvoiceScreen= true;
     notifyListeners();
   }
 
