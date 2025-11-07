@@ -5539,11 +5539,11 @@ class ServiceAgreementsPdfExportInDb {
   }) async {
     final pdfBytes = await generateInvoicePdfBytes(
       context: context,
-      customerData: customerData,
+                    customerData: customerData,
       billId: billId,
       totalAmount: totalAmount,
       summaryData: summaryData,
-      agreementType: agreementType,
+                    agreementType: agreementType,
     );
 
     final randomNumber = Random().nextInt(99);
@@ -5822,7 +5822,7 @@ class ServiceAgreementsPdfExportInDb {
             child: pw.Container(
               width: double.infinity,
               padding: const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
-              color: PdfColors.white,
+                color: PdfColors.white,
               child: pw.Column(
                 children: [
                   _buildHeader(
@@ -5894,37 +5894,37 @@ class ServiceAgreementsPdfExportInDb {
     required pw.Font fontBold,
   }) {
     return pw.Row(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-      children: [
-        pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Text(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(
               showDeliveryNote ? 'Delivery Note' : 'Tax Invoice',
               style: pw.TextStyle(font: fontBold, fontSize: 14, fontWeight: pw.FontWeight.bold),
             ),
             if (!showDeliveryNote) ...[
-              pw.SizedBox(height: 3),
-              pw.Text(
+                          pw.SizedBox(height: 3),
+                          pw.Text(
                 'TRN: 100264623800003',
                 style: pw.TextStyle(fontSize: 10),
               ),
             ],
-          ],
-        ),
-        pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.end,
-          children: [
-            if (logoImage != null) pw.Image(logoImage, width: 80),
-            pw.SizedBox(height: 2),
+                        ],
+                      ),
+                      pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.end,
+                        children: [
+                          if (logoImage != null) pw.Image(logoImage, width: 80),
+                          pw.SizedBox(height: 2),
             pw.Text('Mineral-Water', style: const pw.TextStyle(fontSize: 8)),
             pw.Text('Desalination & Filling Factory', style: const pw.TextStyle(fontSize: 8)),
             pw.Text('Toll Free 800 50005', style: const pw.TextStyle(fontSize: 8)),
             pw.Text('E-mail: info@rivierewater.com', style: const pw.TextStyle(fontSize: 8)),
-          ],
-        ),
-      ],
+                        ],
+                      ),
+                    ],
     );
   }
 
@@ -5937,21 +5937,21 @@ class ServiceAgreementsPdfExportInDb {
     required pw.Font fontBold,
   }) {
     return pw.Row(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.Expanded(
-          flex: 3,
-          child: pw.Container(
-            padding: const pw.EdgeInsets.all(8),
-            decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: PdfColors.grey, width: 1),
-              borderRadius: const pw.BorderRadius.all(pw.Radius.circular(5)),
-            ),
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Expanded(
+                        flex: 3,
+                        child: pw.Container(
+                          padding: const pw.EdgeInsets.all(8),
+                          decoration: pw.BoxDecoration(
+                            border: pw.Border.all(color: PdfColors.grey, width: 1),
+                            borderRadius: const pw.BorderRadius.all(pw.Radius.circular(5)),
+                          ),
+                          child: pw.Column(
+                            crossAxisAlignment: pw.CrossAxisAlignment.start,
+                            children: [
                 pw.Text('Bill to:', style: pw.TextStyle(font: fontBold, fontSize: 9)),
-                pw.SizedBox(height: 5),
+                              pw.SizedBox(height: 5),
                 pw.Text(customerData.customerName, style: pw.TextStyle(font: fontBold, fontSize: 8)),
                 pw.Text('${customerData.region}, Route ${customerData.route}', style: pw.TextStyle(font: font, fontSize: 8)),
                 pw.Text('${customerData.buildingName}, ${customerData.buildingNumber}', style: pw.TextStyle(font: font, fontSize: 8)),
@@ -6038,9 +6038,9 @@ class ServiceAgreementsPdfExportInDb {
               _infoCell(poNumber, font),
               _infoCell(terms, font),
             ],
-          ),
-        ],
-      ),
+                              ),
+                            ],
+                          ),
     );
   }
 
@@ -6051,18 +6051,18 @@ class ServiceAgreementsPdfExportInDb {
     required pw.Font fontBold,
   }) {
     return pw.Table(
-      border: pw.TableBorder.all(color: PdfColors.grey, width: 1),
-      children: [
-        pw.TableRow(
-          decoration: const pw.BoxDecoration(color: PdfColors.grey200),
-          children: [
+                          border: pw.TableBorder.all(color: PdfColors.grey, width: 1),
+                          children: [
+                            pw.TableRow(
+                              decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                              children: [
             _infoCell('Date', fontBold),
             _infoCell(DateFormat('dd-MM-yyyy').format(summaryData.addedDate), font),
-          ],
-        ),
-        pw.TableRow(
-          decoration: const pw.BoxDecoration(color: PdfColors.grey200),
-          children: [
+                              ],
+                            ),
+                            pw.TableRow(
+                              decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                              children: [
             _infoCell('Invoice Number', fontBold),
             _infoCell(billId, font),
           ],
@@ -6073,12 +6073,12 @@ class ServiceAgreementsPdfExportInDb {
 
   static pw.Widget _infoCell(String text, pw.Font font, {bool applyAccent = true}) {
     return pw.Padding(
-      padding: const pw.EdgeInsets.all(5),
-      child: pw.Text(
+                                  padding: const pw.EdgeInsets.all(5),
+                                  child: pw.Text(
         text,
-        style: pw.TextStyle(
+                                    style: pw.TextStyle(
           font: font,
-          fontSize: 8,
+                                      fontSize: 8,
           color: applyAccent ? PdfColors.black : PdfColors.white,
         ),
       ),
@@ -6087,16 +6087,16 @@ class ServiceAgreementsPdfExportInDb {
 
   static pw.Widget _infoHeaderCell(String text, pw.Font font) {
     return pw.Padding(
-      padding: const pw.EdgeInsets.all(5),
-      child: pw.Text(
+                                  padding: const pw.EdgeInsets.all(5),
+                                  child: pw.Text(
         text,
         style: pw.TextStyle(
           font: font,
-          fontSize: 8,
+                                      fontSize: 8,
           fontWeight: pw.FontWeight.bold,
-          color: PdfColors.black,
-        ),
-      ),
+                                      color: PdfColors.black,
+                                    ),
+                                  ),
     );
   }
 
