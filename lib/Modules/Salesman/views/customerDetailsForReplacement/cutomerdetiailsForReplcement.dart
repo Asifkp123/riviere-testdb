@@ -615,22 +615,19 @@ Consumer<SalesManagerHomeScreenProvider>(
                                       List<String>? routeIdList = prefs.getStringList('routeId');
 
                                       String routeId = (routeIdList != null && routeIdList.isNotEmpty) ? routeIdList.first : '';
+                                      sale.updateReplacementStatus(customerData.docId);
+                                      if (customerData.bottleType == "Five Gallon Bottle") {
+                                         value.addReplacementDamageAdd(
+                                          count: customerData.bottleCount!.toInt(),
+                                          ticketId: customerData.docId,
+                                          routeNumber: customerData.routeNumber,
+                                          regionId: customerData.regionId,
+                                          routeId: routeId,
+                                          context: context,
+                                        );
+                                      }
                                       Navigator.of(context).pop();
                                       Navigator.of(context).pop();
-                                      Future.delayed(const Duration(milliseconds: 300), () async {
-                                        sale.updateReplacementStatus(customerData.docId);
-
-                                        if (customerData.bottleType == "Five Gallon Bottle") {
-                                          await value.addReplacementDamageAdd(
-                                            count: customerData.bottleCount!.toInt(),
-                                            ticketId: customerData.docId,
-                                            routeNumber: customerData.routeNumber,
-                                            regionId: customerData.regionId,
-                                            routeId: routeId,
-                                            context: context,
-                                          );
-                                        }
-                                      });
                                     },
                                   );
                                 }
