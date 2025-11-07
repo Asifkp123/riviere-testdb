@@ -2133,9 +2133,6 @@ class SalesDetailsScreen extends StatelessWidget {
                         sizedBoxHT5,
                         Consumer<SalesManProvider>(
                           builder: (context23, saleManPro, child) {
-                            print(customerData.customerTaxCategory);
-                            print("customerData.customerTaxCategory");
-                            
                             // Calculate total deposit amount (NO VAT on deposits)
                             // Only count deposits that are PART OF THIS SALE
                             
@@ -2165,27 +2162,8 @@ class SalesDetailsScreen extends StatelessWidget {
                               finalTotal = taxableAmount + vatAmount + totalDepositAmount;
                             }
 
-                            print("=== SALES DETAILS VAT DEBUG ===");
-                            print("Grand Total: ${saleManPro.salesDetailsGrandTotal}");
-                            print("Total Deposit: $totalDepositAmount");
-                            print("Taxable Amount: $taxableAmount");
-                            print("VAT Amount: $vatAmount");
-                            print("Final Total: $finalTotal");
-                            print("Condition Result: ${(customerData.customerTaxCategory == "EXCLUDING" || (customerData.customerTaxCategory?.isEmpty ?? true)) && taxableAmount > 0}");
-
                             return Column(
                               children: [
-                                // TEST WIDGET - ALWAYS VISIBLE
-                                Container(
-                                  padding: EdgeInsets.all(10),
-                                  color: Colors.red,
-                                  child: Text(
-                                    "TEST: VAT=${vatAmount.toStringAsFixed(2)}, Taxable=${taxableAmount.toStringAsFixed(2)}",
-                                    style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                                SizedBox(height: 10),
-                                
                                 // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
                                 if ((customerData.customerTaxCategory == "EXCLUDING" || (customerData.customerTaxCategory?.isEmpty ?? true)) && taxableAmount > 0) ...[
                                   Row(

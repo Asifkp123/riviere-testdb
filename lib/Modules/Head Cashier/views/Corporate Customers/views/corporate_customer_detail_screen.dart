@@ -15,6 +15,10 @@ import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../Salesman/controllers/salesManProvider.dart';
+import 'invoice_screen.dart';
+
 class CorporateCustomer2DetailScreenForHeadCashier extends StatefulWidget {
     final String customerId;
     final CorporateCustomerModel? customer;
@@ -440,15 +444,89 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
           label: 'Previous Supplier',
           value: customer.currentSupplier,
         ),
-          Consumer<HeadCashierMainProvider>(
-              builder: (context45,v,child) {
-                return _buildFormField(
-                  label: 'P.O Number',
-                  controller: v.poController,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Expanded(
+              flex: 1,
+              child: Consumer<HeadCashierMainProvider>(
+                builder: (context45, v, child) {
+                  return TextFormField(
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: wt400,
+                      color: !v.isPOEditing ? grey9B9B : black1111,
+                    ),
+                    controller: v.poController,
+                    enabled: v.isPOEditing,
+                    decoration: InputDecoration(
+                      labelText: 'P.O Number',
+                      labelStyle: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: wt400,
+                        color: grey9B9B,
+                      ),
+                      filled: true,
+                      fillColor: v.isPOEditing
+                          ? Colors.white
+                          : Colors.grey.shade200, // grey when disabled
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            const SizedBox(width: 10),
+
+            Consumer<HeadCashierMainProvider>(
+              builder: (context34, v, child) {
+                return SizedBox(
+                  width: 50,
+                  height: 50,
+                  child: ElevatedButton(
+                    onPressed: v.copUpdating
+                        ? null
+                        : () async {
+                      if (v.isPOEditing) {
+                        await v.updateCorporateCustomerPONumber(
+                            customer.customerId);
+                        v.togglePOEditing();
+                      } else {
+                        v.togglePOEditing();
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: blue3F9D,
+                      shape: const CircleBorder(),
+                      padding: EdgeInsets.zero,
+                    ),
+                    child: v.copUpdating
+                        ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2.5,
+                      ),
+                    )
+                        : Icon(
+                      v.isPOEditing ? Icons.save : Icons.edit,
+                      color: Colors.white,
+                    ),
+                  ),
                 );
-              }
-          ),
-            ]
+              },
+            ),
+          ],
+        )
+
+
+      ]
           : [],
     );
   }
@@ -762,15 +840,35 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text_Widget(
-          text: 'Payment Method',
-          fontSize: 14,
-          fontweight: wt400,
-          color: grey5454,
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text_Widget(
+                  text: 'Payment Method',
+                  fontSize: 14,
+                  fontweight: wt400,
+                  color: grey5454,
+                ),
+                sizedBoxHT10,
+                _buildPaymentMethodOptions(context),
+                sizedBoxHT10,
+              ],
+            ),
+            Consumer2<SalesManProvider,HeadCashierDashboardScreenProvider>(
+              builder: (context354,salesmanPro,headPro,child) {
+                return PrimaryButton_Widget(text: "Invoice", onPressed: () async {
+                  final customerDetailsModel = await salesmanPro.getCustomerDetails(customer!.customerId);
+                  final billId =
+                  DateTime.now().microsecondsSinceEpoch.toString();
+                  headPro.showCorporateInvoiceScreen(customerDetailsModel!);
+                });
+              }
+            ),
+          ],
         ),
-        sizedBoxHT10,
-        _buildPaymentMethodOptions(context),
-        sizedBoxHT10,
+
         Row(
           children: [
             Consumer<HeadCashierProvider>(
@@ -1268,6 +1366,8 @@ class _CorporateCustomer2DetailScreenForHeadCashierBMState
           label: 'Previous Weekly Consumption',
           value: '5',
         ),
+
+
       ]
           : [],
     );
