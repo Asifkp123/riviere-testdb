@@ -352,18 +352,42 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   }
                                   break;
 
+                                // case "LostAdjustment":
+                                //   final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
+                                //
+                                //   final dataToUse = updatedCustomerData;
+                                //   salesmanPro.clearLostControllers();
+                                //   salesmanPro.setLostAccessoriesList(dataToUse!);
+                                //   salesmanPro.setCancelledFiveGallon(dataToUse);
+                                //   salesmanPro.setCancelAgreementItems(dataToUse);
+                                //   salesmanPro.cancelGrandTotal(dataToUse);
+                                //
+                                //   callNext(LostAdjustment(customerData: dataToUse), context);
+                                //   break;
                                 case "LostAdjustment":
-                                  final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
+                                  if (myTicketModelSm.callTypeStatus == "APPROVED") {
+                                    print("passeddoc............."+myTicketModelSm.docId);
+                                    final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
 
-                                  final dataToUse = updatedCustomerData;
-                                  salesmanPro.clearLostControllers();
-                                  salesmanPro.setLostAccessoriesList(dataToUse!);
-                                  salesmanPro.setCancelledFiveGallon(dataToUse);
-                                  salesmanPro.setCancelAgreementItems(dataToUse);
-                                  salesmanPro.cancelGrandTotal(dataToUse);
+                                    final dataToUse = updatedCustomerData;
+                                    salesmanPro.clearLostControllers();
+                                    salesmanPro.setLostAccessoriesList(dataToUse!);
+                                    salesmanPro.setCancelledFiveGallon(dataToUse);
+                                    salesmanPro.setCancelAgreementItems(dataToUse);
+                                    salesmanPro.cancelGrandTotal(dataToUse);
 
-                                  callNext(LostAdjustment(customerData: dataToUse), context);
+                                    callNext(LostAdjustment(customerData: dataToUse,docId:myTicketModelSm.docId ,), context);
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          "Lost Adjustment will be available only after Sales Manager approval.",
+                                        ),
+                                      ),
+                                    );
+                                  }
                                   break;
+
                                 default:
                                   salesmanPro.otherCallRemarkCt.clear();
                                   showOtherCallCompletedDialog(context,myTicketModelSm.docId);

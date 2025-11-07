@@ -216,11 +216,13 @@ class AgreementServiceForLostAdjustment {
   final SalesManProvider salesmanPro;
   final AuthProviderForSalesMan authPro;
   final SalesExecutiveProvider salesExPro;
+  final String? docId;
 
   AgreementServiceForLostAdjustment(
       this.salesmanPro,
       this.authPro,
       this.salesExPro,
+      this.docId,
       );
 
   Future<void> handleAgreementForLostAdjustment(
@@ -255,13 +257,14 @@ class AgreementServiceForLostAdjustment {
 
     if (authPro.fixedOtpList.contains("9048521267")) {
       callNextReplacement(
-        AgreementOtpVerificationSalesManScreen(
+        AgreementOtpVerificationSalesManLostAd(
           category: category,
           phoneNumber: "9048521267",
           customerDetailsModel: customerData,
           fromWhere: fromWhere,
           phoneOrderId: phoneOrderId,
           fromShiftLocation: fromShiftLocation,
+          docId: docId,
         ),
         context,
       );
