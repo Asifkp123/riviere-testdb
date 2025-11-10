@@ -374,6 +374,199 @@ class LostAdjustment extends StatelessWidget {
                               ),
                             ),
 
+
+                          sizedBoxHT5,
+                          /// new list lost adjustment
+                          Consumer<SalesManProvider>(
+                            builder: (context, salesmanPro, child) {
+
+                              final hasLostItems = salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0) ||
+                                  salesmanPro.lostFacilityFiveGallon > 0 ||
+                                  salesmanPro.lostDepositFiveGallon > 0;
+
+
+                              if (!hasLostItems) {
+                                return const SizedBox.shrink();
+                              }
+
+                              // Facility accessories only........
+                              final inHandProducts = salesmanPro.cancelledAccessoriesList
+                                  .where((item) => item.plans != "Sale")
+                                  .toList();
+
+                              // if (inHandProducts.isEmpty && customerData.fiveGallonBottle.facility == 0) {
+                              //   return const SizedBox.shrink();
+                              // }
+                              return Container(
+                                margin: const EdgeInsets.only(top: 10, bottom: 10),
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(24),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.1),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text_Widget(
+                                      text: "Lost Amount Not Given",
+                                      fontSize: 16,
+                                      fontweight: FontWeight.w600,
+                                    ),
+                                    sizedBoxHT10,
+
+                                    Container(
+                                      margin: const EdgeInsets.symmetric(vertical: 6),
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                      decoration: BoxDecoration(
+                                        color: greyF4F5,
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Expanded(
+                                            child: Text_Widget(
+                                              text: "Five Gallon Bottle",
+                                              fontSize: 14,
+                                              fontweight: wt500,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Row(
+                                            children: [
+                                              // ➖ Decrement
+                                              InkWell(
+                                                onTap: () {
+                                                  salesmanPro.decrementFiveGallon();
+                                                },
+                                                child: const CircleAvatar(
+                                                  radius: 15,
+                                                  backgroundColor: blueF3FF,
+                                                  child: Icon(
+                                                    CupertinoIcons.minus,
+                                                    color: blue3F9D,
+                                                    size: 18,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
+
+                                              // Quantity Text
+                                              Text_Widget(
+                                                text: "${salesmanPro.inHandFiveGallonQty}",
+                                                fontSize: 16,
+                                                fontweight: wt500,
+                                              ),
+                                              const SizedBox(width: 12),
+
+                                              InkWell(
+                                                onTap: () {
+                                                  salesmanPro.incrementFiveGallon();
+                                                },
+                                                child: const CircleAvatar(
+                                                  radius: 15,
+                                                  backgroundColor: blueF3FF,
+                                                  child: Icon(
+                                                    CupertinoIcons.plus,
+                                                    color: blue3F9D,
+                                                    size: 18,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+
+                                    ListView.builder(
+                                      shrinkWrap: true,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      itemCount: inHandProducts.length,
+                                      itemBuilder: (context, index) {
+                                        var item = inHandProducts[index];
+
+                                        return Container(
+                                          margin: const EdgeInsets.symmetric(vertical: 6),
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                          decoration: BoxDecoration(
+                                            color: greyF4F5,
+                                            borderRadius: BorderRadius.circular(16),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Expanded(
+                                                child: Text_Widget(
+                                                  text: item.productName,
+                                                  fontSize: 14,
+                                                  fontweight: wt500,
+                                                  textOverflow: TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 10),
+
+                                              Row(
+                                                children: [
+                                                  InkWell(
+                                                    onTap: () {
+                                                      salesmanPro.decrementInHandProduct(item.productId);
+                                                    },
+                                                    child: const CircleAvatar(
+                                                      radius: 15,
+                                                      backgroundColor: blueF3FF,
+                                                      child: Icon(
+                                                        CupertinoIcons.minus,
+                                                        color: blue3F9D,
+                                                        size: 18,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 12),
+
+                                                  // Quantity Text
+                                                  Text_Widget(
+                                                    text: "${salesmanPro.inHandProductQty[item.productId] ?? 0}",
+                                                    fontSize: 16,
+                                                    fontweight: wt500,
+                                                  ),
+                                                  const SizedBox(width: 12),
+
+                                                  InkWell(
+                                                    onTap: () {
+                                                      salesmanPro.incrementInHandProduct(item.productId);
+                                                    },
+                                                    child: const CircleAvatar(
+                                                      radius: 15,
+                                                      backgroundColor: blueF3FF,
+                                                      child: Icon(
+                                                        CupertinoIcons.plus,
+                                                        color: blue3F9D,
+                                                        size: 18,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+
+
                           sizedBoxHT10,
                           const Align(
                             alignment: Alignment(-0.99, 0),

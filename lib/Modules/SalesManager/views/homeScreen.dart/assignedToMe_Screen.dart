@@ -103,7 +103,8 @@ Widget pending(BuildContext context, String addedById,
     "Equipment Issue",
     "Support Agent",
     "Other",
-    "LostAdjustment"
+    "LostAdjustment",
+    "CancelAgreement"
   ];
 
   var height = MediaQuery.of(context).size.height;
@@ -750,7 +751,9 @@ Widget pending(BuildContext context, String addedById,
                           task.callType =="Service Issue" || task.callType =="Quality" ||
                           task.callType =="Equipment Issue" || task.callType =="Support Agent" ||
                           task.callType == "Other" ||
-                          task.callType == "LostAdjustment" ?
+                          task.callType == "LostAdjustment"||
+                          task.callType == "CancelAgreement"
+                          ?
                       const SizedBox():
                       isThisTaskUpdating ?
                       const CircularProgressIndicator():
@@ -850,6 +853,34 @@ Widget pending(BuildContext context, String addedById,
                             child: Center(
                               child: Text(
                                 "Adjustment",
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                      if (task.callType == "CancelAgreement" && task.approvedStatus != "APPROVED")
+                        InkWell(
+                          onTap: (){
+                            provider.weeklyAverageConsumption(task.customerId);
+                            provider.setInitialCount(task.bottleCount!.toInt());
+                            callNext(CustomerDetailsScreenReplacement(customerData: task,from: "cancel",), context);
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 7),
+                            decoration: BoxDecoration(
+                                color: blue3F9D,
+                                // border: Border.all(color: blue008E,width: 2),
+                                borderRadius: BorderRadius.circular(18)
+                            ),
+                            child: Center(
+                              child: Text(
+                                "Approve Cancellation",
                                 style: GoogleFonts.poppins(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w500,
@@ -958,6 +989,9 @@ IconData _getIconForCallType(String callType) {
 
     case "SHIFT_LOCATION":
       return Icons.swap_horiz;
+
+case "CancelAgreement":
+      return Icons.close;
 
     default:
       return Icons.help_outline;
