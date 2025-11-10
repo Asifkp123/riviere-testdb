@@ -290,119 +290,250 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
       ),
     );
   }
-  // Build invoice table widget
   Widget _buildInvoiceTable(BuildContext context) {
     if (summaryData.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Text("No invoice data available", style: GoogleFonts.inter(fontSize: 12)),
+        child: Text("No invoice data available",
+            style: GoogleFonts.inter(fontSize: 12)),
       );
     }
 
-    // Build table items from summaryData
     List<SalesTableItem> tableItems = [];
-    final List<DataRow> rows = [];
     int serial = 1;
+
     for (var data in summaryData) {
-      bool isFirstRowOfGroup = true;
-      // Add agreement/main line
+      // 1️⃣ Add Water
       tableItems.add(
         SalesTableItem(
-          slNo: isFirstRowOfGroup ? "$serial" :'' ,
+          slNo: "$serial",
           itemName: "Water",
           saleType: data.agreementType,
           price: data.customerPrice,
-          quantity: data.dsrBottles,
+          quantity: data.filledfivegallonbottle,
           amount: data.totalBillAmount,
         ),
       );
 
-      // Add products if any (attempt to convert models to readable details)
-      if (data.products.isNotEmpty) {
-        data.products.forEach((k, v) {
+      if (data.products != null && data.products.isNotEmpty) {
+        data.products.forEach((key, val) {
           try {
-            // If ProductsModel has name/quantity/price, adapt accordingly
-            final name = v['name'] ?? k;
-            final qty = (v['ticketCount'] ?? v['quantity'] ?? 1);
-            final price = (v['price'] ?? 0).toDouble();
+            // Initialize defaults
+            String name = '';
+            double price = 0;
+            int qty = 1;
+
+            // 🔹 Case 1: If Firestore gave plain Map (most likely case)
+            if (val is Map<String, dynamic>) {
+              name = val['NAME']?.toString() ?? val['name']?.toString() ?? '';
+              price = (val['PRICE'] ?? val['price'] ?? 0).toDouble();
+              qty = (val['QUANTITY'] ?? val['quantity'] ?? 1).toInt();
+            }
+
+            // 🔹 Case 2: If it's already a ProductsModel instance
+            else if (val is ProductsModel) {
+              name = val.productName;
+              price = val.price;
+              qty = val.quantity;
+            }
+
+            // 🔹 Case 3: Handle any unexpected type gracefully
+            else {
+              try {
+                final map = val.toMap(); // if your model has toJson()
+                name = map['NAME']?.toString() ?? map['name']?.toString() ?? '';
+                price = (map['PRICE'] ?? map['price'] ?? 0).toDouble();
+                qty = (map['QUANTITY'] ?? map['quantity'] ?? 1).toInt();
+              } catch (_) {
+                name = '';
+                price = 0;
+                qty = 1;
+              }
+            }
+
+            // Compute total
+            final amount = qty * price;
+
+            // Add to table
             tableItems.add(SalesTableItem(
-              slNo: '' ,
-              itemName: name.toString(),
+              slNo: "",
+              itemName: name,
               saleType: 'Product',
               price: price,
-              quantity: qty is int ? qty : int.tryParse(qty.toString()) ?? 1,
-              amount: (price * (qty is int ? qty : int.tryParse(qty.toString()) ?? 1)).toDouble(),
+              quantity: qty,
+              amount: amount,
             ));
-          } catch (_) {}
-        });
-      }
 
-      // Add coupons
-      if (data.couponDataList.isNotEmpty) {
-        data.couponDataList.forEach((key, val) {
-          try {
-            // Try to read coupon model properties safely
-            final name = key;
-            final price = (val.couponPrice ?? val['couponPrice'] ?? 0).toDouble();
-            tableItems.add(SalesTableItem(
-              slNo: '' ,
-
-              itemName: name.toString(),
-              saleType: 'Coupon',
-              price: price,
-              quantity: 1,
-              amount: price,
-            ));
-          } catch (_) {
-            // fallback
-            tableItems.add(SalesTableItem(
-              slNo: '' ,
-
-              itemName: key.toString(),
-              saleType: 'Coupon',
-              price: 0,
-              quantity: 1,
-              amount: 0,
-            ));
+          } catch (e) {
+            debugPrint('Error processing product: $e');
           }
         });
       }
+
+
+      // 2️⃣ Add Products
+      // if (data.products != null && data.products.isNotEmpty) {
+      //   data.products.forEach((key, val) {
+      //     // if your val is a Map
+      //     final name = val is Map ? val['NAME'] ?? '' : val.name ?? '';
+      //     final qty = val is Map ? (val['QUANTITY'] ?? 1) : (val.ticketCount ?? 1);
+      //     final price = val is Map ? (val['PRICE'] ?? 0).toDouble() : (val.price ?? 0).toDouble();
+      //     final amount = qty * price;
+      //
+      //     tableItems.add(SalesTableItem(
+      //       slNo: "$serial",
+      //       itemName: name.toString(),
+      //       saleType: 'Product',
+      //       price: price,
+      //       quantity: qty,
+      //       amount: amount,
+      //     ));
+      //   });
+      // }
+
+      // 3️⃣ Add Coupons
+      if (data.couponDataList != null && data.couponDataList.isNotEmpty) {
+        data.couponDataList.forEach((key, val) {
+          try {
+            String name = '';
+            double price = 0;
+            int qty = 1;
+
+            // 🔹 Case 1: Firestore gave plain Map
+            if (val is Map<String, dynamic>) {
+
+              name = val['NAME']?.toString() ?? key.toString();
+              price = (val['PRICE'] ?? 0).toInt();
+              qty = (val['QUANTITY'] ?? 1).toInt();
+              print(name);
+              print("ddddddddddddddddddd");
+            }
+
+            // 🔹 Case 2: CouponModel instance
+            else {
+              try {
+                name = (val.name ?? key).toString();
+                price = (val.price ?? 0).toDouble();
+                qty = (val.QUANTITY ?? 1).toInt();
+              } catch (_) {
+                name = key.toString();
+                price = 0;
+                qty = 1;
+              }
+              print(name);
+              print("sssssssssssssss");
+            }
+            print(name);
+            print("rrrrrrrrrrrrrr");
+            // 🔹 Compute total
+            double amount = qty * price;
+
+            // 🔹 Add table entry
+            tableItems.add(SalesTableItem(
+              slNo: "",
+              itemName: name,
+              saleType: 'Coupon',
+              price: price,
+              quantity: qty,
+              amount: amount,
+            ));
+          } catch (e) {
+            debugPrint('❌ Error processing coupon: $e');
+          }
+        });
+      }
+
+
       serial++;
     }
 
-    // Table UI with horizontal scroll for small widths
-    return LayoutBuilder(builder: (context, constraints) {
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: constraints.maxWidth),
-          child: DataTable(
-            columnSpacing: 12,
-            horizontalMargin: 6,
-            dataRowMinHeight: 28,
-            headingRowColor: MaterialStateColor.resolveWith((_) => Colors.grey.shade100),
-            columns: [
-              DataColumn(label: Text("Sl No", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-              DataColumn(label: Text("Description", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-              DataColumn(label: Text("Quantity", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-              DataColumn(label: Text("Unit Price", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-              DataColumn(label: Text("Amount", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-            ],
-            rows: List.generate(tableItems.length, (index) {
-              final it = tableItems[index];
-              return DataRow(cells: [
-                DataCell(Text(it.slNo, style: GoogleFonts.inter(fontSize: 11))),
-                DataCell(Text('${it.itemName} (${it.saleType})', style: GoogleFonts.inter(fontSize: 11))),
-                DataCell(Text('${it.quantity}', style: GoogleFonts.inter(fontSize: 11))),
-                DataCell(Text(it.price.toStringAsFixed(2), style: GoogleFonts.inter(fontSize: 11))),
-                DataCell(Text('${it.amount.toStringAsFixed(2)}', style: GoogleFonts.inter(fontSize: 11))),
-              ]);
-            }),
-          ),
+    // ✅ Build one combined table for all rows
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 700),
+        child: DataTable(
+          columnSpacing: 12,
+          horizontalMargin: 6,
+          dataRowMinHeight: 28,
+          headingRowColor:
+          MaterialStateColor.resolveWith((_) => Colors.grey.shade100),
+          columns: [
+            DataColumn(
+                label: Text("Sl No",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("Description",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("Quantity",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("Unit Price",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("Gross Amt.",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("VAT",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("VAT Amt.",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("Net Amount",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+          ],
+          rows: tableItems.map((it) {
+            double qty = it.quantity.toDouble();
+            double rate = it.price;
+            double vatPercentage = 5.0;
+
+            // VAT calculation based on tax category
+            double unitPrice;
+            if (customerData.customerTaxCategory == "INCLUDING") {
+              unitPrice = rate / 1.05; // Extract base
+            } else {
+              unitPrice = rate;
+            }
+
+            double grossAmt = qty * unitPrice;
+            double vatAmt = grossAmt * (vatPercentage / 100);
+            double netAmt = grossAmt + vatAmt;
+
+            return DataRow(cells: [
+              DataCell(Text(it.slNo, style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text('${it.itemName} (${it.saleType})',
+                  style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text('${it.quantity}',
+                  style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text(rate.toStringAsFixed(2),
+                  style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text(grossAmt.toStringAsFixed(2),
+                  style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text('${vatPercentage.toStringAsFixed(1)}%',
+                  style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text(vatAmt.toStringAsFixed(2),
+                  style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text(netAmt.toStringAsFixed(2),
+                  style: GoogleFonts.inter(fontSize: 11))),
+            ]);
+          }).toList(),
         ),
-      );
-    });
+      ),
+    );
   }
+
+
+
 
   // Totals calculations derived from summaryData
   double _calculateSubtotal() {
