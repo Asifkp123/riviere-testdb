@@ -1238,19 +1238,88 @@ class AdminWebProvider with ChangeNotifier {
       // map hits to your existing AdminEnquiryModel constructor
       List<AdminEnquiryModel> tempList = [];
 
+      // for (final element in hits) {
+      //   final map = Map<String, dynamic>.from(element as Map);
+      //   DateTime enquiryDate =
+      //       (map['ENQUIRY_DATE'] != null && map['ENQUIRY_DATE'] is int)
+      //           ? DateTime.fromMillisecondsSinceEpoch(map['ENQUIRY_DATE'])
+      //           : DateTime.now();
+      //
+      //   DateTime followUpDate =
+      //       (map['FOLLOW_UP_DATE'] != null && map['FOLLOW_UP_DATE'] is int)
+      //           ? DateTime.fromMillisecondsSinceEpoch(map['FOLLOW_UP_DATE'])
+      //           : DateTime.now();
+      //
+      //   final int bottleCount = map["REQUIRED_BOTTLES"] ?? 0;
+      //   final dynamic phoneData = map["CUSTOMER_PHONE"];
+      //   final List<String> customerPhone = _parseStringList(phoneData) ?? [];
+      //
+      //   tempList.add(AdminEnquiryModel(
+      //     1,
+      //     map["ENQUIRY_ID"] ?? "",
+      //     map["CUSTOMER_CATEGORY"] ?? "",
+      //     map["BUILDING_NAME"] ?? "",
+      //     map["BUILDING_ID"] ?? "",
+      //     map["CUSTOMER_NAME"] ?? "",
+      //     customerPhone,
+      //     map["CUSTOMER_ID"] ?? "",
+      //     map["ROUTE_NUMBER"] ?? "",
+      //     map["BUILDING_NUMBER"] ?? "",
+      //     map["BUILDING_LOCATION"] ?? "",
+      //     map["DND_STATUS"] ?? "",
+      //     map["RECENTLY_ADDED"] ?? "",
+      //     map["VACATION_STATUS"] ?? "",
+      //     map["ENQUIRY_STATUS"] ?? '',
+      //     map["FOLLOWUP_STATUS"] ?? '',
+      //     map["ROOM_NUMBER"] ?? '',
+      //     map["FLOOR"] ?? '',
+      //     bottleCount,
+      //     bottleCount,
+      //     map["CUSTOMER_PRICE"] ?? 0,
+      //     enquiryDate,
+      //     followUpDate,
+      //     map["WHATSAPP_NUMBER"] ?? "",
+      //     map["DELIVERY_DAY"] ?? "",
+      //     map["EMAIL_ID"] ?? "",
+      //     map["LOCATION"] ?? "",
+      //     map["STREET_NAME"] ?? "",
+      //     map["MAIN_ROAD"] ?? "",
+      //     map["ADDED_BY_NAME"] ?? "",
+      //     map["ADDED_BY_NAME"] ?? "",
+      //     _parseDouble(map["LATITUDE"]),
+      //     _parseDouble(map["LONGITUDE"]),
+      //     map["ADDED_ADMIN_TYPE"] ?? "",
+      //     map["REGION"] ?? "",
+      //     map["LAND_MARK"] ?? "",
+      //     map["ADDED_BY_NAME"] ?? "",
+      //     map["REMARKS"] ?? "",
+      //     map["CUSTOMER_STATUS"] ?? "",
+      //     _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]),
+      //     map['CURRENT_SUPPLIER']??"",
+      //     _parseInt(map["CURRENT_PRICE"]),
+      //   ));
+      // }
       for (final element in hits) {
         final map = Map<String, dynamic>.from(element as Map);
+
         DateTime enquiryDate =
-            (map['ENQUIRY_DATE'] != null && map['ENQUIRY_DATE'] is int)
-                ? DateTime.fromMillisecondsSinceEpoch(map['ENQUIRY_DATE'])
-                : DateTime.now();
+        (map['ENQUIRY_DATE'] != null && map['ENQUIRY_DATE'] is int)
+            ? DateTime.fromMillisecondsSinceEpoch(map['ENQUIRY_DATE'])
+            : DateTime.now();
 
         DateTime followUpDate =
-            (map['FOLLOW_UP_DATE'] != null && map['FOLLOW_UP_DATE'] is int)
-                ? DateTime.fromMillisecondsSinceEpoch(map['FOLLOW_UP_DATE'])
-                : DateTime.now();
+        (map['FOLLOW_UP_DATE'] != null && map['FOLLOW_UP_DATE'] is int)
+            ? DateTime.fromMillisecondsSinceEpoch(map['FOLLOW_UP_DATE'])
+            : DateTime.now();
 
-        final int bottleCount = map["REQUIRED_BOTTLES"] ?? 0;
+        // ✅ Safe integer parsing
+        final int bottleCount = _parseInt(map["REQUIRED_BOTTLES"]);
+        final double customerPrice = _parseDouble(map["CUSTOMER_PRICE"]);
+        final double latitude = _parseDouble(map["LATITUDE"]);
+        final double longitude = _parseDouble(map["LONGITUDE"]);
+        final int currentWeeklyConsumption = _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]);
+        final int currentPrice = _parseInt(map["CURRENT_PRICE"]);
+
         final dynamic phoneData = map["CUSTOMER_PHONE"];
         final List<String> customerPhone = _parseStringList(phoneData) ?? [];
 
@@ -1274,8 +1343,8 @@ class AdminWebProvider with ChangeNotifier {
           map["ROOM_NUMBER"] ?? '',
           map["FLOOR"] ?? '',
           bottleCount,
-          map["REQUIRED_BOTTLES"] ?? 0,
-          map["CUSTOMER_PRICE"] ?? 0,
+          bottleCount,
+          customerPrice,
           enquiryDate,
           followUpDate,
           map["WHATSAPP_NUMBER"] ?? "",
@@ -1286,17 +1355,17 @@ class AdminWebProvider with ChangeNotifier {
           map["MAIN_ROAD"] ?? "",
           map["ADDED_BY_NAME"] ?? "",
           map["ADDED_BY_NAME"] ?? "",
-          _parseDouble(map["LATITUDE"]),
-          _parseDouble(map["LONGITUDE"]),
+          latitude,
+          longitude,
           map["ADDED_ADMIN_TYPE"] ?? "",
           map["REGION"] ?? "",
           map["LAND_MARK"] ?? "",
           map["ADDED_BY_NAME"] ?? "",
           map["REMARKS"] ?? "",
           map["CUSTOMER_STATUS"] ?? "",
-          _parseInt(map["CURRENT_WEEKLY_CONSUMPTION"]),
-          map['CURRENT_SUPPLIER']??"",
-          _parseInt(map["CURRENT_PRICE"]),
+          currentWeeklyConsumption,
+          map['CURRENT_SUPPLIER'] ?? "",
+          currentPrice,
         ));
       }
 
