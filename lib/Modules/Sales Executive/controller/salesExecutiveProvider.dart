@@ -5190,6 +5190,10 @@ int totalCountByCard=0;
   int totalCreditCustomerCount=0;
   double bottleLossAmount=0;
   int bottleLostCount=0;
+
+
+
+
   Future<void> fetchSalesReportForSalesExecutive(String userId,var startDate,var endDate) async {
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
@@ -5214,6 +5218,11 @@ int totalCountByCard=0;
       bottleLossAmount=0;
       bottleLostCount=0;
       // Use Future.wait to run queries in parallel
+      final    billsBaseQuery = db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
       final results = await Future.wait([
         // Get total sales amount
         db.collection("BILLS")
@@ -5319,6 +5328,11 @@ int totalCountByCard=0;
             .count()
             .get(),
 
+
+        billsBaseQuery.aggregate(sum('COUPON_AMOUNT')).get(),
+        billsBaseQuery.where("COUPON_AMOUNT", isGreaterThan: 0).count().get(),
+
+
       ]);
 
       // Process results
@@ -5335,6 +5349,23 @@ int totalCountByCard=0;
       totalCreditCustomerAmount = results[10].getSum('CREDIT') ?? 0;
       bottleLossAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
       bottleLostCount = results[12].count ?? 0;
+
+
+      totalCouponBookSaleAmount = results[13].getSum('COUPON_AMOUNT') ?? 0;
+      totalCouponBookSaleCount = results[14].count ?? 0;
+
+print(totalCouponBookSaleAmount.toString());
+print(totalCouponBookSaleCount.toString());
+print("totalCouponBookSaleCount.toString()");
+
+
+
+
+
+
+
+
+
 
       // totalCouponBookSaleAmount = results[5].getSum('COUPON_AMOUNT') ?? 0;
       // totalCouponBookSaleCount = (results[6].getSum('COUPON_COUNT') ?? 0).toInt();
