@@ -489,8 +489,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                   );
                                 }),
                                 const SizedBox(width: 15),
-                                Consumer<AdminProvider>(
-                                    builder: (context3, adPro, _) {
+                                Consumer2<AdminProvider,AdminWebProvider>(
+                                    builder: (context3, adPro,adWebPro, _) {
                                   return InkWell(
                                     onTap: () {
                                       adminController.refresh();
