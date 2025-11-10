@@ -4224,96 +4224,28 @@ resetFocDate(){
     required String regionName,
     required DateTime startDate,
     required DateTime endDate,
-  })
-  async {
-    double totalSales = 0.0;
+  }) async {
+    double totalSalesAmount = 0.0;
 
     try {
-      // Step 1: Get region prices for Pet Bottles & Accessories
-      final productSnapshot = await db
-          .collection("PRODUCTS")
-          .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles', 'Accessories'])
-          .get();
+      // Fetch aggregated total sales amount directly from BILLS collection
+      final results = await Future.wait([
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('TOTAL_SALES_AMOUNT'))
+            .get(),
+      ]);
 
-      final productPricesMap = <String, double>{};
-
-      for (var doc in productSnapshot.docs) {
-        final id = doc['PRODUCT_ID'];
-        final productPriceMap = doc['PRODUCT_PRICE'] as Map<String, dynamic>?;
-
-        if (productPriceMap != null && productPriceMap.containsKey(regionName)) {
-          final regionPriceData = productPriceMap[regionName] as Map<String, dynamic>?;
-          if (regionPriceData != null) {
-            productPricesMap[id] = (regionPriceData['PRICE'] ?? 0.0).toDouble();
-          }
-        }
-      }
-
-      // Step 2: Get region price for Five Gallon Bottle
-      double fiveGallonPrice = 0.0;
-      final fiveGallonSnapshot = await db
-          .collection("PRODUCTS")
-          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
-          .get();
-
-      if (fiveGallonSnapshot.docs.isNotEmpty) {
-        final doc = fiveGallonSnapshot.docs.first;
-        final priceMap = doc['PRODUCT_PRICE'] as Map<String, dynamic>?;
-        if (priceMap != null && priceMap.containsKey(regionName)) {
-          final priceData = priceMap[regionName] as Map<String, dynamic>?;
-          if (priceData != null) {
-            fiveGallonPrice = (priceData['PRICE'] ?? 0.0).toDouble();
-          }
-        }
-      }
-
-      // Step 3: Get all bills
-      final billSnapshot = await db
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .orderBy("ADDED_BY_DATE", descending: true)
-          .get();
-
-      for (var bill in billSnapshot.docs) {
-        final billData = bill.data();
-
-        final bottleCount = _safeIntConversion(billData["FILLED_FIVE_GALLON_BOTTLE"]);
-        final bottleAmount = bottleCount * fiveGallonPrice;
-        totalSales += bottleAmount;
-
-        // Step 5: Add Pet Bottles & Accessories sales
-        final productData = billData["PRODUCTS"];
-        if (productData is Map<String, dynamic>) {
-          for (var productName in productData.keys) {
-            final productInfo = productData[productName];
-
-            if (productInfo is Map<String, dynamic>) {
-              final quantity = _safeIntConversion(productInfo['QUANTITY']);
-              final plan = productInfo['PLAN'] ?? '';
-              final category = productInfo['CATEGORY'] ?? '';
-              final productId = productInfo['PRODUCT_ID'] ?? '';
-
-              final regionPrice = productPricesMap[productId] ?? 0.0;
-              final isSale = plan == 'Sale' ||
-                  (category == 'Pet Bottles') ||
-                  (category == 'Accessories' && productName == 'Tissue (5pcs)');
-
-              if (quantity > 0 && isSale) {
-                totalSales += quantity * regionPrice;
-              }
-            }
-          }
-        }
-      }
+      totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
     } catch (e) {
       print("Error in fetchTotalProductSalesAmount: $e");
     }
 
-    return totalSales;
+    return totalSalesAmount;
   }
-
 
   double totalProductSales=0;
   finalTotalProductSales( String regionId,
