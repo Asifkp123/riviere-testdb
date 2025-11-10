@@ -329,6 +329,7 @@ String regionId="";
     showPenaltyDetailScreen = false;
     showPaymentHistoryScreen = false;
     showCorporateCustomer2DetailScreen = false;
+   showCorporateCustomerInvoiceScreen = true;
     showCouponBookSaleDetailScreen = false;
     showHeadCashierTotalReceivedScreen = false;
     notifyListeners();

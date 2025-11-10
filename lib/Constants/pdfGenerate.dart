@@ -170,7 +170,7 @@ class InvoicePDFGenerator {
                               style: pw.TextStyle(fontSize: 9, font: font, color: PdfColors.black),
                             ),
                             pw.Text(
-                              'TRN: ${route}_$billid',
+                              'TRN: ${model.trnNumber}',
                               style: pw.TextStyle(fontSize: 9, font: font, color: PdfColors.black),
                             ),
                           ],
