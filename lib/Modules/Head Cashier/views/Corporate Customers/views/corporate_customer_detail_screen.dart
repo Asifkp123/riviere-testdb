@@ -17,6 +17,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
+import '../../../../Salesman/models/salesDetailsModel.dart';
 import 'invoice_screen.dart';
 
 class CorporateCustomer2DetailScreenForHeadCashier extends StatefulWidget {
@@ -860,9 +861,19 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
               builder: (context354,salesmanPro,headPro,child) {
                 return PrimaryButton_Widget(text: "Invoice", onPressed: () async {
                   final customerDetailsModel = await salesmanPro.getCustomerDetails(customer!.customerId);
-                  final billId =
-                  DateTime.now().microsecondsSinceEpoch.toString();
-                  headPro.showCorporateInvoiceScreen(customerDetailsModel!);
+                  DateTime day = DateTime(2025, 11, 7);
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate =
+                  firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                  final completedDetails = await salesmanPro.fetchBillsForCorporateCustomer(
+                      customerId: customer!.customerId, );
+print(SummaryDetailsModel);
+                  const summary = SummaryDetailsModel;
+                  print("${summary}dddddddddddddd");
+print(completedDetails);
+print("ccccccccccccc");
+                  // headPro.showCorporateInvoiceScreen(customerDetailsModel!);
+                  callNext(CorporateCustomerInvoiceScreen(customerData:customerDetailsModel!,billId:   DateTime.now().microsecondsSinceEpoch.toString(), summaryData: completedDetails, ), context);
                 });
               }
             ),

@@ -12697,6 +12697,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   List<VendorModel>vendorModelList = [];
   bool isVendorsListLoader = false;
+  List<String>vendorsNameList = [];
 
   Future<void> fetchVendors() async {
     isVendorsListLoader = true;
@@ -12716,6 +12717,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       vendorModelList = querySnapshot.docs.map((doc) {
         return VendorModel.fromMap(doc.data());
       }).toList();
+
+      vendorsNameList = vendorModelList
+          .map((vendor) => vendor.vendorName ?? '')
+          .where((name) => name.isNotEmpty)
+          .toList();
 
     } catch (e) {
       isVendorsListLoader = false;

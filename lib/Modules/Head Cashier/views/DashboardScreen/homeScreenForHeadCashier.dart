@@ -153,7 +153,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         ],
                       ),
                       const Spacer(),
-                      sidebarProvider.selectedIndex==0|| sidebarProvider.selectedIndex==5&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
+                      sidebarProvider.selectedIndex==0|| sidebarProvider.selectedIndex==5&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true&&sidebarProvider.showCorporateCustomerInvoiceScreen == true?SizedBox():
                       sidebarProvider.selectedIndex!=3? Container(
                           width: 200,
                           decoration: BoxDecoration(
@@ -254,6 +254,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       sidebarProvider.selectedIndex==0|| sidebarProvider.selectedIndex==1|| sidebarProvider.selectedIndex==2||
                           sidebarProvider.selectedIndex==3|| sidebarProvider.selectedIndex==4||sidebarProvider.showPaymentHistoryScreen == true
                           ||sidebarProvider.showCorporateCustomer2DetailScreen == true
+                          ||sidebarProvider.showCorporateCustomerInvoiceScreen == true
                           ||sidebarProvider.showCorporateRequestsScreen == true
                           ?SizedBox():
                       Padding(
@@ -264,7 +265,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           ? SizedBox.shrink()
                           :      sidebarProvider.selectedIndex!=3&&
                           sidebarProvider.showCorporateRequestsScreen != true&&
-                          sidebarProvider.showCorporateCustomer2DetailScreen != true
+                          sidebarProvider.showCorporateCustomer2DetailScreen != true&&
+                          sidebarProvider.showCorporateCustomerInvoiceScreen != true
                           ?
                       InkWell(
                         onTap: () async {
@@ -389,7 +391,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       ):SizedBox(),
                       sidebarProvider.selectedIndex == 0 ||
                           sidebarProvider.selectedIndex == 1||
-                          sidebarProvider.showCorporateRequestsScreen == true ||sidebarProvider.showCorporateCustomer2DetailScreen == true
+                          sidebarProvider.showCorporateRequestsScreen == true ||sidebarProvider.showCorporateCustomer2DetailScreen == true||sidebarProvider.showCorporateCustomerInvoiceScreen == true
                           ? SizedBox()
                           :     sidebarProvider.selectedIndex!=3? Row(
                         children: [
@@ -603,7 +605,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
                                 ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId,customer:sidebarProvider.customer ) :
                             sidebarProvider.showCorporateCustomerInvoiceScreen == true && sidebarProvider.selectedIndex == 5
-                                ? CorporateCustomerInvoiceScreen(customerData: sidebarProvider.customerData!,billId:   DateTime.now().microsecondsSinceEpoch.toString(), )
+                                ? CorporateCustomerInvoiceScreen(customerData: sidebarProvider.customerData!,billId:   DateTime.now().microsecondsSinceEpoch.toString(), summaryData: [],)
                                 : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
                                 ?  TotalSalesAmountForCashier(fromWhere:"HC",)
                                 : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
