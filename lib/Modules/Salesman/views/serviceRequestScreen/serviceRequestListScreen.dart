@@ -368,6 +368,31 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   if (myTicketModelSm.callTypeStatus == "APPROVED") {
                                     print("passeddoc............."+myTicketModelSm.docId);
                                     final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
+                                    final dataToUse = updatedCustomerData;
+                                    salesmanPro.clearLostControllers();
+                                    salesmanPro.fetchLostQuantities(myTicketModelSm.docId,dataToUse!,"APPROVED");
+                                    salesmanPro.setLostAccessoriesList(dataToUse!);
+                                    salesmanPro.setCancelledFiveGallon(dataToUse);
+                                    salesmanPro.setCancelAgreementItems(dataToUse);
+                                    // salesmanPro.cancelGrandTotal(dataToUse);
+
+                                    callNext(LostAdjustment(customerData: dataToUse,docId:myTicketModelSm.docId ,), context);
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          "Lost Adjustment will be available only after Sales Manager approval.",
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                  break;
+
+
+                                case "CancelAgreement":
+                                  if (myTicketModelSm.callTypeStatus == "APPROVED") {
+                                    print("passeddoc............."+myTicketModelSm.docId);
+                                    final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
 
                                     final dataToUse = updatedCustomerData;
                                     salesmanPro.clearLostControllers();
@@ -381,7 +406,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content: Text(
-                                          "Lost Adjustment will be available only after Sales Manager approval.",
+                                          "Cancel will be available only after Sales Manager approval.",
                                         ),
                                       ),
                                     );
@@ -1753,7 +1778,7 @@ class TicketCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  Icons.close,
+                  Icons.question_mark,
                   size: 30,
                   color: Colors.red,
                 ),
@@ -1762,6 +1787,44 @@ class TicketCard extends StatelessWidget {
                 Expanded(
                   child: Text_Widget(
                     text: "Lost Adjustment",
+                    fontSize: font15,
+                    color: Colors.black87,
+                    fontweight: wt500,
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                SizedBox(width: width * .085),
+                // Expanded(
+                //   child: Text_Widget(
+                //     text: ticket.bottleType??'',
+                //     fontSize: font12,
+                //     color: Colors.black87,
+                //     fontweight: wt400,
+                //   ),
+                // ),
+              ],
+            ),
+          ],
+        );
+
+        case "CancelAgreement":
+        return Column(
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.cancel,
+                  size: 30,
+                  color: Colors.red,
+                ),
+
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text_Widget(
+                    text: "Cancel Agreement",
                     fontSize: font15,
                     color: Colors.black87,
                     fontweight: wt500,
