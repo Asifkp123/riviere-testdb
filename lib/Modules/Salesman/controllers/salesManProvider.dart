@@ -3384,7 +3384,7 @@ class SalesManProvider extends ChangeNotifier {
     salesGrandTotal = (customerData.customerPrice * dsrSaleCount) +
         (productTotal + couponAmount + extraAgreementGrandTotal + lostAgreementGrandTotal);
     totalSalesAmount = (customerData.customerPrice * dsrSaleCount) +
-        (productTotal + couponAmount + extraAgreementGrandTotal) - (vatAmount);
+        (productTotal + couponAmount + extraAgreementGrandTotal);
 
     // Store for UI display
     vatValue = vatAmount;
@@ -3694,7 +3694,7 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["CREDIT"] = 0.0;
       salesMap["CARD"] = 0.0;
       salesMap["COUPON"] = 0.0;
-      salesMap["TOTAL_SALES_AMOUNT"] = totalSalesAmount;
+      salesMap["TOTAL_SALES_AMOUNT"] = salesDetailsGrandTotal;
       salesMap["LOST_AMOUNT"] = lostAgreementGrandTotal;
 
       // 🧾 Tax-related fields

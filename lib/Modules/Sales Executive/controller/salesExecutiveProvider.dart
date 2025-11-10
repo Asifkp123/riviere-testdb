@@ -2635,7 +2635,7 @@ if(fromWhere == "NEW"){
       "ADDED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "GRAND_TOTAL": saleGrandTotalAmount,
-      "TOTAL_SALES_AMOUNT": salesTotal,
+      "TOTAL_SALES_AMOUNT": saleGrandTotalAmount,
       "TOTAL_BILL_AMOUNT": saleGrandTotalAmount,
       "TOTAL_PRICE": saleGrandTotalAmount,
       "AGREEMENT_TYPE": "NEW",
@@ -3952,7 +3952,6 @@ setSelectedCurrentSupplier(){
   double vatValue = 0.0;
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
-  double salesTotal = 0.0;
   void calculateOrderTotal(BuildContext context) {
     // Reset totals
     saleGrandTotalAmount = 0;
@@ -4011,7 +4010,6 @@ setSelectedCurrentSupplier(){
     if ((_customerVatType == "EXCLUDING" || _customerVatType.isEmpty || _customerVatType == "") && taxableTotal > 0) {
       vatValue = taxableTotal * 0.05; // 5% VAT on non-deposit items only
       saleGrandTotalAmount = taxableTotal + vatValue + depositTotal;
-      salesTotal=saleGrandTotalAmount-vatValue;
     }
 
     notifyListeners();
