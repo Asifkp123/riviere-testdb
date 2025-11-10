@@ -8703,6 +8703,7 @@ class DriverProvider with ChangeNotifier {
     try {
       String today = DateFormat('EEEE').format(startDate);
       print("🚀 Starting ultra-fast fetch for route: $routeNumber");
+      print("🚀 $today : $startDate");
 
       // 1. PARALLEL FETCH - Get both DRIVER_SALES and BILLS simultaneously
       final Future<QuerySnapshot> driverSalesFuture = db.collection("DRIVER_SALES")

@@ -2233,6 +2233,68 @@ class SalesManProvider extends ChangeNotifier {
       return [];
     }
   }
+  Future<List<SummaryDetailsModel>> fetchBillsForCorporateCustomer({
+    required String customerId,
+
+  }) async {
+    try {
+      print("customerId $customerId");
+      final snapshot = await db
+          .collection("BILLS")
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .where('STATUS', isEqualTo: "COMPLETED")
+          // .where('ADDED_BY_DATE',
+          //     isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          // .where('ADDED_BY_DATE',
+          //     isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          .get();
+
+      if (snapshot.docs.isEmpty) {
+        return [];
+      }
+
+      List<SummaryDetailsModel> bills = [];
+
+      for (var doc in snapshot.docs) {
+        final billData = doc.data();
+        print("kssssssssssssssssss $billData");
+
+        final billId = doc.id;
+        print("tttttttttttttttttttt $billId");
+        // Ensure agreements is a List<String>
+        final agreements = List<String>.from(billData["AGREEMENTS"] ?? []);
+        if (agreements.contains("CANCELLED")) {
+          // if (agreements.contains("CANCELLED") || agreements.contains("LOST")) {
+          // Fetch from SERVICE_AGREEMENTS instead
+          final agreementsSnap = await db
+              .collection("SERVICE_AGREEMENTS")
+              .where('CUSTOMER_ID', isEqualTo: customerId)
+              .where('BILL_ID', isEqualTo: billId)
+              .get();
+
+          if (agreementsSnap.docs.isNotEmpty) {
+            for (var agrDoc in agreementsSnap.docs) {
+              final agreementData = agrDoc.data();
+              final agreementId = agrDoc.id;
+              bills
+                  .add(SummaryDetailsModel.fromMap(agreementData, agreementId));
+            }
+          }
+        } else {
+          print("dkkkkkkkkkkkkk : ${billData['FILLED_FIVE_GALLON_BOTTLE']}");
+          print("kmdvdmvdm ");
+          bills.add(SummaryDetailsModel.fromMap(billData, billId));
+        }
+      }
+
+      bills.sort((b, a) => a.addedDate.compareTo(b.addedDate));
+      notifyListeners();
+      return bills;
+    } catch (e) {
+      print("Error: $e");
+      return [];
+    }
+  }
 
   Future<void> fetchSalesCompletedDetails(
       BuildContext context,

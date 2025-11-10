@@ -81,6 +81,7 @@ class Sidebar extends StatelessWidget {
                   sidebarProvider.setSelectedIndex(2);
                   value.getWarehousePending();
                   value.getWarehouseApproved();
+                  value.fetchVendors();
                 }),
             SidebarItem(
               unselectedicon:
