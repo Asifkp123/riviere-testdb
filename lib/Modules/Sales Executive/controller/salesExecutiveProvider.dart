@@ -2504,7 +2504,10 @@ if(fromWhere == "NEW"){
       "DEPOSIT_PRICE": fiveGallonBottlePrice,
       "FACILITY_PRICE": double.parse(enquiryCustomerWaterPriceCt.text),
     };
-
+    salesMap["TAX_CATEGORY"] = _customerVatType;
+    salesMap["VAT_AMOUNT"] = vatValue;
+    salesMap["DEPOSIT_TOTAL"] = depositTotal;
+    salesMap["TAXABLE_TOTAL"] = taxableTotal;
     // Add pet bottle products
     for (var petBottle in petBottleList.where((product) => product.isSelected).toList()) {
       productsMap[petBottle.productName] = {
@@ -2632,7 +2635,7 @@ if(fromWhere == "NEW"){
       "ADDED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "GRAND_TOTAL": saleGrandTotalAmount,
-      "TOTAL_SALES_AMOUNT": saleGrandTotalAmount,
+      "TOTAL_SALES_AMOUNT": salesTotal,
       "TOTAL_BILL_AMOUNT": saleGrandTotalAmount,
       "TOTAL_PRICE": saleGrandTotalAmount,
       "AGREEMENT_TYPE": "NEW",
@@ -2644,6 +2647,12 @@ if(fromWhere == "NEW"){
       ],
       "STATUS": "COMPLETED",
       "BILL_TYPE": "SALE",
+      "TAX_CATEGORY":customerData.customerTaxCategory ?? "EXCLUDING",
+      "VAT_AMOUNT": vatValue,
+      "DEPOSIT_TOTAL": depositTotal,
+      "TAXABLE_TOTAL":taxableTotal
+
+
     });
     Map<String, dynamic> serviceAgreementMap = Map<String, dynamic>.from(salesMap);
     serviceAgreementMap.remove("STATUS");
@@ -3940,34 +3949,76 @@ setSelectedCurrentSupplier(){
     notifyListeners();
   }
   double saleGrandTotalAmount=0;
+  double vatValue = 0.0;
+  double depositTotal = 0.0;
+  double taxableTotal = 0.0;
+  double salesTotal = 0.0;
   void calculateOrderTotal(BuildContext context) {
+    // Reset totals
+    saleGrandTotalAmount = 0;
+    vatValue = 0.0;
+    depositTotal = 0.0;
+    taxableTotal = 0.0;
+
+    SalesManProvider salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
+
     // 1. Five Gallon Bottle total
-    saleGrandTotalAmount=0;
-    SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
     double fiveGallonTotal = fiveGallonTotalPrize;
 
-    double couponAmount = salesManProvider.couponsDataList.where((e) => e.isSelected)
+    double couponAmount = salesManProvider.couponsDataList
+        .where((e) => e.isSelected)
         .fold(0.0, (total, product) => total + (product.couponPrice));
+
     // 2. PET Bottle items total
     double petBottleTotal = petBottleList
         .where((product) => product.isSelected)
         .map((item) => item.price * item.salesCount)
         .fold(0.0, (total, price) => total + price);
+
     // 3. Accessories total
     double accessoriesTotal = accessoriesList
         .where((product) => product.isSelected && product.plans != 'Facility')
         .map((item) => item.price * item.salesCount)
         .fold(0.0, (total, price) => total + price);
-    // 4. couponsTotal total
+
+    // 4. Coupons total
     double couponsTotal = manualCouponList
         .where((coupon) => coupon.isSelected!)
-        .map((item) =>item.price )
+        .map((item) => item.price)
         .fold(0.0, (total, price) => total + price);
+
     double waterTotal = double.parse(enquiryCustomerWaterPriceCt.text) * (facilityQuantity + depositQuantity);
-    saleGrandTotalAmount= fiveGallonTotal + petBottleTotal + couponAmount+accessoriesTotal+couponsTotal+waterTotal;
+
+    // Calculate subtotal (before VAT)
+    saleGrandTotalAmount = fiveGallonTotal + petBottleTotal + couponAmount + accessoriesTotal + couponsTotal + waterTotal;
+
+    // ===== VAT CALCULATION =====
+    // 1. Calculate deposit amount (NO VAT on deposits)
+    double fiveGallonDepositAmount = depositQuantity * fiveGallonBottlePrice;
+
+    // 2. Accessories with Deposit plan (NO VAT)
+    double accessoriesDepositAmount = accessoriesList
+        .where((item) => item.isSelected && item.plans == "Deposit")
+        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+    // Total deposit amount (excluded from VAT)
+    depositTotal = fiveGallonDepositAmount + accessoriesDepositAmount;
+
+    // Taxable amount = Total - All deposits
+    taxableTotal = saleGrandTotalAmount - depositTotal;
+    // Calculate VAT ONLY on taxable items (excluding deposits)
+    // Only for EXCLUDING customers (or empty tax category = treat as EXCLUDING)
+    if ((_customerVatType == "EXCLUDING" || _customerVatType.isEmpty || _customerVatType == "") && taxableTotal > 0) {
+      vatValue = taxableTotal * 0.05; // 5% VAT on non-deposit items only
+      saleGrandTotalAmount = taxableTotal + vatValue + depositTotal;
+      salesTotal=saleGrandTotalAmount-vatValue;
+    }
+
     notifyListeners();
   }
-/// fetch sales executive routes
+
+
+  /// fetch sales executive routes
   int selectedRouteIndex = -1;
   int selectedHomeRouteIndex = -1;
   String selectedRoute ='';

@@ -3258,31 +3258,77 @@ class SalesManProvider extends ChangeNotifier {
 
   double salesGrandTotal = 0.0;
   double totalSalesAmount = 0.0;
+  double vatValue = 0.0;
+  double depositTotal = 0.0;
+  double taxableTotal = 0.0;
   void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
     salesDetailsGrandTotal = 0;
     salesGrandTotal = 0.0;
     totalSalesAmount = 0.0;
+    vatValue = 0.0;
+    depositTotal = 0.0;
+    taxableTotal = 0.0;
+
+    // 🧮 Step 1: Base amounts
     double productTotal = petBottlesWithTissueList
         .where((e) => e.isSelected)
-        .fold(0.0,
-            (total, product) => total + (product.price * product.salesCount));
+        .fold(0.0, (total, product) => total + (product.price * product.salesCount));
+
     double couponAmount = couponsDataList
         .where((e) => e.isSelected)
         .fold(0.0, (total, product) => total + (product.couponPrice));
-    salesDetailsGrandTotal = (customerData.customerPrice * dsrSaleCount) +
-        // (productTotal +couponAmount+ extraAgreementGrandTotal+lostAgreementGrandTotal)-(returnAgreementGrandTotal+cancelAgreementGrandTotal);
-        (productTotal +
-            couponAmount +
-            extraAgreementGrandTotal +
-            lostAgreementGrandTotal) -
+
+    // 🧾 Step 2: Base total (before VAT, including deposits)
+    double baseTotal = (customerData.customerPrice * dsrSaleCount) +
+        (productTotal + couponAmount + extraAgreementGrandTotal + lostAgreementGrandTotal) -
         (returnAgreementGrandTotal);
+
+    // 💰 Step 3: Calculate ONLY deposit amounts (NOT regular sales)
+    // ⚠️ CRITICAL: Only count items that are SPECIFICALLY marked as deposits
+    // Do NOT include extraFiveGallonTotalPrice if it includes regular sales
+
+    // Option A: If extraFiveGallonTotalPrice is ONLY for deposit bottles (not sales)
+    double extraAgreementDepositAmount = extraFiveGallonTotalPrice;
+
+    // Option B: If you need to calculate it manually from deposit-only items
+    // double extraAgreementDepositAmount = getSelectedExtraAgreementItems()
+    //     .where((item) => item.plans == "Deposit" && item.itemType == "Five Gallon")
+    //     .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+    double extraAgreementItemsDeposit = getSelectedExtraAgreementItems()
+        .where((item) => item.plans == "Deposit")
+        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+    double totalDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit;
+
+    // 💸 Step 4: Taxable amount = Total - ONLY deposits (not regular sales)
+    double taxableAmount = baseTotal - totalDepositAmount;
+    if (taxableAmount < 0) taxableAmount = 0;
+
+    // ⚖️ Step 5: VAT logic
+    double vatAmount = 0.0;
+    double finalTotal = baseTotal; // Default (no VAT)
+
+    if ((customerData.customerTaxCategory == "EXCLUDING" ||
+        (customerData.customerTaxCategory?.isEmpty ?? true)) &&
+        taxableAmount > 0) {
+      // Apply 5% VAT only on non-deposit items
+      vatAmount = taxableAmount * 0.05;
+      finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+    }
+
+    // 🧾 Step 6: Assign calculated values
+    salesDetailsGrandTotal = finalTotal;
     salesGrandTotal = (customerData.customerPrice * dsrSaleCount) +
-        (productTotal +
-            couponAmount +
-            extraAgreementGrandTotal +
-            lostAgreementGrandTotal);
+        (productTotal + couponAmount + extraAgreementGrandTotal + lostAgreementGrandTotal);
     totalSalesAmount = (customerData.customerPrice * dsrSaleCount) +
-        (productTotal + couponAmount + extraAgreementGrandTotal);
+        (productTotal + couponAmount + extraAgreementGrandTotal) - (vatAmount);
+
+    // Store for UI display
+    vatValue = vatAmount;
+    depositTotal = totalDepositAmount;
+    taxableTotal = taxableAmount;
+
     notifyListeners();
   }
 
@@ -3512,6 +3558,8 @@ class SalesManProvider extends ChangeNotifier {
     return dsrBottlesTotal + agreementTotal;
   }
 
+
+
   Map<String, dynamic> productsMapToBills = {};
   Future<void> addDailySales(CustomerDetailsModel customerData, String key,
       String fromWhere, String phoneOrderId, String fromShiftLocation)
@@ -3586,6 +3634,13 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["COUPON"] = 0.0;
       salesMap["TOTAL_SALES_AMOUNT"] = totalSalesAmount;
       salesMap["LOST_AMOUNT"] = lostAgreementGrandTotal;
+
+      // 🧾 Tax-related fields
+      salesMap["TAX_CATEGORY"] = customerData.customerTaxCategory ?? "EXCLUDING";
+      salesMap["VAT_AMOUNT"] = vatValue;
+      salesMap["DEPOSIT_TOTAL"] = depositTotal;
+      salesMap["TAXABLE_TOTAL"] = taxableTotal;
+
       int totalReturnBottles =
           fiveGallonReturnDeposit + fiveGallonReturnFacility;
       int totalLostBottles = fiveGallonLostDeposit + fiveGallonLostFacility;
