@@ -366,7 +366,11 @@ class BottleTrackerTable extends StatelessWidget {
                           dbprovider.isLoadingDailyClosingRoute
                               ? 'Loading...'
                               : dbprovider.lostAgreementCount.toString()),
-
+                      _buildDataRow(
+                          'Deposit Return',
+                          dbprovider.isLoadingDailyClosingRoute
+                              ? 'Loading...'
+                              : dbprovider.totalDepositCount.toString()),
                       _buildDataRow(
                           'Short',
                           dbprovider.isLoadingDailyClosingRoute
