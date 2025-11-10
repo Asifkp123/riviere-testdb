@@ -1800,24 +1800,102 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                           thickness: 1,
                         ),
                         sizedBoxHT3,
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: 'Total ',
-                              fontSize: font14,
-                              fontweight: wt600,
-                            ),
-                            Consumer<SalesExecutiveProvider>(
-                                builder: (context56, provider, child) {
-                                  return Text_Widget(
-                                    text: '${provider.saleGrandTotalAmount.toStringAsFixed(2)} AED',
-                                    fontSize: font14,
-                                    fontweight: wt600,
-                                  );
-                                }
-                            ),
-                          ],
+                        Consumer<SalesExecutiveProvider>(
+                          builder: (context56, provider, child) {
+                            final double fiveGallonDepositAmount =
+                                provider.depositQuantity * provider.fiveGallonBottlePrice;
+                            final double accessoriesDepositAmount = provider.accessoriesList
+                                .where((product) => product.isSelected && product.plans == 'Deposit')
+                                .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+                            final double totalDepositAmount =
+                                fiveGallonDepositAmount + accessoriesDepositAmount;
+
+                            final double baseTotal = provider.saleGrandTotalAmount;
+                            final double taxableAmount = baseTotal - totalDepositAmount;
+
+                            double vatAmount = 0.0;
+                            double finalTotal = baseTotal;
+
+                            final bool isExcludingTax = customerData.customerTaxCategory == "EXCLUDING" ||
+                                (customerData.customerTaxCategory?.isEmpty ?? true);
+
+                            if (isExcludingTax && taxableAmount > 0) {
+                              vatAmount = taxableAmount * 0.05;
+                              finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+                            }
+
+                            return Column(
+                              children: [
+                                if (isExcludingTax && taxableAmount > 0) ...[
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Subtotal',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                      Text_Widget(
+                                        text: '${taxableAmount.toStringAsFixed(2)} AED',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT5,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'VAT (5%)',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                      Text_Widget(
+                                        text: '${vatAmount.toStringAsFixed(2)} AED',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                    ],
+                                  ),
+                                  if (totalDepositAmount > 0) ...[
+                                    sizedBoxHT5,
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: 'Deposit (No VAT)',
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
+                                        Text_Widget(
+                                          text: '${totalDepositAmount.toStringAsFixed(2)} AED',
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                  sizedBoxHT5,
+                                ],
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Total ',
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                    Text_Widget(
+                                      text: '${finalTotal.toStringAsFixed(2)} AED',
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),
