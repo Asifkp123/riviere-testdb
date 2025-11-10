@@ -1719,7 +1719,8 @@ class CashierHomeScreen extends StatelessWidget {
                           ),
                           Consumer<CashierProvider>(
                             builder: (context32,cashierPro,child) {
-                              return !cashierPro.isCashSettled?
+                              return
+                                // !cashierPro.isCashSettled?
                                 Expanded(
                                 child: Column(
                                   children: [
@@ -1846,7 +1847,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                                     textAlign: TextAlign.center,
                                                                       onChanged: (text){
 
-                                                                        double receivableAmount = cashierPro.totalSalesByCashAmount +
+                                                                        double receivableAmount = cashierPro.totalSalesByCashAmount +cashierPro.totalCreditAmountForStaff.abs()+
                                                                             (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
 
 
@@ -1854,11 +1855,13 @@ class CashierHomeScreen extends StatelessWidget {
                                                                           if (text.isNotEmpty && double.tryParse(text) != null && double.parse(text) > receivableAmount) {
                                                                             ScaffoldMessenger.of(context58).showSnackBar(
                                                                               SnackBar(
-                                                                                content: Text(
-                                                                                  "Cannot pay more than the amount due",
-                                                                                  style: GoogleFonts.poppins(
-                                                                                    fontSize: 14,
-                                                                                    fontWeight: FontWeight.w500,
+                                                                                content: Center(
+                                                                                  child: Text(
+                                                                                    "Cannot pay more than the amount due",
+                                                                                    style: GoogleFonts.poppins(
+                                                                                      fontSize: 14,
+                                                                                      fontWeight: FontWeight.w500,
+                                                                                    ),
                                                                                   ),
                                                                                 ),
                                                                                 backgroundColor: Colors.red,
@@ -2058,7 +2061,8 @@ class CashierHomeScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                              ):const Expanded(child: SizedBox.shrink());
+                              );
+                                    // :const Expanded(child: SizedBox.shrink());
                             }
                           ),
                           Consumer<CashierProvider>(
@@ -2183,20 +2187,56 @@ class CashierHomeScreen extends StatelessWidget {
                 const SizedBox(height: 24),
 
                 // Amount Display Cards
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[50],
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey[200]!),
-                  ),
-                  child: Column(
-                    children: [
-                      _buildAmountDisplay("Receiving Amount", "$receivingAmount AED"),
-                      const SizedBox(height: 16),
-                      _buildAmountDisplay("Pending Amount", "$pendingAmount AED"),
-                    ],
-                  ),
+                Consumer<CashierProvider>(
+                    builder: (context25, cashierPro, child) {
+                    return Visibility( /// For Normal Payment
+                      visible:cashierPro.checkIsCreditSettlement()>=0,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[50],
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.grey[200]!),
+                        ),
+                        child: Column(
+                          children: [
+                            _buildAmountDisplay("Receiving Amount", "$receivingAmount AED"),
+                            const SizedBox(height: 16),
+                            _buildAmountDisplay("Pending Amount", "$pendingAmount AED"),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+                ),
+                Consumer<CashierProvider>(
+                    builder: (context25, cashierPro, child) {
+                    return Visibility( /// For Credit Settlement Payment
+                      visible:cashierPro.checkIsCreditSettlement()<0,
+                      child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                            decoration: BoxDecoration(
+                              color: Colors.grey[50],
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.grey[200]!),
+                            ),
+                            child: Column(
+                              children: [
+                                _buildAmountDisplay("Receivable Amount", "${ "${(cashierPro.totalSalesByCashAmount + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()} AED"}"),
+                                const SizedBox(height: 10),
+                                _buildAmountDisplay("Receiving Amount", "${cashierPro.receiveAmountCt.text} AED"),
+                                const SizedBox(height: 10),
+                                _buildAmountDisplay(
+                                  "Credit Settlement Amount",
+                                  "${cashierPro.checkIsCreditSettlement().abs().toStringAsFixed(2)} AED",
+                                ),
+
+                              ],
+                            ),
+                          ),
+
+                    );
+                  }
                 ),
                 const SizedBox(height: 24),
 

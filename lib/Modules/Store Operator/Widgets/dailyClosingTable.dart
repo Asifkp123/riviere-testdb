@@ -564,6 +564,12 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
                               : dbprovider.lostAgreementCount.toString()),
 
                       _buildDataRow(
+                          'Deposit Return',
+                          dbprovider.isLoadingDailyClosingRoute
+                              ? 'Loading...'
+                              : dbprovider.totalDepositCount.toString()),
+
+                      _buildDataRow(
                           'Short',
                           dbprovider.isLoadingDailyClosingRoute
                               ? 'Loading...'

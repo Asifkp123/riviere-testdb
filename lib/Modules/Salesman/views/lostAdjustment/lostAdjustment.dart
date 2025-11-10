@@ -23,7 +23,8 @@ import '../../services/agreement_service.dart';
 
 class LostAdjustment extends StatelessWidget {
   final CustomerDetailsModel customerData;
-  const LostAdjustment({super.key,required this.customerData});
+  final String? docId;
+  const LostAdjustment({super.key,required this.customerData,this.docId});
 
   @override
   Widget build(BuildContext context) {
@@ -990,11 +991,11 @@ class LostAdjustment extends StatelessWidget {
                                         onPressed: salesmanPro.isOtpLoading
                                             ? null :()=>runOnce(() async
                                         {
-
+                                           print("doc id 2"+docId!??"");
                                           final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                                           final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
                                           final authPro = Provider.of<AuthProviderForSalesMan>(context, listen: false);
-                                          final service = AgreementServiceForLostAdjustment(salesmanPro, authPro, salesExPro);
+                                          final service = AgreementServiceForLostAdjustment(salesmanPro, authPro, salesExPro,docId);
                                           await service.handleAgreementForLostAdjustment(
                                             context,
                                             category: provider.serviceAgreementCategory,

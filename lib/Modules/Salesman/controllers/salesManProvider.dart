@@ -656,7 +656,8 @@ class SalesManProvider extends ChangeNotifier {
     String routeNumber,
     String regionId,
     String section,
-  ) async {
+  )
+  async {
     isBuildingLoad = true;
     clearHomeCts();
 
@@ -828,7 +829,8 @@ class SalesManProvider extends ChangeNotifier {
       String routeId,
       String routeNumber,
       String regionId,
-      String section) async {
+      String section)
+  async {
     isBuildingLoad = true;
     filterSalesBuildingsData = null;
     salesBuildingsData = null;
@@ -3574,7 +3576,8 @@ class SalesManProvider extends ChangeNotifier {
 
   Map<String, dynamic> productsMapToBills = {};
   Future<void> addDailySales(CustomerDetailsModel customerData, String key,
-      String fromWhere, String phoneOrderId, String fromShiftLocation) async {
+      String fromWhere, String phoneOrderId, String fromShiftLocation)
+  async {
     try {
       productsMapToBills = {};
       final userData = await getUserData();
@@ -4491,7 +4494,8 @@ class SalesManProvider extends ChangeNotifier {
   Future<void> updateCustomerProducts(
     CustomerDetailsModel customerData,
     String key,
-  ) async {
+  )
+  async {
     try {
       // Use Firestore transaction for atomicity
       await db.runTransaction((transaction) async {
@@ -8696,7 +8700,7 @@ class SalesManProvider extends ChangeNotifier {
 
     QuerySnapshot<Map<String, dynamic>> replacementSnapshot = await db
         .collection("CUSTOMER_CARE_LOGS")
-        .where("CALL_TYPE", isEqualTo: "Replacement")
+        .where("CALL_TYPE", whereIn:["Replacement","LostAdjustment"] )
         .where("REGION_ID", isEqualTo: regionId)
         .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
         .where("CALLED_STATUS", isEqualTo: "Completed")
@@ -10328,11 +10332,15 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
       String callType = "LostAdjustment";
-      if (customerDataSalesMan.customerStatus == "Cancel" ||
-          salesmanPro.serviceAgreementCategory == "Cancel") {
+
+      bool hasLostItems =
+          inHandProductQty.values.any((q) => q > 0) || inHandFiveGallonQty > 0;
+
+      if (!hasLostItems &&
+          (customerDataSalesMan.customerStatus == "Cancel" ||
+              salesmanPro.serviceAgreementCategory == "Cancel")) {
         callType = "CancelAgreement";
       }
-
       final logData = {
         "CALLED_STATUS":"Pending",
         "FROM":"LOST_ADJUSTMENT",
@@ -10381,7 +10389,12 @@ class SalesManProvider extends ChangeNotifier {
 
       print(" CUSTOMER_CARE_LOGS added successfully with ID: $docId");
       clearInHandControllers();
-
+      removeCustomerFromFilter(customerDataSalesMan.customerId);
+      print("Updating customer document for ID: ${customerDataSalesMan.customerId}");
+      // await db.collection("CUSTOMERS").doc(customerDataSalesMan.customerId).update({
+      //   'LAST_SERVICE_DATE': DateTime.now(),
+      //   'LAST_UPDATED': FieldValue.serverTimestamp(),
+      // });
     } catch (e) {
       print(" Error adding CUSTOMER_CARE_LOGS: $e");
     }
@@ -10393,9 +10406,33 @@ class SalesManProvider extends ChangeNotifier {
   }
 
 
-  /// fetch customer for lostAdjustment............
+  /// update status lostAdjustment............
 
+  Future<void> updateLostAdjustmentStatus(String docId,) async {
+    try {
+      print("docid............."+docId);
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('userId');
 
+      final complaintsDoc = await db.collection('CUSTOMER_COMPLAINTS').doc(docId).get();
+      if (complaintsDoc.exists) {
+        await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
+          'CALLED_STATUS': "Completed",
+        }, SetOptions(merge: true));
+      }
+
+      final careLogsDoc = await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
+      if (careLogsDoc.exists) {
+        await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
+          'CALLED_STATUS': "Completed",
+        }, SetOptions(merge: true));
+      }
+      ticketPendingTasks.removeWhere((item) => item.docId == docId);
+      notifyListeners();
+    } catch (e) {
+      print('Error updating bottle count: $e');
+    }
+  }
 
 
 

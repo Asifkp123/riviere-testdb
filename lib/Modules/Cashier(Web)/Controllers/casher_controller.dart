@@ -1617,6 +1617,105 @@ String searchFieldName(String fieldName){
     }
   }
 
+
+  Future<void> addSettilmentDetails(String Route,String staffName,String staffJobRole,String staffID) async {
+    try {
+      print('route........'+Route);
+      final prefs = await SharedPreferences.getInstance();
+      print('Selected Salesman ID: $staffID');
+
+      Map<String, dynamic>? selectedSalesman;
+
+      if (salesmanList.isNotEmpty) {
+        try {
+          selectedSalesman = salesmanList.firstWhere(
+                (element) => element['id'] == staffID,
+            orElse: () => <String, dynamic>{},
+          );
+        } catch (e) {
+          print('Error finding salesman: $e');
+          selectedSalesman = <String, dynamic>{};
+        }
+      }
+
+      // If no salesman found or salesmanList is empty, try to get details from other sources
+      String salesmanName = "";
+      String salesmanRoute = "";
+
+      if (selectedSalesman != null && selectedSalesman.isNotEmpty) {
+        salesmanName = selectedSalesman['name'] ?? '';
+
+        if (selectedSalesman.containsKey('route') && selectedSalesman['route'] is List) {
+          salesmanRoute = (selectedSalesman['route'] as List<dynamic>).join(', ');
+        }
+      } else {
+
+        try {
+          final salesmanDoc = await db.collection('STAFF').doc(staffID).get();
+          if (salesmanDoc.exists) {
+            final data = salesmanDoc.data() as Map<String, dynamic>;
+            salesmanName = data['name'] ?? '';
+
+            if (data.containsKey('route') && data['route'] is List) {
+              salesmanRoute = (data['route'] as List<dynamic>).join(', ');
+            }
+          }
+        } catch (e) {
+          print('Error fetching salesman details: $e');
+        }
+      }
+      final double receivedAmount  = checkIsCreditSettlement().abs();
+      final double pendingAmount = totalCreditAmountForStaff.abs() -receivedAmount;
+
+      final settlement = CreditSettlementModel(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        salesmanId: staffID,
+        settlementDate: DateTime.now(),
+        totalCredit: totalCreditAmountForStaff.abs(),
+        receivedAmount: receivedAmount,
+        pendingAmount: pendingAmount,
+        addedByDate: DateTime.now(),
+        addedByName: prefs.getString('userName') ?? '',
+        employeeId: prefs.getString('employeeId') ?? '',
+        cashierId: prefs.getString('userId') ?? '',
+        cashierPhone: prefs.getString('phoneNumber') ?? '',
+        region: prefs.getString('region') ?? '',
+        regionId: prefs.getString('regionId') ?? '',
+        salesmanName: staffName,
+        salesmanRoute: Route,
+      );
+
+      // await db
+      //     .collection('CREDIT_SETTLEMENT')
+      //     .doc(settlement.id)
+      //     .set(settlement.toJson());
+
+      await db
+          .collection('CREDIT_SETTLEMENT')
+          .doc(settlement.id)
+          .set({
+        ...settlement.toJson(),
+        "ROUTE_NUMBER": FieldValue.arrayUnion([Route]),
+        "STAFF_JOB_ROLE": staffJobRole,
+      });
+
+      await updateCreditSettlementStatus(
+        prefs.getString('regionId') ?? '',
+        selectedSalesmanId,
+      );
+
+      recivedAmountController.clear();
+      selectedSalesmanId = '';
+      selectedStaffJobRole = '';
+      selectedSalesmanCredit = 0.0;
+
+      notifyListeners();
+    } catch (e) {
+      print('Error adding credit settlement: $e');
+    }
+  }
+
+
   List<CreditSettlementModel> creditSettlements = [];
 
   TextEditingController creditSearchController = TextEditingController();
@@ -1739,9 +1838,10 @@ String searchFieldName(String fieldName){
 
       creditSettlements = snapshot.docs.map((doc) {
         final data = doc.data() as Map<String, dynamic>;
+        print(data['STAFF_ID'].toString()+' FLKMRKFRMJKF '+staffId);
         return CreditSettlementModel(
           id: doc.id,
-          salesmanId: data['STAFF_ID'] ?? '',
+          salesmanId: data['STAFF_ID'] ?? staffId,
           settlementDate: data['SETTLEMENT_DATE'] != null
               ? (data['SETTLEMENT_DATE'] as Timestamp).toDate()
               : DateTime.now(),
@@ -2121,15 +2221,32 @@ String searchFieldName(String fieldName){
   void calculateDailySettlementPendingAmount(String enterAmount) {
     final parsedAmount = double.tryParse(enterAmount.trim());
 
-    double receivableAmount = (totalSalesByCashAmount + shortageAmount) - depositReturnedAmount.abs();
+    final double receivableAmount =
+        (totalSalesByCashAmount + shortageAmount) - depositReturnedAmount.abs();
 
-    if (parsedAmount == null || parsedAmount > receivableAmount) {
+    // if (parsedAmount == null || parsedAmount > receivableAmount) {
+    if (parsedAmount == null) {
       salesPendingAmount = receivableAmount;
     } else {
-      salesPendingAmount = receivableAmount - parsedAmount;
+      final double difference = receivableAmount - parsedAmount;
+      salesPendingAmount = difference >= 0 ? difference : 0;
     }
 
     notifyListeners();
+  }
+
+  double checkIsCreditSettlement() {
+    // Safely parse the received amount text
+    final double receivedAmount = double.tryParse(receiveAmountCt.text.trim()) ?? 0.0;
+
+    // Compute total receivable (cash sales + shortage - returned deposit)
+    final double receivableAmount =
+        (totalSalesByCashAmount + shortageAmount) - depositReturnedAmount.abs();
+
+    // Calculate the difference
+    final double difference = receivableAmount - receivedAmount;
+
+    return difference;
   }
 
   double totalCreditAmountForStaff=0;
@@ -2153,6 +2270,7 @@ fetchCreditAmount(String staffId) async {
   double totalCreditAmount  = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
   double totalSettleAmount  = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
   totalCreditAmountForStaff=totalCreditAmount-totalSettleAmount;
+  print(totalCreditAmountForStaff.toString()+' FIJRNFJRRNF ');
   notifyListeners();
 }
 
@@ -2260,8 +2378,26 @@ bool isLoadingDailySettlement=false;
         'STATUS': 'Closed',
         'CREDIT_CUSTOMER_COUNT': totalCreditCustomerCount,
         'CREDIT_CUSTOMER_AMOUNT': totalCreditCustomerAmount,
+        'CREDIT_SETTLEMENT_WITH_PAYMENT_STATUS':'NO'
       };
-      await db.collection('CASHIER_SETTLEMENT').doc(millisEpoch).set(baseData);
+
+      /// If Excess Amount Paid > Receivable Amount , Excess Amount will decrease from credit
+      final double creditSettlementDiff = checkIsCreditSettlement(); // this returns (receivable - paid)
+      if (creditSettlementDiff < 0) {
+        baseData['PAYABLE_AMOUNT'] = receivableAmount;
+        baseData['PAID_AMOUNT'] = receivedAmount;
+        baseData['CREDIT_SETTLEMENT_AMOUNT'] = checkIsCreditSettlement().abs();
+        baseData['CREDIT_SETTLEMENT_WITH_PAYMENT_STATUS'] = 'YES';
+
+        await addSettilmentDetails(
+          (item.routeNumber.isNotEmpty ? item.routeNumber[0] : ""),
+          searchStaffName,
+          searchStaffType,searchStaffId
+        );
+      }
+
+
+        await db.collection('CASHIER_SETTLEMENT').doc(millisEpoch).set(baseData);
 
       if (salesPendingAmount > 0) {
         final creditData = {
@@ -2278,6 +2414,7 @@ bool isLoadingDailySettlement=false;
         cashierName: cashierName,
         settlementDate: now,
       );
+
 
       notifyLoader(false);
       finish(context);

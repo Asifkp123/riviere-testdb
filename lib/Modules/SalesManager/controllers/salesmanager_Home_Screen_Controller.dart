@@ -2991,6 +2991,7 @@ rejectDiscountPrice(String discountPrice,String itemId,) async {
           'BOTTLE_COUNT': newBottleCount,
           'APPROVED_BY_ID': userId,
           'APPROVED_STATUS': "APPROVED",
+          'CALL_TYPE_STATUS': "APPROVED",
         }, SetOptions(merge: true));
       }
 
@@ -3000,6 +3001,7 @@ rejectDiscountPrice(String discountPrice,String itemId,) async {
           'BOTTLE_COUNT': newBottleCount,
           'APPROVED_BY_ID': userId,
           'APPROVED_STATUS': "APPROVED",
+          'CALL_TYPE_STATUS': "APPROVED",
         }, SetOptions(merge: true));
       }
 
@@ -3009,26 +3011,43 @@ rejectDiscountPrice(String discountPrice,String itemId,) async {
       print('Error updating bottle count: $e');
     }
   }
+  // Future<void> addRejectRemark(String docId, String remark) async {
+  //   try {
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? userId = prefs.getString('userId');
+  //     await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
+  //       'REJECT_REMARK': remark,
+  //       'REJECTED_BY_ID': userId,
+  //       'REJECTED_STATUS': "REJECTED",
+  //       'CALL_TYPE_STATUS': "REJECTED",
+  //     }, SetOptions(merge: true));
+  //
+  //     await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
+  //       'REJECT_REMARK': remark,
+  //       'REJECTED_BY_ID': userId,
+  //       'REJECTED_STATUS': "REJECTED",
+  //       'CALL_TYPE_STATUS': "REJECTED",
+  //     }, SetOptions(merge: true));
+  //
+  //     filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print('Error adding reject remark: $e');
+  //   }
+  // }
   Future<void> addRejectRemark(String docId, String remark) async {
     try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? userId = prefs.getString('userId');
-      await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
-        'REJECT_REMARK': remark,
-        'REJECTED_BY_ID': userId,
-        'REJECTED_STATUS': "REJECTED",
-      }, SetOptions(merge: true));
 
-      await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
-        'REJECT_REMARK': remark,
-        'REJECTED_BY_ID': userId,
-        'REJECTED_STATUS': "REJECTED",
-      }, SetOptions(merge: true));
+      await db.collection('CUSTOMER_COMPLAINTS').doc(docId).delete();
+      await db.collection('CUSTOMER_CARE_LOGS').doc(docId).delete();
+
 
       filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
       notifyListeners();
+
+      print('Document deleted successfully on reject');
     } catch (e) {
-      print('Error adding reject remark: $e');
+      print('Error deleting rejected document: $e');
     }
   }
 
