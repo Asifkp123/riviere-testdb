@@ -32,7 +32,14 @@ class InvoicePDFGenerator {
     required String region,
     required BuildContext context,
     required CustomerDetailsModel model,
+    bool? showDeliveryNote,
   }) async {
+    final bool shouldShowDeliveryNote =
+        showDeliveryNote ??
+            !(model.creditCustomerStatus == "PENDING" ||
+                (model.creditCustomerStatus?.isEmpty ?? true));
+    final String documentTitle =
+        shouldShowDeliveryNote ? 'Delivery Note' : 'Tax Invoice';
     // Create a PDF document
     final pdf = pw.Document();
 
@@ -73,22 +80,24 @@ class InvoicePDFGenerator {
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
                         pw.Text(
-                          'Tax Invoice',
+                          documentTitle,
                           style: pw.TextStyle(
                             fontSize: 14,
                             font: fontBold,
                             color: PdfColors.black,
                           ),
                         ),
-                        pw.SizedBox(height: 3),
-                        pw.Text(
-                          'TRN: 100264623800003',
-                          style: pw.TextStyle(
-                            fontSize: 11,
-                            font: font,
-                            color: PdfColors.black,
+                        if (!shouldShowDeliveryNote) ...[
+                          pw.SizedBox(height: 3),
+                          pw.Text(
+                            'TRN: 100264623800003',
+                            style: pw.TextStyle(
+                              fontSize: 11,
+                              font: font,
+                              color: PdfColors.black,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                     pw.Column(

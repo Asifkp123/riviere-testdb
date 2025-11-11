@@ -64,6 +64,9 @@ class AgreementReceiptScreenSE extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
+    print( customerData.creditCustomerStatus == "PENDING"||customerData.creditCustomerStatus == ""?"true":"false");
+print(customerData.creditCustomerStatus);
+print("customerData.creditCustomerStatus");
     return PopScope(
       canPop: false,
       child: Scaffold(
