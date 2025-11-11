@@ -7,6 +7,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/my_functions.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../SalesManager/modalClass/coupenModel.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/models/salesDetailsModel.dart';
 // import 'dart:html' as html;
@@ -392,51 +393,26 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
       // }
 
       // 3️⃣ Add Coupons
-      if (data.couponDataList != null && data.couponDataList.isNotEmpty) {
+      if (data.couponDataList.isNotEmpty) {
         data.couponDataList.forEach((key, val) {
           try {
-            String name = '';
-            double price = 0;
-            int qty = 1;
+            if (val is CouponModel) {
+              String name = val.name;
+              double price = val.price;
+              int qty = val.qty;
 
-            // 🔹 Case 1: Firestore gave plain Map
-            if (val is Map<String, dynamic>) {
+              print("Coupon Name: $name");
 
-              name = val['NAME']?.toString() ?? key.toString();
-              price = (val['PRICE'] ?? 0).toInt();
-              qty = (val['QUANTITY'] ?? 1).toInt();
-              print(name);
-              print("ddddddddddddddddddd");
+
+              tableItems.add(SalesTableItem(
+                slNo: "",
+                itemName: name,
+                saleType: 'Coupon',
+                price: price,
+                quantity: qty,
+                amount: price * qty,
+              ));
             }
-
-            // 🔹 Case 2: CouponModel instance
-            else {
-              try {
-                name = (val.name ?? key).toString();
-                price = (val.price ?? 0).toDouble();
-                qty = (val.QUANTITY ?? 1).toInt();
-              } catch (_) {
-                name = key.toString();
-                price = 0;
-                qty = 1;
-              }
-              print(name);
-              print("sssssssssssssss");
-            }
-            print(name);
-            print("rrrrrrrrrrrrrr");
-            // 🔹 Compute total
-            double amount = qty * price;
-
-            // 🔹 Add table entry
-            tableItems.add(SalesTableItem(
-              slNo: "",
-              itemName: name,
-              saleType: 'Coupon',
-              price: price,
-              quantity: qty,
-              amount: amount,
-            ));
           } catch (e) {
             debugPrint('❌ Error processing coupon: $e');
           }
