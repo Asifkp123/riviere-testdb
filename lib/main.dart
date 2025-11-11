@@ -579,7 +579,7 @@ class MyApp extends StatelessWidget {
             //  home: SplashScreenForAdmin(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
-            // home: LoginScreenForHC(),c
+            // home: LoginScreenForHC(),
             //  home: const SplashScreen(),
             //  home:  ResponsiveListDetailApp(),
             //  home:  const PendingTasksDashboard(),
