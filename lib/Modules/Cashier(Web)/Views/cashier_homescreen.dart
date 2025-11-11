@@ -1038,7 +1038,7 @@ class CashierHomeScreen extends StatelessWidget {
                       builder: (context, cashierPro, child) {
                         // Determine the button's appearance based on the expansion state
                         final isExpanded = cashierPro.isExpanded;
-                        final buttonText = isExpanded ? "Hide Report" : "Mode Of Sale Report";
+                        final buttonText = isExpanded ? "Hide Report" : "Report";
 
                         // Define colors based on the state
                         final Color backgroundColor = isExpanded ? Colors.grey[400]! : Colors.blueAccent;
@@ -2525,7 +2525,7 @@ class CashierHomeScreen extends StatelessWidget {
 
    print('📊 Processing ${todayBillsMap.length} bills...');
 
-   todayBillsMap.forEach((billId, billData) {
+   todayBillsMap.forEach((billId,   billData) {
      print('\n🔍 Processing Bill: $billId');
 
      // ✅ Get payment type

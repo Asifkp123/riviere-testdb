@@ -870,8 +870,8 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
 print(SummaryDetailsModel);
                   const summary = SummaryDetailsModel;
                   print("${summary}dddddddddddddd");
-print(completedDetails);
-print("ccccccccccccc");
+            print(completedDetails);
+        print("ccccccccccccc");
                   // headPro.showCorporateInvoiceScreen(customerDetailsModel!);
                   callNext(CorporateCustomerInvoiceScreen(customerData:customerDetailsModel!,billId:   DateTime.now().microsecondsSinceEpoch.toString(), summaryData: completedDetails, ), context);
                 });
