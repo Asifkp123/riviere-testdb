@@ -2235,6 +2235,8 @@ class SalesManProvider extends ChangeNotifier {
   }
   Future<List<SummaryDetailsModel>> fetchBillsForCorporateCustomer({
     required String customerId,
+    required DateTime startDate,
+    required DateTime endDate,
 
   }) async {
     try {
@@ -2243,10 +2245,10 @@ class SalesManProvider extends ChangeNotifier {
           .collection("BILLS")
           .where('CUSTOMER_ID', isEqualTo: customerId)
           .where('STATUS', isEqualTo: "COMPLETED")
-          // .where('ADDED_BY_DATE',
-          //     isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-          // .where('ADDED_BY_DATE',
-          //     isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          .where('ADDED_BY_DATE',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          .where('ADDED_BY_DATE',
+              isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
 
       if (snapshot.docs.isEmpty) {

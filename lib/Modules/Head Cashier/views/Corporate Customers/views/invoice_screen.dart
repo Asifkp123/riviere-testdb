@@ -1,11 +1,14 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/my_functions.dart';
+import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../SalesManager/modalClass/coupenModel.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
@@ -26,28 +29,6 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
     required this.summaryData,
   });
 
-  // Simple print helper that calls the browser print dialog on web,
-  // or the system print on other platforms if implemented elsewhere.
-  // void _handlePrint(BuildContext context) {
-  //   if (kIsWeb) {
-  //     html.window.print();
-  //     return;
-  //   }
-  //   // For mobile/desktop you can integrate a proper printing/pdf plugin.
-  //   ScaffoldMessenger.of(context).showSnackBar(
-  //     const SnackBar(content: Text('Print is supported on web in this demo.')),
-  //   );
-  // }
-
-  // Placeholder download that creates a simple text blob for web.
-  // In real app, generate PDF bytes and create downloadable blob.
-  // void _handleDownloadWebPdf() {
-  //   if (!kIsWeb) return;
-  //   final bytes = Uri.encodeComponent('Invoice ${customerData.customerName} - $billId');
-  //   final anchor = html.AnchorElement(href: 'data:application/octet-stream;charset=utf-8,$bytes')
-  //     ..setAttribute('download', 'invoice_${billId}.txt')
-  //     ..click();
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -55,185 +36,331 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
     const double maxContentWidth = 900;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FB),
+      backgroundColor: whiteF7F7,
+      appBar: Appbar_Widget(
+        title: "Tax Invoice",
+        fontSize: 16,
+        fontWeight: wt500,
+        onBackPressed: () {
+          Navigator.pop(context);
+        },
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: maxContentWidth),
-              child: Card(
-                elevation: 6,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                  child: Column(
-                    children: [
-                      // Header with title and action buttons
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              "Delivery Note",
+              child: Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+                decoration: const BoxDecoration(
+                  color: Colors.white, // Background color of the container
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x1A000000), // Matches #0000001A
+                      offset: Offset(0, 0),
+                      blurRadius: 6, // Creates a 6px blur
+                      spreadRadius: 0, // No spread
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    // Header with title and action buttons
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            "Tax Invoice",
+                            style: GoogleFonts.inter(
+                              fontSize: 18,
+                              color: Colors.black,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Image.asset(
+                              "assets/images/Logo.png",
+                              scale: 4,
+                            ),
+                            const SizedBox(
+                              height: 2,
+                            ),
+                            Text(
+                              "Mineral-Water",
                               style: GoogleFonts.inter(
-                                fontSize: 18,
+                                fontSize: 10,
                                 color: Colors.black,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
-                          ),
-
-                          // Action buttons (Print / Download)
-                          Row(
-                            children: [
-                              ElevatedButton.icon(
-                                onPressed: () {},
-                                icon: const Icon(Icons.print, size: 16),
-                                label: const Text('Print'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.blue,
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                  textStyle: const TextStyle(fontFamily: 'Poppins'),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              ElevatedButton.icon(
-                                onPressed : () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Download PDF not implemented for this platform in demo.')),
-                                  );
-                                },
-                                icon: const Icon(Icons.download, size: 16),
-                                label: const Text('Download'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.blue,
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                  textStyle: const TextStyle(fontFamily: 'Poppins'),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              // Small logo on right
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
-                                child: Image.asset(
-                                  "assets/images/Logo.png",
-                                  height: 36,
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-
-                      sizedBoxHT8,
-                      Divider(color: grey9B9B.withOpacity(0.5)),
-                      sizedBoxHT8,
-
-                      // Bill to and invoice details
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Bill to (left)
-                          Expanded(
-                            flex: 3,
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: grey9B9B.withOpacity(0.3)),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text("Bill to:", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600)),
-                                  sizedBoxHT5,
-                                  Text(customerData.customerName, style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w500)),
-                                  const SizedBox(height: 4),
-                                  Text("${customerData.buildingName}, ${customerData.buildingNumber}", style: GoogleFonts.inter(fontSize: 10)),
-                                  Text("TEL: ${customerData.customerPhone}", style: GoogleFonts.inter(fontSize: 10)),
-                                  Text("${customerData.region}, ${customerData.route}", style: GoogleFonts.inter(fontSize: 10)),
-                                  Text("${customerData.location}, ${customerData.mainRoad}", style: GoogleFonts.inter(fontSize: 10)),
-                                  Text("TRN : ${customerData.trnNumber}", style: GoogleFonts.inter(fontSize: 10)),
-                                ],
+                            Text(
+                              "Desalination & Filling Factory ",
+                              style: GoogleFonts.inter(
+                                fontSize: 10,
+                                color: Colors.black,
+                                fontWeight: FontWeight.w400,
                               ),
                             ),
+                            Text(
+                              "Toll Free 800 50005",
+                              style: GoogleFonts.inter(
+                                fontSize: 10,
+                                color: Colors.black,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                            Text(
+                              "E-mail: info@rivierewater.com",
+                              style: GoogleFonts.inter(
+                                fontSize: 10,
+                                color: Colors.black,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                            Text(
+                              'TRN: 100264623800003',
+                              style: GoogleFonts.inter(
+                                fontSize: 10,
+                                color: Colors.black,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+
+                    sizedBoxHT3,
+                    Divider(
+                      color: grey9B9B.withOpacity(0.5),
+                    ),
+                    sizedBoxHT5,
+
+                    // Bill to and invoice details
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: grey9B9B.withOpacity(0.3),
+                                width: 1,
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Bill to:",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 11,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                sizedBoxHT3,
+                                Consumer<SalesManProvider>(
+                                    builder: (context34, salesmanPro, child) {
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            customerData.customerName,
+                                            style: GoogleFonts.inter(
+                                              fontSize: 11,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          Text(
+                                            "${customerData.buildingName}, ${customerData.buildingNumber}",
+                                            style: GoogleFonts.inter(
+                                              fontSize: 11,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                          Text(
+                                            "TEL: ${customerData.customerPhone}",
+                                            style: GoogleFonts.inter(
+                                              fontSize: 11,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                          Text(
+                                            "${customerData.region}, ${customerData.route}",
+                                            style: GoogleFonts.inter(
+                                              fontSize: 11,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                          Text(
+                                            "${customerData.location}, ${customerData.mainRoad}",
+                                            style: GoogleFonts.inter(
+                                              fontSize: 11,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                          Text(
+                                            "TRN : ${customerData.trnNumber}",
+                                            style: GoogleFonts.inter(
+                                              fontSize: 11,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    }),
+                              ],
+                            ),
                           ),
+                        ),
 
-                          const SizedBox(width: 12),
+                        const SizedBox(width: 10),
 
-                          // Invoice info (right)
-                          Expanded(
-                            flex: 2,
+                        Expanded(
+                          flex: 2,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: grey9B9B.withOpacity(0.3),
+                                width: 1,
+                              ),
+                            ),
                             child: Column(
                               children: [
-                                _infoBox(
-                                  titleLeft: "Date",
-                                  titleRight: "Invoice Number",
-                                  valueLeft: outputDateFormat.format(DateTime.now()),
-                                  valueRight: '${customerData.route}_$billId',
+                                // Header row
+                                Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                                  decoration: BoxDecoration(
+                                    color: grey9B9B.withOpacity(0.1),
+                                    borderRadius: const BorderRadius.only(
+                                      topLeft: Radius.circular(5),
+                                      topRight: Radius.circular(5),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          "Date",
+                                          style: GoogleFonts.inter(
+                                            fontSize: 10,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          "Invoice Number",
+                                          textAlign: TextAlign.right,
+                                          style: GoogleFonts.inter(
+                                            fontSize: 10,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                const SizedBox(height: 8),
-                                _infoBox(
-                                  titleLeft: "P.O.Number",
-                                  titleRight: "Terms",
-                                  valueLeft: "customerData.poNumber "?? '—', // use field if available
-                                  valueRight: "Credit",
+                                // Value row
+                                Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          outputDateFormat.format(DateTime.now()),
+                                          style: GoogleFonts.inter(
+                                            fontSize: 10,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          '${customerData.route}_$billId',
+                                          textAlign: TextAlign.right,
+                                          style: GoogleFonts.inter(
+                                            fontSize: 10,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                        ],
-                      ),
-
-                      sizedBoxHT12,
-
-                      // Invoice table using summaryData
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: grey.shade300),
                         ),
-                        child: _buildInvoiceTable(context),
+                      ],
+                    ),
+
+                    sizedBoxHT10,
+
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(1),
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(5),
+                          border:Border.all(color: grey.shade300)
                       ),
+                      child: _buildInvoiceTable(context),
+                    ),
 
-                      const SizedBox(height: 18),
+                    const SizedBox(height: 18),
 
-                      // Totals and footer row
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              _totalRow("Subtotal", _calculateSubtotal().toStringAsFixed(2)),
-                              const SizedBox(height: 6),
+                    // Totals and footer row
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            _totalRow("Subtotal",
+                                _calculateSubtotal().toStringAsFixed(2)),
+                            const SizedBox(height: 6),
+                            const SizedBox(height: 8),
+                            _totalRow(
+                              "Total",
+                              _calculateGrandTotal().toStringAsFixed(2),
+                              isBold: true,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
 
-                              const SizedBox(height: 8),
-                              _totalRow(
-                                "Total",
-                                _calculateGrandTotal().toStringAsFixed(2),
-                                isBold: true,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                    const SizedBox(height: 30),
 
-                      const SizedBox(height: 30),
-
-                      Center(
-                        child: Text("Thank you", style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600)),
-                      ),
-                    ],
-                  ),
+                    Center(
+                      child: Text("Thank you",
+                          style: GoogleFonts.inter(
+                              fontSize: 12, fontWeight: FontWeight.w600)),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -266,11 +393,15 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Expanded(child: Text(titleLeft, style: GoogleFonts.inter(
-                    fontSize: 9, fontWeight: FontWeight.w600))),
-                Expanded(child: Text(titleRight, textAlign: TextAlign.right,
-                    style: GoogleFonts.inter(
-                        fontSize: 9, fontWeight: FontWeight.w600))),
+                Expanded(
+                    child: Text(titleLeft,
+                        style: GoogleFonts.inter(
+                            fontSize: 9, fontWeight: FontWeight.w600))),
+                Expanded(
+                    child: Text(titleRight,
+                        textAlign: TextAlign.right,
+                        style: GoogleFonts.inter(
+                            fontSize: 9, fontWeight: FontWeight.w600))),
               ],
             ),
           ),
@@ -278,10 +409,13 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
             child: Row(
               children: [
-                Expanded(child: Text(
-                    valueLeft, style: GoogleFonts.inter(fontSize: 9))),
-                Expanded(child: Text(valueRight, textAlign: TextAlign.right,
-                    style: GoogleFonts.inter(fontSize: 9))),
+                Expanded(
+                    child:
+                        Text(valueLeft, style: GoogleFonts.inter(fontSize: 9))),
+                Expanded(
+                    child: Text(valueRight,
+                        textAlign: TextAlign.right,
+                        style: GoogleFonts.inter(fontSize: 9))),
               ],
             ),
           ),
@@ -289,6 +423,7 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildInvoiceTable(BuildContext context) {
     if (summaryData.isEmpty) {
       return Padding(
@@ -317,36 +452,39 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
             price: data.customerPrice,
             quantity: data.filledfivegallonbottle,
             amount: data.totalBillAmount,
+              deliveryDate: data.addedDate
           ),
         );
       }
 
       // 2️⃣ Five Gallon Deposit or Lost
       if ((data.fiveGallonBottle != null &&
-          data.fiveGallonBottle.deposit != 0) ||
+              data.fiveGallonBottle.deposit != 0) ||
           (data.agreementType == "LOST" &&
               data.fiveGallonBottle.facility != 0)) {
         tableItems.add(
           SalesTableItem(
-            slNo:'',
+            slNo: '',
             itemName: (data.agreementType == "LOST" &&
-                data.fiveGallonBottle.facility != 0)
+                    data.fiveGallonBottle.facility != 0)
                 ? "Bottle Lost"
                 : "Five Gallon - Deposit",
             saleType: (data.agreementType == "LOST" &&
-                data.fiveGallonBottle.facility != 0)
-                ? "Bottle Lost":"Five Gallon - Deposit",
-            price:  data.fiveGallonBottle.depositPrice,
+                    data.fiveGallonBottle.facility != 0)
+                ? "Bottle Lost"
+                : "Five Gallon - Deposit",
+            price: data.fiveGallonBottle.depositPrice,
             quantity: (data.agreementType == "LOST" &&
-                data.fiveGallonBottle.facility != 0)
+                    data.fiveGallonBottle.facility != 0)
                 ? data.fiveGallonBottle.facility
                 : data.fiveGallonBottle.deposit,
             amount: (data.agreementType == "LOST" &&
-                data.fiveGallonBottle.facility != 0)
+                    data.fiveGallonBottle.facility != 0)
                 ? (data.fiveGallonBottle.facility *
-                data.fiveGallonBottle.totalPrice)
+                    data.fiveGallonBottle.totalPrice)
                 : (data.fiveGallonBottle.deposit *
-                data.fiveGallonBottle.totalPrice),
+                    data.fiveGallonBottle.totalPrice),
+              deliveryDate: data.addedDate
           ),
         );
       }
@@ -376,7 +514,8 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
                 name = map['NAME']?.toString() ?? map['name']?.toString() ?? '';
                 price = (map['PRICE'] ?? map['price'] ?? 0).toDouble();
                 qty = (map['QUANTITY'] ?? map['quantity'] ?? 1).toInt();
-                plan = map['PLAN']?.toString() ?? map['plans']?.toString() ?? '';
+                plan =
+                    map['PLAN']?.toString() ?? map['plans']?.toString() ?? '';
               } catch (_) {
                 name = '';
                 price = 0;
@@ -389,12 +528,17 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
 
             tableItems.add(
               SalesTableItem(
-                slNo:  data.filledfivegallonbottle ==0?"$serial":"",
+                slNo: data.filledfivegallonbottle == 0 ? "$serial" : "",
                 itemName: name,
                 saleType: 'Product',
-                price: (data.agreementType!="LOST"&&plan == "Facility") ? 0.0 : price,
+                price: (data.agreementType != "LOST" && plan == "Facility")
+                    ? 0.0
+                    : price,
                 quantity: qty,
-                amount: (data.agreementType!="LOST"&&plan == "Facility")  ? 0.0 : amount,
+                amount: (data.agreementType != "LOST" && plan == "Facility")
+                    ? 0.0
+                    : amount,
+                  deliveryDate: data.addedDate
               ),
             );
           } catch (e) {
@@ -431,6 +575,7 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
                 price: price,
                 quantity: qty,
                 amount: amount,
+                deliveryDate: data.addedDate
               ),
             );
           } catch (e) {
@@ -442,35 +587,69 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
       serial++;
     }
 
-    // ✅ Build one combined table for all rows
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 700),
         child: DataTable(
-          columnSpacing: 12,
-          horizontalMargin: 6,
-          dataRowMinHeight: 28,
-          headingRowColor:
-          MaterialStateColor.resolveWith((_) => Colors.grey.shade100),
+          columnSpacing: 30,
+          horizontalMargin: 3,
+          dataRowMinHeight: 20,
+          dataRowMaxHeight: 30,
+
+          headingRowColor: MaterialStateColor.resolveWith(
+                (states) => whiteFFFF,
+          ),
+          dividerThickness: 1.01,
+          showBottomBorder: true,
+          headingRowHeight: 30,
+
           columns: [
-            DataColumn(label: Text("Sl No", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-            DataColumn(label: Text("Description", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-            DataColumn(label: Text("Quantity", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-            DataColumn(label: Text("Unit Price", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-            DataColumn(label: Text("Gross Amt.", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-            DataColumn(label: Text("VAT", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-            DataColumn(label: Text("VAT Amt.", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-            DataColumn(label: Text("Net Amount", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("Sl No",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("D.O Date",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("Description",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("Quantity",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("Unit Price",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("Gross Amt.",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("VAT",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("VAT Amt.",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(
+                label: Text("Net Amount",
+                    style: GoogleFonts.inter(
+                        fontSize: 11, fontWeight: FontWeight.w600))),
           ],
           rows: tableItems.map((it) {
             double qty = it.quantity.toDouble();
             double rate = it.price;
             double vatPercentage =
-            it.saleType == "Five Gallon - Deposit" ? 0.0 : 5.0;
+                it.saleType == "Five Gallon - Deposit" ? 0.0 : 5.0;
 
             double unitPrice = customerData.customerTaxCategory == "INCLUDING"
-                ? ( it.saleType == "Five Gallon - Deposit" ?rate:rate / 1.05)
+                ? (it.saleType == "Five Gallon - Deposit" ? rate : rate / 1.05)
                 : rate;
 
             double grossAmt = qty * unitPrice;
@@ -479,24 +658,28 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
 
             return DataRow(cells: [
               DataCell(Text(it.slNo, style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text(DateFormat("dd/MM/yyyy").format(it.deliveryDate), style: GoogleFonts.inter(fontSize: 11))),
               DataCell(Text('${it.itemName} (${it.saleType})',
                   style: GoogleFonts.inter(fontSize: 11))),
-              DataCell(Text('${it.quantity}', style: GoogleFonts.inter(fontSize: 11))),
-              DataCell(Text(rate.toStringAsFixed(2), style: GoogleFonts.inter(fontSize: 11))),
-              DataCell(Text(grossAmt.toStringAsFixed(2), style: GoogleFonts.inter(fontSize: 11))),
-              DataCell(Text('${vatPercentage.toStringAsFixed(1)}%', style: GoogleFonts.inter(fontSize: 11))),
-              DataCell(Text(vatAmt.toStringAsFixed(2), style: GoogleFonts.inter(fontSize: 11))),
-              DataCell(Text(netAmt.toStringAsFixed(2), style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text('${it.quantity}',
+                  style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text(rate.toStringAsFixed(2),
+                  style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text(grossAmt.toStringAsFixed(2),
+                  style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text('${vatPercentage.toStringAsFixed(1)}%',
+                  style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text(vatAmt.toStringAsFixed(2),
+                  style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text(netAmt.toStringAsFixed(2),
+                  style: GoogleFonts.inter(fontSize: 11))),
             ]);
           }).toList(),
+
         ),
       ),
     );
   }
-
-
-
-
 
   // Totals calculations derived from summaryData
   double _calculateSubtotal() {
@@ -507,7 +690,6 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
     return subtotal;
   }
 
-
   double _calculateGrandTotal() {
     return _calculateSubtotal();
   }
@@ -517,13 +699,20 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: GoogleFonts.inter(fontSize: 11, fontWeight: isBold ? FontWeight.w700 : FontWeight.w500)),
+        Text(label,
+            style: GoogleFonts.inter(
+                fontSize: 11,
+                fontWeight: isBold ? FontWeight.w700 : FontWeight.w500)),
         const SizedBox(width: 12),
-        Text(value, style: GoogleFonts.inter(fontSize: 12, fontWeight: isBold ? FontWeight.w800 : FontWeight.w600)),
+        Text(value,
+            style: GoogleFonts.inter(
+                fontSize: 12,
+                fontWeight: isBold ? FontWeight.w800 : FontWeight.w600)),
       ],
     );
   }
 }
+
 class SalesTableItem {
   final String slNo;
   final String itemName;
@@ -531,6 +720,7 @@ class SalesTableItem {
   final double price;
   final int quantity;
   final double amount;
+  final DateTime deliveryDate;
 
   SalesTableItem({
     required this.slNo,
@@ -539,5 +729,6 @@ class SalesTableItem {
     required this.price,
     required this.quantity,
     required this.amount,
+    required this.deliveryDate,
   });
 }
