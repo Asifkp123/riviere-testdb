@@ -366,6 +366,14 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 //   break;
                                 case "LostAdjustment":
                                   if (myTicketModelSm.callTypeStatus == "APPROVED") {
+                                    showDialog(
+                                      context: context,
+                                      barrierDismissible: false,
+                                      builder: (_) => Center(
+                                        child: Image.asset('assets/loading.gif', scale: 5),
+                                      ),
+                                    );
+
                                     print("passeddoc............."+myTicketModelSm.docId);
                                     final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
                                     final dataToUse = updatedCustomerData;
@@ -375,6 +383,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     salesmanPro.setCancelledFiveGallon(dataToUse);
                                     salesmanPro.setCancelAgreementItems(dataToUse);
                                     // salesmanPro.cancelGrandTotal(dataToUse);
+                                    Navigator.of(context).pop();
 
                                     callNext(LostAdjustment(customerData: dataToUse,docId:myTicketModelSm.docId ,), context);
                                   } else {
@@ -391,6 +400,13 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
                                 case "CancelAgreement":
                                   if (myTicketModelSm.callTypeStatus == "APPROVED") {
+                                    showDialog(
+                                      context: context,
+                                      barrierDismissible: false,
+                                      builder: (_) => Center(
+                                        child: Image.asset('assets/loading.gif', scale: 5),
+                                      ),
+                                    );
                                     print("passeddoc............."+myTicketModelSm.docId);
                                     final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
 
@@ -401,7 +417,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     salesmanPro.setCancelledFiveGallon(dataToUse);
                                     salesmanPro.setCancelAgreementItems(dataToUse);
                                     salesmanPro.cancelGrandTotal(dataToUse);
-
+                                    Navigator.of(context).pop();
                                     callNext(LostAdjustment(customerData: dataToUse,docId:myTicketModelSm.docId ,), context);
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(

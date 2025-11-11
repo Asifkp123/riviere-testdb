@@ -10686,10 +10686,11 @@ class SalesManProvider extends ChangeNotifier {
   int originalLostDeposit = 0;
   int originalLostFacility = 0;
   Map<String, int> originalLostAccessoriesCount = {};
+  bool isLoadingLostQuantities = false;
   Future<void> fetchLostQuantities(String docId, CustomerDetailsModel customerData,String status) async {
     try {
-      final FirebaseFirestore db = FirebaseFirestore.instance;
-
+      isLoadingLostQuantities = true;
+      notifyListeners();
       final docSnapshot = await db
           .collection("CUSTOMER_CARE_LOGS")
           .doc(docId)
@@ -10877,6 +10878,7 @@ class SalesManProvider extends ChangeNotifier {
 
 
       cancelGrandTotal(customerData);
+      isLoadingLostQuantities = false;
       notifyListeners();
 
 
