@@ -835,7 +835,9 @@ clearExtraAgreements(){
         manualCouponList = querySnapshot.docs.map((doc) {
           Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
           return CouponModel(
-            couponId: map["COUPON_ID"] ?? "",
+              qty: (map['QUANTITY']??0).toInt(),
+
+              couponId: map["COUPON_ID"] ?? "",
             name: map["NAME"] ?? "",
               price: _toDouble(map["PRICE"]),
               symbol: map["SYMBOL"] ?? "",
