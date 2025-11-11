@@ -782,10 +782,10 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("Route1755322966011");
                       // clearStockById("1749710106477");
-                      clearStockById("1752644562358");
+                      // clearStockById("1752644562358");
                       // deleteProduct("1752650742112");
                       // deleteUnwantedRoutes();
-                      // deleteBillsByRoute("4070");
+                      deleteBillsByRoute("9048");
                       // addRegionForAllProducts("Test Region");
 
                     },
@@ -994,12 +994,12 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
     //     .collection('CUSTOMERS')
     //     .collection('CREDIT_SETTLEMENT')
     // .collection('SERVICE_AGREEMENTS')
-     .collection('STOCK_TRANSFER')
-    .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+     .collection('CUSTOMER_CARE_LOGS')
+    // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
-    //     .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
     // .where('CUSTOMER_NAME', isEqualTo: "Ali")
         .get();
@@ -1009,7 +1009,8 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
       // .collection('BILLS')
       //     .collection('CREDIT_SETTLEMENT')
       // .collection('CUSTOMERS')
-      .collection('STOCK_TRANSFER')
+      // .collection('STOCK_TRANSFER')
+      .collection('CUSTOMER_CARE_LOGS')
       // .collection('SERVICE_AGREEMENTS')
           .doc(doc.id)
           .delete();

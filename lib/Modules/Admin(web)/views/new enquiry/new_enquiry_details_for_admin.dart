@@ -217,12 +217,14 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
       phoneNumbers.length > 2
           ? _buildInfoItem(label: 'Phone Number 3', value: phoneNumbers[2])
           : const SizedBox(),
-      _buildInfoItem(label: 'Joined Date', value: '12-02-2022'),
+      // _buildInfoItem(label: 'Joined Date', value: '12-02-2022'),
+      _buildInfoItem(label: 'Location', value: displayValue(pro.locationController.text), valueColor: black1111),
+
     ];
 
     final List<Widget> column3ExpandedItems = [
-      _buildInfoItem(label: 'Next Service Date', value: displayValue(pro.serviceDayController.text)),
-      _buildInfoItem(label: 'Location', value: displayValue(pro.locationController.text), valueColor: black1111),
+      // _buildInfoItem(label: 'Next Service Date', value: displayValue(pro.serviceDayController.text)),
+      // _buildInfoItem(label: 'Location', value: displayValue(pro.locationController.text), valueColor: black1111),
       _buildInfoItem(label: 'Landmark', value: displayValue(pro.landmarkController.text)),
       _buildInfoItem(label: 'Building Name', value: displayValue(pro.buildingNamesController.text)),
       _buildInfoItem(label: 'Room Number', value: displayValue(pro.roomNumberController.text)),
@@ -252,6 +254,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
   Widget _buildInfoColumn(List<Widget> baseItems, List<Widget> expandedItems) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         ...baseItems,
         if (expandedItems.isNotEmpty) ...[

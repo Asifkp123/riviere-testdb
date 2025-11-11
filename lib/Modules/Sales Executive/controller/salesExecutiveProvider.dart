@@ -2504,7 +2504,10 @@ if(fromWhere == "NEW"){
       "DEPOSIT_PRICE": fiveGallonBottlePrice,
       "FACILITY_PRICE": double.parse(enquiryCustomerWaterPriceCt.text),
     };
-
+    salesMap["TAX_CATEGORY"] = _customerVatType;
+    salesMap["VAT_AMOUNT"] = vatValue;
+    salesMap["DEPOSIT_TOTAL"] = depositTotal;
+    salesMap["TAXABLE_TOTAL"] = taxableTotal;
     // Add pet bottle products
     for (var petBottle in petBottleList.where((product) => product.isSelected).toList()) {
       productsMap[petBottle.productName] = {
@@ -2644,6 +2647,12 @@ if(fromWhere == "NEW"){
       ],
       "STATUS": "COMPLETED",
       "BILL_TYPE": "SALE",
+      "TAX_CATEGORY":customerData.customerTaxCategory ?? "EXCLUDING",
+      "VAT_AMOUNT": vatValue,
+      "DEPOSIT_TOTAL": depositTotal,
+      "TAXABLE_TOTAL":taxableTotal
+
+
     });
     Map<String, dynamic> serviceAgreementMap = Map<String, dynamic>.from(salesMap);
     serviceAgreementMap.remove("STATUS");
@@ -3940,34 +3949,74 @@ setSelectedCurrentSupplier(){
     notifyListeners();
   }
   double saleGrandTotalAmount=0;
+  double vatValue = 0.0;
+  double depositTotal = 0.0;
+  double taxableTotal = 0.0;
   void calculateOrderTotal(BuildContext context) {
+    // Reset totals
+    saleGrandTotalAmount = 0;
+    vatValue = 0.0;
+    depositTotal = 0.0;
+    taxableTotal = 0.0;
+
+    SalesManProvider salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
+
     // 1. Five Gallon Bottle total
-    saleGrandTotalAmount=0;
-    SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
     double fiveGallonTotal = fiveGallonTotalPrize;
 
-    double couponAmount = salesManProvider.couponsDataList.where((e) => e.isSelected)
+    double couponAmount = salesManProvider.couponsDataList
+        .where((e) => e.isSelected)
         .fold(0.0, (total, product) => total + (product.couponPrice));
+
     // 2. PET Bottle items total
     double petBottleTotal = petBottleList
         .where((product) => product.isSelected)
         .map((item) => item.price * item.salesCount)
         .fold(0.0, (total, price) => total + price);
+
     // 3. Accessories total
     double accessoriesTotal = accessoriesList
         .where((product) => product.isSelected && product.plans != 'Facility')
         .map((item) => item.price * item.salesCount)
         .fold(0.0, (total, price) => total + price);
-    // 4. couponsTotal total
+
+    // 4. Coupons total
     double couponsTotal = manualCouponList
         .where((coupon) => coupon.isSelected!)
-        .map((item) =>item.price )
+        .map((item) => item.price)
         .fold(0.0, (total, price) => total + price);
+
     double waterTotal = double.parse(enquiryCustomerWaterPriceCt.text) * (facilityQuantity + depositQuantity);
-    saleGrandTotalAmount= fiveGallonTotal + petBottleTotal + couponAmount+accessoriesTotal+couponsTotal+waterTotal;
+
+    // Calculate subtotal (before VAT)
+    saleGrandTotalAmount = fiveGallonTotal + petBottleTotal + couponAmount + accessoriesTotal + couponsTotal + waterTotal;
+
+    // ===== VAT CALCULATION =====
+    // 1. Calculate deposit amount (NO VAT on deposits)
+    double fiveGallonDepositAmount = depositQuantity * fiveGallonBottlePrice;
+
+    // 2. Accessories with Deposit plan (NO VAT)
+    double accessoriesDepositAmount = accessoriesList
+        .where((item) => item.isSelected && item.plans == "Deposit")
+        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+    // Total deposit amount (excluded from VAT)
+    depositTotal = fiveGallonDepositAmount + accessoriesDepositAmount;
+
+    // Taxable amount = Total - All deposits
+    taxableTotal = saleGrandTotalAmount - depositTotal;
+    // Calculate VAT ONLY on taxable items (excluding deposits)
+    // Only for EXCLUDING customers (or empty tax category = treat as EXCLUDING)
+    if ((_customerVatType == "EXCLUDING" || _customerVatType.isEmpty || _customerVatType == "") && taxableTotal > 0) {
+      vatValue = taxableTotal * 0.05; // 5% VAT on non-deposit items only
+      saleGrandTotalAmount = taxableTotal + vatValue + depositTotal;
+    }
+
     notifyListeners();
   }
-/// fetch sales executive routes
+
+
+  /// fetch sales executive routes
   int selectedRouteIndex = -1;
   int selectedHomeRouteIndex = -1;
   String selectedRoute ='';
@@ -5190,6 +5239,10 @@ int totalCountByCard=0;
   int totalCreditCustomerCount=0;
   double bottleLossAmount=0;
   int bottleLostCount=0;
+
+
+
+
   Future<void> fetchSalesReportForSalesExecutive(String userId,var startDate,var endDate) async {
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
@@ -5214,6 +5267,11 @@ int totalCountByCard=0;
       bottleLossAmount=0;
       bottleLostCount=0;
       // Use Future.wait to run queries in parallel
+      final    billsBaseQuery = db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
       final results = await Future.wait([
         // Get total sales amount
         db.collection("BILLS")
@@ -5319,6 +5377,11 @@ int totalCountByCard=0;
             .count()
             .get(),
 
+
+        billsBaseQuery.aggregate(sum('COUPON_AMOUNT')).get(),
+        billsBaseQuery.where("COUPON_AMOUNT", isGreaterThan: 0).count().get(),
+
+
       ]);
 
       // Process results
@@ -5335,6 +5398,23 @@ int totalCountByCard=0;
       totalCreditCustomerAmount = results[10].getSum('CREDIT') ?? 0;
       bottleLossAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
       bottleLostCount = results[12].count ?? 0;
+
+
+      totalCouponBookSaleAmount = results[13].getSum('COUPON_AMOUNT') ?? 0;
+      totalCouponBookSaleCount = results[14].count ?? 0;
+
+print(totalCouponBookSaleAmount.toString());
+print(totalCouponBookSaleCount.toString());
+print("totalCouponBookSaleCount.toString()");
+
+
+
+
+
+
+
+
+
 
       // totalCouponBookSaleAmount = results[5].getSum('COUPON_AMOUNT') ?? 0;
       // totalCouponBookSaleCount = (results[6].getSum('COUPON_COUNT') ?? 0).toInt();
