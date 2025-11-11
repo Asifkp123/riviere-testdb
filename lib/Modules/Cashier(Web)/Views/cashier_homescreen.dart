@@ -1,4 +1,6 @@
- import 'package:cloud_firestore/cloud_firestore.dart';
+ import 'dart:developer';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -128,7 +130,7 @@ class CashierHomeScreen extends StatelessWidget {
     @override
     Widget build(BuildContext context) {
       print("dddddddddddddddddd : $isSalesmenRequired");
-    final rrrrrrrrrr = Provider.of<CashierProvider>(context, listen: false);
+    final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -652,6 +654,7 @@ class CashierHomeScreen extends StatelessWidget {
                                               cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
                                               cashierPro.setSalesmanSelectionItemWiseSr(item.staffId);
                                               cashierPro.selectCashierDate(day);
+                                              cashierPro.makeExpandableFalse();
 
                                               cashierPro.setSearchStaffDetails(
                                                   item.staffJobRole,item.staffName,item.staffId, item.staffPhone,"ROUTE",
@@ -875,6 +878,9 @@ class CashierHomeScreen extends StatelessWidget {
                                           DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                           DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                           cashierPro.selectCashierDate(selectedDate);
+                                          cashierPro.setFilteredDate(selectedDate);
+                                          cashierPro.fetchTodayBillsToGlobalMap(currentlySelectedStaffId!,firstDate,endDate);
+
 
                                           if (fromWhere != "ROUTE") {
                                             await cashierPro.fetchSeOrRouteSalesReport(docId, firstDate, endDate);
@@ -998,6 +1004,131 @@ class CashierHomeScreen extends StatelessWidget {
                           ),
                         ),
                       ),
+                    ),
+
+                    Consumer<CashierProvider>(
+                      builder: (context, cashierPro, child) {
+                        // Determine the button's appearance based on the expansion state
+                        final isExpanded = cashierPro.isExpanded;
+                        final buttonText = isExpanded ? "Hide Report" : "Mode Of Sale Report";
+
+                        // Define colors based on the state
+                        final Color backgroundColor = isExpanded ? Colors.grey[400]! : Colors.blueAccent;
+                        final Color foregroundColor = isExpanded ? Colors.black87 : Colors.white;
+
+                        return Container(
+                          // Optional: Add a slight margin around the button for better spacing
+                          margin: const EdgeInsets.symmetric(vertical: 8.0),
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              // 1. Color: Use state-based colors
+                              foregroundColor: foregroundColor,
+                              backgroundColor: backgroundColor,
+
+                              // 2. Shape: Rounded corners for a modern look
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10.0),
+                              ),
+
+                              // 3. Padding: Ensure ample space
+                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+
+                              // 4. Elevation/Shadow: Give it a nice lift
+                              elevation: 5,
+                              shadowColor: Colors.black45,
+                            ),
+                            onPressed: () {
+                              String? currentlySelectedStaffId;
+
+                              if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                try {
+                                  // Ensure we are accessing the correct CashierProvider instance (cashierPro)
+                                  var selectedSalesman = cashierPro.searchedSalesMansList
+                                      .firstWhere((item) => item.isSelected);
+                                  currentlySelectedStaffId = selectedSalesman.staffId;
+                                } catch (e) {
+                                  // If no item is selected, staffId remains null
+                                  currentlySelectedStaffId = null;
+                                }
+                              }
+
+                              final startOfDay = DateTime(cashierPro.cashierModeOfsaleDateFilterTime.year, cashierPro.cashierModeOfsaleDateFilterTime.month, cashierPro.cashierModeOfsaleDateFilterTime.day);
+                              final endOfDay = startOfDay.add(const Duration(days: 1));
+
+                              // IMPORTANT: Check if currentlySelectedStaffId is null before forcing non-null
+                              if (currentlySelectedStaffId != null) {
+                                cashierPro.fetchTodayBillsToGlobalMap(currentlySelectedStaffId,startOfDay,endOfDay);
+                              } else {
+                                // Handle the case where no StaffId is selected
+                                try {
+                                  cashierPro.fetchTodayBillsToGlobalMap(currentlySelectedStaffId!,startOfDay,endOfDay);
+                                } catch (e) {
+                                  // Handle the exception if the forced non-null fails
+                                  print("Error: currentlySelectedStaffId is null.");
+                                }
+                              }
+
+                              // Toggle the expansion using the correct provider instance
+                              cashierPro.toggleExpand();
+                            },
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  buttonText,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Icon(
+                                  isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                                  size: 20,
+                                  color:isExpanded ? Colors.black: Colors.white,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    Consumer<CashierProvider>(
+                      builder: (context, value, child) {
+
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 400),
+                          curve: Curves.easeInOut,
+                          // height: contentHeight, // Always finite
+                          width: cashierProvider.isExpanded ? width * 0.8 : 0,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          clipBehavior: Clip.hardEdge,
+                          child: value.isExpanded
+                              ? value.loaderBool
+                              ? const Center(
+                            child: CircularProgressIndicator(color: blue2C3F),
+                          )
+                              : SingleChildScrollView(
+                            scrollDirection: Axis.vertical,
+                            child: _buildItemsTable(value.todayBillsMap),
+                          )
+                              : null,
+                        );
+                      },
+                    ),
+                    SizedBox(
+                      height: height / 20,
                     ),
                     Consumer<CashierProvider>(
                      builder: (context58, cashierPro,child){
@@ -2358,3 +2489,295 @@ class CashierHomeScreen extends StatelessWidget {
       },
     );
   }}
+
+ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
+   // Grouped data: key = itemName-modeOfSale-price
+   final Map<String, Map<String, dynamic>> groupedData = {};
+
+   print('📊 Processing ${todayBillsMap.length} bills...');
+
+   todayBillsMap.forEach((billId, billData) {
+     print('\n🔍 Processing Bill: $billId');
+
+     // ✅ Get payment type
+     List<dynamic> paymentList = billData['PAYMENT_TYPE'] ?? [];
+     print('   Payment List: $paymentList');
+
+     String modeOfSale =
+     paymentList.isNotEmpty ? paymentList.first.toString() : 'UNKNOWN';
+     print('   Mode of Sale (Original): $modeOfSale');
+
+     // Skip only if truly unknown
+     if (modeOfSale == 'UNKNOWN') {
+       print('   ⚠️ Skipping - Unknown payment type');
+       return;
+     }
+
+     // ✅ CRITICAL: Convert CARD → CASH (keep CREDIT separate)
+     // This must happen BEFORE any processing
+     if (modeOfSale.toUpperCase() == 'CARD') {
+       modeOfSale = 'CASH';
+       print('   ✅ Converted CARD to CASH: $modeOfSale');
+     }
+
+     // Get bill-level tax category
+     final String billTaxCategory = (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
+
+     // ✅ Check for FIVE_GALLON_BOTTLE data
+     double qty = 0;
+     double price = 0;
+
+     // Method 1: Check FIVE_GALLON_BOTTLE map
+     if (billData['FIVE_GALLON_BOTTLE'] != null &&
+         billData['FIVE_GALLON_BOTTLE'] is Map) {
+       qty = (billData['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0).toDouble();
+       price = (billData['CUSTOMER_PRICE'] ?? 0).toDouble();
+       print('   Found FIVE_GALLON_BOTTLE map: qty=$qty, price=$price');
+     }
+     // Method 2: Check FILLED_FIVE_GALLON_BOTTLE field
+     else if (billData['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+       qty = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
+       price = (billData['CUSTOMER_PRICE'] ?? 0).toDouble();
+       print('   Found FILLED_FIVE_GALLON_BOTTLE: qty=$qty, price=$price');
+     }
+
+     // Process if we found five gallon data
+     if (qty > 0 && price > 0) {
+       const itemName = 'FIVE_GALLON_BOTTLE';
+
+       // Calculate item-specific amounts based on tax category
+       final double itemTaxable = qty * price;
+       double itemVat = 0;
+       double itemNet = 0;
+
+       if (billTaxCategory == 'EXCLUDING') {
+         // VAT is additional
+         itemVat = (billData['VAT_AMOUNT'] ?? 0).toDouble();
+         itemNet = itemTaxable + itemVat;
+       } else if (billTaxCategory == 'INCLUDING') {
+         // Price already includes tax - no additional VAT
+         itemNet = itemTaxable;
+         itemVat = 0;
+       }
+
+       // Use the converted modeOfSale (CARD is now CASH)
+       final key = '$itemName-$modeOfSale-$price';
+       print('   Key: $key, taxable=$itemTaxable, vat=$itemVat, net=$itemNet');
+
+       // If key exists, sum values
+       if (groupedData.containsKey(key)) {
+         groupedData[key]!['qty'] += qty;
+         groupedData[key]!['taxable'] += itemTaxable;
+         groupedData[key]!['vat'] += itemVat;
+         groupedData[key]!['net'] += itemNet;
+         print('   ✅ Added to existing group');
+       } else {
+         groupedData[key] = {
+           'item': itemName,
+           'mode': modeOfSale, // Already converted CARD → CASH
+           'qty': qty,
+           'price': price,
+           'taxable': itemTaxable,
+           'vat': itemVat,
+           'net': itemNet,
+         };
+         print('   ✅ Created new group');
+       }
+     }
+
+     // ✅ PRODUCTS
+     if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
+       final productsMap = billData['PRODUCTS'] as Map<String, dynamic>;
+       print('   Found ${productsMap.length} products');
+
+       for (var entry in productsMap.entries) {
+         final item = entry.value;
+         if (item is Map && item['NAME'] != null) {
+           final itemName = item['NAME'].toString();
+           final double qty = (item['QUANTITY'] ?? 0).toDouble();
+           final double price = (item['PRICE'] ?? 0).toDouble();
+           final String plan = (item['PLAN'] ?? '').toString();
+
+           print('   Product: $itemName, qty=$qty, price=$price, plan=$plan');
+
+           double itemTaxable = 0;
+           double itemVat = 0;
+           double itemNet = 0;
+
+           // ✅ IMPORTANT: Start with the already-converted modeOfSale
+           // (CARD has already been converted to CASH above)
+           String productModeOfSale = modeOfSale;
+
+           // ✅ If PLAN is "Facility", only show qty and change mode to FACILITY
+           if (plan.toUpperCase() == 'FACILITY') {
+             itemTaxable = 0;
+             itemVat = 0;
+             itemNet = 0;
+             productModeOfSale = 'FACILITY'; // Override mode of sale
+             print('   → Facility item: price/vat/net set to 0, mode changed to FACILITY');
+           } else {
+             // Calculate item-specific amounts
+             itemTaxable = qty * price;
+
+             // ✅ Calculate VAT based on tax category
+             if (billTaxCategory == 'EXCLUDING') {
+               // Calculate 5% VAT
+               itemVat = itemTaxable * 0.05;
+               itemNet = itemTaxable + itemVat;
+               print('   → Tax EXCLUDING: calculated 5% VAT = $itemVat');
+             } else if (billTaxCategory == 'INCLUDING') {
+               // Price already includes tax
+               itemVat = 0;
+               itemNet = itemTaxable;
+               print('   → Tax INCLUDING: no additional VAT');
+             }
+           }
+
+           // Key uses productModeOfSale which is based on the converted modeOfSale
+           final key = '$itemName-$productModeOfSale-$price';
+           print('   → Product Key: $key (mode: $productModeOfSale)');
+
+           if (groupedData.containsKey(key)) {
+             groupedData[key]!['qty'] += qty;
+             groupedData[key]!['taxable'] += itemTaxable;
+             groupedData[key]!['vat'] += itemVat;
+             groupedData[key]!['net'] += itemNet;
+             print('   ✅ Added to existing group');
+           } else {
+             groupedData[key] = {
+               'item': itemName,
+               'mode': productModeOfSale,
+               'qty': qty,
+               'price': plan.toUpperCase() == 'FACILITY' ? 0 : price,
+               'taxable': itemTaxable,
+               'vat': itemVat,
+               'net': itemNet,
+             };
+             print('   ✅ Created new group');
+           }
+         }
+       }
+     }
+
+     // ✅ COUPON_DATA
+     if (billData['COUPON_DATA'] != null && billData['COUPON_DATA'] is Map) {
+       final couponsMap = billData['COUPON_DATA'] as Map<String, dynamic>;
+       print('   Found ${couponsMap.length} coupons');
+
+       for (var entry in couponsMap.entries) {
+         final coupon = entry.value;
+         if (coupon is Map && coupon['NAME'] != null) {
+           final itemName = coupon['NAME'].toString();
+           final double qty = (coupon['QUANTITY'] ?? 0).toDouble();
+           final double price = (coupon['PRICE'] ?? 0).toDouble();
+
+           print('   Coupon: $itemName, qty=$qty, price=$price');
+
+           // Calculate coupon amounts
+           double itemTaxable = qty * price;
+           double itemVat = 0;
+           double itemNet = 0;
+
+           // ✅ Calculate VAT based on tax category
+           if (billTaxCategory == 'EXCLUDING') {
+             // Calculate 5% VAT
+             itemVat = itemTaxable * 0.05;
+             itemNet = itemTaxable + itemVat;
+             print('   → Coupon Tax EXCLUDING: calculated 5% VAT = $itemVat');
+           } else if (billTaxCategory == 'INCLUDING') {
+             // Price already includes tax
+             itemVat = 0;
+             itemNet = itemTaxable;
+             print('   → Coupon Tax INCLUDING: no additional VAT');
+           }
+
+           // Use the converted modeOfSale (CARD is now CASH)
+           final key = '$itemName-$modeOfSale-$price';
+           print('   → Coupon Key: $key (mode: $modeOfSale)');
+
+           if (groupedData.containsKey(key)) {
+             groupedData[key]!['qty'] += qty;
+             groupedData[key]!['taxable'] += itemTaxable;
+             groupedData[key]!['vat'] += itemVat;
+             groupedData[key]!['net'] += itemNet;
+             print('   ✅ Added to existing group');
+           } else {
+             groupedData[key] = {
+               'item': itemName,
+               'mode': modeOfSale,
+               'qty': qty,
+               'price': price,
+               'taxable': itemTaxable,
+               'vat': itemVat,
+               'net': itemNet,
+             };
+             print('   ✅ Created new group');
+           }
+         }
+       }
+     }
+   });
+
+   print('\n📈 Final grouped data: ${groupedData.length} entries');
+   groupedData.forEach((key, value) {
+     print('   $key: ${value['qty']} qty, mode=${value['mode']}, taxable=${value['taxable']}, vat=${value['vat']}, net=${value['net']}');
+   });
+
+   if (groupedData.isEmpty) {
+     return const Center(
+       child: Text("No sold items found for today."),
+     );
+   }
+
+   final List<Map<String, dynamic>> itemDetails = groupedData.values.toList();
+
+   // ✅ Build Table WITHOUT SingleChildScrollView
+   // The parent widget will handle scrolling
+   return DataTable(
+     headingRowColor: WidgetStateProperty.all(Colors.blue.shade100),
+     columnSpacing: 20,
+     columns: const [
+       DataColumn(
+         label: Text('S.No', style: TextStyle(fontWeight: FontWeight.bold)),
+       ),
+       DataColumn(
+         label: Text('Item Name', style: TextStyle(fontWeight: FontWeight.bold)),
+       ),
+       DataColumn(
+         label:
+         Text('Mode of Sale', style: TextStyle(fontWeight: FontWeight.bold)),
+       ),
+       DataColumn(
+         label: Text('Qty', style: TextStyle(fontWeight: FontWeight.bold)),
+       ),
+       DataColumn(
+         label: Text('Price', style: TextStyle(fontWeight: FontWeight.bold)),
+       ),
+       DataColumn(
+         label: Text('Taxable Amount',
+             style: TextStyle(fontWeight: FontWeight.bold)),
+       ),
+       DataColumn(
+         label: Text('VAT', style: TextStyle(fontWeight: FontWeight.bold)),
+       ),
+       DataColumn(
+         label: Text('Net', style: TextStyle(fontWeight: FontWeight.bold)),
+       ),
+     ],
+     rows: List.generate(itemDetails.length, (index) {
+       final data = itemDetails[index];
+       return DataRow(cells: [
+         DataCell(Text('${index + 1}')),
+         DataCell(Text(data['item'] ?? '')),
+         DataCell(Text(data['mode'] ?? '')),
+         DataCell(Text(data['qty'].toString())),
+         DataCell(Text(data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2))),
+         DataCell(Text(data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2))),
+         DataCell(Text(data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2))),
+         DataCell(Text(data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2))),
+       ]);
+     }),
+   );
+ }
+
+

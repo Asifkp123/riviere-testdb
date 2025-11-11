@@ -3883,5 +3883,62 @@ clearSearchTabInHome(String queryId,String userId) async {
     notifyListeners();
   }
 
+  bool _isExpanded = false;
+
+  bool get isExpanded => _isExpanded;
+
+  void toggleExpand() {
+    _isExpanded = !_isExpanded;
+    notifyListeners();
+  }
+
+  void makeExpandableFalse(){
+    _isExpanded = false;
+    todayBillsMap = {};
+    cashierModeOfsaleDateFilterTime=DateTime.now();
+    notifyListeners();
+  }
+  Map<String, dynamic> todayBillsMap = {};
+
+  bool loaderBool=false;
+
+  Future<void> fetchTodayBillsToGlobalMap(String staffID,DateTime startOfDay,DateTime endOfDay) async {
+    print('$staffID staffff IDDDD');
+    try {
+      loaderBool=true;
+      todayBillsMap.clear();
+      notifyListeners();
+
+
+      final QuerySnapshot snapshot = await db
+          .collection('BILLS')
+          .where('ADDED_BY_ID', isEqualTo: staffID)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
+      // Filter out CANCEL agreements in code
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        if (data['AGREEMENT_TYPE'] != 'CANCEL') {
+          todayBillsMap[doc.id] = data;
+        }
+      }
+      loaderBool=false;
+      notifyListeners();
+      print('✅ Loaded ${todayBillsMap.length} bills for today into global map.');
+    } catch (e) {
+      loaderBool=false;
+      notifyListeners();
+      print("❌ Error fetching today's bills: $e");
+    }
+  }
+
+  DateTime cashierModeOfsaleDateFilterTime = DateTime.now();
+
+  void setFilteredDate(DateTime selectedDate){
+    cashierModeOfsaleDateFilterTime=selectedDate;
+    notifyListeners();
+  }
 
 }
