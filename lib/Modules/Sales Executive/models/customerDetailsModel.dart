@@ -271,6 +271,7 @@ class CustomerDetailsModel {
       coupons: {
         'coupon1': CouponModel(
           couponId: 'COUP001',
+          qty: 1,
           name: 'New Customer Discount',
           price: 15.5,
           symbol: 'AED',
@@ -478,6 +479,7 @@ class CustomerDetailsModel {
     coupons.forEach((key, value) {
       if (value is CouponModel) {
         clonedCoupons[key] = CouponModel(
+          qty: value.qty,
           couponId: value.couponId,
           name: value.name,
           price: value.price,
