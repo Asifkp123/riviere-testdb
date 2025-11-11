@@ -1,4 +1,4 @@
- import 'dart:developer';
+import 'dart:developer';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +30,7 @@ import '../models/search_tabs_Model.dart';
 import 'company_ adjustment_for_cashier.dart';
 import 'corporate_ customers_for_cashier.dart';
 import 'coupon_book_sale_for_cashier.dart';
+import 'coupon_book_sale_details_for_cashier.dart';
 import 'coupon_details_for_cashier.dart';
 import 'credit_settlement_screen.dart';
 import 'maintenancecharge_cashierscreen.dart';
@@ -44,17 +45,16 @@ class CashierHomeScreen extends StatelessWidget {
   
     List<String> gridcount = [
       "Total Sales Amount",
-      "Total Recieved Amount",
-      "Total Recieved Amount",
-      "Total Recieved Amount",
-      "Total Recieved Amount",
-      "Total Recieved Amount",
-      "Total Recieved Amount",
-      "Total Recieved Amount",
-      "Total Recieved Amount",
-      "Total Recieved Amount",
-      "Total Recieved Amount",
-      "Total Recieved Amount",
+      "Total Received Amount",
+      "Sales By Cash",
+      "Sales By Card",
+      "Corporate Customers",
+      "Sales By Credit",
+      "Sales By Coupon",
+      "Bottle Loss",
+      "Shortage",
+      "Deposit Returned",
+      "Coupon Book Sale",
     ];
     List<String> headimage = [
       "",
@@ -65,10 +65,9 @@ class CashierHomeScreen extends StatelessWidget {
       "assets/images/credit green.png",
       "assets/images/company-enterprise-icon 1.png",
       "assets/images/company-enterprise-icon 1.png",
-      "assets/images/credit green.png",
-      "assets/images/company-enterprise-icon 1.png",
       "assets/images/shortage-icon.png",
-      "assets/images/excess-icon.png",
+      "assets/images/shortage-icon.png",
+      "assets/finantialManager/couponbooksale.png",
     ];
     List<Color> get headColors => [
       Colors.transparent,
@@ -78,9 +77,10 @@ class CashierHomeScreen extends StatelessWidget {
       yellowB500,
       yellowF49D,
       blue7BD9,
-     blue51C2,
-      red70000,    // Index 7 - Shortage
-      greenC5000,  // Index 8 - Excess
+      blue51C2,
+      red70000,
+      greenC5000,
+      violet13A2,
     ];
   
     List<String> get headname => [
@@ -92,9 +92,9 @@ class CashierHomeScreen extends StatelessWidget {
       "Sales By Credit",
       "Sales By Coupon",
       "Bottle Loss",
-      "Shortage",  // Index 7
+      "Shortage",
       "Deposit Returned",
-      // Index 8
+      "Coupon Book Sale",
     ];
     final List<Color> colors = [
       orange770A,
@@ -126,7 +126,35 @@ class CashierHomeScreen extends StatelessWidget {
       violet13A2,
     ];
   
-  
+    String _gridLabel(int index) =>
+        index < gridcount.length ? gridcount[index] : '';
+
+    String _headLabel(int index) =>
+        index < headname.length ? headname[index] : '';
+
+    String _headImagePath(int index) =>
+        index < headimage.length ? headimage[index] : '';
+
+    Color _headColorAt(int index) =>
+        index < headColors.length ? headColors[index] : Colors.transparent;
+
+    Color _amountColorAt(int index) =>
+        index < colors.length ? colors[index] : blue51C2;
+
+    Color _countColorAt(int index) =>
+        index < countColors.length ? countColors[index] : blue51C2;
+
+    double _amountAt(CashierProvider provider, int index) => index <
+            provider.cashierSalesReportAmountList.length
+        ? provider.cashierSalesReportAmountList[index]
+        : 0;
+
+    int _countAt(CashierProvider provider, int index) =>
+        index < provider.cashierSalesReportCountList.length
+            ? provider.cashierSalesReportCountList[index]
+            : 0;
+
+
     @override
     Widget build(BuildContext context) {
       print("dddddddddddddddddd : $isSalesmenRequired");
@@ -1141,12 +1169,16 @@ class CashierHomeScreen extends StatelessWidget {
                             mainAxisExtent: 150,
                           ),
                           physics: const NeverScrollableScrollPhysics(),
-                          itemCount: headname.length,
+                          itemCount: cashierPro.cashierSalesReportAmountList.length,
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context55, int index) {
-                            if (!cashierPro.isDriverSelected && (index == 8 )) {
+                            if (!cashierPro.isDriverSelected && index == 8) {
                               return const SizedBox.shrink();
                             }
+                            final amount = _amountAt(cashierPro, index);
+                            final count = _countAt(cashierPro, index);
+                            final label = _headLabel(index);
+                            final headIconPath = _headImagePath(index);
                             return InkWell(
                               onTap: () async {
                                 print(index.toString()+' INDEXXX ');
@@ -1200,6 +1232,11 @@ class CashierHomeScreen extends StatelessWidget {
                                   await cashierPro.fetchDepositReturns(cashierPro.searchStaffId,'');
                                   callNext(DepositReturn(fromWhere: 'CASHIER'), context);
                                 }
+                                else if (index == 10) {
+                                  await cashierPro.fetchCouponBookSales(
+                                      cashierPro.searchStaffId, startDate, endDate);
+                                  callNext(CouponBookSaleForCashier(fromWhere: 'CASHIER'), context);
+                                }
 
                                 // else if (index == 10) {
                                 //
@@ -1228,114 +1265,105 @@ class CashierHomeScreen extends StatelessWidget {
                                 ),
                                 child: index == 0 || index == 1
                                     ? Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Consumer<CashierProvider>(
-                                      builder: (context32, cashierPro, child) {
-                                        return Text_Widget(
-                                          text: "${cashierPro.cashierSalesReportAmountList[index]} AED",
-                                          fontSize: 32,
-                                          fontweight: wt800,
-                                          color: index == 0 ? blue3F9D : greenC346,
-                                        );
-                                      },
-                                    ),
-                                    sizedBoxHT8,
-                                    Text_Widget(
-                                      text: gridcount[index],
-                                      fontSize: 15,
-                                      fontweight: wt500,
-                                      color: index == 2 ? Colors.red : Colors.black,
-                                    ),
-                                  ],
-                                )
-                                    : Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                      decoration: BoxDecoration(
-                                        color: whiteEBEB,
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        crossAxisAlignment: CrossAxisAlignment.center,
                                         children: [
-                                          Image.asset(
-                                            headimage[index],
-                                            scale: 3.8,
-                                            color: headColors[index],
-                                          ),
-                                          const SizedBox(width: 5),
                                           Text_Widget(
-                                            text: headname[index],
-                                            fontSize: width / 80,
-                                            fontweight: wt600,
+                                            text: "$amount AED",
+                                            fontSize: 32,
+                                            fontweight: wt800,
+                                            color: index == 0 ? blue3F9D : greenC346,
+                                          ),
+                                          sizedBoxHT8,
+                                          Text_Widget(
+                                            text: _gridLabel(index),
+                                            fontSize: 15,
+                                            fontweight: wt500,
+                                            color: index == 2 ? Colors.red : Colors.black,
                                           ),
                                         ],
-                                      ),
-                                    ),
-                                    sizedBoxHT28,
-                                    Row(
-                                      children: [
-                                        Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Consumer<CashierProvider>(
-                                              builder: (context32, cashierPro, child) {
-                                                return Text_Widget(
-                                                  text: "${cashierPro.cashierSalesReportCountList[index]}",
-                                                  fontSize: 24,
-                                                  fontweight: wt600,
-                                                  color: index < countColors.length ? countColors[index] : blue51C2,
-                                                );
-                                              },
+                                      )
+                                    : Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                            decoration: BoxDecoration(
+                                              color: whiteEBEB,
+                                              borderRadius: BorderRadius.circular(20),
                                             ),
-                                            Text_Widget(
-                                              text: "Count",
-                                              fontSize: 15,
-                                              fontweight: wt500,
-                                              color: grey5454,
-                                            ),
-                                          ],
-                                        ),
-                                        headname[index]=="Sales By Coupon"?SizedBox.shrink(): SizedBox(width: width / 16),
-                                        headname[index]=="Sales By Coupon"?SizedBox.shrink():  Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                Consumer<CashierProvider>(
-                                                  builder: (context32, cashierPro, child) {
-                                                    return Text_Widget(
-                                                      text: "${cashierPro.cashierSalesReportAmountList[index]}",
-                                                      fontSize: 24,
-                                                      fontweight: wt600,
-                                                      color: index < colors.length ? colors[index] : blue51C2,
-                                                    );
-                                                  },
-                                                ),
+                                                if (headIconPath.isNotEmpty)
+                                                  Image.asset(
+                                                    headIconPath,
+                                                    scale: 3.8,
+                                                    color: _headColorAt(index),
+                                                  ),
+                                                if (headIconPath.isNotEmpty) const SizedBox(width: 5),
                                                 Text_Widget(
-                                                  text: "AED",
-                                                  fontSize: 16,
+                                                  text: label,
+                                                  fontSize: width / 80,
                                                   fontweight: wt600,
-                                                  color: grey5454,
                                                 ),
                                               ],
                                             ),
-                                            Text_Widget(
-                                              text: "Payments",
-                                              fontSize: 15,
-                                              fontweight: wt500,
-                                              color: grey5454,
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
+                                          ),
+                                          sizedBoxHT28,
+                                          Row(
+                                            children: [
+                                              Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: "$count",
+                                                    fontSize: 24,
+                                                    fontweight: wt600,
+                                                    color: _countColorAt(index),
+                                                  ),
+                                                  Text_Widget(
+                                                    text: "Count",
+                                                    fontSize: 15,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  ),
+                                                ],
+                                              ),
+                                              label == "Sales By Coupon" ? const SizedBox.shrink() : SizedBox(width: width / 16),
+                                              label == "Sales By Coupon"
+                                                  ? const SizedBox.shrink()
+                                                  : Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      children: [
+                                                        Row(
+                                                          children: [
+                                                            Text_Widget(
+                                                              text: "$amount",
+                                                              fontSize: 24,
+                                                              fontweight: wt600,
+                                                              color: _amountColorAt(index),
+                                                            ),
+                                                            Text_Widget(
+                                                              text: "AED",
+                                                              fontSize: 16,
+                                                              fontweight: wt600,
+                                                              color: grey5454,
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        Text_Widget(
+                                                          text: "Payments",
+                                                          fontSize: 15,
+                                                          fontweight: wt500,
+                                                          color: grey5454,
+                                                        ),
+                                                      ],
+                                                    ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
                               ),
                             );
                           },
@@ -1882,7 +1910,8 @@ class CashierHomeScreen extends StatelessWidget {
                                                     // print("Shortage Amount: ${cashierPro.shortageAmount}");
                                                     // print(" Excess Amount: ${cashierPro.excessAmount}");
                                                       return Text_Widget(
-                                                        text: "${(cashierPro.totalSalesByCashAmount + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()} AED",
+                                                        text: "${((cashierPro.totalSalesByCashAmount + cashierPro.shortageAmount)
+                                                            - cashierPro.depositReturnedAmount.abs()).toStringAsFixed(2)} AED",
                                                         fontSize: 20,
                                                         fontweight: wt600,
                                                         color: whiteFFFF,

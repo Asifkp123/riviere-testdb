@@ -759,6 +759,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
       totalSaleCreditCount = 0;
       totalSalesCouponAmount = 0;
       totalSalesCouponCount = 0;
+      totalCouponBookSaleAmount = 0;
+      totalCouponBookSaleCount = 0;
        shortageAmount=0;
        shortageCount=0;
        excessCount=0;
@@ -1000,6 +1002,29 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
       print("totalcreditAmount  $totalSaleCreditAmount");
       print("excessAmount  $excessAmount");
 
+      final couponBookCountSnapshot = await db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .count()
+          .get();
+
+      final couponBookAmountSnapshot = await db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('COUPON_AMOUNT'))
+          .get();
+
+      totalCouponBookSaleCount = couponBookCountSnapshot.count ?? 0;
+      totalCouponBookSaleAmount =
+          couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
+
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
@@ -1014,6 +1039,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           totalPenalty, // 7
           shortageAmount,
           depositReturnedAmount,
+          totalCouponBookSaleAmount,
           // excessAmount,
         ];
         cashierSalesReportCountList = [
@@ -1026,7 +1052,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
-          depositReturnedCount
+          depositReturnedCount,
+          totalCouponBookSaleCount
           // excessCount,
         ];
       } else {
@@ -1040,7 +1067,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
           shortageAmount,
-          depositReturnedAmount
+          depositReturnedAmount,
+          totalCouponBookSaleAmount
 
           // excessAmount,
         ];
@@ -1054,7 +1082,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
-          depositReturnedCount
+          depositReturnedCount,
+          totalCouponBookSaleCount
           // excessCount,
         ];
       }
@@ -3121,6 +3150,8 @@ bool isLoadingDailySettlement=false;
 
   /// fetch coupons
   List<SalesReportModelForSe>couponReportList=[];
+  List<SalesReportModelForSe> couponBookSaleReportList = [];
+  bool isLoadingCouponBookSales = false;
   fetchCouponSales(String userId, DateTime startDate, DateTime endDate,) async {
     final snapshot = await db.collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
@@ -3145,6 +3176,60 @@ bool isLoadingDailySettlement=false;
       print("No coupons found in this range.");
     }
 
+  }
+
+  Future<void> fetchCouponBookSales(
+      String userId, DateTime startDate, DateTime endDate) async {
+    isLoadingCouponBookSales = true;
+    notifyListeners();
+
+    try {
+      final countSnapshot = await db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .count()
+          .get();
+
+      final amountSnapshot = await db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('COUPON_AMOUNT'))
+          .get();
+
+      final listSnapshot = await db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      totalCouponBookSaleCount = countSnapshot.count ?? 0;
+      totalCouponBookSaleAmount =
+          amountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
+
+      couponBookSaleReportList.clear();
+      couponBookSaleReportList = listSnapshot.docs
+          .map((doc) => SalesReportModelForSe.fromMap(doc.data()))
+          .toList();
+
+      couponBookSaleReportList
+          .sort((a, b) => b.saleDate.compareTo(a.saleDate));
+    } catch (e, st) {
+      debugPrint("❌ Error fetching coupon book sales: $e\n$st");
+    } finally {
+      isLoadingCouponBookSales = false;
+      notifyListeners();
+    }
   }
 
   List<SearchTabsModel>cashierSearchedTabList=[];
