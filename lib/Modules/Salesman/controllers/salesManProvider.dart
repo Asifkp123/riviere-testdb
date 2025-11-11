@@ -4793,7 +4793,8 @@ class SalesManProvider extends ChangeNotifier {
       String fromWhere,
       String phoneOrderId,
       double totalPrice,
-      {Map<String, dynamic>? extraFields}) async {
+      {Map<String, dynamic>? extraFields})
+  async {
     for (var paymentType in selectedPaymentTypes) {
       agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
     }
@@ -8757,7 +8758,7 @@ class SalesManProvider extends ChangeNotifier {
 
     QuerySnapshot<Map<String, dynamic>> replacementSnapshot = await db
         .collection("CUSTOMER_CARE_LOGS")
-        .where("CALL_TYPE", whereIn:["Replacement","LostAdjustment"] )
+        .where("CALL_TYPE", whereIn:["Replacement","LostAdjustment","CancelAgreement"] )
         .where("REGION_ID", isEqualTo: regionId)
         .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
         .where("CALLED_STATUS", isEqualTo: "Completed")
@@ -9043,7 +9044,8 @@ class SalesManProvider extends ChangeNotifier {
       String taskId,
       String fromWhere,
       String agreementType,
-      ServiceProductModel products) async {
+      ServiceProductModel products)
+  async {
     final userData = await getUserData();
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
@@ -10681,7 +10683,9 @@ class SalesManProvider extends ChangeNotifier {
 
 
   /// fetch the Lost adjustment counts.........
-
+  int originalLostDeposit = 0;
+  int originalLostFacility = 0;
+  Map<String, int> originalLostAccessoriesCount = {};
   Future<void> fetchLostQuantities(String docId, CustomerDetailsModel customerData,String status) async {
     try {
       final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -10706,18 +10710,15 @@ class SalesManProvider extends ChangeNotifier {
           : <String, dynamic>{};
 
 
-      ///  LOST SECTION - FIVE GALLON...............
-
+      /// LOST SECTION - FIVE GALLON.....
       if (productsMap.containsKey('FIVE_GALLON_BOTTLE')) {
         final fiveGallonData = productsMap['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
         int fetchedQty = fiveGallonData['QUANTITY'] ?? 0;
         lostDepositQuantity = fetchedQty;
-        // print("Five Gallon Lost Quantity: $lostDepositQuantity");
       }
 
 
-      ///  CANCEL SECTION - FIVE GALLON...............
-
+      /// CANCEL SECTION - FIVE GALLON......
       int productsQty = 0;
       int customerMapQty = 0;
 
@@ -10732,14 +10733,12 @@ class SalesManProvider extends ChangeNotifier {
       }
 
       fiveGallonCancelQuantity = customerMapQty - productsQty;
-      // print("Five Gallon Cancel Quantity: $fiveGallonCancelQuantity");
 
 
       if (productsMap.containsKey('FIVE_GALLON_BOTTLE')) {
         final fiveGallonData = productsMap['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
         int qty = fiveGallonData['QUANTITY'] ?? 0;
         inHandFiveGallonQty = qty;
-        // print("In-Hand Five Gallon Quantity: $inHandFiveGallonQty");
       }
 
       productsMap.forEach((key, value) {
@@ -10754,7 +10753,6 @@ class SalesManProvider extends ChangeNotifier {
           for (var item in lostAccessoriesList) {
             if (item.productId == productId) {
               item.salesCount = fetchedQty;
-              // print("${item.productName} Lost Quantity: ${item.salesCount}");
               break;
             }
           }
@@ -10766,6 +10764,33 @@ class SalesManProvider extends ChangeNotifier {
         customerProducts = customerMap['PRODUCTS'] as Map<String, dynamic>;
       }
 
+      /// LOST ACCESSORIES - Direct from PRODUCTS......
+      for (var lostItem in lostAccessoriesList) {
+        int productsQty = 0;
+
+        productsMap.forEach((key, value) {
+          if (key == 'FIVE_GALLON_BOTTLE') return;
+          if (value is Map<String, dynamic>) {
+            String prodId = value['PRODUCT_ID'] ?? '';
+            if (prodId == lostItem.productId) {
+              productsQty = value['QUANTITY'] ?? 0;
+            }
+          }
+        });
+
+        lostItem.salesCount = productsQty;
+        print("LOST: ${lostItem.productName} = $productsQty");
+      }
+
+      /// Save original lost accessories......
+      originalLostAccessoriesCount.clear();
+      for (var item in lostAccessoriesList) {
+        if (item.salesCount > 0) {
+          originalLostAccessoriesCount[item.productId] = item.salesCount;
+        }
+      }
+
+      /// CANCEL ACCESSORIES - CUSTOMER_MAP minus PRODUCTS.....
       for (var cancelItem in cancelledAccessoriesList) {
         int customerQty = 0;
         int productsQty = 0;
@@ -10789,10 +10814,12 @@ class SalesManProvider extends ChangeNotifier {
           }
         });
 
-        cancelItem.salesCount = customerQty - productsQty;
-        // print("${cancelItem.productName} Cancel Quantity: ${cancelItem.salesCount}");
+        cancelItem.quantity = customerQty - productsQty;
+        cancelItem.salesCount = cancelItem.quantity;
+        print("CANCEL: ${cancelItem.productName} = $customerQty - $productsQty = ${cancelItem.quantity}");
       }
 
+      /// In-hand product quantities....
       inHandProductQty.clear();
 
       productsMap.forEach((key, value) {
@@ -10807,31 +10834,46 @@ class SalesManProvider extends ChangeNotifier {
           for (var item in cancelledAccessoriesList) {
             if (item.productId == productId && item.plans != "Sale") {
               inHandProductQty[productId] = fetchedQty;
-              // print("${item.productName} In-Hand Quantity: $fetchedQty");
               break;
             }
           }
         }
       });
+
       int availableFacilityFromCustomer = customerData.fiveGallonBottle.facility + customerData.approvedFocBottles;
       int availableDepositFromCustomer = customerData.fiveGallonBottle.deposit;
 
-       // LOST:
+      /// LOST FIVE GALLON - Deposit first, then Facility
       int remainingLost = lostDepositQuantity;
-      lostFacilityFiveGallon = remainingLost < availableFacilityFromCustomer ? remainingLost : availableFacilityFromCustomer;
-      remainingLost -= lostFacilityFiveGallon;
-      lostDepositFiveGallon = remainingLost < availableDepositFromCustomer ? remainingLost : availableDepositFromCustomer;
 
-      // if (status == "APPROVED") {
-      //   lostFacilityFiveGallon = 0;
-      //   lostDepositFiveGallon = 0;
-      // }
+      //  Deposit first
+      lostDepositFiveGallon = remainingLost < availableDepositFromCustomer
+          ? remainingLost
+          : availableDepositFromCustomer;
+      remainingLost -= lostDepositFiveGallon;
 
-      // CANCEL:
+      //  Facility
+      lostFacilityFiveGallon = remainingLost < availableFacilityFromCustomer
+          ? remainingLost
+          : availableFacilityFromCustomer;
+
+      originalLostDeposit = lostDepositFiveGallon;
+      originalLostFacility = lostFacilityFiveGallon;
+
+      if (status == "APPROVED") {
+        lostFacilityFiveGallon = 0;
+        lostDepositFiveGallon = 0;
+        for (var item in lostAccessoriesList) {
+          item.salesCount = 0;
+        }
+      }
+
+      /// CANCEL FIVE GALLON - Facility first, then Deposit
       int remainingCancel = fiveGallonCancelQuantity;
       cancelledFacilityFiveGallon = remainingCancel < availableFacilityFromCustomer ? remainingCancel : availableFacilityFromCustomer;
       remainingCancel -= cancelledFacilityFiveGallon;
       cancelledDepositFiveGallon = remainingCancel < availableDepositFromCustomer ? remainingCancel : availableDepositFromCustomer;
+
 
 
       cancelGrandTotal(customerData);
@@ -10839,7 +10881,7 @@ class SalesManProvider extends ChangeNotifier {
 
 
     } catch (e) {
-      print(" Error in fetchAndApplyLostQuantities: $e");
+      print("Error in fetchLostQuantities: $e");
     }
   }
 

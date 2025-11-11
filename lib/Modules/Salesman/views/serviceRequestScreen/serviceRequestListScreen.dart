@@ -396,6 +396,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
                                     final dataToUse = updatedCustomerData;
                                     salesmanPro.clearLostControllers();
+                                    salesmanPro.clearInHandControllers();
                                     salesmanPro.setLostAccessoriesList(dataToUse!);
                                     salesmanPro.setCancelledFiveGallon(dataToUse);
                                     salesmanPro.setCancelAgreementItems(dataToUse);
