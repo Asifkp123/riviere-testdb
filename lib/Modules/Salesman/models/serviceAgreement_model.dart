@@ -98,7 +98,6 @@ class ServiceAgreementModelForSalesman {
       filledFiveGallonBottle:0,
     );
   }
-
   factory ServiceAgreementModelForSalesman.fromMap(Map<String, dynamic> map) {
     return ServiceAgreementModelForSalesman(
       billId: map["BILL_ID"] ?? '',

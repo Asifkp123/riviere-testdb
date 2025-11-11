@@ -444,7 +444,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                   totalAmount: summary.agreementPrice,
                                                   userPhone: addedByPhone,
                                                   context: context,
-                                                  summaryData: summary,
+                                                  summaryData: summary, agreementId: summary.agreementId,
                                                 );
                                                 salesManPro.agreementLoaderAt(index,false);
                                               },
@@ -501,6 +501,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                   userPhone: addedByPhone,
                                                   context: context,
                                                   summaryData: summary,
+                                                  agreementId: summary.agreementId,
                                                 );
                                                 Navigator.push(
                                                   context,

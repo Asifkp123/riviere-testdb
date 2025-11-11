@@ -3380,6 +3380,7 @@ class ServiceAgreementsPdfExportInDb {
     required double totalAmount,
     required String userPhone,
     required String agreementType,
+    required String agreementId,
     required BuildContext context,
     required SummaryDetailsModel summaryData,
   }) async {
@@ -3472,6 +3473,14 @@ class ServiceAgreementsPdfExportInDb {
                                 fontSize: 13,
                                 color: PdfColors.black,
                                 fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                            pw.Text(
+                              agreementId,
+                              style: pw.TextStyle(
+                                fontSize: 11,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.normal,
                               ),
                             ),
                             pw.Text(
@@ -3936,9 +3945,12 @@ class ServiceAgreementsPdfExportInDb {
     required double totalAmount,
     required String userPhone,
     required String agreementType,
+    required String agreementId,
     required SummaryDetailsModel summaryData,
   }) async {
     try {
+      print(agreementId);
+      print("agreementId");
       // Load backside image for page 2
       final ByteData backImageBytes =
           await rootBundle.load('assets/invoice_backside.png');
@@ -4020,7 +4032,7 @@ class ServiceAgreementsPdfExportInDb {
                           ],
                         ),
                         pw.Column(
-                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          crossAxisAlignment: pw.CrossAxisAlignment.end,
                           children: [
                             pw.Text(
                               "$agreementType Agreement",
@@ -4028,6 +4040,14 @@ class ServiceAgreementsPdfExportInDb {
                                 fontSize: 13,
                                 color: PdfColors.black,
                                 fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                            pw.Text(
+                              agreementId,
+                              style: pw.TextStyle(
+                                fontSize: 11,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.normal,
                               ),
                             ),
                             pw.Text(
