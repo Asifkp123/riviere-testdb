@@ -2,6 +2,7 @@ class CouponModel {
   final String couponId;
   final String name;
   final double price;
+  final int qty;
   final String symbol;
   final double offerPrice;
   final double offer;
@@ -13,6 +14,7 @@ class CouponModel {
     required this.couponId,
     required this.name,
     required this.price,
+    required this.qty,
     required this.symbol,
     required this.offerPrice,
     required this.offer,
@@ -26,6 +28,7 @@ class CouponModel {
       couponId: json['COUPON_ID']??"-",
       name: json['NAME']??"-",
       price: (json['PRICE']??0).toDouble(),
+      qty: (json['QUANTITY']??0).toInt(),
       symbol: json['SYMBOL']??"-",
       offerPrice: (json['OFFER_PRICE']??0).toDouble(),
       offer: (json['OFFER']??0).toDouble(),
@@ -37,6 +40,8 @@ class CouponModel {
     return CouponModel(
       couponId: map['COUPON_ID']   as String?  ?? '',
       name: map['NAME'] as String?  ?? '',
+      qty: (map['QUANTITY']??0).toInt(),
+
       price: (map['PRICE']as num? ?? 0).toDouble(),
       symbol: map['SYMBOL']as String?  ?? '',
       offerPrice: (map['OFFER_PRICE']as num? ?? 0).toDouble(),
@@ -51,6 +56,7 @@ class CouponModel {
       'COUPON_ID': couponId,
       'NAME': name,
       'PRICE': price,
+      'QUANTITY': qty,
       'SYMBOL': symbol,
       'OFFER_PRICE': offerPrice,
       'OFFER': offer,

@@ -125,7 +125,7 @@ for(var element in filterSalesByCardList){
       creditAmount = 0;
       totalCouponBookSaleAmount = 0;
       totalCouponBookSaleCount = 0;
-      print("user id $userId");
+      print("user id12121211121 $userId");
 
       // Base queries
       final billsBaseQuery = db.collection("BILLS")

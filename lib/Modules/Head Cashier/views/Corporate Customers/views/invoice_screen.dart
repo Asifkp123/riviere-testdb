@@ -7,6 +7,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/my_functions.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../SalesManager/modalClass/coupenModel.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/models/salesDetailsModel.dart';
 // import 'dart:html' as html;
@@ -214,9 +215,7 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
                             children: [
                               _totalRow("Subtotal", _calculateSubtotal().toStringAsFixed(2)),
                               const SizedBox(height: 6),
-                              _totalRow("Lost Amount", _calculateTotalLostAmount().toStringAsFixed(2)),
-                              const SizedBox(height: 8),
-                              Divider(color: grey9B9B.withOpacity(0.4)),
+
                               const SizedBox(height: 8),
                               _totalRow(
                                 "Total",
@@ -290,119 +289,214 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
       ),
     );
   }
-  // Build invoice table widget
   Widget _buildInvoiceTable(BuildContext context) {
     if (summaryData.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Text("No invoice data available", style: GoogleFonts.inter(fontSize: 12)),
+        child: Text(
+          "No invoice data available",
+          style: GoogleFonts.inter(fontSize: 12),
+        ),
       );
     }
 
-    // Build table items from summaryData
     List<SalesTableItem> tableItems = [];
-    final List<DataRow> rows = [];
     int serial = 1;
-    for (var data in summaryData) {
-      bool isFirstRowOfGroup = true;
-      // Add agreement/main line
-      tableItems.add(
-        SalesTableItem(
-          slNo: isFirstRowOfGroup ? "$serial" :'' ,
-          itemName: "Water",
-          saleType: data.agreementType,
-          price: data.customerPrice,
-          quantity: data.dsrBottles,
-          amount: data.totalBillAmount,
-        ),
-      );
 
-      // Add products if any (attempt to convert models to readable details)
-      if (data.products.isNotEmpty) {
-        data.products.forEach((k, v) {
-          try {
-            // If ProductsModel has name/quantity/price, adapt accordingly
-            final name = v['name'] ?? k;
-            final qty = (v['ticketCount'] ?? v['quantity'] ?? 1);
-            final price = (v['price'] ?? 0).toDouble();
-            tableItems.add(SalesTableItem(
-              slNo: '' ,
-              itemName: name.toString(),
-              saleType: 'Product',
-              price: price,
-              quantity: qty is int ? qty : int.tryParse(qty.toString()) ?? 1,
-              amount: (price * (qty is int ? qty : int.tryParse(qty.toString()) ?? 1)).toDouble(),
-            ));
-          } catch (_) {}
-        });
+    for (var data in summaryData) {
+      // 🚫 Skip all RETURN type agreements
+      if (data.agreementType == "RETURN") continue;
+
+      // 1️⃣ Add Water
+      if (data.filledfivegallonbottle != 0) {
+        tableItems.add(
+          SalesTableItem(
+            slNo: "$serial",
+            itemName: "Water",
+            saleType: data.agreementType,
+            price: data.customerPrice,
+            quantity: data.filledfivegallonbottle,
+            amount: data.totalBillAmount,
+          ),
+        );
       }
 
-      // Add coupons
-      if (data.couponDataList.isNotEmpty) {
-        data.couponDataList.forEach((key, val) {
+      // 2️⃣ Five Gallon Deposit or Lost
+      if ((data.fiveGallonBottle != null &&
+          data.fiveGallonBottle.deposit != 0) ||
+          (data.agreementType == "LOST" &&
+              data.fiveGallonBottle.facility != 0)) {
+        tableItems.add(
+          SalesTableItem(
+            slNo:'',
+            itemName: (data.agreementType == "LOST" &&
+                data.fiveGallonBottle.facility != 0)
+                ? "Bottle Lost"
+                : "Five Gallon - Deposit",
+            saleType: (data.agreementType == "LOST" &&
+                data.fiveGallonBottle.facility != 0)
+                ? "Bottle Lost":"Five Gallon - Deposit",
+            price:  data.fiveGallonBottle.depositPrice,
+            quantity: (data.agreementType == "LOST" &&
+                data.fiveGallonBottle.facility != 0)
+                ? data.fiveGallonBottle.facility
+                : data.fiveGallonBottle.deposit,
+            amount: (data.agreementType == "LOST" &&
+                data.fiveGallonBottle.facility != 0)
+                ? (data.fiveGallonBottle.facility *
+                data.fiveGallonBottle.totalPrice)
+                : (data.fiveGallonBottle.deposit *
+                data.fiveGallonBottle.totalPrice),
+          ),
+        );
+      }
+
+      // 3️⃣ Products
+      if (data.products != null && data.products.isNotEmpty) {
+        data.products.forEach((key, val) {
           try {
-            // Try to read coupon model properties safely
-            final name = key;
-            final price = (val.couponPrice ?? val['couponPrice'] ?? 0).toDouble();
-            tableItems.add(SalesTableItem(
-              slNo: '' ,
+            String name = '';
+            double price = 0;
+            int qty = 1;
+            String plan = '';
 
-              itemName: name.toString(),
-              saleType: 'Coupon',
-              price: price,
-              quantity: 1,
-              amount: price,
-            ));
-          } catch (_) {
-            // fallback
-            tableItems.add(SalesTableItem(
-              slNo: '' ,
+            if (val is Map<String, dynamic>) {
+              name = val['NAME']?.toString() ?? val['name']?.toString() ?? '';
+              plan = val['PLAN']?.toString() ?? val['plans']?.toString() ?? '';
+              price = (val['PRICE'] ?? val['price'] ?? 0).toDouble();
+              qty = (val['QUANTITY'] ?? val['quantity'] ?? 1).toInt();
+            } else if (val is ProductsModel) {
+              name = val.productName;
+              price = val.price;
+              qty = val.quantity;
+              plan = val.plans;
+            } else {
+              try {
+                final map = val.toMap();
+                name = map['NAME']?.toString() ?? map['name']?.toString() ?? '';
+                price = (map['PRICE'] ?? map['price'] ?? 0).toDouble();
+                qty = (map['QUANTITY'] ?? map['quantity'] ?? 1).toInt();
+                plan = map['PLAN']?.toString() ?? map['plans']?.toString() ?? '';
+              } catch (_) {
+                name = '';
+                price = 0;
+                qty = 1;
+                plan = '';
+              }
+            }
 
-              itemName: key.toString(),
-              saleType: 'Coupon',
-              price: 0,
-              quantity: 1,
-              amount: 0,
-            ));
+            final amount = qty * price;
+
+            tableItems.add(
+              SalesTableItem(
+                slNo:  data.filledfivegallonbottle ==0?"$serial":"",
+                itemName: name,
+                saleType: 'Product',
+                price: (data.agreementType!="LOST"&&plan == "Facility") ? 0.0 : price,
+                quantity: qty,
+                amount: (data.agreementType!="LOST"&&plan == "Facility")  ? 0.0 : amount,
+              ),
+            );
+          } catch (e) {
+            debugPrint('Error processing product: $e');
           }
         });
       }
+
+      // 4️⃣ Coupons
+      if (data.couponDataList.isNotEmpty) {
+        data.couponDataList.forEach((key, val) {
+          try {
+            String name = key.toString();
+            double price = 0;
+            int qty = 1;
+
+            if (val is Map<String, dynamic>) {
+              name = val['NAME']?.toString() ?? key.toString();
+              price = (val['PRICE'] ?? 0).toDouble();
+              qty = (val['QUANTITY'] ?? 1).toInt();
+            } else if (val is CouponModel) {
+              name = val.name;
+              price = (val.toJson()['PRICE'] ?? 0).toDouble();
+              qty = (val.toJson()['QUANTITY'] ?? 1).toInt();
+            }
+
+            double amount = price * qty;
+
+            tableItems.add(
+              SalesTableItem(
+                slNo: "",
+                itemName: name,
+                saleType: 'Coupon',
+                price: price,
+                quantity: qty,
+                amount: amount,
+              ),
+            );
+          } catch (e) {
+            debugPrint('❌ Error processing coupon $key: $e');
+          }
+        });
+      }
+
       serial++;
     }
 
-    // Table UI with horizontal scroll for small widths
-    return LayoutBuilder(builder: (context, constraints) {
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: constraints.maxWidth),
-          child: DataTable(
-            columnSpacing: 12,
-            horizontalMargin: 6,
-            dataRowMinHeight: 28,
-            headingRowColor: MaterialStateColor.resolveWith((_) => Colors.grey.shade100),
-            columns: [
-              DataColumn(label: Text("Sl No", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-              DataColumn(label: Text("Description", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-              DataColumn(label: Text("Quantity", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-              DataColumn(label: Text("Unit Price", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-              DataColumn(label: Text("Amount", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
-            ],
-            rows: List.generate(tableItems.length, (index) {
-              final it = tableItems[index];
-              return DataRow(cells: [
-                DataCell(Text(it.slNo, style: GoogleFonts.inter(fontSize: 11))),
-                DataCell(Text('${it.itemName} (${it.saleType})', style: GoogleFonts.inter(fontSize: 11))),
-                DataCell(Text('${it.quantity}', style: GoogleFonts.inter(fontSize: 11))),
-                DataCell(Text(it.price.toStringAsFixed(2), style: GoogleFonts.inter(fontSize: 11))),
-                DataCell(Text('${it.amount.toStringAsFixed(2)}', style: GoogleFonts.inter(fontSize: 11))),
-              ]);
-            }),
-          ),
+    // ✅ Build one combined table for all rows
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 700),
+        child: DataTable(
+          columnSpacing: 12,
+          horizontalMargin: 6,
+          dataRowMinHeight: 28,
+          headingRowColor:
+          MaterialStateColor.resolveWith((_) => Colors.grey.shade100),
+          columns: [
+            DataColumn(label: Text("Sl No", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(label: Text("Description", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(label: Text("Quantity", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(label: Text("Unit Price", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(label: Text("Gross Amt.", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(label: Text("VAT", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(label: Text("VAT Amt.", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
+            DataColumn(label: Text("Net Amount", style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600))),
+          ],
+          rows: tableItems.map((it) {
+            double qty = it.quantity.toDouble();
+            double rate = it.price;
+            double vatPercentage =
+            it.saleType == "Five Gallon - Deposit" ? 0.0 : 5.0;
+
+            double unitPrice = customerData.customerTaxCategory == "INCLUDING"
+                ? ( it.saleType == "Five Gallon - Deposit" ?rate:rate / 1.05)
+                : rate;
+
+            double grossAmt = qty * unitPrice;
+            double vatAmt = grossAmt * (vatPercentage / 100);
+            double netAmt = grossAmt + vatAmt;
+
+            return DataRow(cells: [
+              DataCell(Text(it.slNo, style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text('${it.itemName} (${it.saleType})',
+                  style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text('${it.quantity}', style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text(rate.toStringAsFixed(2), style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text(grossAmt.toStringAsFixed(2), style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text('${vatPercentage.toStringAsFixed(1)}%', style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text(vatAmt.toStringAsFixed(2), style: GoogleFonts.inter(fontSize: 11))),
+              DataCell(Text(netAmt.toStringAsFixed(2), style: GoogleFonts.inter(fontSize: 11))),
+            ]);
+          }).toList(),
         ),
-      );
-    });
+      ),
+    );
   }
+
+
+
+
 
   // Totals calculations derived from summaryData
   double _calculateSubtotal() {
@@ -413,16 +507,9 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
     return subtotal;
   }
 
-  double _calculateTotalLostAmount() {
-    double lost = 0.0;
-    for (var s in summaryData) {
-      lost += s.totalLostAmount;
-    }
-    return lost;
-  }
 
   double _calculateGrandTotal() {
-    return _calculateSubtotal() + _calculateTotalLostAmount();
+    return _calculateSubtotal();
   }
 
   // small widget for displaying totals

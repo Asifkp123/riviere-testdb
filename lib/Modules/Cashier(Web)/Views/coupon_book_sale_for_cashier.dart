@@ -441,7 +441,7 @@ class CouponSaleForCashier extends StatelessWidget {
       'Customer Id',
       'Product',
       fromWhere=="CASHIER"?'Coupon Count':'Price',
-        'Qty',
+      'Qty',
       fromWhere=="CASHIER"?'':'Amount',
       'Time'
     ];

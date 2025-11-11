@@ -53,6 +53,7 @@ class CorporateCustomerModel {
   String dueDate;
   String routeId;
   String poNumber;
+  String paymentTerm;
 
 
   CorporateCustomerModel(
@@ -110,6 +111,7 @@ class CorporateCustomerModel {
       this.dueDate,
       this.routeId,
       this.poNumber,
+      this.paymentTerm,
 
   );
 }
