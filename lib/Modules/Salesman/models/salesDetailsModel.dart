@@ -29,6 +29,7 @@ class CancelledModel {
 
 class SummaryDetailsModel {
   String billId;
+  String agreementId;
   String agreementType;
   int dsrBottles;
   int returnBottles;
@@ -46,6 +47,7 @@ class SummaryDetailsModel {
 
   SummaryDetailsModel({
     required this.billId,
+    required this.agreementId,
     required this.agreementType,
     required this.dsrBottles,
     required this.returnBottles,
@@ -74,6 +76,7 @@ class SummaryDetailsModel {
     return '''
 📄 SummaryDetailsModel:
   BILL_ID: $billId
+  AGREEMENT_ID:$agreementId
   AGREEMENT_TYPE: $agreementType
   DSR_BOTTLES: $dsrBottles
   RETURN_BOTTLES: $returnBottles
@@ -148,9 +151,12 @@ class SummaryDetailsModel {
         print('Error parsing COUPON_DATA: $e');
       }
     }
+    print(map["AGREEMENT_ID"]);
+    print("dhbdfgvghdfvghdsfvd");
 
     return SummaryDetailsModel(
       billId: map['BILL_ID'] ?? '',
+      agreementId: map["AGREEMENT_ID"] ??'Ex1762836696079217',
       agreementType: map['AGREEMENT_TYPE'] ?? '',
       dsrBottles: safeInt(map['DSR_BOTTLES']),
       returnBottles: safeInt(map['RETURN_BOTTLES']),
@@ -175,6 +181,7 @@ class SummaryDetailsModel {
   Map<String, dynamic> toMap() {
     return {
       'BILL_ID': billId,
+      'AGREEMENT_ID':agreementId,
       'AGREEMENT_TYPE': agreementType,
       'DSR_BOTTLES': dsrBottles,
       'RETURN_BOTTLES': returnBottles,
