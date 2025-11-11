@@ -1,6 +1,7 @@
 import '../../Sales Executive/models/customerDetailsModel.dart';
 
 class ServiceAgreementModelForSalesman {
+  String agreementId;
   String billId;
   String customerId;
   String customerName;
@@ -25,6 +26,7 @@ class ServiceAgreementModelForSalesman {
   int filledFiveGallonBottle;
 
   ServiceAgreementModelForSalesman({
+    required this.agreementId,
     required this.billId,
     required this.customerId,
     required this.customerName,
@@ -58,7 +60,7 @@ class ServiceAgreementModelForSalesman {
       );
 
   factory ServiceAgreementModelForSalesman.fromCustomerModel(
-      CustomerDetailsModel order,String agreementType) {
+      CustomerDetailsModel order,String agreementType, String agreementId) {
 
     final convertedProducts = <String, AgreementProductModel>{};
     order.products.forEach((key, value) {
@@ -68,6 +70,7 @@ class ServiceAgreementModelForSalesman {
       }
     });
     return ServiceAgreementModelForSalesman(
+      agreementId: agreementId,
       billId: order.enquiryId,
       customerId: order.customerId,
       customerName: order.customerName,
@@ -126,11 +129,13 @@ class ServiceAgreementModelForSalesman {
       email: map["EMAIL_ID"] ?? '',
       focBottles: map["FOC_BOTTLES"] ?? 0,
       filledFiveGallonBottle: map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+      agreementId: map["AGREEMENT_ID"]??"",
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
+      "AGREEMENT_ID":agreementId,
       "BILL_ID": billId,
       "CUSTOMER_ID": customerId,
       "CUSTOMER_NAME": customerName,

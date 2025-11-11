@@ -436,11 +436,12 @@ class InvoicePdfExport {
             child: pw.Container(
               width: double.infinity,
               padding: const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
-              decoration: const pw.BoxDecoration(
+              decoration:  pw.BoxDecoration(
                 color: PdfColors.white,
+                border: pw.Border.all(color: PdfColors.grey100,width: 2),
                 boxShadow: [
                   pw.BoxShadow(
-                    color: PdfColors.grey300,
+                    color: PdfColors.grey200,
                     offset: PdfPoint(0, 0),
                     blurRadius: 6,
                     spreadRadius: 0,
@@ -4346,7 +4347,7 @@ class ServiceAgreementsPdfExportInDb {
                           ],
                         ),
                         pw.Column(
-                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          crossAxisAlignment: pw.CrossAxisAlignment.end,
                           children: [
                             pw.Text(
                               "$agreementType Agreement",
@@ -4354,6 +4355,14 @@ class ServiceAgreementsPdfExportInDb {
                                 fontSize: 13,
                                 color: PdfColors.black,
                                 fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                            pw.Text(
+                              customerData.agreementId,
+                              style: pw.TextStyle(
+                                fontSize: 11,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.normal,
                               ),
                             ),
                             pw.Text(
@@ -6902,29 +6911,74 @@ class ServiceAgreementsPdfExportInDb {
     );
   }
 
+  // static double _calculateTotalAmountForCompleteSale(
+  //   SummaryDetailsModel summaryData,
+  //   CustomerDetailsModel customerData,
+  // ) {
+  //   double total = 0.0;
+  //
+  //   // Add water
+  //   if (summaryData.filledfivegallonbottle > 0) {
+  //     total += customerData.customerPrice * summaryData.filledfivegallonbottle;
+  //   }
+  //
+  //   // Add products
+  //   for (var item in summaryData.products.values) {
+  //     if (item.productCategory == "Accessories" && item.plans == "Sale") {
+  //       total += item.price * item.quantity;
+  //     } else if (item.productCategory == "Pet Bottles") {
+  //       total += item.price * item.quantity;
+  //     }
+  //   }
+  //
+  //   // Add coupons
+  //   for (var coupon in summaryData.couponDataList.values) {
+  //     total += coupon.price;
+  //   }
+  //
+  //   return total;
+  // }
+
   static double _calculateTotalAmountForCompleteSale(
-    SummaryDetailsModel summaryData,
-    CustomerDetailsModel customerData,
-  ) {
+      SummaryDetailsModel summaryData,
+      CustomerDetailsModel customerData,
+      ) {
+    final taxCategory = customerData.customerTaxCategory ?? "EXCLUDING";
+    final vatRate = 0.05;
     double total = 0.0;
 
-    // Add water
-    if (summaryData.filledfivegallonbottle > 0) {
-      total += customerData.customerPrice * summaryData.filledfivegallonbottle;
-    }
-
-    // Add products
-    for (var item in summaryData.products.values) {
-      if (item.productCategory == "Accessories" && item.plans == "Sale") {
-        total += item.price * item.quantity;
-      } else if (item.productCategory == "Pet Bottles") {
-        total += item.price * item.quantity;
+    double calculateUnitPrice(double rate, String taxCat) {
+      if (taxCat == "INCLUDING") {
+        return rate / (1 + vatRate);
+      } else {
+        return rate;
       }
     }
 
-    // Add coupons
+    double calculateNetAmount(double rate, int quantity) {
+      double unitPrice = calculateUnitPrice(rate, taxCategory);
+      double grossAmount = unitPrice * quantity;
+      double vatAmount = grossAmount * vatRate;
+      return grossAmount + vatAmount;
+    }
+
+    if (summaryData.filledfivegallonbottle > 0) {
+      total += calculateNetAmount(
+        customerData.customerPrice,
+        summaryData.filledfivegallonbottle,
+      );
+    }
+
+    for (var item in summaryData.products.values) {
+      if (item.productCategory == "Accessories" && item.plans == "Sale") {
+        total += calculateNetAmount(item.price, item.quantity);
+      } else if (item.productCategory == "Pet Bottles") {
+        total += calculateNetAmount(item.price, item.quantity);
+      }
+    }
+
     for (var coupon in summaryData.couponDataList.values) {
-      total += coupon.price;
+      total += calculateNetAmount(coupon.price, 1);
     }
 
     return total;

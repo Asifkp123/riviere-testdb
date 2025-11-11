@@ -439,7 +439,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                           .toLowerCase()
                                                       : "",
                                                   customerData:
-                                                  ServiceAgreementModelForSalesman.fromCustomerModel(customerData,summary.agreementType),
+                                                  ServiceAgreementModelForSalesman.fromCustomerModel(customerData,summary.agreementType,summary.agreementId),
                                                   serviceProvider: serviceProvider,
                                                   totalAmount: summary.agreementPrice,
                                                   userPhone: addedByPhone,
@@ -495,7 +495,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                           .toLowerCase()
                                                       : "",
                                                   customerData:
-                                                  ServiceAgreementModelForSalesman.fromCustomerModel(customerData,summary.agreementType),
+                                                  ServiceAgreementModelForSalesman.fromCustomerModel(customerData,summary.agreementType,summary.agreementId),
                                                   serviceProvider: serviceProvider,
                                                   totalAmount: summary.agreementPrice,
                                                   userPhone: addedByPhone,

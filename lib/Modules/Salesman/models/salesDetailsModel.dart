@@ -29,6 +29,7 @@ class CancelledModel {
 
 class SummaryDetailsModel {
   String billId;
+  String agreementId;
   String agreementType;
   int dsrBottles;
   int returnBottles;
@@ -46,6 +47,7 @@ class SummaryDetailsModel {
 
   SummaryDetailsModel({
     required this.billId,
+    required this.agreementId,
     required this.agreementType,
     required this.dsrBottles,
     required this.returnBottles,
@@ -74,6 +76,7 @@ class SummaryDetailsModel {
     return '''
 📄 SummaryDetailsModel:
   BILL_ID: $billId
+  "AGREEMENT_ID":$agreementId
   AGREEMENT_TYPE: $agreementType
   DSR_BOTTLES: $dsrBottles
   RETURN_BOTTLES: $returnBottles
@@ -151,6 +154,7 @@ class SummaryDetailsModel {
 
     return SummaryDetailsModel(
       billId: map['BILL_ID'] ?? '',
+      agreementId: map["AGREEMENT_ID"]??'',
       agreementType: map['AGREEMENT_TYPE'] ?? '',
       dsrBottles: safeInt(map['DSR_BOTTLES']),
       returnBottles: safeInt(map['RETURN_BOTTLES']),
