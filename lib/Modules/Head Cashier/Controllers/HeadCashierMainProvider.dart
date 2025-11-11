@@ -2124,6 +2124,7 @@ DateTime selectedDateForCashier=DateTime.now();
               billsData['dueDate'],
               map["REGION_ID"]?.toString() ?? '',
               map["PO_NUMBER"]?.toString() ?? '',
+              map["PAYMENT_TERM"]?.toString() ?? '',
             ),
           );
         }
@@ -2316,6 +2317,7 @@ DateTime selectedDateForCashier=DateTime.now();
               billsData['dueDate'],
               map["REGION_ID"]?.toString() ?? '',
               map["PO_NUMBER"]?.toString() ?? '',
+              map["PAYMENT_TERM"]?.toString() ?? '',
 
             ),
           );
