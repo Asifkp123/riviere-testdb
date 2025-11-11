@@ -857,27 +857,54 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
                 sizedBoxHT10,
               ],
             ),
-            Consumer2<SalesManProvider,HeadCashierDashboardScreenProvider>(
-              builder: (context354,salesmanPro,headPro,child) {
-                return PrimaryButton_Widget(text: "Invoice", onPressed: () async {
-                  final customerDetailsModel = await salesmanPro.getCustomerDetails(customer!.customerId);
-                  DateTime day = DateTime(2025, 11, 7);
-                  DateTime firstDate = DateTime(day.year, day.month, day.day);
-                  DateTime endDate =
-                  firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                  final completedDetails = await salesmanPro.fetchBillsForCorporateCustomer(
-                      customerId: customer!.customerId, );
-print(SummaryDetailsModel);
-                  const summary = SummaryDetailsModel;
-                  print("${summary}dddddddddddddd");
-            print(completedDetails);
-        print("ccccccccccccc");
-                  // headPro.showCorporateInvoiceScreen(customerDetailsModel!);
-                  callNext(CorporateCustomerInvoiceScreen(customerData:customerDetailsModel!,billId:   DateTime.now().microsecondsSinceEpoch.toString(), summaryData: completedDetails, ), context);
-                });
-              }
-            ),
-          ],
+    Consumer2<SalesManProvider, HeadCashierDashboardScreenProvider>(
+    builder: (context354, salesmanPro, headPro, child) {
+    return PrimaryButton_Widget(
+    text: "Invoice",
+    onPressed: () async {
+    // 1️⃣ Fetch customer details
+    final customerDetailsModel = await salesmanPro.getCustomerDetails(customer!.customerId);
+    if (customerDetailsModel == null) {
+    debugPrint("⚠️ Customer details not found!");
+    return;
+    }
+
+    // 2️⃣ Extract added date (first date)
+    DateTime firstDate = customer!.addedTime;
+
+    // 3️⃣ Extract number of days from payment term (like "30 days")
+    String paymentTerm = customerDetailsModel.paymentTerm?.toString() ?? "0";
+    // Extract digits only
+    int daysToAdd = int.tryParse(RegExp(r'\d+').stringMatch(paymentTerm) ?? "0") ?? 0;
+
+    // 4️⃣ Compute end date
+    DateTime endDate = firstDate.add(Duration(days: daysToAdd));
+
+    // 🧾 Debug logs
+    debugPrint("🕓 First Date: $firstDate");
+    debugPrint("📅 Payment Term: $paymentTerm");
+    debugPrint("➡️ End Date: $endDate");
+
+    // 5️⃣ Fetch bills
+    final completedDetails = await salesmanPro.fetchBillsForCorporateCustomer(
+    customerId: customer!.customerId,
+    );
+
+    // 6️⃣ Navigate to next screen
+    callNext(
+    CorporateCustomerInvoiceScreen(
+    customerData: customerDetailsModel,
+    billId: DateTime.now().microsecondsSinceEpoch.toString(),
+    summaryData: completedDetails,
+    ),
+    context,
+    );
+    },
+    );
+    },
+    ),
+
+    ],
         ),
 
         Row(
