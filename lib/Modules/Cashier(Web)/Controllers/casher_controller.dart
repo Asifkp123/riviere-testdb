@@ -3179,14 +3179,16 @@ bool isLoadingDailySettlement=false;
   }
 
   Future<void> fetchCouponBookSales(
-      String userId, DateTime startDate, DateTime endDate) async {
+      String userOrRouteId, DateTime startDate, DateTime endDate,
+      {bool isRoute = false}) async {
     isLoadingCouponBookSales = true;
     notifyListeners();
 
     try {
       final countSnapshot = await db
           .collection("BILLS")
-          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where(isRoute ? "ROUTE_NUMBER" : "ADDED_BY_ID",
+              isEqualTo: userOrRouteId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -3196,7 +3198,8 @@ bool isLoadingDailySettlement=false;
 
       final amountSnapshot = await db
           .collection("BILLS")
-          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where(isRoute ? "ROUTE_NUMBER" : "ADDED_BY_ID",
+              isEqualTo: userOrRouteId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -3206,7 +3209,8 @@ bool isLoadingDailySettlement=false;
 
       final listSnapshot = await db
           .collection("BILLS")
-          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where(isRoute ? "ROUTE_NUMBER" : "ADDED_BY_ID",
+              isEqualTo: userOrRouteId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -3817,6 +3821,25 @@ clearSearchTabInHome(String queryId,String userId) async {
 
       ]);
 
+      final couponBookAmountSnapshot = await db
+          .collection("BILLS")
+          .where("ROUTE_NUMBER", isEqualTo: routeID)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('COUPON_AMOUNT'))
+          .get();
+
+      final couponBookCountSnapshot = await db
+          .collection("BILLS")
+          .where("ROUTE_NUMBER", isEqualTo: routeID)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
+          .count()
+          .get();
+
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
           .where("ROUTE_NUMBER", arrayContains: routeID)
@@ -3882,6 +3905,10 @@ clearSearchTabInHome(String queryId,String userId) async {
       totalCreditCustomerCount = results[15].count ?? 0;
       depositReturnedCount  = results[16].count ?? 0;
 
+      totalCouponBookSaleAmount =
+          couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
+      totalCouponBookSaleCount = couponBookCountSnapshot.count ?? 0;
+
 
 
       // shortageAmount = results[15].getSum('PRICE') ?? 0;
@@ -3908,6 +3935,7 @@ clearSearchTabInHome(String queryId,String userId) async {
           totalPenalty, // 7
           shortageAmount,
           depositReturnedAmount,
+          totalCouponBookSaleAmount,
           // excessAmount,
         ];
         cashierSalesReportCountList = [
@@ -3920,7 +3948,8 @@ clearSearchTabInHome(String queryId,String userId) async {
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
-          depositReturnedCount
+          depositReturnedCount,
+          totalCouponBookSaleCount
           // excessCount,
         ];
       } else {
@@ -3934,7 +3963,8 @@ clearSearchTabInHome(String queryId,String userId) async {
           totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
           shortageAmount,
-          depositReturnedAmount
+          depositReturnedAmount,
+          totalCouponBookSaleAmount
 
           // excessAmount,
         ];
@@ -3948,7 +3978,8 @@ clearSearchTabInHome(String queryId,String userId) async {
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
-          depositReturnedCount
+          depositReturnedCount,
+          totalCouponBookSaleCount
           // excessCount,
         ];
       }
