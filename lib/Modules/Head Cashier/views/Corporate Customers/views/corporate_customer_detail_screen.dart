@@ -18,6 +18,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/models/salesDetailsModel.dart';
+import '../../../../Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
 import 'invoice_screen.dart';
 
 class CorporateCustomer2DetailScreenForHeadCashier extends StatefulWidget {
@@ -108,6 +109,108 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Consumer2<SalesManProvider, HeadCashierDashboardScreenProvider>(
+                    builder: (context354, salesmanPro, headPro, child) {
+                      return PrimaryButton_Widget(
+                        height: 40,
+                        text: "View Invoice",
+                        onPressed: () async {
+                          final customerDetailsModel = await salesmanPro
+                              .getCustomerDetails(customer!.customerId);
+                          if (customerDetailsModel == null) {
+                            debugPrint("⚠️ Customer details not found!");
+                            return;
+                          }
+                          DateTime endDate = DateTime.now();
+                          //  Extract number of days from payment term (like "30 days")
+                          String paymentTerm =
+                              customerDetailsModel.paymentTerm?.toString() ?? "0";
+                          int daysToSubtract = int.tryParse(
+                              RegExp(r'\d+').stringMatch(paymentTerm) ?? "0") ??
+                              0;
+                          DateTime startDate =
+                          endDate.subtract(Duration(days: daysToSubtract));
+                          debugPrint("📅 End Date (Today): $endDate");
+                          debugPrint("🕓 Payment Term: $paymentTerm");
+                          debugPrint("➡️ Start Date: $startDate");
+
+                          final completedDetails =
+                          await salesmanPro.fetchBillsForCorporateCustomer(
+                            endDate: endDate,
+                            startDate: startDate,
+                            customerId: customer!.customerId,
+                          );
+
+                          callNext(
+                            CorporateCustomerInvoiceScreen(
+                              customerData: customerDetailsModel,
+                              billId:
+                              DateTime.now().microsecondsSinceEpoch.toString(),
+                              summaryData: completedDetails,
+                            ),
+                            context,
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  SizedBox(width: 12,),
+                  Consumer2<SalesManProvider, HeadCashierDashboardScreenProvider>(
+                    builder: (context354, salesmanPro, headPro, child) {
+                      return PrimaryButton_Widget(
+                        height: 40,
+                        text: "Download Invoice",
+                        onPressed: () async {
+                          // 1️⃣ Fetch customer details
+                          final customerDetailsModel = await salesmanPro
+                              .getCustomerDetails(customer!.customerId);
+                          if (customerDetailsModel == null) {
+                            debugPrint("⚠️ Customer details not found!");
+                            return;
+                          }
+
+                          // 2️⃣ Take today's date as the END date
+                          DateTime endDate = DateTime.now();
+
+                          // 3️⃣ Extract number of days from payment term (like "30 days")
+                          String paymentTerm =
+                              customerDetailsModel.paymentTerm?.toString() ?? "0";
+                          int daysToSubtract = int.tryParse(
+                              RegExp(r'\d+').stringMatch(paymentTerm) ?? "0") ??
+                              0;
+
+                          // 4️⃣ Compute start date = endDate - payment term
+                          DateTime startDate =
+                          endDate.subtract(Duration(days: daysToSubtract));
+
+                          // 🧾 Debug logs
+                          debugPrint("📅 End Date (Today): $endDate");
+                          debugPrint("🕓 Payment Term: $paymentTerm");
+                          debugPrint("➡️ Start Date: $startDate");
+
+                          // 5️⃣ Fetch bills
+                          final completedDetails =
+                          await salesmanPro.fetchBillsForCorporateCustomer(
+                            endDate: endDate,
+                            startDate: startDate,
+                            customerId: customer!.customerId,
+                          );
+
+                          InvoicePdfNewExport.generateInvoicePdf(
+                            customerData: customerDetailsModel,
+                            billId:  DateTime.now().microsecondsSinceEpoch.toString(),
+                            summaryData:completedDetails,
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ],
+              ),
+              sizedBoxHT10,
               _buildTopSection(context, customer),
               sizedBoxHT10,
               _buildCustomerInfoGrid(controller.isExpanded),
@@ -877,114 +980,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
                 sizedBoxHT10,
               ],
             ),
-            Consumer2<SalesManProvider, HeadCashierDashboardScreenProvider>(
-              builder: (context354, salesmanPro, headPro, child) {
-                return PrimaryButton_Widget(
-                  text: "Invoice",
-                  onPressed: () async {
-                    // 1️⃣ Fetch customer details
-                    final customerDetailsModel = await salesmanPro
-                        .getCustomerDetails(customer!.customerId);
-                    if (customerDetailsModel == null) {
-                      debugPrint("⚠️ Customer details not found!");
-                      return;
-                    }
 
-                    // 2️⃣ Take today's date as the END date
-                    DateTime endDate = DateTime.now();
-
-                    // 3️⃣ Extract number of days from payment term (like "30 days")
-                    String paymentTerm =
-                        customerDetailsModel.paymentTerm?.toString() ?? "0";
-                    int daysToSubtract = int.tryParse(
-                            RegExp(r'\d+').stringMatch(paymentTerm) ?? "0") ??
-                        0;
-
-                    // 4️⃣ Compute start date = endDate - payment term
-                    DateTime startDate =
-                        endDate.subtract(Duration(days: daysToSubtract));
-
-                    // 🧾 Debug logs
-                    debugPrint("📅 End Date (Today): $endDate");
-                    debugPrint("🕓 Payment Term: $paymentTerm");
-                    debugPrint("➡️ Start Date: $startDate");
-
-                    // 5️⃣ Fetch bills
-                    final completedDetails =
-                        await salesmanPro.fetchBillsForCorporateCustomer(
-                          endDate: endDate,
-                      startDate: startDate,
-                      customerId: customer!.customerId,
-                    );
-
-                    // 6️⃣ Navigate to next screen
-                    callNext(
-                      CorporateCustomerInvoiceScreen(
-                        customerData: customerDetailsModel,
-                        billId:
-                            DateTime.now().microsecondsSinceEpoch.toString(),
-                        summaryData: completedDetails,
-                      ),
-                      context,
-                    );
-                  },
-                );
-              },
-            ),
-            Consumer2<SalesManProvider, HeadCashierDashboardScreenProvider>(
-              builder: (context354, salesmanPro, headPro, child) {
-                return PrimaryButton_Widget(
-                  text: "Download Invoice",
-                  onPressed: () async {
-                    // 1️⃣ Fetch customer details
-                    final customerDetailsModel = await salesmanPro
-                        .getCustomerDetails(customer!.customerId);
-                    if (customerDetailsModel == null) {
-                      debugPrint("⚠️ Customer details not found!");
-                      return;
-                    }
-
-                    // 2️⃣ Take today's date as the END date
-                    DateTime endDate = DateTime.now();
-
-                    // 3️⃣ Extract number of days from payment term (like "30 days")
-                    String paymentTerm =
-                        customerDetailsModel.paymentTerm?.toString() ?? "0";
-                    int daysToSubtract = int.tryParse(
-                            RegExp(r'\d+').stringMatch(paymentTerm) ?? "0") ??
-                        0;
-
-                    // 4️⃣ Compute start date = endDate - payment term
-                    DateTime startDate =
-                        endDate.subtract(Duration(days: daysToSubtract));
-
-                    // 🧾 Debug logs
-                    debugPrint("📅 End Date (Today): $endDate");
-                    debugPrint("🕓 Payment Term: $paymentTerm");
-                    debugPrint("➡️ Start Date: $startDate");
-
-                    // 5️⃣ Fetch bills
-                    final completedDetails =
-                        await salesmanPro.fetchBillsForCorporateCustomer(
-                          endDate: endDate,
-                      startDate: startDate,
-                      customerId: customer!.customerId,
-                    );
-
-                    // 6️⃣ Navigate to next screen
-                    callNext(
-                      CorporateCustomerInvoiceScreen(
-                        customerData: customerDetailsModel,
-                        billId:
-                            DateTime.now().microsecondsSinceEpoch.toString(),
-                        summaryData: completedDetails,
-                      ),
-                      context,
-                    );
-                  },
-                );
-              },
-            ),
           ],
         ),
         Row(
@@ -1166,8 +1162,11 @@ class _CorporateCustomer2DetailScreenForHeadCashierBMState
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+
+              sizedBoxHT10,
               _buildTopSection(context, customer),
               sizedBoxHT10,
+
               _buildCustomerInfoGrid(controller.isExpanded),
               sizedBoxHT10,
               _buildViewLessButton(),
@@ -1281,6 +1280,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierBMState
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
+
         _buildCompanyInfo(context, customer),
         _buildContactActions(),
         _buildPaymentHistoryButton(context, customer),

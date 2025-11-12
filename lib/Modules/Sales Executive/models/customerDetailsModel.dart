@@ -75,6 +75,7 @@ class CustomerDetailsModel {
   final int? focBottlesCount;
    bool? enableDndStatus;
     final String? customerTaxCategory;
+    final String? poNumber;
 
   // final String? section;
 
@@ -151,11 +152,13 @@ class CustomerDetailsModel {
      this.focBottlesCount,
      this.enableDndStatus,
      this.customerTaxCategory,
+     this.poNumber,
   });
 
   factory CustomerDetailsModel.fromAgreement(ServiceAgreementModelForSalesman order) {
 
     return CustomerDetailsModel(
+
       addedByName: "",  // Set a default or get from somewhere
       enquiryId: '',  // Using billId as enquiryId
       customerId: order.customerId,
@@ -183,6 +186,7 @@ class CustomerDetailsModel {
       requiredBottles: 0,
       customerPrice:0,
       totalAmount: 0,
+
 
     );
   }
@@ -364,6 +368,7 @@ class CustomerDetailsModel {
     final String? section,
     final int? focBottlesCount,
      bool? enableDndStatus,
+     String? poNumber,
   }) {
     return CustomerDetailsModel(
       addedByName: addedByName ?? this.addedByName,
@@ -435,7 +440,8 @@ class CustomerDetailsModel {
       inActiveDate:lastServiceDate ?? this.lastServiceDate,
       section: section?? this.section,
       focBottlesCount: focBottlesCount??this.focBottlesCount,
-        enableDndStatus: enableDndStatus??this.enableDndStatus
+        enableDndStatus: enableDndStatus??this.enableDndStatus,
+      poNumber: poNumber??this.poNumber
     );
   }
 
@@ -576,6 +582,7 @@ class CustomerDetailsModel {
           ? DateTime.fromMillisecondsSinceEpoch(lastServiceDate!.millisecondsSinceEpoch)
           : null,
       section: section,enableDndStatus: enableDndStatus,
+      poNumber: poNumber
     );
   }
   static double _toDoubleSafe(dynamic value) {
@@ -753,6 +760,7 @@ class CustomerDetailsModel {
       focBottlesCount:map["NUMBER_OF_FOC_BOTTLES"]??0,
       enableDndStatus: (map["DND_STATUS"] ?? "") == "YES" ? true : false,
       customerTaxCategory: map['CUSTOMER_TAX_CATEGORY'],
+      poNumber: map['PO_NUMBER']??'-',
 
     );
 
@@ -837,7 +845,8 @@ class CustomerDetailsModel {
         : FieldValue.serverTimestamp(),
       "SECTION":section,
       "DND_STATUS": enableDndStatus! ? "YES" : "NO",
-      "CUSTOMER_TAX_CATEGORY":customerTaxCategory
+      "CUSTOMER_TAX_CATEGORY":customerTaxCategory,
+      "PO_NUMBER":poNumber
 
     };
   }
