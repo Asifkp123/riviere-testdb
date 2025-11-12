@@ -463,6 +463,7 @@ class ServiceAgreementsPdfExportInDbforSE {
     required double totalAmount,
     required String userPhone,
     required String agreementType,
+    required String agreementID,
     required BuildContext context,
   }) async {
     // Create a PDF document
@@ -550,6 +551,14 @@ class ServiceAgreementsPdfExportInDbforSE {
                                 fontSize: 13,
                                 color: PdfColors.black,
                                 fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                            pw.Text(
+                              agreementID,
+                              style: pw.TextStyle(
+                                fontSize: 11,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.normal,
                               ),
                             ),
                             pw.Text(
