@@ -564,13 +564,21 @@ class SalesDetailsScreen extends StatelessWidget {
                                   children: [
                                     InkWell(
                                       onTap: () async {
-                                        final prefs = await SharedPreferences.getInstance();
-                                        final staffRouteId = prefs.getStringList('routeId');
-                                        salesManPro.decrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements,
-                                          staffRouteId!.first,salesManPro.fiveGallonList.first.productId,context
+                                        final stockId = await salesManPro.getUnifiedRouteId(context);
+                                        if (stockId == null) return;
+
+                                        salesManPro.decrementSale(
+                                          customerData.dsrBottles,
+                                          customerData.approvedFocBottles,
+                                          salesManPro.selectedSaleAgreements,
+                                          stockId, // unified stockId
+                                          salesManPro.fiveGallonList.first.productId,
+                                          context,
                                         );
+
                                         salesManPro.salesDetailsGrandTotalSum(customerData);
-                                      },
+                                      }
+                                      ,
                                       borderRadius: BorderRadius.circular(15),
                                       child: const CircleAvatar(
                                         radius: 15,
@@ -592,46 +600,42 @@ class SalesDetailsScreen extends StatelessWidget {
                                         textAlign: TextAlign.center,
                                         keyboardType: TextInputType.number,
                                         onChanged: (value) async {
-                                          final prefs = await SharedPreferences.getInstance();
-                                          final staffRouteId = prefs.getStringList('routeId');
+                                          final stockId = await salesManPro.getUnifiedRouteId(context);
+                                          if (stockId == null) return; // 🚫 Prevents null/empty crash
+
                                           final int count = int.tryParse(value) ?? 0;
 
                                           // 🔹 Fetch stock count from Firestore
                                           final int stockCount = await salesManPro.getStockCount(
-                                            staffRouteId!.first,
+                                            stockId,
                                             salesManPro.fiveGallonList.first.productId,
                                           );
 
                                           // 🔹 Calculate max return possible
-                                          final int maxPossible =
-                                          (customerData.dsrBottles + customerData.approvedFocBottles);
+                                          final int maxPossible = customerData.dsrBottles + customerData.approvedFocBottles;
 
                                           // 🔹 Stock-based restriction
                                           if (count > stockCount) {
-                                            showWarningSnackBar(context,
-                                                '⚠️ Only $stockCount items available in stock');
-
-                                            // 🧩 Reset everything to stay visually consistent
+                                            showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
                                             salesManPro.resetSaleAndReturnCounts();
                                             return;
                                           }
 
-
+                                          // 🔹 Logical restriction based on bottles count
                                           if (maxPossible >= count) {
                                             // ✅ Valid input
                                             await salesManPro.setReturnCount(
                                               customerData.dsrBottles,
                                               customerData.approvedFocBottles,
                                               salesManPro.selectedSaleAgreements,
-                                              staffRouteId.first,
+                                              stockId,
                                               salesManPro.fiveGallonList.first.productId,
                                               context,
                                             );
                                             salesManPro.salesDetailsGrandTotalSum(customerData);
                                           } else {
                                             // ❌ Input exceeds available bottles
-                                            showWarningSnackBar(context,
-                                                '⚠️ You can return up to $maxPossible bottles only');
+                                            showWarningSnackBar(context, '⚠️ You can return up to $maxPossible bottles only');
                                             salesManPro.resetSaleAndReturnCounts();
                                           }
                                         },
@@ -645,13 +649,20 @@ class SalesDetailsScreen extends StatelessWidget {
                                     const SizedBox(width: 8),
                                     InkWell(
                                       onTap: () async {
-                                        final prefs = await SharedPreferences.getInstance();
-                                        final staffRouteId = prefs.getStringList('routeId');
-                                        salesManPro.incrementSale(customerData.dsrBottles,customerData.approvedFocBottles,
-                                            staffRouteId!.first,salesManPro.fiveGallonList.first.productId,
-                                            salesManPro.selectedSaleAgreements,context);
+                                        final stockId = await salesManPro.getUnifiedRouteId(context);
+                                        if (stockId == null) return;
+
+                                        salesManPro.incrementSale(
+                                          customerData.dsrBottles,
+                                          customerData.approvedFocBottles,
+                                          stockId,
+                                          salesManPro.fiveGallonList.first.productId,
+                                          salesManPro.selectedSaleAgreements,
+                                          context,
+                                        );
                                         salesManPro.salesDetailsGrandTotalSum(customerData);
-                                      },
+                                      }
+                                      ,
                                       // onTap: () {
                                       //  if(customerData.dsrBottles>=0){
                                       //  showSnackbar(context, "Please create an Extra agreement before making a sale");

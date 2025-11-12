@@ -1791,6 +1791,13 @@ class SalesManProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
+  clearAgreementsCancel() {
+      dsrReturnCount = 0;
+      dsrSaleCount = 0;
+      soldFocBottles = 0;
+      returnDsrCt.text = '0';
+    notifyListeners();
+  }
 
   /// 🔄 Resets all sale/return values when invalid input (like exceeding stock/max) occurs.
   void resetSaleAndReturnCounts({
@@ -11142,6 +11149,18 @@ class SalesManProvider extends ChangeNotifier {
     } catch (e) {
       print("Error in fetchLostQuantities: $e");
     }
+  }
+
+  Future<String?> getUnifiedRouteId(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = prefs.getStringList('routeId');
+    if (list != null && list.isNotEmpty) return list.first;
+
+    final single = prefs.getString('routeId');
+    if (single != null && single.isNotEmpty) return single;
+
+    showWarningSnackBar(context, '⚠️ Route ID not found in preferences');
+    return null;
   }
 
 
