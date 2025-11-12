@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
 import '../../../../../Constants/SizedBox.dart';
@@ -37,6 +38,8 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final homeProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+    SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: true);
+
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -101,8 +104,10 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     InkWell(
-                                      onTap: () {
-                                        provider.decreaseDepositQuantity();
+                                      onTap: () async {
+                                        final prefs = await SharedPreferences.getInstance();
+                                        final staffRouteId = prefs.getStringList('routeId');
+                                        provider.decreaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
                                         provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
@@ -146,8 +151,10 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                       ),
                                     ),
                                     InkWell(
-                                      onTap: () {
-                                        provider.increaseDepositQuantity();
+                                      onTap: () async {
+                                        final prefs = await SharedPreferences.getInstance();
+                                        final staffRouteId = prefs.getStringList('routeId');
+                                        provider.increaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
                                         provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
@@ -193,8 +200,10 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       InkWell(
-                                        onTap: (){
-                                          provider.decreaseFacilityQuantity();
+                                        onTap: () async {
+                                          final prefs = await SharedPreferences.getInstance();
+                                          final staffRouteId = prefs.getStringList('routeId');
+                                          provider.decreaseFacilityQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
                                           provider.calculateOrderTotal(context);
                                         },
                                         child: const CircleAvatar(
@@ -235,8 +244,10 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                         ),
                                       ),
                                       InkWell(
-                                        onTap:(){
-                                          provider.increaseFacilityQuantity();
+                                        onTap:() async {
+                                          final prefs = await SharedPreferences.getInstance();
+                                          final staffRouteId = prefs.getStringList('routeId');
+                                          provider.increaseFacilityQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
                                           provider.calculateOrderTotal(context);
                                         },
                                         child: const CircleAvatar(
@@ -602,7 +613,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                           builder: (context56, value, child) {
                                                             return InkWell(
                                                               onTap: (){
-                                                                value.decrementPetBottleSale(item.productName);
+                                                                value.decrementPetBottleSale(context,item.productName,item.productId);
                                                                 value.calculateOrderTotal(context);
                                                               },
                                                               child: const CircleAvatar(
@@ -625,7 +636,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                           builder: (context12, value, child) {
                                                             return InkWell(
                                                               onTap: (){
-                                                                value.incrementPetBottleSale(item.productName);
+                                                                value.incrementPetBottleSale(context,item.productName,item.productId);
                                                                 value.calculateOrderTotal(context);
                                                               },
                                                               child: const CircleAvatar(
