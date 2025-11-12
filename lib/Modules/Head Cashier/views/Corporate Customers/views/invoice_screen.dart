@@ -1,7 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -369,7 +374,230 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
       ),
     );
   }
+  Future<void> generateInvoicePdf({
+    required CustomerDetailsModel customerData,
+    required String billId,
+    required List<SalesTableItem> invoiceItems,
+  }) async {
+    final pdf = pw.Document();
 
+    final font = await PdfGoogleFonts.interRegular();
+    final boldFont = await PdfGoogleFonts.interBold();
+
+    // Load logo image
+    final logoBytes = await rootBundle.load("assets/images/Logo.png");
+    final logoImage = pw.MemoryImage(logoBytes.buffer.asUint8List());
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageTheme: pw.PageTheme(
+          margin: const pw.EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          textStyle: pw.TextStyle(font: font, fontSize: 10),
+        ),
+        build: (context) => [
+          // Header Row
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Expanded(
+                child: pw.Text(
+                  "Tax Invoice",
+                  style: pw.TextStyle(
+                    font: boldFont,
+                    fontSize: 18,
+                  ),
+                ),
+              ),
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.end,
+                children: [
+                  pw.Image(logoImage, width: 60),
+                  pw.SizedBox(height: 4),
+                  pw.Text("Mineral-Water", style: pw.TextStyle(font: boldFont)),
+                  pw.Text("Desalination & Filling Factory"),
+                  pw.Text("Toll Free 800 50005"),
+                  pw.Text("E-mail: info@rivierewater.com"),
+                  pw.Text("TRN: 100264623800003"),
+                ],
+              ),
+            ],
+          ),
+          pw.Divider(thickness: 0.5),
+
+          pw.SizedBox(height: 8),
+
+          // Bill To + Invoice Info
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Expanded(
+                flex: 3,
+                child: pw.Container(
+                  padding: const pw.EdgeInsets.all(8),
+                  decoration: pw.BoxDecoration(
+                    border: pw.Border.all(color: pw.Colors.white24),
+                    borderRadius: pw.BorderRadius.circular(6),
+                  ),
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text("Bill to:",
+                          style: pw.TextStyle(font: boldFont, fontSize: 11)),
+                      pw.SizedBox(height: 4),
+                      pw.Text(customerData.customerName),
+                      pw.Text(
+                          "${customerData.buildingName}, ${customerData.buildingNumber}"),
+                      pw.Text("TEL: ${customerData.customerPhone}"),
+                      pw.Text("${customerData.region}, ${customerData.route}"),
+                      pw.Text(
+                          "${customerData.location}, ${customerData.mainRoad}"),
+                      pw.Text("TRN : ${customerData.trnNumber}"),
+                    ],
+                  ),
+                ),
+              ),
+              pw.SizedBox(width: 10),
+              pw.Expanded(
+                flex: 2,
+                child: pw.Container(
+                  decoration: pw.BoxDecoration(
+                    borderRadius: pw.BorderRadius.circular(6),
+                    // border: pw.Border.all(color: PdfColors.grey300),
+                  ),
+                  child: pw.Column(
+                    children: [
+                      // Header
+                      pw.Container(
+                        padding: const pw.EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        // color: PdfColors.grey100,
+                        child: pw.Row(
+                          children: [
+                            pw.Expanded(
+                                child: pw.Text("Date",
+                                    style: pw.TextStyle(font: boldFont))),
+                            pw.Expanded(
+                                child: pw.Text("Invoice Number",
+                                    textAlign: pw.TextAlign.right,
+                                    style: pw.TextStyle(font: boldFont))),
+                          ],
+                        ),
+                      ),
+                      // Values
+                      pw.Container(
+                        padding: const pw.EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        child: pw.Row(
+                          children: [
+                            pw.Expanded(
+                              child: pw.Text(
+                                DateTime.now()
+                                    .toString()
+                                    .split(" ")
+                                    .first, // today's date
+                              ),
+                            ),
+                            pw.Expanded(
+                              child: pw.Text(
+                                "${customerData.route}_$billId",
+                                textAlign: pw.TextAlign.right,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          pw.SizedBox(height: 12),
+
+          // Table Section
+          _buildInvoicePdfTable(invoiceItems, font, boldFont),
+
+          pw.SizedBox(height: 18),
+
+          // Totals
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.end,
+            children: [
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.end,
+                children: [
+                  _totalPdfRow("Subtotal", _calculateSubtotal(), font),
+                  pw.SizedBox(height: 6),
+                  _totalPdfRow("Total", _calculateSubtotal(), boldFont,
+                      isBold: true),
+                ],
+              ),
+            ],
+          ),
+
+          pw.SizedBox(height: 24),
+          pw.Center(
+            child: pw.Text("Thank you",
+                style: pw.TextStyle(font: boldFont, fontSize: 12)),
+          ),
+        ],
+      ),
+    );
+
+    // Save the PDF to a local file
+    final output = await getApplicationDocumentsDirectory();
+    final file = File("${output.path}/Invoice_$billId.pdf");
+    await file.writeAsBytes(await pdf.save());
+
+    print("✅ PDF generated successfully: ${file.path}");
+  }
+
+  pw.Widget _buildInvoicePdfTable(
+      List<SalesTableItem> items, pw.Font font, pw.Font boldFont) {
+    return pw.Table.fromTextArray(
+      // border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.6),
+      // headerDecoration: pw.BoxDecoration(color: PdfColors.grey200),
+      headerStyle: pw.TextStyle(font: boldFont, fontSize: 10),
+      cellStyle: pw.TextStyle(font: font, fontSize: 9),
+      headers: ["Sl No", "Description", "Qty", "Unit Price", "Amount"],
+      data: List.generate(items.length, (index) {
+        final item = items[index];
+        return [
+          (index + 1).toString(),
+          item.itemName,
+          item.quantity.toString(),
+          item.price.toStringAsFixed(2),
+          (item.price * item.quantity).toStringAsFixed(2),
+        ];
+      }),
+    );
+  }
+
+  pw.Widget _totalPdfRow(String label, double amount, pw.Font font,
+      {bool isBold = false}) {
+    return pw.Row(
+      children: [
+        pw.Text(
+          "$label: ",
+          style: pw.TextStyle(
+            font: font,
+            fontSize: 10,
+            fontWeight: isBold ? pw.FontWeight.bold : pw.FontWeight.normal,
+          ),
+        ),
+        pw.SizedBox(width: 8),
+        pw.Text(
+          amount.toStringAsFixed(2),
+          style: pw.TextStyle(
+            font: font,
+            fontSize: 10,
+            fontWeight: isBold ? pw.FontWeight.bold : pw.FontWeight.normal,
+          ),
+        ),
+      ],
+    );
+  }
   // Small helper to build the info boxes at right side
   Widget _infoBox({
     required String titleLeft,
