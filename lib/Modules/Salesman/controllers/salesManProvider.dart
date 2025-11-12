@@ -1746,6 +1746,13 @@ class SalesManProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
+  clearAgreementsCancel() {
+      dsrReturnCount = 0;
+      dsrSaleCount = 0;
+      soldFocBottles = 0;
+      returnDsrCt.text = '0';
+    notifyListeners();
+  }
 
   int soldFocBottles = 0;
   void decrementSale(int activeDsr, int focBottles, dynamic agreementInput) {

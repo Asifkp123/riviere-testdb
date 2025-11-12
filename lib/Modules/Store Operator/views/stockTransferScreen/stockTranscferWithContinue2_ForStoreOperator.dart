@@ -1872,11 +1872,12 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
           const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child: PrimaryButton_Widget(
             text: 'Continue',
-            onPressed: () {
-              final provider = Provider.of<DbProviderForStoreOperator>(
-                  context,
-                  listen: false);
-
+            onPressed: () async{
+              final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+              bool isStockValid = await provider.validateAllStocksBeforeContinue(context);
+              if (!isStockValid) {
+                return;
+              }
               if (value.staffType.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
