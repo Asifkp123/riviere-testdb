@@ -1233,9 +1233,28 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext(DepositReturn(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index == 10) {
+                                  final isRouteSelection = fromWhere == 'ROUTE';
+                                  final String targetId = isRouteSelection
+                                      ? (() {
+                                          final dynamic routeValue = routeNumber;
+                                          if (routeValue is List &&
+                                              routeValue.isNotEmpty) {
+                                            return routeValue.first.toString();
+                                          }
+                                          return routeValue.toString();
+                                        })()
+                                      : cashierPro.searchStaffId;
                                   await cashierPro.fetchCouponBookSales(
-                                      cashierPro.searchStaffId, startDate, endDate);
-                                  callNext(CouponBookSaleForCashier(fromWhere: 'CASHIER'), context);
+                                    targetId,
+                                    startDate,
+                                    endDate,
+                                    isRoute: isRouteSelection,
+                                  );
+                                  callNext(
+                                    CouponBookSaleForCashier(
+                                        fromWhere: isRouteSelection ? 'ROUTE' : 'CASHIER'),
+                                    context,
+                                  );
                                 }
 
                                 // else if (index == 10) {

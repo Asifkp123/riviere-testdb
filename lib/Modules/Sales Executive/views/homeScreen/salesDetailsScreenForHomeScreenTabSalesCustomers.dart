@@ -30,6 +30,11 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    final bool showDeliveryNote = !(customerData.creditCustomerStatus == "PENDING" ||
+        (customerData.creditCustomerStatus?.isEmpty ?? true));
+    final String documentTitle = showDeliveryNote ? "Delivery Note" : "Tax Invoice";
+    final String shareLabel = showDeliveryNote ? "Share Delivery Note" : "Share Invoice";
+    final String viewLabel = showDeliveryNote ? "View Delivery Note" : "View Invoice";
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -779,7 +784,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: "Tax Invoice",
+                              text: documentTitle,
                               fontSize: 15,
                               color: blue3F9D,
                               fontweight: wt500,
@@ -892,13 +897,15 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                 totalAmount:totalAmount,
                                                 route: customerData.route,billid:customerData.customerId.substring(2),region: customerData.region, context: context,
                                               model: customerData,
+                                              showDeliveryNote: showDeliveryNote,
                                             );
                                         
                                             // await Printing.layoutPdf(onLayout: (_) => pdfBytes);
                                         
                                             var random = Random();
                                             int randomNumber = random.nextInt(99);
-                                            await Printing.sharePdf(bytes: pdfBytes, filename: 'Invoice$randomNumber.pdf');
+                                            final filePrefix = showDeliveryNote ? 'DeliveryNote' : 'Invoice';
+                                            await Printing.sharePdf(bytes: pdfBytes, filename: '$filePrefix$randomNumber.pdf');
                                           },
                                           child: Container(
                                             height: height / 19,
@@ -915,7 +922,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                                 ),
                                                 sizedBoxWT3,
                                                 Text_Widget(
-                                                  text: "Share Invoice",
+                                                text: shareLabel,
                                                   fontSize: 12,
                                                   fontweight: wt500,
                                                 ),
@@ -1036,7 +1043,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               region: customerData.region,
                                               context: context,
                                               model: customerData,
-
+                                              showDeliveryNote: showDeliveryNote,
                                             );
                                             // View PDF only (no download/share)
                                             await Printing.layoutPdf(onLayout: (_) async => pdfBytes);
@@ -1070,7 +1077,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               const Icon(Icons.remove_red_eye, color: blue3F9D),
                                               const SizedBox(width: 6),
                                               Text_Widget(
-                                                text: "View Invoice",
+                                                  text: viewLabel,
                                                 fontSize: 12,
                                                 fontweight: wt500,
                                               )
