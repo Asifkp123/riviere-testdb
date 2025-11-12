@@ -3239,6 +3239,10 @@ DateTime selectedDateForCashier=DateTime.now();
       totalSalesByCorporateCustomersCount = 0;
       totalPenalty = 0;
       totalPenaltyCount = 0;
+      totalCouponBookSaleAmount = 0;
+      totalCouponBookSaleCount = 0;
+      totalSalesCouponAmount = 0;
+      totalSalesCouponCount = 0;
       totalStaffCount = 0;
       totalCompletedStaffCount = 0;
       shortageAmount=0;
@@ -3363,7 +3367,28 @@ DateTime selectedDateForCashier=DateTime.now();
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
-      ]);
+
+
+  db
+        .collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .where("COUPON_AMOUNT", isGreaterThan: 0)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .count()
+        .get(),
+
+     db
+        .collection("BILLS")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("STATUS", isEqualTo: "COMPLETED")
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .aggregate(sum('COUPON_AMOUNT'))
+        .get(),
+
+    ]);
 
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
@@ -3452,6 +3477,12 @@ DateTime selectedDateForCashier=DateTime.now();
       depositReturnedCount  = results[12].count ?? 0;
       salesByCreditInfo = results[13].getSum('CREDIT') ?? 0;
       salesByCreditCountInfo = results[14].count ?? 0;
+      totalCouponBookSaleCount = results[15].count ?? 0;
+      totalCouponBookSaleAmount = results[16].getSum('COUPON_AMOUNT') ?? 0;
+      totalSalesCouponCount = totalCouponBookSaleCount;
+      totalSalesCouponAmount = totalCouponBookSaleAmount;
+
+
 
       cashierSalesReportAmountList = [
         totalSalesAmount,
@@ -3562,11 +3593,13 @@ DateTime selectedDateForCashier=DateTime.now();
       couponReportListForHC.clear();
       totalSalesCouponCount = 0;
       totalSalesCouponAmount = 0;
+      totalCouponBookSaleCount = 0;
+      totalCouponBookSaleAmount = 0;
 
       final snapshot = await db.collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("STATUS", isEqualTo: "COMPLETED")
-          .where("COUPON", isGreaterThan: 0)
+          .where("COUPON_AMOUNT", isGreaterThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -3576,10 +3609,14 @@ DateTime selectedDateForCashier=DateTime.now();
           print('${element.id} JJKKKKDKDJ ');
           Map<String, dynamic> map = element.data();
           couponReportListForHC.add(SalesReportModelForSe.fromMap(map));
-          totalSalesCouponAmount += (map['COUPON'] ?? 0.0).toDouble();
-          totalSalesCouponCount++;
+          final double couponAmount = (map['GRAND_TOTAL'] ?? 0.0).toDouble();
+          totalCouponBookSaleAmount += couponAmount;
+          totalCouponBookSaleCount++;
         }
       }
+
+      totalSalesCouponAmount = totalCouponBookSaleAmount;
+      totalSalesCouponCount = totalCouponBookSaleCount;
 
       notifyListeners();
       print("Head Cashier Coupon data fetched: Count=$totalSalesCouponCount, Amount=$totalSalesCouponAmount");

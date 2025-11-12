@@ -7,6 +7,7 @@ class ServiceAgreementModelForSE{
   String customerName;
   String customerPhone;
   String agreementType;
+  String agreementID;
   String buildingName;
   String buildingNumber;
   String buildingId;
@@ -28,6 +29,7 @@ class ServiceAgreementModelForSE{
     required this.customerName,
     required this.customerPhone,
     required this.agreementType,
+    required this.agreementID,
     required this.buildingName,
     required this.buildingNumber,
     required this.buildingId,
@@ -57,7 +59,8 @@ class ServiceAgreementModelForSE{
       customerId: order.customerId,
       customerName: order.customerName,
       customerPhone: order.customerPhone,
-      agreementType: "",                      // Set a default value
+      agreementType: "",
+      agreementID:"",// Set a default value
       buildingName: order.buildingName,
       buildingNumber: order.buildingNumber,
       buildingId: order.buildingId,

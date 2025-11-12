@@ -426,7 +426,7 @@ class ServiceAgreementsScreen extends StatelessWidget {
                                                             totalAmount: item
                                                                 .totalPrice,
                                                             userPhone: '',
-                                                            context: context
+                                                            context: context, agreementID: item.agreementID
                                                         );
                                                       },
                                                       child: Container(

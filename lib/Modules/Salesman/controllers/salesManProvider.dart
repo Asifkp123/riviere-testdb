@@ -5963,22 +5963,64 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void incrementExtraAccessoriesSale(ProductModel item) {
+  Future<void> incrementExtraAccessoriesSale(
+      BuildContext context,
+      ProductModel item,
+      ) async {
+    // ✅ Step 1: Get route ID (works for Salesman & Driver)
+    final stockId = await getUnifiedRouteId(context);
+    if (stockId == null) return;
+
+    // ✅ Step 2: Fetch available stock count
+    final int stockCount = await getStockCount(stockId, item.productId);
+
+    // ✅ Step 3: Check if adding one exceeds stock
+    if (item.salesCount + 1 > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+      return;
+    }
+
+    // ✅ Step 4: Safe to increment
     item.salesCount++;
     extraGrandTotal();
     notifyListeners();
   }
 
-  void decrementExtraAccessoriesSale(ProductModel item) {
+  Future<void> decrementExtraAccessoriesSale(
+      BuildContext context,
+      ProductModel item,
+      ) async {
+    // ✅ Step 1: Get route ID safely (works for Salesman & Driver)
+    final stockId = await getUnifiedRouteId(context);
+    if (stockId == null) return;
+
+    // ✅ Step 2: Fetch stock count
+    final int stockCount = await getStockCount(stockId, item.productId);
+
+    // ✅ Step 3: Check stock availability
+    if (stockCount <= 0) {
+      showWarningSnackBar(context, '⚠️ No stock available for this item');
+      return;
+    }
+
+    // ✅ Step 4: Safe to decrement
     if (item.salesCount > 0) {
       item.salesCount--;
+
+      // If item count hits zero, unselect it
       if (item.salesCount == 0) {
         item.isSelected = false;
       }
     }
+
+    // ✅ Step 5: Recalculate totals and update UI
     extraGrandTotal();
     notifyListeners();
   }
+
 
   extraGrandTotal() {
     extraAgreementGrandTotal = 0;

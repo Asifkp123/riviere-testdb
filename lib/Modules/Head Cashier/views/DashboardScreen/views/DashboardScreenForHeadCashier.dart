@@ -61,7 +61,7 @@ class _DashboardScreenForHeadCashierState extends State<DashboardScreenForHeadCa
             sizedBoxHT5,
             Consumer<HeadCashierDashboardScreenProvider>(
               builder: (context, cashierMainPro, child) {
-                print("UI: completedSettlementCount = ${cashierMainPro.completedSettlementCount}");
+                // print("UI: completedSettlementCount = ${cashierMainPro.completedSettlementCount}");
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
