@@ -151,12 +151,10 @@ class SummaryDetailsModel {
         print('Error parsing COUPON_DATA: $e');
       }
     }
-    print(map["AGREEMENT_ID"]);
-    print("dhbdfgvghdfvghdsfvd");
 
     return SummaryDetailsModel(
       billId: map['BILL_ID'] ?? '',
-      agreementId: map["AGREEMENT_ID"] ??'Ex1762836696079217',
+      agreementId: map["AGREEMENT_ID"] ?? "Ex${DateTime.now().millisecondsSinceEpoch.toString()}",
       agreementType: map['AGREEMENT_TYPE'] ?? '',
       dsrBottles: safeInt(map['DSR_BOTTLES']),
       returnBottles: safeInt(map['RETURN_BOTTLES']),
