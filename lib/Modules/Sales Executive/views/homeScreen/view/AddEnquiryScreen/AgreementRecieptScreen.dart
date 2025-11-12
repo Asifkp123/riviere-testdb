@@ -2733,6 +2733,8 @@ print("customerData.creditCustomerStatus");
                                   return; // Exit if already processing
                                 }
                                 provider.downloadLoaderOn();
+                                final bool showDeliveryNote = !(customerData.creditCustomerStatus == "PENDING" ||
+                                    (customerData.creditCustomerStatus?.isEmpty ?? true));
 
                                 final font       = await PdfGoogleFonts.interRegular();
                                 final fontBold   = await PdfGoogleFonts.interBold();
@@ -2790,6 +2792,7 @@ print("customerData.creditCustomerStatus");
                                 // await Printing.sharePdf(bytes: pdfBytes, filename: filename);
 
                                 if(seProvider.isAccessoryGenerated){
+                                  print("22222222222");
                                   final pdf = pw.Document();
                                   pdf.addPage(
                                     pw.Page(
@@ -2817,6 +2820,7 @@ print("customerData.creditCustomerStatus");
                                         route: customerData.route,
                                         billid: docId,
                                         region: customerData.region,
+                                        showDeliveryNote: showDeliveryNote,
                                       ),
                                     ),
                                   );
@@ -2845,7 +2849,9 @@ print("customerData.creditCustomerStatus");
                                         totalAmount: agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
                                         route: customerData.route,
                                         billid: docId,
-                                        region: customerData.region, context: context,
+                                        region: customerData.region,
+                                        agreementID: customerData.agreementID!,
+                                        context: context,
                                       ),
                                     ),
                                   );
