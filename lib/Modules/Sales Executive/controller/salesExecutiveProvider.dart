@@ -476,22 +476,110 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
 
 
 double fiveGallonTotalPrize=0;
-  void increaseDepositQuantity() {
-    numberOfCoupons=0;
+  Future<void> increaseDepositQuantity(
+      BuildContext context,
+      String stockId,
+      String productId,
+      ) async {
+    numberOfCoupons = 0;
     salesPaymentType = [];
+
+    // 🔹 Step 1: Fetch available stock
+    final int stockCount = await getStockCount(stockId, productId);
+
+    // 🔹 Step 2: Calculate total usage (Deposit + Facility)
+    final int totalUsed = depositQuantity + facilityQuantity;
+
+    // 🔹 Step 3: Check if adding one more deposit exceeds stock
+    if (totalUsed + 1 > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+      return;
+    }
+
+    // 🔹 Step 4: Safe to increment deposit count
     depositQuantity++;
-    depositCountCt.text=depositQuantity.toString();
-    // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
-    fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
+    depositCountCt.text = depositQuantity.toString();
+
+    // 🔹 Step 5: Recalculate total price if needed
+    fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
+
     notifyListeners();
   }
+
+  Future<int> getStockCount(String stockId, String productId) async {
+    print('${productId} Product ID $stockId');
+    try {
+      final docRef = FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(stockId)
+          .collection('PRODUCTS')
+          .doc(productId);
+
+      final docSnapshot = await docRef.get();
+
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data();
+        if (data != null && data.containsKey('STOCK')) {
+          final stockValue = (data['STOCK'] ?? 0);
+          if (stockValue is num) {
+            return stockValue.toInt();
+          }
+        }
+      }
+      return 0;
+    } catch (e) {
+      print('Error getting stock count: $e');
+      return 0;
+    }
+  }
+
+
   TextEditingController depositCountCt = TextEditingController();
   TextEditingController facilityCountCt = TextEditingController();
 
-  void setDepositQuantity(int value) {
-    depositCountCt.text = value.toString();
-    depositQuantity=value;
-    fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
+  Future<void> setDepositQuantity(
+      BuildContext context,
+      int value,
+      String stockId,
+      String productId,
+      ) async {
+    numberOfCoupons = 0;
+    salesPaymentType = [];
+
+    // 🔹 Step 1: Fetch available stock
+    final int stockCount = await getStockCount(stockId, productId);
+
+    // 🔹 Step 2: Calculate total used including facility
+    final int totalUsed = value + facilityQuantity;
+
+    // 🔹 Step 3: Validate combined total
+    if (totalUsed > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+
+      // Allow only up to available stock (minus facility usage)
+      final int allowedDepositQty = stockCount - facilityQuantity;
+
+      depositQuantity = allowedDepositQty.clamp(0, stockCount);
+      depositCountCt.text = depositQuantity.toString();
+    } else if (value < 0) {
+      showWarningSnackBar(context, '⚠️ Quantity cannot be negative');
+      depositQuantity = 0;
+      depositCountCt.text = '0';
+    } else {
+      // ✅ Safe to set
+      depositQuantity = value;
+      depositCountCt.text = value.toString();
+    }
+
+    // 🔹 Step 4: Recalculate total
+    fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
+
     notifyListeners();
   }
 
@@ -501,54 +589,213 @@ double fiveGallonTotalPrize=0;
     fiveGallonTotalPrize=0;
     notifyListeners();
   }
-  void decreaseDepositQuantity() {
-    numberOfCoupons=0;
+  Future<void> decreaseDepositQuantity(
+      BuildContext context,
+      String stockId,
+      String productId,
+      ) async {
+    numberOfCoupons = 0;
     salesPaymentType = [];
-    if (depositQuantity > 0) {
-      depositQuantity--;
-      depositCountCt.text=depositQuantity.toString();
-      // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
-      fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
-      notifyListeners();
+
+    // 🔹 Step 1: Prevent going below zero
+    if (depositQuantity <= 0) {
+      showWarningSnackBar(context, '⚠️ Quantity cannot be less than zero');
+      return;
     }
-  }
-  void setFacilityQuantity(int value) {
-    facilityCountCt.text = value.toString();
-    facilityQuantity=value;
+
+    // 🔹 Step 2: Get available stock
+    final int stockCount = await getStockCount(stockId, productId);
+
+    // 🔹 Step 3: If no stock, block decrement
+    if (stockCount <= 0) {
+      showWarningSnackBar(context, '⚠️ No stock available for this item');
+      return;
+    }
+
+    // 🔹 Step 4: Safe to decrease
+    depositQuantity--;
+    depositCountCt.text = depositQuantity.toString();
+
+    // ✅ Update total price (only deposit part)
+    fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
+
     notifyListeners();
   }
-  void increaseFacilityQuantity() {
-    numberOfCoupons=0;
+  Future<void> setFacilityQuantity(
+      BuildContext context,
+      int value,
+      String stockId,
+      String productId,
+      ) async {
+    // Reset related fields
+    numberOfCoupons = 0;
     salesPaymentType = [];
+
+    // 🔹 Step 1: Fetch available stock
+    final int stockCount = await getStockCount(stockId, productId);
+
+    // 🔹 Step 2: Calculate combined total
+    final int totalUsed = value + depositQuantity;
+
+    // 🔹 Step 3: Validate
+    if (totalUsed > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+
+      // Allow only up to available stock (minus deposit usage)
+      final int allowedFacilityQty = stockCount - depositQuantity;
+
+      facilityQuantity = allowedFacilityQty.clamp(0, stockCount);
+      facilityCountCt.text = facilityQuantity.toString();
+    } else if (value < 0) {
+      showWarningSnackBar(context, '⚠️ Quantity cannot be negative');
+      facilityQuantity = 0;
+      facilityCountCt.text = '0';
+    } else {
+      // ✅ Safe to set
+      facilityQuantity = value;
+      facilityCountCt.text = value.toString();
+    }
+
+    notifyListeners();
+  }
+  Future<void> increaseFacilityQuantity(
+      BuildContext context,
+      String stockId,
+      String productId,
+      ) async {
+    numberOfCoupons = 0;
+    salesPaymentType = [];
+
+    final int stockCount = await getStockCount(stockId, productId);
+
+    final int totalUsed = depositQuantity + facilityQuantity;
+    if (totalUsed + 1 > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available',
+      );
+      return;
+    }
+
     facilityQuantity++;
     facilityCountCt.text = facilityQuantity.toString();
     notifyListeners();
   }
-  void decreaseFacilityQuantity() {
-    numberOfCoupons=0;
+
+  Future<void> decreaseFacilityQuantity(
+      BuildContext context,
+      String stockId,
+      String productId,
+      ) async {
+    numberOfCoupons = 0;
     salesPaymentType = [];
-    if (facilityQuantity > 0) {
-      facilityQuantity--;
-      facilityCountCt.text = facilityQuantity.toString();
-      notifyListeners();
+
+    // 🔹 Step 1: Prevent going below zero
+    if (facilityQuantity <= 0) {
+      showWarningSnackBar(context, '⚠️ Quantity cannot be less than zero');
+      return;
     }
+
+    // 🔹 Step 2: Get stock count (optional for decrement, but keeps consistency)
+    final int stockCount = await getStockCount(stockId, productId);
+
+    if (stockCount <= 0) {
+      showWarningSnackBar(context, '⚠️ No stock available for this item');
+      return;
+    }
+
+    // 🔹 Step 3: Safe to decrement
+    facilityQuantity--;
+    facilityCountCt.text = facilityQuantity.toString();
+
+    notifyListeners();
   }
 
-  void incrementPetBottleSale(String product) {
+  Future<void> incrementPetBottleSale(
+      BuildContext context,
+      String productName,
+      String productId,
+      ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final staffRouteId = prefs.getStringList('routeId');
+
+    if (staffRouteId == null || staffRouteId.isEmpty) {
+      showWarningSnackBar(context, '⚠️ No route ID found');
+      return;
+    }
+
+    String stockId = staffRouteId.first;
+
     salesPaymentType = [];
-    int index = petBottleList.indexWhere((element) => element.productName == product);
+
+    // 🔹 Step 1: Find the product
+    int index = petBottleList.indexWhere((element) => element.productName == productName);
+
+    if (index == -1) {
+      showWarningSnackBar(context, '⚠️ Product not found');
+      return;
+    }
+
+    // 🔹 Step 2: Get available stock
+    final int stockCount = await getStockCount(stockId, productId);
+
+    // 🔹 Step 3: Check if increment would exceed stock
+    if (petBottleList[index].salesCount + 1 > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+      return;
+    }
+
+    // 🔹 Step 4: Safe to increment
     petBottleList[index].salesCount++;
+
     notifyListeners();
   }
 
-  void decrementPetBottleSale(String product) {
+  Future<void> decrementPetBottleSale(
+      BuildContext context,
+      String productName,String productId
+      ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final staffRouteId = prefs.getStringList('routeId');
+
+    String stockId=staffRouteId!.first;
+
     salesPaymentType = [];
-    int index = petBottleList.indexWhere((element) => element.productName == product);
-    if (petBottleList[index].salesCount > 1) {
-      petBottleList[index].salesCount--;
+
+    // 🔹 Step 1: Find the product in your list
+    int index = petBottleList.indexWhere((element) => element.productName == productName);
+
+    if (index == -1) {
+      showWarningSnackBar(context, '⚠️ Product not found');
+      return;
     }
+
+    // 🔹 Step 2: Prevent going below 1
+    if (petBottleList[index].salesCount <= 1) {
+      showWarningSnackBar(context, '⚠️ Minimum quantity reached');
+      return;
+    }
+
+    // 🔹 Step 3: Get available stock
+    final int stockCount = await getStockCount(stockId, productId);
+
+    if (stockCount <= 0) {
+      showWarningSnackBar(context, '⚠️ No stock available for this item');
+      return;
+    }
+
+    // 🔹 Step 4: Safe to decrement
+    petBottleList[index].salesCount--;
+
     notifyListeners();
   }
+
 
   // void incrementAccessoriesSale(String product) {
   //   salesPaymentType = [];

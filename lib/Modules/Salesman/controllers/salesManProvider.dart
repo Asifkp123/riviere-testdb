@@ -1674,12 +1674,31 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void incrementSale(int activeDsr, int focBottles, dynamic agreementInput) {
+  Future<void> incrementSale(
+      int activeDsr,
+      int focBottles,
+      String routeID,
+      String productID,
+      dynamic agreementInput,
+      BuildContext context
+      ) async {
     numberOfCoupons = 0;
 
-    final List<AgreementType> agreements = agreementInput is AgreementType
+    // 🔹 Get current stock count
+    final int stockCount = await getStockCount(routeID, productID);
+
+    print(stockCount.toString()+' KFMKRF '+routeID+' KFNRKF '+productID);
+    if (stockCount <= 0) {
+      showWarningSnackBar(context,'❌ Stock not available');
+      print('❌ Stock not available');
+      return;
+    }
+
+    // 🔹 Normalize agreement input into list
+    final List<AgreementType> agreements =
+    agreementInput is AgreementType
         ? [agreementInput]
-        : (agreementInput as List<AgreementType>);
+        : List<AgreementType>.from(agreementInput);
 
     int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
     int lostQty = lostDepositQuantity;
@@ -1687,6 +1706,17 @@ class SalesManProvider extends ChangeNotifier {
     int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
 
     int maxSale = (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
+    if (maxSale < 0) maxSale = 0;
+
+    // 🔹 Check if we can still sell (based on stock)
+    int totalSold = dsrSaleCount + soldFocBottles;
+    if (totalSold >= stockCount) {
+      showWarningSnackBar(context,'⚠️ Cannot increment — only $stockCount in stock');
+      print('⚠️ Cannot increment — only $stockCount in stock');
+      return;
+    }
+
+    // 🔹 Proceed with logic
     if (agreements.contains(AgreementType.extra)) {
       if (enteredDsrQty < maxSale - extraQty) {
         if (enteredDsrQty >= activeDsr) {
@@ -1698,44 +1728,59 @@ class SalesManProvider extends ChangeNotifier {
           dsrReturnCount++;
         }
       }
+
     } else if (agreements.contains(AgreementType.lost)) {
-      if (dsrSaleCount < maxSale) {
-        dsrSaleCount++;
-      }
-      if (enteredDsrQty < activeDsr - lostQty) {
-        dsrReturnCount++;
-      }
+      if (dsrSaleCount < maxSale) dsrSaleCount++;
+      if (enteredDsrQty < activeDsr - lostQty) dsrReturnCount++;
+
     } else if (agreements.contains(AgreementType.returnAgreement)) {
-      if (dsrSaleCount < maxSale) {
-        dsrSaleCount++;
-      }
-      if (enteredDsrQty < activeDsr) {
-        dsrReturnCount++;
-      }
+      if (dsrSaleCount < maxSale) dsrSaleCount++;
+      if (enteredDsrQty < activeDsr) dsrReturnCount++;
+
     } else if (agreements.isEmpty) {
-      print("dsr sales ccount $dsrSaleCount");
-      print("max sale $maxSale");
-      print("foc bottles $focBottles");
-      if (dsrSaleCount + soldFocBottles < maxSale) {
+      if (totalSold < maxSale && totalSold < stockCount) {
         if (dsrSaleCount == activeDsr) {
-          print("entered to  foc");
           soldFocBottles++;
           dsrReturnCount++;
         } else {
-          print("entered to non foc");
           dsrSaleCount++;
           dsrReturnCount++;
         }
-
-        print("foc dsrReturnCount $dsrReturnCount");
       }
     }
 
+    // 🔹 Update return field and UI
     returnDsrCt.text = dsrReturnCount.toString();
     selectedPaymentTypes.clear();
     notifyListeners();
   }
 
+  Future<int> getStockCount(String stockId, String productId) async {
+    print('${productId} Product ID');
+    try {
+      final docRef = FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(stockId)
+          .collection('PRODUCTS')
+          .doc(productId);
+
+      final docSnapshot = await docRef.get();
+
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data();
+        if (data != null && data.containsKey('STOCK')) {
+          final stockValue = (data['STOCK'] ?? 0);
+          if (stockValue is num) {
+            return stockValue.toInt();
+          }
+        }
+      }
+      return 0;
+    } catch (e) {
+      print('Error getting stock count: $e');
+      return 0;
+    }
+  }
   clearAgreements() {
     if (selectedSaleAgreements.isNotEmpty) {
       dsrReturnCount = 0;
@@ -1754,8 +1799,43 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// 🔄 Resets all sale/return values when invalid input (like exceeding stock/max) occurs.
+  void resetSaleAndReturnCounts({
+    bool resetTextField = true,
+    String? resetValue,
+  }) {
+    // Reset all key counters
+    dsrReturnCount = 0;
+    dsrSaleCount = 0;
+    soldFocBottles = 0;
+    fiveGallonReturnQuantity = 0;
+    extraFiveGallonFacilityQty = 0;
+    extraFiveGallonDepositQty = 0;
+    lostDepositQuantity = 0;
+    numberOfCoupons = 0;
+
+    // Reset TextField if needed
+    if (resetTextField) {
+      returnDsrCt.text = resetValue ?? '0';
+    }
+
+    // Optional: clear any temporary selections or flags
+    selectedPaymentTypes.clear();
+
+    notifyListeners();
+
+    print('🔁 All sale/return-related values reset');
+  }
+
   int soldFocBottles = 0;
-  void decrementSale(int activeDsr, int focBottles, dynamic agreementInput) {
+  Future<void> decrementSale(
+      int activeDsr,
+      int focBottles,
+      dynamic agreementInput,
+      String routeID,
+      String productID,
+      BuildContext context,
+      ) async {
     numberOfCoupons = 0;
 
     int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
@@ -1763,8 +1843,28 @@ class SalesManProvider extends ChangeNotifier {
     int returnQty = fiveGallonReturnQuantity;
     int maxSale = extraQty - (lostQty + returnQty);
 
+    // 🔹 Normalize agreement input into a list
+    final List<AgreementType> agreements =
+    agreementInput is AgreementType
+        ? [agreementInput]
+        : List<AgreementType>.from(agreementInput);
+
+    // 🔹 Check if there's anything to decrement
+    if (dsrSaleCount == 0 && soldFocBottles == 0) {
+      showWarningSnackBar(context, '⚠️ Nothing to decrement!');
+      print('⚠️ Nothing to decrement!');
+      return;
+    }
+
+    // 🔹 Proceed with decrement logic
     if (extraQty != 0) {
       if (dsrSaleCount + soldFocBottles > extraQty) {
+        if (soldFocBottles > 0) {
+          soldFocBottles--;
+        } else {
+          dsrSaleCount--;
+        }
+      } else if (dsrSaleCount + soldFocBottles > 0) {
         if (soldFocBottles > 0) {
           soldFocBottles--;
         } else {
@@ -1778,17 +1878,36 @@ class SalesManProvider extends ChangeNotifier {
         } else {
           dsrSaleCount--;
         }
+      } else {
+        showWarningSnackBar(context, '⚠️ No sale to remove!');
+        return;
       }
     }
 
+    // 🔹 Return logic
     int maxReturn = fiveGallonReturnQuantity;
-
-    if (dsrReturnCount + soldFocBottles > maxReturn) {
+    if (dsrReturnCount + soldFocBottles > maxReturn && dsrReturnCount > 0) {
       dsrReturnCount--;
     }
+
+    // 🔹 Update return field and UI
     returnDsrCt.text = dsrReturnCount.toString();
     selectedPaymentTypes.clear();
     notifyListeners();
+
+    // 🔹 Add back to Firestore stock (reverse the previous sale)
+    try {
+      await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(routeID)
+          .collection('PRODUCTS')
+          .doc(productID)
+          .update({'STOCK': FieldValue.increment(1)});
+      print('✅ Stock incremented by 1 for product $productID');
+    } catch (e) {
+      print('⚠️ Failed to update stock: $e');
+      showWarningSnackBar(context, '⚠️ Failed to update stock');
+    }
   }
 
   void setAgreements(CustomerDetailsModel customerData, int activeDsr,
@@ -1864,24 +1983,41 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setReturnCount(int activeDsr, int focBottles, dynamic agreementInput) {
+  Future<void> setReturnCount(
+      int activeDsr,
+      int focBottles,
+      dynamic agreementInput,
+      String routeID,
+      String productID,
+      BuildContext context,
+      ) async {
     numberOfCoupons = 0;
 
     final List<AgreementType> agreements = agreementInput is AgreementType
         ? [agreementInput]
-        : (agreementInput as List<AgreementType>);
+        : List<AgreementType>.from(agreementInput);
 
     final int enteredReturnCount = int.tryParse(returnDsrCt.text) ?? 0;
 
     int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
     int lostQty = lostDepositQuantity;
     int returnQty = fiveGallonReturnQuantity;
-
-    // Calculate maxSale similar to incrementSale()
     int maxSale = activeDsr + focBottles + extraQty - (lostQty + returnQty);
 
+    // 🔹 Fetch current stock
+    final int stockCount = await getStockCount(routeID, productID);
+    if (stockCount <= 0) {
+      showWarningSnackBar(context, '❌ Stock not available for update');
+      print('❌ Stock not available for update');
+      return;
+    }
+
+    // 🧮 Local adjustment before Firestore update
+    int prevSaleCount = dsrSaleCount;
+    int prevReturnCount = dsrReturnCount;
+
+    // 🔹 Agreement-based logic
     if (agreements.contains(AgreementType.lost)) {
-      // In lost case: dsrSaleCount = dsrReturnCount
       dsrReturnCount = enteredReturnCount.clamp(0, activeDsr - lostQty);
       dsrSaleCount = dsrReturnCount;
     } else if (agreements.contains(AgreementType.extra)) {
@@ -1895,16 +2031,11 @@ class SalesManProvider extends ChangeNotifier {
           soldFocBottles = 0;
           dsrSaleCount = (enteredReturnCount + extraQty).clamp(0, maxSale);
         }
-
-        print("Final dsrReturnCount: $dsrReturnCount");
-        print("Final dsrSaleCount: $dsrSaleCount");
-        print("soldFocBottles: $soldFocBottles");
       }
     } else if (agreements.contains(AgreementType.returnAgreement)) {
       dsrReturnCount = enteredReturnCount.clamp(0, activeDsr);
       dsrSaleCount = (dsrReturnCount + extraQty).clamp(0, maxSale);
     } else if (agreements.isEmpty) {
-      print("enennnnnnnnnnnnnnnnn ");
       dsrReturnCount = enteredReturnCount.clamp(0, activeDsr + focBottles);
       if (dsrReturnCount + extraQty > activeDsr) {
         soldFocBottles = dsrReturnCount + (extraQty - activeDsr);
@@ -1913,12 +2044,49 @@ class SalesManProvider extends ChangeNotifier {
         dsrSaleCount = dsrReturnCount + extraQty;
         soldFocBottles = 0;
       }
-
-      // normal case
     }
+
+    // 🔹 Firestore stock adjustment logic
+    try {
+      if (dsrSaleCount > prevSaleCount) {
+        // Increased sale count → reduce Firestore stock
+        int diff = dsrSaleCount - prevSaleCount;
+        if (stockCount >= diff) {
+          await FirebaseFirestore.instance
+              .collection('STOCKS')
+              .doc(routeID)
+              .collection('PRODUCTS')
+              .doc(productID)
+              .update({'STOCK': FieldValue.increment(-diff)});
+          print('🟠 Reduced stock by $diff (sale increment)');
+        } else {
+          showWarningSnackBar(context, '⚠️ Only $stockCount in stock');
+        }
+      } else if (dsrSaleCount < prevSaleCount) {
+        // Decreased sale count → add back to Firestore stock
+        int diff = prevSaleCount - dsrSaleCount;
+        await FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(routeID)
+            .collection('PRODUCTS')
+            .doc(productID)
+            .update({'STOCK': FieldValue.increment(diff)});
+        print('🟢 Increased stock by $diff (sale reduced)');
+      }
+    } catch (e) {
+      print('⚠️ Stock update failed: $e');
+      showWarningSnackBar(context, '⚠️ Stock update failed');
+    }
+
+    // 🔹 Update UI and notify listeners
     returnDsrCt.text = dsrReturnCount.toString();
     selectedPaymentTypes.clear();
     notifyListeners();
+
+    // Debug logs
+    print("Final dsrReturnCount: $dsrReturnCount");
+    print("Final dsrSaleCount: $dsrSaleCount");
+    print("Final soldFocBottles: $soldFocBottles");
   }
 
   ///
@@ -2242,6 +2410,8 @@ class SalesManProvider extends ChangeNotifier {
   }
   Future<List<SummaryDetailsModel>> fetchBillsForCorporateCustomer({
     required String customerId,
+    required DateTime startDate,
+    required DateTime endDate,
 
   }) async {
     try {
@@ -2250,10 +2420,10 @@ class SalesManProvider extends ChangeNotifier {
           .collection("BILLS")
           .where('CUSTOMER_ID', isEqualTo: customerId)
           .where('STATUS', isEqualTo: "COMPLETED")
-          // .where('ADDED_BY_DATE',
-          //     isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-          // .where('ADDED_BY_DATE',
-          //     isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          .where('ADDED_BY_DATE',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          .where('ADDED_BY_DATE',
+              isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
 
       if (snapshot.docs.isEmpty) {
@@ -3456,22 +3626,68 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void decrementProduct(ProductModel item) {
-    if (item.salesCount > 0) {
-      item.salesCount--;
+  Future<void> incrementProduct(BuildContext context, ProductModel item, List<String> stockId) async {
+    try {
+      final availableStock = await getStockCount(stockId[0], item.productId);
+      if (item.salesCount < availableStock) {
+        item.salesCount++;
+        selectedPaymentTypes.clear();
+        notifyListeners();
+      } else {
+        // ⚠️ Reached max available stock
+        showWarningSnackBar(
+          context,
+          '⚠️ Only $availableStock items available in stock',
+        );
+      }
+    } catch (e) {
+      print('Error incrementing product: $e');
     }
-    if (item.salesCount == 0) {
-      item.isSelected = false;
-    }
-    selectedPaymentTypes.clear();
-    notifyListeners();
   }
 
-  void incrementProduct(ProductModel item) {
-    item.salesCount++;
-    selectedPaymentTypes.clear();
-    notifyListeners();
+  Future<void> decrementProduct(BuildContext context, ProductModel item, List<String> stockId) async {
+    try {
+      final availableStock = await getStockCount(stockId[0], item.productId);
+
+      if (availableStock == 0) {
+        // ⚠️ Stock completely out
+        showWarningSnackBar(
+          context,
+          '⚠️ No stock available for this product',
+        );
+        return;
+      }
+
+      if (item.salesCount > 0) {
+        item.salesCount--;
+      } else {
+        showWarningSnackBar(
+          context,
+          '⚠️ Quantity cannot be less than zero',
+        );
+        return;
+      }
+
+      if (item.salesCount > availableStock) {
+        // ⚠️ Local count higher than available stock
+        item.salesCount = availableStock;
+        showWarningSnackBar(
+          context,
+          '⚠️ Adjusted to available stock: $availableStock',
+        );
+      }
+
+      if (item.salesCount == 0) {
+        item.isSelected = false;
+      }
+
+      selectedPaymentTypes.clear();
+      notifyListeners();
+    } catch (e) {
+      print('Error decrementing product: $e');
+    }
   }
+
 
   selectedPlanType(String value, ProductModel item) {
     item.plans = value;
@@ -5657,34 +5873,75 @@ class SalesManProvider extends ChangeNotifier {
         .toList();
   }
 
-  void incrementFiveGallonDeposit(CustomerDetailsModel customerData) {
+  Future<void> incrementFiveGallonDeposit(BuildContext context, CustomerDetailsModel customerData) async {
+    final prefs = await SharedPreferences.getInstance();
+    final staffRouteId = prefs.getStringList('routeId');
+
+    if (staffRouteId == null || staffRouteId.isEmpty) {
+      showWarningSnackBar(context, '⚠️ No route ID found');
+      return;
+    }
+
+    final int stockCount = await getStockCount(
+      staffRouteId.first,
+      fiveGallonList.first.productId,
+    );
+
+    // ✅ Check combined total usage
+    final int totalUsed = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+    if (totalUsed + 1 > stockCount) {
+      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+      return;
+    }
+
     extraFiveGallonDepositQty++;
-    // dsrSaleCount++;
     calculateFiveGallonTotalPrice(customerData);
     notifyListeners();
   }
 
-  void decrementFiveGallonDeposit(CustomerDetailsModel customerData) {
+  Future<void> decrementFiveGallonDeposit(BuildContext context, CustomerDetailsModel customerData) async {
     if (extraFiveGallonDepositQty > 0) {
       extraFiveGallonDepositQty--;
-      // dsrSaleCount--;
       calculateFiveGallonTotalPrice(customerData);
+      notifyListeners();
+    } else {
+      showWarningSnackBar(context, '⚠️ Quantity cannot be less than zero');
     }
-    notifyListeners();
   }
 
-  void incrementFiveGallonFacility() {
-    extraFiveGallonFacilityQty++;
-    // dsrSaleCount++;
-    notifyListeners();
-  }
-
-  void decrementFiveGallonFacility() {
+  Future<void> decrementFiveGallonFacility(BuildContext context) async {
     if (extraFiveGallonFacilityQty > 0) {
       extraFiveGallonFacilityQty--;
-      // dsrSaleCount--;
       notifyListeners();
+    } else {
+      showWarningSnackBar(context, '⚠️ Quantity cannot be less than zero');
     }
+  }
+
+
+  Future<void> incrementFiveGallonFacility(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    final staffRouteId = prefs.getStringList('routeId');
+
+    if (staffRouteId == null || staffRouteId.isEmpty) {
+      showWarningSnackBar(context, '⚠️ No route ID found');
+      return;
+    }
+
+    final int stockCount = await getStockCount(
+      staffRouteId.first,
+      fiveGallonList.first.productId,
+    );
+
+    // ✅ Check combined total usage
+    final int totalUsed = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+    if (totalUsed + 1 > stockCount) {
+      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+      return;
+    }
+
+    extraFiveGallonFacilityQty++;
+    notifyListeners();
   }
 
   void calculateFiveGallonTotalPrice(CustomerDetailsModel customerData) {

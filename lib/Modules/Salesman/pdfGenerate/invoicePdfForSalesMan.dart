@@ -7,22 +7,21 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/testPaginationProvider.dart';
-// import 'dart:html' as html;
 import 'dart:async' show unawaited;
 import '../../../Constants/my_functions.dart';
-import '../../Customer App/views/LoginCustomer/Views/Home Screen/Widget/lastListLoginApp.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
 import '../../Sales Executive/controller/serviceAgreementControllerForSE.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../SalesManager/modalClass/serviceAgreementModelForSalesManager.dart';
 import '../controllers/salesManProvider.dart';
 import '../controllers/serviceAgreementController.dart';
 import '../models/salesDetailsModel.dart';
 import '../models/serviceAgreement_model.dart';
 import '../models/serviceRequestSalesman.dart';
-import 'dart:typed_data';
 
+
+import 'package:path_provider/path_provider.dart';
 // class InvoicePdfExport {
 //   // Method to generate and share PDF
 //   static Future<void> generateAndSharePdf({
@@ -414,6 +413,529 @@ import 'dart:typed_data';
 //     }
 //   }
 // }
+import 'dart:io';
+
+
+
+
+///"For web PDF import: On mobile builds, there can sometimes be issues caused by the HTML import.
+/// If you face such issues, comment out the HTML import and try building again — do not remove it permanently."
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:path_provider/path_provider.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'dart:html' as html;
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+class InvoicePdfNewExport {
+  static Future<void> generateInvoicePdf({
+    required CustomerDetailsModel customerData,
+    required String billId,
+    required List<SummaryDetailsModel> summaryData,
+  }) async {
+    final pdf = pw.Document();
+    final boldFont = await PdfGoogleFonts.interBold();
+    final regularFont = await PdfGoogleFonts.interRegular();
+    final logoImage = await _loadLogoImage();
+
+    final tableItems = _processSummaryData(summaryData, customerData);
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageTheme: await _buildPageTheme(),
+        header: (context) {
+          if (context.pageNumber == 1) {
+            return _buildHeader(logoImage, boldFont);
+          }
+          return pw.Container();
+        },
+        footer: (context) => pw.Container(),
+        build: (context) => [
+          pw.SizedBox(height: 8),
+          pw.Divider(color: PdfColors.grey400, thickness: 0.5),
+          pw.SizedBox(height: 10),
+          _buildBillToAndInvoiceInfo(customerData, billId, regularFont, boldFont),
+          pw.SizedBox(height: 16),
+          pw.Container(
+            padding: const pw.EdgeInsets.all(1),
+            decoration: pw.BoxDecoration(
+              borderRadius: const pw.BorderRadius.only(topLeft: pw.Radius.circular(5),topRight: pw.Radius.circular(5) ),
+              border: pw.Border.all(color: PdfColors.grey300),
+            ),
+            child: pw.Partition(
+              child: _buildInvoicePdfTable(tableItems, regularFont, boldFont),
+            ),
+          ),
+          pw.Container(
+            height: 30,
+            padding:  const pw.EdgeInsets.only(right: 8),
+            decoration: pw.BoxDecoration(
+              borderRadius: const pw.BorderRadius.only(bottomRight: pw.Radius.circular(5),bottomLeft: pw.Radius.circular(5) ),
+              border: pw.Border.all(color: PdfColors.grey300),
+            ),
+
+            child: pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.end,
+              children: [
+                pw.RichText(
+                  text: pw.TextSpan(
+                    children: [
+                      pw.TextSpan(
+                        text: "Total Amount: ",
+                        style: pw.TextStyle(font: boldFont, fontSize: 9, fontWeight: pw.FontWeight.bold),
+                      ),
+                      pw.TextSpan(
+                        text: "${tableItems.fold(0.0, (sum, r) => sum + double.parse(r.net)).toStringAsFixed(2)} AED",
+                        style: pw.TextStyle(font: boldFont, fontSize: 9, fontWeight: pw.FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          pw.SizedBox(height: 40),
+          pw.Center(
+            child: pw.Text(
+              "Thank you",
+              style: pw.TextStyle(font: boldFont, fontSize: 12),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final Uint8List pdfBytes = await pdf.save();
+
+    if (kIsWeb) {
+      _downloadOnWeb(pdfBytes, billId);
+    } else {
+      await _saveOnMobile(pdfBytes, billId);
+    }
+  }
+
+  // === PAGE THEME ===
+  static Future<pw.PageTheme> _buildPageTheme() async {
+    return pw.PageTheme(
+      margin: const pw.EdgeInsets.symmetric(horizontal: 30, vertical: 40),
+      theme: pw.ThemeData.withFont(
+        base: await PdfGoogleFonts.interRegular(),
+        bold: await PdfGoogleFonts.interBold(),
+      ),
+    );
+  }
+
+  // === HEADER (ONLY ON PAGE 1) ===
+  static pw.Widget _buildHeader(pw.ImageProvider? logoImage, pw.Font boldFont) {
+    return pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.center,
+      children: [
+        pw.Expanded(
+          child: pw.Text(
+            "Tax Invoice",
+            style: pw.TextStyle(font: boldFont, fontSize: 18, color: PdfColors.black),
+          ),
+        ),
+        pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.end,
+          children: [
+            if (logoImage != null) pw.Image(logoImage, width: 70, height: 70),
+            pw.SizedBox(height: 4),
+            pw.Text("Mineral-Water", style: pw.TextStyle(font: boldFont, fontSize: 10)),
+            pw.Text("Desalination & Filling Factory", style: pw.TextStyle(fontSize: 10)),
+            pw.Text("Toll Free 800 50005", style: pw.TextStyle(fontSize: 10)),
+            pw.Text("E-mail: info@rivierewater.com", style: pw.TextStyle(fontSize: 10)),
+            pw.Text("TRN: 100264623800003", style: pw.TextStyle(fontSize: 10)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // === BILL TO + INVOICE INFO ===
+  static pw.Widget _buildBillToAndInvoiceInfo(
+      CustomerDetailsModel customerData, String billId, pw.Font font, pw.Font boldFont) {
+    return pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Expanded(
+          flex: 4,
+          child: pw.Container(
+            padding: const pw.EdgeInsets.all(10),
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(color: PdfColors.grey400, width: 0.5),
+              borderRadius: pw.BorderRadius.circular(6),
+            ),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text("Bill to:", style: pw.TextStyle(font: boldFont, fontSize: 11)),
+                pw.SizedBox(height: 4),
+                pw.Text(customerData.customerName, style: pw.TextStyle(font: font, fontSize: 11)),
+                pw.Text("${customerData.buildingName}, ${customerData.buildingNumber}", style: pw.TextStyle(font: font, fontSize: 11)),
+                pw.Text("TEL: ${customerData.customerPhone}", style: pw.TextStyle(font: font, fontSize: 11)),
+                pw.Text("${customerData.region}, ${customerData.route}", style: pw.TextStyle(font: font, fontSize: 11)),
+                pw.Text("${customerData.location}, ${customerData.mainRoad}", style: pw.TextStyle(font: font, fontSize: 11)),
+                pw.Text("TRN : ${customerData.trnNumber}", style: pw.TextStyle(font: font, fontSize: 11)),
+              ],
+            ),
+          ),
+        ),
+        pw.SizedBox(width: 10),
+        pw.Expanded(
+          flex: 2,
+          child: pw.Column(
+            children: [
+              _buildInfoBox(
+                titleLeft: "Date",
+                titleRight: "Invoice Number",
+                valueLeft: DateFormat('dd/MM/yyyy').format(DateTime.now()),
+                valueRight: '${customerData.route}_$billId',
+                font: font,
+                boldFont: boldFont,
+              ),
+              pw.SizedBox(height: 8),
+              _buildInfoBox(
+                titleLeft: "P.O Number",
+                titleRight: "Term",
+                valueLeft: '${customerData.poNumber}',
+                valueRight: 'Credit',
+                font: font,
+                boldFont: boldFont,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  static pw.Widget _buildInfoBox({
+    required String titleLeft,
+    required String titleRight,
+    required String valueLeft,
+    required String valueRight,
+    required pw.Font font,
+    required pw.Font boldFont,
+  }) {
+    return pw.Container(
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: PdfColors.grey400, width: 0.5),
+        borderRadius: pw.BorderRadius.circular(6),
+      ),
+      child: pw.Column(
+        children: [
+          pw.Container(
+            padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+            decoration: pw.BoxDecoration(
+              color: PdfColors.grey300,
+              borderRadius: const pw.BorderRadius.only(
+                topLeft: pw.Radius.circular(5),
+                topRight: pw.Radius.circular(5),
+              ),
+            ),
+            child: pw.Row(
+              children: [
+                pw.Expanded(child: pw.Text(titleLeft, style: pw.TextStyle(font: boldFont, fontSize: 10))),
+                pw.Expanded(
+                  child: pw.Text(titleRight, textAlign: pw.TextAlign.right, style: pw.TextStyle(font: boldFont, fontSize: 10)),
+                ),
+              ],
+            ),
+          ),
+          pw.Container(
+            padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+            child: pw.Row(
+              children: [
+                pw.Expanded(child: pw.Text(valueLeft, style: pw.TextStyle(font: font, fontSize: 10))),
+                pw.Expanded(
+                  child: pw.Text(valueRight, textAlign: pw.TextAlign.right, style: pw.TextStyle(font: font, fontSize: 10)),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // === SERIAL NUMBER + DATA PROCESSING ===
+  static List<_PdfTableRow> _processSummaryData(
+      List<SummaryDetailsModel> summaryData, CustomerDetailsModel customerData) {
+    final List<_PdfTableRow> rows = [];
+    final isTaxInclusive = customerData.customerTaxCategory == "INCLUDING";
+    int documentSerial = 1;
+
+    for (var data in summaryData) {
+      if (data.agreementType == "RETURN" || data.agreementType == "LOST") continue;
+
+      final dateStr = data.addedDate != null
+          ? DateFormat("dd/MM/yyyy").format(data.addedDate!)
+          : DateFormat("dd/MM/yyyy").format(DateTime.now());
+
+      bool firstItemInDocument = true;
+
+      if (data.filledfivegallonbottle != 0) {
+        final rate = data.customerPrice;
+        final qty = data.filledfivegallonbottle.toDouble();
+        final unitExcl = isTaxInclusive ? rate / 1.05 : rate;
+        final gross = qty * unitExcl;
+        final vat = gross * 0.05;
+        final net = gross + vat;
+
+        rows.add(_PdfTableRow(
+          firstItemInDocument ? "$documentSerial" : "",
+          dateStr,
+          "Water",
+          qty.toStringAsFixed(0),
+          rate.toStringAsFixed(2),
+          gross.toStringAsFixed(2),
+          "5%",
+          vat.toStringAsFixed(2),
+          net.toStringAsFixed(2),
+        ));
+        firstItemInDocument = false;
+      }
+
+      if (data.products != null && data.products.isNotEmpty) {
+        data.products.forEach((_, val) {
+          try {
+            String name = '';
+            double price = 0.0;
+            int qty = 1;
+            String plan = '';
+
+            if (val is Map<String, dynamic>) {
+              name = val['NAME']?.toString() ?? val['name']?.toString() ?? '';
+              plan = val['PLAN']?.toString() ?? val['plans']?.toString() ?? '';
+              price = (val['PRICE'] ?? val['price'] ?? 0).toDouble();
+              qty = (val['QUANTITY'] ?? val['quantity'] ?? 1).toInt();
+            } else if (val is ProductsModel) {
+              name = val.productName;
+              price = val.price;
+              qty = val.quantity;
+              plan = val.plans;
+            } else {
+              try {
+                final map = val.toMap();
+                name = map['NAME']?.toString() ?? map['name']?.toString() ?? '';
+                price = (map['PRICE'] ?? map['price'] ?? 0).toDouble();
+                qty = (map['QUANTITY'] ?? map['quantity'] ?? 1).toInt();
+                plan = map['PLAN']?.toString() ?? map['plans']?.toString() ?? '';
+              } catch (_) {
+                name = ''; price = 0; qty = 1; plan = '';
+              }
+            }
+
+            if (name.isEmpty) return;
+
+            final isFacility = data.agreementType != "LOST" && plan == "Facility";
+            final displayPrice = isFacility ? 0.0 : price;
+            final gross = isFacility ? 0.0 : (qty * displayPrice);
+            final isTaxable = !isFacility && data.agreementType != "LOST";
+            final unitExcl = isTaxInclusive && isTaxable ? displayPrice / 1.05 : displayPrice;
+            final grossExcl = qty * unitExcl;
+            final vatAmt = isTaxable ? grossExcl * 0.05 : 0.0;
+            final net = grossExcl + vatAmt;
+
+            rows.add(_PdfTableRow(
+              firstItemInDocument ? "$documentSerial" : "",
+              dateStr,
+              name,
+              qty.toString(),
+              displayPrice.toStringAsFixed(2),
+              grossExcl.toStringAsFixed(2),
+              isTaxable ? "5%" : "0%",
+              vatAmt.toStringAsFixed(2),
+              net.toStringAsFixed(2),
+            ));
+            if (firstItemInDocument) firstItemInDocument = false;
+          } catch (e) {
+            debugPrint('Error processing product: $e');
+          }
+        });
+      }
+
+      if (data.couponDataList.isNotEmpty) {
+        data.couponDataList.forEach((key, val) {
+          try {
+            String name = key.toString();
+            double price = 0.0;
+            int qty = 1;
+
+            if (val is Map<String, dynamic>) {
+              name = val['NAME']?.toString() ?? name;
+              price = (val['PRICE'] ?? 0).toDouble();
+              qty = (val['QUANTITY'] ?? 1).toInt();
+            } else if (val is CouponModel) {
+              name = val.name;
+              price = (val.toJson()['PRICE'] ?? 0).toDouble();
+              qty = (val.toJson()['QUANTITY'] ?? 1).toInt();
+            }
+
+            final grossExcl = qty * price;
+            final vatAmt = grossExcl * 0.05;
+            final net = grossExcl + vatAmt;
+
+            rows.add(_PdfTableRow(
+              firstItemInDocument ? "$documentSerial" : "",
+              dateStr,
+              name,
+              qty.toString(),
+              price.toStringAsFixed(2),
+              grossExcl.toStringAsFixed(2),
+              "5%",
+              vatAmt.toStringAsFixed(2),
+              net.toStringAsFixed(2),
+            ));
+            if (firstItemInDocument) firstItemInDocument = false;
+          } catch (e) {
+            debugPrint('Error processing coupon $key: $e');
+          }
+        });
+      }
+
+      documentSerial++;
+    }
+
+    return rows;
+  }
+
+  // === INVOICE TABLE (Inside Container with radius 30) ===
+  static pw.Table _buildInvoicePdfTable(
+      List<_PdfTableRow> items, pw.Font font, pw.Font boldFont) {
+    final double totalGross = items.fold(0.0, (sum, r) => sum + double.parse(r.gross));
+    final double totalQty = items.fold(0.0, (sum, r) => sum + double.parse(r.qty));
+    final double totalVat = items.fold(0.0, (sum, r) => sum + (r.vatPercent == "5%" ? double.parse(r.vatAmt) : 0));
+    final double totalNet = totalGross + totalVat;
+
+    final List<pw.TableRow> tableRows = [];
+
+    // Header
+    tableRows.add(pw.TableRow(
+      children: [
+        _text("Sl No", boldFont, 9, bold: true),
+        _text("D.O Date", boldFont, 9, bold: true,align: pw.TextAlign.center),
+        _text("Description", boldFont, 9, bold: true),
+        _text("Qty", boldFont, 9, bold: true,align: pw.TextAlign.center),
+        _text("Unit Price", boldFont, 9, bold: true,align: pw.TextAlign.center),
+        _text("Gross Amt.", boldFont, 9, bold: true,align: pw.TextAlign.center),
+        _text("VAT", boldFont, 9, bold: true,align: pw.TextAlign.center),
+        _text("VAT Amt.", boldFont, 9, bold: true,align: pw.TextAlign.center),
+        _text("Net Amount", boldFont, 9, bold: true,align: pw.TextAlign.center),
+      ].map((cell) => pw.Padding(padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 2), child: cell)).toList(),
+    ));
+
+    // Items
+    for (final item in items) {
+      tableRows.add(pw.TableRow(
+        children: [
+          _text(item.slNo, font, 8, align: pw.TextAlign.center),
+          _text(item.date, font, 8, align: pw.TextAlign.center),
+          _text(item.description, font, 8),
+          _text(item.qty, font, 8, align: pw.TextAlign.center),
+          _text(item.unitPrice, font, 8, align: pw.TextAlign.center),
+          _text(item.gross, font, 8, align: pw.TextAlign.center),
+          _text(item.vatPercent, font, 8, align: pw.TextAlign.center),
+          _text(item.vatAmt, font, 8, align: pw.TextAlign.center),
+          _text(item.net, font, 8, align: pw.TextAlign.center),
+        ].map((cell) => pw.Padding(padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 2), child: cell)).toList(),
+      ));
+    }
+
+    // Subtotal
+    tableRows.add(pw.TableRow(
+      children: [
+        pw.Text(''),
+        _text('Subtotal', boldFont, 9, bold: true, align: pw.TextAlign.center),
+        pw.Text(''),
+        _text(totalQty.toStringAsFixed(0), boldFont, 9, bold: true, align: pw.TextAlign.center),
+        pw.Text(''),
+        _text(totalGross.toStringAsFixed(2), boldFont, 9, bold: true, align: pw.TextAlign.center),
+        pw.Text(''),
+        _text(totalVat.toStringAsFixed(2), boldFont, 9, bold: true, align: pw.TextAlign.center),
+        _text(totalNet.toStringAsFixed(2), boldFont, 9, bold: true, align: pw.TextAlign.center),
+      ].map((cell) => pw.Padding(padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 2), child: cell)).toList(),
+    ));
+
+    return pw.Table(
+      border: pw.TableBorder(
+        horizontalInside: const pw.BorderSide(color: PdfColors.grey300),
+        bottom: const pw.BorderSide(color: PdfColors.grey300),
+        left: pw.BorderSide.none,
+        right: pw.BorderSide.none,
+        top: pw.BorderSide.none,
+        verticalInside: pw.BorderSide.none,
+      ),
+      columnWidths: {
+        0: const pw.FixedColumnWidth(35),
+        1: pw.FixedColumnWidth(60),
+        2: pw.FixedColumnWidth(130),
+        3: pw.FixedColumnWidth(40),
+        4: pw.FixedColumnWidth(60),
+        5: pw.FixedColumnWidth(65),
+        6: pw.FixedColumnWidth(40),
+        7: pw.FixedColumnWidth(55),
+        8: pw.FixedColumnWidth(70),
+      },
+      children: tableRows,
+    );
+  }
+
+  // === TEXT HELPER ===
+  static pw.Widget _text(
+      String text,
+      pw.Font font,
+      double fontSize, {
+        bool bold = false,
+        pw.TextAlign? align,
+      }) {
+    return pw.Text(
+      text,
+      style: pw.TextStyle(
+        font: bold ? font : font,
+        fontSize: fontSize,
+        fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+        color: PdfColors.black,
+      ),
+      textAlign: align,
+    );
+  }
+
+  // === LOGO ===
+  static Future<pw.ImageProvider?> _loadLogoImage() async {
+    try {
+      final data = await rootBundle.load('assets/images/Logo.png');
+      return pw.MemoryImage(data.buffer.asUint8List());
+    } catch (e) {
+      print('Logo load error: $e');
+      return null;
+    }
+  }
+
+  // === WEB DOWNLOAD ===
+  static void _downloadOnWeb(Uint8List bytes, String billId) {
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', 'Invoice_$billId.pdf')
+      ..click();
+    html.Url.revokeObjectUrl(url);
+  }
+
+  // === MOBILE SAVE ===
+  static Future<void> _saveOnMobile(Uint8List bytes, String billId) async {
+    final output = await getApplicationDocumentsDirectory();
+    final file = File("${output.path}/Invoice_$billId.pdf");
+    await file.writeAsBytes(bytes);
+  }
+}
+// Dummy model to prevent compile errors (replace with real ones)
+class _PdfTableRow {
+  final String slNo, date, description, qty, unitPrice, gross, vatPercent, vatAmt, net;
+  _PdfTableRow(this.slNo, this.date, this.description, this.qty, this.unitPrice, this.gross, this.vatPercent, this.vatAmt, this.net);
+}
+
 
 class InvoicePdfExport {
   static Future<void> generateAndSharePdf({
