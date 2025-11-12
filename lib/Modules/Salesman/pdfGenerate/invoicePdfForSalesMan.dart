@@ -6342,8 +6342,7 @@ class ServiceAgreementsPdfExportInDb {
     required SummaryDetailsModel summaryData,
     required String agreementType,
   }) async {
-    final bool showDeliveryNote = !(customerData.creditCustomerStatus == "PENDING" ||
-        (customerData.creditCustomerStatus?.isEmpty ?? true));
+    final bool showDeliveryNote = false;
 
     final pdf = pw.Document();
     final logoImage = await _loadLogoImage();
