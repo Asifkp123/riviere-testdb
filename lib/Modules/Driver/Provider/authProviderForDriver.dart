@@ -609,6 +609,7 @@ class AuthProviderForDriver with ChangeNotifier {
       salesManProvider.fetchBuildingsRoomsWise(driverRegionId,driverRouteNumber);
       salesManProvider.fetchCoupons(driverRegionId,);
       salesManProvider.fetchPetBottlesAndTissue();
+      salesManProvider.getAllProducts();
       // Initialize necessary data for the driver
       bool loginSuccess = await driverProvider.checkDriverLogin(context, driverPhone);
 

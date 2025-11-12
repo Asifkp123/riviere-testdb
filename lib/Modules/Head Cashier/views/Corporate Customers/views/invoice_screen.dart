@@ -457,7 +457,7 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
     int serial = 1;
 
     for (var data in summaryData) {
-      if (data.agreementType == "RETURN" || data.agreementType == "LOST") continue;
+      if ((data.agreementType == "RETURN"&&data.products == null && data.products.isEmpty&& data.filledfivegallonbottle==0) ||( data.agreementType == "LOST"&& data.products.isEmpty&& data.filledfivegallonbottle==0)) continue;
 
       bool firstItemInDocument = true;
       if (data.filledfivegallonbottle != 0) {
@@ -603,7 +603,7 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
         DataCell(Text(it.slNo, style: GoogleFonts.inter(fontSize: 11))),
         DataCell(Text(DateFormat("dd/MM/yyyy").format(it.deliveryDate),
             style: GoogleFonts.inter(fontSize: 11))),
-        DataCell(Text('${it.itemName} (${it.saleType})',
+        DataCell(Text('${it.itemName} ',
             style: GoogleFonts.inter(fontSize: 11))),
         DataCell(Text('${it.quantity}', style: GoogleFonts.inter(fontSize: 11))),
         DataCell(Text(rate.toStringAsFixed(2), style: GoogleFonts.inter(fontSize: 11))),
