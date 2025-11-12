@@ -40,6 +40,8 @@ import '../../SalesManager/modalClass/coupenModel.dart';
     double couponBook;
     double couponAmountBook;
     Map<String, dynamic> couponData;
+    String taxCategory;
+    double vatAmount;
 
     SalesReportModelForSe({
       required this.customerId,
@@ -76,6 +78,8 @@ import '../../SalesManager/modalClass/coupenModel.dart';
       required this.couponBook,
       required this.couponAmountBook,
       required this.couponData,
+      this.taxCategory = 'INCLUDING',
+      this.vatAmount = 0,
     }) : fiveGallonBottle = fiveGallonBottle ??
         FiveGallonBottleModel(
           deposit: 0,
@@ -221,7 +225,16 @@ import '../../SalesManager/modalClass/coupenModel.dart';
         couponBook: (map["COUPON"] ?? 0).toDouble(),
         couponAmountBook: (map["COUPON_AMOUNT"] ?? 0).toDouble(),
         couponData: map["COUPON_DATA"] ?? {},
+        taxCategory: _parseTaxCategory(map["TAX_CATEGORY"]),
+        vatAmount: (map["VAT_AMOUNT"] ?? 0).toDouble(),
       );
+    }
+
+    static String _parseTaxCategory(dynamic value) {
+      if (value == null) return 'INCLUDING';
+      final raw = value.toString().trim().toUpperCase();
+      if (raw.isEmpty) return 'INCLUDING';
+      return raw;
     }
   }
 

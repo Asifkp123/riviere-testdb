@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/tot
 import '../../../../Cashier(Web)/Views/penalty_for_cashier.dart';
 import '../../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
 import '../../../../Cashier(Web)/Views/sales_by_creditCustomers.dart';
+import '../../../../Sales Executive/models/salesReportModelForSe.dart';
 
 class StatsGridForHeadCashier extends StatelessWidget {
   String  adminRegionId;
@@ -183,13 +184,61 @@ class StatsGridForHeadCashier extends StatelessWidget {
           },
           child: StatCardForHeadCashier(
             color: Color(0xFFF5F0FF),
-            title: 'Sales By Coupon',
-            count: mainprovider.totalSalesCouponCount.toString(),
-            amount: mainprovider.totalSalesCouponAmount.toString(),
+        title: 'Sales By Coupon',
+        count: mainprovider.totalSalesCouponCount.toString(),
+        amount: mainprovider.totalSalesCouponAmount.toString(),
             icon: "assets/finantialManager/couponbooksale.png",
             themeColor: violet13A2,
           ),
         ),
+    Consumer<HeadCashierMainProvider>(
+      builder: (context, mainprovider, child) {
+        // Calculate VAT-inclusive total from coupon reports
+        double totalAmountWithVat = 0.0;
+        for (final report in mainprovider.couponReportListForHC) {
+          if (report.couponData.isEmpty) continue;
+          final couponMap = Map<String, dynamic>.from(report.couponData);
+          
+          double couponSubtotal = 0;
+          for (final entry in couponMap.entries) {
+            final couponData = Map<String, dynamic>.from(entry.value);
+            final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
+            final price = (couponData['PRICE'] ?? 0).toDouble();
+            couponSubtotal += quantity * price;
+          }
+          
+          final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
+          final bool isExcluding = taxCategory == 'EXCLUDING';
+          final double vatAmount = report.vatAmount;
+          
+          if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
+            totalAmountWithVat += couponSubtotal + vatAmount;
+          } else {
+            totalAmountWithVat += couponSubtotal;
+          }
+        }
+        
+        return InkWell(
+          onTap: () {
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+
+            mainprovider.fetchCouponSalesForHeadCashier(adminRegionId, firstDate, endDate);
+            provider.showCouponBookSaleScreen(adminRegionId);
+          },
+          child: StatCardForHeadCashier(
+            color: Color(0xFFEFE9FF),
+            title: 'Coupon Book Sale',
+            count: mainprovider.totalCouponBookSaleCount.toString(),
+            amount: amountFormat(totalAmountWithVat > 0 ? totalAmountWithVat : mainprovider.totalCouponBookSaleAmount),
+            subTitle2: 'Payments',
+            icon: "assets/finantialManager/couponbooksale.png",
+            themeColor: violet13A2,
+          ),
+        );
+      },
+    ),
         InkWell(
           onTap: () async {
             await cash.fetchDepositReturnsHeadCash(
