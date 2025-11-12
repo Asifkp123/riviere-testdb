@@ -815,52 +815,95 @@ double fiveGallonTotalPrize=0;
   //   notifyListeners();
   // }
 
-  void incrementAccessoriesSale(String product) {
+  Future<void> incrementAccessoriesSale(
+      BuildContext context,
+      String product,
+      ) async {
     salesPaymentType = [];
+
+    // ✅ Step 1: Find the product
     int index = accessoriesList.indexWhere((element) => element.productName == product);
+    if (index == -1) {
+      showWarningSnackBar(context, '⚠️ Product not found in accessories list');
+      return;
+    }
 
-    // Increment the sales count
-    accessoriesList[index].salesCount++;
+    final currentProduct = accessoriesList[index];
 
-    // Get current product
-    ProductModel currentProduct = accessoriesList[index];
+    // ✅ Step 2: Get route ID safely (works for both Salesman & Driver)
+    final stockId = await getUnifiedRouteId(context);
+    if (stockId == null) return;
+
+    // ✅ Step 3: Fetch available stock
+    final int stockCount = await getStockCount(stockId, currentProduct.productId);
+
+    // ✅ Step 4: Check if increment exceeds stock
+    if (currentProduct.salesCount + 1 > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+      return;
+    }
+
+    // ✅ Step 5: Safe to increment
+    currentProduct.salesCount++;
     String productNameTrimmed = currentProduct.productName.trim();
 
-    // QR required products list
+    // ✅ Step 6: Check if this product requires QR scanning
     List<String> qrRequiredProducts = [
       "Used Hot & Cool Dispenser",
       "Fresh Hot & Cool Dispenser"
     ];
 
-    // Check if current product needs QR
     bool isQRRequired = qrRequiredProducts.any((qrProduct) =>
-        productNameTrimmed.toLowerCase().contains(qrProduct.trim().toLowerCase())
-    );
+        productNameTrimmed.toLowerCase().contains(qrProduct.trim().toLowerCase()));
 
     if (isQRRequired) {
       _selectedProductsForQR.clear();
       _selectedProductsForQR.add(currentProduct);
       _currentQRIndex = 0;
       _isShowingQRDialog = true;
-
-      // print("=== QR Required for Increment ===");
-      // print("Product: ${currentProduct.productName}");
-      // print("Sales Count: ${currentProduct.salesCount}");
     }
 
     notifyListeners();
   }
 
-  void decrementAccessoriesSale(String product) {
+  Future<void> decrementAccessoriesSale(
+      BuildContext context,
+      String product,
+      ) async {
     salesPaymentType = [];
+
+    // ✅ Step 1: Find the product index
     int index = accessoriesList.indexWhere((element) => element.productName == product);
+    if (index == -1) {
+      showWarningSnackBar(context, '⚠️ Product not found in accessories list');
+      return;
+    }
 
-    if (accessoriesList[index].salesCount > 1) {
-      accessoriesList[index].salesCount--;
-      accessoriesList[index].plans = 'Sale';
+    final currentItem = accessoriesList[index];
 
-      String currentProductId = accessoriesList[index].productId;
-      String productNameTrimmed = accessoriesList[index].productName.trim();
+    // ✅ Step 2: Get route ID safely (works for both Salesman & Driver)
+    final stockId = await getUnifiedRouteId(context);
+    if (stockId == null) return;
+
+    // ✅ Step 3: Fetch available stock count
+    final int stockCount = await getStockCount(stockId, currentItem.productId);
+
+    // ✅ Step 4: Check stock availability before decrement
+    if (stockCount <= 0) {
+      showWarningSnackBar(context, '⚠️ No stock available for this item');
+      return;
+    }
+
+    // ✅ Step 5: Safe to decrement only if salesCount > 0
+    if (currentItem.salesCount > 1) {
+      currentItem.salesCount--;
+      currentItem.plans = 'Sale';
+
+      String currentProductId = currentItem.productId;
+      String productNameTrimmed = currentItem.productName.trim();
 
       List<String> qrRequiredProducts = [
         "Used Hot & Cool Dispenser",
@@ -871,16 +914,18 @@ double fiveGallonTotalPrize=0;
           productNameTrimmed.toLowerCase().contains(qrProduct.trim().toLowerCase())
       );
 
-      // Remove last serial number for this product when decrementing
+      // ✅ Step 6: Remove last serial number if QR-based product
       if (isQRProduct && _localSerialNumbers.isNotEmpty) {
         for (int i = _localSerialNumbers.length - 1; i >= 0; i--) {
           if (_localSerialNumbers[i].productId == currentProductId) {
             _localSerialNumbers.removeAt(i);
-            print('Serial number removed for: $productNameTrimmed');
+            print('🧾 Serial number removed for: $productNameTrimmed');
             break;
           }
         }
       }
+    } else {
+      showWarningSnackBar(context, '⚠️ Cannot reduce below 1');
     }
 
     notifyListeners();
@@ -17254,6 +17299,19 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     }
   }
 
+  Future<String?> getUnifiedRouteId(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = prefs.getStringList('routeId');
+    if (list != null && list.isNotEmpty) return list.first;
+
+    final single = prefs.getString('routeId');
+    if (single != null && single.isNotEmpty) return single;
+
+    showWarningSnackBar(context, '⚠️ Route ID not found in preferences');
+    return null;
+  }
+
+
 }
 
 
@@ -17269,6 +17327,6 @@ class Region {
     static bool isProcessing = false;
   }
 
-  
-  
-  
+
+
+

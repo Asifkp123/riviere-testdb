@@ -235,7 +235,16 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                           itemBuilder: (BuildContext context12, int index) {
                             var item =provider.accessoriesList[index];
                             return InkWell(
-                              onTap: () {
+                              onTap: () async {
+                                print(item.productId+' FJNFR ');
+                                final prefs = await SharedPreferences.getInstance();
+                                final staffRouteId = prefs.getStringList('routeId');
+                                final int stockCount = await provider.getStockCount(staffRouteId!.first, item.productId);
+
+                                if (stockCount <= 0) {
+                                  showWarningSnackBar(context, '⚠️ No stock available for this item');
+                                  return;
+                                }
                                 if(item.isSelected){
                                   provider.unselectAccessories(item.productName,provider.accessoriesList);
                                 }else{

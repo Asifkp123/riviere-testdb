@@ -836,7 +836,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                           builder: (context56, value, child) {
                                                             return InkWell(
                                                               onTap: (){
-                                                                value.decrementAccessoriesSale(item.productName);
+                                                                value.decrementAccessoriesSale(context,item.productName);
                                                                 value.calculateOrderTotal(context);
                                                               },
                                                               child: const CircleAvatar(
@@ -860,7 +860,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                           builder: (context5, value, child) {
                                                             return InkWell(
                                                               onTap: (){
-                                                                value.incrementAccessoriesSale(item.productName);
+                                                                value.incrementAccessoriesSale(context,item.productName);
                                                                 value.calculateOrderTotal(context);
                                                               },
                                                               child: const CircleAvatar(
