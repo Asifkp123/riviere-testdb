@@ -148,7 +148,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                     builder: (context56, salesmanPro, child) {
                                       return InkWell(
                                         onTap: (){
-                                          salesmanPro.decrementFiveGallonDeposit(customerData);
+                                          salesmanPro.decrementFiveGallonDeposit(context,customerData);
                                           salesmanPro.extraGrandTotal();
                                         },
                                         child: const CircleAvatar(
@@ -174,7 +174,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                     builder: (context56, salesmanPro, child) {
                                       return InkWell(
                                         onTap: () {
-                                          salesmanPro.incrementFiveGallonDeposit(customerData);
+                                          salesmanPro.incrementFiveGallonDeposit(context,customerData);
                                           salesmanPro.extraGrandTotal();
                                         },
                                         child: const CircleAvatar(
@@ -224,7 +224,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                     builder: (context76, salesmanPro, child) {
                                       return InkWell(
                                         onTap: (){
-                                          salesmanPro.decrementFiveGallonFacility();
+                                          salesmanPro.decrementFiveGallonFacility(context);
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,
@@ -249,7 +249,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                     builder: (context56, salesmanPro, child) {
                                       return InkWell(
                                         onTap: (){
-                                          salesmanPro.incrementFiveGallonFacility();
+                                          salesmanPro.incrementFiveGallonFacility(context);
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,
@@ -413,7 +413,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                                     return InkWell(
                                                       onTap: (){
                                                         // SalesExecutiveProvider salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-                                                        salesManPro.decrementExtraAccessoriesSale(item);
+                                                        salesManPro.decrementExtraAccessoriesSale(context,item);
                                                         // salesExPro.decrementProductQuantity(item);
                                                       },
                                                       child: const CircleAvatar(
@@ -438,7 +438,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                                       onTap: () async {
 
                                                         print("jdnfndsufnus  :${value.isShowingQRDialog}");
-                                                        salesManPro.incrementExtraAccessoriesSale(item);
+                                                        salesManPro.incrementExtraAccessoriesSale(context,item);
                                                         value.startQRScanningProcess(salesManPro.getSelectedExtraAgreementItems());
                                                         Future.delayed(const Duration(milliseconds: 80), () {
                                                           value.showQRDialog(context,salesManPro.getSelectedExtraAgreementItems()).then((_) {

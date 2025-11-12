@@ -28,7 +28,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Sale By Coupon',
+        title: 'Sales By Coupon',
         fontSize: 16,
         backgroundColor: whiteFFFF,
         fontWeight: wt600,
@@ -90,7 +90,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
               builder: (context,val,_) {
                 return  Container_Widget(
                     backgroundColor: blueE0F4,
-                    title: 'Sale By Coupon',
+                    title: 'Sales By Coupon',
                     paymentData: '${val.amountFormat(val.salesByCouponAmount)} AED',
                     countData: val.salesByCouponCount.toString(),
                     textColor: blue51C2);
@@ -174,7 +174,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                                     ),
                                     if (!item.isExpandedList)
                                       Text_Widget(
-                                        text: "${item.coupon} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                        text: "${item.couponCount} ", fontSize: font14,fontweight: FontWeight.w600,),
 
                                   ],
                                 ),
@@ -343,7 +343,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                                               ],
                                             ),
                                             Text_Widget(
-                                              text: "${item.coupon} AED", fontSize: font14,fontweight: FontWeight.w600,),
+                                              text: "${item.couponCount} ", fontSize: font14,fontweight: FontWeight.w600,),
                                           ],
                                         ),
                                       ),

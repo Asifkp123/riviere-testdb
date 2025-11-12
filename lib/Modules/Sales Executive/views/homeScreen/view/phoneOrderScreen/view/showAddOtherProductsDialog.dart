@@ -12,7 +12,9 @@ import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../../../../Constants/my_functions.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
 class ShowAddOtherProductDialoge extends StatelessWidget {
@@ -62,18 +64,32 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                             var item =salesmanPro.petBottlesWithTissueList[index];
 
                             return InkWell(
-                              onTap: () {
-                                if(item.isSelected){
+                              onTap: () async {
+                                final stockId = await salesmanPro.getUnifiedRouteId(context);
+                                if (stockId == null) return;
+
+                                final int stockCount = await salesmanPro.getStockCount(
+                                  stockId,
+                                  item.productId,
+                                );
+                                print(stockId+' RKFKRF '+item.productId+' KLRMFFR '+stockCount.toString());
+
+                                if (stockCount <= 0) {
+                                  showToast('⚠️ No stock available');
+                                  return;
+                                }
+
+                                if (item.isSelected) {
                                   salesmanPro.unselectPetBottlesAndTissue(item.productId);
-                                }else{
+                                } else {
                                   salesmanPro.selectPetBottlesAndTissue(item.productId);
-                                  // salesmanPro.saveEditedPrices();
                                   Navigator.pop(context);
                                 }
+
                                 salesmanPro.salesDetailsGrandTotalSum(customerData);
                                 salesmanPro.selectedPaymentTypes.clear();
-            
-                              },
+                              }
+                              ,
                               child: Container(
                                   padding: const EdgeInsets.symmetric(
                                       vertical: 10, horizontal: 10),
@@ -351,29 +367,64 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                           itemBuilder: (BuildContext context25, int index) {
                             var item =salesExPro.extraAgreementAccessoriesList[index];
                             return InkWell(
-                              onTap: () {
+                                onTap: () async {
+                                  print('${item.productId} RFfrfr');
 
-                                if(item.isSelected){
-                                  salesExPro.unselectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
-                                }else{
-                                  salesExPro.selectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
-                                  bool hasQRProducts = salesExPro.checkForQRRequiredProducts(salesExPro.extraAgreementAccessoriesList);
-                                  if (hasQRProducts) {
-                                    salesExPro.startQRScanningProcess(salesExPro.extraAgreementAccessoriesList);
-                                    Future.delayed(Duration(milliseconds: 80), () {
-                                      salesExPro.showQRDialog(context,salesExPro.extraAgreementAccessoriesList).then((_) {
-                                      });
-                                    });
+                                  // ✅ Get route ID safely (works for both Salesman & Driver)
+                                  final stockId = await salesmanPro.getUnifiedRouteId(context);
+                                  if (stockId == null) return;
 
-                                    Navigator.pop(context);
-                                  } else {
-                                    Navigator.pop(context);
+                                  // ✅ Fetch stock count for this product
+                                  final int stockCount = await salesmanPro.getStockCount(
+                                    stockId,
+                                    item.productId,
+                                  );
+
+                                  // 🔹 Block the function if stock is zero or less
+                                  if (stockCount <= 0) {
+                                    showToast( '⚠️ No stock available for this item');
+                                    return;
                                   }
 
-                                }
-                                salesmanPro.extraGrandTotal();
-                              },
-                              child: Container(
+                                  print(' FRIRFRFIRF ');
+                                  // ✅ Proceed only if stock > 0
+                                  if (item.isSelected) {
+                                    salesExPro.unselectAccessories(
+                                      item.productName,
+                                      salesExPro.extraAgreementAccessoriesList,
+                                    );
+                                  } else {
+                                    salesExPro.selectAccessories(
+                                      item.productName,
+                                      salesExPro.extraAgreementAccessoriesList,
+                                    );
+
+                                    bool hasQRProducts = salesExPro.checkForQRRequiredProducts(
+                                      salesExPro.extraAgreementAccessoriesList,
+                                    );
+
+                                    if (hasQRProducts) {
+                                      salesExPro.startQRScanningProcess(
+                                        salesExPro.extraAgreementAccessoriesList,
+                                      );
+
+                                      Future.delayed(const Duration(milliseconds: 80), () {
+                                        salesExPro.showQRDialog(
+                                          context,
+                                          salesExPro.extraAgreementAccessoriesList,
+                                        );
+                                      });
+
+                                      Navigator.pop(context);
+                                    } else {
+                                      Navigator.pop(context);
+                                    }
+                                  }
+
+                                  // ✅ Recalculate total
+                                  salesmanPro.extraGrandTotal();
+                                },
+                                child: Container(
                                   padding: const EdgeInsets.symmetric(
                                       vertical: 10, horizontal: 10),
                                   margin: const EdgeInsets.symmetric(

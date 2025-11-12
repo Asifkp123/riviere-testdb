@@ -16,7 +16,9 @@ import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvi
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Models/productModel.dart';
 
 ///new screen
@@ -123,7 +125,16 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                   itemBuilder: (BuildContext context59, int index) {
                     var item = provider.petBottleList[index];
                     return InkWell(
-                      onTap: () {
+                      onTap: () async {
+                        final prefs = await SharedPreferences.getInstance();
+                        final staffRouteId = prefs.getStringList('routeId');
+                        final int stockCount = await provider.getStockCount(staffRouteId!.first, item.productId);
+
+                        if (stockCount <= 0) {
+                          showWarningSnackBar(context, '⚠️ No stock available for this item');
+                          return;
+                        }
+
                         if (item.isSelected) {
                           provider.unselectPetBottles(item.productName);
                         } else {

@@ -347,11 +347,12 @@ class Transfer extends StatelessWidget {
                 const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 child: PrimaryButton_Widget(
                   text: 'Continue',
-                  onPressed: () {
-                    final provider = Provider.of<DriverProvider>(
-                        context,
-                        listen: false);
-
+                  onPressed: ()async {
+                    final provider = Provider.of<DriverProvider>(context, listen: false);
+                    bool isStockValid = await provider.validateAllStocksBeforeContinue(context);
+                    if (!isStockValid) {
+                      return;
+                    }
                     // Check if staffType is selected
                     if (value.staffType.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(

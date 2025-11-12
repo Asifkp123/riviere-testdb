@@ -21,6 +21,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/coupenRedeemedContainer_widget.dart';
 import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
 import '../../../../../../Constants/myAlerts.dart';
@@ -37,6 +38,8 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context);
+    SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: true);
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -102,8 +105,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   InkWell(
-                                    onTap: () {
-                                      provider.decreaseDepositQuantity();
+                                    onTap: () async {
+                                      final prefs = await SharedPreferences.getInstance();
+                                      final staffRouteId = prefs.getStringList('routeId');
+                                      provider.decreaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
                                       provider.calculateOrderTotal(context);
                                     },
                                     child: const CircleAvatar(
@@ -129,16 +134,22 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       controller:provider.depositCountCt,
                                       textAlign: TextAlign.center,
                                       keyboardType: TextInputType.number,
-                                      onChanged: (value) {
+                                      onChanged: (value) async {
                                         final int? newVal = int.tryParse(value);
+                                        final prefs = await SharedPreferences.getInstance();
+                                        final staffRouteId = prefs.getStringList('routeId');
+                                        final stockId = staffRouteId!.first;
+                                        final productId = provider.fiveGallonList.first.productId;
+
                                         if (newVal != null) {
-                                          provider.setDepositQuantity(newVal);
-                                          provider.calculateOrderTotal(context23);
-                                        }else{
+                                          await provider.setDepositQuantity(context, newVal, stockId, productId);
+                                          provider.calculateOrderTotal(context);
+                                        } else {
                                           provider.clearDepositQuantity();
-                                          provider.calculateOrderTotal(context23);
+                                          provider.calculateOrderTotal(context);
                                         }
                                       },
+
                                       decoration: const InputDecoration(
                                         isDense: true,
                                         contentPadding: EdgeInsets.zero,
@@ -147,8 +158,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     ),
                                   ),
                                   InkWell(
-                                    onTap: () {
-                                      provider.increaseDepositQuantity();
+                                    onTap: () async {
+                                      final prefs = await SharedPreferences.getInstance();
+                                      final staffRouteId = prefs.getStringList('routeId');
+                                      provider.increaseDepositQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
                                       provider.calculateOrderTotal(context);
                                     },
                                     child: const CircleAvatar(
@@ -194,8 +207,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     InkWell(
-                                      onTap: (){
-                                        provider.decreaseFacilityQuantity();
+                                      onTap: () async {
+                                        final prefs = await SharedPreferences.getInstance();
+                                        final staffRouteId = prefs.getStringList('routeId');
+                                        provider.decreaseFacilityQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
                                         provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
@@ -221,10 +236,15 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         controller:provider.facilityCountCt,
                                         textAlign: TextAlign.center,
                                         keyboardType: TextInputType.number,
-                                        onChanged: (value) {
+                                        onChanged: (value) async {
                                           final int? newVal = int.tryParse(value);
+                                          final prefs = await SharedPreferences.getInstance();
+                                          final staffRouteId = prefs.getStringList('routeId');
+                                          final stockId = staffRouteId!.first;
+                                          final productId = provider.fiveGallonList.first.productId;
+
                                           if (newVal != null) {
-                                            provider.setFacilityQuantity(newVal);
+                                            await provider.setFacilityQuantity(context, newVal, stockId, productId);
                                             provider.calculateOrderTotal(context23);
                                           }
                                         },
@@ -236,8 +256,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       ),
                                     ),
                                     InkWell(
-                                      onTap:(){
-                                        provider.increaseFacilityQuantity();
+                                      onTap:() async {
+                                        final prefs = await SharedPreferences.getInstance();
+                                        final staffRouteId = prefs.getStringList('routeId');
+                                        provider.increaseFacilityQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
                                         provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
@@ -602,7 +624,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                         builder: (context56, value, child) {
                                                           return InkWell(
                                                             onTap: (){
-                                                              value.decrementPetBottleSale(item.productName);
+                                                              value.decrementPetBottleSale(context,item.productName,item.productId);
                                                               value.calculateOrderTotal(context);
                                                             },
                                                             child: const CircleAvatar(
@@ -625,7 +647,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                         builder: (context12, value, child) {
                                                           return InkWell(
                                                             onTap: (){
-                                                              value.incrementPetBottleSale(item.productName);
+                                                              value.incrementPetBottleSale(context,item.productName,item.productId);
                                                               value.calculateOrderTotal(context);
                                                             },
                                                             child: const CircleAvatar(

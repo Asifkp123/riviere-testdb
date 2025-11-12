@@ -76,6 +76,7 @@ class CustomerDetailsModel {
   final int? focBottlesCount;
   bool? enableDndStatus;
   final String? customerTaxCategory;
+    final String? poNumber;
 
   // final String? section;
 
@@ -152,6 +153,7 @@ class CustomerDetailsModel {
     this.focBottlesCount,
     this.enableDndStatus,
     this.customerTaxCategory,
+     this.poNumber,
   });
 
   factory CustomerDetailsModel.fromAgreement(
@@ -185,6 +187,8 @@ class CustomerDetailsModel {
       requiredBottles: 0,
       customerPrice: 0,
       totalAmount: 0,
+
+
     );
   }
 
@@ -366,6 +370,7 @@ class CustomerDetailsModel {
     final String? section,
     final int? focBottlesCount,
     bool? enableDndStatus,
+     String? poNumber,
   }) {
     return CustomerDetailsModel(
         agreementID: agreementID ?? this.agreementID,
@@ -441,7 +446,9 @@ class CustomerDetailsModel {
         inActiveDate: lastServiceDate ?? this.lastServiceDate,
         section: section ?? this.section,
         focBottlesCount: focBottlesCount ?? this.focBottlesCount,
-        enableDndStatus: enableDndStatus ?? this.enableDndStatus);
+        enableDndStatus: enableDndStatus ?? this.enableDndStatus,
+      poNumber: poNumber??this.poNumber
+    );
   }
 
   // Method to create a deep clone of CustomerDetailsModel
@@ -591,6 +598,7 @@ class CustomerDetailsModel {
           : null,
       section: section,
       enableDndStatus: enableDndStatus,
+      poNumber: poNumber
     );
   }
 
@@ -779,6 +787,8 @@ class CustomerDetailsModel {
       focBottlesCount: map["NUMBER_OF_FOC_BOTTLES"] ?? 0,
       enableDndStatus: (map["DND_STATUS"] ?? "") == "YES" ? true : false,
       customerTaxCategory: map['CUSTOMER_TAX_CATEGORY'],
+      poNumber: map['PO_NUMBER']??'-',
+
     );
   }
 
@@ -862,7 +872,8 @@ class CustomerDetailsModel {
           : FieldValue.serverTimestamp(),
       "SECTION": section,
       "DND_STATUS": enableDndStatus! ? "YES" : "NO",
-      "CUSTOMER_TAX_CATEGORY": customerTaxCategory
+      "CUSTOMER_TAX_CATEGORY": customerTaxCategory,
+      "PO_NUMBER":poNumber
     };
   }
 }

@@ -447,6 +447,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                   break;
               case "Cancel":
                 salesmanPro.clearLostControllers();
+                salesmanPro.clearAgreementsCancel();
                 // salesmanPro.clearCancelAgreement();
                 salesmanPro.setLostAccessoriesList(customerData);
                 salesmanPro.setCancelledFiveGallon(customerData);
