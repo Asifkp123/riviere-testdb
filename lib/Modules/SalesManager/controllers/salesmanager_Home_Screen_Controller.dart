@@ -428,8 +428,20 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: ["LostAdjustment","CancelAgreement"])
+          .where('CALL_TYPE', whereIn: ["LostAdjustment","CancelAgreement",'Replacement'])
           .where("ADDED_BY", arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("APPROVED_STATUS", isEqualTo: "APPROVED")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
+          .get();
+
+
+      QuerySnapshot snapshot3 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', isEqualTo:'Replacement')
+          .where("ADDED_BY", whereIn: ["Salesman","Driver"])
           .where("REGION_ID", isEqualTo: regionId)
           .where("APPROVED_STATUS", isEqualTo: "APPROVED")
           .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
@@ -444,6 +456,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       List<QueryDocumentSnapshot> allDocs = [
         ...snapshot1.docs,
         ...snapshot2.docs,
+        ...snapshot3.docs,
       ];
 
       for (var doc in allDocs) {

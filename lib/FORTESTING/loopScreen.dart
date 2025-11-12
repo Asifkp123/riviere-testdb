@@ -781,13 +781,12 @@ class _LoopScreenState extends State<LoopScreen> {
                     onPressed: (){
                       // resetAllStockValues();
                       // clearStockById("Route1755322966011");
-                      // clearStockById("1749710106477");
+                      // clearStockById("");
                       // clearStockById("1752644562358");
                       // deleteProduct("1752650742112");
                       // deleteUnwantedRoutes();
-                      deleteBillsByRoute("9048");
+                      deleteBillsByRoute("1739871736669000");
                       // addRegionForAllProducts("Test Region");
-
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -994,12 +993,15 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
     //     .collection('CUSTOMERS')
     //     .collection('CREDIT_SETTLEMENT')
     // .collection('SERVICE_AGREEMENTS')
-     .collection('CUSTOMER_CARE_LOGS')
+    //  .collection('CUSTOMER_CARE_LOGS')
+     .collection('STOCK_TRANSFER')
     // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+    //     .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
+        .where('REGION_ID', isEqualTo: routeNumber)
     // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
     // .where('CUSTOMER_NAME', isEqualTo: "Ali")
         .get();

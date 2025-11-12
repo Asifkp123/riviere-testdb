@@ -528,8 +528,13 @@ class wareHouseTransferScreen extends StatelessWidget {
                             Expanded(
                               child: PrimaryButton_Widget(
                                 text: 'Continue',
-                                onPressed: () {
+                                onPressed: () async{
                                   final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                                  bool isStockValid = await provider.validateAllStocksBeforeContinueWareHouse(context);
+
+                                  if (!isStockValid) {
+                                    return;
+                                  }
                                   String? errorMessage;
 
                                   // Check if selectedRegion is empty

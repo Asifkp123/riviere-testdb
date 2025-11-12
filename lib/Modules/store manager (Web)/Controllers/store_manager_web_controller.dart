@@ -12276,6 +12276,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
       await fetchAndApplyDamageDataForManager(typeId, typeName, staffType);
+      await fetchSalesmanReplaceDamage(typeId, typeName, staffType);
       notifyListeners();
 
       if (!hasNonZeroStock && totalProductsProcessed > 0) {
@@ -12365,7 +12366,60 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("StackTrace: $stackTrace");
     }
   }
+  Future<void> fetchSalesmanReplaceDamage(String typeId, String typeName, String staffType) async {
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('staffRegionId');
+
+      Query query = db.collection("MARK_DAMAGE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("FROM", isEqualTo: "SALESMAN_REPLACE");
+
+      if (staffType == "Route") {
+        query = query.where("ROUTE_NUMBER", arrayContains: typeName);
+      } else if (staffType == "Sales Executive") {
+        query = query.where("ADDED_BY", isEqualTo: typeId);
+      }
+
+      QuerySnapshot querySnapshot = await query.get();
+
+
+      int totalBottleLeakCount = querySnapshot.docs.fold<int>(
+          0,
+              (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
+      );
+
+      print("Salesman Replace Bottle Leak count: $totalBottleLeakCount");
+
+      for (var item in unloadedList) {
+        if (item.productCategory == "Five Gallon Filled Damage Bottle" &&
+            item.productName == "Bottle Leak") {
+
+          int currentValue = int.tryParse(item.controller.text) ?? 0;
+
+          int newTotal = currentValue + totalBottleLeakCount;
+
+          item.controller.text = newTotal.toString();
+          item.quantity = newTotal;
+
+          // print("Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
+          break;
+        }
+      }
+
+      notifyListeners();
+
+    } catch (e, stackTrace) {
+      print("Error fetching salesman replace damage: $e");
+      print("StackTrace: $stackTrace");
+    }
+  }
   void _populateUnloadedFields(ProductStock product, String categoryName, String subCategoryName) {
     for (var unloadedItem in unloadedList) {
       if (unloadedItem.productId == product.productId) {
@@ -12428,7 +12482,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       List<Map<String, dynamic>> stockErrors = [];
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('staffRegionId');
-      print('regionId.........');
+      print('regionId.........'+regionId.toString());
       QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
@@ -12447,7 +12501,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       Map<String, dynamic>? warehouseData = warehouseDoc.data() as Map<String, dynamic>?;
 
-      // 1. Check Filled Five Gallon Bottle
 
       int filledBottleQty = int.tryParse(loadingFiveGallonBottleController.text.trim()) ?? 0;
       if (filledBottleQty > 0) {
@@ -12463,8 +12516,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
 
-      // 2. Check Empty Five Gallon Bottle
-
       int emptyBottleQty = int.tryParse(loadedEmptyFiveGallonBottleController.text.trim()) ?? 0;
       if (emptyBottleQty > 0) {
         int emptyStock = warehouseData?["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
@@ -12477,8 +12528,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           });
         }
       }
-
-      // 3. Check All Products in loadingList
 
       for (var item in loadingList) {
         int enteredQty = int.tryParse(item.controller.text.trim()) ?? 0;
@@ -12521,7 +12570,101 @@ class StoreManagerWebProvider with ChangeNotifier {
       return true;
     }
   }
+  Future<bool> validateAllStocksBeforeContinueWareHouse(BuildContext context) async {
+    try {
+      isValidating = true;
+      notifyListeners();
+      List<Map<String, dynamic>> stockErrors = [];
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('staffRegionId');
+      print('regionId.........'+regionId.toString());
+      QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where("TYPE", isEqualTo: "WAREHOUSE")
+          .where("REGION_ID", isEqualTo:regionId)
+          .get();
 
+      if (warehouseQuery.docs.isEmpty) {
+        return true;
+      }
+
+      String warehouseId = warehouseQuery.docs.first.id;
+      DocumentSnapshot warehouseDoc = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(warehouseId)
+          .get();
+
+      Map<String, dynamic>? warehouseData = warehouseDoc.data() as Map<String, dynamic>?;
+
+
+      int filledBottleQty = int.tryParse(loadedFiveGallonBottleWareHouseController.text.trim()) ?? 0;
+      if (filledBottleQty > 0) {
+        int filledStock = warehouseData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+        if (filledBottleQty > filledStock) {
+          stockErrors.add({
+            'name': 'Filled 5 Gallon Bottle',
+            'available': filledStock,
+            'entered': filledBottleQty,
+            'shortage': filledBottleQty - filledStock,
+          });
+        }
+      }
+
+
+      int emptyBottleQty = int.tryParse(loadedEmptyFiveGallonBottleWareHouseController.text.trim()) ?? 0;
+      if (emptyBottleQty > 0) {
+        int emptyStock = warehouseData?["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+        if (emptyBottleQty > emptyStock) {
+          stockErrors.add({
+            'name': 'Empty 5 Gallon Bottle',
+            'available': emptyStock,
+            'entered': emptyBottleQty,
+            'shortage': emptyBottleQty - emptyStock,
+          });
+        }
+      }
+
+      for (var item in loadingList) {
+        int enteredQty = int.tryParse(item.controller.text.trim()) ?? 0;
+        if (enteredQty > 0) {
+          QuerySnapshot productQuery = await FirebaseFirestore.instance
+              .collection("STOCKS")
+              .doc(warehouseId)
+              .collection("PRODUCTS")
+              .where("PRODUCT_ID", isEqualTo: item.productId)
+              .get();
+
+          int availableStock = 0;
+          if (productQuery.docs.isNotEmpty) {
+            availableStock = productQuery.docs.first.get("STOCK") ?? 0;
+          }
+
+          if (enteredQty > availableStock) {
+            stockErrors.add({
+              'name': item.productName,
+              'available': availableStock,
+              'entered': enteredQty,
+              'shortage': enteredQty - availableStock,
+            });
+          }
+        }
+      }
+
+      if (stockErrors.isNotEmpty) {
+        isValidating = false;
+        notifyListeners();
+        showStockErrorDialog(context, stockErrors);
+        return false;
+      }
+      isValidating = false;
+      notifyListeners();
+      return true;
+
+    } catch (e) {
+      print("Error in validateAllStocksBeforeContinue: $e");
+      return true;
+    }
+  }
   void showStockErrorDialog(BuildContext context, List<Map<String, dynamic>> errors) {
     showDialog(
       context: context,

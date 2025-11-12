@@ -1791,6 +1791,13 @@ class SalesManProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
+  clearAgreementsCancel() {
+      dsrReturnCount = 0;
+      dsrSaleCount = 0;
+      soldFocBottles = 0;
+      returnDsrCt.text = '0';
+    notifyListeners();
+  }
 
   /// 🔄 Resets all sale/return values when invalid input (like exceeding stock/max) occurs.
   void resetSaleAndReturnCounts({
