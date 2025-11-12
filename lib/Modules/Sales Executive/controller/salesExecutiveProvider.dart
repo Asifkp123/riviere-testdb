@@ -487,17 +487,23 @@ double fiveGallonTotalPrize=0;
     // 🔹 Step 1: Fetch available stock
     final int stockCount = await getStockCount(stockId, productId);
 
-    // 🔹 Step 2: Check if adding one exceeds stock
-    if (depositQuantity + 1 > stockCount) {
-      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+    // 🔹 Step 2: Calculate total usage (Deposit + Facility)
+    final int totalUsed = depositQuantity + facilityQuantity;
+
+    // 🔹 Step 3: Check if adding one more deposit exceeds stock
+    if (totalUsed + 1 > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
       return;
     }
 
-    // 🔹 Step 3: Safe to increment
+    // 🔹 Step 4: Safe to increment deposit count
     depositQuantity++;
     depositCountCt.text = depositQuantity.toString();
 
-    // 🔹 Step 4: Recalculate total
+    // 🔹 Step 5: Recalculate total price if needed
     fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
 
     notifyListeners();
@@ -534,10 +540,46 @@ double fiveGallonTotalPrize=0;
   TextEditingController depositCountCt = TextEditingController();
   TextEditingController facilityCountCt = TextEditingController();
 
-  void setDepositQuantity(int value) {
-    depositCountCt.text = value.toString();
-    depositQuantity=value;
-    fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
+  Future<void> setDepositQuantity(
+      BuildContext context,
+      int value,
+      String stockId,
+      String productId,
+      ) async {
+    numberOfCoupons = 0;
+    salesPaymentType = [];
+
+    // 🔹 Step 1: Fetch available stock
+    final int stockCount = await getStockCount(stockId, productId);
+
+    // 🔹 Step 2: Calculate total used including facility
+    final int totalUsed = value + facilityQuantity;
+
+    // 🔹 Step 3: Validate combined total
+    if (totalUsed > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+
+      // Allow only up to available stock (minus facility usage)
+      final int allowedDepositQty = stockCount - facilityQuantity;
+
+      depositQuantity = allowedDepositQty.clamp(0, stockCount);
+      depositCountCt.text = depositQuantity.toString();
+    } else if (value < 0) {
+      showWarningSnackBar(context, '⚠️ Quantity cannot be negative');
+      depositQuantity = 0;
+      depositCountCt.text = '0';
+    } else {
+      // ✅ Safe to set
+      depositQuantity = value;
+      depositCountCt.text = value.toString();
+    }
+
+    // 🔹 Step 4: Recalculate total
+    fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
+
     notifyListeners();
   }
 
@@ -579,9 +621,44 @@ double fiveGallonTotalPrize=0;
 
     notifyListeners();
   }
-  void setFacilityQuantity(int value) {
-    facilityCountCt.text = value.toString();
-    facilityQuantity=value;
+  Future<void> setFacilityQuantity(
+      BuildContext context,
+      int value,
+      String stockId,
+      String productId,
+      ) async {
+    // Reset related fields
+    numberOfCoupons = 0;
+    salesPaymentType = [];
+
+    // 🔹 Step 1: Fetch available stock
+    final int stockCount = await getStockCount(stockId, productId);
+
+    // 🔹 Step 2: Calculate combined total
+    final int totalUsed = value + depositQuantity;
+
+    // 🔹 Step 3: Validate
+    if (totalUsed > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+
+      // Allow only up to available stock (minus deposit usage)
+      final int allowedFacilityQty = stockCount - depositQuantity;
+
+      facilityQuantity = allowedFacilityQty.clamp(0, stockCount);
+      facilityCountCt.text = facilityQuantity.toString();
+    } else if (value < 0) {
+      showWarningSnackBar(context, '⚠️ Quantity cannot be negative');
+      facilityQuantity = 0;
+      facilityCountCt.text = '0';
+    } else {
+      // ✅ Safe to set
+      facilityQuantity = value;
+      facilityCountCt.text = value.toString();
+    }
+
     notifyListeners();
   }
   Future<void> increaseFacilityQuantity(
@@ -594,7 +671,6 @@ double fiveGallonTotalPrize=0;
 
     final int stockCount = await getStockCount(stockId, productId);
 
-    // ✅ Use provider's own depositQuantity here directly
     final int totalUsed = depositQuantity + facilityQuantity;
     if (totalUsed + 1 > stockCount) {
       showWarningSnackBar(

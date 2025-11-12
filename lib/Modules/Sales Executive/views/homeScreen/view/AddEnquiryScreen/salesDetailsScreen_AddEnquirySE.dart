@@ -134,16 +134,22 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       controller:provider.depositCountCt,
                                       textAlign: TextAlign.center,
                                       keyboardType: TextInputType.number,
-                                      onChanged: (value) {
+                                      onChanged: (value) async {
                                         final int? newVal = int.tryParse(value);
+                                        final prefs = await SharedPreferences.getInstance();
+                                        final staffRouteId = prefs.getStringList('routeId');
+                                        final stockId = staffRouteId!.first;
+                                        final productId = provider.fiveGallonList.first.productId;
+
                                         if (newVal != null) {
-                                          provider.setDepositQuantity(newVal);
-                                          provider.calculateOrderTotal(context23);
-                                        }else{
+                                          await provider.setDepositQuantity(context, newVal, stockId, productId);
+                                          provider.calculateOrderTotal(context);
+                                        } else {
                                           provider.clearDepositQuantity();
-                                          provider.calculateOrderTotal(context23);
+                                          provider.calculateOrderTotal(context);
                                         }
                                       },
+
                                       decoration: const InputDecoration(
                                         isDense: true,
                                         contentPadding: EdgeInsets.zero,
@@ -230,10 +236,15 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         controller:provider.facilityCountCt,
                                         textAlign: TextAlign.center,
                                         keyboardType: TextInputType.number,
-                                        onChanged: (value) {
+                                        onChanged: (value) async {
                                           final int? newVal = int.tryParse(value);
+                                          final prefs = await SharedPreferences.getInstance();
+                                          final staffRouteId = prefs.getStringList('routeId');
+                                          final stockId = staffRouteId!.first;
+                                          final productId = provider.fiveGallonList.first.productId;
+
                                           if (newVal != null) {
-                                            provider.setFacilityQuantity(newVal);
+                                            await provider.setFacilityQuantity(context, newVal, stockId, productId);
                                             provider.calculateOrderTotal(context23);
                                           }
                                         },

@@ -133,16 +133,22 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                         controller:provider.depositCountCt,
                                         textAlign: TextAlign.center,
                                         keyboardType: TextInputType.number,
-                                        onChanged: (value) {
+                                        onChanged: (value) async {
                                           final int? newVal = int.tryParse(value);
+                                          final prefs = await SharedPreferences.getInstance();
+                                          final staffRouteId = prefs.getStringList('routeId');
+                                          final stockId = staffRouteId!.first;
+                                          final productId = provider.fiveGallonList.first.productId;
+
                                           if (newVal != null) {
-                                            provider.setDepositQuantity(newVal);
+                                            await provider.setDepositQuantity(context23, newVal, stockId, productId);
                                             provider.calculateOrderTotal(context23);
-                                          }else{
+                                          } else {
                                             provider.clearDepositQuantity();
                                             provider.calculateOrderTotal(context23);
                                           }
                                         },
+
                                         decoration: const InputDecoration(
                                           isDense: true,
                                           contentPadding: EdgeInsets.zero,
@@ -229,13 +235,19 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                           controller:provider.facilityCountCt,
                                           textAlign: TextAlign.center,
                                           keyboardType: TextInputType.number,
-                                          onChanged: (value) {
+                                          onChanged: (value) async {
                                             final int? newVal = int.tryParse(value);
+                                            final prefs = await SharedPreferences.getInstance();
+                                            final staffRouteId = prefs.getStringList('routeId');
+                                            final stockId = staffRouteId!.first;
+                                            final productId = provider.fiveGallonList.first.productId;
+
                                             if (newVal != null) {
-                                              provider.setFacilityQuantity(newVal);
+                                              await provider.setFacilityQuantity(context, newVal, stockId, productId);
                                               provider.calculateOrderTotal(context23);
                                             }
-                                          },
+                                          }
+,
                                           decoration: const InputDecoration(
                                             isDense: true,
                                             contentPadding: EdgeInsets.zero,
