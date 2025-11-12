@@ -6565,6 +6565,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
       }
       await fetchAndApplyDamageData(typeId, typeName, staffType);
+      await fetchSalesmanReplaceDamage(typeId, typeName, staffType);
       notifyListeners();
 
       if (!hasNonZeroStock && totalProductsProcessed > 0) {
@@ -6650,6 +6651,60 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     } catch (e, stackTrace) {
       print("Error fetching damage data: $e");
+      print("StackTrace: $stackTrace");
+    }
+  }
+  Future<void> fetchSalesmanReplaceDamage(String typeId, String typeName, String staffType) async {
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('operatorRegionId');
+
+      Query query = db.collection("MARK_DAMAGE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("FROM", isEqualTo: "SALESMAN_REPLACE");
+
+      if (staffType == "Route") {
+        query = query.where("ROUTE_NUMBER", arrayContains: typeName);
+      } else if (staffType == "Sales Executive") {
+        query = query.where("ADDED_BY", isEqualTo: typeId);
+      }
+
+      QuerySnapshot querySnapshot = await query.get();
+
+
+      int totalBottleLeakCount = querySnapshot.docs.fold<int>(
+          0,
+              (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
+      );
+
+      print("Salesman Replace Bottle Leak count: $totalBottleLeakCount");
+
+      for (var item in unloadedList) {
+        if (item.productCategory == "Five Gallon Filled Damage Bottle" &&
+            item.productName == "Bottle Leak") {
+
+          int currentValue = int.tryParse(item.controller.text) ?? 0;
+
+          int newTotal = currentValue + totalBottleLeakCount;
+
+          item.controller.text = newTotal.toString();
+          item.quantity = newTotal;
+
+          // print("Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
+          break;
+        }
+      }
+
+      notifyListeners();
+
+    } catch (e, stackTrace) {
+      print("Error fetching salesman replace damage: $e");
       print("StackTrace: $stackTrace");
     }
   }
@@ -7203,6 +7258,202 @@ bool isDashLoading = false;
 
     isLoading = false;
     notifyListeners();
+  }
+
+
+  /// block continue button no stock .....................
+  bool isValidating = false;
+  Future<bool> validateAllStocksBeforeContinue(BuildContext context) async {
+    try {
+      isValidating = true;
+      notifyListeners();
+      List<Map<String, dynamic>> stockErrors = [];
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('operatorRegionId');
+      print('regionId.........');
+      QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where("TYPE", isEqualTo: "WAREHOUSE")
+          .where("REGION_ID", isEqualTo:regionId)
+          .get();
+
+      if (warehouseQuery.docs.isEmpty) {
+        return true;
+      }
+
+      String warehouseId = warehouseQuery.docs.first.id;
+      DocumentSnapshot warehouseDoc = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(warehouseId)
+          .get();
+
+      Map<String, dynamic>? warehouseData = warehouseDoc.data() as Map<String, dynamic>?;
+
+
+      int filledBottleQty = int.tryParse(loadingFiveGallonBottleController.text.trim()) ?? 0;
+      if (filledBottleQty > 0) {
+        int filledStock = warehouseData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+        if (filledBottleQty > filledStock) {
+          stockErrors.add({
+            'name': 'Filled 5 Gallon Bottle',
+            'available': filledStock,
+            'entered': filledBottleQty,
+            'shortage': filledBottleQty - filledStock,
+          });
+        }
+      }
+
+
+      int emptyBottleQty = int.tryParse(loadedEmptyFiveGallonBottleController.text.trim()) ?? 0;
+      if (emptyBottleQty > 0) {
+        int emptyStock = warehouseData?["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+        if (emptyBottleQty > emptyStock) {
+          stockErrors.add({
+            'name': 'Empty 5 Gallon Bottle',
+            'available': emptyStock,
+            'entered': emptyBottleQty,
+            'shortage': emptyBottleQty - emptyStock,
+          });
+        }
+      }
+
+      for (var item in loadingList) {
+        int enteredQty = int.tryParse(item.controller.text.trim()) ?? 0;
+        if (enteredQty > 0) {
+          QuerySnapshot productQuery = await FirebaseFirestore.instance
+              .collection("STOCKS")
+              .doc(warehouseId)
+              .collection("PRODUCTS")
+              .where("PRODUCT_ID", isEqualTo: item.productId)
+              .get();
+
+          int availableStock = 0;
+          if (productQuery.docs.isNotEmpty) {
+            availableStock = productQuery.docs.first.get("STOCK") ?? 0;
+          }
+
+          if (enteredQty > availableStock) {
+            stockErrors.add({
+              'name': item.productName,
+              'available': availableStock,
+              'entered': enteredQty,
+              'shortage': enteredQty - availableStock,
+            });
+          }
+        }
+      }
+
+      if (stockErrors.isNotEmpty) {
+        isValidating = false;
+        notifyListeners();
+        showStockErrorDialog(context, stockErrors);
+        return false;
+      }
+      isValidating = false;
+      notifyListeners();
+      return true;
+
+    } catch (e) {
+      print("Error in validateAllStocksBeforeContinue: $e");
+      return true;
+    }
+  }
+  void showStockErrorDialog(BuildContext context, List<Map<String, dynamic>> errors) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 30),
+            const SizedBox(width: 10),
+            Text(
+              'Stock Shortage!',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.red.shade700,
+              ),
+            ),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Following items have insufficient stock:',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 15),
+              ...errors.map((error) => Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.red.shade200),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      error['name'],
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Available:', style: TextStyle(fontSize: 13, color: Colors.black54)),
+                        Text('${error['available']}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Entered:', style: TextStyle(fontSize: 13, color: Colors.black54)),
+                        Text('${error['entered']}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.red)),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Shortage:', style: TextStyle(fontSize: 13, color: Colors.black54)),
+                        Text('${error['shortage']}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.red.shade700)),
+                      ],
+                    ),
+                  ],
+                ),
+              )).toList(),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text(
+              'OK',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF008ED0),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
 

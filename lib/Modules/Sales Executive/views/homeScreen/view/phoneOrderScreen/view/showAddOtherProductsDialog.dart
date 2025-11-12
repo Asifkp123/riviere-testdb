@@ -12,7 +12,9 @@ import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../../../../Constants/my_functions.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
 class ShowAddOtherProductDialoge extends StatelessWidget {
@@ -62,18 +64,32 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                             var item =salesmanPro.petBottlesWithTissueList[index];
 
                             return InkWell(
-                              onTap: () {
-                                if(item.isSelected){
+                              onTap: () async {
+                                final stockId = await salesmanPro.getUnifiedRouteId(context);
+                                if (stockId == null) return;
+
+                                final int stockCount = await salesmanPro.getStockCount(
+                                  stockId,
+                                  item.productId,
+                                );
+                                print(stockId+' RKFKRF '+item.productId+' KLRMFFR '+stockCount.toString());
+
+                                if (stockCount <= 0) {
+                                  showToast('⚠️ No stock available');
+                                  return;
+                                }
+
+                                if (item.isSelected) {
                                   salesmanPro.unselectPetBottlesAndTissue(item.productId);
-                                }else{
+                                } else {
                                   salesmanPro.selectPetBottlesAndTissue(item.productId);
-                                  // salesmanPro.saveEditedPrices();
                                   Navigator.pop(context);
                                 }
+
                                 salesmanPro.salesDetailsGrandTotalSum(customerData);
                                 salesmanPro.selectedPaymentTypes.clear();
-            
-                              },
+                              }
+                              ,
                               child: Container(
                                   padding: const EdgeInsets.symmetric(
                                       vertical: 10, horizontal: 10),

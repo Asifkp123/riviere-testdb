@@ -476,22 +476,110 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
 
 
 double fiveGallonTotalPrize=0;
-  void increaseDepositQuantity() {
-    numberOfCoupons=0;
+  Future<void> increaseDepositQuantity(
+      BuildContext context,
+      String stockId,
+      String productId,
+      ) async {
+    numberOfCoupons = 0;
     salesPaymentType = [];
+
+    // 🔹 Step 1: Fetch available stock
+    final int stockCount = await getStockCount(stockId, productId);
+
+    // 🔹 Step 2: Calculate total usage (Deposit + Facility)
+    final int totalUsed = depositQuantity + facilityQuantity;
+
+    // 🔹 Step 3: Check if adding one more deposit exceeds stock
+    if (totalUsed + 1 > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+      return;
+    }
+
+    // 🔹 Step 4: Safe to increment deposit count
     depositQuantity++;
-    depositCountCt.text=depositQuantity.toString();
-    // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
-    fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
+    depositCountCt.text = depositQuantity.toString();
+
+    // 🔹 Step 5: Recalculate total price if needed
+    fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
+
     notifyListeners();
   }
+
+  Future<int> getStockCount(String stockId, String productId) async {
+    print('${productId} Product ID $stockId');
+    try {
+      final docRef = FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(stockId)
+          .collection('PRODUCTS')
+          .doc(productId);
+
+      final docSnapshot = await docRef.get();
+
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data();
+        if (data != null && data.containsKey('STOCK')) {
+          final stockValue = (data['STOCK'] ?? 0);
+          if (stockValue is num) {
+            return stockValue.toInt();
+          }
+        }
+      }
+      return 0;
+    } catch (e) {
+      print('Error getting stock count: $e');
+      return 0;
+    }
+  }
+
+
   TextEditingController depositCountCt = TextEditingController();
   TextEditingController facilityCountCt = TextEditingController();
 
-  void setDepositQuantity(int value) {
-    depositCountCt.text = value.toString();
-    depositQuantity=value;
-    fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
+  Future<void> setDepositQuantity(
+      BuildContext context,
+      int value,
+      String stockId,
+      String productId,
+      ) async {
+    numberOfCoupons = 0;
+    salesPaymentType = [];
+
+    // 🔹 Step 1: Fetch available stock
+    final int stockCount = await getStockCount(stockId, productId);
+
+    // 🔹 Step 2: Calculate total used including facility
+    final int totalUsed = value + facilityQuantity;
+
+    // 🔹 Step 3: Validate combined total
+    if (totalUsed > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+
+      // Allow only up to available stock (minus facility usage)
+      final int allowedDepositQty = stockCount - facilityQuantity;
+
+      depositQuantity = allowedDepositQty.clamp(0, stockCount);
+      depositCountCt.text = depositQuantity.toString();
+    } else if (value < 0) {
+      showWarningSnackBar(context, '⚠️ Quantity cannot be negative');
+      depositQuantity = 0;
+      depositCountCt.text = '0';
+    } else {
+      // ✅ Safe to set
+      depositQuantity = value;
+      depositCountCt.text = value.toString();
+    }
+
+    // 🔹 Step 4: Recalculate total
+    fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
+
     notifyListeners();
   }
 
@@ -501,54 +589,213 @@ double fiveGallonTotalPrize=0;
     fiveGallonTotalPrize=0;
     notifyListeners();
   }
-  void decreaseDepositQuantity() {
-    numberOfCoupons=0;
+  Future<void> decreaseDepositQuantity(
+      BuildContext context,
+      String stockId,
+      String productId,
+      ) async {
+    numberOfCoupons = 0;
     salesPaymentType = [];
-    if (depositQuantity > 0) {
-      depositQuantity--;
-      depositCountCt.text=depositQuantity.toString();
-      // fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
-      fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice);
-      notifyListeners();
+
+    // 🔹 Step 1: Prevent going below zero
+    if (depositQuantity <= 0) {
+      showWarningSnackBar(context, '⚠️ Quantity cannot be less than zero');
+      return;
     }
-  }
-  void setFacilityQuantity(int value) {
-    facilityCountCt.text = value.toString();
-    facilityQuantity=value;
+
+    // 🔹 Step 2: Get available stock
+    final int stockCount = await getStockCount(stockId, productId);
+
+    // 🔹 Step 3: If no stock, block decrement
+    if (stockCount <= 0) {
+      showWarningSnackBar(context, '⚠️ No stock available for this item');
+      return;
+    }
+
+    // 🔹 Step 4: Safe to decrease
+    depositQuantity--;
+    depositCountCt.text = depositQuantity.toString();
+
+    // ✅ Update total price (only deposit part)
+    fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
+
     notifyListeners();
   }
-  void increaseFacilityQuantity() {
-    numberOfCoupons=0;
+  Future<void> setFacilityQuantity(
+      BuildContext context,
+      int value,
+      String stockId,
+      String productId,
+      ) async {
+    // Reset related fields
+    numberOfCoupons = 0;
     salesPaymentType = [];
+
+    // 🔹 Step 1: Fetch available stock
+    final int stockCount = await getStockCount(stockId, productId);
+
+    // 🔹 Step 2: Calculate combined total
+    final int totalUsed = value + depositQuantity;
+
+    // 🔹 Step 3: Validate
+    if (totalUsed > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+
+      // Allow only up to available stock (minus deposit usage)
+      final int allowedFacilityQty = stockCount - depositQuantity;
+
+      facilityQuantity = allowedFacilityQty.clamp(0, stockCount);
+      facilityCountCt.text = facilityQuantity.toString();
+    } else if (value < 0) {
+      showWarningSnackBar(context, '⚠️ Quantity cannot be negative');
+      facilityQuantity = 0;
+      facilityCountCt.text = '0';
+    } else {
+      // ✅ Safe to set
+      facilityQuantity = value;
+      facilityCountCt.text = value.toString();
+    }
+
+    notifyListeners();
+  }
+  Future<void> increaseFacilityQuantity(
+      BuildContext context,
+      String stockId,
+      String productId,
+      ) async {
+    numberOfCoupons = 0;
+    salesPaymentType = [];
+
+    final int stockCount = await getStockCount(stockId, productId);
+
+    final int totalUsed = depositQuantity + facilityQuantity;
+    if (totalUsed + 1 > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available',
+      );
+      return;
+    }
+
     facilityQuantity++;
     facilityCountCt.text = facilityQuantity.toString();
     notifyListeners();
   }
-  void decreaseFacilityQuantity() {
-    numberOfCoupons=0;
+
+  Future<void> decreaseFacilityQuantity(
+      BuildContext context,
+      String stockId,
+      String productId,
+      ) async {
+    numberOfCoupons = 0;
     salesPaymentType = [];
-    if (facilityQuantity > 0) {
-      facilityQuantity--;
-      facilityCountCt.text = facilityQuantity.toString();
-      notifyListeners();
+
+    // 🔹 Step 1: Prevent going below zero
+    if (facilityQuantity <= 0) {
+      showWarningSnackBar(context, '⚠️ Quantity cannot be less than zero');
+      return;
     }
+
+    // 🔹 Step 2: Get stock count (optional for decrement, but keeps consistency)
+    final int stockCount = await getStockCount(stockId, productId);
+
+    if (stockCount <= 0) {
+      showWarningSnackBar(context, '⚠️ No stock available for this item');
+      return;
+    }
+
+    // 🔹 Step 3: Safe to decrement
+    facilityQuantity--;
+    facilityCountCt.text = facilityQuantity.toString();
+
+    notifyListeners();
   }
 
-  void incrementPetBottleSale(String product) {
+  Future<void> incrementPetBottleSale(
+      BuildContext context,
+      String productName,
+      String productId,
+      ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final staffRouteId = prefs.getStringList('routeId');
+
+    if (staffRouteId == null || staffRouteId.isEmpty) {
+      showWarningSnackBar(context, '⚠️ No route ID found');
+      return;
+    }
+
+    String stockId = staffRouteId.first;
+
     salesPaymentType = [];
-    int index = petBottleList.indexWhere((element) => element.productName == product);
+
+    // 🔹 Step 1: Find the product
+    int index = petBottleList.indexWhere((element) => element.productName == productName);
+
+    if (index == -1) {
+      showWarningSnackBar(context, '⚠️ Product not found');
+      return;
+    }
+
+    // 🔹 Step 2: Get available stock
+    final int stockCount = await getStockCount(stockId, productId);
+
+    // 🔹 Step 3: Check if increment would exceed stock
+    if (petBottleList[index].salesCount + 1 > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+      return;
+    }
+
+    // 🔹 Step 4: Safe to increment
     petBottleList[index].salesCount++;
+
     notifyListeners();
   }
 
-  void decrementPetBottleSale(String product) {
+  Future<void> decrementPetBottleSale(
+      BuildContext context,
+      String productName,String productId
+      ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final staffRouteId = prefs.getStringList('routeId');
+
+    String stockId=staffRouteId!.first;
+
     salesPaymentType = [];
-    int index = petBottleList.indexWhere((element) => element.productName == product);
-    if (petBottleList[index].salesCount > 1) {
-      petBottleList[index].salesCount--;
+
+    // 🔹 Step 1: Find the product in your list
+    int index = petBottleList.indexWhere((element) => element.productName == productName);
+
+    if (index == -1) {
+      showWarningSnackBar(context, '⚠️ Product not found');
+      return;
     }
+
+    // 🔹 Step 2: Prevent going below 1
+    if (petBottleList[index].salesCount <= 1) {
+      showWarningSnackBar(context, '⚠️ Minimum quantity reached');
+      return;
+    }
+
+    // 🔹 Step 3: Get available stock
+    final int stockCount = await getStockCount(stockId, productId);
+
+    if (stockCount <= 0) {
+      showWarningSnackBar(context, '⚠️ No stock available for this item');
+      return;
+    }
+
+    // 🔹 Step 4: Safe to decrement
+    petBottleList[index].salesCount--;
+
     notifyListeners();
   }
+
 
   // void incrementAccessoriesSale(String product) {
   //   salesPaymentType = [];
@@ -16655,6 +16902,357 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     }
   }
 
+
+  /// block continue button no stock .....................
+  bool isValidating = false;
+  Future<bool> validateAllStocksBeforeContinue(BuildContext context) async {
+    try {
+      isValidating = true;
+      notifyListeners();
+      List<Map<String, dynamic>> stockErrors = [];
+      final prefs = await SharedPreferences.getInstance();
+
+      String? loginUserId = prefs.getString('userId');
+      QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: loginUserId)
+          .get();
+
+      if (warehouseQuery.docs.isEmpty) {
+        return true;
+      }
+
+      String exeId = warehouseQuery.docs.first.id;
+      DocumentSnapshot warehouseDoc = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(exeId)
+          .get();
+
+      Map<String, dynamic>? warehouseData = warehouseDoc.data() as Map<String, dynamic>?;
+
+
+      int filledBottleQty = int.tryParse(loadingFiveGallonBottleController.text.trim()) ?? 0;
+      if (filledBottleQty > 0) {
+        int filledStock = warehouseData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+        if (filledBottleQty > filledStock) {
+          stockErrors.add({
+            'name': 'Filled 5 Gallon Bottle',
+            'available': filledStock,
+            'entered': filledBottleQty,
+            'shortage': filledBottleQty - filledStock,
+          });
+        }
+      }
+
+
+      int emptyBottleQty = int.tryParse(loadedEmptyFiveGallonBottleController.text.trim()) ?? 0;
+      if (emptyBottleQty > 0) {
+        int emptyStock = warehouseData?["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+        if (emptyBottleQty > emptyStock) {
+          stockErrors.add({
+            'name': 'Empty 5 Gallon Bottle',
+            'available': emptyStock,
+            'entered': emptyBottleQty,
+            'shortage': emptyBottleQty - emptyStock,
+          });
+        }
+      }
+
+      for (var item in loadingList) {
+        int enteredQty = int.tryParse(item.controller.text.trim()) ?? 0;
+        if (enteredQty > 0) {
+          QuerySnapshot productQuery = await FirebaseFirestore.instance
+              .collection("STOCKS")
+              .doc(exeId)
+              .collection("PRODUCTS")
+              .where("PRODUCT_ID", isEqualTo: item.productId)
+              .get();
+
+          int availableStock = 0;
+          if (productQuery.docs.isNotEmpty) {
+            availableStock = productQuery.docs.first.get("STOCK") ?? 0;
+          }
+
+          if (enteredQty > availableStock) {
+            stockErrors.add({
+              'name': item.productName,
+              'available': availableStock,
+              'entered': enteredQty,
+              'shortage': enteredQty - availableStock,
+            });
+          }
+        }
+      }
+
+      if (stockErrors.isNotEmpty) {
+        isValidating = false;
+        notifyListeners();
+        showStockErrorDialog(context, stockErrors);
+        return false;
+      }
+      isValidating = false;
+      notifyListeners();
+      return true;
+
+    } catch (e) {
+      print("Error in validateAllStocksBeforeContinue: $e");
+      return true;
+    }
+  }
+  void showStockErrorDialog(BuildContext context, List<Map<String, dynamic>> errors) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 30),
+            const SizedBox(width: 10),
+            Text(
+              'Stock Shortage!',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.red.shade700,
+              ),
+            ),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Following items have insufficient stock:',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 15),
+              ...errors.map((error) => Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.red.shade200),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      error['name'],
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Available:', style: TextStyle(fontSize: 13, color: Colors.black54)),
+                        Text('${error['available']}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Entered:', style: TextStyle(fontSize: 13, color: Colors.black54)),
+                        Text('${error['entered']}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.red)),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Shortage:', style: TextStyle(fontSize: 13, color: Colors.black54)),
+                        Text('${error['shortage']}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.red.shade700)),
+                      ],
+                    ),
+                  ],
+                ),
+              )).toList(),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text(
+              'OK',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF008ED0),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  Map<String, bool> hasShownStockWarning = {};
+  Timer? stockCheckTimer;
+  Future<void> checkBottleStockRealTime(String bottleType, String enteredQuantity, BuildContext context) async {
+    try {
+      String warningKey = "${bottleType}_${enteredQuantity}";
+
+      if (hasShownStockWarning[warningKey] == true) {
+        return;
+      }
+
+      if (enteredQuantity.isEmpty || enteredQuantity.trim().isEmpty) {
+        return;
+      }
+
+      int requestedQuantity = int.tryParse(enteredQuantity.trim()) ?? 0;
+      if (requestedQuantity <= 0) {
+        return;
+      }
+
+      // await loadCurrentStaffDetails();
+      final prefs = await SharedPreferences.getInstance();
+
+      String? loginUserId = prefs.getString('userId');
+      QuerySnapshot driverQuery = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: loginUserId)
+          .get();
+
+
+      if (driverQuery.docs.isEmpty) {
+        return;
+      }
+
+      String driverId = driverQuery.docs.first.id;
+
+      DocumentSnapshot driverDoc = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(driverId)
+          .get();
+
+      Map<String, dynamic>? driverData = driverDoc.data() as Map<String, dynamic>?;
+
+      int currentStock = 0;
+      String bottleName = "";
+
+      if (bottleType == "FILLED") {
+        currentStock = driverData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+        bottleName = "Filled 5 Gallon Bottle";
+      } else if (bottleType == "EMPTY") {
+        currentStock = driverData?["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+        bottleName = "Empty 5 Gallon Bottle";
+      }
+
+      if (currentStock < requestedQuantity) {
+        hasShownStockWarning[warningKey] = true;
+
+        Timer(Duration(seconds: 5), () {
+          hasShownStockWarning.remove(warningKey);
+        });
+
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                "Bottle Stock Warning!\n"
+                    "Item: $bottleName\n"
+                    "Current Stock: $currentStock\n"
+                    "Requested Quantity: $requestedQuantity\n",
+                style: TextStyle(fontSize: 14),
+              ),
+              backgroundColor: Colors.orange,
+              duration: Duration(seconds: 4),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print("Error in checkBottleStockRealTime: $e");
+    }
+  }
+  Future<void> checkProductStockRealTime(String productId, String productName, String enteredQuantity, BuildContext context) async {
+    try {
+      String warningKey = "${productId}_${enteredQuantity}";
+      if (hasShownStockWarning[warningKey] == true) {
+        return;
+      }
+
+      if (enteredQuantity.isEmpty || enteredQuantity.trim().isEmpty) {
+        return;
+      }
+
+      int requestedQuantity = int.tryParse(enteredQuantity.trim()) ?? 0;
+      if (requestedQuantity <= 0) {
+        return;
+      }
+
+      final prefs = await SharedPreferences.getInstance();
+
+      String? loginUserId = prefs.getString('userId');
+      QuerySnapshot driverQuery = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: loginUserId)
+          .get();
+
+      if (driverQuery.docs.isEmpty) {
+        return;
+      }
+
+      String driverId = driverQuery.docs.first.id;
+
+      QuerySnapshot productQuery = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(driverId)
+          .collection("PRODUCTS")
+          .where("PRODUCT_ID", isEqualTo: productId)
+          .get();
+
+      if (productQuery.docs.isNotEmpty) {
+        Map<String, dynamic> productData = productQuery.docs.first
+            .data() as Map<String, dynamic>;
+        int currentStock = productData["STOCK"] ?? 0;
+
+        if (currentStock < requestedQuantity) {
+          hasShownStockWarning[warningKey] = true;
+          Timer(Duration(seconds: 5), () {
+            hasShownStockWarning.remove(warningKey);
+          });
+
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  "Stock Warning!\n"
+                      "Product: $productName\n"
+                      "Current Stock: $currentStock\n"
+                      "Requested Quantity: $requestedQuantity\n",
+                  style: TextStyle(fontSize: 14),
+                ),
+                backgroundColor: Colors.orange,
+                duration: Duration(seconds: 4),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            );
+          }
+        }
+      }
+    } catch (e) {
+      print("Error in checkProductStockRealTime: $e");
+    }
+  }
 
 }
 

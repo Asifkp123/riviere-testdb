@@ -1818,11 +1818,14 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
               const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               child: PrimaryButton_Widget(
                 text: 'Continue',
-                onPressed: () {
+                onPressed: ()async {
                   final provider = Provider.of<DbProviderForStoreOperator>(
                       context,
                       listen: false);
-                  // Check if staffType is selected
+                  bool isStockValid = await provider.validateAllStocksBeforeContinue(context);
+                  if (!isStockValid) {
+                    return;
+                  }
                   if (value.staffType.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
@@ -3841,15 +3844,14 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                 /// details page stock transfer
                 child:  PrimaryButton_Widget(
                   text: 'Continue',
-                  onPressed: () {
+                  onPressed: () async{
                     final provider = Provider.of<DbProviderForStoreOperator>(
                         context,
                         listen: false);
-                    print("=== BEFORE CONTINUE CLICK ===");
-                    print("Current Route: ${provider.selectedRoute}");
-                    print("Current Route ID: ${provider.selectedRouteId}");
-                    print("Staff Type: ${provider.staffType}");
-                    print("============================");
+                    bool isStockValid = await provider.validateAllStocksBeforeContinue(context);
+                    if (!isStockValid) {
+                      return;
+                    }
                     // Check if staffType is selected
                     if (value.staffType.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(

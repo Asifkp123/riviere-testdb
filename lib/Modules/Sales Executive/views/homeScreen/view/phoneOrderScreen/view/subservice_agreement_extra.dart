@@ -148,7 +148,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                     builder: (context56, salesmanPro, child) {
                                       return InkWell(
                                         onTap: (){
-                                          salesmanPro.decrementFiveGallonDeposit(customerData);
+                                          salesmanPro.decrementFiveGallonDeposit(context,customerData);
                                           salesmanPro.extraGrandTotal();
                                         },
                                         child: const CircleAvatar(
@@ -174,7 +174,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                     builder: (context56, salesmanPro, child) {
                                       return InkWell(
                                         onTap: () {
-                                          salesmanPro.incrementFiveGallonDeposit(customerData);
+                                          salesmanPro.incrementFiveGallonDeposit(context,customerData);
                                           salesmanPro.extraGrandTotal();
                                         },
                                         child: const CircleAvatar(
@@ -224,7 +224,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                     builder: (context76, salesmanPro, child) {
                                       return InkWell(
                                         onTap: (){
-                                          salesmanPro.decrementFiveGallonFacility();
+                                          salesmanPro.decrementFiveGallonFacility(context);
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,
@@ -249,7 +249,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                     builder: (context56, salesmanPro, child) {
                                       return InkWell(
                                         onTap: (){
-                                          salesmanPro.incrementFiveGallonFacility();
+                                          salesmanPro.incrementFiveGallonFacility(context);
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,

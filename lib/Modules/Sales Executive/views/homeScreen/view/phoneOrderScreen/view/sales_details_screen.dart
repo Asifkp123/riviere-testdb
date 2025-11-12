@@ -563,10 +563,22 @@ class SalesDetailsScreen extends StatelessWidget {
                                 return Row(
                                   children: [
                                     InkWell(
-                                      onTap: () {
-                                        salesManPro.decrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
+                                      onTap: () async {
+                                        final stockId = await salesManPro.getUnifiedRouteId(context);
+                                        if (stockId == null) return;
+
+                                        salesManPro.decrementSale(
+                                          customerData.dsrBottles,
+                                          customerData.approvedFocBottles,
+                                          salesManPro.selectedSaleAgreements,
+                                          stockId, // unified stockId
+                                          salesManPro.fiveGallonList.first.productId,
+                                          context,
+                                        );
+
                                         salesManPro.salesDetailsGrandTotalSum(customerData);
-                                      },
+                                      }
+                                      ,
                                       borderRadius: BorderRadius.circular(15),
                                       child: const CircleAvatar(
                                         radius: 15,
@@ -587,17 +599,44 @@ class SalesDetailsScreen extends StatelessWidget {
                                         controller: salesManPro.returnDsrCt,
                                         textAlign: TextAlign.center,
                                         keyboardType: TextInputType.number,
-                                        onChanged: (value) {
+                                        onChanged: (value) async {
+                                          final stockId = await salesManPro.getUnifiedRouteId(context);
+                                          if (stockId == null) return; // 🚫 Prevents null/empty crash
+
                                           final int count = int.tryParse(value) ?? 0;
-                                          print("foc bottlees  sssss ${count}");
-                                          if(customerData.dsrBottles+customerData.approvedFocBottles>=count){
-                                            // salesManPro.setReturnCount(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
-                                            salesManPro.setReturnCount(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
+
+                                          // 🔹 Fetch stock count from Firestore
+                                          final int stockCount = await salesManPro.getStockCount(
+                                            stockId,
+                                            salesManPro.fiveGallonList.first.productId,
+                                          );
+
+                                          // 🔹 Calculate max return possible
+                                          final int maxPossible = customerData.dsrBottles + customerData.approvedFocBottles;
+
+                                          // 🔹 Stock-based restriction
+                                          if (count > stockCount) {
+                                            showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+                                            salesManPro.resetSaleAndReturnCounts();
+                                            return;
+                                          }
+
+                                          // 🔹 Logical restriction based on bottles count
+                                          if (maxPossible >= count) {
+                                            // ✅ Valid input
+                                            await salesManPro.setReturnCount(
+                                              customerData.dsrBottles,
+                                              customerData.approvedFocBottles,
+                                              salesManPro.selectedSaleAgreements,
+                                              stockId,
+                                              salesManPro.fiveGallonList.first.productId,
+                                              context,
+                                            );
                                             salesManPro.salesDetailsGrandTotalSum(customerData);
-                                          }else{
-                                            print("foc bottlees  sssss");
-                                            salesManPro.returnDsrCt.clear();
-                                            salesManPro.notifyListeners();
+                                          } else {
+                                            // ❌ Input exceeds available bottles
+                                            showWarningSnackBar(context, '⚠️ You can return up to $maxPossible bottles only');
+                                            salesManPro.resetSaleAndReturnCounts();
                                           }
                                         },
                                         decoration: const InputDecoration(
@@ -609,10 +648,21 @@ class SalesDetailsScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 8),
                                     InkWell(
-                                      onTap: () {
-                                        salesManPro.incrementSale(customerData.dsrBottles,customerData.approvedFocBottles,salesManPro.selectedSaleAgreements);
+                                      onTap: () async {
+                                        final stockId = await salesManPro.getUnifiedRouteId(context);
+                                        if (stockId == null) return;
+
+                                        salesManPro.incrementSale(
+                                          customerData.dsrBottles,
+                                          customerData.approvedFocBottles,
+                                          stockId,
+                                          salesManPro.fiveGallonList.first.productId,
+                                          salesManPro.selectedSaleAgreements,
+                                          context,
+                                        );
                                         salesManPro.salesDetailsGrandTotalSum(customerData);
-                                      },
+                                      }
+                                      ,
                                       // onTap: () {
                                       //  if(customerData.dsrBottles>=0){
                                       //  showSnackbar(context, "Please create an Extra agreement before making a sale");
@@ -743,8 +793,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                                   Consumer<SalesManProvider>(
                                                       builder: (context58, salesmanPro, child) {
                                                     return InkWell(
-                                                      onTap: (){
-                                                        salesmanPro.decrementProduct(item);
+                                                      onTap: () async {
+                                                        final prefs = await SharedPreferences.getInstance();
+                                                        final staffRouteId = prefs.getStringList('routeId');
+                                                        salesmanPro.decrementProduct(context,item,staffRouteId!);
                                                         salesmanPro.salesDetailsGrandTotalSum(customerData);
                                                       },
                                                       child: const CircleAvatar(
@@ -766,8 +818,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                                   Consumer<SalesManProvider>(
                                                       builder: (context58, salesmanPro, child) {
                                                         return InkWell(
-                                                          onTap: (){
-                                                            salesmanPro.incrementProduct(item);
+                                                          onTap: () async {
+                                                            final prefs = await SharedPreferences.getInstance();
+                                                            final staffRouteId = prefs.getStringList('routeId');
+                                                            salesmanPro.incrementProduct(context,item,staffRouteId!);
                                                             salesmanPro.salesDetailsGrandTotalSum(customerData);
                                                           },
                                                       child: const CircleAvatar(
@@ -894,7 +948,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 showDialog(
                                     context: context,
                                     barrierDismissible: false,
-                                    builder: (BuildContext context) {
+                                    builder: (BuildContext context5) {
                                       return Dialog(
                                           insetPadding:const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
                                           // backgroundColor: whiteF7F7,

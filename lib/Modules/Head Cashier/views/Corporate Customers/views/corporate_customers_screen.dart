@@ -53,6 +53,7 @@ class CorporateCustomersScreen extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () {
+                      mainPro.poController.clear();
                       provider.showCorporateRequests();
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
