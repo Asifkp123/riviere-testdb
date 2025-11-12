@@ -439,12 +439,12 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                           .toLowerCase()
                                                       : "",
                                                   customerData:
-                                                  ServiceAgreementModelForSalesman.fromCustomerModel(customerData,summary.agreementType),
+                                                  ServiceAgreementModelForSalesman.fromCustomerModel(customerData,summary.agreementType,summary.agreementId),
                                                   serviceProvider: serviceProvider,
                                                   totalAmount: summary.agreementPrice,
                                                   userPhone: addedByPhone,
                                                   context: context,
-                                                  summaryData: summary,
+                                                  summaryData: summary, agreementId: summary.agreementId,
                                                 );
                                                 salesManPro.agreementLoaderAt(index,false);
                                               },
@@ -495,12 +495,13 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                           .toLowerCase()
                                                       : "",
                                                   customerData:
-                                                  ServiceAgreementModelForSalesman.fromCustomerModel(customerData,summary.agreementType),
+                                                  ServiceAgreementModelForSalesman.fromCustomerModel(customerData,summary.agreementType,summary.agreementId),
                                                   serviceProvider: serviceProvider,
                                                   totalAmount: summary.agreementPrice,
                                                   userPhone: addedByPhone,
                                                   context: context,
                                                   summaryData: summary,
+                                                  agreementId: summary.agreementId,
                                                 );
                                                 Navigator.push(
                                                   context,

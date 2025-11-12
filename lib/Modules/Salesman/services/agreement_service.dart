@@ -285,6 +285,35 @@ class AgreementServiceForLostAdjustment {
   // ------------------------ CASE HANDLERS ------------------------
 
 
+  // Future<void> _handleLost(
+  //     BuildContext context,
+  //     CustomerDetailsModel customerData,
+  //     String fromWhere,
+  //     String phoneOrderId,
+  //     String fromShiftLocation,
+  //     Function callNextReplacement,
+  //     )
+  // async {
+  //   if (salesmanPro.fiveGallonLostDeposit != 0 ||
+  //       salesmanPro.fiveGallonLostFacility != 0 ||
+  //       salesmanPro.getSelectedLostAgreementItems()
+  //           .any((e) => e.salesCount != 0)) {
+  //     await _verifyOrSendOtp(
+  //       context,
+  //       category: "Lost",
+  //       phoneNumber: customerData.customerPhone,
+  //       customerData: customerData,
+  //       fromWhere: fromWhere,
+  //       phoneOrderId: phoneOrderId,
+  //       fromShiftLocation: fromShiftLocation,
+  //       callNextReplacement: callNextReplacement,
+  //     );
+  //   } else {
+  //     showSnackbar(context, "Please add the lost agreement count");
+  //   }
+  // }
+
+
   Future<void> _handleLost(
       BuildContext context,
       CustomerDetailsModel customerData,
@@ -292,12 +321,16 @@ class AgreementServiceForLostAdjustment {
       String phoneOrderId,
       String fromShiftLocation,
       Function callNextReplacement,
-      )
-  async {
-    if (salesmanPro.fiveGallonLostDeposit != 0 ||
-        salesmanPro.fiveGallonLostFacility != 0 ||
-        salesmanPro.getSelectedLostAgreementItems()
-            .any((e) => e.salesCount != 0)) {
+      ) async {
+    // OLD CODE (WRONG):
+    // if (salesmanPro.fiveGallonLostDeposit != 0 ||
+    //     salesmanPro.fiveGallonLostFacility != 0 ||
+    //     salesmanPro.getSelectedLostAgreementItems().any((e) => e.salesCount != 0)) {
+
+    // NEW CODE (CORRECT):
+    // Check original lost quantity instead of current (which might be 0 after approval)
+    if (salesmanPro.lostDepositQuantity > 0 ||
+        salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0)) {
       await _verifyOrSendOtp(
         context,
         category: "Lost",
@@ -324,27 +357,37 @@ class AgreementServiceForLostAdjustment {
   async {
 
     print("wwwwwwwwwwwwwwwwwwwwwwwwww ${salesmanPro.checkCompleteProductCancelled(customerData)}");
-    if(salesmanPro.checkCompleteProductCancelled(customerData)){
-      if (customerData.fiveGallonBottle.deposit != 0 ||
-          customerData.fiveGallonBottle.facility != 0 ||
-          salesmanPro.cancelledAccessoriesList
-              .any((e) => e.salesCount != 0)) {
-        await _verifyOrSendOtp(
-          context,
-          category: "Cancel",
-          phoneNumber: customerData.customerPhone,
-          customerData: customerData,
-          fromWhere: fromWhere,
-          phoneOrderId: phoneOrderId,
-          fromShiftLocation: fromShiftLocation,
-          callNextReplacement: callNextReplacement,
-        );
-      } else {
-        showSnackbar(context, "No agreement found");
-
-      }
-    }else{
-      showSnackbar(context, "Cannot cancel. Five-gallon bottles or accessories are insufficient");
-    }
+    await _verifyOrSendOtp(
+      context,
+      category: "Cancel",
+      phoneNumber: customerData.customerPhone,
+      customerData: customerData,
+      fromWhere: fromWhere,
+      phoneOrderId: phoneOrderId,
+      fromShiftLocation: fromShiftLocation,
+      callNextReplacement: callNextReplacement,
+    );
+    // if(salesmanPro.checkCompleteProductCancelled(customerData)){
+    //   if (customerData.fiveGallonBottle.deposit != 0 ||
+    //       customerData.fiveGallonBottle.facility != 0 ||
+    //       salesmanPro.cancelledAccessoriesList
+    //           .any((e) => e.salesCount != 0)) {
+    //     await _verifyOrSendOtp(
+    //       context,
+    //       category: "Cancel",
+    //       phoneNumber: customerData.customerPhone,
+    //       customerData: customerData,
+    //       fromWhere: fromWhere,
+    //       phoneOrderId: phoneOrderId,
+    //       fromShiftLocation: fromShiftLocation,
+    //       callNextReplacement: callNextReplacement,
+    //     );
+    //   } else {
+    //     showSnackbar(context, "No agreement found");
+    //
+    //   }
+    // }else{
+    //   showSnackbar(context, "Cannot cancel. Five-gallon bottles or accessories are insufficient");
+    // }
   }
 }
