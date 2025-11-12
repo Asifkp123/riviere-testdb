@@ -65,18 +65,14 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
 
                             return InkWell(
                               onTap: () async {
-                                final prefs = await SharedPreferences.getInstance();
-                                final staffRouteId = prefs.getStringList('routeId');
-
-                                if (staffRouteId == null || staffRouteId.isEmpty) {
-                                  showToast('⚠️ No route ID found');
-                                  return;
-                                }
+                                final stockId = await salesmanPro.getUnifiedRouteId(context);
+                                if (stockId == null) return;
 
                                 final int stockCount = await salesmanPro.getStockCount(
-                                  staffRouteId.first,
+                                  stockId,
                                   item.productId,
                                 );
+                                print(stockId+' RKFKRF '+item.productId+' KLRMFFR '+stockCount.toString());
 
                                 if (stockCount <= 0) {
                                   showToast('⚠️ No stock available');
@@ -92,7 +88,8 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
 
                                 salesmanPro.salesDetailsGrandTotalSum(customerData);
                                 salesmanPro.selectedPaymentTypes.clear();
-                              },
+                              }
+                              ,
                               child: Container(
                                   padding: const EdgeInsets.symmetric(
                                       vertical: 10, horizontal: 10),

@@ -424,7 +424,7 @@ import 'dart:io';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'dart:html' as html;
+// import 'dart:html' as html;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 class InvoicePdfNewExport {
@@ -508,7 +508,7 @@ class InvoicePdfNewExport {
     final Uint8List pdfBytes = await pdf.save();
 
     if (kIsWeb) {
-      _downloadOnWeb(pdfBytes, billId);
+      // _downloadOnWeb(pdfBytes, billId);
     } else {
       await _saveOnMobile(pdfBytes, billId);
     }
@@ -914,14 +914,14 @@ class InvoicePdfNewExport {
   }
 
   // === WEB DOWNLOAD ===
-  static void _downloadOnWeb(Uint8List bytes, String billId) {
-    final blob = html.Blob([bytes]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute('download', 'Invoice_$billId.pdf')
-      ..click();
-    html.Url.revokeObjectUrl(url);
-  }
+  // static void _downloadOnWeb(Uint8List bytes, String billId) {
+  //   final blob = html.Blob([bytes]);
+  //   final url = html.Url.createObjectUrlFromBlob(blob);
+  //   final anchor = html.AnchorElement(href: url)
+  //     ..setAttribute('download', 'Invoice_$billId.pdf')
+  //     ..click();
+  //   html.Url.revokeObjectUrl(url);
+  // }
 
   // === MOBILE SAVE ===
   static Future<void> _saveOnMobile(Uint8List bytes, String billId) async {

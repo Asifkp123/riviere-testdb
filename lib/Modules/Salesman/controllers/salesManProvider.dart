@@ -11144,5 +11144,17 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  Future<String?> getUnifiedRouteId(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = prefs.getStringList('routeId');
+    if (list != null && list.isNotEmpty) return list.first;
+
+    final single = prefs.getString('routeId');
+    if (single != null && single.isNotEmpty) return single;
+
+    showWarningSnackBar(context, '⚠️ Route ID not found in preferences');
+    return null;
+  }
+
 
 }
