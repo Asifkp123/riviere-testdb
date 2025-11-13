@@ -356,8 +356,13 @@ String regionId="";
   int completedCount = 0;
   int pendingCount = 0;
   Future fetchHeadCashierRoutesByRegion() async {
+    print(' RFNRFNRUF ');
     final prefs = await SharedPreferences.getInstance();
     String? region = prefs.getString('staffRegion');
+
+    if(region==null){
+      region = prefs.getString('region');
+    }
     print(region.toString() + "region ,region");
     if (region.toString().isEmpty) {
       print("No region selected, no routes to display");
