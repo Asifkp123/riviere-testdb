@@ -23,7 +23,7 @@ import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
 
-class CouponBookSaleScreen extends StatelessWidget {
+  class CouponBookSaleScreen extends StatelessWidget {
   final String userId;
 
   const CouponBookSaleScreen({super.key, required this.userId});
@@ -94,10 +94,47 @@ class CouponBookSaleScreen extends StatelessWidget {
               SalesByOflineCoupon_DatePicker(),
             Consumer<SaleReportScreenProvider>(
               builder: (context, sa, _) {
+                // Calculate VAT-inclusive total from coupon reports
+                double totalAmountWithVat = 0.0;
+                if (sa.couponBookSaleReportList.isNotEmpty) {
+                  for (final report in sa.couponBookSaleReportList) {
+                    // Use couponAmountBook directly if available, otherwise calculate from couponData
+                    double itemAmount = report.couponAmountBook;
+                    
+                    if (itemAmount == 0 && report.couponData.isNotEmpty) {
+                      // Fallback: calculate from couponData
+                      final couponMap = Map<String, dynamic>.from(report.couponData);
+                      double couponSubtotal = 0;
+                      for (final entry in couponMap.entries) {
+                        final couponData = Map<String, dynamic>.from(entry.value);
+                        final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
+                        final price = (couponData['PRICE'] ?? 0).toDouble();
+                        couponSubtotal += quantity * price;
+                      }
+                      itemAmount = couponSubtotal;
+                    }
+                    
+                    final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
+                    final bool isExcluding = taxCategory == 'EXCLUDING';
+                    final double vatAmount = report.vatAmount;
+                    
+                    if (isExcluding && itemAmount > 0 && vatAmount > 0) {
+                      totalAmountWithVat += itemAmount + vatAmount;
+                    } else {
+                      totalAmountWithVat += itemAmount;
+                    }
+                  }
+                }
+                
+                // Use VAT-inclusive total if list has data (includes VAT calculation), otherwise use the aggregate
+                final double displayAmount = sa.couponBookSaleReportList.isNotEmpty
+                    ? totalAmountWithVat
+                    : sa.totalCouponBookSaleDetails.toDouble();
+                
                 return Container_Widget(
                   backgroundColor: blueE0F4,
                   title: 'Coupon Book Sale',
-                  paymentData: "${sa.amountFormat(sa.totalCouponBookSaleDetails.toDouble())}AED",
+                  paymentData: "${sa.amountFormat(displayAmount)}AED",
                   countData: sa.totalCouponBookSaleCountDetails.toString(),
                   textColor: blue51C2,
                 );
@@ -124,6 +161,14 @@ class CouponBookSaleScreen extends StatelessWidget {
                         ),
                       );
                     }
+
+                    // Calculate VAT-inclusive amount for this item
+                    final String taxCategory = (item.taxCategory.isEmpty ? 'INCLUDING' : item.taxCategory).toUpperCase();
+                    final bool isExcluding = taxCategory == 'EXCLUDING';
+                    final double vatAmount = item.vatAmount;
+                    final double itemAmountWithVat = isExcluding && item.couponAmountBook > 0 && vatAmount > 0
+                        ? item.couponAmountBook + vatAmount
+                        : item.couponAmountBook;
 
                     return InkWell(
                       onTap: () {
@@ -176,7 +221,7 @@ class CouponBookSaleScreen extends StatelessWidget {
                                 ),
                                 if (!item.isExpandedList)
                                   Text_Widget(
-                                    text: "${item.couponAmountBook} AED",
+                                    text: "${itemAmountWithVat.toStringAsFixed(2)} AED",
                                     fontSize: font12,
                                     fontweight: FontWeight.w600,
                                   ),
@@ -327,7 +372,7 @@ class CouponBookSaleScreen extends StatelessWidget {
                                           ],
                                         ),
                                         Text_Widget(
-                                          text: "${item.couponAmountBook} AED",
+                                          text: "${itemAmountWithVat.toStringAsFixed(2)} AED",
                                           fontSize: font14,
                                           fontweight: FontWeight.w600,
                                         ),
@@ -381,6 +426,17 @@ class CouponBookSaleScreen extends StatelessWidget {
                                   ),
                                   ...item.couponData.entries.map((entry) {
                                     final coupon = entry.value as Map<String, dynamic>;
+                                    final double couponPrice = (coupon['PRICE'] ?? 0).toDouble();
+                                    
+                                    // Calculate VAT-inclusive price for this coupon
+                                    double couponPriceWithVat = couponPrice;
+                                    if (isExcluding && item.couponAmountBook > 0 && vatAmount > 0) {
+                                      // Allocate VAT proportionally based on coupon's share
+                                      final double couponShare = couponPrice / item.couponAmountBook;
+                                      final double couponVat = vatAmount * couponShare;
+                                      couponPriceWithVat = couponPrice + couponVat;
+                                    }
+                                    
                                     return Padding(
                                       padding: const EdgeInsets.only(top: 6),
                                       child: Row(
@@ -401,7 +457,7 @@ class CouponBookSaleScreen extends StatelessWidget {
                                             ),
                                           ),
                                           Text_Widget(
-                                            text: "${coupon['PRICE']} AED",
+                                            text: "${couponPriceWithVat.toStringAsFixed(2)} AED",
                                             fontSize: font11,
                                             fontweight: FontWeight.w600,
                                           ),

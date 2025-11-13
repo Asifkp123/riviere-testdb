@@ -2729,8 +2729,8 @@ DateTime selectedDateForCashier=DateTime.now();
           .where('CREDIT_CUSTOMER', isEqualTo: "YES")
           .where('REGION_ID', isEqualTo: savedRegionId)
           .where('HEAD_CASHIER_APPROVAL', isEqualTo: 'PENDING')
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
-          .where('ADDED_BY_DATE', isLessThan: end)
+          // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
+          // .where('ADDED_BY_DATE', isLessThan: end)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 

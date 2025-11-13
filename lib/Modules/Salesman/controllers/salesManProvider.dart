@@ -2165,6 +2165,16 @@ class SalesManProvider extends ChangeNotifier {
     isExpandedCustomerDetails = false;
     notifyListeners();
   }
+  void clearOnlySelectedProducts() {
+    for (var item in petBottlesWithTissueList) {
+      if (item.isSelected) {
+        item.isSelected = false;
+        item.salesCount = 0;
+        item.plans = "";
+      }
+    }
+    notifyListeners();
+  }
 
   clearPhoneOrderControllers() {
     phoneOrderSelectDate = "";

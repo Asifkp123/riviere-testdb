@@ -441,7 +441,7 @@ class CouponSaleForCashier extends StatelessWidget {
       'Customer Id',
       'Product',
       fromWhere=="CASHIER"?'Coupon Count':'Price',
-      'Qty',
+      // 'Qty',
       fromWhere=="CASHIER"?'':'Amount',
       'Time'
     ];
@@ -454,7 +454,7 @@ class CouponSaleForCashier extends StatelessWidget {
       'Product': 1.8, // 👈 slightly more for long product names
       'Coupon Count': 1.2,
       'Price': 1.0,
-      'Qty': 0.8,
+      // 'Qty': 0.8,
       'Amount': 1.0,
       'Time': 1.2,
     };
@@ -572,21 +572,21 @@ class CouponSaleForCashier extends StatelessWidget {
                 .map<String>((p) => '${(p['price'] ?? 0).toStringAsFixed(2)} AED')
                 .toList(),
             flex: 1,
-            right: true,
+            center: true,
           ),
 
           // Qty (multi-line)
-          _buildMultiLineCell(
-            iText: productList.map<String>((p) => (p['qty'] ?? 0).toString()).toList(),
-            flex: 0.8,
-            center: true,
-          ),
+          // _buildMultiLineCell(
+          //   iText: productList.map<String>((p) => (p['qty'] ?? 0).toString()).toList(),
+          //   flex: 0.8,
+          //   center: true,
+          // ),
 
           // Amount (only once)
           _buildMultiLineCell(
             iText: [  fromWhere!="CASHIER"?'${row.coupon.toStringAsFixed(2)} AED ':'${row.couponCount} '],
             flex: fromWhere!="CASHIER"?1.0:1.2,
-            right: true,
+            center: true,
 
           ),
 

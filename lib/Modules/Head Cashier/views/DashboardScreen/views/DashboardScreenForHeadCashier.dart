@@ -3,14 +3,15 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/statsGrids.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class DashboardScreenForHeadCashier extends StatefulWidget {
-  final String adminRegionId;
+  final String adminRegionId,fromWhere;
 
-  const DashboardScreenForHeadCashier({super.key, required this.adminRegionId});
+  const DashboardScreenForHeadCashier({super.key, required this.adminRegionId, required this.fromWhere});
 
   @override
   State<DashboardScreenForHeadCashier> createState() => _DashboardScreenForHeadCashierState();
@@ -43,6 +44,45 @@ class _DashboardScreenForHeadCashierState extends State<DashboardScreenForHeadCa
         child: Column(
           mainAxisSize: MainAxisSize.max,
           children: [
+            Visibility(
+              visible: widget.fromWhere == 'CashierReport',
+              child: Container(
+                height: 56,
+                padding: EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 4,
+                      offset: Offset(0, 2),
+                    )
+                  ],
+                ),
+                // --- Start of change: Use Row with Spacer ---
+                child: Row(
+                  children: [
+                    // 1. Back Button (Left)
+                    IconButton(
+                      onPressed: () {
+                        finish(context);
+                      },
+                      icon: Icon(Icons.arrow_back_ios, size: 30),
+                    ),
+                    Text(
+                      'Region Sales Report',
+                      style: TextStyle(
+                        decoration: TextDecoration.none,
+                        color: Colors.black,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                // --- End of change ---
+              ),
+            ),
             Consumer<HeadCashierDashboardScreenProvider>(
               builder: (context, cashierMainPro, child) {
                 print("UI: completedSettlementCount = ${cashierMainPro.completedSettlementCount}");
@@ -58,7 +98,7 @@ class _DashboardScreenForHeadCashierState extends State<DashboardScreenForHeadCa
                 );
               },
             ),
-            sizedBoxHT5,
+            SizedBox(height: 15,),
             Consumer<HeadCashierDashboardScreenProvider>(
               builder: (context, cashierMainPro, child) {
                 // print("UI: completedSettlementCount = ${cashierMainPro.completedSettlementCount}");
