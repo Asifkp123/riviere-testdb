@@ -567,7 +567,7 @@ class MyApp extends StatelessWidget {
             // home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
             // home:SplashScreenForCashier(),
-            home: SplashScreenForHeadCashier(),
+            // home: SplashScreenForHeadCashier(),
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
@@ -576,7 +576,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home: LoginScreenForCustomerCare(),
-            //  home: SplashScreenForAdmin(),
+             home: SplashScreenForAdmin(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoginScreenForHC(),c

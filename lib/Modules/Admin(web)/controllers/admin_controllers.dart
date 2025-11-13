@@ -2924,7 +2924,12 @@ class AdminProvider with ChangeNotifier {
         db.collection('PRODUCTS').get(),
       ]);
 
-      staffImageUrl = results[0] as String;
+      String staffImageUrl = "";
+      if (selectedStaffImage != null) {
+        staffImageUrl =results[0] as String;
+      }
+
+
       final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
           results[1] as QuerySnapshot<Map<String, dynamic>>;
 
@@ -3448,14 +3453,15 @@ class AdminProvider with ChangeNotifier {
   // Upload Staff Image to Firebase
   Future<String> uploadStaffImageToFirebase() async {
     try {
+      // ✅ If no image selected, just return empty string
       if (selectedStaffImage == null) {
-        throw Exception("No staff image selected");
+        print("ℹ️ No staff image selected — skipping upload.");
+        return "";
       }
 
       String fileName = DateTime.now().millisecondsSinceEpoch.toString();
       SettableMetadata metadata = SettableMetadata(contentType: 'image/jpeg');
-      Reference ref =
-          FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
+      Reference ref = FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
 
       UploadTask uploadTask = ref.putData(selectedStaffImage!, metadata);
       TaskSnapshot taskSnapshot = await uploadTask;
@@ -3463,10 +3469,11 @@ class AdminProvider with ChangeNotifier {
 
       return imageUrl;
     } catch (e) {
-      print("Error uploading staff image: $e");
-      throw e;
+      print("❌ Error uploading staff image: $e");
+      return ""; // ✅ Return empty string if any issue (don’t throw)
     }
   }
+
 
   // Update Staff Image
   // Future<void> updateStaffImage(String staffId) async {
@@ -5327,7 +5334,14 @@ class AdminProvider with ChangeNotifier {
           finalImageUrl = staffDoc["STAFF_IMAGE"];
         }
       }
-
+      if (selectedStaffImage != null) {
+        finalImageUrl = await uploadStaffImageToFirebase();
+      } else {
+        final staffDoc = await db.collection("STAFF_DETAILS").doc(staffId).get();
+        if (staffDoc.exists) {
+          finalImageUrl = staffDoc["STAFF_IMAGE"];
+        }
+      }
       // Fetch product data for stock roles
       final productsSnapshot = await db.collection('PRODUCTS').get();
 
@@ -5630,10 +5644,9 @@ class AdminProvider with ChangeNotifier {
         _selectedRoutes = List<String>.from(data["STAFF_ROUTE"] ?? []);
 
         // Load existing image URL
-        staffImageUrl = data["STAFF_IMAGE"];
+        staffImageUrl = data["STAFF_IMAGE"] ?? '';
 
         // Clear any previously selected new image
-        selectedStaffImage = null;
 
         _tempDeactivationStatus = data["ACTIVE_CUSTOMER"] == "NO";
 

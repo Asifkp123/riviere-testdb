@@ -83,67 +83,70 @@ class StaffEditPage extends StatelessWidget {
                     return Column(
                       children: [
                         Container(
+                          height: 120,
+                          width: 120,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(30),
                             color: Colors.white,
                           ),
-                          height: 120,
-                          width: 120,
-                          child: Center(
-                            child: staffValue.selectedStaffImage != null
-                                ? ClipRRect(
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              // 🔹 Show existing image from Firestore first if available
+                              if (staffValue.staffImageUrl != null &&
+                                  staffValue.staffImageUrl!.isNotEmpty)
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(30),
+                                  child: Image.network(
+                                    "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staffValue.staffImageUrl!}" ,
+                                    width: 120,
+                                    height: 120,
+                                    fit: BoxFit.cover,
+                                  ),
+                                )
+                              // 🔹 Else if user selected a new image (local file)
+                              else if (staffValue.selectedStaffImage != null)
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(30),
+                                  child: Image.memory(
+                                    staffValue.selectedStaffImage!,
+                                    width: 120,
+                                    height: 120,
+                                    fit: BoxFit.cover,
+                                  ),
+                                )
+                              // 🔹 Else show default icon
+                              else
+                                const Icon(
+                                  size: 55,
+                                  Icons.person,
+                                  color: greyEAED,
+                                ),
+
+                              if (staffValue.isCompressingImage)
+                                Container(
+                                  width: 120,
+                                  height: 120,
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withOpacity(0.4),
                                     borderRadius: BorderRadius.circular(30),
-                                    child: Image.memory(
-                                      staffValue.selectedStaffImage!,
-                                      width: 120,
-                                      height: 120,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  )
-                                : staffImage.isNotEmpty
-                                    ? Image.memory(
-                              base64Decode(staffImage),
-                              width: 120,
-                              height: 120,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) => Icon(
-                                Icons.person,
-                                size: 55,
-                                color: greyEAED,
-                              ),
-                            )
-                            // ClipRRect(
-                            //             borderRadius: BorderRadius.circular(30),
-                            //             child: Image.network(
-                            //               "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$staffImage",
-                            //               width: 120,
-                            //               height: 120,
-                            //               fit: BoxFit.cover,
-                            //               errorBuilder:
-                            //                   (context, error, stackTrace) =>
-                            //                       Icon(
-                            //                 Icons.person,
-                            //                 size: 55,
-                            //                 color: greyEAED,
-                            //               ),
-                            //             ),
-                            //           )
-                                    : Icon(
-                                        Icons.person,
-                                        size: 55,
-                                        color: greyEAED,
-                                      ),
+                                  ),
+                                  child: const Center(
+                                    child: CircularProgressIndicator(color: Colors.red),
+                                  ),
+                                ),
+                            ],
                           ),
+
                         ),
-                        SizedBox(height: 15),
+                        const SizedBox(height: 15),
                         InkWell(
                           onTap: () async {
                             await staffValue.pickStaffImage(context);
                           },
                           child: Container(
                             width: 130,
-                            padding: EdgeInsets.symmetric(
-                                vertical: 8, horizontal: 10),
+                            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
                             decoration: BoxDecoration(
                               border: Border.all(color: greyDADA, width: .5),
                               borderRadius: BorderRadius.circular(8),
@@ -292,20 +295,29 @@ class StaffEditPage extends StatelessWidget {
                                           ),
                                           child: Consumer<AdminProvider>(
                                             builder: (context, categoryProvider, child) {
+                                              // Ensure region names are unique
+                                              final regionNames = categoryProvider.regionModelList
+                                                  .map((region) => region.regionName)
+                                                  .toSet()
+                                                  .toList();
+
+                                              // Validate selected region
+                                              final currentValue = regionNames.contains(categoryProvider.selectedRegion)
+                                                  ? categoryProvider.selectedRegion
+                                                  : null;
+
                                               return DropdownButtonHideUnderline(
                                                 child: DropdownButton<String>(
-                                                  value: categoryProvider.selectedRegion.isNotEmpty
-                                                      ? categoryProvider.selectedRegion
-                                                      : null,
+                                                  value: currentValue,
                                                   hint: const Text(
                                                     "Select Region",
                                                     style: TextStyle(color: Colors.black),
                                                   ),
-                                                  items: categoryProvider.regionModelList.map((region) {
+                                                  items: regionNames.map((regionName) {
                                                     return DropdownMenuItem<String>(
-                                                      value: region.regionName,
+                                                      value: regionName,
                                                       child: Text(
-                                                        region.regionName,
+                                                        regionName,
                                                         style: const TextStyle(fontSize: 16, color: Colors.black),
                                                       ),
                                                     );
@@ -323,6 +335,7 @@ class StaffEditPage extends StatelessWidget {
                                               );
                                             },
                                           ),
+
                                         ),
                                       ],
                                     ),
