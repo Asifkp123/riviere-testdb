@@ -349,7 +349,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                               // Navigate AFTER data is fetched
                               if (context.mounted) {
                                 callNext(
-                                  DashboardScreenForHeadCashier(adminRegionId: regionId),
+                                  DashboardScreenForHeadCashier(adminRegionId: regionId,fromWhere: 'CashierReport',),
                                   context,
                                 );
                               }
