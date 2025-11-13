@@ -690,7 +690,9 @@ class InvoicePDFGenerator {
     required String billid,
     required String region,
     String taxCategory = "INCLUDING",
+    bool showDeliveryNote = false,
   }) {
+    print("fbjnfgkjtnjkg");
     final outputDateTimeInvoiceFormat = DateFormat('dd-MM-yyyy');
 
     return pw.Container(
@@ -707,7 +709,7 @@ class InvoicePDFGenerator {
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.Text(
-                    'Tax Invoice',
+                    showDeliveryNote?'Delivery Note': 'Tax Invoice',
                     style: pw.TextStyle(
                       fontSize: 14,
                       font: fontBold,
@@ -905,11 +907,11 @@ class InvoicePDFGenerator {
             fontBold: fontBold,
             taxCategory: taxCategory,
           ),
-          
+
           pw.SizedBox(height: 10),
-          
+
           // Total Amount
-          pw.Row(
+          showDeliveryNote?pw.SizedBox():  pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.end,
             children: [
               pw.Padding(
@@ -947,7 +949,7 @@ class InvoicePDFGenerator {
               ),
             ],
           ),
-          
+
           pw.Spacer(),
           pw.Center(
             child: pw.Text('Thank you', style: pw.TextStyle(font: font, fontSize: 7)),
@@ -1019,6 +1021,7 @@ class AgreementPDFGenerator {
     required String route,
     required String billid,
     required String region,
+    required String agreementID,
     required BuildContext context,
   }) async {
     // Try to preload resources if not already done
@@ -1066,6 +1069,7 @@ class AgreementPDFGenerator {
             totalAmount: totalAmount,
             date: date,
             serviceDay: serviceDay,
+            agreementID: agreementID,
           );
         },
       ),
@@ -1120,6 +1124,7 @@ class AgreementPDFGenerator {
     required double totalAmount,
     required String date,
     required String serviceDay,
+    required String agreementID,
   }) {
     // Pre-calculate table rows to avoid repeated calculations
     final List<pw.TableRow> tableRows = [
@@ -1193,6 +1198,7 @@ class AgreementPDFGenerator {
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.Text('New Agreement', style: pw.TextStyle(font: fontBold, fontSize: 13)),
+                  pw.Text(agreementID, style: pw.TextStyle(font: fontMedium, fontSize: 11)),
                   pw.Text('$region-$route', style: pw.TextStyle(font: fontMedium, fontSize: 11)),
                 ],
               ),
@@ -1313,8 +1319,8 @@ class AgreementPDFGenerator {
     required String route,
     required String billid,
     required String region,
+    required String agreementID,
     required BuildContext context,})  {
-
 
     return _buildFirstPage( font: font,
       fontBold: fontBold,
@@ -1332,7 +1338,9 @@ class AgreementPDFGenerator {
       items: items,
       totalAmount: totalAmount,
       date: date,
-      serviceDay: serviceDay,);
+      serviceDay: serviceDay,
+      agreementID: agreementID,
+    );
   }
 
 

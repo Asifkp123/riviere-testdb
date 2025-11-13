@@ -333,6 +333,7 @@ class ServiceAgreementProviderForSE with ChangeNotifier {
           customerName: map["CUSTOMER_NAME"]??'',
           customerPhone:map["CUSTOMER_PHONE"]??'',
           agreementType:map["AGREEMENT_TYPE"]??'',
+          agreementID:map["AGREEMENT_ID"]??'Ex${DateTime.now().millisecondsSinceEpoch.toString()}',
           buildingName: map["BUILDING_NAME"]??'',
           buildingNumber:map["BUILDING_NUMBER"]??'',
           buildingId:map["BUILDING_ID"]??'',
