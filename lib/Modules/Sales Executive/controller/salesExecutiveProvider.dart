@@ -8915,6 +8915,8 @@ notifyListeners();
     _isShowingQRDialog=false;
    notifyListeners();
   }
+
+
   void decrementProductQuantity(ProductModel product) {
     if (product.salesCount != null && product.salesCount! > 0) {
       product.salesCount = product.salesCount! - 1;
