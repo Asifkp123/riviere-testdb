@@ -836,7 +836,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                           builder: (context56, value, child) {
                                                             return InkWell(
                                                               onTap: (){
-                                                                value.decrementAccessoriesSale(item.productName);
+                                                                value.decrementAccessoriesSale(context,item.productName);
                                                                 value.calculateOrderTotal(context);
                                                               },
                                                               child: const CircleAvatar(
@@ -860,7 +860,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                           builder: (context5, value, child) {
                                                             return InkWell(
                                                               onTap: (){
-                                                                value.incrementAccessoriesSale(item.productName);
+                                                                value.incrementAccessoriesSale(context,item.productName);
                                                                 value.calculateOrderTotal(context);
                                                               },
                                                               child: const CircleAvatar(
@@ -1964,6 +1964,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                 print("ndcjnjjcinsicnidns : $docId $customerId ");
                                 if (!hasValidationErrors) {
                                   if (authPro.fixedOtpList.contains("9048521267")){
+                                    print("dfjbvhfbhhjg");
                                     callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: 'EnquiryDetails', userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route, taskId: taskId,), context);
                                   }else{
                                     salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,"EnquiryDetails",userId,userName,userPhone,region,regionId,route,taskId,customerData);

@@ -1420,6 +1420,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
         billid: customerData.customerId.substring(2),
         region: customerData.region,
         context: context,
+        agreementID: customerData.agreementID!,
       );
 
       // Share the PDF
@@ -1523,6 +1524,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
         route: customerData.route,
         billid: customerData.customerId.substring(2),
         region: customerData.region,
+        agreementID: customerData.agreementID!,
         context: context,
       );
 

@@ -4,6 +4,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Salesman/models/serviceAgreement_model.dart';
 
 class CustomerDetailsModel {
+  final String? agreementID;
   final String addedByName;
   final String? addedById;
   final String? addedByPhone;
@@ -47,7 +48,7 @@ class CustomerDetailsModel {
   final String previousSupplierId;
   final double currentPrice;
   final int weeklyConsumption;
-   String dndStatus;
+  String dndStatus;
   final String remarks;
   final String authorityName;
   final String designation;
@@ -73,14 +74,14 @@ class CustomerDetailsModel {
   final DateTime? inActiveDate;
   final String? section;
   final int? focBottlesCount;
-   bool? enableDndStatus;
-    final String? customerTaxCategory;
+  bool? enableDndStatus;
+  final String? customerTaxCategory;
     final String? poNumber;
 
   // final String? section;
 
-
   CustomerDetailsModel({
+    required this.agreementID,
     required this.addedByName,
     required this.enquiryId,
     required this.customerId,
@@ -148,24 +149,24 @@ class CustomerDetailsModel {
     this.approvedFocBottles = 0,
     this.lastServiceDate,
     this.inActiveDate,
-     this.section,
-     this.focBottlesCount,
-     this.enableDndStatus,
-     this.customerTaxCategory,
+    this.section,
+    this.focBottlesCount,
+    this.enableDndStatus,
+    this.customerTaxCategory,
      this.poNumber,
   });
 
-  factory CustomerDetailsModel.fromAgreement(ServiceAgreementModelForSalesman order) {
-
+  factory CustomerDetailsModel.fromAgreement(
+      ServiceAgreementModelForSalesman order) {
     return CustomerDetailsModel(
-
-      addedByName: "",  // Set a default or get from somewhere
-      enquiryId: '',  // Using billId as enquiryId
+      agreementID: order.agreementId,
+      addedByName: "", // Set a default or get from somewhere
+      enquiryId: '', // Using billId as enquiryId
       customerId: order.customerId,
       customerName: order.customerName,
       customerPhone: order.customerPhone,
       customerPhoneNumbers: [],
-      regionId: order.region,  // Using region as regionId
+      regionId: order.region, // Using region as regionId
       buildingName: order.buildingName,
       buildingNumber: order.buildingNumber,
       buildingId: order.buildingId,
@@ -173,9 +174,9 @@ class CustomerDetailsModel {
       routeId: '',
       floor: order.floor,
       roomNumber: order.roomNumber,
-      dndStatus: "",  // Set a default
-      customerStatus: "",  // Set a default
-      followUpHistoryList: [],  // Empty list
+      dndStatus: "", // Set a default
+      customerStatus: "", // Set a default
+      followUpHistoryList: [], // Empty list
       fiveGallonBottle: order.fiveGallonBottle,
       products: order.products,
       createdAt: order.addedDate,
@@ -184,7 +185,7 @@ class CustomerDetailsModel {
       serviceDay: order.serviceDay,
       landMark: order.landMark,
       requiredBottles: 0,
-      customerPrice:0,
+      customerPrice: 0,
       totalAmount: 0,
 
 
@@ -194,110 +195,111 @@ class CustomerDetailsModel {
   // Factory method to create a dummy CustomerDetailsModel for testing
   factory CustomerDetailsModel.dummy() {
     return CustomerDetailsModel(
-      addedByName: 'John Smith',
-      enquiryId: 'ENQ-20250311-001',
-      customerId: 'CUST-0012345',
-      customerName: 'Ahmed Al Mansouri',
-      customerPhone: '+97150123456',
-      customerPhoneNumbers: [],
-      classification: 'Residence Customer',
-      isBachelor: 'NO',
-      isExistingCustomer: 'NO',
+        agreementID: "Ex${DateTime.now().millisecondsSinceEpoch.toString()}",
+        addedByName: 'John Smith',
+        enquiryId: 'ENQ-20250311-001',
+        customerId: 'CUST-0012345',
+        customerName: 'Ahmed Al Mansouri',
+        customerPhone: '+97150123456',
+        customerPhoneNumbers: [],
+        classification: 'Residence Customer',
+        isBachelor: 'NO',
+        isExistingCustomer: 'NO',
         isCreditCustomer: 'NO',
         approvedCreditCustomer: 'NO',
         creditCustomerStatus: '',
-      customerPrice: 15.5,
-      buildingName: 'Al Fattan Tower',
-      buildingNumber: 'B-123',
-      buildingId: '123456790',
-      location: 'Dubai Marina',
-      region: 'Dubai',
-      route: 'Marina Route 3',
+        customerPrice: 15.5,
+        buildingName: 'Al Fattan Tower',
+        buildingNumber: 'B-123',
+        buildingId: '123456790',
+        location: 'Dubai Marina',
+        region: 'Dubai',
+        route: 'Marina Route 3',
         routeId: '15252523',
-      floor: '15',
-      roomNumber: '1503',
-      followUpDate: DateTime.now().add(const Duration(days: 7)),
-      whatsappNumber: '+97150123456',
-      email: 'ahmed.mansouri@example.com',
-      buildingLocation: 'Marina Walk',
+        floor: '15',
+        roomNumber: '1503',
+        followUpDate: DateTime.now().add(const Duration(days: 7)),
+        whatsappNumber: '+97150123456',
+        email: 'ahmed.mansouri@example.com',
+        buildingLocation: 'Marina Walk',
         trnNumber: '0',
-      streetName: 'Marina Promenade',
-      mainRoad: 'Sheikh Zayed Road',
-      landMark: 'Near Marina Mall',
-      serviceDay: 'Monday',
-      latitude: 25.0657,
-      longitude: 55.1417,
-      requiredBottles: 8,
-      noOfDispensers: 2,
-      previousSupplier: 'Aqua Fresh',
+        streetName: 'Marina Promenade',
+        mainRoad: 'Sheikh Zayed Road',
+        landMark: 'Near Marina Mall',
+        serviceDay: 'Monday',
+        latitude: 25.0657,
+        longitude: 55.1417,
+        requiredBottles: 8,
+        noOfDispensers: 2,
+        previousSupplier: 'Aqua Fresh',
         previousSupplierId: 'Aqua Fresh',
-      currentPrice: 16.0,
-      weeklyConsumption: 10,
-      dndStatus: 'NO',
-      remarks: 'Customer prefers delivery before 10 AM',
-      authorityName: 'Fatima Hassan',
-      designation: 'Office Manager',
-      staffPhone: '+97150789101',
-      paymentMode: 'Card',
-      paymentTerm: 'Monthly',
-      creditLimit: '2000',
-      paymentType: ['Cash'],
-      customerStatus: 'Active',
-      vacationFrom: DateTime.now().add(const Duration(days: 10)),
-      vacationTo: DateTime.now().add(const Duration(days: 20)),
-      vacationRemarks: 'Customer on vacation',
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-      followUpHistoryList: [
-        FollowUpHistoryModel(
-          'Initial contact made. Customer interested in our service',
-          DateTime.now(),
-          DateTime.now(),
+        currentPrice: 16.0,
+        weeklyConsumption: 10,
+        dndStatus: 'NO',
+        remarks: 'Customer prefers delivery before 10 AM',
+        authorityName: 'Fatima Hassan',
+        designation: 'Office Manager',
+        staffPhone: '+97150789101',
+        paymentMode: 'Card',
+        paymentTerm: 'Monthly',
+        creditLimit: '2000',
+        paymentType: ['Cash'],
+        customerStatus: 'Active',
+        vacationFrom: DateTime.now().add(const Duration(days: 10)),
+        vacationTo: DateTime.now().add(const Duration(days: 20)),
+        vacationRemarks: 'Customer on vacation',
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+        followUpHistoryList: [
+          FollowUpHistoryModel(
+            'Initial contact made. Customer interested in our service',
+            DateTime.now(),
+            DateTime.now(),
+          ),
+        ],
+        fiveGallonBottle: FiveGallonBottleModel(
+          deposit: 2,
+          facility: 2,
+          totalPrice: 140.0,
+          totalCount: 8.0,
+          depositPrice: 50.0,
+          facilityPrice: 40.0,
         ),
-      ],
-      fiveGallonBottle: FiveGallonBottleModel(
-        deposit: 2,
-        facility: 2,
-        totalPrice: 140.0,
-        totalCount: 8.0,
-        depositPrice: 50.0,
-        facilityPrice: 40.0,
-      ),
-      products: {
-        'product1': ProductsModel(
-          productId: '123456789',
-          productName: '5 Gallon Water Bottle',
-          price: 15.5,
-          quantity: 8,
-          plans: 'Weekly',
-        ),
-      },
-      coupons: {
-        'coupon1': CouponModel(
-          couponId: 'COUP001',
-          qty: 1,
-          name: 'New Customer Discount',
-          price: 15.5,
-          symbol: 'AED',
-          offerPrice: 14.0,
-          offer: 152,
-          region: 'Dubai',
-          offerPercentage: '10',
-          isSelected: true,
-        ),
-      },
-      totalAmount: 124.0,
-      dsrBottles: 1,
+        products: {
+          'product1': ProductsModel(
+            productId: '123456789',
+            productName: '5 Gallon Water Bottle',
+            price: 15.5,
+            quantity: 8,
+            plans: 'Weekly',
+          ),
+        },
+        coupons: {
+          'coupon1': CouponModel(
+            couponId: 'COUP001',
+            qty: 1,
+            name: 'New Customer Discount',
+            price: 15.5,
+            symbol: 'AED',
+            offerPrice: 14.0,
+            offer: 152,
+            region: 'Dubai',
+            offerPercentage: '10',
+            isSelected: true,
+          ),
+        },
+        totalAmount: 124.0,
+        dsrBottles: 1,
         approvedFocBottles: 0,
-      regionId: 'R1739871714485000',
-      lastServiceDate: DateTime.now(),
-      inActiveDate:DateTime.now(),
-      section: "Section A"
-    );
+        regionId: 'R1739871714485000',
+        lastServiceDate: DateTime.now(),
+        inActiveDate: DateTime.now(),
+        section: "Section A");
   }
 
   // Enhanced copyWith method to update specific fields
   CustomerDetailsModel copyWith({
+    String? agreementID,
     String? addedByName,
     String? addedById,
     String? addedByPhone,
@@ -367,94 +369,99 @@ class CustomerDetailsModel {
     DateTime? inActiveDate,
     final String? section,
     final int? focBottlesCount,
-     bool? enableDndStatus,
+    bool? enableDndStatus,
      String? poNumber,
   }) {
     return CustomerDetailsModel(
-      addedByName: addedByName ?? this.addedByName,
-      addedById: addedById ?? this.addedById,
-      addedByPhone: addedByPhone ?? this.addedByPhone,
-      addedByType: addedByType ?? this.addedByType,
-      enquiryId: enquiryId ?? this.enquiryId,
-      customerId: customerId ?? this.customerId,
-      customerName: name ?? this.customerName,
-      customerPhone: phone ?? this.customerPhone,
-      customerPhoneNumbers: customerPhoneNumbers ?? this.customerPhoneNumbers,
-      classification: classification ?? this.classification,
-      isBachelor: isBachelor ?? this.isBachelor,
-      isExistingCustomer: isExistingCustomer ?? this.isExistingCustomer,
+        agreementID: agreementID ?? this.agreementID,
+        addedByName: addedByName ?? this.addedByName,
+        addedById: addedById ?? this.addedById,
+        addedByPhone: addedByPhone ?? this.addedByPhone,
+        addedByType: addedByType ?? this.addedByType,
+        enquiryId: enquiryId ?? this.enquiryId,
+        customerId: customerId ?? this.customerId,
+        customerName: name ?? this.customerName,
+        customerPhone: phone ?? this.customerPhone,
+        customerPhoneNumbers: customerPhoneNumbers ?? this.customerPhoneNumbers,
+        classification: classification ?? this.classification,
+        isBachelor: isBachelor ?? this.isBachelor,
+        isExistingCustomer: isExistingCustomer ?? this.isExistingCustomer,
         isCreditCustomer: isCreditCustomer ?? this.isCreditCustomer,
-        approvedCreditCustomer: approvedCreditCustomer ?? this.approvedCreditCustomer,
+        approvedCreditCustomer:
+            approvedCreditCustomer ?? this.approvedCreditCustomer,
         creditCustomerStatus: creditCustomerStatus ?? this.creditCustomerStatus,
-      customerPrice: customerPrice ?? this.customerPrice,
-      buildingName: buildingName ?? this.buildingName,
-      buildingNumber: buildingNumber ?? this.buildingNumber,
-      buildingId: buildingId ?? this.buildingId,
-      location: location ?? this.location,
-      region: region ?? this.region,
-      regionId: regionId ?? this.regionId,
-      route: route ?? this.route,
+        customerPrice: customerPrice ?? this.customerPrice,
+        buildingName: buildingName ?? this.buildingName,
+        buildingNumber: buildingNumber ?? this.buildingNumber,
+        buildingId: buildingId ?? this.buildingId,
+        location: location ?? this.location,
+        region: region ?? this.region,
+        regionId: regionId ?? this.regionId,
+        route: route ?? this.route,
         routeId: routeId ?? this.routeId,
-      floor: floor ?? this.floor,
-      roomNumber: roomNumber ?? this.roomNumber,
-      followUpDate: followUpDate ?? this.followUpDate,
-      whatsappNumber: whatsappNumber ?? this.whatsappNumber,
-      email: email ?? this.email,
-      buildingLocation: buildingLocation ?? this.buildingLocation,
+        floor: floor ?? this.floor,
+        roomNumber: roomNumber ?? this.roomNumber,
+        followUpDate: followUpDate ?? this.followUpDate,
+        whatsappNumber: whatsappNumber ?? this.whatsappNumber,
+        email: email ?? this.email,
+        buildingLocation: buildingLocation ?? this.buildingLocation,
         trnNumber: trnNumber ?? this.trnNumber,
-      streetName: streetName ?? this.streetName,
-      mainRoad: mainRoad ?? this.mainRoad,
-      landMark: landMark ?? this.landMark,
-      serviceDay: serviceDay ?? this.serviceDay,
-      latitude: latitude ?? this.latitude,
-      longitude: longitude ?? this.longitude,
-      requiredBottles: requiredBottles ?? this.requiredBottles,
-      noOfDispensers: noOfDispensers ?? this.noOfDispensers,
-      previousSupplier: previousSupplier ?? this.previousSupplier,
+        streetName: streetName ?? this.streetName,
+        mainRoad: mainRoad ?? this.mainRoad,
+        landMark: landMark ?? this.landMark,
+        serviceDay: serviceDay ?? this.serviceDay,
+        latitude: latitude ?? this.latitude,
+        longitude: longitude ?? this.longitude,
+        requiredBottles: requiredBottles ?? this.requiredBottles,
+        noOfDispensers: noOfDispensers ?? this.noOfDispensers,
+        previousSupplier: previousSupplier ?? this.previousSupplier,
         previousSupplierId: previousSupplierId ?? this.previousSupplierId,
-      currentPrice: currentPrice ?? this.currentPrice,
-      weeklyConsumption: weeklyConsumption ?? this.weeklyConsumption,
-      dndStatus: dndStatus ?? this.dndStatus,
-      remarks: remarks ?? this.remarks,
-      authorityName: authorityName ?? this.authorityName,
-      designation: designation ?? this.designation,
-      staffPhone: staffPhone ?? this.staffPhone,
-      paymentMode: paymentMode ?? this.paymentMode,
-      paymentTerm: paymentTerm ?? this.paymentTerm,
-      creditLimit: creditLimit ?? this.creditLimit,
-      paymentType: paymentType ?? this.paymentType,
-      customerStatus: customerStatus ?? this.customerStatus,
-      vacationFrom: vacationFrom ?? this.vacationFrom,
-      vacationTo: vacationTo ?? this.vacationTo,
-      vacationRemarks: vacationRemarks ?? this.vacationRemarks,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      followUpHistoryList: followUpHistoryList ?? List.from(this.followUpHistoryList),
-      fiveGallonBottle: fiveGallonBottle ?? this.fiveGallonBottle,
-      products: products != null ? Map.from(products) : Map.from(this.products),
-      coupons: coupons != null ? Map.from(coupons) : Map.from(this.coupons),
-      totalAmount: totalAmount ?? this.totalAmount,
-      dsrBottles: dsrBottles ?? this.dsrBottles,
+        currentPrice: currentPrice ?? this.currentPrice,
+        weeklyConsumption: weeklyConsumption ?? this.weeklyConsumption,
+        dndStatus: dndStatus ?? this.dndStatus,
+        remarks: remarks ?? this.remarks,
+        authorityName: authorityName ?? this.authorityName,
+        designation: designation ?? this.designation,
+        staffPhone: staffPhone ?? this.staffPhone,
+        paymentMode: paymentMode ?? this.paymentMode,
+        paymentTerm: paymentTerm ?? this.paymentTerm,
+        creditLimit: creditLimit ?? this.creditLimit,
+        paymentType: paymentType ?? this.paymentType,
+        customerStatus: customerStatus ?? this.customerStatus,
+        vacationFrom: vacationFrom ?? this.vacationFrom,
+        vacationTo: vacationTo ?? this.vacationTo,
+        vacationRemarks: vacationRemarks ?? this.vacationRemarks,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        followUpHistoryList:
+            followUpHistoryList ?? List.from(this.followUpHistoryList),
+        fiveGallonBottle: fiveGallonBottle ?? this.fiveGallonBottle,
+        products:
+            products != null ? Map.from(products) : Map.from(this.products),
+        coupons: coupons != null ? Map.from(coupons) : Map.from(this.coupons),
+        totalAmount: totalAmount ?? this.totalAmount,
+        dsrBottles: dsrBottles ?? this.dsrBottles,
         approvedFocBottles: approvedFocBottles ?? this.approvedFocBottles,
-      lastServiceDate: lastServiceDate ?? this.lastServiceDate,
-      inActiveDate:lastServiceDate ?? this.lastServiceDate,
-      section: section?? this.section,
-      focBottlesCount: focBottlesCount??this.focBottlesCount,
-        enableDndStatus: enableDndStatus??this.enableDndStatus,
+        lastServiceDate: lastServiceDate ?? this.lastServiceDate,
+        inActiveDate: lastServiceDate ?? this.lastServiceDate,
+        section: section ?? this.section,
+        focBottlesCount: focBottlesCount ?? this.focBottlesCount,
+        enableDndStatus: enableDndStatus ?? this.enableDndStatus,
       poNumber: poNumber??this.poNumber
     );
   }
 
   // Method to create a deep clone of CustomerDetailsModel
   CustomerDetailsModel clone() {
-    final List<FollowUpHistoryModel> clonedFollowUpHistory =
-    followUpHistoryList.map((history) =>
-        FollowUpHistoryModel(
-          history.remark,
-          DateTime.fromMillisecondsSinceEpoch(history.followUpDate.millisecondsSinceEpoch),
-          DateTime.fromMillisecondsSinceEpoch(history.addedDate.millisecondsSinceEpoch),
-        )
-    ).toList();
+    final List<FollowUpHistoryModel> clonedFollowUpHistory = followUpHistoryList
+        .map((history) => FollowUpHistoryModel(
+              history.remark,
+              DateTime.fromMillisecondsSinceEpoch(
+                  history.followUpDate.millisecondsSinceEpoch),
+              DateTime.fromMillisecondsSinceEpoch(
+                  history.addedDate.millisecondsSinceEpoch),
+            ))
+        .toList();
 
     FiveGallonBottleModel clonedFiveGallonBottle = FiveGallonBottleModel(
       deposit: fiveGallonBottle.deposit,
@@ -500,6 +507,7 @@ class CustomerDetailsModel {
     });
 
     return CustomerDetailsModel(
+      agreementID: agreementID,
       addedByName: addedByName,
       addedById: addedById,
       addedByPhone: addedByPhone,
@@ -512,7 +520,7 @@ class CustomerDetailsModel {
       classification: classification,
       isBachelor: isBachelor,
       isExistingCustomer: isExistingCustomer,
-        isCreditCustomer: isCreditCustomer,
+      isCreditCustomer: isCreditCustomer,
       approvedCreditCustomer: approvedCreditCustomer,
       creditCustomerStatus: creditCustomerStatus,
       customerPrice: customerPrice,
@@ -523,11 +531,12 @@ class CustomerDetailsModel {
       region: region,
       regionId: regionId,
       route: route,
-        routeId: routeId,
+      routeId: routeId,
       floor: floor,
       roomNumber: roomNumber,
       followUpDate: followUpDate != null
-          ? DateTime.fromMillisecondsSinceEpoch(followUpDate!.millisecondsSinceEpoch)
+          ? DateTime.fromMillisecondsSinceEpoch(
+              followUpDate!.millisecondsSinceEpoch)
           : null,
       whatsappNumber: whatsappNumber,
       email: email,
@@ -556,17 +565,21 @@ class CustomerDetailsModel {
       paymentType: paymentType,
       customerStatus: customerStatus,
       vacationFrom: vacationFrom != null
-          ? DateTime.fromMillisecondsSinceEpoch(vacationFrom!.millisecondsSinceEpoch)
+          ? DateTime.fromMillisecondsSinceEpoch(
+              vacationFrom!.millisecondsSinceEpoch)
           : null,
       vacationTo: vacationTo != null
-          ? DateTime.fromMillisecondsSinceEpoch(vacationTo!.millisecondsSinceEpoch)
+          ? DateTime.fromMillisecondsSinceEpoch(
+              vacationTo!.millisecondsSinceEpoch)
           : null,
       vacationRemarks: vacationRemarks,
       createdAt: createdAt != null
-          ? DateTime.fromMillisecondsSinceEpoch(createdAt!.millisecondsSinceEpoch)
+          ? DateTime.fromMillisecondsSinceEpoch(
+              createdAt!.millisecondsSinceEpoch)
           : null,
       updatedAt: updatedAt != null
-          ? DateTime.fromMillisecondsSinceEpoch(updatedAt!.millisecondsSinceEpoch)
+          ? DateTime.fromMillisecondsSinceEpoch(
+              updatedAt!.millisecondsSinceEpoch)
           : null,
       followUpHistoryList: clonedFollowUpHistory,
       fiveGallonBottle: clonedFiveGallonBottle,
@@ -576,15 +589,19 @@ class CustomerDetailsModel {
       dsrBottles: dsrBottles,
       approvedFocBottles: approvedFocBottles,
       lastServiceDate: lastServiceDate != null
-          ? DateTime.fromMillisecondsSinceEpoch(lastServiceDate!.millisecondsSinceEpoch)
+          ? DateTime.fromMillisecondsSinceEpoch(
+              lastServiceDate!.millisecondsSinceEpoch)
           : null,
       inActiveDate: lastServiceDate != null
-          ? DateTime.fromMillisecondsSinceEpoch(lastServiceDate!.millisecondsSinceEpoch)
+          ? DateTime.fromMillisecondsSinceEpoch(
+              lastServiceDate!.millisecondsSinceEpoch)
           : null,
-      section: section,enableDndStatus: enableDndStatus,
+      section: section,
+      enableDndStatus: enableDndStatus,
       poNumber: poNumber
     );
   }
+
   static double _toDoubleSafe(dynamic value) {
     if (value == null) return 0.0;
     if (value is double) return value;
@@ -594,6 +611,7 @@ class CustomerDetailsModel {
     }
     return 0.0; // fallback for "", null, etc.
   }
+
   static int _toIntSafe(dynamic value) {
     if (value == null) return 0;
     if (value is int) return value;
@@ -604,11 +622,13 @@ class CustomerDetailsModel {
 
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
   factory CustomerDetailsModel.fromMap(Map<String, dynamic> map, String id) {
-    List<FollowUpHistoryModel> followUpHistory=[FollowUpHistoryModel(
-      'Initial contact made. Customer interested in our service',
-      DateTime.now(),
-      DateTime.now(),
-    )];
+    List<FollowUpHistoryModel> followUpHistory = [
+      FollowUpHistoryModel(
+        'Initial contact made. Customer interested in our service',
+        DateTime.now(),
+        DateTime.now(),
+      )
+    ];
     if (map['FOLLOWUP_HISTORY'] != null) {
       try {
         followUpHistory =
@@ -627,7 +647,7 @@ class CustomerDetailsModel {
       }
     }
     // Parse FiveGallonBottleModel
-    FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
+    FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
       deposit: 0,
       facility: 0,
       totalPrice: 0,
@@ -637,7 +657,8 @@ class CustomerDetailsModel {
     );
     if (map['FIVE_GALLON_BOTTLE'] != null) {
       try {
-        fiveGallonBottle = FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+        fiveGallonBottle = FiveGallonBottleModel.fromMap(
+            map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
       } catch (e) {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }
@@ -678,27 +699,29 @@ class CustomerDetailsModel {
       }
     }
     return CustomerDetailsModel(
+      agreementID: map["AGREEMENT_ID"] ??
+          "Ex${DateTime.now().millisecondsSinceEpoch.toString()}",
       addedByName: map['ADDED_BY_NAME'] ?? '',
       addedByType: map['ADDED_ADMIN_TYPE'] ?? '',
       enquiryId: map['ENQUIRY_ID'] ?? '',
-      customerId: map['CUSTOMER_ID']?? '',
+      customerId: map['CUSTOMER_ID'] ?? '',
       customerName: map['CUSTOMER_NAME'] ?? '',
-      customerPhone: map['CUSTOMER_PHONE'] ??"",
-      customerPhoneNumbers: map['CUSTOMER_PHONE_NUMBERS'] ??[],
+      customerPhone: map['CUSTOMER_PHONE'] ?? "",
+      customerPhoneNumbers: map['CUSTOMER_PHONE_NUMBERS'] ?? [],
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
-        isCreditCustomer: map['CREDIT_CUSTOMER'] ?? 'NO',
+      isCreditCustomer: map['CREDIT_CUSTOMER'] ?? 'NO',
       approvedCreditCustomer: map['APPROVED_CREDIT_CUSTOMER'] ?? 'NO',
       creditCustomerStatus: map['CREDIT_CUSTOMER_STATUS'] ?? '',
-      customerPrice:_toDoubleSafe(map['CUSTOMER_PRICE']),
+      customerPrice: _toDoubleSafe(map['CUSTOMER_PRICE']),
       buildingName: map['BUILDING_NAME'] ?? '',
-      buildingNumber: map['BUILDING_NUMBER'] ??'',
+      buildingNumber: map['BUILDING_NUMBER'] ?? '',
       buildingId: map['BUILDING_ID'] ?? '',
       location: map['LOCATION'] ?? '',
       region: map['REGION'] ?? '',
       route: map['ROUTE_NUMBER'] ?? '',
-        routeId: map['ROUTE_ID'] ?? '',
+      routeId: map['ROUTE_ID'] ?? '',
       floor: map['FLOOR'] ?? '',
       roomNumber: map['ROOM_NUMBER'] ?? '',
       followUpDate: map['FOLLOW_UP_DATE'] != null
@@ -712,14 +735,14 @@ class CustomerDetailsModel {
       mainRoad: map['MAIN_ROAD'] ?? '',
       landMark: map['LAND_MARK'] ?? '',
       serviceDay: map['DELIVERY_DAY'] ?? '',
-      latitude:_toDoubleSafe(map['LATITUDE']),
-      longitude:_toDoubleSafe(map['LONGITUDE']),
+      latitude: _toDoubleSafe(map['LATITUDE']),
+      longitude: _toDoubleSafe(map['LONGITUDE']),
       // longitude: (map['LONGITUDE'] ?? 0).toDouble(),
       requiredBottles: _toIntSafe(map['REQUIRED_BOTTLES']),
       noOfDispensers: _toIntSafe(map['NUMBER_OF_DISPENSER']),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
       previousSupplierId: map['CURRENT_SUPPLIER_ID'] ?? '',
-      currentPrice:_toDoubleSafe(map['CURRENT_PRICE']),
+      currentPrice: _toDoubleSafe(map['CURRENT_PRICE']),
       // currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
       weeklyConsumption: _toIntSafe(map['CURRENT_WEEKLY_CONSUMPTION']),
       dndStatus: map['DND_STATUS'] ?? '',
@@ -749,21 +772,24 @@ class CustomerDetailsModel {
       fiveGallonBottle: fiveGallonBottle,
       products: products,
       coupons: coupons,
-      totalAmount:_toDoubleSafe(map['TOTAL_AMOUNT']),
+      totalAmount: _toDoubleSafe(map['TOTAL_AMOUNT']),
       // totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
-      dsrBottles:_toIntSafe(map["DSR_BOTTLES"]??0),
-      approvedFocBottles:_toIntSafe(map["APPROVED_FOC_BOTTLES"]),
-      regionId:  map['REGION_ID'] ?? '',
-      lastServiceDate:  map['LAST_SERVICE_DATE'] != null ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate():null,
-      inActiveDate:  map['INACTIVE_DATE'] != null ? (map['INACTIVE_DATE'] as Timestamp).toDate():null,
-      section: map["SECTION"]??"",
-      focBottlesCount:map["NUMBER_OF_FOC_BOTTLES"]??0,
+      dsrBottles: _toIntSafe(map["DSR_BOTTLES"] ?? 0),
+      approvedFocBottles: _toIntSafe(map["APPROVED_FOC_BOTTLES"]),
+      regionId: map['REGION_ID'] ?? '',
+      lastServiceDate: map['LAST_SERVICE_DATE'] != null
+          ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate()
+          : null,
+      inActiveDate: map['INACTIVE_DATE'] != null
+          ? (map['INACTIVE_DATE'] as Timestamp).toDate()
+          : null,
+      section: map["SECTION"] ?? "",
+      focBottlesCount: map["NUMBER_OF_FOC_BOTTLES"] ?? 0,
       enableDndStatus: (map["DND_STATUS"] ?? "") == "YES" ? true : false,
       customerTaxCategory: map['CUSTOMER_TAX_CATEGORY'],
       poNumber: map['PO_NUMBER']??'-',
 
     );
-
   }
 
   // Convert CustomerModel to a map for storing in Firestore
@@ -795,7 +821,8 @@ class CustomerDetailsModel {
       'ROUTE_ID': routeId,
       'FLOOR': floor,
       'ROOM_NUMBER': roomNumber,
-      'FOLLOW_UP_DATE': followUpDate != null ? Timestamp.fromDate(followUpDate!) : null,
+      'FOLLOW_UP_DATE':
+          followUpDate != null ? Timestamp.fromDate(followUpDate!) : null,
       'WHATSAPP_NUMBER': whatsappNumber,
       'EMAIL_ID': email,
       'BUILDING_LOCATION': buildingLocation,
@@ -840,27 +867,29 @@ class CustomerDetailsModel {
       'TOTAL_AMOUNT': totalAmount,
       'DSR_BOTTLES': dsrBottles,
       'APPROVED_FOC_BOTTLES': approvedFocBottles,
-      'INACTIVE_DATE':  inActiveDate != null
-    ? Timestamp.fromDate(inActiveDate!)
-        : FieldValue.serverTimestamp(),
-      "SECTION":section,
+      'INACTIVE_DATE': inActiveDate != null
+          ? Timestamp.fromDate(inActiveDate!)
+          : FieldValue.serverTimestamp(),
+      "SECTION": section,
       "DND_STATUS": enableDndStatus! ? "YES" : "NO",
-      "CUSTOMER_TAX_CATEGORY":customerTaxCategory,
+      "CUSTOMER_TAX_CATEGORY": customerTaxCategory,
       "PO_NUMBER":poNumber
-
     };
   }
 }
+
 class FollowUpHistoryModel {
   String remark;
   DateTime followUpDate;
   DateTime addedDate;
 
   FollowUpHistoryModel(
-this.remark,
-this.followUpDate,
-this.addedDate,);
+    this.remark,
+    this.followUpDate,
+    this.addedDate,
+  );
 }
+
 class FiveGallonBottleModel {
   final int deposit;
   final int facility;
@@ -900,6 +929,7 @@ class FiveGallonBottleModel {
     };
   }
 }
+
 class ProductsModel {
   final String productId;
   final String productName;
@@ -996,8 +1026,6 @@ class ProductsModel {
     );
   }
 }
-
-
 
 // class PhoneOrderProducts {
 //   final String category;

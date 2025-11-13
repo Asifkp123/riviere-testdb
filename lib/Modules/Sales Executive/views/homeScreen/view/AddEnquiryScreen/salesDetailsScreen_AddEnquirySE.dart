@@ -835,7 +835,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                         builder: (context56, value, child) {
                                                           return InkWell(
                                                             onTap: (){
-                                                              value.decrementAccessoriesSale(item.productName);
+                                                              value.decrementAccessoriesSale(context,item.productName);
                                                               value.calculateOrderTotal(context);
                                                             },
                                                             child: const CircleAvatar(
@@ -860,7 +860,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                           return InkWell(
                                                             onTap: () async {
                                                               print("yasar naseeee ");
-                                                              value.incrementAccessoriesSale(item.productName);
+                                                              value.incrementAccessoriesSale(context,item.productName);
                                                               await Future.delayed(const Duration(milliseconds: 80));
                                                               if (value.isShowingQRDialog && context.mounted) {
                                                                 // Show QR dialog immediately after increment
