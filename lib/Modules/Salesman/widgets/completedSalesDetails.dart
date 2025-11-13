@@ -648,6 +648,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                   context: context,
                                                   billId: summary.billId,
                                                   summaryData: summary,
+                                                  showDeliveryNote: showDeliveryNote,
                                                 );
                                                 salesManPro.invoiceLoaderAt(index,false);
                                               },
@@ -695,6 +696,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                   context: context,
                                                   billId: summary.billId,
                                                   summaryData: summary,
+                                                  showDeliveryNote: showDeliveryNote,
                                                 );
 
                                                 Navigator.push(
