@@ -392,6 +392,13 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
           const SizedBox(height: 15),
           Consumer<CashierProvider>(
             builder: (context, cashierPro, child) {
+              final summaries = _buildCouponSummaries(cashierPro.couponBookSaleReportList);
+              // Calculate total from summaries (includes VAT for EXCLUDING items)
+              final double totalAmountWithVat = summaries.fold<double>(
+                0.0,
+                (sum, summary) => sum + summary.totalAmount,
+              );
+              
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -400,7 +407,7 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                     'Total Count',
                   ),
                   _buildOverviewValue(
-                    '${amountFormat(cashierPro.totalCouponBookSaleAmount)} AED',
+                    '${amountFormat(totalAmountWithVat > 0 ? totalAmountWithVat : cashierPro.totalCouponBookSaleAmount)} AED',
                     'Payments',
                   ),
                 ],
@@ -733,6 +740,18 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
     for (final report in reports) {
       if (report.couponData.isEmpty) continue;
       final couponMap = Map<String, dynamic>.from(report.couponData);
+
+      double couponSubtotal = 0;
+      for (final entry in couponMap.entries) {
+        final couponData = Map<String, dynamic>.from(entry.value);
+        couponSubtotal += _toDouble(couponData['QUANTITY']) *
+            _toDouble(couponData['PRICE']);
+      }
+
+      final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
+      final bool isExcluding = taxCategory == 'EXCLUDING';
+      final double vatAmount = report.vatAmount;
+
       for (final entry in couponMap.entries) {
         final couponData = Map<String, dynamic>.from(entry.value);
         final name = (couponData['NAME'] ?? '').toString();
@@ -740,19 +759,26 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
 
         final quantity = _toDouble(couponData['QUANTITY']);
         final price = _toDouble(couponData['PRICE']);
+        final double lineAmount = quantity * price;
+
+        double lineVat = 0;
+        if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
+          lineVat = vatAmount * (lineAmount / couponSubtotal);
+        }
+        final double lineTotal = lineAmount + lineVat;
 
         final summary =
             summaryMap.putIfAbsent(name, () => _CouponSummary(couponName: name));
         summary.customerCount += 1;
         summary.totalQuantity += quantity;
-        summary.totalAmount += quantity * price;
+        summary.totalAmount += lineTotal;
         summary.details.add(
           _CouponSaleDetail(
             customerName: report.customerName,
             invoiceId: report.invoiceId,
             saleDate: report.saleDate,
             quantity: quantity,
-            amount: quantity * price,
+            amount: lineTotal,
             phone: report.phone,
           ),
         );
