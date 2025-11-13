@@ -1792,7 +1792,7 @@ print("customerData.creditCustomerStatus");
                                                                 children: [
                                                                   Expanded(
                                                                     child: Text(
-                                                                      "123456",
+                                                                      customerData.poNumber!,
                                                                       style: GoogleFonts.inter(
                                                                         fontSize: 8,
                                                                         color: Colors.black,
@@ -2821,6 +2821,7 @@ print("customerData.creditCustomerStatus");
                                         billid: docId,
                                         region: customerData.region,
                                         showDeliveryNote: showDeliveryNote,
+                                        poNumber: customerData.poNumber
                                       ),
                                     ),
                                   );
