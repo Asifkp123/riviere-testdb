@@ -132,7 +132,22 @@ import '../../SalesManager/modalClass/coupenModel.dart';
       // Handle PRODUCTS — both as Map<ProductsModel> and List<Map<String, dynamic>>
       Map<String, ProductsModel> products = {};
       List<Map<String, dynamic>> productsList = [];
-
+      if (map['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+        int fiveGallon = map['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        if (fiveGallon > 0) {
+          productsList.add({
+            'productName': 'Water',
+            'category': 'Water',
+            'price': map['CUSTOMER_PRICE'] ?? 6.5,
+            'qty': fiveGallon.toDouble(),
+            'agreementType': '',
+            'plan': '',
+            'productId': '',
+            'returnProductId': '',
+            'imageUrl': '',
+          });
+        }
+      }
       if (map['PRODUCTS'] != null) {
         var productsData = map['PRODUCTS'];
 
