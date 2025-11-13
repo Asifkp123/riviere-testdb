@@ -3048,16 +3048,26 @@ rejectDiscountPrice(String discountPrice,String itemId,) async {
   //     print('Error adding reject remark: $e');
   //   }
   // }
-  Future<void> addRejectRemark(String docId, String remark) async {
+  Future<void> addRejectRemark(String docId, String remark,BuildContext context) async {
     try {
 
       await db.collection('CUSTOMER_COMPLAINTS').doc(docId).delete();
       await db.collection('CUSTOMER_CARE_LOGS').doc(docId).delete();
 
 
-      filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
-      notifyListeners();
-
+      int index=filteredPendingCustomerCareList.indexWhere((e)=>e.id==docId);
+      print(index.toString()+' KFNRJFKRF ');
+      if(index!=-1){
+        filteredPendingCustomerCareList.removeAt(index);
+        notifyListeners();
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Center(child: Text('Rejected Successfully.')),
+          backgroundColor: Colors.blue,
+          duration: Duration(seconds: 2),
+        ),
+      );
       print('Document deleted successfully on reject');
     } catch (e) {
       print('Error deleting rejected document: $e');
@@ -3099,7 +3109,7 @@ rejectDiscountPrice(String discountPrice,String itemId,) async {
 
 
 
-  Future<void> addCompletedRemark(String docId, String remark) async {
+  Future<void> addCompletedRemark(String docId, String remark,BuildContext context) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
@@ -3123,6 +3133,13 @@ rejectDiscountPrice(String discountPrice,String itemId,) async {
 
       filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
       notifyListeners();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Center(child: Text('Completed Successfully')),
+          backgroundColor: Colors.green,
+          duration: Duration(seconds: 2),
+        ),
+      );
     } catch (e) {
       print('Error adding reject remark: $e');
     }

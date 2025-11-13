@@ -689,6 +689,7 @@ class InvoicePDFGenerator {
     required String route,
     required String billid,
     required String region,
+    required String? poNumber,
     String taxCategory = "INCLUDING",
     bool showDeliveryNote = false,
   }) {
@@ -716,7 +717,9 @@ class InvoicePDFGenerator {
                       color: PdfColors.black,
                     ),
                   ),
+                 showDeliveryNote?pw.SizedBox():
                   pw.SizedBox(height: 3),
+                  showDeliveryNote?pw.SizedBox():
                   pw.Text(
                     'TRN: ${route}_$billid',
                     style: pw.TextStyle(
@@ -724,7 +727,7 @@ class InvoicePDFGenerator {
                       font: font,
                       color: PdfColors.black,
                     ),
-                  ),
+                  )
                 ],
               ),
               pw.Column(
@@ -815,9 +818,9 @@ class InvoicePDFGenerator {
               ),
               pw.SizedBox(width: 10),
               // Date and Invoice Number table
-              pw.Expanded(
-                flex: 2,
-                child: pw.Container(
+              pw.Column(
+                children: [
+              pw.Container(
                   decoration: pw.BoxDecoration(
                     borderRadius: pw.BorderRadius.circular(6),
                     border: pw.Border.all(
@@ -895,13 +898,99 @@ class InvoicePDFGenerator {
                     ],
                   ),
                 ),
-              ),
+
+                  pw.SizedBox(height: 7),
+                  pw.Container(
+                  decoration: pw.BoxDecoration(
+                    borderRadius: pw.BorderRadius.circular(6),
+                    border: pw.Border.all(
+                      color: PdfColors.grey400,
+                      width: 1,
+                    ),
+                  ),
+                  child: pw.Expanded(
+                    child: pw.Column(
+                    children: [
+                      // Header row
+                      pw.Container(
+                        padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                        decoration: pw.BoxDecoration(
+                          color: PdfColors.grey300,
+                          borderRadius: const pw.BorderRadius.only(
+                            topLeft: pw.Radius.circular(5),
+                            topRight: pw.Radius.circular(5),
+                          ),
+                        ),
+                        child: pw.Row(
+                          children: [
+                            pw.Expanded(
+                              child: pw.Text(
+                                'P.O Number',
+                                style: pw.TextStyle(
+                                  fontSize: 8,
+                                  font: fontBold,
+                                  color: PdfColors.black,
+                                ),
+                              ),
+                            ),
+                            pw.Expanded(
+                              child: pw.Text(
+                                'Terms',
+                                textAlign: pw.TextAlign.right,
+                                style: pw.TextStyle(
+                                  fontSize: 8,
+                                  font: fontBold,
+                                  color: PdfColors.black,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Value row
+                      pw.Container(
+                        padding: const pw.EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                        child: pw.Row(
+                          children: [
+                            pw.Expanded(
+                              child: pw.Text(
+                                poNumber!,
+                                style: pw.TextStyle(
+                                  fontSize: 8,
+                                  font: font,
+                                  color: PdfColors.black,
+                                ),
+                              ),
+                            ),
+                            pw.Expanded(
+                              child: pw.Text(
+                                'Credit',
+                                textAlign: pw.TextAlign.right,
+                                style: pw.TextStyle(
+                                  fontSize: 8,
+                                  font: font,
+                                  color: PdfColors.black,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+    ),
+                ),
+      ],
+    ),
+
             ],
           ),
           pw.SizedBox(height: 10),
 
           // Items Table with VAT
-          _buildVATTable(
+         showDeliveryNote?_deliveryNoteTable(
+             items: items, font: font, fontMedium: fontBold):
+         _buildVATTable(
             items: items,
             font: font,
             fontBold: fontBold,
@@ -956,6 +1045,88 @@ class InvoicePDFGenerator {
           ),
         ],
       ),
+    );
+  }
+
+  static pw.Widget _deliveryNoteTable({
+    required List<Map<String, dynamic>> items,
+    required pw.Font font,
+    required pw.Font fontMedium,
+  }) {
+    final rows = <pw.TableRow>[];
+    int sl = 1;
+
+    for (final item in items) {
+      final String name = (item['name'] ?? '').toString();
+      final String type = (item['type'] ?? '').toString();
+      final dynamic quantityValue = item['quantity'];
+      double? qtyNumber;
+      if (quantityValue is num) {
+        qtyNumber = quantityValue.toDouble();
+      } else {
+        qtyNumber = double.tryParse(quantityValue?.toString() ?? '');
+      }
+      final String qtyText = qtyNumber == null
+          ? '--'
+          : (qtyNumber == qtyNumber.roundToDouble()
+          ? qtyNumber.toInt().toString()
+          : qtyNumber.toStringAsFixed(2));
+      final String description =
+      type.isNotEmpty && type.toUpperCase() != 'SALE'
+          ? '$name (${type.toString()})'
+          : name;
+
+      rows.add(
+        pw.TableRow(
+          children: [
+            _deliveryNoteCell(sl.toString(), font),
+            _deliveryNoteCell(description, fontMedium,
+                alignment: pw.TextAlign.left),
+            _deliveryNoteCell(qtyText, font, alignment: pw.TextAlign.right),
+          ],
+        ),
+      );
+      sl++;
+    }
+
+    if (rows.isEmpty) {
+      rows.add(
+        pw.TableRow(
+          children: [
+            _deliveryNoteCell('-', font),
+            _deliveryNoteCell('No items', font,
+                alignment: pw.TextAlign.left),
+            _deliveryNoteCell('-', font, alignment: pw.TextAlign.right),
+          ],
+        ),
+      );
+    }
+
+    return pw.Table(
+      border: const pw.TableBorder(
+        top: pw.BorderSide(color: PdfColors.grey, width: 1),
+        bottom: pw.BorderSide(color: PdfColors.grey, width: 1),
+        left: pw.BorderSide(color: PdfColors.grey, width: 1),
+        right: pw.BorderSide(color: PdfColors.grey, width: 1),
+        horizontalInside: pw.BorderSide(color: PdfColors.grey, width: 0.7),
+        verticalInside: pw.BorderSide(color: PdfColors.grey, width: 0.7),
+      ),
+      columnWidths: const {
+        0: pw.FixedColumnWidth(45),
+        1: pw.FlexColumnWidth(),
+        2: pw.FixedColumnWidth(60),
+      },
+      children: [
+        pw.TableRow(
+          decoration: const pw.BoxDecoration(color: PdfColors.white),
+          children: [
+            _deliveryNoteHeaderCell('Sl No', fontMedium),
+            _deliveryNoteHeaderCell('Description', fontMedium),
+            _deliveryNoteHeaderCell('Qty', fontMedium),
+          ],
+        ),
+        ...rows,
+      ],
     );
   }
 
