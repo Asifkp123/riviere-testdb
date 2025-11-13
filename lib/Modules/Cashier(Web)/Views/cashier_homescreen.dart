@@ -24,6 +24,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
 import '../../Salesman/controllers/salesManProvider.dart';
+import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../Controllers/casher_controller.dart';
 import '../models/searchRoute_Model.dart';
 import '../models/search_tabs_Model.dart';
@@ -1175,7 +1176,36 @@ class CashierHomeScreen extends StatelessWidget {
                             if (!cashierPro.isDriverSelected && index == 8) {
                               return const SizedBox.shrink();
                             }
-                            final amount = _amountAt(cashierPro, index);
+                            
+                            // Calculate VAT-inclusive amount for Coupon Book Sale (index 10)
+                            double amount = _amountAt(cashierPro, index);
+                            if (index == 10) {
+                              double totalAmountWithVat = 0.0;
+                              for (final report in cashierPro.couponBookSaleReportList) {
+                                if (report.couponData.isEmpty) continue;
+                                final couponMap = Map<String, dynamic>.from(report.couponData);
+                                
+                                double couponSubtotal = 0;
+                                for (final entry in couponMap.entries) {
+                                  final couponData = Map<String, dynamic>.from(entry.value);
+                                  final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
+                                  final price = (couponData['PRICE'] ?? 0).toDouble();
+                                  couponSubtotal += quantity * price;
+                                }
+                                
+                                final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
+                                final bool isExcluding = taxCategory == 'EXCLUDING';
+                                final double vatAmount = report.vatAmount;
+                                
+                                if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
+                                  totalAmountWithVat += couponSubtotal + vatAmount;
+                                } else {
+                                  totalAmountWithVat += couponSubtotal;
+                                }
+                              }
+                              amount = totalAmountWithVat > 0 ? totalAmountWithVat : amount;
+                            }
+                            
                             final count = _countAt(cashierPro, index);
                             final label = _headLabel(index);
                             final headIconPath = _headImagePath(index);
