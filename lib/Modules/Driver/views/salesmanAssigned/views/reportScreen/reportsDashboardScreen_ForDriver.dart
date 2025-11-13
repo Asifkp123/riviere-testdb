@@ -29,6 +29,7 @@ import '../../../../../Salesman/views/salesReportScreen.dart/depositReturned_scr
 import '../../../../../Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/salesByCardScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/salesByCreditScreen.dart';
+import '../../../../../Sales Executive/models/salesReportModelForSe.dart';
 import '../../../../Provider/Driver_provider.dart';
 import '../../../../Provider/saleReportScreenController_Driver.dart';
 
@@ -356,6 +357,49 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
             ),
             Consumer<SaleReportScreenProvider>(
               builder: (context22, reportPro, child) {
+                // Fetch coupon book sale data if list is empty and we have a date selected
+                if (reportPro.couponBookSaleReportList.isEmpty && reportPro.totalCouponBookSaleCount > 0) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    reportPro.setCouponBookSaleDefault(day);
+                    reportPro.fetchCouponBookSalesData(userId, firstDate, endDate);
+                  });
+                }
+                
+                // Calculate VAT-inclusive total from coupon reports
+                double totalAmountWithVat = 0.0;
+                if (reportPro.couponBookSaleReportList.isNotEmpty) {
+                  for (final report in reportPro.couponBookSaleReportList) {
+                    // Use couponAmountBook directly if available, otherwise calculate from couponData
+                    double itemAmount = report.couponAmountBook;
+                    
+                    if (itemAmount == 0 && report.couponData.isNotEmpty) {
+                      // Fallback: calculate from couponData
+                      final couponMap = Map<String, dynamic>.from(report.couponData);
+                      double couponSubtotal = 0;
+                      for (final entry in couponMap.entries) {
+                        final couponData = Map<String, dynamic>.from(entry.value);
+                        final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
+                        final price = (couponData['PRICE'] ?? 0).toDouble();
+                        couponSubtotal += quantity * price;
+                      }
+                      itemAmount = couponSubtotal;
+                    }
+                    
+                    final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
+                    final bool isExcluding = taxCategory == 'EXCLUDING';
+                    final double vatAmount = report.vatAmount;
+                    
+                    if (isExcluding && itemAmount > 0 && vatAmount > 0) {
+                      totalAmountWithVat += itemAmount + vatAmount;
+                    } else {
+                      totalAmountWithVat += itemAmount;
+                    }
+                  }
+                }
+                
                 return InkWell(
                   onTap: () {
                     DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
@@ -368,7 +412,7 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                   child: Container_Widget(
                       backgroundColor: Colors.blue[100]!,
                       title: 'Coupon Book Sale',
-                      paymentData: "${reportPro.amountFormat(reportPro.totalCouponBookSaleAmount)}AED",
+                      paymentData: "${reportPro.amountFormat(totalAmountWithVat > 0 ? totalAmountWithVat : reportPro.totalCouponBookSaleAmount)}AED",
                       countData: reportPro.totalCouponBookSaleCount.toString(),
                       textColor: Colors.blue[900]!
                   ),
