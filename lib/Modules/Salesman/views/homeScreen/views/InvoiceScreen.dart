@@ -2948,7 +2948,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                       ),
                                                     ),
                                                     Text(
-                                                      "TRN : ${customerData.route}_$billId",
+                                                      "TRN :${customerData.trnNumber}",
                                                       style: GoogleFonts.inter(
                                                         fontSize: 9,
                                                         color: Colors.black,
