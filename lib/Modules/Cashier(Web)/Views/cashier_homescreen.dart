@@ -1393,12 +1393,12 @@ class CashierHomeScreen extends StatelessWidget {
                                                               fontweight: wt600,
                                                               color: _amountColorAt(index),
                                                             ),
-                                                            Text_Widget(
-                                                              text: "AED",
-                                                              fontSize: 16,
-                                                              fontweight: wt600,
-                                                              color: grey5454,
-                                                            ),
+                                                            // Text_Widget(
+                                                            //   text: "AED",
+                                                            //   fontSize: 16,
+                                                            //   fontweight: wt600,
+                                                            //   color: grey5454,
+                                                            // ),
                                                           ],
                                                         ),
                                                         Text_Widget(
