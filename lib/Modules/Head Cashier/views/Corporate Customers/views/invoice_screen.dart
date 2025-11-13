@@ -457,7 +457,8 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
     int serial = 1;
 
     for (var data in summaryData) {
-      if ((data.agreementType == "RETURN"&&data.products == null && data.products.isEmpty&& data.filledfivegallonbottle==0) ||( data.agreementType == "LOST"&& data.products.isEmpty&& data.filledfivegallonbottle==0)) continue;
+      if ((data.agreementType == "RETURN"&&data.products == null && data.products.isEmpty&&
+          data.filledfivegallonbottle==0&&data.couponDataList.isEmpty) ||( data.agreementType == "LOST"&& data.products.isEmpty&& data.filledfivegallonbottle==0&&data.couponDataList.isEmpty)) continue;
 
       bool firstItemInDocument = true;
       if (data.filledfivegallonbottle != 0) {

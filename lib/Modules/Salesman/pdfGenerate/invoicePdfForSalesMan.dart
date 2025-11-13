@@ -508,7 +508,7 @@ class InvoicePdfNewExport {
     final Uint8List pdfBytes = await pdf.save();
 
     if (kIsWeb) {
-      // _downloadOnWeb(pdfBytes, billId);
+      _downloadOnWeb(pdfBytes, billId);
     } else {
       await _saveOnMobile(pdfBytes, billId);
     }
@@ -667,7 +667,7 @@ class InvoicePdfNewExport {
     int documentSerial = 1;
 
     for (var data in summaryData) {
-      if ((data.agreementType == "RETURN"&&data.products == null && data.products.isEmpty&& data.filledfivegallonbottle==0) ||( data.agreementType == "LOST"&& data.products.isEmpty&& data.filledfivegallonbottle==0)) continue;
+      if (data.agreementType == "RETURN" || data.agreementType == "LOST") continue;
 
       final dateStr = data.addedDate != null
           ? DateFormat("dd/MM/yyyy").format(data.addedDate!)
@@ -913,15 +913,15 @@ class InvoicePdfNewExport {
     }
   }
 
-  // // === WEB DOWNLOAD ===
-  // static void _downloadOnWeb(Uint8List bytes, String billId) {
-  //   final blob = html.Blob([bytes]);
-  //   final url = html.Url.createObjectUrlFromBlob(blob);
-  //   final anchor = html.AnchorElement(href: url)
-  //     ..setAttribute('download', 'Invoice_$billId.pdf')
-  //     ..click();
-  //   html.Url.revokeObjectUrl(url);
-  // }
+  // === WEB DOWNLOAD ===
+  static void _downloadOnWeb(Uint8List bytes, String billId) {
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute('download', 'Invoice_$billId.pdf')
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
+  }
 
   // === MOBILE SAVE ===
   static Future<void> _saveOnMobile(Uint8List bytes, String billId) async {
