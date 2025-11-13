@@ -66,8 +66,8 @@ class CashierHomeScreen extends StatelessWidget {
       "assets/images/credit green.png",
       "assets/images/company-enterprise-icon 1.png",
       "assets/images/company-enterprise-icon 1.png",
-      "assets/images/shortage-icon.png",
-      "assets/images/shortage-icon.png",
+      "assets/images/company-enterprise-icon 1.png", /// need to chnage
+      "assets/images/company-enterprise-icon 1.png",/// need to chnage
       "assets/finantialManager/couponbooksale.png",
     ];
     List<Color> get headColors => [
@@ -1318,7 +1318,7 @@ class CashierHomeScreen extends StatelessWidget {
                                         crossAxisAlignment: CrossAxisAlignment.center,
                                         children: [
                                           Text_Widget(
-                                            text: "$amount AED",
+                                            text: "${amount.toStringAsFixed(2)} AED",
                                             fontSize: 32,
                                             fontweight: wt800,
                                             color: index == 0 ? blue3F9D : greenC346,
@@ -1388,7 +1388,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                         Row(
                                                           children: [
                                                             Text_Widget(
-                                                              text: "$amount",
+                                                              text: "${amount.toStringAsFixed(2)} AED",
                                                               fontSize: 24,
                                                               fontweight: wt600,
                                                               color: _amountColorAt(index),
@@ -1573,8 +1573,8 @@ class CashierHomeScreen extends StatelessWidget {
                                                             children: [
                                                               TextSpan(
                                                                 text:
-                                                          "${cashierPro.totalCreditAmountForStaff.abs()} AED",
-                                                                style: GoogleFonts
+                                                          "${cashierPro.totalCreditAmountForStaff.abs().toStringAsFixed(2)} AED",
+                                                        style: GoogleFonts
                                                                     .poppins(
                                                                   fontSize:
                                                                   width / 80,
@@ -1945,7 +1945,7 @@ class CashierHomeScreen extends StatelessWidget {
                                               mainAxisAlignment: MainAxisAlignment.center,
                                               children: [
                                                 Text_Widget(
-                                                  text: "Receivable Amount ",
+                                                  text: "Receivable Amount",
                                                   fontSize: 16,
                                                   fontweight: wt600,
                                                   color: whiteFFFF,
@@ -1961,6 +1961,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                       return Text_Widget(
                                                         text: "${((cashierPro.totalSalesByCashAmount + cashierPro.shortageAmount)
                                                             - cashierPro.depositReturnedAmount.abs()).toStringAsFixed(2)} AED",
+
                                                         fontSize: 20,
                                                         fontweight: wt600,
                                                         color: whiteFFFF,
@@ -2131,7 +2132,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                             text: TextSpan(
                                                               children: [
                                                                 TextSpan(
-                                                                  text:'${cashierPro.salesPendingAmount}',
+                                                                  text: "${cashierPro.salesPendingAmount.toStringAsFixed(2)} AED",
                                                                   style: GoogleFonts.poppins(
                                                                     fontSize: 20,
                                                                     color: black1111,
