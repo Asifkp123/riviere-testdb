@@ -108,7 +108,6 @@ class AddStaffPage extends StatelessWidget {
                               ],
                             ),
                           ),
-
                           const SizedBox(height: 15),
                           InkWell(
                             onTap: () async {
@@ -116,8 +115,7 @@ class AddStaffPage extends StatelessWidget {
                             },
                             child: Container(
                               width: 130,
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 8, horizontal: 10),
+                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
                               decoration: BoxDecoration(
                                 border: Border.all(color: greyDADA, width: .5),
                                 borderRadius: BorderRadius.circular(8),
@@ -133,6 +131,7 @@ class AddStaffPage extends StatelessWidget {
                               ),
                             ),
                           ),
+
                           const SizedBox(height: 16),
                           Row(
                             children: [
@@ -794,6 +793,124 @@ class AddStaffPage extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 16),
+                              // Expanded(
+                              //   child: ElevatedButton(
+                              //     autofocus: true,
+                              //     onPressed: staffValue.isStaffLoading
+                              //         ? null
+                              //         : () async {
+                              //       final isRouteRequired = [
+                              //         "driver",
+                              //         "salesman",
+                              //         "sales executive"
+                              //       ].contains(staffValue.selectedJobRole.toLowerCase());
+                              //       final isRegionNotRequired = [
+                              //         "admin",
+                              //         "customer care",
+                              //         "customer care manager",
+                              //         "finance manager",
+                              //         "general manager",
+                              //         "admin",
+                              //       ].contains(staffValue.selectedJobRole.toLowerCase());
+                              //
+                              //
+                              //       final isAnyFieldEmpty =
+                              //           staffValue.staffEmployeeIdController.text.isEmpty ||
+                              //               staffValue.staffEmiratesIdController.text.isEmpty ||
+                              //               staffValue.selectedJobRole == "Select JobRole" ||
+                              //               (isRouteRequired && staffValue.selectedRoutes.isEmpty) ||
+                              //               staffValue.staffNameController.text.isEmpty ||
+                              //               staffValue.staffPhoneNumberController.text.isEmpty ||
+                              //               staffValue.staffWhatsappController.text.isEmpty ||
+                              //               ( !isRegionNotRequired&& staffValue.selectedRegion.isEmpty) ||
+                              //               staffValue.selectedEmployeeType.isEmpty;
+                              //
+                              //       if (isAnyFieldEmpty) {
+                              //         ScaffoldMessenger.of(context).showSnackBar(
+                              //           const SnackBar(
+                              //             content: Text('Please fill all fields!'),
+                              //             backgroundColor: Colors.red,
+                              //           ),
+                              //         );
+                              //         return;
+                              //       }
+                              //
+                              //       try {
+                              //         // Show loading state
+                              //         staffValue.isStaffLoading = true;
+                              //         staffValue.notifyListeners();
+                              //
+                              //         // Check EMP_ID and PHONE_NUMBER existence in parallel
+                              //         final results = await Future.wait([
+                              //           staffValue.checkEmpIdExists(
+                              //               staffValue.staffEmployeeIdController.text),
+                              //           staffValue.checkPhoneExists(
+                              //               staffValue.staffPhoneNumberController.text),
+                              //         ]);
+                              //
+                              //         final empIdCheck = results[0];
+                              //         final phoneCheck = results[1];
+                              //
+                              //         if (empIdCheck != null) {
+                              //           ScaffoldMessenger.of(context).showSnackBar(
+                              //             SnackBar(
+                              //               content: Text(empIdCheck),
+                              //               backgroundColor: Colors.red,
+                              //             ),
+                              //           );
+                              //           return;
+                              //         }
+                              //
+                              //         if (phoneCheck != null) {
+                              //           ScaffoldMessenger.of(context).showSnackBar(
+                              //             SnackBar(
+                              //               content: Text(phoneCheck),
+                              //               backgroundColor: Colors.red,
+                              //             ),
+                              //           );
+                              //           return;
+                              //         }
+                              //         await staffValue.addStaffDetails(context, "Admin");
+                              //         staffValue.clearStaffField();
+                              //       } catch (e) {
+                              //         ScaffoldMessenger.of(context).showSnackBar(
+                              //           SnackBar(
+                              //             content: Text('Error: $e'),
+                              //             backgroundColor: Colors.red,
+                              //           ),
+                              //         );
+                              //       } finally {
+                              //         staffValue.isStaffLoading = false;
+                              //         staffValue.notifyListeners();
+                              //       }
+                              //     },
+                              //     style: ElevatedButton.styleFrom(
+                              //       elevation: 0,
+                              //       backgroundColor: blue3F9D,
+                              //       fixedSize: const Size(177, 41),
+                              //       side: const BorderSide(color: Colors.transparent),
+                              //     ),
+                              //     child: staffValue.isStaffLoading
+                              //         ? const SizedBox(
+                              //       width: 20,
+                              //       height: 20,
+                              //       child: CircularProgressIndicator(
+                              //         color: Colors.white,
+                              //         strokeWidth: 2.5,
+                              //       ),
+                              //     )
+                              //         : Text(
+                              //       "Add",
+                              //       style: GoogleFonts.poppins(
+                              //         textStyle: TextStyle(
+                              //           color: whiteFFFF,
+                              //           fontWeight: wt600,
+                              //           fontSize: 14,
+                              //         ),
+                              //       ),
+                              //     ),
+                              //   ),
+                              // ),
                               Expanded(
                                 child: ElevatedButton(
                                   autofocus: true,
@@ -805,6 +922,7 @@ class AddStaffPage extends StatelessWidget {
                                       "salesman",
                                       "sales executive"
                                     ].contains(staffValue.selectedJobRole.toLowerCase());
+
                                     final isRegionNotRequired = [
                                       "admin",
                                       "customer care",
@@ -814,7 +932,7 @@ class AddStaffPage extends StatelessWidget {
                                       "admin",
                                     ].contains(staffValue.selectedJobRole.toLowerCase());
 
-
+                                    // ✅ Removed photo mandatory check
                                     final isAnyFieldEmpty =
                                         staffValue.staffEmployeeIdController.text.isEmpty ||
                                             staffValue.staffEmiratesIdController.text.isEmpty ||
@@ -823,7 +941,8 @@ class AddStaffPage extends StatelessWidget {
                                             staffValue.staffNameController.text.isEmpty ||
                                             staffValue.staffPhoneNumberController.text.isEmpty ||
                                             staffValue.staffWhatsappController.text.isEmpty ||
-                                            ( !isRegionNotRequired&& staffValue.selectedRegion.isEmpty) ||
+                                            (!isRegionNotRequired &&
+                                                staffValue.selectedRegion.isEmpty) ||
                                             staffValue.selectedEmployeeType.isEmpty;
 
                                     if (isAnyFieldEmpty) {
@@ -837,11 +956,10 @@ class AddStaffPage extends StatelessWidget {
                                     }
 
                                     try {
-                                      // Show loading state
                                       staffValue.isStaffLoading = true;
                                       staffValue.notifyListeners();
 
-                                      // Check EMP_ID and PHONE_NUMBER existence in parallel
+                                      // Parallel check for EMP_ID and PHONE_NUMBER
                                       final results = await Future.wait([
                                         staffValue.checkEmpIdExists(
                                             staffValue.staffEmployeeIdController.text),
@@ -871,8 +989,14 @@ class AddStaffPage extends StatelessWidget {
                                         );
                                         return;
                                       }
+
+                                      // ✅ Allow adding even if image is not selected
                                       await staffValue.addStaffDetails(context, "Admin");
+
+                                      // ✅ Clear all fields (photo optional)
                                       staffValue.clearStaffField();
+                                      staffValue.selectedStaffImage = null;
+                                      staffValue.notifyListeners();
                                     } catch (e) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(
