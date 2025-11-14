@@ -175,28 +175,28 @@ class FiltersContainer extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    Expanded(
-                      child: CustomDropdownButton(
-                        width:80,
-                        key: ValueKey(adminCtrl
-                            .selectedRegionNameForDSR),
-                        onChanged: (v) => adminCtrl
-                            .setSelectedRouteForCustomerReport(
-                            v ?? 'Route'),
-                        hintText: "Route",
-                        options: adminCtrl.getRoutesByRegion(
-                            context,
-                            adminCtrl
-                                .selectedRegionNameForDSR),
-                        onSelected: (String? selection) {
-                          if (selection != null) {
-                            adminCtrl
-                                .setSelectedRouteForCustomerReport(
-                                selection);
-                          }
-                        },
-                      ),
+                    CustomDropdownButton(
+                      width: 90,
+                      height: 44,
+                      key: ValueKey(adminCtrl
+                          .selectedRegionNameForDSR),
+                      onChanged: (v) => adminCtrl
+                          .setSelectedRouteForCustomerReport(
+                          v ?? 'Route'),
+                      hintText: "Route",
+                      options: adminCtrl.getRoutesByRegion(
+                          context,
+                          adminCtrl
+                              .selectedRegionNameForDSR),
+                      onSelected: (String? selection) {
+                        if (selection != null) {
+                          adminCtrl
+                              .setSelectedRouteForCustomerReport(
+                              selection);
+                        }
+                      },
                     ),
+                    sizedBoxWT5,
                     Expanded(
                       child: DateRangePickerRow(
                         width: width,
@@ -393,16 +393,17 @@ class OrderCard extends StatelessWidget {
                 ],
               ),
               sizedBoxHT10,
-              Consumer<SalesmenHomescreenProvider>(
-                                              builder: (context, ref, child) {
-                                                var customerName;
-                                                return ref.isUpdateDeliveryTime == true &&
-                                                    customerName == 'Customer Name 1'
-                                                    ? EditDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '',)
-                                                    : UpdateDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '');
-                                              },
-                                            ),
+              // Consumer<SalesmenHomescreenProvider>(
+              //                                 builder: (context, ref, child) {
+              //                                   var customerName;
+              //                                   return ref.isUpdateDeliveryTime == true &&
+              //                                       customerName == 'Customer Name 1'
+              //                                       ? EditDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '',)
+              //                                       : UpdateDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '');
+              //                                 },
+              //                               ),
 
+              sizedBoxHT27,
               sizedBoxHT12,
 
               // Date & Ordered‑by

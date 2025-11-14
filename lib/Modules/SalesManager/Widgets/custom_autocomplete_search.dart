@@ -198,6 +198,213 @@ class CustomAutocomplete extends StatelessWidget {
   }
 }
 
+class CustomAutocompleteForRoute extends StatelessWidget {
+  final String title;
+  final String hintText;
+  final double? hintTextSize;
+  final Color? hintTextColor;
+  final FontWeight? hintTextWeight;
+  final List<String> options;
+  final void Function(String) onSelected;
+  final void Function(String)? onChanged;
+  final TextStyle? titleStyle;
+  final TextStyle? optionStyle;
+  final double borderRadius;
+  final double? width;
+  final double? height;
+  final Color? borderColor;
+  final bool showTitle;
+  final bool showShadow;
+  final Color? backgroundColor;
+  final TextEditingController? controller;
+
+  const CustomAutocompleteForRoute({
+    super.key,
+    required this.title,
+    required this.hintText,
+    required this.options,
+    required this.onSelected,
+    this.titleStyle,
+    this.optionStyle,
+    this.borderRadius = 8.0,
+    this.height,
+    this.borderColor,
+    this.showTitle = true,
+    this.width,
+    this.showShadow = false,
+    this.backgroundColor,
+    this.hintTextSize,
+    this.hintTextColor,
+    this.hintTextWeight,
+    this.controller,
+    this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    var screenWidth = MediaQuery.of(context).size.width;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (showTitle) const SizedBox(height: 10),
+        if (showTitle)
+          Align(
+            alignment: const Alignment(-0.88, 0),
+            child: Text(
+              title,
+              style: titleStyle ??
+                  GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: Colors.grey[600],
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+            ),
+          ),
+        if (showTitle) const SizedBox(height: 1),
+
+        /// Input Container
+        Container(
+          height: height,
+          width: screenWidth,
+          decoration: BoxDecoration(
+            color: backgroundColor ?? Colors.white,
+            borderRadius: BorderRadius.circular(borderRadius),
+            border: Border.all(color: borderColor ?? Colors.grey[300]!),
+            boxShadow: showShadow
+                ? [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                offset: const Offset(0, 4),
+                blurRadius: 8,
+                spreadRadius: -1,
+              ),
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                offset: const Offset(0, 4),
+                blurRadius: 10,
+                spreadRadius: -1,
+              ),
+            ]
+                : [],
+          ),
+
+          /// Autocomplete widget
+          child: Autocomplete<String>(
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              return options
+                  .where((String option) => option
+                  .toLowerCase()
+                  .contains(textEditingValue.text.toLowerCase()))
+                  .toList();
+            },
+            displayStringForOption: (String option) => option,
+
+            /// FIELD VIEW BUILDER
+            fieldViewBuilder: (
+                BuildContext context,
+                TextEditingController internalController,
+                FocusNode fieldFocusNode,
+                VoidCallback onFieldSubmitted,
+                ) {
+              /// --- FIX: SYNC EXTERNAL & INTERNAL CONTROLLERS ---
+              if (controller != null) {
+                // Set initial text when building
+                internalController.text = controller!.text;
+
+                // Sync internal → external controller
+                internalController.addListener(() {
+                  if (controller!.text != internalController.text) {
+                    controller!.text = internalController.text;
+                    controller!.selection = internalController.selection;
+                  }
+                });
+              }
+
+              return TextField(
+                controller: internalController, // Use internal controller!
+                focusNode: fieldFocusNode,
+                onChanged: onChanged,
+                decoration: InputDecoration(
+                  contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  border: UnderlineInputBorder(borderSide: BorderSide.none),
+                  hintText: hintText,
+                  hintStyle: TextStyle(
+                    color: hintTextColor ?? const Color(0xFF545454),
+                    fontSize: hintTextSize ?? 14,
+                    fontWeight: hintTextWeight ?? FontWeight.w400,
+                  ),
+                  suffixIcon: const Icon(
+                    Icons.keyboard_arrow_down,
+                    color: Color(0xFF545454),
+                  ),
+                ),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                  color: Color(0xFF545454),
+                ),
+              );
+            },
+
+            /// ON SELECTED
+            onSelected: onSelected,
+
+            /// OPTIONS DROPDOWN VIEW
+            optionsViewBuilder: (
+                BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options,
+                ) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  child: Container(
+                    width: MediaQuery.of(context).size.width - 30,
+                    height: 200,
+                    color: Colors.white,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(10.0),
+                      itemCount: options.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final String option = options.elementAt(index);
+                        return GestureDetector(
+                          onTap: () => onSelected(option),
+                          child: Container(
+                            color: Colors.white,
+                            height: 50,
+                            width: MediaQuery.of(context).size.width - 30,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  option,
+                                  style: optionStyle ??
+                                      const TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        color: Color(0xFF545454),
+                                      ),
+                                ),
+                                const SizedBox(height: 10),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 
 class CustomDropdown extends StatelessWidget {
