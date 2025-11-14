@@ -3485,6 +3485,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                   children: [
                     Consumer2<SalesManProvider, ServiceAgreementProviderForSE>(
                       builder: (ctx, salesmanPro, agreementPro, _) {
+                        final bool showDeliveryNote = !(customerData.creditCustomerStatus == "PENDING" ||
+                            (customerData.creditCustomerStatus?.isEmpty ?? true));
                         // agreementPro.isGeneratePdf= false;
                         if (agreementPro.isGeneratePdf) {
                           return const Expanded(
@@ -3529,12 +3531,14 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                 );
 
                               } else {
+                                print("aesfdeasfd");
                                 InvoicePdfExport.generateAndSharePdf(
                                   context: context,
                                   customerData: customerData,
                                   billId: "${customerData.route}_$billId",
                                   salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
                                   totalAmount: totalAmount,
+                                  showDeliveryNote: showDeliveryNote,
                                 );
                               }
                             }),

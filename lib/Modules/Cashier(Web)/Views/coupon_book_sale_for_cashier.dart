@@ -499,7 +499,7 @@ class CouponSaleForCashier extends StatelessWidget {
     // Add 5 Gallon Bottle if exists
     if (row.fiveGallonBottle.totalCount > 0) {
       productList.add({
-        'productName': '5 Gallon Bottle',
+        'productName': 'Water',
         'price': row.fiveGallonBottle.totalPrice / row.fiveGallonBottle.totalCount,
         'qty': row.fiveGallonBottle.totalCount,
       });
