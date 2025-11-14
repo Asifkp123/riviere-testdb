@@ -31,6 +31,7 @@ class Text_Widget extends StatelessWidget {
       maxLines: (maxLine == null || maxLine == 0) ? null : maxLine,
       text,style: GoogleFonts.poppins(
         textStyle: TextStyle(
+            decoration: TextDecoration.none,
             fontFamily: 'Poppins',
             color: color??black0000,
           fontWeight:fontweight??wt400,

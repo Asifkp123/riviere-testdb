@@ -2729,8 +2729,8 @@ DateTime selectedDateForCashier=DateTime.now();
           .where('CREDIT_CUSTOMER', isEqualTo: "YES")
           .where('REGION_ID', isEqualTo: savedRegionId)
           .where('HEAD_CASHIER_APPROVAL', isEqualTo: 'PENDING')
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
-          .where('ADDED_BY_DATE', isLessThan: end)
+          // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
+          // .where('ADDED_BY_DATE', isLessThan: end)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
@@ -3550,6 +3550,22 @@ DateTime selectedDateForCashier=DateTime.now();
 
         // Build product list
         List<Map<String, dynamic>> productsList = [];
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+          if (fiveGallon > 0) {
+            productsList.add({
+              'productName': 'Water',
+              'category': 'Water',
+              'price': data['CUSTOMER_PRICE'] ?? 6.5,
+              'qty': fiveGallon.toDouble(),
+              'agreementType': '',
+              'plan': '',
+              'productId': '',
+              'returnProductId': '',
+              'imageUrl': '',
+            });
+          }
+        }
         if (data["OTHER_PRODUCTS"] != null && data["OTHER_PRODUCTS"] is List) {
           for (var product in data["OTHER_PRODUCTS"]) {
             if (product is Map<String, dynamic>) {
@@ -3709,6 +3725,22 @@ DateTime selectedDateForCashier=DateTime.now();
 
         /// ✅ Extract product details
         List<Map<String, dynamic>> productsList = [];
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+          if (fiveGallon > 0) {
+            productsList.add({
+              'productName': 'Water',
+              'category': 'Water',
+              'price': data['CUSTOMER_PRICE'] ?? 6.5,
+              'qty': fiveGallon.toDouble(),
+              'agreementType': '',
+              'plan': '',
+              'productId': '',
+              'returnProductId': '',
+              'imageUrl': '',
+            });
+          }
+        }
         if (data["PRODUCTS"] != null) {
           var productsData = data["PRODUCTS"];
 

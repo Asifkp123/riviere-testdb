@@ -1034,7 +1034,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                     customerData.callType =="Equipment Issue" || customerData.callType =="Support Agent" ||
                     customerData.callType =="Other"?
                 Consumer<SalesManagerHomeScreenProvider>(
-                    builder: (context, value, _) {
+                    builder: (context5, value, _) {
                       return Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 15.0,vertical: 10),
                         child: SecondaryButton_Widget(
@@ -1100,7 +1100,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                                 return;
                                               }
                                               Navigator.of(dialogContext).pop();
-                                              await value.addCompletedRemark(customerData.id, remarkController.text);
+                                              await value.addCompletedRemark(customerData.id, remarkController.text,context);
                                               Navigator.pop(context, customerData);
                                             },
                                           ),
@@ -1119,7 +1119,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                       );
                     }
                 ): Consumer<SalesManagerHomeScreenProvider>(
-                  builder: (context, value, _) {
+                  builder: (context222, value, _) {
                     return Container(
                       margin: const EdgeInsets.all(16),
                       child: Row(
@@ -1188,7 +1188,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                                     return;
                                                   }
                                                   Navigator.of(dialogContext).pop();
-                                                  await value.addRejectRemark(customerData.id, remarkController.text);
+                                                  await value.addRejectRemark(customerData.id, remarkController.text,context);
                                                   Navigator.pop(context, customerData);
                                                 },
                                               ),

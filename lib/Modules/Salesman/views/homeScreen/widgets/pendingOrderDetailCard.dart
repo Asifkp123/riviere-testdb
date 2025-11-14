@@ -47,6 +47,7 @@ class PendingOrderDetailCard extends StatelessWidget {
       builder: (context12,salesmanPro,salesmanHomePro,child) {
         return InkWell(
           onTap: () => runOnce(()async {
+            print("clikedddddddddddddddddddddd");
 
             if (salesmanPro.customerDetailsLoading) {
               showCustomSnackBar(context);
@@ -59,6 +60,7 @@ class PendingOrderDetailCard extends StatelessWidget {
               switch (salesmanHomePro.selectedStatusCategory) {
                 case "Pending":
                   salesmanPro.toggleDismiss();
+                  salesmanPro.clearProducts();
                   salesmanPro.clearSaleDetailsControllers();
                   salesmanPro.clearExtraAgreementControllers();
                   salesmanPro.clearReturnControllers();
@@ -74,6 +76,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                       salesExecutivePro.clearCouponQRVariables();
                       salesmanPro.showOtherProducts(customerDetailsModel);
                       salesmanPro.fetchPetBottlesAndTissue();
+                      salesmanPro.clearProducts();
                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                       salesmanPro.notifySalesShowCount(customerDetailsModel);
                       if(from!='salesman'&&from!='driver')  {

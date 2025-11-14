@@ -7594,7 +7594,11 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  bool isRejected = false;
   Future rejectTransfer(StockTransferClass item) async {
+    isRejected = true;
+    notifyListeners();
     print('${item.routeId} is RouteID , ${item.id} ID ');
     String rejectedBy = currentStaffDetails?.staffId?.isNotEmpty == true
         ? currentStaffDetails!.staffId
@@ -7624,14 +7628,14 @@ class DriverProvider with ChangeNotifier {
 
     item.transferStatus = "Rejected";
 
-    // Remove from active lists
     loadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
     unloadedOnlyList.removeWhere((e) => e.transferId == item.transferId);
     loadedAndUnloadedList.removeWhere((e) => e.transferId == item.transferId);
 
-    // Refresh lists
+
     await getStockTransferPending();
-    await getStockTransferRejected(); // 👈 Create this if you track rejected ones
+    await getStockTransferRejected();
+    isRejected = false;
     notifyListeners();
 
   }

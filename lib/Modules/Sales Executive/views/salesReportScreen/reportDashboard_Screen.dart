@@ -24,6 +24,7 @@ import '../../../Salesman/views/salesReportScreen.dart/corporateCustomersScreen.
 import '../../../Salesman/views/salesReportScreen.dart/coupon_book_sale_screen.dart';
 import '../../../Salesman/views/salesReportScreen.dart/creditCustomerDetailed_screen.dart';
 import '../../../Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
+import '../../../Sales Executive/models/salesReportModelForSe.dart';
 import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../coupon_book_for_executive.dart';
 
@@ -431,11 +432,80 @@ class ReportDashboard_Screen extends StatelessWidget {
                 textColor: orange770A),
           );
         }),
-        Consumer<SaleReportScreenProvider>(
-          builder: (context22, reportPro, child) {
+        Consumer2<SaleReportScreenProvider, SalesExecutiveHomeScreenProvider>(
+          builder: (context22, reportPro, homePro, child) {
+            // Fetch coupon book sale data if list is empty
+            if (reportPro.couponBookSaleReportList.isEmpty) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                // Get date from SalesExecutiveHomeScreenProvider or use today
+                DateTime day;
+                if (homePro.datePickerDashBoardController.text.isNotEmpty) {
+                  try {
+                    day = DateFormat('dd-MM-yyyy').parse(homePro.datePickerDashBoardController.text);
+                  } catch (e) {
+                    day = DateTime.now();
+                  }
+                } else {
+                  day = DateTime.now();
+                }
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                reportPro.setCouponBookSaleDefault(day);
+                reportPro.fetchCouponBookSalesData(userId, firstDate, endDate);
+              });
+            }
+            
+            // Calculate VAT-inclusive total from coupon reports
+            double totalAmountWithVat = 0.0;
+            if (reportPro.couponBookSaleReportList.isNotEmpty) {
+              for (final report in reportPro.couponBookSaleReportList) {
+                // Use couponAmountBook directly if available, otherwise calculate from couponData
+                double itemAmount = report.couponAmountBook;
+                
+                if (itemAmount == 0 && report.couponData.isNotEmpty) {
+                  // Fallback: calculate from couponData
+                  final couponMap = Map<String, dynamic>.from(report.couponData);
+                  double couponSubtotal = 0;
+                  for (final entry in couponMap.entries) {
+                    final couponData = Map<String, dynamic>.from(entry.value);
+                    final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
+                    final price = (couponData['PRICE'] ?? 0).toDouble();
+                    couponSubtotal += quantity * price;
+                  }
+                  itemAmount = couponSubtotal;
+                }
+                
+                final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
+                final bool isExcluding = taxCategory == 'EXCLUDING';
+                final double vatAmount = report.vatAmount;
+                print(isExcluding);
+                print("isExcludin");
+                if (isExcluding && itemAmount > 0 && vatAmount > 0) {
+                  totalAmountWithVat += itemAmount + vatAmount;
+                } else {
+                  totalAmountWithVat += itemAmount;
+                }
+              }
+            }
+            
+            // Use VAT-inclusive total if list has data (includes VAT calculation), otherwise use the aggregate
+            final double displayAmount = reportPro.couponBookSaleReportList.isNotEmpty
+                ? totalAmountWithVat
+                : reportPro.totalCouponBookSaleDetails.toDouble();
+            
             return InkWell(
               onTap: () {
-                DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                // Get date from SalesExecutiveHomeScreenProvider or use today
+                DateTime day;
+                if (homePro.datePickerDashBoardController.text.isNotEmpty) {
+                  try {
+                    day = DateFormat('dd-MM-yyyy').parse(homePro.datePickerDashBoardController.text);
+                  } catch (e) {
+                    day = DateTime.now();
+                  }
+                } else {
+                  day = DateTime.now();
+                }
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                 reportPro.setCouponBookSaleDefault(day);
@@ -445,7 +515,7 @@ class ReportDashboard_Screen extends StatelessWidget {
               child: Container_Widget(
                   backgroundColor: Colors.blue[100]!,
                   title: 'Coupon Book Sale',
-                  paymentData: "${reportPro.amountFormat(reportPro.totalCouponBookSaleDetails.toDouble())}AED",
+                  paymentData: "${reportPro.amountFormat(displayAmount)}AED",
                   countData: reportPro.totalCouponBookSaleCountDetails.toString(),
                   textColor: Colors.blue[900]!
               ),
