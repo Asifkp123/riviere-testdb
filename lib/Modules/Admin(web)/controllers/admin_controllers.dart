@@ -3992,6 +3992,7 @@ class AdminProvider with ChangeNotifier {
 
     // update selected filters
     selectedRegionId = regionId ?? 'All';
+    _selectedRegionName = regionId ?? 'All';
     selectedStaffRole = staffRole ?? 'All';
     selectedStatuss = status ?? 'Active';
 
