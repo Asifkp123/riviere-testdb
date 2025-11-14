@@ -594,8 +594,10 @@ class InvoicePdfNewExport {
                     style: pw.TextStyle(font: font, fontSize: 11)),
                 pw.Text("${customerData.location}, ${customerData.mainRoad}",
                     style: pw.TextStyle(font: font, fontSize: 11)),
-                pw.Text("TRN : ${customerData.trnNumber}",
-                    style: pw.TextStyle(font: font, fontSize: 11)),
+                if(customerData.trnNumber.isNotEmpty)
+                  pw.Text("TRN : ${customerData.trnNumber}",
+                      style: pw.TextStyle(font: font, fontSize: 11)),
+
               ],
             ),
           ),
@@ -1622,7 +1624,9 @@ class InvoicePdfExport {
                                 color: PdfColors.black,
                               ),
                             ),
-                            pw.Text(
+                            if(customerData.trnNumber.isNotEmpty)
+
+                              pw.Text(
                               "TRN : ${customerData.trnNumber}",
                               style: const pw.TextStyle(
                                 fontSize: 9,
@@ -2452,6 +2456,17 @@ class AgreementPdfExport {
                               fontWeight: pw.FontWeight.normal,
                             ),
                           ),
+                          if(customerData.trnNumber.isNotEmpty)
+
+                            pw.Text(
+                            "TRN    : ${customerData.trnNumber}",
+                            style: pw.TextStyle(
+                              fontSize: 8,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.normal,
+                            ),
+                          ),
+
                         ],
                       ),
                     ],
@@ -3507,7 +3522,9 @@ class CombinedPdfExport {
                                       fontSize: 9,
                                       color: PdfColors.black),
                                 ),
-                                pw.Text(
+                                if(customerData.trnNumber.isNotEmpty)
+
+                                  pw.Text(
                                   "TRN : ${customerData.trnNumber}",
                                   style: pw.TextStyle(
                                       font: font,
@@ -3839,6 +3856,16 @@ class CombinedPdfExport {
                               fontWeight: pw.FontWeight.normal,
                             ),
                           ),
+                          if(customerData.trnNumber.isNotEmpty)
+
+                            pw.Text(
+                              "TRN    : ${customerData.trnNumber}",
+                              style: pw.TextStyle(
+                                fontSize: 8,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.normal,
+                              ),
+                            ),
                         ],
                       ),
                     ],
@@ -5048,6 +5075,17 @@ class CombinedPdfExport {
                               fontWeight: pw.FontWeight.normal,
                             ),
                           ),
+
+                          if(customerData.trnNumber.isNotEmpty)
+
+                            pw.Text(
+                              "TRN    : ${customerData.trnNumber}",
+                              style: pw.TextStyle(
+                                fontSize: 8,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.normal,
+                              ),
+                            ),
                         ],
                       ),
                     ],
@@ -5368,6 +5406,16 @@ class CombinedPdfExport {
                                 fontWeight: pw.FontWeight.normal,
                               ),
                             ),
+                            if(customerData.trnNumber.isNotEmpty)
+
+                              pw.Text(
+                                "TRN    : ${customerData.trnNumber}",
+                                style: pw.TextStyle(
+                                  fontSize: 8,
+                                  color: PdfColors.black,
+                                  fontWeight: pw.FontWeight.normal,
+                                ),
+                              ),
                           ],
                         ),
                       ],
@@ -5957,6 +6005,16 @@ class ServiceAgreementsPdfExportInDb {
                                 fontWeight: pw.FontWeight.normal,
                               ),
                             ),
+                            if(customerData.trn.isNotEmpty)
+
+                              pw.Text(
+                                "TRN    : ${customerData.trn}",
+                                style: pw.TextStyle(
+                                  fontSize: 8,
+                                  color: PdfColors.black,
+                                  fontWeight: pw.FontWeight.normal,
+                                ),
+                              ),
                           ],
                         ),
                       ],
@@ -6487,6 +6545,16 @@ class ServiceAgreementsPdfExportInDb {
                                   fontWeight: pw.FontWeight.normal,
                                 ),
                               ),
+                              if(customerData.trn.isNotEmpty)
+
+                                pw.Text(
+                                  "TRN    : ${customerData.trn}",
+                                  style: pw.TextStyle(
+                                    fontSize: 8,
+                                    color: PdfColors.black,
+                                    fontWeight: pw.FontWeight.normal,
+                                  ),
+                                ),
                             ],
                           ),
                         ),
@@ -6860,6 +6928,16 @@ class ServiceAgreementsPdfExportInDb {
                                 fontWeight: pw.FontWeight.normal,
                               ),
                             ),
+                            if(customerData.trn.isNotEmpty)
+
+                              pw.Text(
+                                "TRN    : ${customerData.trn}",
+                                style: pw.TextStyle(
+                                  fontSize: 8,
+                                  color: PdfColors.black,
+                                  fontWeight: pw.FontWeight.normal,
+                                ),
+                              ),
                           ],
                         ),
                       ],
@@ -7236,6 +7314,16 @@ class ServiceAgreementsPdfExportInDb {
                                   fontWeight: pw.FontWeight.normal,
                                 ),
                               ),
+                              if(customerData.trn.isNotEmpty)
+
+                                pw.Text(
+                                  "TRN    : ${customerData.trn}",
+                                  style: pw.TextStyle(
+                                    fontSize: 8,
+                                    color: PdfColors.black,
+                                    fontWeight: pw.FontWeight.normal,
+                                  ),
+                                ),
                             ],
                           ),
                         ],
@@ -7594,6 +7682,16 @@ class ServiceAgreementsPdfExportInDb {
                                 fontWeight: pw.FontWeight.normal,
                               ),
                             ),
+                            if(customerData.trn.isNotEmpty)
+
+                              pw.Text(
+                                "TRN    : ${customerData.trn}",
+                                style: pw.TextStyle(
+                                  fontSize: 8,
+                                  color: PdfColors.black,
+                                  fontWeight: pw.FontWeight.normal,
+                                ),
+                              ),
                           ],
                         ),
                       ],
@@ -8610,6 +8708,16 @@ class ServiceAgreementsPdfExportInDb {
                                   color: PdfColors.black,
                                 ),
                               ),
+                              if(customerData.trnNumber.isNotEmpty)
+
+                                pw.Text(
+                                  "TRN    : ${customerData.trnNumber}",
+                                  style: pw.TextStyle(
+                                    fontSize: 8,
+                                    color: PdfColors.black,
+                                    fontWeight: pw.FontWeight.normal,
+                                  ),
+                                ),
                             ],
                           ),
                         ),
@@ -8824,13 +8932,13 @@ class ServiceAgreementsPdfExportInDb {
               style: pw.TextStyle(
                   font: fontBold, fontSize: 14, fontWeight: pw.FontWeight.bold),
             ),
-            if (!showDeliveryNote) ...[
+            // if (!showDeliveryNote) ...[
               pw.SizedBox(height: 3),
               pw.Text(
                 'TRN: 100264623800003',
                 style: pw.TextStyle(fontSize: 10),
               ),
-            ],
+            // ],
           ],
         ),
         pw.Column(
@@ -8888,12 +8996,14 @@ class ServiceAgreementsPdfExportInDb {
                     style: pw.TextStyle(font: font, fontSize: 8)),
                 pw.Text('Tel: ${customerData.customerPhone}',
                     style: pw.TextStyle(font: font, fontSize: 8)),
-                if (!showDeliveryNote && customerData.trnNumber.isNotEmpty)
+                if ( customerData.trnNumber.isNotEmpty)
                   pw.Text('TRN: ${customerData.trnNumber}',
                       style: pw.TextStyle(font: font, fontSize: 8)),
                 if (customerData.email.isNotEmpty)
                   pw.Text(customerData.email,
                       style: pw.TextStyle(font: font, fontSize: 8)),
+
+
               ],
             ),
           ),
@@ -9616,6 +9726,16 @@ class InvoicePdfExportSR {
                               fontWeight: pw.FontWeight.normal,
                             ),
                           ),
+                          if(customerData.trn.isNotEmpty)
+
+                            pw.Text(
+                              "TRN    : ${customerData.trn}",
+                              style: pw.TextStyle(
+                                fontSize: 8,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.normal,
+                              ),
+                            ),
                         ],
                       ),
                     ],
@@ -10047,6 +10167,16 @@ class AgreementPdfExportSR {
                               fontWeight: pw.FontWeight.normal,
                             ),
                           ),
+                          if(customerData.trn.isNotEmpty)
+
+                            pw.Text(
+                              "TRN    : ${customerData.trn}",
+                              style: pw.TextStyle(
+                                fontSize: 8,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.normal,
+                              ),
+                            ),
                         ],
                       ),
                     ],

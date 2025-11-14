@@ -338,6 +338,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         serviceProductImage: serviceProductImage!.bytes,
          postponedReason:customerData['POSTPONED_REASON'] ?? "",
         statusDate:  Timestamp.now(),
+        trn: customerData['TRN_NUMBER'] ?? '',
       );
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: Colors.green,

@@ -492,6 +492,8 @@ int showCustomerIndex = 0;
               addedByName: map['ADDED_BY_NAME']??'',
               addedBy:map['ADDED_ADMIN_TYPE']??'',
                 regionId: map["REGION_ID"] ?? '',
+            trn: map['TRN_NUMBER'] ?? '',
+
           ));
         }
         filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;

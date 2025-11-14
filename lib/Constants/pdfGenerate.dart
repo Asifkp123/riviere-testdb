@@ -178,7 +178,7 @@ class InvoicePDFGenerator {
                               address,
                               style: pw.TextStyle(fontSize: 9, font: font, color: PdfColors.black),
                             ),
-                            if (!shouldShowDeliveryNote && model.trnNumber.isNotEmpty)
+                            // if (!shouldShowDeliveryNote && model.trnNumber.isNotEmpty)
                               pw.Text(
                                 'TRN: ${model.trnNumber}',
                                 style: pw.TextStyle(fontSize: 9, font: font, color: PdfColors.black),
@@ -1069,6 +1069,7 @@ class InvoicePDFGenerator {
     required String route,
     required String billid,
     required String region,
+    required String trnNumber,
     required String? poNumber,
     String taxCategory = "INCLUDING",
     bool showDeliveryNote = false,
@@ -1204,7 +1205,7 @@ class InvoicePDFGenerator {
                             fontSize: 9, font: font, color: PdfColors.black),
                       ),
                       pw.Text(
-                        'TRN: ${route}_$billid',
+                        'TRN: $trnNumber',
                         style: pw.TextStyle(
                             fontSize: 9, font: font, color: PdfColors.black),
                       ),
