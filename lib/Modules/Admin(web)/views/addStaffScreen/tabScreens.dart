@@ -856,93 +856,105 @@ void showVacationDialog(BuildContext context, String staffId,isEditing) {
                 ),
 
                 const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: OutlinedButton.styleFrom(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                        side: const BorderSide(color: Color(0xFF2C3F91)),
-                      ),
-                      child: const Text("Cancel", style: TextStyle(color: Color(0xFF2C3F91))),
-                    ),
-
-                    // 🟦 If editing, show REMOVE button
-                    if (isEditing)
-                      OutlinedButton(
-                        onPressed: () async {
-                          setState(() => isLoading = true);
-                          bool removed = await provider.removeStaffVacation(staffId);
-                          setState(() => isLoading = false);
-
-                          if (removed) {
-                            Navigator.pop(context);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Vacation removed successfully"),
-                                backgroundColor: Colors.green,
-                              ),
-                            );
-                            provider.fetchStaffDetails();
-                          }
-                        },
-                        style: OutlinedButton.styleFrom(
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                          side: const BorderSide(color: Colors.red),
+                Consumer<AdminProvider>(
+                  builder: (context35,provider,child) {
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        OutlinedButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: OutlinedButton.styleFrom(
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                            side: const BorderSide(color: Color(0xFF2C3F91)),
+                          ),
+                          child: const Text("Cancel", style: TextStyle(color: Color(0xFF2C3F91))),
                         ),
-                        child: const Text("Remove", style: TextStyle(color: Colors.red)),
-                      ),
 
-                    ElevatedButton(
-                      onPressed: isLoading
-                          ? null
-                          : () async {
-                        if (fromDate != null && toDate != null) {
-                          setState(() => isLoading = true);
+                        // 🟦 If editing, show REMOVE button
+                        if (isEditing)
+                          OutlinedButton(
+                            onPressed: () async {
+                              setState(() => isLoading = true);
+                              bool removed = await provider.removeStaffVacation(staffId);
+                              setState(() => isLoading = false);
 
-                          provider.setVacationFromDate(fromDate!);
-                          provider.setVacationToDate(toDate!);
-
-                          bool success = await provider.markStaffVacation(
-                            staffId,
-                            context: context,
-                          );
-
-                          setState(() => isLoading = false);
-
-                          if (success) {
-                             provider.fetchStaffDetails();
-                            Navigator.pop(context);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Vacation saved successfully"),
-                                backgroundColor: Colors.green,
-                              ),
-                            );
-                          }
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text("Please select both dates"),
-                              backgroundColor: Colors.red,
+                              if (removed) {
+                                Navigator.pop(context);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Vacation removed successfully"),
+                                    backgroundColor: Colors.green,
+                                  ),
+                                );
+                                provider.fetchStaffDetails(
+                                  regionId: provider.selectedRegionId,
+                                  staffRole: provider.selectedStaffRole,
+                                  status: provider.selectedStatuss,
+                                );
+                              }
+                            },
+                            style: OutlinedButton.styleFrom(
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                              side: const BorderSide(color: Colors.red),
                             ),
-                          );
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2C3F91),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                      ),
-                      child: isLoading
-                          ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                          : const Text("Submit", style: TextStyle(color: Colors.white)),
-                    ),
-                  ],
+                            child: const Text("Remove", style: TextStyle(color: Colors.red)),
+                          ),
+
+                        ElevatedButton(
+                          onPressed: isLoading
+                              ? null
+                              : () async {
+                            if (fromDate != null && toDate != null) {
+                              setState(() => isLoading = true);
+
+                              provider.setVacationFromDate(fromDate!);
+                              provider.setVacationToDate(toDate!);
+
+                              bool success = await provider.markStaffVacation(
+                                staffId,
+                                context: context,
+                              );
+
+                              setState(() => isLoading = false);
+
+                              if (success) {
+                                 provider.fetchStaffDetails(
+                                   regionId: provider.selectedRegionId,
+                                   staffRole: provider.selectedStaffRole,
+                                   status: provider.selectedStatuss,
+                                 );
+                                Navigator.pop(context);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Vacation saved successfully"),
+                                    backgroundColor: Colors.green,
+                                  ),
+                                );
+                              }
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Please select both dates"),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF2C3F91),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                          ),
+                          child: isLoading
+                              ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                              : const Text("Submit", style: TextStyle(color: Colors.white)),
+                        ),
+                      ],
+                    );
+                  }
                 ),
 
 
