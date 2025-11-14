@@ -4095,6 +4095,28 @@ class SalesManProvider extends ChangeNotifier {
           .collection("TRANSACTIONS")
           .doc("${customerData.route}_$key")
           .set(salesMap, SetOptions(merge: true));
+
+      // for (var coupon in couponsDataList.where((item) => item.isSelected)) {
+      //   final couponData = createCouponMap(coupon, customerData.route, key);
+      //
+      //   // Add extra customer fields
+      //   couponData.addAll({
+      //     "CUSTOMER_ID": customerData.customerId,
+      //     "CUSTOMER_PHONE": customerData.customerPhone,
+      //     "CUSTOMER_NAME": customerData.customerName,
+      //     "CUSTOMER_CATEGORY": customerData.classification,
+      //     "ADDED_TIME": DateTime.now(),
+      //   });
+      //
+      //   // Unique document ID for each coupon
+      //   final docId = "${key}_${coupon.couponId}";
+      //
+      //   await db
+      //       .collection("COUPON_PURCHASE_DETAILS")
+      //       .doc(docId)
+      //       .set(couponData, SetOptions(merge: true));
+      // }
+
       print(
           "dsr bottles count ${customerData.dsrBottles}  $extraFiveGallonDepositQty $extraFiveGallonFacilityQty $totalReturnBottles $totalLostBottles");
       print("totalDsrBottles $totalDsrBottles");
