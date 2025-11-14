@@ -1008,6 +1008,450 @@ class _PdfTableRow {
 }
 
 class InvoicePdfExport {
+  // static Future<void> generateAndSharePdf({
+  //   required BuildContext context,
+  //   required CustomerDetailsModel customerData,
+  //   required String billId,
+  //   required SalesManProvider salesmanPro,
+  //   required double totalAmount,
+  //   bool showDeliveryNote = false,
+  // }) async {
+  //   final pdf = pw.Document();
+  //   final logoImage = await _loadLogoImage();
+  //   final fontBold   = await PdfGoogleFonts.interBold();
+  //   final font       = await PdfGoogleFonts.interRegular();
+  //   final fontMedium = await PdfGoogleFonts.interMedium();
+  //
+  //   pdf.addPage(
+  //     pw.Page(
+  //       pageFormat: PdfPageFormat.a4,
+  //       build: (pw.Context context) {
+  //         return pw.AspectRatio(
+  //           aspectRatio: 1 / 1.41,
+  //           child: pw.Container(
+  //             width: double.infinity,
+  //             padding:
+  //                 const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+  //             decoration: pw.BoxDecoration(
+  //               color: PdfColors.white,
+  //               border: pw.Border.all(color: PdfColors.grey100, width: 2),
+  //               boxShadow: [
+  //                 pw.BoxShadow(
+  //                   color: PdfColors.grey200,
+  //                   offset: PdfPoint(0, 0),
+  //                   blurRadius: 6,
+  //                   spreadRadius: 0,
+  //                 ),
+  //               ],
+  //             ),
+  //             child: pw.Column(
+  //               children: [
+  //                 pw.Row(
+  //                   crossAxisAlignment: pw.CrossAxisAlignment.start,
+  //                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+  //                   children: [
+  //                     pw.Column(
+  //                       crossAxisAlignment: pw.CrossAxisAlignment.start,
+  //                       children: [
+  //                         pw.Text(
+  //                           showDeliveryNote ? 'Delivery Note' : "Tax Invoice",
+  //                           style: pw.TextStyle(
+  //                             fontSize: 11,
+  //                             color: PdfColors.black,
+  //                             fontWeight: pw.FontWeight.bold,
+  //                           ),
+  //                         ),
+  //                       ],
+  //                     ),
+  //                     pw.Column(
+  //                       crossAxisAlignment: pw.CrossAxisAlignment.end,
+  //                       children: [
+  //                         logoImage != null
+  //                             ? pw.Image(logoImage, width: 80)
+  //                             : pw.Container(),
+  //                         pw.SizedBox(height: 2),
+  //                         pw.Text(
+  //                           "Mineral-Water",
+  //                           style: pw.TextStyle(
+  //                             fontSize: 8,
+  //                             color: PdfColors.black,
+  //                             fontWeight: pw.FontWeight.normal,
+  //                           ),
+  //                         ),
+  //                         pw.Text(
+  //                           "Desalination & Filling Factory ",
+  //                           style: const pw.TextStyle(
+  //                             fontSize: 8,
+  //                             color: PdfColors.black,
+  //                           ),
+  //                         ),
+  //                         pw.Text(
+  //                           "Toll Free 800 50005",
+  //                           style: const pw.TextStyle(
+  //                             fontSize: 8,
+  //                             color: PdfColors.black,
+  //                           ),
+  //                         ),
+  //                         pw.Text(
+  //                           "E-mail: info@rivierewater.com",
+  //                           style: const pw.TextStyle(
+  //                             fontSize: 8,
+  //                             color: PdfColors.black,
+  //                           ),
+  //                         ),
+  //                         pw.Text(
+  //                           "TRN: 100264623800003",
+  //                           style: const pw.TextStyle(
+  //                             fontSize: 8,
+  //                             color: PdfColors.black,
+  //                           ),
+  //                         ),
+  //                       ],
+  //                     ),
+  //                   ],
+  //                 ),
+  //
+  //                 pw.SizedBox(height: 3),
+  //                 pw.Divider(color: PdfColors.grey300),
+  //                 pw.SizedBox(height: 5),
+  //
+  //                 // Bill to and Invoice details row
+  //                 pw.Row(
+  //                   crossAxisAlignment: pw.CrossAxisAlignment.start,
+  //                   children: [
+  //                     // Bill to container
+  //                     pw.Expanded(
+  //                       flex: 3,
+  //                       child: pw.Container(
+  //                         padding: const pw.EdgeInsets.all(10),
+  //                         decoration: pw.BoxDecoration(
+  //                           color: PdfColors.white,
+  //                           borderRadius: const pw.BorderRadius.all(
+  //                               pw.Radius.circular(6)),
+  //                           border: pw.Border.all(
+  //                             color: PdfColors.grey300,
+  //                             width: 1,
+  //                           ),
+  //                         ),
+  //                         child: pw.Column(
+  //                           crossAxisAlignment: pw.CrossAxisAlignment.start,
+  //                           children: [
+  //                             pw.Text(
+  //                               "Bill to:",
+  //                               style: pw.TextStyle(
+  //                                 fontSize: 9,
+  //                                 color: PdfColors.black,
+  //                                 fontWeight: pw.FontWeight.bold,
+  //                               ),
+  //                             ),
+  //                             pw.SizedBox(height: 3),
+  //                             pw.Text(
+  //                               customerData.customerName,
+  //                               style: pw.TextStyle(
+  //                                 fontSize: 9,
+  //                                 color: PdfColors.black,
+  //                                 fontWeight: pw.FontWeight.normal,
+  //                               ),
+  //                             ),
+  //                             pw.Text(
+  //                               "${customerData.buildingName}, ${customerData.buildingNumber}",
+  //                               style: const pw.TextStyle(
+  //                                 fontSize: 9,
+  //                                 color: PdfColors.black,
+  //                               ),
+  //                             ),
+  //                             pw.Text(
+  //                               "TEL: ${customerData.customerPhone}",
+  //                               style: const pw.TextStyle(
+  //                                 fontSize: 9,
+  //                                 color: PdfColors.black,
+  //                               ),
+  //                             ),
+  //                             pw.Text(
+  //                               "${customerData.region}, ${customerData.route}",
+  //                               style: const pw.TextStyle(
+  //                                 fontSize: 9,
+  //                                 color: PdfColors.black,
+  //                               ),
+  //                             ),
+  //                             pw.Text(
+  //                               "${customerData.location}, ${customerData.mainRoad}",
+  //                               style: const pw.TextStyle(
+  //                                 fontSize: 9,
+  //                                 color: PdfColors.black,
+  //                               ),
+  //                             ),
+  //                             pw.Text(
+  //                               "TRN : ${customerData.trnNumber}",
+  //                               style: const pw.TextStyle(
+  //                                 fontSize: 9,
+  //                                 color: PdfColors.black,
+  //                               ),
+  //                             ),
+  //                           ],
+  //                         ),
+  //                       ),
+  //                     ),
+  //                     pw.SizedBox(width: 10),
+  //                     // Date and Invoice Number table
+  //                     pw.Column(children: [
+  //                       pw.Expanded(
+  //                         flex: 2,
+  //                         child: pw.Container(
+  //                           decoration: pw.BoxDecoration(
+  //                             borderRadius: const pw.BorderRadius.all(
+  //                                 pw.Radius.circular(6)),
+  //                             border: pw.Border.all(
+  //                               color: PdfColors.grey300,
+  //                               width: 1,
+  //                             ),
+  //                           ),
+  //                           child: pw.Column(
+  //                             children: [
+  //                               // Header row
+  //                               pw.Container(
+  //                                 padding: const pw.EdgeInsets.symmetric(
+  //                                     vertical: 6, horizontal: 8),
+  //                                 decoration: pw.BoxDecoration(
+  //                                   color: PdfColors.grey200,
+  //                                   borderRadius: const pw.BorderRadius.only(
+  //                                     topLeft: pw.Radius.circular(5),
+  //                                     topRight: pw.Radius.circular(5),
+  //                                   ),
+  //                                 ),
+  //                                 child: pw.Row(
+  //                                   children: [
+  //                                     pw.Expanded(
+  //                                       child: pw.Text(
+  //                                         "Date",
+  //                                         style: pw.TextStyle(
+  //                                           fontSize: 8,
+  //                                           color: PdfColors.black,
+  //                                           fontWeight: pw.FontWeight.bold,
+  //                                         ),
+  //                                       ),
+  //                                     ),
+  //                                     pw.Expanded(
+  //                                       child: pw.Text(
+  //                                         "Invoice Number",
+  //                                         textAlign: pw.TextAlign.right,
+  //                                         style: pw.TextStyle(
+  //                                           fontSize: 8,
+  //                                           color: PdfColors.black,
+  //                                           fontWeight: pw.FontWeight.bold,
+  //                                         ),
+  //                                       ),
+  //                                     ),
+  //                                   ],
+  //                                 ),
+  //                               ),
+  //                               // Value row
+  //                               pw.Container(
+  //                                 padding: const pw.EdgeInsets.symmetric(
+  //                                     vertical: 6, horizontal: 8),
+  //                                 child: pw.Row(
+  //                                   children: [
+  //                                     pw.Expanded(
+  //                                       child: pw.Text(
+  //                                         outputDateFormat
+  //                                             .format(DateTime.now()),
+  //                                         style: const pw.TextStyle(
+  //                                           fontSize: 8,
+  //                                           color: PdfColors.black,
+  //                                         ),
+  //                                       ),
+  //                                     ),
+  //                                     pw.Expanded(
+  //                                       child: pw.Text(
+  //                                         '${customerData.route}_$billId',
+  //                                         textAlign: pw.TextAlign.right,
+  //                                         style: const pw.TextStyle(
+  //                                           fontSize: 8,
+  //                                           color: PdfColors.black,
+  //                                         ),
+  //                                       ),
+  //                                     ),
+  //                                   ],
+  //                                 ),
+  //                               ),
+  //                             ],
+  //                           ),
+  //                         ),
+  //                       ),
+  //                       pw.SizedBox(height: 7),
+  //                       showDeliveryNote
+  //                           ? pw.Container(
+  //                               decoration: pw.BoxDecoration(
+  //                                 borderRadius: pw.BorderRadius.circular(6),
+  //                                 border: pw.Border.all(
+  //                                   color: PdfColors.grey400,
+  //                                   width: 1,
+  //                                 ),
+  //                               ),
+  //                               child: pw.Column(
+  //                                 children: [
+  //                                   // Header row
+  //                                   pw.Container(
+  //                                     padding: const pw.EdgeInsets.symmetric(
+  //                                         vertical: 6, horizontal: 8),
+  //                                     decoration: pw.BoxDecoration(
+  //                                       color: PdfColors.grey300,
+  //                                       borderRadius:
+  //                                           const pw.BorderRadius.only(
+  //                                         topLeft: pw.Radius.circular(5),
+  //                                         topRight: pw.Radius.circular(5),
+  //                                       ),
+  //                                     ),
+  //                                     child: pw.Row(
+  //                                       children: [
+  //                                         pw.Expanded(
+  //                                           child: pw.Text(
+  //                                             'P.O Number',
+  //                                             style: pw.TextStyle(
+  //                                               fontSize: 8,
+  //                                               font: fontBold,
+  //                                               color: PdfColors.black,
+  //                                             ),
+  //                                           ),
+  //                                         ),
+  //                                         pw.Expanded(
+  //                                           child: pw.Text(
+  //                                             'Terms',
+  //                                             textAlign: pw.TextAlign.right,
+  //                                             style: pw.TextStyle(
+  //                                               fontSize: 8,
+  //                                               font: fontBold,
+  //                                               color: PdfColors.black,
+  //                                             ),
+  //                                           ),
+  //                                         ),
+  //                                       ],
+  //                                     ),
+  //                                   ),
+  //                                   // Value row
+  //                                   pw.Container(
+  //                                     padding: const pw.EdgeInsets.symmetric(
+  //                                         vertical: 6, horizontal: 8),
+  //                                     child: pw.Row(
+  //                                       children: [
+  //                                         pw.Expanded(
+  //                                           child: pw.Text(
+  //                                             customerData.poNumber ?? '',
+  //                                             style: pw.TextStyle(
+  //                                               fontSize: 8,
+  //                                               font: font,
+  //                                               color: PdfColors.black,
+  //                                             ),
+  //                                           ),
+  //                                         ),
+  //                                         pw.Expanded(
+  //                                           child: pw.Text(
+  //                                             'Credit',
+  //                                             textAlign: pw.TextAlign.right,
+  //                                             style: pw.TextStyle(
+  //                                               fontSize: 8,
+  //                                               font: font,
+  //                                               color: PdfColors.black,
+  //                                             ),
+  //                                           ),
+  //                                         ),
+  //                                       ],
+  //                                     ),
+  //                                   ),
+  //                                 ],
+  //                               ),
+  //                             )
+  //                           : pw.SizedBox(),
+  //                     ]),
+  //                   ],
+  //                 ),
+  //
+  //                 pw.SizedBox(height: 10),
+  //
+  //                 // Items Table with VAT
+  //                 pw.Container(
+  //                   padding: const pw.EdgeInsets.all(1),
+  //                   decoration: pw.BoxDecoration(
+  //                     borderRadius:
+  //                         const pw.BorderRadius.all(pw.Radius.circular(5)),
+  //                     border: pw.Border.all(color: PdfColors.grey300),
+  //                   ),
+  //                   child: pw.Column(
+  //                     children: [
+  //                       showDeliveryNote
+  //                           ?_deliveryNoteTable(
+  //                           customerData: customerData,salesmanPro: salesmanPro, font: font, fontMedium: fontBold)
+  //                           : _buildItemsTableWithVAT(salesmanPro, customerData),
+  //                       pw.SizedBox(height: 10),
+  //                       pw.Padding(
+  //                         padding: const pw.EdgeInsets.only(right: 8),
+  //                         child: pw.Row(
+  //                           mainAxisAlignment: pw.MainAxisAlignment.end,
+  //                           children: [
+  //                             pw.RichText(
+  //                               text: pw.TextSpan(
+  //                                 children: [
+  //                                   pw.TextSpan(
+  //                                     text: "Total Amount: ",
+  //                                     style: pw.TextStyle(
+  //                                       fontSize: 9,
+  //                                       color: PdfColors.black,
+  //                                       fontWeight: pw.FontWeight.bold,
+  //                                     ),
+  //                                   ),
+  //                                   pw.TextSpan(
+  //                                     text:
+  //                                         "${totalAmount.toStringAsFixed(2)} AED",
+  //                                     style: pw.TextStyle(
+  //                                       fontSize: 9,
+  //                                       color: PdfColors.black,
+  //                                       fontWeight: pw.FontWeight.bold,
+  //                                     ),
+  //                                   ),
+  //                                 ],
+  //                               ),
+  //                             )
+  //                           ],
+  //                         ),
+  //                       ),
+  //                       pw.SizedBox(height: 5),
+  //                     ],
+  //                   ),
+  //                 ),
+  //
+  //                 pw.Spacer(),
+  //
+  //                 // Thank you message
+  //                 pw.Center(
+  //                   child: pw.Text(
+  //                     "Thank you",
+  //                     style: pw.TextStyle(
+  //                       fontSize: 7,
+  //                       color: PdfColors.black,
+  //                       fontWeight: pw.FontWeight.bold,
+  //                     ),
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //         );
+  //       },
+  //     ),
+  //   );
+  //
+  //   // Generate random number for the filename
+  //   final randomNumber = Random().nextInt(99);
+  //   final pdfBytes = await pdf.save();
+  //   ServiceAgreementProviderForSE serviceProvider =
+  //       Provider.of<ServiceAgreementProviderForSE>(context, listen: false);
+  //   serviceProvider.isLoadingPdf(false);
+  //   unawaited(Printing.sharePdf(
+  //     bytes: pdfBytes,
+  //     filename: 'invoice$randomNumber.pdf',
+  //   ));
+  // }
+
   static Future<void> generateAndSharePdf({
     required BuildContext context,
     required CustomerDetailsModel customerData,
@@ -1026,106 +1470,176 @@ class InvoicePdfExport {
       pw.Page(
         pageFormat: PdfPageFormat.a4,
         build: (pw.Context context) {
-          return pw.AspectRatio(
-            aspectRatio: 1 / 1.41,
-            child: pw.Container(
-              width: double.infinity,
-              padding:
-                  const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
-              decoration: pw.BoxDecoration(
-                color: PdfColors.white,
-                border: pw.Border.all(color: PdfColors.grey100, width: 2),
-                boxShadow: [
-                  pw.BoxShadow(
-                    color: PdfColors.grey200,
-                    offset: PdfPoint(0, 0),
-                    blurRadius: 6,
-                    spreadRadius: 0,
-                  ),
-                ],
-              ),
-              child: pw.Column(
-                children: [
-                  pw.Row(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
-                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                    children: [
-                      pw.Column(
-                        crossAxisAlignment: pw.CrossAxisAlignment.start,
-                        children: [
-                          pw.Text(
-                            showDeliveryNote ? 'Delivery Note' : "Tax Invoice",
-                            style: pw.TextStyle(
-                              fontSize: 11,
-                              color: PdfColors.black,
-                              fontWeight: pw.FontWeight.bold,
-                            ),
+          return pw.Container(
+            width: double.infinity,
+            padding: const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+            decoration: pw.BoxDecoration(
+              color: PdfColors.white,
+              border: pw.Border.all(color: PdfColors.grey100, width: 2),
+              boxShadow: [
+                pw.BoxShadow(
+                  color: PdfColors.grey200,
+                  offset: PdfPoint(0, 0),
+                  blurRadius: 6,
+                  spreadRadius: 0,
+                ),
+              ],
+            ),
+            child: pw.Column(
+              children: [
+                pw.Row(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Text(
+                          showDeliveryNote ? 'Delivery Note' : "Tax Invoice",
+                          style: pw.TextStyle(
+                            fontSize: 11,
+                            color: PdfColors.black,
+                            fontWeight: pw.FontWeight.bold,
                           ),
-                        ],
-                      ),
-                      pw.Column(
-                        crossAxisAlignment: pw.CrossAxisAlignment.end,
-                        children: [
-                          logoImage != null
-                              ? pw.Image(logoImage, width: 80)
-                              : pw.Container(),
-                          pw.SizedBox(height: 2),
-                          pw.Text(
-                            "Mineral-Water",
-                            style: pw.TextStyle(
-                              fontSize: 8,
-                              color: PdfColors.black,
-                              fontWeight: pw.FontWeight.normal,
-                            ),
+                        ),
+                      ],
+                    ),
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.end,
+                      children: [
+                        logoImage != null
+                            ? pw.Image(logoImage, width: 80)
+                            : pw.Container(),
+                        pw.SizedBox(height: 2),
+                        pw.Text(
+                          "Mineral-Water",
+                          style: pw.TextStyle(
+                            fontSize: 8,
+                            color: PdfColors.black,
+                            fontWeight: pw.FontWeight.normal,
                           ),
-                          pw.Text(
-                            "Desalination & Filling Factory ",
-                            style: const pw.TextStyle(
-                              fontSize: 8,
-                              color: PdfColors.black,
-                            ),
+                        ),
+                        pw.Text(
+                          "Desalination & Filling Factory ",
+                          style: const pw.TextStyle(
+                            fontSize: 8,
+                            color: PdfColors.black,
                           ),
-                          pw.Text(
-                            "Toll Free 800 50005",
-                            style: const pw.TextStyle(
-                              fontSize: 8,
-                              color: PdfColors.black,
-                            ),
+                        ),
+                        pw.Text(
+                          "Toll Free 800 50005",
+                          style: const pw.TextStyle(
+                            fontSize: 8,
+                            color: PdfColors.black,
                           ),
-                          pw.Text(
-                            "E-mail: info@rivierewater.com",
-                            style: const pw.TextStyle(
-                              fontSize: 8,
-                              color: PdfColors.black,
-                            ),
+                        ),
+                        pw.Text(
+                          "E-mail: info@rivierewater.com",
+                          style: const pw.TextStyle(
+                            fontSize: 8,
+                            color: PdfColors.black,
                           ),
-                          pw.Text(
-                            "TRN: 100264623800003",
-                            style: const pw.TextStyle(
-                              fontSize: 8,
-                              color: PdfColors.black,
-                            ),
+                        ),
+                        pw.Text(
+                          "TRN: 100264623800003",
+                          style: const pw.TextStyle(
+                            fontSize: 8,
+                            color: PdfColors.black,
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
 
-                  pw.SizedBox(height: 3),
-                  pw.Divider(color: PdfColors.grey300),
-                  pw.SizedBox(height: 5),
+                pw.SizedBox(height: 3),
+                pw.Divider(color: PdfColors.grey300),
+                pw.SizedBox(height: 5),
 
-                  // Bill to and Invoice details row
-                  pw.Row(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
-                    children: [
-                      // Bill to container
-                      pw.Expanded(
-                        flex: 3,
-                        child: pw.Container(
-                          padding: const pw.EdgeInsets.all(10),
+                // Bill to and Invoice details row
+                pw.Row(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    // Bill to container
+                    pw.Expanded(
+                      flex: 3,
+                      child: pw.Container(
+                        padding: const pw.EdgeInsets.all(10),
+                        decoration: pw.BoxDecoration(
+                          color: PdfColors.white,
+                          borderRadius: const pw.BorderRadius.all(
+                              pw.Radius.circular(6)),
+                          border: pw.Border.all(
+                            color: PdfColors.grey300,
+                            width: 1,
+                          ),
+                        ),
+                        child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text(
+                              "Bill to:",
+                              style: pw.TextStyle(
+                                fontSize: 9,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                            pw.SizedBox(height: 3),
+                            pw.Text(
+                              customerData.customerName,
+                              style: pw.TextStyle(
+                                fontSize: 9,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.normal,
+                              ),
+                            ),
+                            pw.Text(
+                              "${customerData.buildingName}, ${customerData.buildingNumber}",
+                              style: const pw.TextStyle(
+                                fontSize: 9,
+                                color: PdfColors.black,
+                              ),
+                            ),
+                            pw.Text(
+                              "TEL: ${customerData.customerPhone}",
+                              style: const pw.TextStyle(
+                                fontSize: 9,
+                                color: PdfColors.black,
+                              ),
+                            ),
+                            pw.Text(
+                              "${customerData.region}, ${customerData.route}",
+                              style: const pw.TextStyle(
+                                fontSize: 9,
+                                color: PdfColors.black,
+                              ),
+                            ),
+                            pw.Text(
+                              "${customerData.location}, ${customerData.mainRoad}",
+                              style: const pw.TextStyle(
+                                fontSize: 9,
+                                color: PdfColors.black,
+                              ),
+                            ),
+                            pw.Text(
+                              "TRN : ${customerData.trnNumber}",
+                              style: const pw.TextStyle(
+                                fontSize: 9,
+                                color: PdfColors.black,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    pw.SizedBox(width: 10),
+                    // Date and Invoice Number table - FIXED: Removed Expanded wrapper
+                    pw.Column(
+                      children: [
+                        pw.Container(
+                          width: 200, // Added fixed width
                           decoration: pw.BoxDecoration(
-                            color: PdfColors.white,
                             borderRadius: const pw.BorderRadius.all(
                                 pw.Radius.circular(6)),
                             border: pw.Border.all(
@@ -1134,317 +1648,246 @@ class InvoicePdfExport {
                             ),
                           ),
                           child: pw.Column(
-                            crossAxisAlignment: pw.CrossAxisAlignment.start,
                             children: [
-                              pw.Text(
-                                "Bill to:",
-                                style: pw.TextStyle(
-                                  fontSize: 9,
-                                  color: PdfColors.black,
-                                  fontWeight: pw.FontWeight.bold,
+                              // Header row
+                              pw.Container(
+                                padding: const pw.EdgeInsets.symmetric(
+                                    vertical: 6, horizontal: 8),
+                                decoration: pw.BoxDecoration(
+                                  color: PdfColors.grey200,
+                                  borderRadius: const pw.BorderRadius.only(
+                                    topLeft: pw.Radius.circular(5),
+                                    topRight: pw.Radius.circular(5),
+                                  ),
+                                ),
+                                child: pw.Row(
+                                  children: [
+                                    pw.Expanded(
+                                      child: pw.Text(
+                                        "Date",
+                                        style: pw.TextStyle(
+                                          fontSize: 8,
+                                          color: PdfColors.black,
+                                          fontWeight: pw.FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                    pw.Expanded(
+                                      child: pw.Text(
+                                        "Invoice Number",
+                                        textAlign: pw.TextAlign.right,
+                                        style: pw.TextStyle(
+                                          fontSize: 8,
+                                          color: PdfColors.black,
+                                          fontWeight: pw.FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              pw.SizedBox(height: 3),
-                              pw.Text(
-                                customerData.customerName,
-                                style: pw.TextStyle(
-                                  fontSize: 9,
-                                  color: PdfColors.black,
-                                  fontWeight: pw.FontWeight.normal,
-                                ),
-                              ),
-                              pw.Text(
-                                "${customerData.buildingName}, ${customerData.buildingNumber}",
-                                style: const pw.TextStyle(
-                                  fontSize: 9,
-                                  color: PdfColors.black,
-                                ),
-                              ),
-                              pw.Text(
-                                "TEL: ${customerData.customerPhone}",
-                                style: const pw.TextStyle(
-                                  fontSize: 9,
-                                  color: PdfColors.black,
-                                ),
-                              ),
-                              pw.Text(
-                                "${customerData.region}, ${customerData.route}",
-                                style: const pw.TextStyle(
-                                  fontSize: 9,
-                                  color: PdfColors.black,
-                                ),
-                              ),
-                              pw.Text(
-                                "${customerData.location}, ${customerData.mainRoad}",
-                                style: const pw.TextStyle(
-                                  fontSize: 9,
-                                  color: PdfColors.black,
-                                ),
-                              ),
-                              pw.Text(
-                                "TRN : ${customerData.trnNumber}",
-                                style: const pw.TextStyle(
-                                  fontSize: 9,
-                                  color: PdfColors.black,
+                              // Value row
+                              pw.Container(
+                                padding: const pw.EdgeInsets.symmetric(
+                                    vertical: 6, horizontal: 8),
+                                child: pw.Row(
+                                  children: [
+                                    pw.Expanded(
+                                      child: pw.Text(
+                                        outputDateFormat
+                                            .format(DateTime.now()),
+                                        style: const pw.TextStyle(
+                                          fontSize: 8,
+                                          color: PdfColors.black,
+                                        ),
+                                      ),
+                                    ),
+                                    pw.Expanded(
+                                      child: pw.Text(
+                                        '${customerData.route}_$billId',
+                                        textAlign: pw.TextAlign.right,
+                                        style: const pw.TextStyle(
+                                          fontSize: 8,
+                                          color: PdfColors.black,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
-                          ),
-                        ),
-                      ),
-                      pw.SizedBox(width: 10),
-                      // Date and Invoice Number table
-                      pw.Column(children: [
-                        pw.Expanded(
-                          flex: 2,
-                          child: pw.Container(
-                            decoration: pw.BoxDecoration(
-                              borderRadius: const pw.BorderRadius.all(
-                                  pw.Radius.circular(6)),
-                              border: pw.Border.all(
-                                color: PdfColors.grey300,
-                                width: 1,
-                              ),
-                            ),
-                            child: pw.Column(
-                              children: [
-                                // Header row
-                                pw.Container(
-                                  padding: const pw.EdgeInsets.symmetric(
-                                      vertical: 6, horizontal: 8),
-                                  decoration: pw.BoxDecoration(
-                                    color: PdfColors.grey200,
-                                    borderRadius: const pw.BorderRadius.only(
-                                      topLeft: pw.Radius.circular(5),
-                                      topRight: pw.Radius.circular(5),
-                                    ),
-                                  ),
-                                  child: pw.Row(
-                                    children: [
-                                      pw.Expanded(
-                                        child: pw.Text(
-                                          "Date",
-                                          style: pw.TextStyle(
-                                            fontSize: 8,
-                                            color: PdfColors.black,
-                                            fontWeight: pw.FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                      pw.Expanded(
-                                        child: pw.Text(
-                                          "Invoice Number",
-                                          textAlign: pw.TextAlign.right,
-                                          style: pw.TextStyle(
-                                            fontSize: 8,
-                                            color: PdfColors.black,
-                                            fontWeight: pw.FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                // Value row
-                                pw.Container(
-                                  padding: const pw.EdgeInsets.symmetric(
-                                      vertical: 6, horizontal: 8),
-                                  child: pw.Row(
-                                    children: [
-                                      pw.Expanded(
-                                        child: pw.Text(
-                                          outputDateFormat
-                                              .format(DateTime.now()),
-                                          style: const pw.TextStyle(
-                                            fontSize: 8,
-                                            color: PdfColors.black,
-                                          ),
-                                        ),
-                                      ),
-                                      pw.Expanded(
-                                        child: pw.Text(
-                                          '${customerData.route}_$billId',
-                                          textAlign: pw.TextAlign.right,
-                                          style: const pw.TextStyle(
-                                            fontSize: 8,
-                                            color: PdfColors.black,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
                           ),
                         ),
                         pw.SizedBox(height: 7),
                         showDeliveryNote
                             ? pw.Container(
+                          width: 200, // Added fixed width
+                          decoration: pw.BoxDecoration(
+                            borderRadius: pw.BorderRadius.circular(6),
+                            border: pw.Border.all(
+                              color: PdfColors.grey400,
+                              width: 1,
+                            ),
+                          ),
+                          child: pw.Column(
+                            children: [
+                              // Header row
+                              pw.Container(
+                                padding: const pw.EdgeInsets.symmetric(
+                                    vertical: 6, horizontal: 8),
                                 decoration: pw.BoxDecoration(
-                                  borderRadius: pw.BorderRadius.circular(6),
-                                  border: pw.Border.all(
-                                    color: PdfColors.grey400,
-                                    width: 1,
+                                  color: PdfColors.grey300,
+                                  borderRadius:
+                                  const pw.BorderRadius.only(
+                                    topLeft: pw.Radius.circular(5),
+                                    topRight: pw.Radius.circular(5),
                                   ),
                                 ),
-                                child: pw.Column(
+                                child: pw.Row(
                                   children: [
-                                    // Header row
-                                    pw.Container(
-                                      padding: const pw.EdgeInsets.symmetric(
-                                          vertical: 6, horizontal: 8),
-                                      decoration: pw.BoxDecoration(
-                                        color: PdfColors.grey300,
-                                        borderRadius:
-                                            const pw.BorderRadius.only(
-                                          topLeft: pw.Radius.circular(5),
-                                          topRight: pw.Radius.circular(5),
+                                    pw.Expanded(
+                                      child: pw.Text(
+                                        'P.O Number',
+                                        style: pw.TextStyle(
+                                          fontSize: 8,
+                                          font: fontBold,
+                                          color: PdfColors.black,
                                         ),
                                       ),
-                                      child: pw.Row(
-                                        children: [
-                                          pw.Expanded(
-                                            child: pw.Text(
-                                              'P.O Number',
-                                              style: pw.TextStyle(
-                                                fontSize: 8,
-                                                font: fontBold,
-                                                color: PdfColors.black,
-                                              ),
-                                            ),
-                                          ),
-                                          pw.Expanded(
-                                            child: pw.Text(
-                                              'Terms',
-                                              textAlign: pw.TextAlign.right,
-                                              style: pw.TextStyle(
-                                                fontSize: 8,
-                                                font: fontBold,
-                                                color: PdfColors.black,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
                                     ),
-                                    // Value row
-                                    pw.Container(
-                                      padding: const pw.EdgeInsets.symmetric(
-                                          vertical: 6, horizontal: 8),
-                                      child: pw.Row(
-                                        children: [
-                                          pw.Expanded(
-                                            child: pw.Text(
-                                              customerData.poNumber ?? '',
-                                              style: pw.TextStyle(
-                                                fontSize: 8,
-                                                font: font,
-                                                color: PdfColors.black,
-                                              ),
-                                            ),
-                                          ),
-                                          pw.Expanded(
-                                            child: pw.Text(
-                                              'Credit',
-                                              textAlign: pw.TextAlign.right,
-                                              style: pw.TextStyle(
-                                                fontSize: 8,
-                                                font: font,
-                                                color: PdfColors.black,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                                    pw.Expanded(
+                                      child: pw.Text(
+                                        'Terms',
+                                        textAlign: pw.TextAlign.right,
+                                        style: pw.TextStyle(
+                                          fontSize: 8,
+                                          font: fontBold,
+                                          color: PdfColors.black,
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
-                              )
-                            : pw.SizedBox(),
-                      ]),
-                    ],
-                  ),
-
-                  pw.SizedBox(height: 10),
-
-                  // Items Table with VAT
-                  pw.Container(
-                    padding: const pw.EdgeInsets.all(1),
-                    decoration: pw.BoxDecoration(
-                      borderRadius:
-                          const pw.BorderRadius.all(pw.Radius.circular(5)),
-                      border: pw.Border.all(color: PdfColors.grey300),
-                    ),
-                    child: pw.Column(
-                      children: [
-                        showDeliveryNote
-                            ?_deliveryNoteTable(
-                            customerData: customerData,salesmanPro: salesmanPro, font: font, fontMedium: fontBold)
-                            : _buildItemsTableWithVAT(salesmanPro, customerData),
-                        pw.SizedBox(height: 10),
-                        pw.Padding(
-                          padding: const pw.EdgeInsets.only(right: 8),
-                          child: pw.Row(
-                            mainAxisAlignment: pw.MainAxisAlignment.end,
-                            children: [
-                              pw.RichText(
-                                text: pw.TextSpan(
+                              ),
+                              // Value row
+                              pw.Container(
+                                padding: const pw.EdgeInsets.symmetric(
+                                    vertical: 6, horizontal: 8),
+                                child: pw.Row(
                                   children: [
-                                    pw.TextSpan(
-                                      text: "Total Amount: ",
-                                      style: pw.TextStyle(
-                                        fontSize: 9,
-                                        color: PdfColors.black,
-                                        fontWeight: pw.FontWeight.bold,
+                                    pw.Expanded(
+                                      child: pw.Text(
+                                        customerData.poNumber ?? '',
+                                        style: pw.TextStyle(
+                                          fontSize: 8,
+                                          font: font,
+                                          color: PdfColors.black,
+                                        ),
                                       ),
                                     ),
-                                    pw.TextSpan(
-                                      text:
-                                          "${totalAmount.toStringAsFixed(2)} AED",
-                                      style: pw.TextStyle(
-                                        fontSize: 9,
-                                        color: PdfColors.black,
-                                        fontWeight: pw.FontWeight.bold,
+                                    pw.Expanded(
+                                      child: pw.Text(
+                                        'Credit',
+                                        textAlign: pw.TextAlign.right,
+                                        style: pw.TextStyle(
+                                          fontSize: 8,
+                                          font: font,
+                                          color: PdfColors.black,
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
-                              )
+                              ),
                             ],
                           ),
-                        ),
-                        pw.SizedBox(height: 5),
+                        )
+                            : pw.SizedBox(),
                       ],
                     ),
+                  ],
+                ),
+
+                pw.SizedBox(height: 10),
+
+                // Items Table with VAT
+                showDeliveryNote
+                    ? _deliveryNoteTable(
+                    customerData: customerData,
+                    salesmanPro: salesmanPro,
+                    font: font,
+                    fontMedium: fontBold)
+                    : pw.Container(
+                  padding: const pw.EdgeInsets.all(1),
+                  decoration: pw.BoxDecoration(
+                    borderRadius:
+                    const pw.BorderRadius.all(pw.Radius.circular(5)),
+                    border: pw.Border.all(color: PdfColors.grey300),
                   ),
-
-                  pw.Spacer(),
-
-                  // Thank you message
-                  pw.Center(
-                    child: pw.Text(
-                      "Thank you",
-                      style: pw.TextStyle(
-                        fontSize: 7,
-                        color: PdfColors.black,
-                        fontWeight: pw.FontWeight.bold,
+                  child: pw.Column(
+                    children: [
+                      _buildItemsTableWithVAT(salesmanPro, customerData),
+                      pw.SizedBox(height: 10),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.only(right: 8),
+                        child: pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.end,
+                          children: [
+                            pw.RichText(
+                              text: pw.TextSpan(
+                                children: [
+                                  pw.TextSpan(
+                                    text: "Total Amount: ",
+                                    style: pw.TextStyle(
+                                      fontSize: 9,
+                                      color: PdfColors.black,
+                                      fontWeight: pw.FontWeight.bold,
+                                    ),
+                                  ),
+                                  pw.TextSpan(
+                                    text:
+                                    "${totalAmount.toStringAsFixed(2)} AED",
+                                    style: pw.TextStyle(
+                                      fontSize: 9,
+                                      color: PdfColors.black,
+                                      fontWeight: pw.FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          ],
+                        ),
                       ),
+                      pw.SizedBox(height: 5),
+                    ],
+                  ),
+                ),
+
+                pw.Spacer(),
+
+                // Thank you message
+                pw.Center(
+                  child: pw.Text(
+                    "Thank you",
+                    style: pw.TextStyle(
+                      fontSize: 7,
+                      color: PdfColors.black,
+                      fontWeight: pw.FontWeight.bold,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           );
         },
       ),
     );
 
-    // Generate random number for the filename
     final randomNumber = Random().nextInt(99);
     final pdfBytes = await pdf.save();
     ServiceAgreementProviderForSE serviceProvider =
-        Provider.of<ServiceAgreementProviderForSE>(context, listen: false);
+    Provider.of<ServiceAgreementProviderForSE>(context, listen: false);
     serviceProvider.isLoadingPdf(false);
     unawaited(Printing.sharePdf(
       bytes: pdfBytes,

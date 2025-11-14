@@ -366,3 +366,4 @@ class RouteDataModel {
 
   RouteDataModel(this.id, this.routeNo, this.regionName);
 }
+
