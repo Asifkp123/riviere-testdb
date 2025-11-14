@@ -8748,6 +8748,7 @@ class ServiceAgreementsPdfExportInDb {
                     showDeliveryNote: showDeliveryNote,
                     logoImage: logoImage,
                     fontBold: fontBold,
+                    customerData: customerData,
                   ),
                   pw.SizedBox(height: 5),
                   _buildBillToSection(
@@ -8811,7 +8812,9 @@ class ServiceAgreementsPdfExportInDb {
     required bool showDeliveryNote,
     required pw.ImageProvider? logoImage,
     required pw.Font fontBold,
+    required CustomerDetailsModel customerData,
   }) {
+    print('showDeliveryNote in _buildHeader: $showDeliveryNote');
     return pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -8824,13 +8827,20 @@ class ServiceAgreementsPdfExportInDb {
               style: pw.TextStyle(
                   font: fontBold, fontSize: 14, fontWeight: pw.FontWeight.bold),
             ),
-            if (!showDeliveryNote) ...[
-              pw.SizedBox(height: 3),
-              pw.Text(
-                'TRN: 100264623800003',
-                style: pw.TextStyle(fontSize: 10),
-              ),
-            ],
+            showDeliveryNote
+                ? pw.Text(
+              'TRN: ${customerData.trnNumber ?? "N/A"}',
+              style: pw.TextStyle(fontSize: 10),
+            )
+                : pw.SizedBox(),
+
+            // if (!showDeliveryNote) ...[
+            //   pw.SizedBox(height: 3),
+            //   pw.Text(
+            //     'TRN: 100264623800003',
+            //     style: pw.TextStyle(fontSize: 10),
+            //   ),
+            // ],
           ],
         ),
         pw.Column(
@@ -8926,9 +8936,14 @@ class ServiceAgreementsPdfExportInDb {
     required pw.Font font,
     required pw.Font fontBold,
   }) {
-    final String poNumber = customerData.customerId.isNotEmpty
-        ? customerData.customerId
-        : (customerData.enquiryId.isNotEmpty ? customerData.enquiryId : '--');
+    // final String poNumber = customerData.customerId.isNotEmpty
+    //     ? customerData.customerId
+    //     : (customerData.enquiryId.isNotEmpty ? customerData.enquiryId : '--');
+    final String poNumber =
+    (customerData.poNumber != null && customerData.poNumber!.isNotEmpty)
+        ? customerData.poNumber!
+        : 'N/A';
+
     final String terms = customerData.paymentTerm.isNotEmpty
         ? customerData.paymentTerm
         : (customerData.creditCustomerStatus.isNotEmpty
@@ -8976,8 +8991,8 @@ class ServiceAgreementsPdfExportInDb {
           ),
           pw.TableRow(
             children: [
-              _infoCell(poNumber, font),
-              _infoCell(terms, font),
+              _infoCell(poNumber!, font),
+              _infoCell("CREDIT", font),
             ],
           ),
         ],

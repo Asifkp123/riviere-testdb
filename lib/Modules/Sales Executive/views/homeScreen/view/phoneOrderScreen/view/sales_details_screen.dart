@@ -2187,6 +2187,7 @@ class SalesDetailsScreen extends StatelessWidget {
                         sizedBoxHT5,
                         Consumer<SalesManProvider>(
                           builder: (context23, saleManPro, child) {
+                            print("Customer Tax Category: ${customerData.customerTaxCategory}");
                             // No need to recalculate - just use the values from provider
                             double taxableAmount = saleManPro.salesDetailsGrandTotal - saleManPro.depositTotal;
                             double vatAmount = saleManPro.vatValue;
@@ -2195,6 +2196,7 @@ class SalesDetailsScreen extends StatelessWidget {
 
                             return Column(
                               children: [
+
                                 // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
                                 if ((customerData.customerTaxCategory == "EXCLUDING" ||
                                     (customerData.customerTaxCategory?.isEmpty ?? true)) &&

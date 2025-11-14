@@ -2808,7 +2808,14 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),
-
+                                      Text(
+                                        "TRN :${customerData.trnNumber}",
+                                        style: GoogleFonts.inter(
+                                          fontSize: 9,
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                   Column(
