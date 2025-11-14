@@ -30,7 +30,9 @@ class RegionFilterBar extends StatelessWidget {
             regionButton(
               label: 'All',
               isSelected: value.selectedRegionForDSR == "All",
-                onTap: () => value.setSelectedRegionForDSR("All"),
+                onTap: () {
+                value.setSelectedRegionForDSR("All");
+                },
               count: value.filterAdminPhoneOrdersList.length,
             ),
             const SizedBox(width: 14,),

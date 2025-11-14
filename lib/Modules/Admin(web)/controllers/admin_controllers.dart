@@ -4941,6 +4941,7 @@ class AdminProvider with ChangeNotifier {
   String selectedRegionNameForDSR = "All";
 
   void setSelectedRegionForDSR(String region) {
+    routeNumberController.clear();
     selectedRegionForDSR = region;
     notifyListeners();
   }
@@ -10856,13 +10857,15 @@ bool productLoading=false;
     setSelectedRouteForCustomerReport('Route');
     fetchAllRegions();
     _selectedRouteNoForReport='Route';
-
+    routeNumberController.clear();
+    roomNumberController.clear();
     selectedRegionNameForDSR = "All";
     selectedRegionForDSR = "All";
     setSelectedPhoneOrderStatusIndex(0, 'PENDING');
     _fromDate = null;
     _toDate = null;
     searchPhoneOrderController.clear();
+    regionController.clear();
     fetchAdminRoutes();
    fetchInitialPhoneOrders(
       toDate: toDate,
@@ -11406,7 +11409,10 @@ bool productLoading=false;
 
       // Apply filters
       if (statusQuery != null && statusQuery.isNotEmpty && statusQuery != "All"&& statusQuery != "") {
-        final normalizedStatus = statusQuery.toUpperCase();
+        if(statusQuery == "RESCHEDULED"){
+          statusQuery = "Rescheduled";
+        }
+        final normalizedStatus =  statusQuery != "Rescheduled"?statusQuery.toUpperCase():statusQuery;
 
         countQuery = countQuery.where("PHONE_ORDER_STATUS", isEqualTo: normalizedStatus);
         query = query.where("PHONE_ORDER_STATUS", isEqualTo: normalizedStatus);
@@ -12038,6 +12044,7 @@ bool productLoading=false;
   TextEditingController buildingNumbersController = TextEditingController();
   TextEditingController floorController = TextEditingController();
   TextEditingController roomNumberController = TextEditingController();
+  TextEditingController routeNumberController = TextEditingController();
   TextEditingController requiredBottlesController = TextEditingController();
   TextEditingController customerPriceController = TextEditingController();
   TextEditingController customerTypeController = TextEditingController();
@@ -15509,6 +15516,7 @@ String _searchQuery='';
   String get selectedRouteNoForReport => _selectedRouteNoForReport;
 
   void setSelectedRouteForCustomerReport(String route) {
+    routeNumberController.clear();
     _selectedRouteNoForReport = route;
     notifyListeners();
   }

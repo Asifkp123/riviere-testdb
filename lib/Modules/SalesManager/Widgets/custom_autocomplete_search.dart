@@ -329,7 +329,7 @@ class CustomAutocompleteForRoute extends StatelessWidget {
                 onChanged: onChanged,
                 decoration: InputDecoration(
                   contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
                   border: UnderlineInputBorder(borderSide: BorderSide.none),
                   hintText: hintText,
                   hintStyle: TextStyle(
