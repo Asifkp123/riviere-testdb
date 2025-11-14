@@ -433,7 +433,36 @@ class StaffListPage extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
-                  buildRegionFilters(),
+                  Row(
+                    children: [
+                      buildRegionFilters(),
+                      Consumer<AdminProvider>(
+                        builder: (context32,adminPro,child) {
+                          return CustomDropdownButton(
+                            initialValue:adminPro.selectedRouteNoForReport ,
+                            width:110,
+                            key: ValueKey(adminPro
+                                .selectedRegionName),
+                            onChanged: (v) => adminPro
+                                .setSelectedRouteForCustomerReport(
+                                v ?? 'Route'),
+                            hintText: "Route",
+                            options: adminPro.getRoutesByRegion(
+                                context,
+                                adminPro
+                                    .selectedRegionName),
+                            onSelected: (String? selection) {
+                              if (selection != null) {
+                                adminPro
+                                    .setSelectedRouteForCustomerReport(
+                                    selection);
+                              }
+                            },
+                          );
+                        }
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
