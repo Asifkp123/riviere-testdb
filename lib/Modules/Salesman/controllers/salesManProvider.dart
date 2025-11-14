@@ -1680,6 +1680,7 @@ class SalesManProvider extends ChangeNotifier {
       String routeID,
       String productID,
       dynamic agreementInput,
+      CustomerDetailsModel customerData,
       BuildContext context
       ) async {
     numberOfCoupons = 0;
@@ -1687,7 +1688,6 @@ class SalesManProvider extends ChangeNotifier {
     // 🔹 Get current stock count
     final int stockCount = await getStockCount(routeID, productID);
 
-    print(stockCount.toString()+' KFMKRF '+routeID+' KFNRKF '+productID);
     if (stockCount <= 0) {
       showWarningSnackBar(context,'❌ Stock not available');
       print('❌ Stock not available');
@@ -1753,6 +1753,7 @@ class SalesManProvider extends ChangeNotifier {
     returnDsrCt.text = dsrReturnCount.toString();
     selectedPaymentTypes.clear();
     notifyListeners();
+    salesDetailsGrandTotalSum(customerData);
   }
 
   Future<int> getStockCount(String stockId, String productId) async {
@@ -1833,7 +1834,7 @@ class SalesManProvider extends ChangeNotifier {
       int focBottles,
       dynamic agreementInput,
       String routeID,
-      String productID,
+      String productID,CustomerDetailsModel customerData,
       BuildContext context,
       ) async {
     numberOfCoupons = 0;
@@ -1894,7 +1895,7 @@ class SalesManProvider extends ChangeNotifier {
     returnDsrCt.text = dsrReturnCount.toString();
     selectedPaymentTypes.clear();
     notifyListeners();
-
+    salesDetailsGrandTotalSum(customerData);
     // 🔹 Add back to Firestore stock (reverse the previous sale)
     try {
       await FirebaseFirestore.instance
@@ -1988,7 +1989,7 @@ class SalesManProvider extends ChangeNotifier {
       int focBottles,
       dynamic agreementInput,
       String routeID,
-      String productID,
+      String productID,CustomerDetailsModel customerData,
       BuildContext context,
       ) async {
     numberOfCoupons = 0;
@@ -2045,7 +2046,7 @@ class SalesManProvider extends ChangeNotifier {
         soldFocBottles = 0;
       }
     }
-
+    salesDetailsGrandTotalSum(customerData);
     // 🔹 Firestore stock adjustment logic
     try {
       if (dsrSaleCount > prevSaleCount) {
@@ -4094,6 +4095,28 @@ class SalesManProvider extends ChangeNotifier {
           .collection("TRANSACTIONS")
           .doc("${customerData.route}_$key")
           .set(salesMap, SetOptions(merge: true));
+
+      // for (var coupon in couponsDataList.where((item) => item.isSelected)) {
+      //   final couponData = createCouponMap(coupon, customerData.route, key);
+      //
+      //   // Add extra customer fields
+      //   couponData.addAll({
+      //     "CUSTOMER_ID": customerData.customerId,
+      //     "CUSTOMER_PHONE": customerData.customerPhone,
+      //     "CUSTOMER_NAME": customerData.customerName,
+      //     "CUSTOMER_CATEGORY": customerData.classification,
+      //     "ADDED_TIME": DateTime.now(),
+      //   });
+      //
+      //   // Unique document ID for each coupon
+      //   final docId = "${key}_${coupon.couponId}";
+      //
+      //   await db
+      //       .collection("COUPON_PURCHASE_DETAILS")
+      //       .doc(docId)
+      //       .set(couponData, SetOptions(merge: true));
+      // }
+
       print(
           "dsr bottles count ${customerData.dsrBottles}  $extraFiveGallonDepositQty $extraFiveGallonFacilityQty $totalReturnBottles $totalLostBottles");
       print("totalDsrBottles $totalDsrBottles");

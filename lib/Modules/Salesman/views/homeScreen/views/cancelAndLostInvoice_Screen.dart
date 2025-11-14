@@ -416,6 +416,15 @@ class CancelAgreement extends StatelessWidget {
                         fontWeight: FontWeight.w400,
                       ),
                     ),
+                    if(customerData.trnNumber.isNotEmpty)
+
+                      Text(
+                        "TRN : ${customerData.trnNumber}",
+                        style: const TextStyle(
+                          fontSize: 9,
+                          color: Colors.black,
+                        ),
+                      ),
                   ],
                 )
               ],
