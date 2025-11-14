@@ -55,7 +55,6 @@ class SalesDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     print(fromWhere);
-    print("fromWhere");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
@@ -572,11 +571,11 @@ class SalesDetailsScreen extends StatelessWidget {
                                           customerData.approvedFocBottles,
                                           salesManPro.selectedSaleAgreements,
                                           stockId, // unified stockId
-                                          salesManPro.fiveGallonList.first.productId,
+                                          salesManPro.fiveGallonList.first.productId,customerData,
                                           context,
                                         );
 
-                                        salesManPro.salesDetailsGrandTotalSum(customerData);
+                                        // salesManPro.salesDetailsGrandTotalSum(customerData);
                                       }
                                       ,
                                       borderRadius: BorderRadius.circular(15),
@@ -629,10 +628,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                               customerData.approvedFocBottles,
                                               salesManPro.selectedSaleAgreements,
                                               stockId,
-                                              salesManPro.fiveGallonList.first.productId,
+                                              salesManPro.fiveGallonList.first.productId,customerData,
                                               context,
                                             );
-                                            salesManPro.salesDetailsGrandTotalSum(customerData);
+                                            // salesManPro.salesDetailsGrandTotalSum(customerData);
                                           } else {
                                             // ❌ Input exceeds available bottles
                                             showWarningSnackBar(context, '⚠️ You can return up to $maxPossible bottles only');
@@ -657,10 +656,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                           customerData.approvedFocBottles,
                                           stockId,
                                           salesManPro.fiveGallonList.first.productId,
-                                          salesManPro.selectedSaleAgreements,
+                                          salesManPro.selectedSaleAgreements,customerData,
                                           context,
                                         );
-                                        salesManPro.salesDetailsGrandTotalSum(customerData);
+                                        // salesManPro.salesDetailsGrandTotalSum(customerData);
                                       }
                                       ,
                                       // onTap: () {
