@@ -26,7 +26,7 @@ class StaffEditPage extends StatelessWidget {
   final String staffRegion;
   final String staffJobRole;
   final String staffRoute;
-  StaffEditPage({
+  const StaffEditPage({
     super.key,
     required this.staffId,
     required this.staffImage,
@@ -53,7 +53,7 @@ class StaffEditPage extends StatelessWidget {
           padding: const EdgeInsets.all(16.0),
           child: Center(
             child: Container(
-              constraints: BoxConstraints(maxWidth: 900),
+              constraints: const BoxConstraints(maxWidth: 900),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -210,15 +210,8 @@ class StaffEditPage extends StatelessWidget {
                                             (context, categoryProvider, child) {
                                           return DropdownButtonHideUnderline(
                                             child: DropdownButton<String>(
-                                              value: value.jobRollModelList
-                                                      .map(
-                                                          (e) => e.jobRollTitle)
-                                                      .contains(categoryProvider
-                                                          .selectedJobRole)
-                                                  ? categoryProvider
-                                                      .selectedJobRole
-                                                  : null,
-                                              hint: Text("Select JobRole",
+                                              value: value.jobRollModelList.map((e) => e.jobRollTitle).contains(categoryProvider.selectedJobRole) ? categoryProvider.selectedJobRole : null,
+                                              hint: const Text("Select JobRole",
                                                   style: TextStyle(
                                                       color: Colors.black)),
                                               items: value.jobRollModelList
@@ -360,8 +353,7 @@ class StaffEditPage extends StatelessWidget {
                               child: Consumer<AdminProvider>(
                                 builder: (context, adminProvider, child) {
                                   // Show route selection only for valid job roles
-                                  if (["driver", "salesman", "sales executive"]
-                                      .contains(adminProvider.selectedJobRole.toLowerCase())) {
+                                  if (["driver", "salesman", "sales executive"].contains(adminProvider.selectedJobRole.toLowerCase())) {
                                     // Filter routes based on selected region
                                     final filteredRoutes = adminProvider.routeDetailsList
                                         .where((route) => route.region == adminProvider.selectedRegion)

@@ -184,43 +184,53 @@ class ServiceAgreementsPdfExportInDbforSE {
                             ],
                           ),
                         ),
-                        pw.Column(
-                          crossAxisAlignment: pw.CrossAxisAlignment.start,
-                          children: [
-                            pw.Text(
-                              "Building Name  : ${customerData.buildingName}",
-                              style: pw.TextStyle(
-                                fontSize: 8,
-                                color: PdfColors.black,
-                                fontWeight: pw.FontWeight.normal,
-                              ),
-                            ),
-                            pw.Text(
-                              "Building Number: ${customerData.buildingNumber}",
-                              style: pw.TextStyle(
-                                fontSize: 8,
-                                color: PdfColors.black,
-                                fontWeight: pw.FontWeight.normal,
-                              ),
-                            ),
-                            pw.Text(
-                              "Floor Number    : ${customerData.floor}",
-                              style: pw.TextStyle(
-                                fontSize: 8,
-                                color: PdfColors.black,
-                                fontWeight: pw.FontWeight.normal,
-                              ),
-                            ),
-                            pw.Text(
-                              "Room Number   : ${customerData.roomNumber}",
-                              style: pw.TextStyle(
-                                fontSize: 8,
-                                color: PdfColors.black,
-                                fontWeight: pw.FontWeight.normal,
-                              ),
-                            ),
-                          ],
-                        ),
+                        // pw.Column(
+                        //   crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        //   children: [
+                        //     pw.Text(
+                        //       "Building Name  : ${customerData.buildingName}",
+                        //       style: pw.TextStyle(
+                        //         fontSize: 8,
+                        //         color: PdfColors.black,
+                        //         fontWeight: pw.FontWeight.normal,
+                        //       ),
+                        //     ),
+                        //     pw.Text(
+                        //       "Building Number: ${customerData.buildingNumber}",
+                        //       style: pw.TextStyle(
+                        //         fontSize: 8,
+                        //         color: PdfColors.black,
+                        //         fontWeight: pw.FontWeight.normal,
+                        //       ),
+                        //     ),
+                        //     pw.Text(
+                        //       "Floor Number    : ${customerData.floor}",
+                        //       style: pw.TextStyle(
+                        //         fontSize: 8,
+                        //         color: PdfColors.black,
+                        //         fontWeight: pw.FontWeight.normal,
+                        //       ),
+                        //     ),
+                        //     pw.Text(
+                        //       "Room Number   : ${customerData.roomNumber}",
+                        //       style: pw.TextStyle(
+                        //         fontSize: 8,
+                        //         color: PdfColors.black,
+                        //         fontWeight: pw.FontWeight.normal,
+                        //       ),
+                        //     ),
+                        //     if(customerData.tr.isNotEmpty)
+                        //
+                        //       pw.Text(
+                        //         "TRN    : ${customerData.trnNumber}",
+                        //         style: pw.TextStyle(
+                        //           fontSize: 8,
+                        //           color: PdfColors.black,
+                        //           fontWeight: pw.FontWeight.normal,
+                        //         ),
+                        //       ),
+                        //   ],
+                        // ),
                       ],
                     ),
 
@@ -628,6 +638,16 @@ class ServiceAgreementsPdfExportInDbforSE {
                                   fontWeight: pw.FontWeight.normal,
                                 ),
                               ),
+                              if(customerData.trnNumber.isNotEmpty)
+
+                                pw.Text(
+                                  "TRN    : ${customerData.trnNumber}",
+                                  style: pw.TextStyle(
+                                    fontSize: 8,
+                                    color: PdfColors.black,
+                                    fontWeight: pw.FontWeight.normal,
+                                  ),
+                                ),
                             ],
                           ),
                         ),

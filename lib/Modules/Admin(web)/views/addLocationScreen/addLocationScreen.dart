@@ -318,7 +318,8 @@ class AddLocationScreen extends StatelessWidget {
                                     InkWell(
                                       onTap: () {
                                         value1.isLoadingAddLocation = false;
-                                        value1.editLocationForAdmin(loc.locationId);
+                                        value1.editLocationForAdmin(  loc.locationId.replaceFirst("L", ""));
+                                        print("${loc.locationId}ertyui");
                                         callNext(
                                           CreateLocationScreen(
                                             from: "EDIT",
@@ -348,7 +349,7 @@ class AddLocationScreen extends StatelessWidget {
                                       onTap: () {
                                         showDeleteConfirmationDialog(
                                           context,
-                                          loc.locationId,
+                                          loc.locationId.replaceFirst("L", ""),
                                           "deleteLocation",
                                           addedBy,
                                         );

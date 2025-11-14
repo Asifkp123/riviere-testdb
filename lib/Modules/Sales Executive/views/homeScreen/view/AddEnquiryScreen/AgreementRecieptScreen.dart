@@ -712,7 +712,9 @@ print("customerData.creditCustomerStatus");
                                                               ),
                                                             ),
                                                             // sizedBoxHT5,
-                                                            Text(
+                                                            if(customerData.trnNumber.isNotEmpty)
+
+                                                              Text(
                                                               "TRN : ${customerData.trnNumber}",
                                                               style: GoogleFonts.inter(
                                                                 fontSize: 9,
@@ -1635,14 +1637,16 @@ print("customerData.creditCustomerStatus");
                                                               ),
                                                             ),
                                                             // sizedBoxHT5,
-                                                            Text(
-                                                              "TRN : ${customerData.route}_$docId",
-                                                              style: GoogleFonts.inter(
-                                                                fontSize: 9,
-                                                                color: Colors.black,
-                                                                fontWeight: FontWeight.w400,
+                                                            if(customerData.trnNumber.isNotEmpty)
+
+                                                              Text(
+                                                                "TRN : ${customerData.trnNumber}",
+                                                                style: const TextStyle(
+                                                                  fontSize: 9,
+                                                                  color: Colors.black,
+                                                                ),
                                                               ),
-                                                            ),
+
                                                           ],
                                                         );
                                                       }),
@@ -2821,7 +2825,7 @@ print("customerData.creditCustomerStatus");
                                         billid: docId,
                                         region: customerData.region,
                                         showDeliveryNote: showDeliveryNote,
-                                        poNumber: customerData.poNumber
+                                        poNumber: customerData.poNumber,trnNumber: customerData.trnNumber,
                                       ),
                                     ),
                                   );

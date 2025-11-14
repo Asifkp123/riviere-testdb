@@ -2242,6 +2242,8 @@ int salesmanServiceAgreementsCount = 0;
             addedByName: map["ADDED_BY_NAME"] ?? '',
             addedBy: map["ADDED_BY_ID"] ?? '',
             regionId: map["REGION_ID"] ?? '',
+            trn: map['TRN_NUMBER'] ?? '',
+
           ),
         );
       }

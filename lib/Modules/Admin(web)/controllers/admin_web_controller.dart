@@ -268,6 +268,7 @@ class AdminWebProvider with ChangeNotifier {
     selectedEnquiryBy = null;
     selectedExecutive = null;
     executiveList.clear();
+    routeController.clear();
     notifyListeners();
 
     fetchInitialEnquiriesAlgolia(
@@ -297,6 +298,9 @@ class AdminWebProvider with ChangeNotifier {
     selectedExecutive = value;
     notifyListeners();
   }
+
+  final TextEditingController routeController = TextEditingController();
+
 
   String? selectedRoute;
 
@@ -329,6 +333,7 @@ class AdminWebProvider with ChangeNotifier {
     fromEnquiryDate = null;
     toEnquiryDate = null;
     searchController.clear();
+    routeController.clear();
     executiveList.clear();
     notifyListeners();
 
