@@ -255,6 +255,8 @@ class ServiceRequestSalesMan {
   Uint8List? serviceProductImage;
   final String postponedReason;
      Timestamp statusDate;
+  final String trn;
+
 
   ServiceRequestSalesMan({
     required this.serviceRequestId,
@@ -301,6 +303,7 @@ class ServiceRequestSalesMan {
     this.serviceProductImage,// Optional
     required this.postponedReason,// Optional
     required this.statusDate,// Optional
+    required this.trn,// Optional
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -394,6 +397,7 @@ class ServiceRequestSalesMan {
         serviceProductImage:serviceProductImage,
       postponedReason: data['POSTPONED_REASON'] ?? '',
       statusDate: data['STATUS_DATE'] ?? Timestamp.now(),
+      trn: data['TRN_NUMBER'] ?? '',
     );
   }
 

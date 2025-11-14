@@ -9,6 +9,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/phone_order_widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 import '../../controllers/admin_controllers.dart';
@@ -175,28 +176,68 @@ class FiltersContainer extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    Expanded(
-                      child: CustomDropdownButton(
-                        width:80,
-                        key: ValueKey(adminCtrl
-                            .selectedRegionNameForDSR),
-                        onChanged: (v) => adminCtrl
-                            .setSelectedRouteForCustomerReport(
-                            v ?? 'Route'),
-                        hintText: "Route",
-                        options: adminCtrl.getRoutesByRegion(
-                            context,
-                            adminCtrl
-                                .selectedRegionNameForDSR),
-                        onSelected: (String? selection) {
-                          if (selection != null) {
-                            adminCtrl
-                                .setSelectedRouteForCustomerReport(
-                                selection);
-                          }
-                        },
-                      ),
+                    // Consumer<AdminProvider>(
+                    //   builder: (context,adPro,_) {
+                    //     return CustomDropdownButton(
+                    //       width: 90,
+                    //       height: 44,
+                    //       key: ValueKey(adPro
+                    //           .selectedRegionNameForDSR),
+                    //       initialValue: adPro.selectedRouteNoForReport,
+                    //       onChanged: (v) => adPro
+                    //           .setSelectedRouteForCustomerReport(
+                    //           v ?? 'Route'),
+                    //       hintText: "Route",
+                    //       options: adPro.getRoutesByRegion(
+                    //           context,
+                    //           adPro
+                    //               .selectedRegionNameForDSR),
+                    //       onSelected: (String? selection) {
+                    //         if (selection != null) {
+                    //           adPro
+                    //               .setSelectedRouteForCustomerReport(
+                    //               selection);
+                    //         }
+                    //       },
+                    //     );
+                    //   }
+                    // ),
+
+                    Consumer<AdminProvider>(
+                        builder: (context1,adPro,_) {
+                          return SizedBox(
+                            width: 100,
+                            height: 44,
+                            child: CustomAutocompleteForRoute(
+                              width: 100,
+                              height: 44,
+                              controller: adPro.routeNumberController,
+                              key: ValueKey(adPro.selectedRegionNameForDSR),
+                              showTitle: false,
+                              title: "",
+                              hintText: "Routes",
+                              hintTextSize: 13,
+                              options: adPro.getRoutesByRegion(context, adPro.selectedRegionNameForDSR),
+                              onSelected: (String? selection) {
+                                if (selection != null) {
+                                  adPro.setSelectedRouteForCustomerReport(selection);
+                                }
+                              },
+                              onChanged: (value) {
+                                if (value.isEmpty) {
+                                  adPro.setSelectedRouteForCustomerReport('');
+                                  adPro.routeNumberController.clear();
+                                }
+                              },
+                              borderRadius: 30,
+                              borderColor: grey9B9B,
+                              showShadow: true,
+                            ),
+                          );
+                        }
                     ),
+
+                    sizedBoxWT5,
                     Expanded(
                       child: DateRangePickerRow(
                         width: width,
@@ -393,16 +434,17 @@ class OrderCard extends StatelessWidget {
                 ],
               ),
               sizedBoxHT10,
-              Consumer<SalesmenHomescreenProvider>(
-                                              builder: (context, ref, child) {
-                                                var customerName;
-                                                return ref.isUpdateDeliveryTime == true &&
-                                                    customerName == 'Customer Name 1'
-                                                    ? EditDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '',)
-                                                    : UpdateDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '');
-                                              },
-                                            ),
+              // Consumer<SalesmenHomescreenProvider>(
+              //                                 builder: (context, ref, child) {
+              //                                   var customerName;
+              //                                   return ref.isUpdateDeliveryTime == true &&
+              //                                       customerName == 'Customer Name 1'
+              //                                       ? EditDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '',)
+              //                                       : UpdateDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '');
+              //                                 },
+              //                               ),
 
+              sizedBoxHT27,
               sizedBoxHT12,
 
               // Date & Ordered‑by
