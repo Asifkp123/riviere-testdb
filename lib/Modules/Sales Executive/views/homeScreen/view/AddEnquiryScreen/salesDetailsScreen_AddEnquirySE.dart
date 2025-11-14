@@ -211,7 +211,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         final prefs = await SharedPreferences.getInstance();
                                         final staffRouteId = prefs.getStringList('routeId');
                                         provider.decreaseFacilityQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
-                                        provider.calculateOrderTotal(context);
+                                        // provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
                                         radius: 15,
@@ -245,7 +245,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
 
                                           if (newVal != null) {
                                             await provider.setFacilityQuantity(context, newVal, stockId, productId);
-                                            provider.calculateOrderTotal(context23);
+                                            // provider.calculateOrderTotal(context23);
                                           }
                                         },
                                         decoration: const InputDecoration(
@@ -260,7 +260,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         final prefs = await SharedPreferences.getInstance();
                                         final staffRouteId = prefs.getStringList('routeId');
                                         provider.increaseFacilityQuantity(context,staffRouteId!.first,provider.fiveGallonList.first.productId);
-                                        provider.calculateOrderTotal(context);
+                                        // provider.calculateOrderTotal(context);
                                       },
                                       child: const CircleAvatar(
                                         radius: 15,

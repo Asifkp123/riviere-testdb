@@ -507,6 +507,7 @@ double fiveGallonTotalPrize=0;
     fiveGallonTotalPrize = depositQuantity * fiveGallonBottlePrice;
 
     notifyListeners();
+    calculateOrderTotal(context);
   }
 
   Future<int> getStockCount(String stockId, String productId) async {
@@ -658,7 +659,7 @@ double fiveGallonTotalPrize=0;
       facilityQuantity = value;
       facilityCountCt.text = value.toString();
     }
-
+    calculateOrderTotal(context);
     notifyListeners();
   }
   Future<void> increaseFacilityQuantity(
@@ -682,6 +683,7 @@ double fiveGallonTotalPrize=0;
 
     facilityQuantity++;
     facilityCountCt.text = facilityQuantity.toString();
+    calculateOrderTotal(context);
     notifyListeners();
   }
 
@@ -710,8 +712,10 @@ double fiveGallonTotalPrize=0;
     // 🔹 Step 3: Safe to decrement
     facilityQuantity--;
     facilityCountCt.text = facilityQuantity.toString();
-
+    calculateOrderTotal(context);
     notifyListeners();
+
+
   }
 
   Future<void> incrementPetBottleSale(
