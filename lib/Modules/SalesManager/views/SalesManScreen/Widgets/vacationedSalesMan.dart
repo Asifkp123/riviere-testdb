@@ -50,6 +50,7 @@ String addedByPhone,String addedRegion) {
                     await managerProvider.fetchTodayDeliveriesCount(item.staffRegionId,item.staffRoute.first, first, last,form: "salesMen",userId: item.staffId);
                     callNext(
                       SalesmanDetailsWithThreeTab(
+                        vacationStatus: item.vacationCustomer,
                         staffName: item.staffName,
                         staffImage: item.settingsimage,
                         staffPhoneNumber: item.staffPhoneNumber,

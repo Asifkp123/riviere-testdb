@@ -59,6 +59,7 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
   final String staffSection;
    String? routeId;
    String? from;
+  final String? vacationStatus;
    SalesmanDetailsWithThreeTab({super.key,
      required this.staffName,
      required this.staffEMPID,
@@ -77,7 +78,8 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
      required this.addedRegion,
      required this.staffRegionId,
      this.routeId,
-     this.from
+     this.from,
+     required this.vacationStatus
    });
 
   @override
@@ -186,7 +188,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
         context: context,
         builder: (BuildContext dialogContext) {
           return _buildOptimizedRouteChangeDialog(
-              dialogContext, widget.staffId,widget.staffRoutes,widget.addedRegion);
+              dialogContext, widget.staffId,widget.staffRoutes,widget.addedRegion,widget.from);
         },
       );
     }
@@ -217,8 +219,9 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 10),
-                      child: Column(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+
                           Row(
                             children: [
                               Container(
@@ -472,7 +475,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                             ],
                           ),
                           sizedBoxHT10,
-                    widget.from =="vacation"?
+                    widget.from =="vacation"||widget.vacationStatus=="On Vacation"?
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                       decoration: BoxDecoration(
@@ -1789,7 +1792,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
     }
   }
 }
-AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,String route,String region,) {
+AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,String route,String region,from) {
   return AlertDialog(
     backgroundColor: whiteF4F4,
     insetPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1850,14 +1853,23 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
                         onPressed: () async {
                           showDialog(context: context, builder: (_) => const Center(child: CircularProgressIndicator()));
                           await value.updateStaffRoute(staffId: id);
-                          back(context);
-                          back(context);
+
                           value.getActiveAndVacationCount(region, "Salesman");
                           // value.getExecutivesForRoute(route);
                           // value.salesMenForRouteSelect(route);
                           // value.driverForRouteSelect(route);
+                          if(from=="route"){
+                            back(context);
+                            back(context);
+                            back(context);
+                            back(context);
 
-                          back(context);
+                          }else{
+                            back(context);
+                            back(context);
+                            back(context);
+                          }
+
                           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                               backgroundColor:Colors.green,content: Text('Route updated')));
                         },
