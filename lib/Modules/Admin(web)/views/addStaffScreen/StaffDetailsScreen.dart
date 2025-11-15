@@ -244,7 +244,6 @@ class StaffDetailsPage extends StatelessWidget {
                                     ),
                                     child: Consumer<AdminProvider>(
                                       builder: (context, categoryProvider, child) {
-                                        print(categoryProvider.selectedRegionName+"sssdsdssdregionn");
                                         // Find the selected region in the list
                                         String? validSelectedRegion;
                                         if (categoryProvider.selectedRegionName != null) {
@@ -448,15 +447,12 @@ class StaffDetailsPage extends StatelessWidget {
                                             .selectedRoutes
                                             .join(",");
                                        adminProvider. loadStaffForEditing(staffId);
-                                        callNext(
-                                            StaffEditPage(
+                                        callNext(StaffEditPage(
                                               staffImage: staffImage,
                                               staffRoute: currentRoutes,
                                               staffRegion: staffRegion,
                                               staffJobRole: staffJobRole,
-                                              staffId: staffId,
-                                            ),
-                                            context);
+                                              staffId: staffId,), context);
                                       },
                                       child: Container(
                                         padding: EdgeInsets.symmetric(

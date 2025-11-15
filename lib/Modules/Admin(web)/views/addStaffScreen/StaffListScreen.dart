@@ -126,10 +126,16 @@ class StaffListPage extends StatelessWidget {
                   ),
                   SearchButton(
                     onTap: () {
-                      adminValue.fetchStaffDetails();
+                      adminValue.    fetchStaffDetails(
+                          staffRole: adminValue.selectedStaffRole,
+                          regionId: adminValue.selectedRegionId,
+                          status: adminValue.selectedStatuss,
+                          staffRoute: adminValue.selectedRouteNoForReport
+                      );
 
                   },),
                   RefreshButton(onTap: () {
+
                     adminValue.staffClear();
                   },),
                   // AutoComplete Function...........
@@ -439,6 +445,7 @@ class StaffListPage extends StatelessWidget {
                       Consumer<AdminProvider>(
                         builder: (context32,adminPro,child) {
                           return CustomDropdownButton(
+                            height: 30,
                             initialValue:adminPro.selectedRouteNoForReport ,
                             width:110,
                             key: ValueKey(adminPro
@@ -552,10 +559,10 @@ class StaffListPage extends StatelessWidget {
                 InkWell(
                   onTap: (){
 
-                    final isFiltered = staffValue.selectedRegionIds.isNotEmpty ||
-                        staffValue.selectedStaffRole != 'All';
 
-                   staffValue.fetchAndExportAllFilteredStaff(staffValue.selectedRegionIds,staffValue.selectedStaffRole);
+
+                   staffValue.downloadFilteredStaffReportAsExcel(staffValue.filteredStaffList);
+
 
                   },
                   child: Container(
@@ -1254,7 +1261,7 @@ Widget buildRegionFilters() {
                   onTap: () {
                     provider.setSelectedRegion(regionName);
                     provider.onFilterChanged(
-                      newRegionId: regionName == 'All' ? '' : regionName,
+                      newRegionId: regionName == 'All' ? 'All' : regionName,
                     );
                   },
                 ),

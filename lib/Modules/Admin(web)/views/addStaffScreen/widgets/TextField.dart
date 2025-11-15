@@ -31,6 +31,8 @@ Widget buildTextFieldAddStaff(
 
       SizedBox(height: 1),
       Container(
+        height: 59,
+        width: 500,
         margin: EdgeInsets.symmetric(horizontal: 4),
         padding: EdgeInsets.all(8),
         decoration: BoxDecoration(
