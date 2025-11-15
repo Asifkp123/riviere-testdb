@@ -1213,6 +1213,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                         salesmanPro.fetchPetBottlesAndTissue();
                         salesmanPro.salesDetailsGrandTotalSum(updatedCustomerDetails);
                         salesmanPro.notifySalesShowCount(updatedCustomerDetails);
+                        salesmanPro.getCustomerCoupons(updatedCustomerDetails.customerId);
 
                         if (from != 'salesman' && from != 'driver') {
                           callNext(

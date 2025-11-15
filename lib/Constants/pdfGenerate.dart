@@ -406,10 +406,8 @@ class InvoicePDFGenerator {
     required pw.Font font,
     required pw.Font fontBold,
   }) {
-    final String poNumber = model.customerId.isNotEmpty ? model.customerId : '--';
-    final String terms = model.creditCustomerStatus.isNotEmpty
-        ? model.creditCustomerStatus
-        : '--';
+    final String? poNumber = model.poNumber!.isNotEmpty ? model.poNumber : '--';
+     String terms ="Credit";
 
     return pw.Container(
       decoration: pw.BoxDecoration(
@@ -433,7 +431,7 @@ class InvoicePDFGenerator {
           _infoHeaderRow('Date', 'Delivery Note No', fontBold),
           _infoDataRow(formattedDate, invoiceNumber, font),
           _infoHeaderRow('P.O. Number', 'Terms', fontBold),
-          _infoDataRow(poNumber, terms, font),
+          _infoDataRow(poNumber!, terms, font),
         ],
       ),
     );
