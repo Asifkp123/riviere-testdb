@@ -1269,7 +1269,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                     children: [
                                                       Expanded(
                                                         child: Text(
-                                                          "123456",
+                                      customerData.poNumber!.isNotEmpty ? customerData.poNumber! : 'N/A',
                                                           style: GoogleFonts.inter(
                                                             fontSize: 8,
                                                             color: Colors.black,
@@ -3118,7 +3118,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                         children: [
                                                           Expanded(
                                                             child: Text(
-                                                              "123456",
+                                                              customerData.poNumber!.isNotEmpty ? customerData.poNumber! : 'N/A',
                                                               style: GoogleFonts.inter(
                                                                 fontSize: 8,
                                                                 color: Colors.black,

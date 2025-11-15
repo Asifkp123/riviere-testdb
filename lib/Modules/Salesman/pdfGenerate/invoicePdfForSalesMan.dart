@@ -9054,13 +9054,7 @@ class ServiceAgreementsPdfExportInDb {
         ? customerData.poNumber!
         : 'N/A';
 
-    final String terms = customerData.paymentTerm.isNotEmpty
-        ? customerData.paymentTerm
-        : (customerData.creditCustomerStatus.isNotEmpty
-            ? customerData.creditCustomerStatus
-            : (customerData.paymentMode.isNotEmpty
-                ? customerData.paymentMode
-                : '--'));
+    String terms ="Credit";
 
     return pw.Container(
       decoration: pw.BoxDecoration(
