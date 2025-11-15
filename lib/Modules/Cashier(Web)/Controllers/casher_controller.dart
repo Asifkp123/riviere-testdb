@@ -191,6 +191,8 @@ class CashierProvider with ChangeNotifier {
       final data = doc.data();
       totalDsrBottles+= (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       totalDsrBottlesAmount+=(data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      /// vat added............
+      totalDsrBottlesAmount += (data["VAT_AMOUNT"] ?? 0).toDouble();
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
@@ -750,14 +752,16 @@ print("route  "+route );
   int totalCreditCustomerCount = 0;
   double depositReturnedAmountNew = 0.0;
   int depositReturnedCount = 0;
-    Future<void> fetchSeOrRouteSalesReport(String userId, DateTime startDate, DateTime endDate, {bool isSalesmenRequired=false})
-    async {
-  print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
-      if (isFetchingSalesReport) {
-        return;
-      }
-      print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
-      try {
+    double totalVatAmount = 0.0;
+  int totalCouponsFromData = 0;
+  Future<void> fetchSeOrRouteSalesReport(String userId, DateTime startDate, DateTime endDate, {bool isSalesmenRequired=false})
+  async {
+print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
+    if (isFetchingSalesReport) {
+      return;
+    }
+    print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
+    try {
 
         cashierSalesReportAmountList.clear();
         cashierSalesReportCountList.clear();
@@ -941,6 +945,13 @@ print("route  "+route );
               .count()
               .get(),
 
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('VAT_AMOUNT'))
+            .get(),
 
         ]);
 
@@ -1006,6 +1017,7 @@ print("route  "+route );
         totalCreditCustomerAmount = results[14].getSum('CREDIT') ?? 0;
         totalCreditCustomerCount = results[15].count ?? 0;
         depositReturnedCount  = results[16].count ?? 0;
+       totalVatAmount = results[17].getSum('VAT_AMOUNT') ?? 0;
 
 
 
@@ -1053,18 +1065,22 @@ print("route  "+route );
       print(totalCouponBookSaleCount);
       totalCouponBookSaleCount=0;
       totalCouponBookSaleAmount=0;
+        totalCouponsFromData = 0;
+        totalCouponBookSaleCount = couponBookCountSnapshot.count ?? 0;
 
-      totalCouponBookSaleCount = couponBookCountSnapshot.count ?? 0;
-      
       // Calculate VAT-inclusive total amount from the list
       double totalAmountWithVat = 0.0;
       if (couponBookListSnapshot.docs.isNotEmpty) {
         for (var doc in couponBookListSnapshot.docs) {
           final report = SalesReportModelForSe.fromMap(doc.data());
-          
+          final data = doc.data();
+          final couponData = data['COUPON_DATA'] as Map<String, dynamic>?;
+          if (couponData != null && couponData.isNotEmpty) {
+            totalCouponsFromData += couponData.length;
+          }
           // Use couponAmountBook directly if available, otherwise calculate from couponData
           double itemAmount = report.couponAmountBook;
-          
+
           if (itemAmount == 0 && report.couponData.isNotEmpty) {
             // Fallback: calculate from couponData
             final couponMap = Map<String, dynamic>.from(report.couponData);
@@ -1077,11 +1093,11 @@ print("route  "+route );
             }
             itemAmount = couponSubtotal;
           }
-          
+
           final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
           final bool isExcluding = taxCategory == 'EXCLUDING';
           final double vatAmount = report.vatAmount;
-          
+
           if (isExcluding && itemAmount > 0 && vatAmount > 0) {
             totalAmountWithVat += itemAmount + vatAmount;
           } else {
@@ -1089,7 +1105,7 @@ print("route  "+route );
           }
         }
       }
-      
+
       // Set totalCouponBookSaleAmount to VAT-inclusive total if list has data, otherwise use aggregate
       if (couponBookListSnapshot.docs.isNotEmpty && totalAmountWithVat > 0) {
         totalCouponBookSaleAmount = totalAmountWithVat;
@@ -1100,8 +1116,9 @@ print("route  "+route );
         if (isSalesmenRequired) {
           print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
           cashierSalesReportAmountList = [
-            totalSalesAmount, // index 0 totel sale amount
-            // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
+            totalSalesAmount , // index 0 totel sale amount
+            // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
+          // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
             (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),
             totalSalesByCashAmount, // index 2
             totalSalesByCardAmount, // index 3
@@ -1130,7 +1147,7 @@ print("route  "+route );
           ];
         } else {
           cashierSalesReportAmountList = [
-            totalSalesAmount, // index 0
+            totalSalesAmount ,// index 0
             (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),  // index 1 total received amount
             totalSalesByCashAmount, // index 2
             totalSalesByCardAmount, // index 3
@@ -2690,6 +2707,9 @@ bool isLoadingDailySettlement=false;
       final data = doc.data();
       totalDsrBottles+= (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       totalDsrBottlesAmount+=(data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
+
+      /// vat added............
+      totalDsrBottlesAmount += (data["VAT_AMOUNT"] ?? 0).toDouble();
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
@@ -3367,7 +3387,7 @@ bool isLoadingDailySettlement=false;
           .get();
 
       totalCouponBookSaleCount = countSnapshot.count ?? 0;
-      
+
       couponBookSaleReportList.clear();
       couponBookSaleReportList = listSnapshot.docs
           .map((doc) => SalesReportModelForSe.fromMap(doc.data()))
@@ -3375,14 +3395,14 @@ bool isLoadingDailySettlement=false;
 
       couponBookSaleReportList
           .sort((a, b) => b.saleDate.compareTo(a.saleDate));
-      
+
       // Calculate VAT-inclusive total amount
       double totalAmountWithVat = 0.0;
       if (couponBookSaleReportList.isNotEmpty) {
         for (final report in couponBookSaleReportList) {
           // Use couponAmountBook directly if available, otherwise calculate from couponData
           double itemAmount = report.couponAmountBook;
-          
+
           if (itemAmount == 0 && report.couponData.isNotEmpty) {
             // Fallback: calculate from couponData
             final couponMap = Map<String, dynamic>.from(report.couponData);
@@ -3395,11 +3415,11 @@ bool isLoadingDailySettlement=false;
             }
             itemAmount = couponSubtotal;
           }
-          
+
           final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
           final bool isExcluding = taxCategory == 'EXCLUDING';
           final double vatAmount = report.vatAmount;
-          
+
           if (isExcluding && itemAmount > 0 && vatAmount > 0) {
             totalAmountWithVat += itemAmount + vatAmount;
           } else {
@@ -3407,7 +3427,7 @@ bool isLoadingDailySettlement=false;
           }
         }
       }
-      
+
       // Set totalCouponBookSaleAmount to VAT-inclusive total if list has data, otherwise use aggregate
       // Note: Aggregate doesn't include VAT, but it's better than 0 when list is empty
       if (couponBookSaleReportList.isNotEmpty && totalAmountWithVat > 0) {
@@ -3416,7 +3436,7 @@ bool isLoadingDailySettlement=false;
         // Fallback to aggregate (without VAT) when list is empty
         totalCouponBookSaleAmount = amountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
       }
-      
+
       print("couponBookSaleReportList.length: ${couponBookSaleReportList.length}");
       print("totalAmountWithVat: $totalAmountWithVat");
       print("totalCouponBookSaleAmount: $totalCouponBookSaleAmount");
@@ -4111,16 +4131,16 @@ clearSearchTabInHome(String queryId,String userId) async {
       depositReturnedCount  = results[16].count ?? 0;
 
       totalCouponBookSaleCount = couponBookCountSnapshot.count ?? 0;
-      
+
       // Calculate VAT-inclusive total amount from the list
       double totalAmountWithVat = 0.0;
       if (couponBookListSnapshot.docs.isNotEmpty) {
         for (var doc in couponBookListSnapshot.docs) {
           final report = SalesReportModelForSe.fromMap(doc.data());
-          
+
           // Use couponAmountBook directly if available, otherwise calculate from couponData
           double itemAmount = report.couponAmountBook;
-          
+
           if (itemAmount == 0 && report.couponData.isNotEmpty) {
             // Fallback: calculate from couponData
             final couponMap = Map<String, dynamic>.from(report.couponData);
@@ -4133,11 +4153,11 @@ clearSearchTabInHome(String queryId,String userId) async {
             }
             itemAmount = couponSubtotal;
           }
-          
+
           final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
           final bool isExcluding = taxCategory == 'EXCLUDING';
           final double vatAmount = report.vatAmount;
-          
+
           if (isExcluding && itemAmount > 0 && vatAmount > 0) {
             totalAmountWithVat += itemAmount + vatAmount;
           } else {
@@ -4145,7 +4165,7 @@ clearSearchTabInHome(String queryId,String userId) async {
           }
         }
       }
-      
+
       // Set totalCouponBookSaleAmount to VAT-inclusive total if list has data, otherwise use aggregate
       if (couponBookListSnapshot.docs.isNotEmpty && totalAmountWithVat > 0) {
         totalCouponBookSaleAmount = totalAmountWithVat;

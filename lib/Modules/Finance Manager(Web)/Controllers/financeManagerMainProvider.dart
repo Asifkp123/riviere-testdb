@@ -4876,6 +4876,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final data = doc.data();
       totalDsrBottles+= (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       totalDsrBottlesAmount+=(data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      /// vat added............
+      totalDsrBottlesAmount += (data["VAT_AMOUNT"] ?? 0).toDouble();
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
@@ -5016,6 +5018,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final data = doc.data();
       totalDsrBottles+= (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       totalDsrBottlesAmount+=(data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      /// vat added............
+      totalDsrBottlesAmount += (data["VAT_AMOUNT"] ?? 0).toDouble();
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
@@ -5158,6 +5162,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final data = doc.data();
       totalDsrBottles+= (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       totalDsrBottlesAmount+=(data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      /// vat added............
+      totalDsrBottlesAmount += (data["VAT_AMOUNT"] ?? 0).toDouble();
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
@@ -5302,6 +5308,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final data = doc.data();
       totalDsrBottles+= (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       totalDsrBottlesAmount+=(data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      /// vat added............
+      totalDsrBottlesAmount += (data["VAT_AMOUNT"] ?? 0).toDouble();
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 

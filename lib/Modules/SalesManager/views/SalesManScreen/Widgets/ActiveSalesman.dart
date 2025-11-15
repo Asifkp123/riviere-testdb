@@ -63,6 +63,7 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                print("wer4t56y7u8i90");
                       callNext(
                         SalesmanDetailsWithThreeTab(
+                          vacationStatus: item.vacationCustomer,
                           staffName: item.staffName,
                           staffImage: item.settingsimage,
                           staffPhoneNumber: item.staffPhoneNumber,

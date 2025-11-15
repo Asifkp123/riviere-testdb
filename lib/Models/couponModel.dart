@@ -9,6 +9,7 @@ class CouponDetailsModel {
   num couponPrice;
   num couponOfferPrice;
   num numberOfBottles;
+  num leafCount;
 
   CouponDetailsModel(
       this.couponId,
@@ -21,5 +22,6 @@ class CouponDetailsModel {
       this.couponPrice,
       this.couponOfferPrice,
       this.numberOfBottles,
+      this.leafCount,
       );
 }

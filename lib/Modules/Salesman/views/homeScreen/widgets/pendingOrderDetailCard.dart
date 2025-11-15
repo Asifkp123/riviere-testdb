@@ -79,6 +79,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                       salesmanPro.clearProducts();
                       salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                       salesmanPro.notifySalesShowCount(customerDetailsModel);
+                      salesmanPro.getCustomerCoupons(items.customerId);
                       if(from!='salesman'&&from!='driver')  {
                         callNext(
                           SalesDetailsScreen(

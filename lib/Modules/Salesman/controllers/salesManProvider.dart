@@ -23,6 +23,7 @@ import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Store Operator/modals/class.dart';
+import '../models/CouponListModel.dart';
 import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
@@ -3362,23 +3363,36 @@ class SalesManProvider extends ChangeNotifier {
   String? errorText3;
   bool checkGrandAmountEqual = false;
   int numberOfCoupons = 0;
+  double couponAmountTotal=0;
 
   void checkGrandTotalAmount(BuildContext context, String field,
-      CustomerDetailsModel customerData, String fromWhere) {
+      CustomerDetailsModel customerData, String fromWhere,double leafAmount) {
+
+    int couponSelectedCount = 0;
+    int returnCountt = 0;
+
     final double cashAmount =
         double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
     final double cardAmount =
         double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
     final int couponCount =
         int.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
-    print("cccccccccccc $field");
-    print("ssssssssssssssss : $cashAmount  :$cardAmount : $couponCount");
+
+    if(couponCount>0){
+       couponSelectedCount = int.tryParse(paymentControllers['Coupon']?.text ?? '') ?? 0;
+       returnCountt = int.tryParse(returnDsrCt.text) ?? 0;
+    }
+
     numberOfCoupons = couponCount;
-    final double couponAmount = couponCount * customerData.customerPrice;
+    // final double couponAmount = couponCount * customerData.customerPrice;
+    final double couponAmount = couponCount * leafAmount;
+    couponAmountTotal=couponAmount;
     final double totalEntered = cashAmount + cardAmount + couponAmount;
 
+    print("Coupon Amount $couponAmount ");
     // Call method to update salesDetailsGrandTotal
     salesDetailsGrandTotalSum(customerData);
+
 
     // Reset all errors
     // errorText1 = null;
@@ -3402,10 +3416,7 @@ class SalesManProvider extends ChangeNotifier {
         }
         checkGrandAmountEqual = true;
       }
-      print("totalEntered $totalEntered ");
-      print("grandTotal $grandTotal ");
-      if (totalEntered == grandTotal) {
-        print(" jcnsjncisniusvvnij ");
+      if (totalEntered.toStringAsFixed(2) == grandTotal.toStringAsFixed(2)) {
         errorText1 = null;
         errorText2 = null;
         errorText3 = null;
@@ -3420,7 +3431,7 @@ class SalesManProvider extends ChangeNotifier {
         errorText3 = "Coupon count cannot exceed $dsrSaleCount";
         paymentControllers["Coupon"]?.clear();
         checkGrandAmountEqual = true;
-      } else if (totalEntered != grandTotal) {
+      } else if ((totalEntered != grandTotal )&& (couponSelectedCount!=returnCountt)) {
         if (field == "Cash") {
           errorText1 = "Amount must equal Total";
         } else if (field == "Card") {
@@ -3428,15 +3439,12 @@ class SalesManProvider extends ChangeNotifier {
         } else if (field == "Coupon") {
           print("couponAmount $couponAmount");
           if (couponAmount != grandTotal) {
-            print("ffffffffffffffff ");
             errorText3 = "Amount must equal Total";
           }
         }
         checkGrandAmountEqual = true;
       }
-      print("totalEntered $totalEntered ");
-      print("grandTotal $grandTotal ");
-      if (totalEntered == grandTotal) {
+      if (totalEntered.toStringAsFixed(2) == grandTotal.toStringAsFixed(2)) {
         print(" jcnsjncisniusvvnij ");
         errorText1 = null;
         errorText2 = null;
@@ -3518,6 +3526,7 @@ class SalesManProvider extends ChangeNotifier {
     vatValue = 0.0;
     depositTotal = 0.0;
     taxableTotal = 0.0;
+    int couponCount = int.tryParse(paymentControllers['Coupon']?.text ?? '') ?? 0;
 
     // 🧮 Step 1: Base amounts
     double productTotal = petBottlesWithTissueList
@@ -3531,7 +3540,7 @@ class SalesManProvider extends ChangeNotifier {
     // 🧾 Step 2: Base total (before VAT, including deposits)
     double baseTotal = (customerData.customerPrice * dsrSaleCount) +
         (productTotal + couponAmount + extraAgreementGrandTotal + lostAgreementGrandTotal) -
-        (returnAgreementGrandTotal);
+        (returnAgreementGrandTotal) - (couponCount*customerData.customerPrice);
 
     // 💰 Step 3: Calculate ONLY deposit amounts (NOT regular sales)
     // ⚠️ CRITICAL: Only count items that are SPECIFICALLY marked as deposits
@@ -3551,8 +3560,10 @@ class SalesManProvider extends ChangeNotifier {
 
     double totalDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit;
 
+
     // 💸 Step 4: Taxable amount = Total - ONLY deposits (not regular sales)
-    double taxableAmount = baseTotal - totalDepositAmount;
+    double taxableAmount =( baseTotal - totalDepositAmount)  ;
+    print('$taxableAmount TaxableAMount');
     if (taxableAmount < 0) taxableAmount = 0;
 
     // ⚖️ Step 5: VAT logic
@@ -3566,11 +3577,10 @@ class SalesManProvider extends ChangeNotifier {
       vatAmount = taxableAmount * 0.05;
       finalTotal = taxableAmount + vatAmount + totalDepositAmount;
     }
-
     // 🧾 Step 6: Assign calculated values
-    salesDetailsGrandTotal = finalTotal;
+    salesDetailsGrandTotal = finalTotal ;
     salesGrandTotal = (customerData.customerPrice * dsrSaleCount) +
-        (productTotal + couponAmount + extraAgreementGrandTotal + lostAgreementGrandTotal);
+        (productTotal + couponAmount + extraAgreementGrandTotal + lostAgreementGrandTotal) ;
     totalSalesAmount = (customerData.customerPrice * dsrSaleCount) +
         (productTotal + couponAmount + extraAgreementGrandTotal);
 
@@ -3961,6 +3971,10 @@ class SalesManProvider extends ChangeNotifier {
                 if (paymentType.toUpperCase() == "COUPON") {
                   salesMap[paymentType.toUpperCase()] =
                       parsedValue * customerData.customerPrice;
+                  salesMap['COUPON_ID'] = couponIDController.text;
+                  salesMap['COUPON_NAME'] = couponNameController.text;
+                  salesMap['COUPON_COUNT'] = parsedValue;
+                  salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPriceController.text);
                 } else {
                   salesMap[paymentType.toUpperCase()] = parsedValue;
                 }
@@ -4083,6 +4097,7 @@ class SalesManProvider extends ChangeNotifier {
             key, userData, fromWhere, phoneOrderId, "LOST", "LOST_ONLY");
       }
 
+      print("${customerData.route}_$key"+'  KFKRFRFRJFRF ');
       await db
           .collection("BILLS")
           .doc("${customerData.route}_$key")
@@ -4096,26 +4111,47 @@ class SalesManProvider extends ChangeNotifier {
           .doc("${customerData.route}_$key")
           .set(salesMap, SetOptions(merge: true));
 
-      // for (var coupon in couponsDataList.where((item) => item.isSelected)) {
-      //   final couponData = createCouponMap(coupon, customerData.route, key);
-      //
-      //   // Add extra customer fields
-      //   couponData.addAll({
-      //     "CUSTOMER_ID": customerData.customerId,
-      //     "CUSTOMER_PHONE": customerData.customerPhone,
-      //     "CUSTOMER_NAME": customerData.customerName,
-      //     "CUSTOMER_CATEGORY": customerData.classification,
-      //     "ADDED_TIME": DateTime.now(),
-      //   });
-      //
-      //   // Unique document ID for each coupon
-      //   final docId = "${key}_${coupon.couponId}";
-      //
-      //   await db
-      //       .collection("COUPON_PURCHASE_DETAILS")
-      //       .doc(docId)
-      //       .set(couponData, SetOptions(merge: true));
-      // }
+      for (var coupon in couponsDataList.where((item) => item.isSelected)) {
+        final couponData = createCouponMap(coupon, customerData.route, key);
+
+        // Add extra customer fields
+        couponData.addAll({
+          "CUSTOMER_ID": customerData.customerId,
+          "CUSTOMER_PHONE": customerData.customerPhone,
+          "CUSTOMER_NAME": customerData.customerName,
+          "CUSTOMER_CATEGORY": customerData.classification,
+          "CUSTOMER_STATUS": customerData.customerStatus,
+          "ROUTE_NUMBER": customerData.route,
+          "BUILDING_NAME": customerData.buildingName,
+          "BUILDING_NUMBER": customerData.buildingNumber,
+          "BUILDING_ID": customerData.buildingId,
+          "BUILDING_LOCATION": customerData.buildingLocation,
+          "CUSTOMER_PRICE": customerData.customerPrice,
+          "DELIVERY_DAY": customerData.serviceDay,
+          "REGION": customerData.region,
+          "REGION_ID": customerData.regionId,
+          "ROOM_NUMBER": customerData.roomNumber,
+          "SECTION": customerData.section,
+          "FLOOR": customerData.floor,
+          "CREDIT_CUSTOMER": customerData.isCreditCustomer,
+          "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
+          "ADDED_TIME": DateTime.now(),
+          "ADDED_BY_ID": userData["userId"] ?? "",
+          "ADDED_BY_NAME": userData["userName"] ?? "",
+          "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
+          "ADDED_BY_DESIGNATION": (userData["job_role"] ?? "").toUpperCase(),
+          "BILL_ID": "${customerData.route}_$key",
+        });
+
+        // Unique document ID for each coupon
+        String id = DateTime.now().millisecondsSinceEpoch.toString();
+        final docId = "${id}_${coupon.couponId}";
+
+        await db
+            .collection("COUPON_PURCHASE_DETAILS")
+            .doc(docId)
+            .set(couponData, SetOptions(merge: true));
+      }
 
       print(
           "dsr bottles count ${customerData.dsrBottles}  $extraFiveGallonDepositQty $extraFiveGallonFacilityQty $totalReturnBottles $totalLostBottles");
@@ -4778,6 +4814,7 @@ class SalesManProvider extends ChangeNotifier {
       'NUMBER_OF_BOTTLES': item.numberOfBottles,
       'OFFER': item.couponOfferPrice,
       'QUANTITY': 1,
+      "LEAF_COUNT": item.leafCount,
     };
   }
 
@@ -5989,7 +6026,10 @@ class SalesManProvider extends ChangeNotifier {
       element.plans = 'Sale';
       element.salesCount = 0;
     }
+    paymentControllers={};
+    couponAmountTotal=0;
     extraFiveGallonDepositQty = 0;
+    couponLeafPriceController.text='0';
     extraFiveGallonFacilityQty = 0;
     extraFiveGallonTotalPrice = 0;
     extraAgreementGrandTotal = 0;
@@ -8555,6 +8595,7 @@ class SalesManProvider extends ChangeNotifier {
           map["COUPON_PRICE"] ?? 0,
           map["COUPON_OFFER_PRICE"] ?? 0,
           map["BOTTLE_COUNT"] ?? 0,
+          map["LEAF_COUNT"] ?? 0,
         ));
       }
       notifyListeners();
@@ -11237,6 +11278,64 @@ class SalesManProvider extends ChangeNotifier {
     showWarningSnackBar(context, '⚠️ Route ID not found in preferences');
     return null;
   }
+
+  TextEditingController couponNameController = TextEditingController();
+  TextEditingController couponIDController = TextEditingController();
+  TextEditingController couponLeafPriceController = TextEditingController();
+  TextEditingController newPriceController = TextEditingController();
+
+  clearNewPriceController(){
+    newPriceController.clear();
+    notifyListeners();
+  }
+
+  clearCouponNameController(){
+    couponNameController.clear();
+    notifyListeners();
+  }
+
+  setSelectedCoupenDetails(
+      String couponName,
+      String couponID,
+      int leafCount,
+      double price,
+      ) {
+    couponNameController.text = couponName;
+    couponIDController.text = couponID;
+
+    // Prevent divide-by-zero crash
+    double leafPrice = 0;
+    if (leafCount > 0) {
+      leafPrice = price / leafCount;
+    }
+
+    // Format to avoid long decimal digits
+    couponLeafPriceController.text = leafPrice.toStringAsFixed(2);
+
+    notifyListeners();
+  }
+
+
+
+  List<CouponPurchaseModel> couponPurchaseList = [];
+  Future<void> getCustomerCoupons(String customerId) async {
+    print(customerId+' FJNRRF ');
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('COUPON_PURCHASE_DETAILS')
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .get();
+
+      couponPurchaseList = snapshot.docs.map((doc) {
+        return CouponPurchaseModel.fromDoc(doc.id, doc.data());
+      }).toList();
+
+      print("Coupons Loaded: ${couponPurchaseList.length}");
+    } catch (e) {
+      print("Error fetching coupons: $e");
+    }
+  }
+
 
 
 }
