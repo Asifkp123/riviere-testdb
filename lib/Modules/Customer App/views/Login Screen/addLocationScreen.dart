@@ -6,6 +6,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/myColors.dart';
 import 'dart:ui';
 
+import '../GuestCustomer/Views/Home Screen/View/locationScreen_CA.dart';
 import 'getOtpScreen.dart'; // for BackdropFilter
 
 
@@ -57,7 +58,8 @@ class Addlocationscreen extends StatelessWidget {
                     SizedBox(height: height/16,),
                     InkWell(
                       onTap: () {
-                        callNext(Getotpscreen(), context);
+                        // callNext(Getotpscreen(), context);
+                        callNext(LocationScreenCa(), context);
                       },
                       child: Container(
                         height: height/15,
