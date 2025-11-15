@@ -381,7 +381,20 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                             ],
                           ),
                           sizedBoxHT10,
-                          SingleChildScrollView(
+                          widget.executive!.vacationCustomer=="On Vacation"?
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.orange[100],
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text_Widget(
+                              text: "On Vacation",
+                              fontSize: 12,
+                              fontweight: FontWeight.w600,
+                              color: Colors.orange[700],
+                            ),
+                          ):  SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.start,

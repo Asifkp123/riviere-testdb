@@ -4956,7 +4956,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           routes,
           routeIds,
           (data['ACTIVE_CUSTOMER'] ?? '').toString(),
-          (  data['VACATION_STATUS'] ?? '',).toString(),
+          data['VACATION_STATUS'] ?? '',
           addedDate, vacationFrom,
           vacationTo,
           isDeactivated: data['IS_DEACTIVATED'] == true,

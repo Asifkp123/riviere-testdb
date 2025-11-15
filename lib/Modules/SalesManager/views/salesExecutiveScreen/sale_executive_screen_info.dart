@@ -54,6 +54,7 @@ class SaleExecutiveScreenInfo extends StatefulWidget {
   final String staffLongitude;
   final String staffRegion;
   final String staffRegionId;
+  final String vacationStatus;
    SaleExecutiveScreenInfo({super.key,
    required this.userId,
    required this.staffName,
@@ -68,6 +69,7 @@ class SaleExecutiveScreenInfo extends StatefulWidget {
    required this.staffLongitude,
    required this.staffRegion,
    required this.staffRegionId,
+   required this.vacationStatus,
    });
 
   @override
@@ -276,6 +278,20 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
+                                widget.vacationStatus=="On Vacation"?
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: Colors.orange[100],
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text_Widget(
+                                      text: "On Vacation",
+                                      fontSize: 12,
+                                      fontweight: FontWeight.w600,
+                                      color: Colors.orange[700],
+                                    ),
+                                  ):
                                   Expanded( // ⬅️ Add this to allow horizontal scroll inside
                                     child: Container(
                                       padding: const EdgeInsets.all(1),
