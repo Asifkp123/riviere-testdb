@@ -9735,6 +9735,7 @@ notifyListeners();
              product.couponPrice,
             product.couponOfferPrice,
          product.numberOfBottles,
+         product.leafCount,
           ));
         }
       }
