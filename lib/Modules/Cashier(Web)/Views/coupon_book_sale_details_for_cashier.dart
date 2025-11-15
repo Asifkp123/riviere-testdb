@@ -203,7 +203,7 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
                                                           _buildSummaryCell(
                                                             _formatNumber(
                                                                 summary
-                                                                    .totalQuantity),
+                                                                    .totalAmount),
                                                             flex: 1.4,
                                                             right: true,
                                                           ),
@@ -486,8 +486,8 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
         children: [
           _buildHeaderCell('SL No.', flex: 0.6),
           _buildHeaderCell('Coupon Name', flex: 2, left: true),
-          _buildHeaderCell('Quantity', flex: 1.2),
-          _buildHeaderCell('Total Quantity', flex: 1.4, right: true),
+          _buildHeaderCell('Count', flex: 1.2),
+          _buildHeaderCell('Total Amount', flex: 1.4, right: true),
         ],
       ),
     );
