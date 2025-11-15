@@ -1335,6 +1335,24 @@ class CashierHomeScreen extends StatelessWidget {
                                                   ),
                                                 ],
                                               ),
+                                              SizedBox(width: width / 16),
+                                              Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: "${cashierPro.totalCouponsFromData}",  // ← Provider variable!
+                                                    fontSize: 24,
+                                                    fontweight: wt600,
+                                                    color: violet13A2,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: "Total Coupons",
+                                                    fontSize: 15,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  ),
+                                                ],
+                                              ),
                                             ],
                                           ),
                                         ],
@@ -2806,7 +2824,8 @@ class CashierHomeScreen extends StatelessWidget {
          print('   ✅ Created new group');
        }
      }
-     /// Process DEPOSIT................
+
+     /// Process DEPOSIT data......................
 
      if (billData['FIVE_GALLON_BOTTLE'] != null &&
          billData['FIVE_GALLON_BOTTLE'] is Map) {
@@ -2819,16 +2838,8 @@ class CashierHomeScreen extends StatelessWidget {
          const depositItemName = 'FIVE GALLON BOTTLE (DEPOSIT)';
 
          final double depositTaxable = depositQty * depositPrice;
-         double depositVat = 0;
-         double depositNet = 0;
-
-         if (billTaxCategory == 'EXCLUDING') {
-           depositVat = depositTaxable * 0.05;
-           depositNet = depositTaxable + depositVat;
-         } else if (billTaxCategory == 'INCLUDING') {
-           depositVat = 0;
-           depositNet = depositTaxable;
-         }
+         final double depositVat = 0;
+         final double depositNet = depositTaxable;
 
          final depositKey = '$depositItemName-$modeOfSale-$depositPrice';
          print('   Deposit Key: $depositKey, qty=$depositQty, taxable=$depositTaxable');
