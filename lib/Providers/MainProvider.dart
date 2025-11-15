@@ -2669,6 +2669,8 @@ class MainProvider with ChangeNotifier {
             addedByName: map['ADDED_BY_NAME'] ?? '',
             addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
             regionId: map["REGION_ID"] ?? '',
+            trn: map['TRN_NUMBER'] ?? '',
+
           ));
         }
 
@@ -2774,6 +2776,8 @@ class MainProvider with ChangeNotifier {
             addedByName: map['ADDED_BY_NAME'] ?? '',
             addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
             regionId: map["REGION_ID"] ?? '',
+            trn: map['TRN_NUMBER'] ?? '',
+
           ));
         }
 
@@ -2949,6 +2953,8 @@ class MainProvider with ChangeNotifier {
           charges: chargesList,
             postponedReason:productData['POSTPONED_REASON'] ?? "",
           statusDate: productData['STATUS_DATE'] ?? Timestamp.now(),
+          trn: productData['TRN_NUMBER'] ?? '',
+
 
 
         );

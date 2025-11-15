@@ -349,6 +349,7 @@ class ServiceAgreementProviderForSE with ChangeNotifier {
           totalPrice: map["TOTAL_PRICE"]??0,
           serviceDay: map["DELIVERY_DAY"]??'',
           email: map["EMAIL_ID"]??'',
+          trnNumber: map["TRN_NUMBER"]??'',
         ));
       }
       notifyListeners();

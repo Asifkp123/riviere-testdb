@@ -242,7 +242,9 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                     fontWeight: FontWeight.w400,
                                                   ),
                                                 ),
-                                                Text(
+                                                if(customerData.trnNumber.isNotEmpty)
+
+                                                  Text(
                                                   "TRN : ${customerData.trnNumber}",
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
@@ -1109,8 +1111,10 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                     fontWeight: FontWeight.w400,
                                                   ),
                                                 ),
-                                                Text(
-                                                  "TRN : ${customerData.route}_$billId",
+                                                if(customerData.trnNumber.isNotEmpty)
+
+                                                  Text(
+                                                  'TRN: ${customerData.trnNumber}',
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
@@ -1265,7 +1269,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                     children: [
                                                       Expanded(
                                                         child: Text(
-                                                          "123456",
+                                      customerData.poNumber!.isNotEmpty ? customerData.poNumber! : 'N/A',
                                                           style: GoogleFonts.inter(
                                                             fontSize: 8,
                                                             color: Colors.black,
@@ -1789,7 +1793,9 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                       fontWeight: FontWeight.w400,
                                                     ),
                                                   ),
-                                                  Text(
+                                                  if(customerData.trnNumber.isNotEmpty)
+
+                                                    Text(
                                                     "TRN : ${customerData.trnNumber}",
                                                     style: GoogleFonts.inter(
                                                       fontSize: 9,
@@ -2808,7 +2814,14 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),
-
+                                      Text(
+                                        "TRN :${customerData.trnNumber}",
+                                        style: GoogleFonts.inter(
+                                          fontSize: 9,
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                   Column(
@@ -2947,7 +2960,9 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                         fontWeight: FontWeight.w400,
                                                       ),
                                                     ),
-                                                    Text(
+                                                    if(customerData.trnNumber.isNotEmpty)
+
+                                                      Text(
                                                       "TRN :${customerData.trnNumber}",
                                                       style: GoogleFonts.inter(
                                                         fontSize: 9,
@@ -3103,7 +3118,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                         children: [
                                                           Expanded(
                                                             child: Text(
-                                                              "123456",
+                                                              customerData.poNumber!.isNotEmpty ? customerData.poNumber! : 'N/A',
                                                               style: GoogleFonts.inter(
                                                                 fontSize: 8,
                                                                 color: Colors.black,
@@ -3827,6 +3842,15 @@ class ServiceAgreementContainer extends StatelessWidget {
                         fontSize: 8.5,
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    if(customerData.trnNumber.isNotEmpty)
+
+                      Text(
+                      "TRN : ${customerData.trnNumber}",
+                      style: const TextStyle(
+                        fontSize: 9,
+                        color: Colors.black,
                       ),
                     ),
                   ],

@@ -371,6 +371,7 @@ class CustomerDetailsModel {
     final int? focBottlesCount,
     bool? enableDndStatus,
      String? poNumber,
+    String? customerTaxCategory,
   }) {
     return CustomerDetailsModel(
         agreementID: agreementID ?? this.agreementID,
@@ -447,7 +448,8 @@ class CustomerDetailsModel {
         section: section ?? this.section,
         focBottlesCount: focBottlesCount ?? this.focBottlesCount,
         enableDndStatus: enableDndStatus ?? this.enableDndStatus,
-      poNumber: poNumber??this.poNumber
+      poNumber: poNumber??this.poNumber,
+      customerTaxCategory: customerTaxCategory ?? this.customerTaxCategory,
     );
   }
 
@@ -786,7 +788,7 @@ class CustomerDetailsModel {
       section: map["SECTION"] ?? "",
       focBottlesCount: map["NUMBER_OF_FOC_BOTTLES"] ?? 0,
       enableDndStatus: (map["DND_STATUS"] ?? "") == "YES" ? true : false,
-      customerTaxCategory: map['CUSTOMER_TAX_CATEGORY'],
+      customerTaxCategory: map['CUSTOMER_TAX_CATEGORY'] ?? 'INCLUDING',
       poNumber: map['PO_NUMBER']??'-',
 
     );

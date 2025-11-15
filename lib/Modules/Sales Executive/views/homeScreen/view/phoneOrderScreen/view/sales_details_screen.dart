@@ -2399,6 +2399,7 @@ class SalesDetailsScreen extends StatelessWidget {
 
                             return Column(
                               children: [
+
                                 // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
                                 if ((customerData.customerTaxCategory == "EXCLUDING" ||
                                     (customerData.customerTaxCategory?.isEmpty ?? true)) &&

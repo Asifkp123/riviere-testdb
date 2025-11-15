@@ -24,6 +24,7 @@ class ServiceAgreementModelForSalesman {
   String email;
   int focBottles;
   int filledFiveGallonBottle;
+  String trn;
 
   ServiceAgreementModelForSalesman({
     required this.agreementId,
@@ -49,6 +50,7 @@ class ServiceAgreementModelForSalesman {
     required this.email,
     required this.focBottles,
     required this.filledFiveGallonBottle,
+    required this.trn,
   }) : fiveGallonBottle = fiveGallonBottle ??
       FiveGallonBottleModel(
         deposit: 0,
@@ -96,6 +98,7 @@ class ServiceAgreementModelForSalesman {
       email: order.email,
       focBottles:0,
       filledFiveGallonBottle:0,
+      trn: order.trnNumber,
     );
   }
   factory ServiceAgreementModelForSalesman.fromMap(Map<String, dynamic> map) {
@@ -129,6 +132,8 @@ class ServiceAgreementModelForSalesman {
       focBottles: map["FOC_BOTTLES"] ?? 0,
       filledFiveGallonBottle: map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
       agreementId: map["AGREEMENT_ID"]??"",
+      trn: map["TRN_NUMBER"]??'',
+
     );
   }
 

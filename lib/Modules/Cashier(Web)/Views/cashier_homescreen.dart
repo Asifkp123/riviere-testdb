@@ -684,7 +684,13 @@ class CashierHomeScreen extends StatelessWidget {
                                               cashierPro.setSalesmanSelectionItemWiseSr(item.staffId);
                                               cashierPro.selectCashierDate(day);
                                               cashierPro.makeExpandableFalse();
-
+                                              // Fetch coupon book sales using the selected salesman's ID
+                                              cashierPro.fetchCouponBookSales(
+                                                item.staffId,
+                                                firstDate,
+                                                endDate,
+                                                isRoute: false,
+                                              );
                                               cashierPro.setSearchStaffDetails(
                                                   item.staffJobRole,item.staffName,item.staffId, item.staffPhone,"ROUTE",
                                                   item.routeNumber, item.creditLimit);
@@ -1176,42 +1182,172 @@ class CashierHomeScreen extends StatelessWidget {
                             if (!cashierPro.isDriverSelected && index == 8) {
                               return const SizedBox.shrink();
                             }
-                            
+
                             // Calculate VAT-inclusive amount for Coupon Book Sale (index 10)
                             double amount = _amountAt(cashierPro, index);
-                            if (index == 10) {
-                              double totalAmountWithVat = 0.0;
-                              for (final report in cashierPro.couponBookSaleReportList) {
-                                if (report.couponData.isEmpty) continue;
-                                final couponMap = Map<String, dynamic>.from(report.couponData);
-                                
-                                double couponSubtotal = 0;
-                                for (final entry in couponMap.entries) {
-                                  final couponData = Map<String, dynamic>.from(entry.value);
-                                  final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
-                                  final price = (couponData['PRICE'] ?? 0).toDouble();
-                                  couponSubtotal += quantity * price;
-                                }
-                                
-                                final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
-                                final bool isExcluding = taxCategory == 'EXCLUDING';
-                                final double vatAmount = report.vatAmount;
-                                
-                                if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
-                                  totalAmountWithVat += couponSubtotal + vatAmount;
-                                } else {
-                                  totalAmountWithVat += couponSubtotal;
-                                }
-                              }
-                              amount = totalAmountWithVat > 0 ? totalAmountWithVat : amount;
-                            }
-                            
                             final count = _countAt(cashierPro, index);
                             final label = _headLabel(index);
                             final headIconPath = _headImagePath(index);
+
+                            // Special handling for Coupon Book Sale card (index 10) with separate Consumer for auto-fetch
+                            if (index == 10) {
+                              return Consumer<CashierProvider>(
+                                builder: (context, cashierProInner, child) {
+                                  // Auto-fetch if list is empty but count > 0
+                                  if (cashierProInner.couponBookSaleReportList.isEmpty && cashierProInner.totalCouponBookSaleCount > 0) {
+                                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                                      DateTime day = cashierProInner.selectedCashierDateTime;
+                                      DateTime startDate = DateTime(day.year, day.month, day.day);
+                                      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                      
+                                      final isRouteSelection = fromWhere == 'ROUTE';
+                                      final String targetId = isRouteSelection
+                                          ? (() {
+                                              final dynamic routeValue = cashierProInner.searchStaffId;
+                                              if (routeValue is List && routeValue.isNotEmpty) {
+                                                return routeValue.first.toString();
+                                              }
+                                              return routeValue.toString();
+                                            })()
+                                          : cashierProInner.searchStaffId;
+                                      
+                                      cashierProInner.fetchCouponBookSales(
+                                        targetId,
+                                        startDate,
+                                        endDate,
+                                        isRoute: isRouteSelection,
+                                      );
+                                    });
+                                  }
+                                  
+                                  // Use VAT-inclusive amount from provider (calculated in fetchCouponBookSales)
+                                  final displayAmount = cashierProInner.totalCouponBookSaleAmount;
+
+                                  return InkWell(
+                                    onTap: () async {
+                                      DateTime day = cashierProInner.selectedCashierDateTime;
+                                      DateTime startDate = DateTime(day.year, day.month, day.day);
+                                      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                      final isRouteSelection = fromWhere == 'CASHIER';
+                                      final String targetId = isRouteSelection
+                                          ? (() {
+                                              final dynamic routeValue = cashierProInner.searchStaffId;
+                                              if (routeValue is List && routeValue.isNotEmpty) {
+                                                return routeValue.first.toString();
+                                              }
+                                              return routeValue.toString();
+                                            })()
+                                          : cashierProInner.searchStaffId;
+                                      await cashierProInner.fetchCouponBookSales(
+                                        cashierPro.searchStaffId,
+                                        startDate,
+                                        endDate,
+                                        isRoute: false,
+                                      );
+                                      callNext(
+                                        CouponBookSaleForCashier(fromWhere: 'CASHIER'),
+                                        context,
+                                      );
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(18),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey.withOpacity(0.2),
+                                            spreadRadius: 2,
+                                            blurRadius: 13.5,
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ],
+                                        image: const DecorationImage(
+                                          image: AssetImage("assets/images/bachgroundmain.png"),
+                                          fit: BoxFit.fill,
+                                        ),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                            decoration: BoxDecoration(
+                                              color: whiteEBEB,
+                                              borderRadius: BorderRadius.circular(20),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                if (headIconPath.isNotEmpty)
+                                                  Image.asset(
+                                                    headIconPath,
+                                                    scale: 3.8,
+                                                    color: _headColorAt(index),
+                                                  ),
+                                                if (headIconPath.isNotEmpty) const SizedBox(width: 5),
+                                                Text_Widget(
+                                                  text: label,
+                                                  fontSize: width / 80,
+                                                  fontweight: wt600,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          sizedBoxHT28,
+                                          Row(
+                                            children: [
+                                              Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: "$count",
+                                                    fontSize: 24,
+                                                    fontweight: wt600,
+                                                    color: _countColorAt(index),
+                                                  ),
+                                                  Text_Widget(
+                                                    text: "Count",
+                                                    fontSize: 15,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  ),
+                                                ],
+                                              ),
+                                              SizedBox(width: width / 16),
+                                              Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Row(
+                                                    children: [
+                                                      Text_Widget(
+                                                        text: "${displayAmount.toStringAsFixed(2)} AED",
+                                                        fontSize: 24,
+                                                        fontweight: wt600,
+                                                        color: _amountColorAt(index),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  Text_Widget(
+                                                    text: "Payments",
+                                                    fontSize: 15,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            }
+
                             return InkWell(
                               onTap: () async {
-                                print(index.toString()+' INDEXXX ');
+                                print(index.toString()+' INDEXXX 1212121221');
                                 DateTime day = cashierPro.selectedCashierDateTime;
                                 DateTime startDate = DateTime(day.year, day.month, day.day);
                                 DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
@@ -1263,10 +1399,12 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext(DepositReturn(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index == 10) {
+                                  // final isRouteSelection = fromWhere == 'ROUTE';
                                   final isRouteSelection = fromWhere == 'ROUTE';
+
                                   final String targetId = isRouteSelection
                                       ? (() {
-                                          final dynamic routeValue = routeNumber;
+                                          final dynamic routeValue = cashierPro.searchStaffId;
                                           if (routeValue is List &&
                                               routeValue.isNotEmpty) {
                                             return routeValue.first.toString();
@@ -1275,14 +1413,15 @@ class CashierHomeScreen extends StatelessWidget {
                                         })()
                                       : cashierPro.searchStaffId;
                                   await cashierPro.fetchCouponBookSales(
-                                    targetId,
+                                    cashierPro.searchStaffId,
                                     startDate,
                                     endDate,
-                                    isRoute: isRouteSelection,
+                                    isRoute: false,
                                   );
                                   callNext(
                                     CouponBookSaleForCashier(
-                                        fromWhere: isRouteSelection ? 'ROUTE' : 'CASHIER'),
+                                        // fromWhere: isRouteSelection ? 'ROUTE' : 'CASHIER'),
+                                        fromWhere: 'CASHIER'),
                                     context,
                                   );
                                 }
@@ -2667,6 +2806,52 @@ class CashierHomeScreen extends StatelessWidget {
          print('   ✅ Created new group');
        }
      }
+     /// Process DEPOSIT................
+
+     if (billData['FIVE_GALLON_BOTTLE'] != null &&
+         billData['FIVE_GALLON_BOTTLE'] is Map) {
+       final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+
+       final double depositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
+       final double depositPrice = (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
+
+       if (depositQty > 0 && depositPrice > 0) {
+         const depositItemName = 'FIVE GALLON BOTTLE (DEPOSIT)';
+
+         final double depositTaxable = depositQty * depositPrice;
+         double depositVat = 0;
+         double depositNet = 0;
+
+         if (billTaxCategory == 'EXCLUDING') {
+           depositVat = depositTaxable * 0.05;
+           depositNet = depositTaxable + depositVat;
+         } else if (billTaxCategory == 'INCLUDING') {
+           depositVat = 0;
+           depositNet = depositTaxable;
+         }
+
+         final depositKey = '$depositItemName-$modeOfSale-$depositPrice';
+         print('   Deposit Key: $depositKey, qty=$depositQty, taxable=$depositTaxable');
+
+         if (groupedData.containsKey(depositKey)) {
+           groupedData[depositKey]!['qty'] += depositQty;
+           groupedData[depositKey]!['taxable'] += depositTaxable;
+           groupedData[depositKey]!['vat'] += depositVat;
+           groupedData[depositKey]!['net'] += depositNet;
+         } else {
+           groupedData[depositKey] = {
+             'item': depositItemName,
+             'mode': modeOfSale,
+             'qty': depositQty,
+             'price': depositPrice,
+             'taxable': depositTaxable,
+             'vat': depositVat,
+             'net': depositNet,
+           };
+         }
+       }
+     }
+
 
      // ✅ PRODUCTS
      if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {

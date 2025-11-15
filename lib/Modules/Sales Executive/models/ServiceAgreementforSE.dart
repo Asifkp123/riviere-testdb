@@ -23,6 +23,7 @@ class ServiceAgreementModelForSE{
   bool isExpanded;
   String  serviceDay;
   String  email;
+  String  trnNumber;
   ServiceAgreementModelForSE({
     required this.billId,
     required this.customerId,
@@ -45,6 +46,7 @@ class ServiceAgreementModelForSE{
     required this.totalPrice,
     required this.serviceDay,
     required this.email,
+    required this.trnNumber,
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
     facility: 0,
@@ -76,6 +78,7 @@ class ServiceAgreementModelForSE{
       totalPrice: order.customerPrice,        // Using customerPrice as totalPrice
       serviceDay: order.serviceDay,
       email: order.email,
+      trnNumber: order.trnNumber,
     );
   }
 }

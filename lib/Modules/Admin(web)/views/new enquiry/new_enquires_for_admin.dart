@@ -327,40 +327,46 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                         ),
                                       ),
                                       const SizedBox(width: 10),
-                                      SizedBox(
-                                        width: 210,
-                                        height: 50, // Adjust width as needed
-                                        child: CustomAutocomplete(
-                                          key: ValueKey(adminController
-                                              .selectedCityRegion),
-                                          showTitle: false,
-                                          title: "",
-                                          hintText: "Select Routes",
-                                          hintTextSize: 16,
-                                          options:
-                                              dateProvider.getRoutesByRegion(
-                                                  context,
-                                                  adminController
-                                                      .selectedCityRegion),
-                                          onSelected: (String? selection) {
-                                            if (selection != null) {
-                                              adminController
-                                                  .setSelectedRoute(selection);
-                                              print(
-                                                  'Selected Route: $selection');
-                                            }
-                                          },
-                                          onChanged: (value) {
-                                            if (value.isEmpty) {
-                                              adminController
-                                                  .setSelectedRoute('');
-                                              print('Route cleared');
-                                            }
-                                          },
-                                          borderRadius: 30,
-                                          borderColor: grey9B9B,
-                                          showShadow: true,
-                                        ),
+                                      Consumer2<AdminWebProvider,AdminProvider>(
+                                        builder: (context1,adWebPro,adPro,_) {
+                                          return SizedBox(
+                                            width: 210,
+                                            height: 50, // Adjust width as needed
+                                            child: CustomAutocompleteForRoute(
+                                              controller: adWebPro.routeController,
+                                              key: ValueKey(adWebPro
+                                                  .selectedCityRegion),
+                                              showTitle: false,
+                                              title: "",
+                                              hintText: "Select Routes",
+                                              hintTextSize: 16,
+                                              options:
+                                              adPro.getRoutesByRegion(
+                                                      context,
+                                                      adWebPro
+                                                          .selectedCityRegion),
+                                              onSelected: (String? selection) {
+                                                if (selection != null) {
+                                                  adWebPro
+                                                      .setSelectedRoute(selection);
+                                                  print(
+                                                      'Selected Route: $selection');
+                                                }
+                                              },
+                                              onChanged: (value) {
+                                                if (value.isEmpty) {
+                                                  adWebPro
+                                                      .setSelectedRoute('');
+                                                  adWebPro.routeController.clear();
+                                                  print('Route cleared');
+                                                }
+                                              },
+                                              borderRadius: 30,
+                                              borderColor: grey9B9B,
+                                              showShadow: true,
+                                            ),
+                                          );
+                                        }
                                       ),
                                       const SizedBox(width: 10),
 
@@ -493,10 +499,11 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                     builder: (context3, adPro,adWebPro, _) {
                                   return InkWell(
                                     onTap: () {
-                                      adminController.refresh();
+                                      adWebPro.refresh();
                                       adPro.setSelectedLocRegions(
                                           'All', context);
                                       adPro.getRoutesByRegion(context,"All");
+                                      adWebPro.setSelectedCity("All");
                                     },
                                     child: Container(
                                         height: 50,

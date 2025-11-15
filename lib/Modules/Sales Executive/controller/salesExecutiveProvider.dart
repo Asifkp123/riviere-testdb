@@ -1472,6 +1472,7 @@ if(addedType=="Continue"){
     if(!containsCurrentSuppliers){
       addNewCurrentSupplierName(route,region,regionId,userId,userName,userPhone);
     }
+    enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;
 
     enquiryMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
     enquiryMap["NAME_SEARCH"]=enquiryCustomerNameCt.text.toLowerCase();
@@ -1499,7 +1500,7 @@ if(addedType=="Continue"){
     }else{
       enquiryMap["WHATSAPP_NUMBER"]=enquiryCustomerWhatsappCt.text;
     }
-    enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;
+    // enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;
     enquiryMap["TRN_NUMBER"]=enquiryTrnNumberController.text;
     enquiryMap["REGION"]=region;
     enquiryMap["REGION_ID"]=regionId;
@@ -2610,6 +2611,7 @@ if(fromWhere == "NEW"){
       enquiryMap["CUSTOMER_STATUS"]="ACTIVE";
       enquiryMap["RECENTLY_ADDED"]="YES";
       enquiryMap["TOTAL_AMOUNT"]=saleGrandTotalAmount;
+    enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;
     // enquiryMap["PAYMENT_TYPE"] = [salesPaymentType.isEmpty ? "CASH" : salesPaymentType];
       enquiryMap["PAYMENT_TYPE"] = salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;
       enquiryMap["DSR_BOTTLES"]=depositQuantity+facilityQuantity;

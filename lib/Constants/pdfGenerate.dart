@@ -178,7 +178,7 @@ class InvoicePDFGenerator {
                               address,
                               style: pw.TextStyle(fontSize: 9, font: font, color: PdfColors.black),
                             ),
-                            if (!shouldShowDeliveryNote && model.trnNumber.isNotEmpty)
+                            // if (!shouldShowDeliveryNote && model.trnNumber.isNotEmpty)
                               pw.Text(
                                 'TRN: ${model.trnNumber}',
                                 style: pw.TextStyle(fontSize: 9, font: font, color: PdfColors.black),
@@ -406,10 +406,8 @@ class InvoicePDFGenerator {
     required pw.Font font,
     required pw.Font fontBold,
   }) {
-    final String poNumber = model.customerId.isNotEmpty ? model.customerId : '--';
-    final String terms = model.creditCustomerStatus.isNotEmpty
-        ? model.creditCustomerStatus
-        : '--';
+    final String? poNumber = model.poNumber!.isNotEmpty ? model.poNumber : '--';
+     String terms ="Credit";
 
     return pw.Container(
       decoration: pw.BoxDecoration(
@@ -433,7 +431,7 @@ class InvoicePDFGenerator {
           _infoHeaderRow('Date', 'Delivery Note No', fontBold),
           _infoDataRow(formattedDate, invoiceNumber, font),
           _infoHeaderRow('P.O. Number', 'Terms', fontBold),
-          _infoDataRow(poNumber, terms, font),
+          _infoDataRow(poNumber!, terms, font),
         ],
       ),
     );
@@ -1069,6 +1067,7 @@ class InvoicePDFGenerator {
     required String route,
     required String billid,
     required String region,
+    required String trnNumber,
     required String? poNumber,
     String taxCategory = "INCLUDING",
     bool showDeliveryNote = false,
@@ -1204,7 +1203,7 @@ class InvoicePDFGenerator {
                             fontSize: 9, font: font, color: PdfColors.black),
                       ),
                       pw.Text(
-                        'TRN: ${route}_$billid',
+                        'TRN: $trnNumber',
                         style: pw.TextStyle(
                             fontSize: 9, font: font, color: PdfColors.black),
                       ),

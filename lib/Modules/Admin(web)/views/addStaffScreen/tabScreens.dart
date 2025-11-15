@@ -890,6 +890,8 @@ void showVacationDialog(BuildContext context, String staffId,isEditing) {
                                   regionId: provider.selectedRegionId,
                                   staffRole: provider.selectedStaffRole,
                                   status: provider.selectedStatuss,
+                                    staffRoute:provider.selectedRouteNoForReport
+
                                 );
                               }
                             },
@@ -922,6 +924,8 @@ void showVacationDialog(BuildContext context, String staffId,isEditing) {
                                    regionId: provider.selectedRegionId,
                                    staffRole: provider.selectedStaffRole,
                                    status: provider.selectedStatuss,
+                                     staffRoute:provider.selectedRouteNoForReport
+
                                  );
                                 Navigator.pop(context);
                                 ScaffoldMessenger.of(context).showSnackBar(

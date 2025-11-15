@@ -1905,21 +1905,36 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  void editLocationForAdmin(String locId) async {
+    final value = await db.collection("LOCATIONS").doc(locId).get();
 
-  void editLocationForAdmin(String locId) {
-    db.collection("LOCATIONS").doc(locId).get().then(
-      (value) {
-        Map<dynamic, dynamic> loc = value.data() as Map;
-        if (value.exists) {
-          locationNameController.text = loc["LOCATION_NAME"].toString();
-          _selectedLocRegion = loc["LOCATION_REGION"].toString();
-          _selectedLocRoute = loc["LOCATION_ROUTE"].toString();
-          _selectedLocationRouteId = loc["LOCATION_ROUTE_ID"].toString();
-          _selectedLocationRegionId = loc["LOCATION_REGION_ID"].toString();
-        }
-      },
-    );
+    if (!value.exists || value.data() == null) {
+      print("❌ Location document not found or empty for ID: $locId");
+      return;
+    }
+
+    final loc = value.data() as Map<String, dynamic>;
+
+    locationNameController.text = loc["LOCATION_NAME"]?.toString() ?? "";
+    _selectedLocRegion = loc["LOCATION_REGION"]?.toString() ?? "";
+    _selectedLocRoute = loc["LOCATION_ROUTE"]?.toString() ?? "";
+    _selectedLocationRouteId = loc["LOCATION_ROUTE_ID"]?.toString() ?? "";
+    _selectedLocationRegionId = loc["LOCATION_REGION_ID"]?.toString() ?? "";
   }
+  // void editLocationForAdmin(String locId) {
+  //   db.collection("LOCATIONS").doc(locId).get().then(
+  //     (value) {
+  //       Map<dynamic, dynamic> loc = value.data() as Map;
+  //       if (value.exists) {
+  //         locationNameController.text = loc["LOCATION_NAME"].toString();
+  //         _selectedLocRegion = loc["LOCATION_REGION"].toString();
+  //         _selectedLocRoute = loc["LOCATION_ROUTE"].toString();
+  //         _selectedLocationRouteId = loc["LOCATION_ROUTE_ID"].toString();
+  //         _selectedLocationRegionId = loc["LOCATION_REGION_ID"].toString();
+  //       }
+  //     },
+  //   );
+  // }
 
   ///zone functions////
 
@@ -3958,7 +3973,9 @@ class AdminProvider with ChangeNotifier {
     fetchStaffDetails(
         staffRole: selectedStaffRole,
         regionId: selectedRegionId,
-        status: selectedStatuss);
+        status: selectedStatuss,
+        staffRoute: _selectedRouteNoForReport
+    );
     notifyListeners();
   }
 
@@ -3985,6 +4002,7 @@ class AdminProvider with ChangeNotifier {
   Future<void> fetchStaffDetails({
     String? regionId,
     String? staffRole,
+    String? staffRoute,
     String? status,
   }) async {
     isStaffLoading = true;
@@ -3994,6 +4012,7 @@ class AdminProvider with ChangeNotifier {
     selectedRegionId = regionId ?? 'All';
     _selectedRegionName = regionId ?? 'All';
     selectedStaffRole = staffRole ?? 'All';
+    _selectedRouteNoForReport = staffRoute ?? '';
     selectedStatuss = status ?? 'Active';
 
     try {
@@ -4037,34 +4056,147 @@ class AdminProvider with ChangeNotifier {
 
   TextEditingController searchStaffController = TextEditingController();
   Query _applyFilters(Query query) {
-    if (selectedRegionId != 'All' && selectedRegionId!.isNotEmpty) {
+    // 🔹 1. Region Filter (skip only if 'All')
+    if (selectedRegionId != null &&
+        selectedRegionId!.isNotEmpty &&
+        selectedRegionId != 'All') {
       query = query.where("STAFF_REGION", isEqualTo: selectedRegionId);
     }
-    if (selectedStaffRole != 'All') {
+
+    // 🔹 2. Staff Role Filter
+    if (selectedStaffRole != null &&
+        selectedStaffRole!.isNotEmpty &&
+        selectedStaffRole != 'All') {
       query = query.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
     }
-    if (selectedStatuss != '') {
-      query = query.where("STATUS",
-          isEqualTo: selectedStatuss == 'Active' ? 'ACTIVE' : 'VACATION');
+
+    // 🔹 3. Route Filter (ALWAYS WORKS even if region = All)
+    if (selectedRouteNoForReport.trim().isNotEmpty) {
+      query = query.where(
+        "STAFF_ROUTE",
+        arrayContains: selectedRouteNoForReport,
+      );
     }
-    // Search filter (optional)
+
+    // 🔹 4. Status Filter
+    if (selectedStatuss != null && selectedStatuss!.isNotEmpty) {
+      query = query.where(
+        "STATUS",
+        isEqualTo: selectedStatuss == 'Active' ? 'ACTIVE' : 'VACATION',
+      );
+    }
+
+    // 🔹 5. Search Filter (optional)
     final searchText = searchStaffController.text.toLowerCase().trim();
     if (searchText.isNotEmpty) {
-      print(
-        'Applying search filter: SEARCHABLE_FIELD arrayContains "$searchText"',
-      );
       query = query.where("SEARCHABLE_FIELD", arrayContains: searchText);
-    } else {
-      print('No search filter applied');
     }
 
     return query;
   }
 
+
   void staffClear() {
+    _selectedIndex=0;
     searchStaffController.clear();
     fetchStaffDetails();
     notifyListeners();
+  }
+  Future<void> downloadFilteredStaffReportAsExcel(
+      List<StaffDetailsClass> staffListForExcel) async {
+    final excel = Excel.createExcel();
+    final sheet = excel['Sheet1'];
+
+    // Title
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Staff Report';
+
+    // // Filters shown in excel
+    // sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+    //     .value =
+    // 'Region: ${selectedRegionIds.isEmpty ? 'All' : selectedRegionIds.join(", ")}  |  '
+    //     'Role: ${selectedStaffRole ?? 'All'}';
+
+    // Headers
+    final headers = [
+      'SL No',
+      'Added Date',
+      'Staff Name',
+      'Phone',
+      'Role',
+      'Region',
+      'Route No',
+      // 'Status',
+      // 'Added By'
+    ];
+
+    for (var i = 0; i < headers.length; i++) {
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value =
+      headers[i];
+    }
+
+    // Staff Data
+    int row = 4;
+    int sl = 1;
+
+    for (var staff in staffListForExcel) {
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = sl;
+
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = staff.addedDate != null
+          ? staff.addedDate
+          : '';
+
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = staff.staffName;
+
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = staff.staffPhoneNumber;
+
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = staff.staffJobRole;
+
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = staff.staffRegion;
+
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = staff.staffRoute.join(", ");
+
+      // sheet
+      //     .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+      //     .value = staff.;
+
+      // sheet
+      //     .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+      //     .value = staff.;
+
+      row++;
+      sl++;
+    }
+
+    // Save File
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "staff_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      debugPrint("Excel Error: $e");
+    }
   }
 
   bool _shouldRefreshCounts() {
@@ -4212,16 +4344,18 @@ class AdminProvider with ChangeNotifier {
 
   /// Filter change handler
   void onFilterChanged(
-      {String? newRegionId, String? newStaffRole, String? newStatus}) {
+      {String? newRegionId, String? newStaffRole, String? newStatus,String?route}) {
     if (newRegionId != null) selectedRegionId = newRegionId;
     if (newStaffRole != null) selectedStaffRole = newStaffRole;
     if (newStatus != null) selectedStatuss = newStatus;
+    if (route != null) _selectedRouteNoForReport = route;
 
     // Refresh staff list
     fetchStaffDetails(
       regionId: selectedRegionId,
       staffRole: selectedStaffRole,
       status: selectedStatuss,
+      staffRoute: _selectedRouteNoForReport,
     );
   }
 
@@ -4643,7 +4777,8 @@ class AdminProvider with ChangeNotifier {
   String get selectedRegionName => _selectedRegionName;
 
   void setSelectedRegion(String? regionName) {
-    _selectedRegionName = regionName ?? "";
+    _selectedRouteNoForReport="";
+    _selectedRegionName = regionName ?? "All";
     notifyListeners();
   }
 
@@ -4941,6 +5076,7 @@ class AdminProvider with ChangeNotifier {
   String selectedRegionNameForDSR = "All";
 
   void setSelectedRegionForDSR(String region) {
+    routeNumberController.clear();
     selectedRegionForDSR = region;
     notifyListeners();
   }
@@ -10856,13 +10992,15 @@ bool productLoading=false;
     setSelectedRouteForCustomerReport('Route');
     fetchAllRegions();
     _selectedRouteNoForReport='Route';
-
+    routeNumberController.clear();
+    roomNumberController.clear();
     selectedRegionNameForDSR = "All";
     selectedRegionForDSR = "All";
     setSelectedPhoneOrderStatusIndex(0, 'PENDING');
     _fromDate = null;
     _toDate = null;
     searchPhoneOrderController.clear();
+    regionController.clear();
     fetchAdminRoutes();
    fetchInitialPhoneOrders(
       toDate: toDate,
@@ -11406,7 +11544,10 @@ bool productLoading=false;
 
       // Apply filters
       if (statusQuery != null && statusQuery.isNotEmpty && statusQuery != "All"&& statusQuery != "") {
-        final normalizedStatus = statusQuery.toUpperCase();
+        if(statusQuery == "RESCHEDULED"){
+          statusQuery = "Rescheduled";
+        }
+        final normalizedStatus =  statusQuery != "Rescheduled"?statusQuery.toUpperCase():statusQuery;
 
         countQuery = countQuery.where("PHONE_ORDER_STATUS", isEqualTo: normalizedStatus);
         query = query.where("PHONE_ORDER_STATUS", isEqualTo: normalizedStatus);
@@ -12038,6 +12179,7 @@ bool productLoading=false;
   TextEditingController buildingNumbersController = TextEditingController();
   TextEditingController floorController = TextEditingController();
   TextEditingController roomNumberController = TextEditingController();
+  TextEditingController routeNumberController = TextEditingController();
   TextEditingController requiredBottlesController = TextEditingController();
   TextEditingController customerPriceController = TextEditingController();
   TextEditingController customerTypeController = TextEditingController();
@@ -15509,7 +15651,14 @@ String _searchQuery='';
   String get selectedRouteNoForReport => _selectedRouteNoForReport;
 
   void setSelectedRouteForCustomerReport(String route) {
+
+    routeNumberController.clear();
     _selectedRouteNoForReport = route;
+    onFilterChanged(
+      newRegionId: selectedRegionName,
+
+      route: route
+    );
     notifyListeners();
   }
 
