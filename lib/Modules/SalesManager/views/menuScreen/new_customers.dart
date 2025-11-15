@@ -77,11 +77,8 @@ class NewCustomersForSalesManager extends StatelessWidget {
                           child: Consumer<SalesManagerMainProvider>(
                             builder: (context, provider, child) {
                               final list =
-                                  provider.salesExecutiveList.toSet().toList();
-                              final selected =
-                                  list.contains(provider.salesExecutivees)
-                                      ? provider.salesExecutivees
-                                      : "";
+                              provider.salesExecutiveList.toSet().toList();
+                              final selected = list.contains(provider.salesExecutivees) ? provider.salesExecutivees : "";
 
                               return Autocomplete<String>(
                                 initialValue: TextEditingValue(),
