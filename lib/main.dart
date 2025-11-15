@@ -88,6 +88,7 @@ import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
 import 'Modules/Cashier(Web)/Views/splashScreen/splashScreenForCashier_screen.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
+import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/activityLogsProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/callback_alert_provider.dart';
@@ -556,7 +557,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForStoreManager(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
-            home:SplashScreenForSalesManager(),
+            // home:SplashScreenForSalesManager(),
             // home: SplashScreenForDrivrer(),
             // home: SplashScreenForSalesMan(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
@@ -565,7 +566,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
             // home:SplashScreenForBranchManager(),
-            // home:SplashScreenForSalesMan(),
+            home:SplashScreenForSalesMan(),
             // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home: LoginScreen(),
@@ -589,6 +590,7 @@ class MyApp extends StatelessWidget {
             // home:LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
+            // home:Addlocationscreen(),
           );
         });
   }

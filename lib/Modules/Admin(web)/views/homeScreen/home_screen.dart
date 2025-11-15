@@ -43,6 +43,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 
 import '../../controllers/admin_web_controller.dart';
+import '../Banners/listBannersScreen.dart';
 import '../DSRclearanceForAdmin.dart';
 import '../LoginScreen/loginScreen.dart';
 import '../addStaffScreen/StaffListScreen.dart';
@@ -120,6 +121,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       // AddZoneScreen(addedBy: widget.addedByName),
       ComingSoonScreen(),
       ComingSoonScreen(),
+      BannersScreen(),
 
       // Dsrclearanceforadmin(),
       // BulkChangeScreen(),

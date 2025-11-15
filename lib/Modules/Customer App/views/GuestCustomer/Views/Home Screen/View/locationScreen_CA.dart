@@ -4,11 +4,15 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../Constants/fontWeights.dart';
+import '../../BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 
 
 class LocationScreenCa extends StatelessWidget {
@@ -120,26 +124,32 @@ class LocationScreenCa extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                          backgroundColor:blue3F9D,
-                          elevation: 5,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20), // Rounded corners
-                          ),
-                        ),
-                        onPressed: () {
-                        },
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SvgPicture.asset('assets/icons/location-05.svg'),
-                            sizedBoxWT12,
-                            Text_Widget(text: "Use my current location", fontSize: font14,fontweight: wt500,color: whiteFFFF,)
-            
-                          ],
-                        ),
+                      Consumer<CustomerProvider>(
+                        builder: (context,custPro,_) {
+                          return ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                              backgroundColor:blue3F9D,
+                              elevation: 5,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20), // Rounded corners
+                              ),
+                            ),
+                            onPressed: () async {
+                             await custPro.getCurrentLocationDetails();
+                              callNext(BottomNavigationBarForGuestCustomerApp(), context);
+                            },
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SvgPicture.asset('assets/icons/location-05.svg'),
+                                sizedBoxWT12,
+                                Text_Widget(text: "Use my current location", fontSize: font14,fontweight: wt500,color: whiteFFFF,)
+
+                              ],
+                            ),
+                          );
+                        }
                       ),
                       sizedBoxHT27,
                       Row(

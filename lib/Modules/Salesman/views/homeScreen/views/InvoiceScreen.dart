@@ -3525,6 +3525,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                               agreementPro.isLoadingPdf(true);
                               final combined = salesmanPro.isAgreementGenerated&&salesmanPro.shouldShowInvoice();
                               if (combined) {
+                                print("dfgh");
                                 CombinedPdfExport.generateAndShareCombinedPdf(
                                   context: context,
                                   customerData: customerData,
@@ -3535,6 +3536,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                   agreementType: salesmanPro.serviceAgreementType(),showInvoice: true,
                                 );
                               } else if(salesmanPro.isAgreementGenerated&&salesmanPro.shouldShowInvoice()==false){
+                                print("eeeeeee");
                                 CombinedPdfExport.generateAndShareCombinedPdf(
                                   context: context,
                                   customerData: customerData,
@@ -3546,6 +3548,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                 );
 
                               } else {
+
                                 print("aesfdeasfd");
                                 InvoicePdfExport.generateAndSharePdf(
                                   context: context,
@@ -3722,6 +3725,14 @@ class ServiceAgreementContainer extends StatelessWidget {
                       }
                     ),
                     Text(
+                      "${customerData.agreementID}",
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    Text(
                       "${customerData.region}-${customerData.route}",
                       style: GoogleFonts.inter(
                         fontSize: 11,
@@ -3729,6 +3740,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
+
                     Text(
                       customerData.landMark,
                       style: GoogleFonts.inter(

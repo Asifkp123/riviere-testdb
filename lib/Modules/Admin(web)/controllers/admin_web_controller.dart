@@ -22,8 +22,10 @@ import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Models/allStoreDetailsModel.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
+import '../../Store Operator/modals/staffDetails.dart';
 import '../../store manager (Web)/modal/modalClass.dart';
 import '../models/adminModels.dart';
+import '../../Sales Executive/models/buildingModel.dart' hide ProductClass;
 import '../widgets/filter_buttons_for_admin.dart';
 import 'admin_controllers.dart';
 
@@ -186,6 +188,9 @@ class AdminWebProvider with ChangeNotifier {
     customerPriceController.text = (map["CUSTOMER_PRICE"] ?? "").toString();
     customerTypeController.text = map["CUSTOMER_CATEGORY"] ?? "";
     regionController.text = map["REGION"] ?? "";
+    _selectedBuildingRegion = map["REGION"] ?? "";
+    routeController.text = map["ROUTE_NUMBER"] ?? "";
+    _routeNo = map["ROUTE_NUMBER"] ?? "";
     locationController.text = map["LOCATION"] ?? "";
     buildingNamesController.text = map["BUILDING_NAME"] ?? "";
     buildingLocationController.text = map["BUILDING_LOCATION"] ?? "";
@@ -615,6 +620,7 @@ class AdminWebProvider with ChangeNotifier {
           double.tryParse(customerPriceController.text.trim()) ?? 0.0,
       'CUSTOMER_CATEGORY': customerTypeController.text.trim(),
       'REGION': regionController.text.trim(),
+      'ROUTE_NUMBER': routeController.text.trim(),
       'LOCATION': locationController.text.trim(),
       'BUILDING_NAME': buildingNamesController.text.trim(),
       'BUILDING_LOCATION': buildingLocationController.text.trim(),
@@ -1809,6 +1815,312 @@ class AdminWebProvider with ChangeNotifier {
     showConsumption = !showConsumption;
     notifyListeners();
   }
+
+
+  List<RouteModel> availableRoutes = [];
+
+  bool routesLoading = false;
+
+  void toggleRoutesLoading(bool value) {
+    routesLoading = value;
+    notifyListeners();
+  }
+
+  Future<void> getRoutesByRegionCCForRoute(BuildContext context, String region) async {
+    try {
+      toggleRoutesLoading(true);
+      print("Fetching routes for region: $region");
+      print("1111111111111111111111111111111");
+      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: region) // Use region, not regionName
+          .get();
+
+      print("Found ${querySnapshot.docs.length} routes for region $region");
+
+      List<RouteModel> routes = [];
+      for (var doc in querySnapshot.docs) {
+        routes
+            .add(RouteModel.fromFirestore(doc.data() as Map<String, dynamic>));
+      }
+      availableRoutes = routes;
+
+      print(availableRoutes.map((e) => e.routeNo));
+      print("availableRoutes.map((e) => e.routeNo)");
+      // return routes;
+      toggleRoutesLoading(false);
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching routes by region: $e");
+    }
+    notifyListeners();
+  }
+
+  String _selectedBuildingRegion = '';
+
+  String get selectedBuildingRegion => _selectedBuildingRegion;
+
+  void updateBuildingRegion(String newRegion) {
+    _selectedBuildingRegion = newRegion;
+    regionController.text = newRegion;
+    _routeNo = '';
+    _routeID = '';
+    _selectedLocations = '';
+    _selectedLocations = '';
+    notifyListeners();
+  }
+
+  String _routeNo = "";
+
+  String get routeNo => _routeNo;
+  String _routeID = "";
+
+  String get routeID => _routeID;
+
+  void setRoute(String route, routeId) {
+    _routeNo = route;
+    _routeID = routeId;
+    routeController.text = route;
+
+    print("🟢 Route Set: $_routeNo ($_routeID)");
+    notifyListeners();
+  }
+
+  String? _selectedRoutes; // Store selected route
+
+  String? get selectedRoutes => _selectedRoutes;
+
+  void setRouteSelection(String selection) {
+    routeController.text = selection;
+    notifyListeners();
+
+    updateSelectedRoutes(selection);
+    print("Set route selection1111111111:$selection");
+  }
+
+  void updateSelectedRoutes(String selection) {
+    _selectedRoutes = selection;
+
+    if (routeController.text != selection) {
+      routeController.text = selection;
+    }
+    notifyListeners();
+
+    print("Set route selection: $selection");
+    print(_selectedRoutes);
+  }
+
+  void updateSelectedLocations(String selection) {
+    _selectedLocations = selection;
+
+    if (locationController.text != selection) {
+      locationController.text = selection;
+    }
+    notifyListeners();
+
+    print("Set location selection: $selection");
+  }
+
+  String? _selectedLocations; // Store selected route
+
+  String? get selectedLocations => _selectedLocations;
+
+  void setLocationSelection(String selection) {
+    locationController.text = selection;
+    _selectedLocations = selection;
+    notifyListeners();
+    updateSelectedLocations(selection);
+    print("Set location selection:$selection");
+  }
+
+  List<String> availableLoc = [];
+
+  Future<List<String>> getLocationByRoutesCC(
+      BuildContext context, String route) async {
+    if (route.isEmpty) {
+      print("No Routes selected, no Location to display");
+      return [];
+    } else {
+      try {
+        // Query Firestore for routes matching the region
+        final querySnapshot = await db
+            .collection("LOCATIONS")
+            .where("LOCATION_ROUTE", isEqualTo: route)
+            .get();
+
+        // Process the results
+        List<String> locationList = [];
+
+        for (var doc in querySnapshot.docs) {
+          // Assuming ROUTE_NO is the field you want to extract
+          String location = doc.data()["LOCATION_NAME"] ?? "-";
+          locationList.add(location);
+        }
+
+        print("Location for Routes $route: $locationList");
+        availableLoc = locationList;
+        notifyListeners();
+        return locationList;
+      } catch (e) {
+        print("Error fetching Location for Routes $route: $e");
+        return [];
+      }
+    }
+  }
+
+  List<BuildingModel> buildingsList = [];
+  List<BuildingModel> filteredBuildingsList = [];
+
+  // List<BuildingModel> availablenames = [];
+
+  Future<List<BuildingModel>> getBuldingNameByLocationCCForNew(
+      String region, String route, String location) async {
+    try {
+      // print("jjjjjjjjjjddj region $region    route $route    location $location");
+      print(region);
+      print(route);
+      print(location);
+      print("dhdjvdshuhbfvhu");
+      filteredBuildingsList.clear();
+      buildingsList.clear();
+      final QuerySnapshot querySnapshot = await db
+          .collection("BUILDINGS")
+          .where("REGION", isEqualTo: region)
+          .where("ROUTE_NUMBER", isEqualTo: route)
+        .where("LOCATION",isEqualTo:location)
+          .get();
+      if (querySnapshot.docs.isNotEmpty) {
+        print("vlaue inddddddddd");
+        buildingsList = querySnapshot.docs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return BuildingModel(
+            data["BUILDING_ID"] ?? "",
+            data["BUILDING_NAME"] ?? "",
+            data["BUILDING_NUMBER"] ?? "",
+            data["ROUTE_NUMBER"] ?? "",
+            data["BUILDING_LOCATION"] ?? "",
+            data["DELIVERY_DAY"] ?? "",
+            data["REGION"] ?? "",
+            data["REGION_ID"] ?? "",
+            data["LATITUDE"].toDouble() ?? 0,
+            data["LONGITUDE"].toDouble() ?? 0,
+            data["SECTION"] ?? "",
+          );
+        }).toList();
+        filteredBuildingsList = buildingsList;
+        debugPrint(
+            "fetching buildings length: ${filteredBuildingsList.length}");
+
+        notifyListeners();
+        return buildingsList;
+      } else {
+        filteredBuildingsList.clear();
+        buildingsList.clear();
+        return [];
+      }
+    } catch (error) {
+      debugPrint("Error fetching buildings: $error");
+      return buildingsList;
+    }
+  }
+
+  String _buildingName = "";
+
+  String get buildingName => _buildingName;
+
+  void setBuildingNAme(BuildingModel building) {
+    _buildingName = building.buildingName;
+    buildingNumbersController.text = building.buildingNumber;
+    notifyListeners();
+  }
+
+
+  String? _selectedBuildingName;
+
+  String? get selectedBuildingName => _selectedBuildingName;
+
+  void setBuildingNameSelection(String selection) {
+    buildingNamesController.text = selection;
+    _selectedBuildingName = selection;
+    notifyListeners();
+    updateSelectedBuildingName(selection);
+    print("Set Building name selection:$selection");
+  }
+
+  void updateSelectedBuildingName(String selection) {
+    _selectedBuildingName = selection;
+
+    if (buildingNamesController.text != selection) {
+      buildingNamesController.text = selection;
+    }
+    notifyListeners();
+
+    print("Set Building name  selection: $selection");
+  }
+
+  String _sectionNo = "";
+
+  String? get sectionNo => _sectionNo;
+
+  void setSectionNo(String selectedSection) {
+    _sectionNo = selectedSection;
+    notifyListeners();
+  }
+
+  Map<String, String> _buildingIdMap = {};
+  String _buildingId = "";
+
+  String get buildingId => _buildingId;
+
+  Map<String, String> get buildingIdMap => _buildingIdMap;
+
+  void setBuildingId(String id) {
+    _buildingId = id;
+    notifyListeners();
+  }
+
+  void clearRegionValues(){
+    mainRoadController.clear();
+    buildingNamesController.clear();
+    buildingNumbersController.clear();
+    buildingsList.clear();
+    availableLoc.clear();
+    locationController.clear();
+    floorController.clear();
+    routeController.clear();
+    _routeID = '';
+    _routeNo = '';
+    _selectedBuildingName = '';
+    _selectedLocations = '';
+    _buildingName = '';
+    _selectedRoutes = '';
+    _buildingId = '';
+    roomNumberController.clear();
+    buildingLocationController.clear();
+    streetNameController.clear();
+    landmarkController.clear();
+    notifyListeners();
+  }
+
+  void clearRouteValues(){
+    mainRoadController.clear();
+    buildingNamesController.clear();
+    buildingNumbersController.clear();
+    buildingsList.clear();
+    availableLoc.clear();
+    locationController.clear();
+    floorController.clear();
+    _selectedBuildingName = '';
+    _selectedLocations = '';
+    _buildingName = '';
+    _buildingId = '';
+    roomNumberController.clear();
+    buildingLocationController.clear();
+    streetNameController.clear();
+    landmarkController.clear();
+    notifyListeners();
+  }
+
 }
 
 class AdminProviderTwo with ChangeNotifier {
@@ -6493,8 +6805,6 @@ class AdminProviderTwo with ChangeNotifier {
         break;
     }
   }
-
-
 
 
 }

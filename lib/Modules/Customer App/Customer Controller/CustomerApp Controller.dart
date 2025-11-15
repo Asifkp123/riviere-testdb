@@ -6,6 +6,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -518,5 +520,60 @@ class CustomerProvider extends ChangeNotifier {
       // Handle error
     }
   }
+
+  Future<Position> _getCurrentPosition() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      return Future.error('Location services are disabled.');
+    }
+
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        return Future.error('Location permissions are denied');
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      return Future.error(
+          'Location permissions are permanently denied, we cannot request.');
+    }
+
+    return await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high);
+  }
+
+  String cityName = "";
+  String locationName = "";
+  String subLocality = "";
+
+  Future<void> getCurrentLocationDetails() async {
+    try {
+      Position position = await _getCurrentPosition();
+
+      List<Placemark> placemarks =
+      await placemarkFromCoordinates(position.latitude, position.longitude);
+
+      if (placemarks.isNotEmpty) {
+        Placemark place = placemarks.first;
+
+        cityName = place.locality ?? place.subAdministrativeArea ?? "";
+        locationName =
+        "${place.street}, ${place.subLocality}, ${place.locality}, ${place.country}";
+        subLocality = place.subLocality!;
+
+        print("CITY NAME = $cityName");
+        print("LOCATION NAME = $locationName");
+      }
+    } catch (e) {
+      print("ERROR: $e");
+    }
+  }
+
+
 
 }

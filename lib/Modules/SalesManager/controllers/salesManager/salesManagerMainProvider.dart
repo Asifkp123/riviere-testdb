@@ -527,46 +527,41 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   void filterCustomerListSalesManagerInactive() {
-    List<CustomerDetailsSalesManager> filteredList = [...customersListSalesManagerInactive];
+    List<CustomerDetailsSalesManager> list =
+    [...customersListSalesManagerInactive];  // Use master list always
 
-    // DSR Bottles
     String dsrBottleValue = dsrBottles.text.trim();
 
-    filteredList = filteredList.where((customer) {
-      bool matchesRoute = true;
-      bool matchesExecutive = true;
-      bool matchesDsr = true;
-
-      // Route filter
-      if (routes!.isNotEmpty &&
-          routes != "Select Route" &&
-          customer.customerRoute != routes) {
-        matchesRoute = false;
+    list = list.where((customer) {
+      // ---------------- ROUTE FILTER ----------------
+      if (_routes != null &&
+          _routes!.isNotEmpty &&
+          _routes != "Select Route") {
+        if (customer.customerRoute != _routes) return false;
       }
 
-      // Sales Executive filter
-      if (salesExecutive.isNotEmpty &&
-          salesExecutive != "Select Sales Executive" &&
-          customer.authorityName != salesExecutive) {
-        matchesExecutive = false;
+      // ------------- SALES EXECUTIVE FILTER ----------
+      if (_salesExecutives!.isNotEmpty &&
+          _salesExecutives != "Select Sales Executive") {
+        if (customer.authorityName != _salesExecutives) return false;
       }
 
-      // DSR Bottles filter (customerCategoryId match with string)
-      if (dsrBottleValue.isNotEmpty &&
-          customer.customerCategoryId != dsrBottleValue) {
-        matchesDsr = false;
+      // ----------------- DSR BOTTLE FILTER ----------
+      if (dsrBottleValue.isNotEmpty) {
+        if ((customer.customerCategoryId ?? "") != dsrBottleValue) return false;
       }
 
-      // Combine all filters
-      return matchesRoute && matchesExecutive && matchesDsr;
+      return true; // PASSED all filters
     }).toList();
 
-    // Sort descending by customerId (optional)
-    filteredList.sort((a, b) => (b.customerId ?? '').compareTo(a.customerId ?? ''));
+    // SORT DESC
+    list.sort((a, b) => (b.customerId ?? '').compareTo(a.customerId ?? ''));
 
-    customersListSalesManagerInactive = filteredList;
+    customersListSalesManagerInactive = list;
     notifyListeners();
   }
+
+
 
 
   Future<void> getCustomersDetailsSalesManagerInactive(String addedRegion) async {
