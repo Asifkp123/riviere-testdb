@@ -191,6 +191,8 @@ class CashierProvider with ChangeNotifier {
       final data = doc.data();
       totalDsrBottles+= (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       totalDsrBottlesAmount+=(data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      /// vat added............
+      totalDsrBottlesAmount += (data["VAT_AMOUNT"] ?? 0).toDouble();
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
@@ -750,6 +752,7 @@ print("route  "+route );
   int totalCreditCustomerCount = 0;
   double depositReturnedAmountNew = 0.0;
   int depositReturnedCount = 0;
+  double totalVatAmount = 0.0;
   Future<void> fetchSeOrRouteSalesReport(String userId, DateTime startDate, DateTime endDate, {bool isSalesmenRequired=false})
   async {
 print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
@@ -940,6 +943,13 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             .count()
             .get(),
 
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('VAT_AMOUNT'))
+            .get(),
 
       ]);
 
@@ -1005,6 +1015,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
       totalCreditCustomerAmount = results[14].getSum('CREDIT') ?? 0;
       totalCreditCustomerCount = results[15].count ?? 0;
       depositReturnedCount  = results[16].count ?? 0;
+       totalVatAmount = results[17].getSum('VAT_AMOUNT') ?? 0;
 
 
 
@@ -1044,7 +1055,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
-          totalSalesAmount, // index 0 totel sale amount
+          totalSalesAmount , // index 0 totel sale amount
+          // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),
           totalSalesByCashAmount, // index 2
@@ -1074,7 +1086,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
         ];
       } else {
         cashierSalesReportAmountList = [
-          totalSalesAmount, // index 0
+          totalSalesAmount ,// index 0
           (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),  // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
@@ -2634,6 +2646,9 @@ bool isLoadingDailySettlement=false;
       final data = doc.data();
       totalDsrBottles+= (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       totalDsrBottlesAmount+=(data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
+
+      /// vat added............
+      totalDsrBottlesAmount += (data["VAT_AMOUNT"] ?? 0).toDouble();
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 

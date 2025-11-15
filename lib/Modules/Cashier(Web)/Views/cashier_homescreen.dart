@@ -2667,6 +2667,52 @@ class CashierHomeScreen extends StatelessWidget {
          print('   ✅ Created new group');
        }
      }
+     /// Process DEPOSIT................
+
+     if (billData['FIVE_GALLON_BOTTLE'] != null &&
+         billData['FIVE_GALLON_BOTTLE'] is Map) {
+       final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+
+       final double depositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
+       final double depositPrice = (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
+
+       if (depositQty > 0 && depositPrice > 0) {
+         const depositItemName = 'FIVE GALLON BOTTLE (DEPOSIT)';
+
+         final double depositTaxable = depositQty * depositPrice;
+         double depositVat = 0;
+         double depositNet = 0;
+
+         if (billTaxCategory == 'EXCLUDING') {
+           depositVat = depositTaxable * 0.05;
+           depositNet = depositTaxable + depositVat;
+         } else if (billTaxCategory == 'INCLUDING') {
+           depositVat = 0;
+           depositNet = depositTaxable;
+         }
+
+         final depositKey = '$depositItemName-$modeOfSale-$depositPrice';
+         print('   Deposit Key: $depositKey, qty=$depositQty, taxable=$depositTaxable');
+
+         if (groupedData.containsKey(depositKey)) {
+           groupedData[depositKey]!['qty'] += depositQty;
+           groupedData[depositKey]!['taxable'] += depositTaxable;
+           groupedData[depositKey]!['vat'] += depositVat;
+           groupedData[depositKey]!['net'] += depositNet;
+         } else {
+           groupedData[depositKey] = {
+             'item': depositItemName,
+             'mode': modeOfSale,
+             'qty': depositQty,
+             'price': depositPrice,
+             'taxable': depositTaxable,
+             'vat': depositVat,
+             'net': depositNet,
+           };
+         }
+       }
+     }
+
 
      // ✅ PRODUCTS
      if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {

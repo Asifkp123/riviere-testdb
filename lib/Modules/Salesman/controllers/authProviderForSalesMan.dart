@@ -379,7 +379,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
     if (staffSnapshot.docs.isEmpty) {
       callNextReplacement(const LoginScreenForSalesMan(), context);
-      debugPrint("not exist $phoneNumber");
+      debugPrint("not exisdsst $phoneNumber");
       return;
     }
 
