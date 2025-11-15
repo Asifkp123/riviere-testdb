@@ -2670,6 +2670,8 @@ class MainProvider with ChangeNotifier {
             addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
             regionId: map["REGION_ID"] ?? '',
             trn: map['TRN_NUMBER'] ?? '',
+            focBottles: map["FOC_BOTTLES"] ?? 0,
+
 
           ));
         }
@@ -2777,6 +2779,8 @@ class MainProvider with ChangeNotifier {
             addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
             regionId: map["REGION_ID"] ?? '',
             trn: map['TRN_NUMBER'] ?? '',
+            focBottles: map["FOC_BOTTLES"] ?? 0,
+
 
           ));
         }

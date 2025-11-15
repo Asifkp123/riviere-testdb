@@ -2243,6 +2243,7 @@ int salesmanServiceAgreementsCount = 0;
             addedBy: map["ADDED_BY_ID"] ?? '',
             regionId: map["REGION_ID"] ?? '',
             trn: map['TRN_NUMBER'] ?? '',
+            focBottles: map["FOC_BOTTLES"] ?? 0,
 
           ),
         );
