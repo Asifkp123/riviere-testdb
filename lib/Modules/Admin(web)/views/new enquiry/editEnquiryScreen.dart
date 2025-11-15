@@ -15,13 +15,18 @@ import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Customer Care (Web)/Controllers/mapProvider.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
+import '../../../Sales Executive/models/buildingModel.dart';
 import '../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
+import '../../../Store Operator/modals/staffDetails.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+
+import '../../widgets/keyboardAutoCompleteTextField.dart';
 
 
 class EditEnquiryScreen extends StatefulWidget {
@@ -178,18 +183,31 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     children: [
     const SizedBox(height: 16),
     // Row 1: Customer Name, Region
-    Row(
+      databaseWebProvider.phoneNumber2Controller.text.isNotEmpty? Row(
     children: [
     Expanded(child: buildTextField("Customer Name", databaseWebProvider.enqcustomerNameController)),
     const SizedBox(width: 16),
-      Expanded(child: buildTextField("Main Road", databaseWebProvider.mainRoadController))
+      Expanded(child: buildTextField("Phone Number 1", databaseWebProvider.phoneNumber1Controller)),
+      const SizedBox(width: 16),
+      Expanded(child: buildTextField("Phone Number 2", databaseWebProvider.phoneNumber2Controller)),
+      const SizedBox(width: 16),
+      Expanded(child: buildTextField("WhatsApp Number", databaseWebProvider.whatsappNumberController)),
+      const SizedBox(width: 16),
     ],
-    ),
+    ): Row(
+        children: [
+          Expanded(child: buildTextField("Customer Name", databaseWebProvider.enqcustomerNameController)),
+          const SizedBox(width: 16),
+          Expanded(child: buildTextField("Phone Number 1", databaseWebProvider.phoneNumber1Controller)),
+          const SizedBox(width: 16),
+          Expanded(child: buildTextField("WhatsApp Number", databaseWebProvider.whatsappNumberController)),
+          ],
+      ),
     const SizedBox(height: 16),
-    // Row 2: Phone Number 1, Phone Number 2
       Row(
         children: [
-
+          Expanded(child: buildTextField("Email", databaseWebProvider.emailController)),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,101 +224,351 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
                     color: Color(0xFFF5F5F5),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                child: CustomDropdownForAddCustomer(
-                  title: '',
-                  backgroundColor:  Color(0xFFF5F5F5),
-                  borderColor: Color(0xFFF5F5F5),
-                  showTitle: false,
-                  hintTextColor: cl000000,
-                  hintText: 'Customer Type',
-                  focusNode: databaseProvider.customerTypeFocusNode,
-                  nextFocusNode: databaseProvider.routeFocusNode,
-                  options: databaseProvider.customerTypeNames,
-                  initialValue: widget.isEditing
-                              ? widget.existingEnquiry!.customerCategory
-                              : null,
-                  onSelected: (String? selected) {
-                            if (selected != null) {
-                              databaseProvider.updateCustomerType(selected,context);
-                            }
-                  },
+                  child: CustomDropdownForAddCustomer(
+                    title: '',
+                    backgroundColor:  Color(0xFFF5F5F5),
+                    borderColor: Color(0xFFF5F5F5),
+                    showTitle: false,
+                    hintTextColor: cl000000,
+                    hintText: 'Customer Type',
+                    focusNode: databaseProvider.customerTypeFocusNode,
+                    nextFocusNode: databaseProvider.routeFocusNode,
+                    options: databaseProvider.customerTypeNames,
+                    initialValue: widget.isEditing
+                        ? widget.existingEnquiry!.customerCategory
+                        : null,
+                    onSelected: (String? selected) {
+                      if (selected != null) {
+                        databaseProvider.updateCustomerType(selected,context);
+                      }
+                    },
+                  ),
                 ),
-                          ),
               ],
-            ),),
+            ),
+          ),
           const SizedBox(width: 16),
-          Expanded(child: buildTextField("LandMark", databaseWebProvider.landmarkController)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                 Text(
+                  "Region",
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xffF5F5F5),
+
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Consumer2<AdminProvider,AdminWebProvider>(
+                    builder: (context2, categoryProvider,adWebPro, child) {
+                      return DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: adWebPro.selectedBuildingRegion.isNotEmpty
+                              ? adWebPro.selectedBuildingRegion
+                              : null,
+                          isExpanded: true,
+                          items: categoryProvider.regionModelList.map((region) {
+                            return DropdownMenuItem<String>(
+                              value: region.regionName,
+                              child: Text(region.regionName),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            if (value != null) {
+                              adWebPro.updateBuildingRegion(value);
+                              adWebPro.getRoutesByRegionCCForRoute(context,value);
+                              adWebPro.clearRegionValues();
+                            }
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
       const SizedBox(height: 16),
-    Row(
-    children: [
-    Expanded(child: buildTextField("Phone Number 1", databaseWebProvider.phoneNumber1Controller)),
-    const SizedBox(width: 16),
-      Expanded(child: buildTextField("Building Name", databaseWebProvider.buildingNamesController)),
-    ],
-    ),
-    const SizedBox(height: 16),
-      databaseWebProvider.phoneNumber2Controller.text.isNotEmpty? Row(
-        children: [
-          Expanded(child: buildTextField("Phone Number 2", databaseWebProvider.phoneNumber2Controller)),
-          const SizedBox(width: 16),
-          Expanded(
-              child: Row(
-                children: [
-                  Flexible(
-                    child: buildTextField("Building Number", databaseWebProvider.buildingNumbersController),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: buildTextField("Floor", databaseWebProvider.floorController),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: buildTextField("Room Number", databaseWebProvider.roomNumberController),
-                  ),
-            ],
-          )),
-
-        ],
-      ):
       Row(
         children: [
           Expanded(
-            child: buildTextField("Building Number", databaseWebProvider.buildingNumbersController),
-          ),
-          const SizedBox(width: 15),
-          Expanded(
-            child: buildTextField("Floor", databaseWebProvider.floorController),
-          ),
-          const SizedBox(width: 15),
-          Expanded(
-            child: buildTextField("Room Number", databaseWebProvider.roomNumberController),
-          ),
+            child:  Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "Route",
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                ),
+                const SizedBox(height: 6),
+                Consumer<AdminWebProvider>(
+                    builder: (context3434, routeValue, child) {
+                      return routeValue.routesLoading
+                          ? CircularProgressIndicator()
+                          : KeyboardAutocompleteTextFieldNewForRoute(
+                        hint: 'Select Route',
+                        options: routeValue.availableRoutes,
+                        controller: routeValue.routeController,
+                        backgroundColor: whiteF5F5,
+                        onOptionSelected:
+                            (RouteModel selection) async {
+                          routeValue.setRoute(
+                              selection.routeNo, selection.routeId);
+                          routeValue.setRouteSelection(selection.routeNo);
+                          routeValue.getLocationByRoutesCC(context, selection.routeNo);
+                          routeValue.clearRouteValues();
 
+                        },
+                      );
+                    }),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child:  Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Location",
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                ),
+                const SizedBox(height: 6),
+                Consumer<AdminWebProvider>(
+                  builder: (context, locValue, child) {
+                    final routeValue =
+                    Provider.of<AdminWebProvider>(
+                        context,
+                        listen: false);
+                    bool isRouteSelected =
+                        routeValue.routeController.text.isNotEmpty;
+
+                    return KeyboardAutocompleteTextFieldNew(
+                      hint: 'Select Location',
+                      options: locValue.availableLoc,
+                      controller: locValue.locationController,
+                      backgroundColor: whiteF5F5,
+                      onTap: () {
+                        if (!isRouteSelected) {
+                          // Show SnackBar and prevent interaction if no route is selected
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              backgroundColor: Colors.red,
+                              content: Text(
+                                  'Please select a route first.'),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                          return;
+                        }
+                      },
+                      onOptionSelected: (String selection) async {
+                        if (!isRouteSelected) {
+                          // Prevent selection if no route is selected
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              backgroundColor: Colors.red,
+                              content: Text(
+                                  'Please select a route first.'),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                          return;
+                        }
+
+                        // Proceed with the selection logic if a route is selected
+                        // locValue.setBuildingNAme(selection.buildingName);
+                        locValue.setLocationSelection(selection);
+                        print("Selected location-----: $selection");
+
+                        try {
+                          await locValue.getBuldingNameByLocationCCForNew(
+                              locValue.selectedBuildingRegion,
+                              locValue.routeNo,
+                              selection);
+                        } catch (e) {
+                          print("Error fetching buildings: $e");
+                        }
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child:  Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Building Name",
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                ),
+                const SizedBox(height: 6),
+                Consumer<AdminWebProvider>(
+                  builder: (context, nValue, child) {
+                    bool isLocationSelected =
+                        nValue.locationController.text.isNotEmpty;
+
+                    return KeyboardAutocompleteTextFieldNewForBuildingLocation(
+                      hint: 'Select Building Name',
+                      options: nValue.buildingsList,
+                      controller: nValue.buildingNamesController,
+                      backgroundColor: whiteF5F5,
+                      enabled:
+                      isLocationSelected,
+                      onTap: () {
+                        if (!isLocationSelected) {
+                          // Show SnackBar if no location is selected
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              backgroundColor: Colors.red,
+                              content: Text(
+                                  'Please select a location first.'),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                          return; // Prevent further action
+                        }
+                        // No need to manually request focus here; the widget handles it
+                      },
+                      onOptionSelected: (BuildingModel selection) {
+                        if (!isLocationSelected) {
+                          // Prevent selection if no location is selected
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              backgroundColor: Colors.red,
+                              content: Text(
+                                  'Please select a location first.'),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                          return;
+                        }
+
+                        // Proceed with the selection logic
+                        nValue.setBuildingNAme(selection);
+                        nValue.setBuildingNameSelection(
+                            selection.buildingName);
+                        nValue.setSectionNo(selection.section);
+
+                        String buildingId =
+                            nValue.buildingIdMap[selection] ?? "";
+                        nValue.setBuildingId(buildingId);
+                        print(
+                            "Selected buildingname-----: ${selection.buildingName}");
+                        print("Selected building ID: $buildingId");
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
         ],
       ),
-      const SizedBox(height: 16),
-    // Row 4: WhatsApp Number, Email
-    Row(
-    children: [
-    Expanded(child: buildTextField("WhatsApp Number", databaseWebProvider.whatsappNumberController)),
-    const SizedBox(width: 16),
-      Consumer<SalesExecutiveProvider>(
-        builder: (context1,saleExPro,_) {
-          String? initialPrevious = widget.isEditing
-              ? widget.existingEnquiry!.previousSupplier!.trim().toLowerCase()
-              : null;
+    const SizedBox(height: 16),
+      Row(
+        children: [
+          Flexible(
+            child: buildTextField("Building Number", databaseWebProvider.buildingNumbersController),
+          ),          const SizedBox(width: 16),
+          Flexible(child: buildTextField("Floor", databaseWebProvider.floorController),
+          ),          const SizedBox(width: 16),
+          Flexible(
+            child: buildTextField("Room Number", databaseWebProvider.roomNumberController),
+          ),        ],
+      ),
+    const SizedBox(height: 16),
+      Row(
+        children: [
+          Consumer2<MapProvider,AdminWebProvider>(
+              builder: (context2,mapPro,adWebPro,_) {
+                return Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        ' Building location',
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                      ),
+                      const SizedBox(height: 4),
+                      InkWell(
+                        onTap: (){
+                          callNext(
+                            DetailedMapWebScreen(
+                              onLocationPicked: (LatLng location, String address) {
+                                print('Picked location: $location, Address: $address');
+                                Future.delayed(const Duration(seconds: 1),(){
+                                  mapPro.setCustomerAddressAddress(address,context);
+                                });
 
-          List<String> supplierNamesListNormalized =
-          databaseProvider.supplierNamesList.map((e) => e.trim().toLowerCase()).toList();
-
-          return Expanded(
+                              },
+                            ),
+                            context,
+                          );
+                        },
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: Color(0xFFF5F5F5),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                adWebPro.buildingLocationController.text.isEmpty
+                                    ? "Building location"
+                                    : adWebPro.buildingLocationController.text,
+                                style: TextStyle(
+                                  color: adWebPro.buildingLocationController.text.isEmpty
+                                      ? Colors.grey
+                                      : Colors.black,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Container(
+                                  height: 35,
+                                  width: 35,
+                                  child: Image.asset('assets/icons/map.png')),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+          ),
+          const SizedBox(width: 16),
+          Expanded(child: buildTextField("Street Name", databaseWebProvider.streetNameController)),
+          const SizedBox(width: 16),
+          Expanded(child: buildTextField("Main Road", databaseWebProvider.mainRoadController))
+        ],
+      ),
+    const SizedBox(height: 16),
+      Row(
+        children: [
+          Expanded(child: buildTextField("LandMark", databaseWebProvider.landmarkController)),
+          const SizedBox(width: 16),
+          Expanded(child: buildTextField("Required Bottles", databaseWebProvider.requiredBottlesController)),
+          const SizedBox(width: 16),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  ' Previous Supplier',
+                  ' Service Day',
                   style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                 ),
                 const SizedBox(height: 4),
@@ -311,282 +579,258 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
                     color: Color(0xFFF5F5F5),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child:
-                  CustomDropdownForAddCustomer(
-                    title: '',
-                    backgroundColor:  Color(0xFFF5F5F5),
-                    borderColor: Color(0xFFF5F5F5),
-                    showTitle: false,
-                    hintTextColor: cl000000,
-                    hintText: 'Previous Supplier',
-                    focusNode: databaseProvider.currentSupplierFocusNode,
-                    nextFocusNode: databaseProvider.routeFocusNode,
-                    options: databaseProvider.supplierNamesList,
-                    initialValue: supplierNamesListNormalized.contains(initialPrevious)
-                        ? widget.existingEnquiry!.previousSupplier!.trim().toLowerCase()
-                        : null,
-                    onSelected: (String? selected) {
-                      if (selected != null) {
-                        databaseProvider.updateSupplier(selected.trim(), context);
-                      }
+                  child: TextFormField(
+                    controller: databaseWebProvider.serviceDayController,
+                    decoration: InputDecoration(
+
+                      border: InputBorder.none,
+                      hintText: "Delivery day",
+                    ),
+                    onTap: (){
+                      databaseWebProvider.setSelectedDeliveryDay();
+                      showWeekBottomSheetService(context,databaseWebProvider.serviceDayController.text);
                     },
+                    readOnly: true,
+
                   ),
                 ),
               ],
-            ),);
-        }
-      ),    ],
-    ),
-    const SizedBox(height: 16),
-    // Row 5: Street Name, Building Number
-    Row(
-    children: [
-    Expanded(child: buildTextField("Email", databaseWebProvider.emailController)),
-    const SizedBox(width: 16),
-      // Expanded(
-      //   child: Column(
-      //     crossAxisAlignment: CrossAxisAlignment.start,
-      //     children: [
-      //       const Text(
-      //         "Region",
-      //         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-      //       ),
-      //       const SizedBox(height: 6),
-      //       Container(
-      //         width: double.infinity,
-      //         padding: const EdgeInsets.symmetric(horizontal: 10),
-      //         decoration: BoxDecoration(
-      //           color: const Color(0xffF5F5F5),
-      //
-      //           borderRadius: BorderRadius.circular(10),
-      //         ),
-      //         child: Consumer<AdminProvider>(
-      //           builder: (context, categoryProvider, child) {
-      //             return DropdownButtonHideUnderline(
-      //               child: DropdownButton<String>(
-      //                 value: categoryProvider.selectedBuildingRegion.isNotEmpty
-      //                     ? categoryProvider.selectedBuildingRegion
-      //                     : null,
-      //                 isExpanded: true,
-      //                 items: categoryProvider.regionModelList.map((region) {
-      //                   return DropdownMenuItem<String>(
-      //                     value: region.regionName,
-      //                     child: Text(region.regionName),
-      //                   );
-      //                 }).toList(),
-      //                 onChanged: (value) {
-      //                   if (value != null) {
-      //                     categoryProvider.updateBuildingRegion(value);
-      //                   }
-      //                 },
-      //               ),
-      //             );
-      //           },
-      //         ),
-      //       ),
-      //     ],
-      //   ),
-      // ),
-
-      Expanded(
-        child: Row(
-          children: [
-            Flexible(child: buildTextField("Previous Weekly Consumption", databaseWebProvider.currentWeeklyConsumptionController)),
-            const SizedBox(width: 8),
-            Flexible(child: buildTextField("Previous Price", databaseWebProvider.currentAmountController)),
-          ],
-        ),
-      )
-
-    ],
-    ),
-
-    const SizedBox(height: 16),
-    // Row 7: Required Bottles, Customer Price
-    Row(
-    children: [
-    Expanded(child: buildTextField("Required Bottles", databaseWebProvider.requiredBottlesController)),
-    const SizedBox(width: 16),
-    Expanded(child: buildTextField("Customer Price", databaseWebProvider.customerPriceController)),
-    ],
-    ),
-
-    // const SizedBox(height: 16),
-    //   databaseWebProvider.customerTypeController.text=="Watchman"?
-    //   Expanded(child: buildTextField("FOC Bottles", databaseWebProvider.requiredBottlesController)):SizedBox(),
-
-      const SizedBox(height: 16),
-    // Row 9: Building Name, Landmark
-    Row(
-    children: [
-    Expanded(child: buildTextField("Location", databaseWebProvider.locationController)),
-    const SizedBox(width: 16),
-    Expanded(child: buildTextField("Number of dispenser", databaseWebProvider.requiredBottlesController)),
-    ],
-    ),
-    const SizedBox(height: 16),
-    // Row 10: Main Road, Service Day
-    Row(
-    children: [
-      Consumer2<MapProvider,AdminWebProvider>(
-        builder: (context2,mapPro,adWebPro,_) {
-          return Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  ' Building location',
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                ),
-                const SizedBox(height: 4),
-                InkWell(
-                  onTap: (){
-                    callNext(
-                      DetailedMapWebScreen(
-                        onLocationPicked: (LatLng location, String address) {
-                          print('Picked location: $location, Address: $address');
-                          Future.delayed(const Duration(seconds: 1),(){
-                            mapPro.setCustomerAddressAddress(address,context);
-                          });
-
-                        },
-                      ),
-                      context,
-                    );
-                  },
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 10),
-                      decoration: BoxDecoration(
-                        color: Color(0xFFF5F5F5),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Row(
-                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            adWebPro.buildingLocationController.text.isEmpty
-                                ? "Building location"
-                                : adWebPro.buildingLocationController.text,
-                            style: TextStyle(
-                              color: adWebPro.buildingLocationController.text.isEmpty
-                                  ? Colors.grey
-                                  : Colors.black,
-                              fontSize: 14,
-                            ),
-                          ),
-                          Container(
-                            height: 35,
-                              width: 35,
-                              child: Image.asset('assets/icons/map.png')),
-                        ],
-                      ),
-                    ),
-                ),
-              ],
             ),
-          );
-        }
+          ),
+        ],
       ),
-    const SizedBox(width: 16),
-
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              ' Service Day',
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-            ),
-            const SizedBox(height: 4),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Color(0xFFF5F5F5),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: TextFormField(
-                controller: databaseWebProvider.serviceDayController,
-                decoration: InputDecoration(
-
-                  border: InputBorder.none,
-                  hintText: "Delivery day",
-                ),
-                onTap: (){
-                  databaseWebProvider.setSelectedDeliveryDay();
-                  showWeekBottomSheetService(context,databaseWebProvider.serviceDayController.text);
-                },
-                readOnly: true,
-
-              ),
-            ),
-          ],
-        ),
-      ),
-
-      // Expanded(child: buildTextField("Service Day", databaseWebProvider.serviceDayController)),
-    ],
-    ),
     const SizedBox(height: 16),
-    // Row 11: Remarks
-    Row(
-    children: [
-    Expanded(child: buildTextField("Street Name", databaseWebProvider.streetNameController)),
-      SizedBox(width: 16,),
-      Expanded(child: buildTextField("Remarks", databaseWebProvider.remarkController)),
-
-    ],
-    ),
-
-      const SizedBox(height: 16),
-
       Row(
-    children: [
-    Expanded(child: buildTextDateField("Follow Up Date", databaseWebProvider.followUpController,)),
-      SizedBox(width: 16,),
-      Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                ' Service Day',
-                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-              ),
-              const SizedBox(height: 4),
-              Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 8,horizontal: 10),
-                      decoration: BoxDecoration(
-              color: Color(0xFFF5F5F5),
-              borderRadius: BorderRadius.circular(14),
-                      ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(child: buildTextField("Previous Weekly Consumption", databaseWebProvider.currentWeeklyConsumptionController)),
+          const SizedBox(width: 16),
+          Flexible(child: buildTextField("Previous Price", databaseWebProvider.currentAmountController)),
+          const SizedBox(width: 16),
+          Expanded(child: buildTextDateField("Follow Up Date", databaseWebProvider.followUpController,)),
+        ],
+      ),
+    const SizedBox(height: 16),
+      Row(
+        children: [
+          Expanded(child: buildTextField("Remarks", databaseWebProvider.remarkController)),
+          const SizedBox(width: 16),
+          Expanded(child: buildTextField("Customer Price", databaseWebProvider.customerPriceController)),
+          const SizedBox(width: 16),
+          Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.do_not_disturb_on,
-                        color: Colors.red,
-                        size: 25,
-                      ),
-                      const SizedBox(width: 5),
-                      Text_Widget(
-                          text: 'Do Not Disturb',
-                          fontSize: font12)
-                    ],
+                  Text(
+                    '',
+                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                   ),
-                  EnableSwitchDnd(),
-                ],
-              ),
+                  const SizedBox(height: 4),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 8,horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: Color(0xFFF5F5F5),
+                      borderRadius: BorderRadius.circular(14),
                     ),
-            ],
-          )),
-
-    ],
-    ),
-      const SizedBox(height: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.do_not_disturb_on,
+                              color: Colors.red,
+                              size: 25,
+                            ),
+                            const SizedBox(width: 5),
+                            Text_Widget(
+                                text: 'Do Not Disturb',
+                                fontSize: font12)
+                          ],
+                        ),
+                        EnableSwitchDnd(),
+                      ],
+                    ),
+                  ),
+                ],
+              )),
+        ],
+      ),
+    const SizedBox(height: 16),
+    // Row 2: Phone Number 1, Phone Number 2
+    //   Row(
+    //     children: [
+    //       const SizedBox(width: 16),
+    //
+    //
+    //       const SizedBox(width: 16),
+    //     ],
+    //   ),
+    //   const SizedBox(height: 16),
+    // Row(
+    // children: [
+    // const SizedBox(width: 16),
+    //   // Expanded(child: buildTextField("Building Name", databaseWebProvider.buildingNamesController)),
+    //   const SizedBox(width: 16),
+    // ],
+    // ),
+    // const SizedBox(height: 16),
+    //   databaseWebProvider.phoneNumber2Controller.text.isNotEmpty? Row(
+    //     children: [
+    //       const SizedBox(width: 16),
+    //       Expanded(
+    //           child: Row(
+    //             children: [
+    //               const SizedBox(width: 8),
+    //
+    //               const SizedBox(width: 8),
+    //
+    //         ],
+    //       )),
+    //
+    //     ],
+    //   ):
+    //   Row(
+    //     children: [
+    //       Expanded(
+    //         child: buildTextField("Building Number", databaseWebProvider.buildingNumbersController),
+    //       ),
+    //       const SizedBox(width: 15),
+    //       Expanded(
+    //         child: buildTextField("Floor", databaseWebProvider.floorController),
+    //       ),
+    //       const SizedBox(width: 15),
+    //       Expanded(
+    //         child: buildTextField("Room Number", databaseWebProvider.roomNumberController),
+    //       ),
+    //
+    //     ],
+    //   ),
+    //   const SizedBox(height: 16),
+    // // Row 4: WhatsApp Number, Email
+    // Row(
+    // children: [
+    // const SizedBox(width: 16),
+    //   Consumer<SalesExecutiveProvider>(
+    //     builder: (context1,saleExPro,_) {
+    //       String? initialPrevious = widget.isEditing
+    //           ? widget.existingEnquiry!.previousSupplier!.trim().toLowerCase()
+    //           : null;
+    //
+    //       List<String> supplierNamesListNormalized =
+    //       databaseProvider.supplierNamesList.map((e) => e.trim().toLowerCase()).toList();
+    //
+    //       return Expanded(
+    //         child: Column(
+    //           crossAxisAlignment: CrossAxisAlignment.start,
+    //           children: [
+    //             Text(
+    //               ' Previous Supplier',
+    //               style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+    //             ),
+    //             const SizedBox(height: 4),
+    //             Container(
+    //               width: double.infinity,
+    //               padding: const EdgeInsets.all(8),
+    //               decoration: BoxDecoration(
+    //                 color: Color(0xFFF5F5F5),
+    //                 borderRadius: BorderRadius.circular(14),
+    //               ),
+    //               child:
+    //               CustomDropdownForAddCustomer(
+    //                 title: '',
+    //                 backgroundColor:  Color(0xFFF5F5F5),
+    //                 borderColor: Color(0xFFF5F5F5),
+    //                 showTitle: false,
+    //                 hintTextColor: cl000000,
+    //                 hintText: 'Previous Supplier',
+    //                 focusNode: databaseProvider.currentSupplierFocusNode,
+    //                 nextFocusNode: databaseProvider.routeFocusNode,
+    //                 options: databaseProvider.supplierNamesList,
+    //                 initialValue: supplierNamesListNormalized.contains(initialPrevious)
+    //                     ? widget.existingEnquiry!.previousSupplier!.trim().toLowerCase()
+    //                     : null,
+    //                 onSelected: (String? selected) {
+    //                   if (selected != null) {
+    //                     databaseProvider.updateSupplier(selected.trim(), context);
+    //                   }
+    //                 },
+    //               ),
+    //             ),
+    //           ],
+    //         ),);
+    //     }
+    //   ),    ],
+    // ),
+    // const SizedBox(height: 16),
+    // // Row 5: Street Name, Building Number
+    // Row(
+    // children: [
+    // const SizedBox(width: 16),
+    //
+    //   Expanded(
+    //     child: Row(
+    //       children: [
+    //         const SizedBox(width: 8),
+    //       ],
+    //     ),
+    //   )
+    //
+    // ],
+    // ),
+    //
+    // const SizedBox(height: 16),
+    // // Row 7: Required Bottles, Customer Price
+    // Row(
+    // children: [
+    // const SizedBox(width: 16),
+    // ],
+    // ),
+    //
+    // // const SizedBox(height: 16),
+    // //   databaseWebProvider.customerTypeController.text=="Watchman"?
+    // //   Expanded(child: buildTextField("FOC Bottles", databaseWebProvider.requiredBottlesController)):SizedBox(),
+    //
+    //   const SizedBox(height: 16),
+    // // Row 9: Building Name, Landmark
+    // Row(
+    // children: [
+    //   const SizedBox(width: 16),
+    //      const SizedBox(width: 16),
+    // Expanded(child: buildTextField("Number of dispenser", databaseWebProvider.requiredBottlesController)),
+    // ],
+    // ),
+    // const SizedBox(height: 16),
+    // // Row 10: Main Road, Service Day
+    // Row(
+    // children: [
+    //
+    // const SizedBox(width: 16),
+    //
+    //
+    //
+    //   // Expanded(child: buildTextField("Service Day", databaseWebProvider.serviceDayController)),
+    // ],
+    // ),
+    // const SizedBox(height: 16),
+    // // Row 11: Remarks
+    // Row(
+    // children: [
+    //   SizedBox(width: 16,),
+    //
+    // ],
+    // ),
+    //
+    //   const SizedBox(height: 16),
+    //
+    //   Row(
+    // children: [
+    //   SizedBox(width: 16,),
+    //
+    //
+    // ],
+    // ),
+    //   const SizedBox(height: 16),
       Row(
         children: [
           Expanded(

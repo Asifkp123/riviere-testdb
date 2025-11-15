@@ -1110,6 +1110,7 @@ class KeyboardAutocompleteTextFieldNew extends StatefulWidget {
   final FocusNode? nextFocusNode;
   final VoidCallback? onTap;
   final bool enabled;
+  final Color? backgroundColor;
 
   const KeyboardAutocompleteTextFieldNew({
     Key? key,
@@ -1121,6 +1122,7 @@ class KeyboardAutocompleteTextFieldNew extends StatefulWidget {
     this.nextFocusNode,
     this.onTap,
     this.enabled = true, // D
+    this.backgroundColor,
   }) : super(key: key);
 
   @override
@@ -1297,7 +1299,7 @@ class _KeyboardAutocompleteTextFieldNewState extends State<KeyboardAutocompleteT
           },
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: widget.backgroundColor??Colors.white,
               borderRadius: BorderRadius.circular(12.0),
               // boxShadow: [
               //   BoxShadow(
@@ -1446,6 +1448,7 @@ class KeyboardAutocompleteTextFieldNewForRoute extends StatefulWidget {
   final FocusNode? nextFocusNode;
   final VoidCallback? onTap;
   final bool enabled;
+  final Color? backgroundColor;
 
   const KeyboardAutocompleteTextFieldNewForRoute({
     Key? key,
@@ -1457,6 +1460,7 @@ class KeyboardAutocompleteTextFieldNewForRoute extends StatefulWidget {
     this.nextFocusNode,
     this.onTap,
     this.enabled = true,
+    this.backgroundColor,
   }) : super(key: key);
 
   @override
@@ -1637,7 +1641,7 @@ class _KeyboardAutocompleteTextFieldNewForRouteState
           // },
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: widget.backgroundColor?? Colors.white,
               borderRadius: BorderRadius.circular(12.0),
             ),
             child: Column(
@@ -2456,6 +2460,7 @@ class KeyboardAutocompleteTextFieldNewForBuildingLocation extends StatefulWidget
   final FocusNode? nextFocusNode;
   final VoidCallback? onTap;
   final bool enabled;
+  final Color? backgroundColor;
 
   const KeyboardAutocompleteTextFieldNewForBuildingLocation({
     Key? key,
@@ -2467,6 +2472,7 @@ class KeyboardAutocompleteTextFieldNewForBuildingLocation extends StatefulWidget
     this.nextFocusNode,
     this.onTap,
     this.enabled = true,
+    this.backgroundColor,
   }) : super(key: key);
 
   @override
@@ -2617,7 +2623,7 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
           },
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white, // Use myColors.whiteFFFF if defined
+              color: widget.backgroundColor??Colors.white, // Use myColors.whiteFFFF if defined
               borderRadius: BorderRadius.circular(12.0),
             ),
             child: Column(

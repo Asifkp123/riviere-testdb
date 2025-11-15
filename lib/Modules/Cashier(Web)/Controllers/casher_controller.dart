@@ -753,6 +753,7 @@ print("route  "+route );
   double depositReturnedAmountNew = 0.0;
   int depositReturnedCount = 0;
     double totalVatAmount = 0.0;
+  int totalCouponsFromData = 0;
   Future<void> fetchSeOrRouteSalesReport(String userId, DateTime startDate, DateTime endDate, {bool isSalesmenRequired=false})
   async {
 print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
@@ -1064,15 +1065,19 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
       print(totalCouponBookSaleCount);
       totalCouponBookSaleCount=0;
       totalCouponBookSaleAmount=0;
-
-      totalCouponBookSaleCount = couponBookCountSnapshot.count ?? 0;
+        totalCouponsFromData = 0;
+        totalCouponBookSaleCount = couponBookCountSnapshot.count ?? 0;
 
       // Calculate VAT-inclusive total amount from the list
       double totalAmountWithVat = 0.0;
       if (couponBookListSnapshot.docs.isNotEmpty) {
         for (var doc in couponBookListSnapshot.docs) {
           final report = SalesReportModelForSe.fromMap(doc.data());
-
+          final data = doc.data();
+          final couponData = data['COUPON_DATA'] as Map<String, dynamic>?;
+          if (couponData != null && couponData.isNotEmpty) {
+            totalCouponsFromData += couponData.length;
+          }
           // Use couponAmountBook directly if available, otherwise calculate from couponData
           double itemAmount = report.couponAmountBook;
 

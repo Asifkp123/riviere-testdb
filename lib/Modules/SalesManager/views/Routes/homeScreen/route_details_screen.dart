@@ -653,6 +653,7 @@ class RouteDetailsScreen extends StatelessWidget {
                         );
                         admin.getPhoneOrdersCount(addedById);
                         callNext(SaleExecutiveScreenInfo(
+                          vacationStatus: executive.vacationCustomer,
                           userId: addedById,
                           staffName: executive.staffName,
                           staffImage: executive.settingsimage,
@@ -683,6 +684,8 @@ class RouteDetailsScreen extends StatelessWidget {
                         child: _buildContainersCard(
                           context,
                           staffData: executive,
+                          section: "",
+                          type: "Sales Executive",
                           executiveMemoryImage: executive.settingsimage,
                           personName: executive.staffName,
                         ),
@@ -749,10 +752,12 @@ class RouteDetailsScreen extends StatelessWidget {
                   );
                   await managerProvider.fetchSalesGraphDataForSalesMen(first,last,executive.staffRouteId.first,executive.staffRoute.first,executive.staffRegionId,executive.staffId,executive.section);
                   print("222222222222222"+executive.staffId);
-
                   Navigator.of(context).pop();
                   print("werftgh"+executive.staffRegionId);
+                  print(executive.vacationCustomer);
+                  print("erftggggggggg");
                   callNext(SalesmanDetailsWithThreeTab(
+                    vacationStatus:executive.vacationCustomer ,
                     staffEMPID: executive.staffEmployeeId ?? '',
                     staffEID: executive.staffEmiratesId??'',
                     staffPhoneNumber: executive.staffPhoneNumber??'',
@@ -778,6 +783,8 @@ class RouteDetailsScreen extends StatelessWidget {
                   child:  _buildContainersCard(
                     context,
                     staffData: executive,
+                    section: executive.section,
+                    type: "SalesMan",
                     executiveMemoryImage: executive.settingsimage,
                     personName: executive.staffName,
                   ),
@@ -842,6 +849,8 @@ class RouteDetailsScreen extends StatelessWidget {
                   child:  _buildContainersCard(
                     context,
                     staffData: executive,
+                    section: "",
+                    type: "Sales Executive",
                     executiveMemoryImage: executive.settingsimage,
                     personName: executive.staffName,
                   ),
@@ -994,6 +1003,8 @@ class RouteDetailsScreen extends StatelessWidget {
     required StaffDetailsClass staffData,
     required MemoryImage? executiveMemoryImage,
     required String personName,
+    required String type,
+    required String section,
       }) {
     final width = MediaQuery.of(context).size.width;
 
@@ -1044,6 +1055,13 @@ class RouteDetailsScreen extends StatelessWidget {
                           fontweight: FontWeight.w500,
                           color: black1111,
                         ),
+
+                        type=="SalesMan"?   Text_Widget(
+                          text: section,
+                          fontSize: 14,
+                          fontweight: FontWeight.w500,
+                          color: black1111,
+                        ):SizedBox(),
 
                       ],
                     ),
