@@ -2610,6 +2610,7 @@ if(fromWhere == "NEW"){
       enquiryMap["CUSTOMER_STATUS"]="ACTIVE";
       enquiryMap["RECENTLY_ADDED"]="YES";
       enquiryMap["TOTAL_AMOUNT"]=saleGrandTotalAmount;
+    enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;
     // enquiryMap["PAYMENT_TYPE"] = [salesPaymentType.isEmpty ? "CASH" : salesPaymentType];
       enquiryMap["PAYMENT_TYPE"] = salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;
       enquiryMap["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
