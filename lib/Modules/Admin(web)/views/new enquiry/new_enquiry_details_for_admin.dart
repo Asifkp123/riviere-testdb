@@ -82,7 +82,9 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
                  callNext(EditEnquiryScreen(adminName:addedBy,isEditing:true,existingEnquiry: enquiry,), context);
                 adPro.fetchSuppliers(enquiry.region);
                  databaseProvider.fetchAndAssignEnquiryData(enquiry.enquiryId);
-                debugPrint("dfhdkfjdfkgdkf"+databaseProvider.emailController.text+"delivery days"+ databaseProvider.deliveryDayList.length.toString());
+                 databaseProvider.getRoutesByRegionCCForRoute(context,databaseProvider.selectedBuildingRegion);
+                 databaseProvider.getLocationByRoutesCC(context,databaseProvider.routeController.text);
+                 databaseProvider.getBuldingNameByLocationCCForNew(databaseProvider.selectedBuildingRegion, databaseProvider.routeController.text, databaseProvider.locationController.text);
 
               },
               child: Container(
