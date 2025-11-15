@@ -1286,7 +1286,7 @@ class AdminProvider with ChangeNotifier {
     print('Region: $region');
     if (region == 'All') {
       final allRoutes = routeDetailsList.map((route) => route.routeNo).toList();
-      print('All Routes: $allRoutes');
+
       return allRoutes;
     }
 
