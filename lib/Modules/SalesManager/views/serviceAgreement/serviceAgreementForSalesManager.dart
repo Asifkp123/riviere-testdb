@@ -454,10 +454,12 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                                         return Column(
                                           crossAxisAlignment: CrossAxisAlignment.stretch,
                                           children: [
-                                            serviceProvider.isGeneratePdf?const SizedBox(
-                                                height: 18,
-                                                width: 18,
-                                                child: CircularProgressIndicator(color: blue2C3F,)):
+                                            serviceProvider.isGeneratePdf?Center(
+                                              child: const SizedBox(
+                                                  height: 18,
+                                                  width: 18,
+                                                  child: CircularProgressIndicator(color: blue2C3F,)),
+                                            ):
                                             InkWell(
                                               onTap: () async {
                                                 serviceProvider.isLoadingPdf(true);
@@ -527,11 +529,13 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                                                   border: Border.all(color: Colors.black, width: 0.5),
                                                 ),
                                                 child: serviceProvider.isGeneratePdfView
-                                                    ? const SizedBox(
-                                                  height: 18,
-                                                  width: 18,
-                                                  child: CircularProgressIndicator(color: blue2C3F),
-                                                )
+                                                    ? Center(
+                                                      child: const SizedBox(
+                                                                                                        height: 18,
+                                                                                                        width: 18,
+                                                                                                        child: CircularProgressIndicator(color: blue2C3F),
+                                                                                                      ),
+                                                    )
                                                     : Row(
                                                   mainAxisAlignment: MainAxisAlignment.center,
                                                   children: [

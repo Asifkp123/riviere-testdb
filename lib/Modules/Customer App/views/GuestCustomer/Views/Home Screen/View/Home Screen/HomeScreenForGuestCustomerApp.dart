@@ -3,9 +3,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/branch_buildings_with_floorCard.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/FiveGallonBottle/Five%20GallonBottle%20Page.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../GuestModule/chatWithUs.dart';
 import '../Accessories/Accessories Page.dart';
 import '../Coupon/CouponPage.dart';
@@ -90,22 +94,26 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
         title: Row(
           // mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text_Widget(
-                  text: "Abu Dhabi",
-                  fontSize: font16,
-                  fontweight: wt600,
-                ),
-                Text_Widget(
-                  text: "Shabiya",
-                  fontSize: font12,
-                  fontweight: wt400,
-                  color: grey5454,
-                ),
-              ],
+            Consumer<CustomerProvider>(
+              builder: (context,custPro,_) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text_Widget(
+                      text: custPro.cityName,
+                      fontSize: font16,
+                      fontweight: wt600,
+                    ),
+                    Text_Widget(
+                      text: custPro.subLocality,
+                      fontSize: font12,
+                      fontweight: wt400,
+                      color: grey5454,
+                    ),
+                  ],
+                );
+              }
             ),
             SizedBox(
               width: width / 45.67,
