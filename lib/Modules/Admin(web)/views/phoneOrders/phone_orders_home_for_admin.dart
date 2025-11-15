@@ -420,17 +420,20 @@ class OrderCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7.5),
                     decoration: BoxDecoration(
-                      color: redFEBEB,
+                      color: getPhoneStatusBgColor(order.phoneOrderStatus),
                       borderRadius: BorderRadius.circular(42),
                     ),
-                    // alignment: AlignmentGeometry.center,
                     alignment: Alignment.center,
-
                     child: Text(
                       order.phoneOrderStatus,
-                      style: GoogleFonts.poppins(fontSize:12, color: red30000, fontWeight: wt500),
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: getPhoneStatusTextColor(order.phoneOrderStatus),
+                        fontWeight: wt500,
+                      ),
                     ),
-                  ),
+                  )
+
                 ],
               ),
               sizedBoxHT10,
@@ -458,6 +461,35 @@ class OrderCard extends StatelessWidget {
         ],
       ),
     );
+  }
+  Color getPhoneStatusBgColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'completed':
+        return Color(0xffE0FFE5);
+      case 'pending':
+        return Color(0xffFFF5CC);
+      case 'cancelled':
+        return Color(0xffFFECEB);
+      case 'rescheduled':
+        return Color(0xffEBF0FA);
+      default:
+        return  Color(0xffE0FFE5);
+    }
+  }
+
+  Color getPhoneStatusTextColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'completed':
+        return Color(0xff0D841F);
+      case 'pending':
+        return Color(0xffE5B800);
+      case 'cancelled':
+        return Color(0xffFF3B30);
+      case 'rescheduled':
+        return Color(0xff1B53B0);
+      default:
+        return  Color(0xffE0FFE5);
+    }
   }
 
   Widget customerCategoryBadge(String text) => Container(
