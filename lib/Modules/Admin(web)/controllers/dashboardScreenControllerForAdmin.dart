@@ -493,6 +493,8 @@ int showCustomerIndex = 0;
               addedBy:map['ADDED_ADMIN_TYPE']??'',
                 regionId: map["REGION_ID"] ?? '',
             trn: map['TRN_NUMBER'] ?? '',
+            focBottles: map["FOC_BOTTLES"] ?? 0,
+
 
           ));
         }

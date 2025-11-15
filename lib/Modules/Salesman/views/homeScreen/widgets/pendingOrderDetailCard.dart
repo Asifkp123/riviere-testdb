@@ -59,6 +59,13 @@ class PendingOrderDetailCard extends StatelessWidget {
             try {
               switch (salesmanHomePro.selectedStatusCategory) {
                 case "Pending":
+                  final prefs = await SharedPreferences.getInstance();
+                  final region = prefs.getString('regionId');
+
+                  if (region != null && region.isNotEmpty) {
+                    salesmanPro.fetchCoupons(region);
+                  }
+
                   salesmanPro.toggleDismiss();
                   salesmanPro.clearProducts();
                   salesmanPro.clearSaleDetailsControllers();
