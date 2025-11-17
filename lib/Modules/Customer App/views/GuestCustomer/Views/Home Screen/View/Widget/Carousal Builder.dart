@@ -20,19 +20,19 @@ class _CustomCarouselState extends State<CustomCarousel> {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
 
-    if (adminPro.listBannersLoader) {
-      return const SizedBox(
-        height: 150,
-        child: Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    if (adminPro.bannersList.isEmpty) {
-      return const SizedBox(
-        height: 150,
-        child: Center(child: Text("No banners available")),
-      );
-    }
+    // if (adminPro.listBannersLoader) {
+    //   return const SizedBox(
+    //     height: 150,
+    //     child: Center(child: CircularProgressIndicator()),
+    //   );
+    // }
+    //
+    // if (adminPro.bannersList.isEmpty) {
+    //   return const SizedBox(
+    //     height: 150,
+    //     child: Center(child: Text("No banners available")),
+    //   );
+    // }
 
     return Column(
       children: [

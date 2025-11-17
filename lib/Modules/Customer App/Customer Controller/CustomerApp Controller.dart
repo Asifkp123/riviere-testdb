@@ -13,6 +13,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 
+import '../../../Models/couponModel.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Admin(web)/models/bennersModelClass.dart';
 import '../views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
@@ -607,5 +608,73 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<CouponDetailsModel> couponsDataList = [];
+  bool couponListLoader = false;
+  fetchCoupons() async {
+    couponsDataList.clear();
+    couponListLoader = true;
+    notifyListeners();
+    final query = await db
+        .collection("COUPONS")
+        .where("REGION_ID", isEqualTo: "1757318619480000")
+        .get();
+    if (query.docs.isNotEmpty) {
+      couponsDataList.clear();
+      for (var element in query.docs) {
+        Map<dynamic, dynamic> map = element.data();
+        couponsDataList.add(CouponDetailsModel(
+          map["COUPON_ID"] ?? "",
+          map["COUPON_IMAGE"] ?? "",
+          map["NAME"] ?? "",
+          map["SYMBOL"] ?? "",
+          map["REGION"] ?? "",
+          map["REGION_ID"] ?? "",
+          map["DESCRIPTION"] ?? "",
+          false,
+          map["COUPON_PRICE"] ?? 0,
+          map["COUPON_OFFER_PRICE"] ?? 0,
+          map["BOTTLE_COUNT"] ?? 0,
+          map["LEAF_COUNT"] ?? 0,
+        ));
+      }
+      couponListLoader = false;
+      notifyListeners();
+    }
+  }
+  
+  List<CouponDetailsModel> similarProductCouponsList = [];
+  bool similarCouponLoader = false;
+  fetchSimilarCoupons(String couponId) async {
+    similarProductCouponsList.clear();
+    similarCouponLoader = true;
+    notifyListeners();
+    final query = await db
+        .collection("COUPONS")
+        .where("REGION_ID", isEqualTo: "1757318619480000")
+        .where("COUPON_ID",isNotEqualTo: couponId)
+        .get();
+    if (query.docs.isNotEmpty) {
+      similarProductCouponsList.clear();
+      for (var element in query.docs) {
+        Map<dynamic, dynamic> map = element.data();
+        similarProductCouponsList.add(CouponDetailsModel(
+          map["COUPON_ID"] ?? "",
+          map["COUPON_IMAGE"] ?? "",
+          map["NAME"] ?? "",
+          map["SYMBOL"] ?? "",
+          map["REGION"] ?? "",
+          map["REGION_ID"] ?? "",
+          map["DESCRIPTION"] ?? "",
+          false,
+          map["COUPON_PRICE"] ?? 0,
+          map["COUPON_OFFER_PRICE"] ?? 0,
+          map["BOTTLE_COUNT"] ?? 0,
+          map["LEAF_COUNT"] ?? 0,
+        ));
+      }
+      similarCouponLoader = false;
+      notifyListeners();
+    }
+  }
 
 }

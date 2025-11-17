@@ -138,6 +138,7 @@ class LocationScreenCa extends StatelessWidget {
                             onPressed: () async {
                              await custPro.getCurrentLocationDetails();
                              custPro.fetchBanners();
+                             custPro.fetchCoupons();
                               callNext(BottomNavigationBarForGuestCustomerApp(), context);
                             },
                             child: Row(
