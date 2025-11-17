@@ -323,12 +323,22 @@ class SidebarForAdmin extends StatelessWidget {
             //   selected: sidebarProvider.selectedIndex == 23,
             //   onTap: () => sidebarProvider.setSelectedIndex(23),
             // ),
+
+            SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/unavailable.png",
+              label: 'Banners',
+              selected: sidebarProvider.selectedIndex == 23,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(23);
+                adminProvider.fetchBanners();
+              },
+            ),
             SidebarItemForAdmin(
               unselectedicon:
                   "assets/adminImages/log-out (1).png", // Add a logout icon to your assets
               label: 'Logout',
               selected:
-                  sidebarProvider.selectedIndex == 23, // Adjust index as needed
+                  sidebarProvider.selectedIndex == 24, // Adjust index as needed
               onTap: () {
                 authProvider.otpController.clear();
                 if (!_isTapped) {
@@ -577,6 +587,13 @@ class IconSidebarForAdmin extends StatelessWidget {
                   "PENDING",
                   selectedRegion: "All",
                 );
+              },
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/route.png",
+              selected: sidebarProvider.selectedIndex == 23,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(23);
               },
             ),
             // IconSidebarItemForAdmin(

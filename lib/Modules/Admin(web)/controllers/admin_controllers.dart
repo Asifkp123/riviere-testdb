@@ -27,6 +27,7 @@ import '../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../Salesman/models/salesDetailsModel.dart';
 import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
+import '../models/bennersModelClass.dart';
 import '../models/bulk_customers_model.dart';
 import '../models/daily_sales_report_model.dart';
 import '../models/new_enquiry_report_model.dart';
@@ -1286,7 +1287,7 @@ class AdminProvider with ChangeNotifier {
     print('Region: $region');
     if (region == 'All') {
       final allRoutes = routeDetailsList.map((route) => route.routeNo).toList();
-      print('All Routes: $allRoutes');
+
       return allRoutes;
     }
 
@@ -3338,40 +3339,32 @@ class AdminProvider with ChangeNotifier {
           Uint8List originalBytes =
               Uint8List.fromList(result.files.first.bytes!);
 
-          // ✅ Decode the image using 'image' package
           img.Image? image = img.decodeImage(originalBytes);
 
           if (image != null) {
             img.Image processedImage;
 
             if (extension == 'png') {
-              // ✅ Handle PNG transparency by creating a white background
               img.Image whiteBackground = img.Image(
                 width: image.width,
                 height: image.height,
               );
 
-              // Fill the background with white color
               img.fill(whiteBackground, color: img.ColorRgb8(255, 255, 255));
 
-              // Composite the original PNG image onto the white background
               img.compositeImage(whiteBackground, image);
 
-              // Resize the image with white background
               processedImage = img.copyResize(whiteBackground, width: 512);
               print('PNG converted to JPEG with white background successfully');
             } else {
-              // For JPEG images, just resize normally
               processedImage = img.copyResize(image, width: 512);
               print('Image resized without conversion');
             }
 
-            // ✅ Encode as JPEG with quality (0-100) and store as selectedStaffImage
             selectedStaffImage = Uint8List.fromList(
               img.encodeJpg(processedImage, quality: 70),
             );
 
-            // ✅ Convert to Base64 for storage
             base64CompressedStaffImage = base64Encode(selectedStaffImage!);
             print(
                 'Base64 encoded: ${base64CompressedStaffImage.substring(0, 50)}...');
@@ -3403,15 +3396,12 @@ class AdminProvider with ChangeNotifier {
       final bytes = res.files.first.bytes!;
       final ext = (res.files.first.extension ?? '').toLowerCase();
 
-      // 1) show immediately
       selectedStaffImage = bytes;
       isCompressingImage = true;
       notifyListeners();
 
-      // 2) compress/resize asynchronously using dart:ui
       final compressed = await _resizeWithUiCodec(bytes, targetWidth: 512);
 
-      // 3) update UI + base64
       selectedStaffImage = compressed;
       base64CompressedStaffImage = base64Encode(compressed);
       isCompressingImage = false;
@@ -20836,4 +20826,111 @@ String _searchQuery='';
     // }
 
   }
+
+  bool addBannerLoader = false;
+
+  Future<void> addBanners(BuildContext context) async {
+    try {
+      addBannerLoader = true;
+      notifyListeners();
+
+      final prefs = await SharedPreferences.getInstance();
+
+      String? addedById = prefs.getString('adminId');
+      String? addedByName = prefs.getString('adminName');
+      String? addedByPhone = prefs.getString('adminPhone');
+
+      if (selectedProductImage == null) {
+        throw "Image not selected!";
+      }
+
+      img.Image? originalImage = img.decodeImage(selectedProductImage!);
+      if (originalImage == null) throw "Unable to decode image";
+
+      img.Image resized = img.copyResize(
+        originalImage,
+        width: 800,
+      );
+
+      List<int> compressedBytes = img.encodeJpg(
+        resized,
+        quality: 50,
+      );
+
+      String base64Image = base64Encode(compressedBytes);
+
+      String docId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      Map<String, dynamic> map = {};
+      map["BANNER_IMAGE"] = base64Image;
+      map["ADDED_BY_NAME"] = addedByName;
+      map["ADDED_BY_ID"] = addedById;
+      map["ADDED_BY_PHONE"] = addedByPhone;
+      map["ADDED_BY_TIME"] = DateTime.now();
+
+      await db.collection('BANNERS').doc(docId).set(map);
+    } catch (e) {
+      print("failed to add image : $e");
+      addBannerLoader = false;
+    }
+
+    addBannerLoader = false;
+    fetchBanners();
+    notifyListeners();
+  }
+
+  List<BannerModel> bannersList = [];
+
+  bool listBannersLoader = false;
+
+  Future<void> fetchBanners() async {
+    try {
+      listBannersLoader = true;
+      notifyListeners();
+
+      bannersList.clear();
+
+      QuerySnapshot snapshot = await db
+          .collection("BANNERS")
+          .orderBy("ADDED_BY_TIME", descending: true)
+          .get();
+
+      for (var doc in snapshot.docs) {
+        bannersList.add(
+          BannerModel.fromMap(doc.data() as Map<String, dynamic>, doc.id),
+        );
+      }
+
+      print(bannersList.length);
+      print("dfdsfdfdsfdsf");
+    } catch (e) {
+      print("Error fetching banners: $e");
+    }
+
+    listBannersLoader = false;
+    notifyListeners();
+  }
+
+  Future<void> deleteBanner(BuildContext context, String docId) async {
+    try {
+      await db.collection("BANNERS").doc(docId).delete();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: Colors.green,
+          content: Text('Banner deleted successfully'),
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: Colors.red,
+          content: Text('Failed to delete banner'),
+        ),
+      );
+    }
+    fetchBanners();
+    notifyListeners();
+  }
+
 }

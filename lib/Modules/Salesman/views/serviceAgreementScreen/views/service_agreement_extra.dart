@@ -359,10 +359,12 @@ import '../../../controllers/salesManProvider.dart';
                                   Consumer<ServiceAgreementProviderForSalesMan>(
                                     builder: (context54,serviceProvider,child) {
 
-                                      return serviceProvider.isGeneratePdf?const SizedBox(
-                                          height: 18,
-                                          width: 18,
-                                          child: CircularProgressIndicator(color: blue2C3F,)):
+                                      return serviceProvider.isGeneratePdf?Center(
+                                        child: const SizedBox(
+                                            height: 18,
+                                            width: 18,
+                                            child: Center(child: CircularProgressIndicator(color: blue2C3F,))),
+                                      ):
                                         InkWell(
                                         onTap: () async {
                                           serviceProvider.isLoadingPdf(true);
@@ -806,10 +808,12 @@ class ServiceAgreementForDriver extends StatelessWidget {
                                     Consumer<ServiceAgreementProviderForSalesMan>(
                                         builder: (context54,serviceProvider,child) {
 
-                                          return serviceProvider.isGeneratePdf?const SizedBox(
-                                              height: 18,
-                                              width: 18,
-                                              child: CircularProgressIndicator(color: blue2C3F,)):
+                                          return serviceProvider.isGeneratePdf?Center(
+                                            child: const SizedBox(
+                                                height: 18,
+                                                width: 18,
+                                                child: Center(child: CircularProgressIndicator(color: blue2C3F,))),
+                                          ):
                                           InkWell(
                                             onTap: () async {
                                               serviceProvider.isLoadingPdf(true);

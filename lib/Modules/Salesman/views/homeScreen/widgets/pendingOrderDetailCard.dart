@@ -273,8 +273,13 @@ class PendingOrderDetailForDriver extends StatelessWidget {
             try {
               switch (driverPro.currentTabAssigned) {
                 case "Pending":
-                  salesmanPro.toggleDismiss();
                   final prefs = await SharedPreferences.getInstance();
+                  final region = prefs.getString('regionId');
+                  if (region != null && region.isNotEmpty) {
+                    salesmanPro.fetchCoupons(region);
+                  }
+
+                  salesmanPro.toggleDismiss();
                   // List<String>? staffRouteId = prefs.getStringList('routeId');
                   salesmanPro.clearSaleDetailsControllers();
                   salesmanPro.clearExtraAgreementControllers();
