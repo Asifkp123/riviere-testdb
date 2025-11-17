@@ -325,11 +325,14 @@ class SidebarForAdmin extends StatelessWidget {
             // ),
 
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/unavailable.png",
+              unselectedicon: "assets/adminImages/coupon.png",
               label: 'Banners',
               selected: sidebarProvider.selectedIndex == 23,
               onTap: () {
                 sidebarProvider.setSelectedIndex(23);
+                if(adminProvider.listBannersLoader){
+                  return;
+                }
                 adminProvider.fetchBanners();
               },
             ),

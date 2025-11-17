@@ -14,6 +14,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 
 import '../../../Providers/MainProvider.dart';
+import '../../Admin(web)/models/bennersModelClass.dart';
 import '../views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
 import '../views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
@@ -574,6 +575,37 @@ class CustomerProvider extends ChangeNotifier {
     }
   }
 
+  List<BannerModel> bannersList = [];
+
+  bool listBannersLoader = false;
+
+  Future<void> fetchBanners() async {
+    try {
+      listBannersLoader = true;
+      notifyListeners();
+
+      bannersList.clear();
+
+      QuerySnapshot snapshot = await db
+          .collection("BANNERS")
+          .orderBy("ADDED_BY_TIME", descending: true)
+          .get();
+
+      for (var doc in snapshot.docs) {
+        bannersList.add(
+          BannerModel.fromMap(doc.data() as Map<String, dynamic>, doc.id),
+        );
+      }
+
+      print(bannersList.length);
+      print("dfdsfdfdsfdsf");
+    } catch (e) {
+      print("Error fetching banners: $e");
+    }
+
+    listBannersLoader = false;
+    notifyListeners();
+  }
 
 
 }
