@@ -330,6 +330,7 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 23,
               onTap: () {
                 sidebarProvider.setSelectedIndex(23);
+                adminProvider.fetchBanners();
               },
             ),
             SidebarItemForAdmin(
