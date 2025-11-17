@@ -347,7 +347,7 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                                                               ? const SizedBox(
                                                             height: 18,
                                                             width: 18,
-                                                            child: CircularProgressIndicator(color: blue2C3F),
+                                                            child: Center(child: CircularProgressIndicator(color: blue2C3F)),
                                                           )
                                                               : Row(
                                                             mainAxisAlignment: MainAxisAlignment.center,
@@ -400,11 +400,11 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                                                               ? const SizedBox(
                                                             height: 18,
                                                             width: 18,
-                                                            child: CircularProgressIndicator(color: blue2C3F),
+                                                            child: Center(child: CircularProgressIndicator(color: blue2C3F)),
                                                           )
                                                               : Row(
                                                             mainAxisAlignment: MainAxisAlignment.center,
-                                                            children: [
+                                                             children: [
                                                               const Icon(Icons.remove_red_eye, color: blue3F9D),
                                                               const SizedBox(width: 7),
                                                               Text_Widget(
