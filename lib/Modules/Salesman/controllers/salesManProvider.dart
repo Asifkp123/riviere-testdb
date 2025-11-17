@@ -10959,13 +10959,18 @@ class SalesManProvider extends ChangeNotifier {
 
       String callType = "LostAdjustment";
 
-      bool hasLostItems = inHandProductQty.values.any((q) => q > 0) || inHandFiveGallonQty > 0;
+
+      bool hasLostItems =
+          lostDepositQuantity > 0 ||
+              lostAccessoriesList.any((item) => item.salesCount > 0);
+
 
       if (!hasLostItems &&
           (customerDataSalesMan.customerStatus == "Cancel" ||
               salesmanPro.serviceAgreementCategory == "Cancel")) {
         callType = "CancelAgreement";
       }
+
 
       final logData = {
         "CALLED_STATUS": "Pending",

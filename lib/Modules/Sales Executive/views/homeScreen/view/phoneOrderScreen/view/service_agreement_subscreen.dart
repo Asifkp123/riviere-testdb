@@ -220,16 +220,16 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                   (salesmanPro.inHandFiveGallonQty > 0) ||
                                       (salesmanPro.inHandProductQty.values.any((q) => q > 0));
 
-                              if (!userEnteredAnyQty) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Please set quantity for Five Gallon or any accessory before requesting."),
-                                    backgroundColor: Colors.redAccent,
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
-                                return;
-                              }
+                              // if (!userEnteredAnyQty) {
+                              //   ScaffoldMessenger.of(context).showSnackBar(
+                              //     const SnackBar(
+                              //       content: Text("Please set quantity for Five Gallon or any accessory before requesting."),
+                              //       backgroundColor: Colors.redAccent,
+                              //       duration: Duration(seconds: 2),
+                              //     ),
+                              //   );
+                              //   return;
+                              // }
                             }
 
                             showDialog(

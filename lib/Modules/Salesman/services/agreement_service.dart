@@ -322,13 +322,12 @@ class AgreementServiceForLostAdjustment {
       String fromShiftLocation,
       Function callNextReplacement,
       ) async {
-    // OLD CODE (WRONG):
+    // OLD CODE
     // if (salesmanPro.fiveGallonLostDeposit != 0 ||
     //     salesmanPro.fiveGallonLostFacility != 0 ||
     //     salesmanPro.getSelectedLostAgreementItems().any((e) => e.salesCount != 0)) {
 
-    // NEW CODE (CORRECT):
-    // Check original lost quantity instead of current (which might be 0 after approval)
+    // NEW CODE
     if (salesmanPro.lostDepositQuantity > 0 ||
         salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0)) {
       await _verifyOrSendOtp(
