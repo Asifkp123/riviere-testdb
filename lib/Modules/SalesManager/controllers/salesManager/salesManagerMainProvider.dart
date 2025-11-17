@@ -3922,7 +3922,11 @@ resetFocDate(){
           fiveGallonBottleCountForSm += bottleCount;
 
           final customerPrice = double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ?? 0;
-          totalPriceAmount += customerPrice * bottleCount;
+          final fiveGallonVatTotal = double.tryParse(
+              billData["FIVE_GALLON_BOTTLE"]?["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ?? '0'
+          ) ?? 0;
+          // totalPriceAmount += customerPrice * bottleCount;
+          totalPriceAmount +=fiveGallonVatTotal;
 
           print('Customer Price: $customerPrice | Bottle Count: $bottleCount | Subtotal: ${customerPrice * bottleCount} | Bill: $billId');
           // Step 5: Process Pet Bottles and Accessories
@@ -3937,6 +3941,7 @@ resetFocDate(){
                 final plan = productInfo['PLAN'] ?? '';
                 final category = productInfo['CATEGORY'] ?? '';
                 final productId = productInfo['PRODUCT_ID'] ?? '';
+                final productVatAmountTotal = productInfo['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0.0;
 
                 // print("Product: $productName | Quantity: $quantity | Plan: $plan | Category: $category");
 
@@ -3956,7 +3961,8 @@ resetFocDate(){
 
                     petBottlesMap[productId] = existing.copyWith(
                       count: newCount,
-                      productTotal: newTotal,
+                      productTotal: productVatAmountTotal,
+                      // productTotal: newTotal,
                     );
                     // print("Updated Pet Bottle: ${existing.productName} | New Count: $newCount | New Total: $newTotal");
 
@@ -3967,7 +3973,7 @@ resetFocDate(){
 
                     accessoriesMap[productId] = existing.copyWith(
                       count: newCount,
-                      productTotal: newTotal,
+                      productTotal: productVatAmountTotal,
                     );
                     // print("Updated Accessory: ${existing.productName} | New Count: $newCount | New Total: $newTotal");
                   }else if (category == 'Others' && othersMap.containsKey(productId)) {
@@ -3977,7 +3983,7 @@ resetFocDate(){
 
                     othersMap[productId] = existing.copyWith(
                       count: newCount,
-                      productTotal: newTotal,
+                      productTotal: productVatAmountTotal,
                     );
                   }
                 }

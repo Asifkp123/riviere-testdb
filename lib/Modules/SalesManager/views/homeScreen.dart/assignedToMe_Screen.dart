@@ -190,7 +190,7 @@ Widget pending(BuildContext context, String addedById,
                             ),
                           ),
                           Text(
-                            "Customer Care",
+                            task.addedBy!.first.toString(),
                             style: GoogleFonts.inter(
                               color: Colors.blue[600],
                               fontWeight: FontWeight.w500,

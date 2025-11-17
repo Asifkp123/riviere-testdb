@@ -1674,8 +1674,9 @@ String callType=taskData['CALL_TYPE']??"";
           "SERVICE_REQUEST",
           "MARK VACATION",
           "SHIFT_LOCATION",
-          "NEW_CONNECTION"])
+          "NEW_CONNECTION","Replacement","Service Issue","Quality","Equipment Issue","Support Agent","Other","LostAdjustment","CancelAgreement"])
             .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+
             .where("ASSIGNED_STAFF_ID", arrayContains: loginid), 'CREATED_AT',
 
       ).count().get().then((r) => r.count ?? 0);
