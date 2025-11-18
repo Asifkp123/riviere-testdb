@@ -4052,7 +4052,7 @@ print("here reached");
       Map<String, dynamic> couponMap = {};
       for (var coupon in couponsDataList.where((item) => item.isSelected)) {
         couponMap[coupon.couponName] =
-            createCouponMap(coupon, customerData.route, key);
+            createCouponMap(coupon, customerData.route, key, customerData.customerTaxCategory!,);
       }
 
       salesMap["COUPON_DATA"] = couponMap;
@@ -4119,7 +4119,7 @@ print("here reached");
           .set(salesMap, SetOptions(merge: true));
 
       for (var coupon in couponsDataList.where((item) => item.isSelected)) {
-        final couponData = createCouponMap(coupon, customerData.route, key);
+        final couponData = createCouponMap(coupon, customerData.route, key, customerData.customerTaxCategory!,);
 
         // Add extra customer fields
         couponData.addAll({
@@ -4273,6 +4273,8 @@ print("here reached");
       salesMap.addAll({
         // "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
         "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount,
+        'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*dsrSaleCount : ((customerData.customerPrice)*dsrSaleCount) * 1.05,
+
         "FOC_BOTTLES": soldFocBottles,
       });
     } else {
@@ -4283,6 +4285,7 @@ print("here reached");
                 customerData.fiveGallonBottle.facility,
             dsrSaleCount),
         "FILLED_FIVE_GALLON_BOTTLE": 0,
+
         "FOC_BOTTLES": 0,
       });
     }
@@ -4358,7 +4361,7 @@ print("here reached");
           .where((item) => item.isSelected)) {
         String productKey = "${baseTime}_$index";
         extraProductsMap[productKey] =
-            createProductMap("EXTRA", accessory, customerData.route, key);
+            createProductMap("EXTRA", accessory, customerData.route, key,customerData.customerTaxCategory!,);
         index++;
       }
 
@@ -4438,7 +4441,7 @@ print("here reached");
           .where((item) => item.salesCount > 0)) {
         String productKey = "${baseTime}_$index";
         returnProductsMap[productKey] = createProductMap(
-            "RETURN", accessory, customerData.route, key,
+            "RETURN", accessory, customerData.route, key,customerData.customerTaxCategory!,
             isReturn: true);
         index++;
       }
@@ -4488,7 +4491,7 @@ print("here reached");
     for (var product in selectedPetBottles) {
       String productKey = "${baseTime}_$index";
       productsMap[productKey] =
-          createProductMap("NIL", product, customerData.route, key);
+          createProductMap("NIL", product, customerData.route, key,customerData.customerTaxCategory!,);
       index++;
     }
 
@@ -4536,7 +4539,7 @@ print("here reached");
       print("dfjfnifudnuivndiun ${accessory.productName}");
       String productKey = "${baseTime}_$index";
       cancelProductsMap[productKey] = createProductMap(
-          "CANCEL", accessory, customerData.route, key,
+          "CANCEL", accessory, customerData.route, key,customerData.customerTaxCategory!,
           isCancel: true);
       index++;
     }
@@ -4623,7 +4626,7 @@ print("here reached");
         print("dfjfnifudnuivndiun ${accessory.productName}");
         String productKey = "${baseTime}_$index";
         activeProductsMap[productKey] = createProductMap(
-            "CANCEL", accessory, customerData.route, key,
+            "CANCEL", accessory, customerData.route, key,customerData.customerTaxCategory!,
             isCancel: true);
         index++;
       }
@@ -4753,7 +4756,7 @@ print("here reached");
         String productKey = "${baseTime}_$index";
         // lostProductsMap[accessory.productName] = createProductMap("LOST",accessory, customerData.route, key);
         lostProductsMap[productKey] =
-            createProductMap("LOST", accessory, customerData.route, key);
+            createProductMap("LOST", accessory, customerData.route, key,customerData.customerTaxCategory!,);
         index++;
       }
 
@@ -4784,7 +4787,7 @@ print("here reached");
   }
 
   Map<String, dynamic> createProductMap(
-      String agreementType, dynamic item, String route, String key,
+      String agreementType, dynamic item, String route, String key,String taxCategory,
       {bool isReturn = false, bool isCancel = false}) {
     print("isCancel : ${isCancel}");
     print("item.productId,,,,,,,,,,,,,,,, : ${item.returnProductId}");
@@ -4795,6 +4798,8 @@ print("here reached");
       'NAME': item.productName,
       'IMAGE_URL': item.productImage,
       'PRICE': isReturn ? 0 : item.price,
+
+      'PRODUCT_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING" ?(isReturn ? 0:item.price) *item.salesCount  : ((isReturn ? 0:item.price) *item.salesCount) * 1.05,
       if (isReturn) 'ORIGINAL_PRICE': item.price,
       // 'QUANTITY': isCancel? item.quantity:item.salesCount,
       'QUANTITY': item.salesCount,
@@ -4808,6 +4813,7 @@ print("here reached");
     dynamic item,
     String route,
     String key,
+    String taxCategory,
   ) {
     return {
       'BILL_ID': "${route}_$key",
@@ -4822,6 +4828,7 @@ print("here reached");
       'SYMBOL': item.symbol,
       'NUMBER_OF_BOTTLES': item.numberOfBottles,
       'OFFER': item.couponOfferPrice,
+      'COUPON_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING" ? item.couponPrice *1  : ( item.couponPrice *1) * 1.05,
       'QUANTITY': 1,
       "LEAF_COUNT": item.leafCount,
     };
@@ -5002,7 +5009,7 @@ print("here reached");
         "EXTRA",
         accessory,
         customerData.route,
-        key,
+        key,customerData.customerTaxCategory!,
       );
     }
   }
@@ -5211,6 +5218,8 @@ print("here reached");
           agreementType == "RETURN" ||
           agreementType == "LOST")
         "FIVE_GALLON_BOTTLE": fiveGallonData,
+      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*dsrSaleCount : (customerData.customerPrice) * 1.05,
+
       "BILL_ID": "${customerData.route}_$key",
       "TOTAL_PRICE": totalPrice,
       "TOTAL_BILL_AMOUNT": totalBillAmount,
@@ -5224,6 +5233,8 @@ print("here reached");
       "PRODUCTS": productsMap,
       "PRODUCT_IDS": productsMap['PRODUCT_ID'],
       "FIVE_GALLON_BOTTLE": fiveGallonData,
+      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*dsrSaleCount : (customerData.customerPrice) * 1.05,
+
       "AGREEMENT_TYPE":
           agreementType == "LOST_AND_CANCEL" ? "LOST" : agreementType,
       "DSR_BOTTLES": showDSRSaleCount +
@@ -9474,7 +9485,7 @@ print("here reached");
           .where((item) => item.salesCount > 0)) {
         String productKey = "${baseTime}_$index";
         returnProductsMap[productKey] = createProductMap(
-            "RETURN", accessory, customerData.route, key,
+            "RETURN", accessory, customerData.route, key,customerData.customerTaxCategory!,
             isReturn: true);
         index++;
       }

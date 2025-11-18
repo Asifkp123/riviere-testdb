@@ -6,6 +6,7 @@ class ServiceAgreementModelForSalesmanager{
   String customerName;
   String customerPhone;
   String agreementType;
+  String agreementId;
   String buildingName;
   String buildingNumber;
   String buildingId;
@@ -32,6 +33,7 @@ class ServiceAgreementModelForSalesmanager{
     required this.customerName,
     required this.customerPhone,
     required this.agreementType,
+    required this.agreementId,
     required this.buildingName,
     required this.buildingNumber,
     required this.buildingId,
@@ -62,6 +64,7 @@ class ServiceAgreementModelForSalesmanager{
   );
   factory ServiceAgreementModelForSalesmanager.fromCustomerModel(CustomerDetailsModel order) {
     return ServiceAgreementModelForSalesmanager(
+      agreementId: order.agreementID!,
       billId: order.enquiryId,                // Using enquiryId as billId
       customerId: order.customerId,
       customerName: order.customerName,

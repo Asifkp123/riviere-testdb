@@ -1674,8 +1674,9 @@ String callType=taskData['CALL_TYPE']??"";
           "SERVICE_REQUEST",
           "MARK VACATION",
           "SHIFT_LOCATION",
-          "NEW_CONNECTION"])
+          "NEW_CONNECTION","Replacement","Service Issue","Quality","Equipment Issue","Support Agent","Other","LostAdjustment","CancelAgreement"])
             .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+
             .where("ASSIGNED_STAFF_ID", arrayContains: loginid), 'CREATED_AT',
 
       ).count().get().then((r) => r.count ?? 0);
@@ -2219,6 +2220,7 @@ int salesmanServiceAgreementsCount = 0;
 
         serviceAgreementsBySalesMan.add(
           ServiceAgreementModelForSalesmanager(
+            agreementId:map["AGREEMENT_ID"] ?? '',
             billId: map["BILL_ID"] ?? '',
             customerId: map["CUSTOMER_ID"] ?? '',
             customerName: map["CUSTOMER_NAME"] ?? '',

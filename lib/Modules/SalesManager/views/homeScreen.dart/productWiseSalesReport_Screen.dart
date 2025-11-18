@@ -236,40 +236,71 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                               );
                             }
                         ):SizedBox.shrink(),
-                        //
-                        // salesReportPro.others.isNotEmpty
-                        //     ? Padding(
-                        //   padding: const EdgeInsets.only(left: 10.0, top: 10),
-                        //   child: Text(
-                        //     "Others",
-                        //     style: TextStyle(
-                        //         fontWeight: wt600, fontSize: font13, color: black1111),
-                        //   ),
-                        // )
-                        //     : const SizedBox.shrink(),
-                        // salesReportPro.others.isNotEmpty
-                        //     ? Consumer<SalesManagerMainProvider>(
-                        //   builder: (context, salesReportPro, child) {
-                        //     return ListView.builder(
-                        //       shrinkWrap: true,
-                        //       itemCount: salesReportPro.others.length,
-                        //       physics: const NeverScrollableScrollPhysics(),
-                        //       itemBuilder: (context, index) {
-                        //         var items = salesReportPro.others[index];
-                        //         return Padding(
-                        //           padding: const EdgeInsets.symmetric(vertical: 5.0),
-                        //           child: ProductStatusCard(
-                        //             text: items.productName,
-                        //             productImage: items.imageUrl,
-                        //             count: items.count,
-                        //             total: items.productTotal,
-                        //           ),
-                        //         );
-                        //       },
-                        //     );
-                        //   },
-                        // )
-                        //     : const SizedBox.shrink(),
+                        const SizedBox(height: 5),
+                        salesReportPro.others.isNotEmpty
+                            ? Padding(
+                          padding: const EdgeInsets.only(left: 10.0, top: 10),
+                          child: Text(
+                            "Others",
+                            style: TextStyle(
+                                fontWeight: wt600, fontSize: font13, color: black1111),
+                          ),
+                        )
+                            : const SizedBox.shrink(),
+                        salesReportPro.others.isNotEmpty
+                            ?
+                        Consumer<SalesManagerMainProvider>(
+                            builder: (context23,salesReportPro,child) {
+                              return ListView.builder(
+                                shrinkWrap: true,
+                                itemCount:salesReportPro.others.length,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemBuilder: (context81, index) {
+                                  var items=salesReportPro.others[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                    child: ProductStatusCard(
+                                        text:items.productName,
+                                        productImage:items.imageUrl,
+                                        count: items.count,total: items.productTotal),
+                                  );
+                                },
+                              );
+                            }
+                        ):SizedBox.shrink(),
+                        const SizedBox(height: 5),
+                        salesReportPro.productReportCoupons.isNotEmpty
+                            ? Padding(
+                          padding: const EdgeInsets.only(left: 10.0, top: 10),
+                          child: Text(
+                            "Coupons",
+                            style: TextStyle(
+                                fontWeight: wt600, fontSize: font13, color: black1111),
+                          ),
+                        )
+                            : const SizedBox.shrink(),
+                        salesReportPro.productReportCoupons.isNotEmpty
+                            ?
+                        Consumer<SalesManagerMainProvider>(
+                            builder: (context23,salesReportPro,child) {
+                              return ListView.builder(
+                                shrinkWrap: true,
+                                itemCount:salesReportPro.productReportCoupons.length,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemBuilder: (context81, index) {
+                                  var items=salesReportPro.productReportCoupons[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                    child: ProductStatusCard(
+                                        text:items.productName,
+                                        productImage:items.imageUrl,
+                                        count: items.count,total: items.productTotal),
+                                  );
+                                },
+                              );
+                            }
+                        ):SizedBox.shrink(),
+
                       ],
                     ):Center(child: Image.asset('assets/loading.gif', scale: 4.5,))  ;
                   }
