@@ -2220,6 +2220,7 @@ int salesmanServiceAgreementsCount = 0;
 
         serviceAgreementsBySalesMan.add(
           ServiceAgreementModelForSalesmanager(
+            agreementId:map["AGREEMENT_ID"] ?? '',
             billId: map["BILL_ID"] ?? '',
             customerId: map["CUSTOMER_ID"] ?? '',
             customerName: map["CUSTOMER_NAME"] ?? '',

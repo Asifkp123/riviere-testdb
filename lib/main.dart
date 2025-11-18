@@ -497,15 +497,9 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => PendingTasksProvider(),
     ),
-    ChangeNotifierProvider(
-      create: (context) => ServiceAgreementProvider(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => HeadCashierMainProvider(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => CashierSettlementProvider(),
-    ),
+    ChangeNotifierProvider(create: (context) => ServiceAgreementProvider(),),
+    ChangeNotifierProvider(create: (context) => HeadCashierMainProvider(),),
+    ChangeNotifierProvider(create: (context) => CashierSettlementProvider(),),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForServiceTechnician(),
     ),

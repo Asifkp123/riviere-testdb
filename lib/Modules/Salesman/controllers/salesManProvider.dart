@@ -4266,6 +4266,8 @@ class SalesManProvider extends ChangeNotifier {
       salesMap.addAll({
         // "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
         "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount,
+        'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*dsrSaleCount : ((customerData.customerPrice)*dsrSaleCount) * 1.05,
+
         "FOC_BOTTLES": soldFocBottles,
       });
     } else {
@@ -4276,6 +4278,7 @@ class SalesManProvider extends ChangeNotifier {
                 customerData.fiveGallonBottle.facility,
             dsrSaleCount),
         "FILLED_FIVE_GALLON_BOTTLE": 0,
+
         "FOC_BOTTLES": 0,
       });
     }
@@ -4787,7 +4790,7 @@ class SalesManProvider extends ChangeNotifier {
       'IMAGE_URL': item.productImage,
       'PRICE': isReturn ? 0 : item.price,
 
-      'PRODUCT_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING" ?( isReturn ? 0:item.price) *item.salesCount  : (isReturn ? 0 : item.price) * 1.05,
+      'PRODUCT_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING" ?(isReturn ? 0:item.price) *item.salesCount  : ((isReturn ? 0:item.price) *item.salesCount) * 1.05,
       if (isReturn) 'ORIGINAL_PRICE': item.price,
       // 'QUANTITY': isCancel? item.quantity:item.salesCount,
       'QUANTITY': item.salesCount,
@@ -4816,7 +4819,7 @@ class SalesManProvider extends ChangeNotifier {
       'SYMBOL': item.symbol,
       'NUMBER_OF_BOTTLES': item.numberOfBottles,
       'OFFER': item.couponOfferPrice,
-      'COUPON_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING" ? item.couponPrice *1  : item.couponPrice * 1.05,
+      'COUPON_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING" ? item.couponPrice *1  : ( item.couponPrice *1) * 1.05,
       'QUANTITY': 1,
       "LEAF_COUNT": item.leafCount,
     };
@@ -5193,7 +5196,6 @@ class SalesManProvider extends ChangeNotifier {
       "DEPOSIT": deposit,
       "FACILITY": facility,
       "TOTAL_PRICE": deposit * customerData.fiveGallonBottle.depositPrice,
-      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*dsrSaleCount : (customerData.customerPrice) * 1.05,
       "TOTAL_COUNT": totalCount,
     };
 
@@ -5207,6 +5209,8 @@ class SalesManProvider extends ChangeNotifier {
           agreementType == "RETURN" ||
           agreementType == "LOST")
         "FIVE_GALLON_BOTTLE": fiveGallonData,
+      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*dsrSaleCount : (customerData.customerPrice) * 1.05,
+
       "BILL_ID": "${customerData.route}_$key",
       "TOTAL_PRICE": totalPrice,
       "TOTAL_BILL_AMOUNT": totalBillAmount,
@@ -5220,6 +5224,8 @@ class SalesManProvider extends ChangeNotifier {
       "PRODUCTS": productsMap,
       "PRODUCT_IDS": productsMap['PRODUCT_ID'],
       "FIVE_GALLON_BOTTLE": fiveGallonData,
+      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*dsrSaleCount : (customerData.customerPrice) * 1.05,
+
       "AGREEMENT_TYPE":
           agreementType == "LOST_AND_CANCEL" ? "LOST" : agreementType,
       "DSR_BOTTLES": showDSRSaleCount +
