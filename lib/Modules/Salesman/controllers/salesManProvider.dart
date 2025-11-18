@@ -3872,9 +3872,10 @@ class SalesManProvider extends ChangeNotifier {
 
   Map<String, dynamic> productsMapToBills = {};
   Future<void> addDailySales(CustomerDetailsModel customerData, String key,
-      String fromWhere, String phoneOrderId, String fromShiftLocation)
+      String fromWhere, String phoneOrderId, String fromShiftLocation, {String? callType,})
   async {
     try {
+      print("callType.................."+callType!);
       productsMapToBills = {};
       final userData = await getUserData();
       Map<String, dynamic> salesMap = {};
@@ -4058,10 +4059,28 @@ class SalesManProvider extends ChangeNotifier {
           .fold(0.0, (total, product) => total + (product.couponPrice));
       if (isCancelAgreement == "YES") {
         // Check if there are any lost items
+
+        print("🔥 DEBUG LOST CHECK START 🔥");
+
+        print("👉 lostDepositQuantity        : $lostDepositQuantity");
+        print("👉 fiveGallonLostDeposit      : $fiveGallonLostDeposit");
+        print("👉 fiveGallonLostFacility     : $fiveGallonLostFacility");
+
+        print("👉 getSelectedLostAgreementItems():");
+        for (var item in getSelectedLostAgreementItems()) {
+          print("   - ${item.productName} | salesCount = ${item.salesCount}");
+        }
+
         bool hasLostItems = getSelectedLostAgreementItems()
                 .any((item) => item.salesCount > 0) ||
             lostDepositQuantity != 0;
+
+        // print the final condition result
+        print("👉 hasLostItems result        : $hasLostItems");
+        print("🔥 DEBUG LOST CHECK END 🔥");
+
         if (hasLostItems) {
+          print("✅ LOST SECTION ENTERED --- cancelAgreementGrandTotal = $cancelAgreementGrandTotal");
           print("entered totttttttttttt $cancelAgreementGrandTotal");
           if (cancelAgreementGrandTotal > 0) {
             salesMap['CASH'] = cancelAgreementGrandTotal;
@@ -4078,8 +4097,9 @@ class SalesManProvider extends ChangeNotifier {
               fromWhere,
               phoneOrderId,
               "LOST_AND_CANCEL",
-              "LOST_WITH_CANCEL");
+              "LOST_WITH_CANCEL",callType);
         } else {
+          print(" LOST SECTION SKIPPED — Reason: hasLostItems = FALSE");
           salesMap["AGREEMENTS"] = [
             "CANCELLED",
           ];
@@ -4098,7 +4118,7 @@ class SalesManProvider extends ChangeNotifier {
         }
       } else {
         await processLostAgreement(salesMap, lostAgreementMap, customerData,
-            key, userData, fromWhere, phoneOrderId, "LOST", "LOST_ONLY");
+            key, userData, fromWhere, phoneOrderId, "LOST", "LOST_ONLY",callType);
       }
 
       print("${customerData.route}_$key"+'  KFKRFRFRJFRF ');
@@ -4364,7 +4384,7 @@ class SalesManProvider extends ChangeNotifier {
           extraFiveGallonDepositQty,
           extraFiveGallonFacilityQty,
           extraFiveGallonTotalPrice,
-          true);
+          true,"");
 
       await createAgreement(
           salesMap,
@@ -4394,7 +4414,7 @@ class SalesManProvider extends ChangeNotifier {
           extraFiveGallonDepositQty,
           extraFiveGallonFacilityQty,
           extraFiveGallonTotalPrice,
-          true);
+          true,"");
       if ((updateExtraFiveGallonBottleMap.isNotEmpty ||
               extraProductsMap.isNotEmpty) &&
           customerData.customerId.isNotEmpty) {
@@ -4445,7 +4465,7 @@ class SalesManProvider extends ChangeNotifier {
           fiveGallonReturnDeposit,
           fiveGallonReturnFacility,
           returnFiveGallonTotalPrice,
-          false);
+          false,'');
 
       // salesMap["PRODUCTS"]=returnProductsMap;
       await createAgreement(
@@ -4600,6 +4620,9 @@ class SalesManProvider extends ChangeNotifier {
         .set(cancelAgreementMap);
   }
 
+
+
+
   Future<void> processCancelWithoutLostAgreement(
     Map<String, dynamic> salesMap,
     Map<String, dynamic> cancelAgreementMap,
@@ -4727,12 +4750,13 @@ class SalesManProvider extends ChangeNotifier {
       String fromWhere,
       String phoneOrderId,
       String agreementType,
-      String agreements)
+      String agreements,String? callType,)
   async {
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
 
     if (selectedSaleAgreements.contains(AgreementType.lost)) {
+
       int index = 0;
       int baseTime = DateTime.now().millisecondsSinceEpoch;
       if (agreements == "LOST_ONLY") {
@@ -4748,18 +4772,30 @@ class SalesManProvider extends ChangeNotifier {
       for (var accessory in getSelectedLostAgreementItems()
           .where((item) => item.salesCount > 0)) {
         String productKey = "${baseTime}_$index";
-        // lostProductsMap[accessory.productName] = createProductMap("LOST",accessory, customerData.route, key);
-        lostProductsMap[productKey] =
-            createProductMap("LOST", accessory, customerData.route, key);
+
+
+        /// changed......
+        // var productMap = createProductMap("LOST", accessory, customerData.route, key);
+        // if (callType == "LostAdjustment") {
+        //   productMap["PRICE"] = 0;
+        // }
+        // lostProductsMap[productKey] = productMap;
+        // index++;
+
+        // lostProductsMap[accessory.productName] = createProductMap("LOST",accessory, customerData.route, key);// old yaser code
+        lostProductsMap[productKey] = createProductMap("LOST", accessory, customerData.route, key);/// sreerag commented
         index++;
       }
+
 
       updateFiveGallonBottle(
           updateLostFiveGallonBottleMap,
           fiveGallonLostDeposit,
           fiveGallonLostFacility,
           lostFiveGallonTotalPrice,
-          false);
+          false,callType);
+
+
       productsMapToBills.addAll(lostProductsMap);
       await createAgreement(
           salesMap,
@@ -4824,10 +4860,36 @@ class SalesManProvider extends ChangeNotifier {
     };
   }
 
-  void updateFiveGallonBottle(Map<String, dynamic> updateMap, int deposit,
-      int facility, double totalPrice, bool isIncrement) {
-    final incrementValue = isIncrement ? 1 : -1;
+  // void updateFiveGallonBottle(Map<String, dynamic> updateMap, int deposit,
+  //     int facility, double totalPrice, bool isIncrement) {
+  //   final incrementValue = isIncrement ? 1 : -1;
+  //
+  //   if (deposit != 0) {
+  //     updateMap['FIVE_GALLON_BOTTLE.DEPOSIT'] =
+  //         FieldValue.increment(deposit * incrementValue);
+  //   }
+  //   if (facility != 0) {
+  //     updateMap['FIVE_GALLON_BOTTLE.FACILITY'] =
+  //         FieldValue.increment(facility * incrementValue);
+  //   }
+  //   if (totalPrice != 0) {
+  //     updateMap['FIVE_GALLON_BOTTLE.TOTAL_PRICE'] =
+  //         FieldValue.increment(totalPrice * incrementValue);
+  //   }
+  //   if (deposit != 0 || facility != 0) {
+  //     updateMap['FIVE_GALLON_BOTTLE.TOTAL_COUNT'] =
+  //         FieldValue.increment((deposit + facility) * incrementValue);
+  //   }
+  // }
 
+  void updateFiveGallonBottle(Map<String, dynamic> updateMap, int deposit,
+      int facility, double totalPrice, bool isIncrement,String? callType, ) {
+    final incrementValue = isIncrement ? 1 : -1;
+    // if (callType == "LostAdjustment") {
+    //   deposit = 0;
+    //   facility = 0;
+    //   totalPrice = 0;
+    // }
     if (deposit != 0) {
       updateMap['FIVE_GALLON_BOTTLE.DEPOSIT'] =
           FieldValue.increment(deposit * incrementValue);
@@ -4845,6 +4907,8 @@ class SalesManProvider extends ChangeNotifier {
           FieldValue.increment((deposit + facility) * incrementValue);
     }
   }
+
+
 
   Future<void> updateCustomerProducts(
     CustomerDetailsModel customerData,
@@ -6491,7 +6555,7 @@ class SalesManProvider extends ChangeNotifier {
       CustomerDetailsModel customerData,
       String fromWhere,
       String phoneOrderId,
-      String fromShiftLocation) {
+      String fromShiftLocation,String callType,) {
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     notifyAgreementPdf(true);
     print("entered to verifyAgreementFixedOtp");
@@ -6506,8 +6570,7 @@ class SalesManProvider extends ChangeNotifier {
             AgreementType.lost,
           );
         }
-        addDailySales(
-            customerData, key, fromWhere, phoneOrderId, fromShiftLocation);
+        addDailySales(customerData, key, fromWhere, phoneOrderId, fromShiftLocation,callType:callType,);
 
         // cancelGrandTotal(customerData);
         break;
@@ -6567,7 +6630,7 @@ class SalesManProvider extends ChangeNotifier {
       CustomerDetailsModel customerData,
       String fromWhere,
       String phoneOrderId,
-      String fromShiftLocation) {
+      String fromShiftLocation,String callType,) {
     if (otpNumber == enteredOtp) {
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       notifyAgreementPdf(true);
@@ -6583,8 +6646,7 @@ class SalesManProvider extends ChangeNotifier {
               AgreementType.lost,
             );
           }
-          addDailySales(
-              customerData, key, fromWhere, phoneOrderId, fromShiftLocation);
+          addDailySales(customerData, key, fromWhere, phoneOrderId, fromShiftLocation,callType:callType,);
 
           // cancelGrandTotal(customerData);
           break;
@@ -6643,7 +6705,7 @@ class SalesManProvider extends ChangeNotifier {
       String fromWhere,
       String phoneOrderId,
       String userPhone,
-      String fromShiftLocation) {
+      String fromShiftLocation,String callType,) {
     notifyAgreementPdf(true);
     print("entered to verifyAgreementFixedOtp");
     String key = DateTime.now().microsecondsSinceEpoch.toString();
@@ -6657,7 +6719,7 @@ class SalesManProvider extends ChangeNotifier {
           );
         }
         addDailySales(
-            customerData, key, fromWhere, phoneOrderId, fromShiftLocation);
+            customerData, key, fromWhere, phoneOrderId, fromShiftLocation,callType:callType,);
         notifyCancelAgreement();
         // cancelGrandTotal(customerData);
         break;
@@ -9483,7 +9545,7 @@ class SalesManProvider extends ChangeNotifier {
         fiveGallonReturnDeposit,
         fiveGallonReturnFacility,
         returnFiveGallonTotalPrice,
-        false);
+        false,"");
 
     // salesMap["PRODUCTS"]=returnProductsMap;
     await createAgreement(
