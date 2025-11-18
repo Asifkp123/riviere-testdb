@@ -11048,31 +11048,89 @@ class SalesManProvider extends ChangeNotifier {
 
   /// update status lostAdjustment............
 
-  Future<void> updateLostAdjustmentStatus(String docId,) async {
+  Future<void> updateLostAdjustmentStatus({String? agreementId}) async {
     try {
-      print("docid............."+docId);
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
 
-      final complaintsDoc = await db.collection('CUSTOMER_COMPLAINTS').doc(docId).get();
-      if (complaintsDoc.exists) {
-        await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
-          'CALLED_STATUS': "Completed",
-        }, SetOptions(merge: true));
+      if (agreementId != null && agreementId.isNotEmpty) {
+        print("Agreement ID coming: $agreementId");
+
+        final complaintsDoc = await db.collection('CUSTOMER_CARE_LOGS').doc(agreementId).get();
+
+        if (complaintsDoc.exists) {
+          List<String> docIds = [];
+
+          final agreementsIdField = complaintsDoc.data()?['AGREEMENTS_ID'];
+
+          if (agreementsIdField != null) {
+            if (agreementsIdField is List) {
+              docIds = List<String>.from(agreementsIdField);
+              print("AGREEMENTS_ID is Array: $docIds");
+            } else if (agreementsIdField is String) {
+              docIds = [agreementsIdField];
+              print("AGREEMENTS_ID is String: $docIds");
+            }
+          } else {
+            docIds = [agreementId];
+            print("No AGREEMENTS_ID field, using agreementId: $docIds");
+          }
+
+          await Future.wait(
+            docIds.map((id) async {
+              print("Updating document: $id");
+
+              final careLogsDoc = await db.collection('CUSTOMER_CARE_LOGS').doc(id).get();
+              if (careLogsDoc.exists) {
+                await db.collection('CUSTOMER_CARE_LOGS').doc(id).set({
+                  'CALLED_STATUS': "Completed",
+                }, SetOptions(merge: true));
+              }
+
+              ticketPendingTasks.removeWhere((item) => item.agreementId == id);
+            }).toList(),
+          );
+
+          print("All documents updated successfully via agreementId");
+        } else {
+          print("Document not found: $agreementId");
+        }
+      } else {
+        print("Error: agreementId is null or empty");
       }
 
-      final careLogsDoc = await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
-      if (careLogsDoc.exists) {
-        await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
-          'CALLED_STATUS': "Completed",
-        }, SetOptions(merge: true));
-      }
-      ticketPendingTasks.removeWhere((item) => item.docId == docId);
       notifyListeners();
     } catch (e) {
-      print('Error updating bottle count: $e');
+      print('Error updating status: $e');
     }
   }
+
+
+  // Future<void> updateLostAdjustmentStatus(String docId,) async {
+  //   try {
+  //     print("docid............."+docId);
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? userId = prefs.getString('userId');
+  //
+  //     final complaintsDoc = await db.collection('CUSTOMER_COMPLAINTS').doc(docId).get();
+  //     if (complaintsDoc.exists) {
+  //       await db.collection('CUSTOMER_COMPLAINTS').doc(docId).set({
+  //         'CALLED_STATUS': "Completed",
+  //       }, SetOptions(merge: true));
+  //     }
+  //
+  //     final careLogsDoc = await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
+  //     if (careLogsDoc.exists) {
+  //       await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
+  //         'CALLED_STATUS': "Completed",
+  //       }, SetOptions(merge: true));
+  //     }
+  //     ticketPendingTasks.removeWhere((item) => item.docId == docId);
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print('Error updating bottle count: $e');
+  //   }
+  // }
 
 
   /// fetch the Lost adjustment counts.........
@@ -11679,28 +11737,23 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  /// fetch the dats ..
+  /// fetch the dats .......
   Future<void> fetchCancelLostData(String agreementId, CustomerDetailsModel customerData) async {
     try {
-      print("🔍 Fetching data for Agreement ID: $agreementId");
-
       DocumentSnapshot doc = await db
           .collection("CUSTOMER_CARE_LOGS")
           .doc(agreementId)
           .get();
 
       if (!doc.exists) {
-        print("❌ Document not found!");
+        print("Document not found!");
         return;
       }
 
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
       String agreementType = data['AGREEMENT_TYPE'] ?? '';
 
-      print("📄 Agreement Type: $agreementType");
-
       List<dynamic> agreementIds = data['AGREEMENTS_ID'] ?? [];
-      print("📋 Agreement IDs: $agreementIds");
 
       String cancelAgreementId = '';
       String lostAgreementId = '';
@@ -11712,12 +11765,7 @@ class SalesManProvider extends ChangeNotifier {
           lostAgreementId = id;
         }
       }
-
-      print("🔵 Cancel ID: $cancelAgreementId");
-      print("🔴 Lost ID: $lostAgreementId");
-
-      // CANCEL DATA FETCH
-      // CANCEL DATA FETCH
+      /// CANCEL DATA FETCH
       if (cancelAgreementId.isNotEmpty) {
         DocumentSnapshot cancelDoc = await db
             .collection("CUSTOMER_CARE_LOGS")
@@ -11727,32 +11775,16 @@ class SalesManProvider extends ChangeNotifier {
         if (cancelDoc.exists) {
           Map<String, dynamic> cancelData = cancelDoc.data() as Map<String, dynamic>;
 
-          print("✅ Fetching Cancel Data...");
-
-          // Cancel Five Gallon Data
           Map<String, dynamic> cancelFiveGallon = cancelData['FIVE_GALLON_BOTTLE'] ?? {};
           int cancelDeposit = cancelFiveGallon['DEPOSIT'] ?? 0;
           int cancelFacility = cancelFiveGallon['FACILITY'] ?? 0;
 
-          print("🍾 Cancel Five Gallon - Deposit: $cancelDeposit, Facility: $cancelFacility");
-
-          // 🔥 TOTAL CANCEL = DEPOSIT + FACILITY
           fiveGallonCancelQuantity = cancelDeposit + cancelFacility;
-
-          // keep original individual values
           cancelledDepositFiveGallon = cancelDeposit;
           cancelledFacilityFiveGallon = cancelFacility;
-
-          // Calculate cancel total
           cancelFiveGallonTotalPrice =
           (cancelDeposit * customerData.fiveGallonBottle.depositPrice);
-
-          print("🔥 Total CANCEL Count: $fiveGallonCancelQuantity");
-
-          // Cancel products
           Map<String, dynamic> cancelProducts = cancelData['PRODUCTS'] ?? {};
-          print("📦 Cancel Products Count: ${cancelProducts.length}");
-
           for (var accessory in cancelledAccessoriesList) {
             int savedCount = 0;
             cancelProducts.forEach((key, value) {
@@ -11767,8 +11799,8 @@ class SalesManProvider extends ChangeNotifier {
       }
 
 
-      // LOST DATA FETCH
-      // LOST DATA FETCH
+
+      /// LOST DATA FETCH
       if (lostAgreementId.isNotEmpty) {
         DocumentSnapshot lostDoc = await db
             .collection("CUSTOMER_CARE_LOGS")
@@ -11778,74 +11810,60 @@ class SalesManProvider extends ChangeNotifier {
         if (lostDoc.exists) {
           Map<String, dynamic> lostData = lostDoc.data() as Map<String, dynamic>;
 
-          print("✅ Fetching Lost Data...");
-
-          // Lost Five Gallon Data
           Map<String, dynamic> lostFiveGallon = lostData['FIVE_GALLON_BOTTLE'] ?? {};
           int fetchedLostDeposit = lostFiveGallon['DEPOSIT'] ?? 0;
           int fetchedLostFacility = lostFiveGallon['FACILITY'] ?? 0;
 
-          print("🍾 Lost Five Gallon - Deposit: $fetchedLostDeposit, Facility: $fetchedLostFacility");
+          // print("Lost Five Gallon - Deposit: $fetchedLostDeposit, Facility: $fetchedLostFacility");
 
-          // 🔥 TOTAL LOST = DEPOSIT + FACILITY
+          /// TOTAL LOST = DEPOSIT + FACILITY..........
           lostDepositQuantity = fetchedLostDeposit + fetchedLostFacility;
 
-          // keep original variables (no change)
           lostDepositFiveGallon = fetchedLostDeposit;
           lostFacilityFiveGallon = fetchedLostFacility;
 
-          // Calculate total price
+          /// Calculate total pric................
           lostFiveGallonTotalPrice =
               (fetchedLostDeposit * customerData.fiveGallonBottle.depositPrice) +
                   (fetchedLostFacility * customerData.fiveGallonBottle.facilityPrice);
 
-          print("🔥 Total LOST Count: $lostDepositQuantity");
-          print("💰 Lost Total Price: $lostFiveGallonTotalPrice");
+          // print(" Total LOST Count: $lostDepositQuantity");
+          // print(" Lost Total Price: $lostFiveGallonTotalPrice");
 
-          // Lost Accessories
           Map<String, dynamic> lostProducts = lostData['PRODUCTS'] ?? {};
-          print("📦 Lost Products Count: ${lostProducts.length}");
 
           for (var accessory in lostAccessoriesList) {
             int savedCount = 0;
             lostProducts.forEach((key, value) {
               if (value['PRODUCT_ID'] == accessory.productId) {
                 savedCount = value['QUANTITY'] ?? 0;
-                print("   ✓ ${accessory.productName}: $savedCount");
+                // print(" ${accessory.productName}: $savedCount");
               }
             });
             accessory.salesCount = savedCount;
           }
 
-          // In-Hand Products
           Map<String, dynamic> inHandProducts = lostData['IN_HAND_PRODUCTS'] ?? {};
-          print("📦 In-Hand Products: $inHandProducts");
-
-          inHandProducts.forEach((productId, quantity) {
-            inHandProductQty[productId] = quantity as int;
-            print("   ✓ Product $productId: $quantity");
-          });
-
+          // print("In-Hand Products: $inHandProducts");
           inHandFiveGallonQty = lostData['IN_HAND_FIVE_GALLON'] ?? 0;
-          print("🍾 In-Hand Five Gallon: $inHandFiveGallonQty");
+          // print(" In-Hand Five Gallon: $inHandFiveGallonQty");
         }
       }
 
 
-      // Grand Total Calculate
-      print("💰 Calculating Grand Total...");
+
       cancelGrandTotal(customerData);
 
-      print("✅ Fetch completed successfully!");
-      print("📊 Final Values:");
-      print("   Lost Deposit Quantity: $lostDepositQuantity");
-      print("   Lost Facility Quantity: $fiveGallonCancelQuantity");
-      print("   Cancel Quantity: $fiveGallonCancelQuantity");
+      // print(" Fetch completed successfully!");
+      // print(" Final Values:");
+      // print("Lost Deposit Quantity: $lostDepositQuantity");
+      // print("Lost Facility Quantity: $fiveGallonCancelQuantity");
+      // print("Cancel Quantity: $fiveGallonCancelQuantity");
 
       notifyListeners();
 
     } catch (e) {
-      print("❌ Error fetching cancel/lost data: $e");
+      print("Error fetching cancel/lost data: $e");
     }
   }
 

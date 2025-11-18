@@ -24,7 +24,8 @@ import '../../services/agreement_service.dart';
 
 class LostAdjustment extends StatelessWidget {
   final CustomerDetailsModel customerData;
-  const LostAdjustment({super.key,required this.customerData});
+  final TicketModelSm task;
+  const LostAdjustment({super.key,required this.customerData, required this.task});
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +46,8 @@ class LostAdjustment extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 9 , vertical: 24),
                       child: Column(
                         children: [
+                          task.callType == "CancelAgreement" ?
+                              SizedBox():
                           Container(
                             decoration: BoxDecoration(
                                 color: Colors.grey.withOpacity(0.23),
@@ -55,7 +58,7 @@ class LostAdjustment extends StatelessWidget {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text_Widget(text: "Lost Amount Given",fontSize: 16,fontweight: FontWeight.w600,
+                                  const Text_Widget(text: "Lost Amount",fontSize: 16,fontweight: FontWeight.w600,
                                   ),
                                   IconButton(
                                     icon: Icon(
@@ -173,43 +176,43 @@ class LostAdjustment extends StatelessWidget {
                                                 child: Consumer<SalesManProvider>(
                                                     builder: (context34,salesmanPro,child) {
                                                       return Row(
-                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                        mainAxisAlignment: MainAxisAlignment.end,
                                                         children: [
-                                                          InkWell(
-                                                            onTap: (){
-                                                              salesmanPro.decrementLostQuantity(customerData);
-                                                              salesmanPro.cancelGrandTotal(customerData);
-                                                            },
-                                                            child: const CircleAvatar(
-                                                              radius: 15,
-                                                              backgroundColor: blueF3FF,
-                                                              child: Icon(
-                                                                CupertinoIcons.minus,
-                                                                color: blue3F9D,
-                                                                size: 18,
-                                                              ),
-                                                            ),
-                                                          ),
+                                                          // InkWell(
+                                                          //   onTap: (){
+                                                          //     salesmanPro.decrementLostQuantity(customerData);
+                                                          //     salesmanPro.cancelGrandTotal(customerData);
+                                                          //   },
+                                                          //   child: const CircleAvatar(
+                                                          //     radius: 15,
+                                                          //     backgroundColor: blueF3FF,
+                                                          //     child: Icon(
+                                                          //       CupertinoIcons.minus,
+                                                          //       color: blue3F9D,
+                                                          //       size: 18,
+                                                          //     ),
+                                                          //   ),
+                                                          // ),
                                                           Text_Widget(
                                                             text: salesmanPro.lostDepositQuantity.toString(),
                                                             fontSize: font22,
                                                             fontweight: wt500,
                                                           ),
-                                                          InkWell(
-                                                            onTap:(){
-                                                              salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle.deposit,customerData.fiveGallonBottle.facility,customerData.approvedFocBottles,customerData);
-                                                              salesmanPro.cancelGrandTotal(customerData);
-                                                            },
-                                                            child: const CircleAvatar(
-                                                              radius: 15,
-                                                              backgroundColor: blueF3FF,
-                                                              child: Icon(
-                                                                CupertinoIcons.plus,
-                                                                color: blue3F9D,
-                                                                size: 18,
-                                                              ),
-                                                            ),
-                                                          ),
+                                                          // InkWell(
+                                                          //   onTap:(){
+                                                          //     salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle.deposit,customerData.fiveGallonBottle.facility,customerData.approvedFocBottles,customerData);
+                                                          //     salesmanPro.cancelGrandTotal(customerData);
+                                                          //   },
+                                                          //   child: const CircleAvatar(
+                                                          //     radius: 15,
+                                                          //     backgroundColor: blueF3FF,
+                                                          //     child: Icon(
+                                                          //       CupertinoIcons.plus,
+                                                          //       color: blue3F9D,
+                                                          //       size: 18,
+                                                          //     ),
+                                                          //   ),
+                                                          // ),
                                                         ],
                                                       );
                                                     }
@@ -334,48 +337,48 @@ class LostAdjustment extends StatelessWidget {
                                                             child: Consumer<SalesManProvider>(
                                                                 builder: (context32,salesManPro,child) {
                                                                   return Row(
-                                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                    mainAxisAlignment: MainAxisAlignment.end,
                                                                     children: [
-                                                                      InkWell(
-                                                                        onTap: (){
-                                                                          salesManPro.lostDecrementAccessoriesSale(item.productId,customerData,"Cancel");
-                                                                          salesManPro.cancelGrandTotal(customerData);
-                                                                          // salesmanPro.getSelectedCancelAgreementItems(customerData,item.productId);
-                                                                        },
-                                                                        child: const CircleAvatar(
-                                                                          radius: 15,
-                                                                          backgroundColor: blueF3FF,
-                                                                          child: Icon(
-                                                                            CupertinoIcons.minus,
-                                                                            color: blue3F9D,
-                                                                            size: 18,
-                                                                          ),
-                                                                        ),
-                                                                      ),
+                                                                      // InkWell(
+                                                                      //   onTap: (){
+                                                                      //     salesManPro.lostDecrementAccessoriesSale(item.productId,customerData,"Cancel");
+                                                                      //     salesManPro.cancelGrandTotal(customerData);
+                                                                      //     // salesmanPro.getSelectedCancelAgreementItems(customerData,item.productId);
+                                                                      //   },
+                                                                      //   child: const CircleAvatar(
+                                                                      //     radius: 15,
+                                                                      //     backgroundColor: blueF3FF,
+                                                                      //     child: Icon(
+                                                                      //       CupertinoIcons.minus,
+                                                                      //       color: blue3F9D,
+                                                                      //       size: 18,
+                                                                      //     ),
+                                                                      //   ),
+                                                                      // ),
                                                                       Text_Widget(
                                                                         text: item.salesCount.toString(),
                                                                         fontSize: font22,
                                                                         fontweight: wt500,
                                                                       ),
-                                                                      Consumer<SalesManProvider>(
-                                                                          builder: (context32,salesManPro,child) {
-                                                                            return InkWell(
-                                                                              onTap: (){
-                                                                                salesManPro.lostIncrementAccessoriesSale(item.productId,customerData,"Cancel");
-                                                                                salesManPro.cancelGrandTotal(customerData);
-                                                                              },
-                                                                              child: const CircleAvatar(
-                                                                                radius: 15,
-                                                                                backgroundColor: blueF3FF,
-                                                                                child: Icon(
-                                                                                  CupertinoIcons.plus,
-                                                                                  color: blue3F9D,
-                                                                                  size: 18,
-                                                                                ),
-                                                                              ),
-                                                                            );
-                                                                          }
-                                                                      ),
+                                                                      // Consumer<SalesManProvider>(
+                                                                      //     builder: (context32,salesManPro,child) {
+                                                                      //       return InkWell(
+                                                                      //         onTap: (){
+                                                                      //           salesManPro.lostIncrementAccessoriesSale(item.productId,customerData,"Cancel");
+                                                                      //           salesManPro.cancelGrandTotal(customerData);
+                                                                      //         },
+                                                                      //         child: const CircleAvatar(
+                                                                      //           radius: 15,
+                                                                      //           backgroundColor: blueF3FF,
+                                                                      //           child: Icon(
+                                                                      //             CupertinoIcons.plus,
+                                                                      //             color: blue3F9D,
+                                                                      //             size: 18,
+                                                                      //           ),
+                                                                      //         ),
+                                                                      //       );
+                                                                      //     }
+                                                                      // ),
                                                                     ],
                                                                   );
                                                                 }
@@ -462,20 +465,20 @@ class LostAdjustment extends StatelessWidget {
                                           Row(
                                             children: [
                                               // ➖ Decrement
-                                              InkWell(
-                                                onTap: () {
-                                                  salesmanPro.decrementFiveGallon();
-                                                },
-                                                child: const CircleAvatar(
-                                                  radius: 15,
-                                                  backgroundColor: blueF3FF,
-                                                  child: Icon(
-                                                    CupertinoIcons.minus,
-                                                    color: blue3F9D,
-                                                    size: 18,
-                                                  ),
-                                                ),
-                                              ),
+                                              // InkWell(
+                                              //   onTap: () {
+                                              //     salesmanPro.decrementFiveGallon();
+                                              //   },
+                                              //   child: const CircleAvatar(
+                                              //     radius: 15,
+                                              //     backgroundColor: blueF3FF,
+                                              //     child: Icon(
+                                              //       CupertinoIcons.minus,
+                                              //       color: blue3F9D,
+                                              //       size: 18,
+                                              //     ),
+                                              //   ),
+                                              // ),
                                               const SizedBox(width: 12),
 
                                               // Quantity Text
@@ -486,20 +489,20 @@ class LostAdjustment extends StatelessWidget {
                                               ),
                                               const SizedBox(width: 12),
 
-                                              InkWell(
-                                                onTap: () {
-                                                  salesmanPro.incrementFiveGallon();
-                                                },
-                                                child: const CircleAvatar(
-                                                  radius: 15,
-                                                  backgroundColor: blueF3FF,
-                                                  child: Icon(
-                                                    CupertinoIcons.plus,
-                                                    color: blue3F9D,
-                                                    size: 18,
-                                                  ),
-                                                ),
-                                              ),
+                                              // InkWell(
+                                              //   onTap: () {
+                                              //     salesmanPro.incrementFiveGallon();
+                                              //   },
+                                              //   child: const CircleAvatar(
+                                              //     radius: 15,
+                                              //     backgroundColor: blueF3FF,
+                                              //     child: Icon(
+                                              //       CupertinoIcons.plus,
+                                              //       color: blue3F9D,
+                                              //       size: 18,
+                                              //     ),
+                                              //   ),
+                                              // ),
                                             ],
                                           ),
                                         ],
@@ -535,20 +538,20 @@ class LostAdjustment extends StatelessWidget {
 
                                               Row(
                                                 children: [
-                                                  InkWell(
-                                                    onTap: () {
-                                                      salesmanPro.decrementInHandProduct(item.productId);
-                                                    },
-                                                    child: const CircleAvatar(
-                                                      radius: 15,
-                                                      backgroundColor: blueF3FF,
-                                                      child: Icon(
-                                                        CupertinoIcons.minus,
-                                                        color: blue3F9D,
-                                                        size: 18,
-                                                      ),
-                                                    ),
-                                                  ),
+                                                  // InkWell(
+                                                  //   onTap: () {
+                                                  //     salesmanPro.decrementInHandProduct(item.productId);
+                                                  //   },
+                                                  //   child: const CircleAvatar(
+                                                  //     radius: 15,
+                                                  //     backgroundColor: blueF3FF,
+                                                  //     child: Icon(
+                                                  //       CupertinoIcons.minus,
+                                                  //       color: blue3F9D,
+                                                  //       size: 18,
+                                                  //     ),
+                                                  //   ),
+                                                  // ),
                                                   const SizedBox(width: 12),
 
                                                   // Quantity Text
@@ -559,20 +562,20 @@ class LostAdjustment extends StatelessWidget {
                                                   ),
                                                   const SizedBox(width: 12),
 
-                                                  InkWell(
-                                                    onTap: () {
-                                                      salesmanPro.incrementInHandProduct(item.productId);
-                                                    },
-                                                    child: const CircleAvatar(
-                                                      radius: 15,
-                                                      backgroundColor: blueF3FF,
-                                                      child: Icon(
-                                                        CupertinoIcons.plus,
-                                                        color: blue3F9D,
-                                                        size: 18,
-                                                      ),
-                                                    ),
-                                                  ),
+                                                  // InkWell(
+                                                  //   onTap: () {
+                                                  //     salesmanPro.incrementInHandProduct(item.productId);
+                                                  //   },
+                                                  //   child: const CircleAvatar(
+                                                  //     radius: 15,
+                                                  //     backgroundColor: blueF3FF,
+                                                  //     child: Icon(
+                                                  //       CupertinoIcons.plus,
+                                                  //       color: blue3F9D,
+                                                  //       size: 18,
+                                                  //     ),
+                                                  //   ),
+                                                  // ),
                                                 ],
                                               ),
                                             ],
@@ -697,45 +700,45 @@ class LostAdjustment extends StatelessWidget {
                                       child: Consumer<SalesManProvider>(
                                           builder: (context34,salesmanPro,child) {
                                             return Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              mainAxisAlignment: MainAxisAlignment.end,
                                               children: [
-                                                InkWell(
-                                                  onTap: (){
-                                                    salesmanPro.decrementCancelQuantity(customerData.fiveGallonBottle!.depositPrice);
-                                                    salesmanPro.cancelGrandTotal(customerData);
-                                                  },
-                                                  child: const CircleAvatar(
-                                                    radius: 15,
-                                                    backgroundColor: blueF3FF,
-                                                    child: Icon(
-                                                      CupertinoIcons.minus,
-                                                      color: blue3F9D,
-                                                      size: 18,
-                                                    ),
-                                                  ),
-                                                ),
+                                                // InkWell(
+                                                //   onTap: (){
+                                                //     salesmanPro.decrementCancelQuantity(customerData.fiveGallonBottle!.depositPrice);
+                                                //     salesmanPro.cancelGrandTotal(customerData);
+                                                //   },
+                                                //   child: const CircleAvatar(
+                                                //     radius: 15,
+                                                //     backgroundColor: blueF3FF,
+                                                //     child: Icon(
+                                                //       CupertinoIcons.minus,
+                                                //       color: blue3F9D,
+                                                //       size: 18,
+                                                //     ),
+                                                //   ),
+                                                // ),
                                                 Text_Widget(
                                                   text: salesmanPro.fiveGallonCancelQuantity.toString(),
                                                   fontSize: font22,
                                                   fontweight: wt500,
                                                 ),
-                                                InkWell(
-                                                  onTap: (){
-                                                    salesmanPro.incrementCancelQuantity(customerData.fiveGallonBottle.deposit,
-                                                        customerData.fiveGallonBottle.facility,customerData.approvedFocBottles,
-                                                        customerData.fiveGallonBottle.depositPrice);
-                                                    salesmanPro.cancelGrandTotal(customerData);
-                                                  },
-                                                  child: const CircleAvatar(
-                                                    radius: 15,
-                                                    backgroundColor: blueF3FF,
-                                                    child: Icon(
-                                                      CupertinoIcons.plus,
-                                                      color: blue3F9D,
-                                                      size: 18,
-                                                    ),
-                                                  ),
-                                                ),
+                                                // InkWell(
+                                                //   onTap: (){
+                                                //     salesmanPro.incrementCancelQuantity(customerData.fiveGallonBottle.deposit,
+                                                //         customerData.fiveGallonBottle.facility,customerData.approvedFocBottles,
+                                                //         customerData.fiveGallonBottle.depositPrice);
+                                                //     salesmanPro.cancelGrandTotal(customerData);
+                                                //   },
+                                                //   child: const CircleAvatar(
+                                                //     radius: 15,
+                                                //     backgroundColor: blueF3FF,
+                                                //     child: Icon(
+                                                //       CupertinoIcons.plus,
+                                                //       color: blue3F9D,
+                                                //       size: 18,
+                                                //     ),
+                                                //   ),
+                                                // ),
                                               ],
                                             );
                                           }
@@ -864,47 +867,47 @@ class LostAdjustment extends StatelessWidget {
                                                   child: Consumer<SalesManProvider>(
                                                       builder: (context32,salesManPro,child) {
                                                         return Row(
-                                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                          mainAxisAlignment: MainAxisAlignment.end,
                                                           children: [
-                                                            InkWell(
-                                                              onTap: (){
-                                                                salesManPro.decrementCancelledAccessory(item);
-                                                                salesManPro.cancelGrandTotal(customerData);
-                                                              },
-                                                              child: const CircleAvatar(
-                                                                radius: 15,
-                                                                backgroundColor: blueF3FF,
-                                                                child: Icon(
-                                                                  CupertinoIcons.minus,
-                                                                  color: blue3F9D,
-                                                                  size: 18,
-                                                                ),
-                                                              ),
-                                                            ),
+                                                            // InkWell(
+                                                            //   onTap: (){
+                                                            //     salesManPro.decrementCancelledAccessory(item);
+                                                            //     salesManPro.cancelGrandTotal(customerData);
+                                                            //   },
+                                                            //   child: const CircleAvatar(
+                                                            //     radius: 15,
+                                                            //     backgroundColor: blueF3FF,
+                                                            //     child: Icon(
+                                                            //       CupertinoIcons.minus,
+                                                            //       color: blue3F9D,
+                                                            //       size: 18,
+                                                            //     ),
+                                                            //   ),
+                                                            // ),
                                                             Text_Widget(
                                                               text: item.salesCount.toString(),
                                                               fontSize: font22,
                                                               fontweight: wt500,
                                                             ),
-                                                            Consumer<SalesManProvider>(
-                                                                builder: (context32,salesManPro,child) {
-                                                                  return InkWell(
-                                                                    onTap: (){
-                                                                      salesManPro.incrementCancelledAccessory(item,);
-                                                                      salesManPro.cancelGrandTotal(customerData);
-                                                                    },
-                                                                    child: const CircleAvatar(
-                                                                      radius: 15,
-                                                                      backgroundColor: blueF3FF,
-                                                                      child: Icon(
-                                                                        CupertinoIcons.plus,
-                                                                        color: blue3F9D,
-                                                                        size: 18,
-                                                                      ),
-                                                                    ),
-                                                                  );
-                                                                }
-                                                            ),
+                                                            // Consumer<SalesManProvider>(
+                                                            //     builder: (context32,salesManPro,child) {
+                                                            //       return InkWell(
+                                                            //         onTap: (){
+                                                            //           salesManPro.incrementCancelledAccessory(item,);
+                                                            //           salesManPro.cancelGrandTotal(customerData);
+                                                            //         },
+                                                            //         child: const CircleAvatar(
+                                                            //           radius: 15,
+                                                            //           backgroundColor: blueF3FF,
+                                                            //           child: Icon(
+                                                            //             CupertinoIcons.plus,
+                                                            //             color: blue3F9D,
+                                                            //             size: 18,
+                                                            //           ),
+                                                            //         ),
+                                                            //       );
+                                                            //     }
+                                                            // ),
                                                           ],
                                                         );
                                                       }
@@ -1196,8 +1199,81 @@ class LostAdjustment extends StatelessWidget {
                       ),
                     ),
                   );
-                });
-          }),
+                }
+                );
+          }
+          ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: Consumer<ServiceAgreementProviderForSalesMan>(
+            builder: (context86, provider,child) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: SecondaryButton_Widget(
+                    text: 'Cancel',
+                    fontSize: font14,
+                    onPressed: () {
+                      SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context,listen: false);
+                      salesmanPro.clearLostControllers();
+                      salesmanPro.clearReturnControllers();
+                      salesmanPro.clearExtraAgreementControllers();
+                      salesmanPro.clearCancelAgreement();
+                      back(context);
+                    },
+                  ),
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Consumer<AuthProviderForSalesMan>(
+                    builder: (context699,authPro,child) {
+                      final salesmanPro =
+                      Provider.of<SalesManProvider>(context,
+                          listen: false);
+                      return PrimaryButton_Widget(
+                        text: 'Get OTP',
+                        fontSize: font14,
+                        onPressed: salesmanPro.isOtpLoading
+                      ? null :()=>runOnce(() async
+                        {
+
+                          final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                          final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+                          final authPro = Provider.of<AuthProviderForSalesMan>(context, listen: false);
+                          final service = AgreementServiceForLostAdjustment(salesmanPro, authPro, salesExPro,task.agreementId);
+                          await service.handleAgreementForLostAdjustment(
+                            context,
+                            category: provider.serviceAgreementCategory,
+                            customerData: customerData,
+                            fromWhere: "SALES",
+                            phoneOrderId: "phoneOrderId",
+                            fromShiftLocation: "fromShiftLocation",
+                            callNextReplacement: callNextReplacement,
+                          );
+
+                        }
+                        ),
+                        child: salesmanPro.isOtpLoading
+                            ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        ): null,
+                      );
+                    }
+                  ),
+                ),
+
+              ],
+            );
+          }
+        ),
+      ),
     );
   }
 }

@@ -366,9 +366,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                             onPressed: salesmanPro.isOtpLoading
                                 ? null
                                 : () => runOnce(() async {
-                              final salesExPro = Provider.of<SalesExecutiveProvider>(
-                                  context,
-                                  listen: false);
+                              final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                               final salesmanPro =
                               Provider.of<SalesManProvider>(context,
                                   listen: false);

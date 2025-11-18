@@ -400,7 +400,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     await salesmanPro.fetchCancelLostData(myTicketModelSm.agreementId, dataToUse);
                                     Navigator.of(context).pop();
 
-                                    callNext(LostAdjustment(customerData: dataToUse,), context);
+                                    callNext(LostAdjustment(customerData: dataToUse,task: myTicketModelSm,), context);
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
@@ -433,7 +433,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     await salesmanPro.fetchCancelLostData(myTicketModelSm.agreementId, dataToUse);
                                     Navigator.of(context).pop();
 
-                                    callNext(LostAdjustment(customerData: dataToUse,), context);
+                                    callNext(LostAdjustment(customerData: dataToUse,task: myTicketModelSm,), context);
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
@@ -466,7 +466,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     salesmanPro.setCancelAgreementItems(dataToUse);
                                     salesmanPro.cancelGrandTotal(dataToUse);
                                     Navigator.of(context).pop();
-                                    callNext(LostAdjustment(customerData: dataToUse,), context);
+                                    callNext(LostAdjustment(customerData: dataToUse,task: myTicketModelSm,), context);
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(

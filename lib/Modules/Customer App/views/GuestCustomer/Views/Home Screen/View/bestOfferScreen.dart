@@ -289,7 +289,8 @@ class BestOfferScreen extends StatelessWidget {
                         // ),
                         // Description Text
                         Align(
-                          alignment: AlignmentGeometry.centerLeft,
+                          // alignment: AlignmentGeometry.centerLeft,
+                          alignment: Alignment.centerLeft,
                           child: Text(
                             couponData.description,
                             style: const TextStyle(
