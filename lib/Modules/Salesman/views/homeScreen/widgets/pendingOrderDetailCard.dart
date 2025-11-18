@@ -489,6 +489,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                 salesmanPro.notifyAgreementPdf(false);
                 var customerDetailsModel = await salesmanPro.getCustomerDetails(
                   customerData.customerId,);
+                salesmanPro.getCustomerCoupons(customerDetailsModel!.customerId);
                 if (customerDetailsModel != null) {
                   final prefs = await SharedPreferences.getInstance();
                   List<String>? staffRouteId = prefs.getStringList('routeId');

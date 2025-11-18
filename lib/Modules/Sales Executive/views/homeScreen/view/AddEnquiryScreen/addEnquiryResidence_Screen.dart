@@ -65,6 +65,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
+    print(from+' FKRFMRF ');
     return Form(
       key: formKey,
       child: Column(

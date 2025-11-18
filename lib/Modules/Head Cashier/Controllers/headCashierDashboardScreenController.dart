@@ -54,6 +54,7 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   bool? showMaintenanceChargeDetailScreenHC;
   bool? showCouponBookSaleDetailScreenHC;
   bool? showSalesByCard;
+  bool? showSalesByCoupen;
   bool? showSalesByCash;
   bool? showPenaltyDetailScreen;
   bool? showSalesByOfflineCouponDetailScreen;
@@ -266,6 +267,11 @@ String regionId="";
     regionId=regionIdH;
     notifyListeners();
   }
+  void showSaleByCoupenScreen(String regionIdH) {
+    showSalesByCoupen = true;
+    regionId=regionIdH;
+    notifyListeners();
+  }
 
   void showTotalSalesAmountScreen() {
     showTotalSalesAmountDetailScreen = true;
@@ -331,6 +337,7 @@ String regionId="";
     showCorporateCustomer2DetailScreen = false;
    showCorporateCustomerInvoiceScreen = true;
     showCouponBookSaleDetailScreen = false;
+    showSalesByCoupen = false;
     showHeadCashierTotalReceivedScreen = false;
     notifyListeners();
   }

@@ -650,6 +650,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                     const SizedBox(width: 8),
                                     InkWell(
                                       onTap: () async {
+                                        print(' FIRJFRF '+salesManPro.fiveGallonList.first.productId);
+
                                         final stockId = await salesManPro.getUnifiedRouteId(context);
                                         if (stockId == null) return;
 

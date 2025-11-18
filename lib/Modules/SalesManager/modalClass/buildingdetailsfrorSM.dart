@@ -19,8 +19,9 @@ class BuildingsSMData {
     List<EnquiryModel> enquiries = rawEnquiries.map((data) {
       try {
         EnquiryModel enquiry = EnquiryModel.fromMap(data);
-        if (enquiry.customerId.isEmpty || enquiry.buildingName.isEmpty) {
-          print('Skipping empty enquiry with CUSTOMER_ID: ${data["CUSTOMER_ID"]}');
+        // Only skip if customerId OR buildingName is empty (buildingId can be empty)
+        if (enquiry.customerId.isEmpty || enquiry.buildingName.trim().isEmpty) {
+          print('Skipping empty enquiry - CUSTOMER_ID: ${data["CUSTOMER_ID"]}, buildingName: "${enquiry.buildingName}"');
           return null;
         }
         return enquiry;
@@ -112,6 +113,37 @@ class BuildingsSMData {
 
     return BuildingsSMData(buildings: filteredBuildings);
   }
+  // 🔵 PRINT DIRECTLY (no return)
+  void printBuildingNames() {
+    print("------ BUILDINGS LIST ------");
+    buildings.keys.forEach((name) => print("Building: $name"));
+    print("----------------------------");
+  }
+
+
+
+  String getBuildingNames() {
+    return buildings.entries.map((entry) {
+      final building = entry.value;
+      final floorCount = building.floors.length;
+      final totalCustomers = building.floors.values.fold(
+          0,
+              (total, floor) => total + floor.enquiries.length
+      );
+
+      return '''
+Building: ${building.name}
+- ID: ${building.buildingId}
+- Section: ${building.section}
+- Route: ${building.routeNumber}
+- Floors: $floorCount
+- Total Customers: $totalCustomers
+- Has Yes Status: ${building.hasYesStatus ? 'Yes' : 'No'}
+''';
+    }).join('\n');
+  }
+
+
 }
 
 class Building {

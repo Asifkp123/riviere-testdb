@@ -1336,23 +1336,27 @@ class CashierHomeScreen extends StatelessWidget {
                                                 ],
                                               ),
                                               SizedBox(width: width / 16),
-                                              Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  Text_Widget(
-                                                    text: "${cashierPro.totalCouponsFromData}",  // ← Provider variable!
-                                                    fontSize: 24,
-                                                    fontweight: wt600,
-                                                    color: violet13A2,
-                                                  ),
-                                                  Text_Widget(
-                                                    text: "Total Coupons",
-                                                    fontSize: 15,
-                                                    fontweight: wt500,
-                                                    color: grey5454,
-                                                  ),
-                                                ],
-                                              ),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text_Widget(
+                                                      text: "${cashierPro.totalCouponsFromData}",
+                                                      fontSize: 24,
+                                                      fontweight: wt600,
+                                                      color: Colors.green,
+                                                    ),
+                                                    Text_Widget(
+                                                      text: "Total Coupons",
+                                                      fontSize: 15,
+                                                      fontweight: wt500,
+                                                      color: grey5454,
+                                                      textOverflow: TextOverflow.ellipsis,
+                                                    ),
+                                                  ],
+                                                ),
+                                              )
+
                                             ],
                                           ),
                                         ],

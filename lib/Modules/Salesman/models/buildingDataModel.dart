@@ -12,15 +12,30 @@ class BuildingsData {
   }
 
   factory BuildingsData.fromEnquiries(List<Map<String, dynamic>> rawEnquiries,List<String> buildingIdsWithYesStatus) {
-    // Convert raw data to Enquiry objects
-
-    List<EnquiryModel> enquiries =
-    rawEnquiries.map((data) => EnquiryModel.fromMap(data)).toList();
+    print('📦 BuildingsData.fromEnquiries called with ${rawEnquiries.length} raw enquiries');
+    
+    // Convert raw data to Enquiry objects and filter out invalid ones
+    List<EnquiryModel> enquiries = rawEnquiries.map((data) {
+      try {
+        EnquiryModel enquiry = EnquiryModel.fromMap(data);
+        // Only skip if customerId OR buildingName is empty
+        if (enquiry.customerId.isEmpty || enquiry.buildingName.trim().isEmpty) {
+          return null;
+        }
+        return enquiry;
+      } catch (e) {
+        print('❌ Error parsing enquiry: $e');
+        return null;
+      }
+    }).where((enquiry) => enquiry != null).cast<EnquiryModel>().toList();
+    
+    print('✅ Valid enquiries after filtering: ${enquiries.length}');
+    
     // Organize into buildings and floors
     Map<String, Map<String, List<EnquiryModel>>> organizedData = {};
     for (var enquiry in enquiries) {
-      String building = enquiry.buildingName;
-      String floor = enquiry.floor;
+      String building = enquiry.buildingName.isNotEmpty ? enquiry.buildingName : 'Unknown';
+      String floor = enquiry.floor.isNotEmpty ? enquiry.floor : 'Unknown';
 
       // Initialize the building if it doesn't exist
       organizedData.putIfAbsent(building, () => {});
@@ -106,6 +121,29 @@ class BuildingsData {
     });
 
     return BuildingsData(buildings: filteredBuildings);
+  }
+
+
+
+  String getBuildingNames() {
+    return buildings.entries.map((entry) {
+      final building = entry.value;
+      final floorCount = building.floors.length;
+      final totalCustomers = building.floors.values.fold(
+        0, 
+        (total, floor) => total + floor.enquiries.length
+     );
+      
+      return '''
+Building: ${building.name}
+- ID: ${building.buildingId}
+- Section: ${building.section}
+- Route: ${building.routeNumber}
+- Floors: $floorCount
+- Total Customers: $totalCustomers
+- Has Yes Status: ${building.hasYesStatus ? 'Yes' : 'No'}
+''';
+    }).join('\n');
   }
 
 }
