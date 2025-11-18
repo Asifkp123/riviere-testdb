@@ -659,6 +659,9 @@ class SalesManProvider extends ChangeNotifier {
     String section,
   )
   async {
+    print('🔴 fetchSaleBuildings called from SALESMAN PROVIDER');
+    print('Stack trace: ${StackTrace.current}');  // ADD THIS LINE
+
     isBuildingLoad = true;
     clearHomeCts();
 
@@ -671,6 +674,7 @@ class SalesManProvider extends ChangeNotifier {
     } else if (type == "pending") {
       salesBuildingsData = await fetchPendingSaleCustomers(
           startDate, endDate, routeId, routeNumber, regionId, section);
+   // print(salesBuildingsData.printBuildingNames());
     }
 
     // If another request started after this one, ignore the result

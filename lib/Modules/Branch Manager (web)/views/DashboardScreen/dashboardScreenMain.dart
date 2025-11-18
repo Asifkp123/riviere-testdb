@@ -309,6 +309,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     CustomerCareWebMainProvider custPro = Provider.of<CustomerCareWebMainProvider>(context,listen: false);
 
     Widget getMainContent() {
+
       switch (sidebarProvider.selectedIndex) {
 
         case 0:

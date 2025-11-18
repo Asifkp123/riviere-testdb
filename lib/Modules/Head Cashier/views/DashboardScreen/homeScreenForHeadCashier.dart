@@ -60,6 +60,7 @@ import '../../../Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import '../../Controllers/HeadCashierMainProvider.dart';
 import '../../Controllers/authProviderForHC.dart';
 import '../Cashiers/cashier_edit_screen.dart';
+import '../Cashiers/widgets/salesByCouponScreen.dart' show SalesByCouponDetailScreenForHeadCashier;
 import '../Corporate Customers/views/invoice_screen.dart';
 import '../LoginScreen/loginScreenForHC.dart';
 
@@ -587,10 +588,15 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 sidebarProvider.selectedIndex ==
                                     0
                                 ? MaintenanceChargeDetailScreenForHeadCashier()
-                                : sidebarProvider.showCouponBookSaleDetailScreen ==
+                                :
+                            sidebarProvider.showCouponBookSaleDetailScreen ==
                                 true &&
                                 sidebarProvider.selectedIndex == 0
                                 ? CouponBookSaleDetailScreenForHeadCashier(adminRegionId:sidebarProvider.regionId ,)
+                                :sidebarProvider.showSalesByCoupen ==
+                                true &&
+                                sidebarProvider.selectedIndex == 0
+                                ? SalesByCouponDetailScreenForHeadCashier()
                                 : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
                             // ? const TotalSalesAmountDetailScreenForHeadCashier()
                                 ?  TotalSalesAmountForCashier(fromWhere: 'DASHBOARD',)

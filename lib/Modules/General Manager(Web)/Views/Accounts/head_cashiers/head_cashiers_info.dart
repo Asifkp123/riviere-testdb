@@ -68,7 +68,7 @@ class HeadCashiersInfo extends StatelessWidget {
     "Company Adjustment",
     "Corporate Customers",
     "Maintenance Charge",
-    "Coupon Book Sale",
+    "Coupon Book SaleSSS",
   ];
 
   @override
