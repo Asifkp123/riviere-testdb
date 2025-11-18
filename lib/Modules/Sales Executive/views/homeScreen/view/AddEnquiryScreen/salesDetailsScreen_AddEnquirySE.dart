@@ -45,6 +45,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -1533,7 +1534,16 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             children: [
                               buildPaymentCheckbox(context, 'Cash'),
                               buildPaymentCheckbox(context, 'Card'),
-                              buildPaymentCheckbox(context, 'Coupon'),
+                              FutureBuilder(
+                                future: value1.getJobRole(),
+                                builder: (context, snapshot) {
+                                  if (!snapshot.hasData) return SizedBox();
+                                  return Visibility(
+                                    visible: snapshot.data == 'SALESMAN',
+                                    child: buildPaymentCheckbox(context, 'Coupon'),
+                                  );
+                                },
+                              ),
                             ],
                           ),
                           if (value1.salesPaymentType.length > 1 || value1.salesPaymentType.contains("Coupon"))
@@ -2039,7 +2049,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       fontweight: wt500,
                                     ),
                                     Text_Widget(
-                                      text: '${provider.taxableTotal.toStringAsFixed(2)} AED',
+                                      text: '${(provider.saleGrandTotalAmount - provider.vatValue).toStringAsFixed(2)} AED',
                                       fontSize: font14,
                                       fontweight: wt500,
                                     ),

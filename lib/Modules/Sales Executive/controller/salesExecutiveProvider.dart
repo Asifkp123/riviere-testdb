@@ -17334,6 +17334,13 @@ List<AllProductDetailsModel>allProductDetailsList=[];
     return null;
   }
 
+  Future<String> getJobRole() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? jobRole = prefs.getString('job_role');
+    print(jobRole.toString()+' FKRJ FR ');
+    return jobRole.toString().toUpperCase();
+  }
+
 
 }
 

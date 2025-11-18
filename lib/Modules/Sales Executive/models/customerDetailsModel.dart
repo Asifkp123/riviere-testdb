@@ -77,6 +77,8 @@ class CustomerDetailsModel {
   bool? enableDndStatus;
   final String? customerTaxCategory;
     final String? poNumber;
+  double totalVatAmount;
+
 
   // final String? section;
 
@@ -154,6 +156,7 @@ class CustomerDetailsModel {
     this.enableDndStatus,
     this.customerTaxCategory,
      this.poNumber,
+     required this.totalVatAmount,
   });
 
   factory CustomerDetailsModel.fromAgreement(
@@ -187,6 +190,7 @@ class CustomerDetailsModel {
       requiredBottles: 0,
       customerPrice: 0,
       totalAmount: 0,
+      totalVatAmount: 0,
 
 
     );
@@ -294,7 +298,9 @@ class CustomerDetailsModel {
         regionId: 'R1739871714485000',
         lastServiceDate: DateTime.now(),
         inActiveDate: DateTime.now(),
-        section: "Section A");
+        section: "Section A",
+    totalVatAmount: 0
+    );
   }
 
   // Enhanced copyWith method to update specific fields
@@ -372,6 +378,7 @@ class CustomerDetailsModel {
     bool? enableDndStatus,
      String? poNumber,
     String? customerTaxCategory,
+    double? totalVatAmount,
   }) {
     return CustomerDetailsModel(
         agreementID: agreementID ?? this.agreementID,
@@ -450,6 +457,7 @@ class CustomerDetailsModel {
         enableDndStatus: enableDndStatus ?? this.enableDndStatus,
       poNumber: poNumber??this.poNumber,
       customerTaxCategory: customerTaxCategory ?? this.customerTaxCategory,
+      totalVatAmount: totalVatAmount??this.totalVatAmount
     );
   }
 
@@ -600,7 +608,8 @@ class CustomerDetailsModel {
           : null,
       section: section,
       enableDndStatus: enableDndStatus,
-      poNumber: poNumber
+      poNumber: poNumber,
+        totalVatAmount:  totalVatAmount
     );
   }
 
@@ -790,6 +799,7 @@ class CustomerDetailsModel {
       enableDndStatus: (map["DND_STATUS"] ?? "") == "YES" ? true : false,
       customerTaxCategory: map['CUSTOMER_TAX_CATEGORY'] ?? 'INCLUDING',
       poNumber: map['PO_NUMBER']??'-',
+        totalVatAmount: 0
 
     );
   }

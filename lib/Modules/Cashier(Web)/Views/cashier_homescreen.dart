@@ -1408,7 +1408,12 @@ class CashierHomeScreen extends StatelessWidget {
                                 }
                                 else if (index  == 6) {
                                   print("DEMKFLMRFLRF");
-                                  cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
+
+                                  DateTime now = DateTime.now();
+                                  DateTime startOfDay = DateTime(now.year, now.month, now.day);
+                                  DateTime endOfDay = startOfDay.add(Duration(days: 1));
+                                  cashierPro.fetchCouponReportsByRoute(routeNumber,startOfDay, endOfDay,cashierPro.searchStaffId);
+                                  // cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
                                   callNext( CouponSaleForCashier(fromWhere: 'CASHIER',), context);
                                 } else if  (index  == 8) {
                                   print("FLKMKLREMLF ");
