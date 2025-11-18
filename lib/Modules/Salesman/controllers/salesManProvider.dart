@@ -4058,29 +4058,22 @@ class SalesManProvider extends ChangeNotifier {
           .where((item) => item.isSelected)
           .fold(0.0, (total, product) => total + (product.couponPrice));
       if (isCancelAgreement == "YES") {
-        // Check if there are any lost items
 
-        print("🔥 DEBUG LOST CHECK START 🔥");
 
-        print("👉 lostDepositQuantity        : $lostDepositQuantity");
-        print("👉 fiveGallonLostDeposit      : $fiveGallonLostDeposit");
-        print("👉 fiveGallonLostFacility     : $fiveGallonLostFacility");
-
-        print("👉 getSelectedLostAgreementItems():");
-        for (var item in getSelectedLostAgreementItems()) {
-          print("   - ${item.productName} | salesCount = ${item.salesCount}");
-        }
+        // print("👉 lostDepositQuantity        : $lostDepositQuantity");
+        // print("👉 fiveGallonLostDeposit      : $fiveGallonLostDeposit");
+        // print("👉 fiveGallonLostFacility     : $fiveGallonLostFacility");
+        // print("👉 getSelectedLostAgreementItems():");
+        // for (var item in getSelectedLostAgreementItems()) {
+        //   print("   - ${item.productName} | salesCount = ${item.salesCount}");
+        // }
 
         bool hasLostItems = getSelectedLostAgreementItems()
                 .any((item) => item.salesCount > 0) ||
             lostDepositQuantity != 0;
 
-        // print the final condition result
-        print("👉 hasLostItems result        : $hasLostItems");
-        print("🔥 DEBUG LOST CHECK END 🔥");
 
         if (hasLostItems) {
-          print("✅ LOST SECTION ENTERED --- cancelAgreementGrandTotal = $cancelAgreementGrandTotal");
           print("entered totttttttttttt $cancelAgreementGrandTotal");
           if (cancelAgreementGrandTotal > 0) {
             salesMap['CASH'] = cancelAgreementGrandTotal;
@@ -11029,10 +11022,15 @@ class SalesManProvider extends ChangeNotifier {
 
       String callType = "LostAgreement";
 
+      // bool hasLostItems =
+      //     lostDepositQuantity > 0 ||
+      //         lostAccessoriesList.any((item) => item.salesCount > 0);
       bool hasLostItems =
-          lostDepositQuantity > 0 ||
-              lostAccessoriesList.any((item) => item.salesCount > 0);
-
+          lostAccessoriesList.any((e) => e.salesCount > 0) ||
+              lostDepositFiveGallon > 0 ||
+              lostFacilityFiveGallon > 0 ||
+              inHandFiveGallonQty > 0 ||
+              inHandProductQty.values.any((q) => q > 0);
       if (!hasLostItems &&
           inHandProductQty.values.any((q) => q > 0)) {
         callType = "LostAdjustment";
@@ -11537,7 +11535,7 @@ class SalesManProvider extends ChangeNotifier {
       )
   async {
     try {
-      print("clikedddddddddddddddddddd");
+      print("clikeddddddddddddddddddddffffffff");
       final prefs = await SharedPreferences.getInstance();
       final salesmanPro = Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
       String? userId = prefs.getString('userId');
@@ -11548,9 +11546,16 @@ class SalesManProvider extends ChangeNotifier {
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       final userData = await getUserData();
 
-      bool hasLostItems = lostAccessoriesList.any((e) => e.salesCount != 0) ||
-          lostFacilityFiveGallon > 0 ||
-          lostDepositFiveGallon > 0;
+      // bool hasLostItems = lostAccessoriesList.any((e) => e.salesCount != 0) ||
+      //     lostFacilityFiveGallon > 0 ||
+      //     lostDepositFiveGallon > 0;
+
+      bool hasLostItems =
+          lostAccessoriesList.any((e) => e.salesCount > 0) ||
+              lostDepositFiveGallon > 0 ||
+              lostFacilityFiveGallon > 0 ||
+              inHandFiveGallonQty > 0 ||
+              inHandProductQty.values.any((q) => q > 0);
 
       Map<String, dynamic> cancelProductsMap = {};
       int cancelIndex = 0;
@@ -11941,6 +11946,8 @@ class SalesManProvider extends ChangeNotifier {
           lostDepositFiveGallon = fetchedLostDeposit;
           lostFacilityFiveGallon = fetchedLostFacility;
 
+          fiveGallonLostDeposit = fetchedLostDeposit;
+          fiveGallonLostFacility = fetchedLostFacility;
           /// Calculate total pric................
           lostFiveGallonTotalPrice =
               (fetchedLostDeposit * customerData.fiveGallonBottle.depositPrice) +
