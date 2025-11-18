@@ -45,6 +45,7 @@ class TicketModelSm {
   final String streetName;
   String? remarks;
   String addedDate;
+  String agreementId;
   TicketModelSm({
     required this.docId,
     required this.assignedRoute,
@@ -90,6 +91,7 @@ class TicketModelSm {
     required this.streetName,
     this.remarks,
     required this.addedDate,
+    required this.agreementId,
 
 
   });
@@ -150,6 +152,7 @@ class TicketModelSm {
       streetName: map['STREET_NAME'] ?? '-',
       remarks: map['REMARKS'] ?? '-',
       addedDate: map['ADDED_DATE']?.toString() ?? '-',
+      agreementId: map['AGREEMENT_ID']?.toString() ?? '-',
     );
   }
   Map<String, dynamic> toMap() {
@@ -191,6 +194,7 @@ class TicketModelSm {
       'STREET_NAME': streetName,
       'REMARKS': remarks,
       'ADDED_DATE': addedDate,
+      'AGREEMENT_ID': agreementId,
     };
   }
 }

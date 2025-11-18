@@ -4514,7 +4514,8 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     salesMap["STATUS"] = "COMPLETED";
     // salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
     salesMap["RETURN_BOTTLES"] =
@@ -4603,7 +4604,8 @@ class SalesManProvider extends ChangeNotifier {
     Map<String, dynamic> userData,
     String fromWhere,
     String phoneOrderId,
-  ) async {
+  )
+  async {
     try {
       salesMap["STATUS"] = "COMPLETED";
       Map<String, dynamic> activeProductsMap = {};
@@ -9000,7 +9002,8 @@ class SalesManProvider extends ChangeNotifier {
             "PRODUCT RETURN",
           "Replacement",
         "LostAdjustment",
-        "CancelAgreement"
+        "CancelAgreement",
+        "LostAgreement",
 
       ])
           .where("REGION_ID", isEqualTo: regionId)
@@ -10957,12 +10960,16 @@ class SalesManProvider extends ChangeNotifier {
         customerMap["PRODUCTS"] = customerProductsMap;
       }
 
-      String callType = "LostAdjustment";
-
+      String callType = "LostAgreement";
 
       bool hasLostItems =
           lostDepositQuantity > 0 ||
               lostAccessoriesList.any((item) => item.salesCount > 0);
+
+      if (!hasLostItems &&
+          inHandProductQty.values.any((q) => q > 0)) {
+        callType = "LostAdjustment";
+      }
 
 
       if (!hasLostItems &&
@@ -11342,5 +11349,503 @@ class SalesManProvider extends ChangeNotifier {
   }
 
 
+
+
+  /// new cancl with lost logic add  .............
+  Future<void> lostWithCancelAdd(
+      BuildContext context,
+      CustomerDetailsModel customerData,
+      String remark,
+      )
+  async {
+    try {
+      print("clikedddddddddddddddddddd");
+      final prefs = await SharedPreferences.getInstance();
+      final salesmanPro = Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
+      String? userId = prefs.getString('userId');
+      String? jobRole = prefs.getString('job_role');
+      String? route = prefs.getString('route');
+      loadingSales(true);
+
+      String key = DateTime.now().microsecondsSinceEpoch.toString();
+      final userData = await getUserData();
+
+      bool hasLostItems = lostAccessoriesList.any((e) => e.salesCount != 0) ||
+          lostFacilityFiveGallon > 0 ||
+          lostDepositFiveGallon > 0;
+
+      Map<String, dynamic> cancelProductsMap = {};
+      int cancelIndex = 0;
+      int cancelBaseTime = DateTime.now().millisecondsSinceEpoch;
+
+      for (var accessory in cancelledAccessoriesList) {
+        String productKey = "${cancelBaseTime}_$cancelIndex";
+        cancelProductsMap[productKey] = {
+          "PRODUCT_ID": accessory.productId,
+          "PRODUCT_NAME": accessory.productName,
+          "PRICE": accessory.price,
+          "QUANTITY": accessory.salesCount,
+          "TOTAL_PRICE": accessory.price * accessory.salesCount,
+          "PLAN_TYPE": accessory.plans,
+          "CATEGORY": accessory.productCategory,
+          "ADDED_TIME": DateTime.now(),
+          "ADDED_TIME_MILLIS": DateTime.now().millisecondsSinceEpoch,
+        };
+        cancelIndex++;
+      }
+
+      final fiveGallonData = {
+        "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
+        "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
+        "DEPOSIT": cancelledDepositFiveGallon,
+        "FACILITY": cancelledFacilityFiveGallon,
+        "TOTAL_PRICE": cancelledDepositFiveGallon * customerData.fiveGallonBottle.depositPrice,
+        "TOTAL_COUNT": cancelledDepositFiveGallon + cancelledFacilityFiveGallon,
+      };
+      String finalCallType = "CancelAgreement";
+
+      if (hasLostItems) {
+        if (inHandProductQty.values.any((q) => q > 0) || inHandFiveGallonQty > 0) {
+          finalCallType = "LostAdjustment";
+        } else {
+          finalCallType = "LostAgreement";
+        }
+      }
+      Map<String, dynamic> cancelAgreementMap = {
+        "CALL_TYPE":finalCallType,
+        "PRODUCTS": cancelProductsMap,
+        "FIVE_GALLON_BOTTLE": fiveGallonData,
+        "BILL_ID": "${customerData.route}_$key",
+        "AGREEMENT_TYPE": "CANCEL",
+        "AGREEMENT_ID": "Cl$key",
+        "DSR_BOTTLES": customerData.dsrBottles,
+        "REQUIRED_BOTTLES": customerData.dsrBottles,
+        "CUSTOMER_CATEGORY": customerData.classification,
+        "CUSTOMER_ID": customerData.customerId,
+        "CUSTOMER_NAME": customerData.customerName,
+        "CUSTOMER_PHONE": customerData.customerPhone,
+        "STREET": customerData.streetName,
+        "BUILDING_NAME": customerData.buildingName,
+        "BUILDING_NUMBER": customerData.buildingNumber,
+        "BUILDING_ID": customerData.buildingId,
+        "LANDMARK": customerData.landMark,
+        "REGION_ID": customerData.regionId,
+        "REGION": customerData.region,
+        "FLOOR": customerData.floor,
+        "ROOM_NUMBER": customerData.roomNumber,
+        "ROUTE_NUMBER": customerData.route,
+        "RETURN_AMOUNT": cancelAgreementDepositReturnAmount,
+        "TOTAL_PRICE": cancelAgreementTotalAmount,
+        "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
+        "GRAND_TOTAL": cancelAgreementGrandTotal,
+        "CANCELLED_REMARKS": remark,
+        "REQUEST_REMARK": remark,
+        "REQUEST_STATUS": "PENDING",
+        "REQUEST_TYPE": hasLostItems ? "CANCEL_WITH_LOST" : "CANCEL_ONLY",
+        "ADDED_BY_ID": userData["userId"] ?? "",
+        "ADDED_BY_NAME": userData["userName"] ?? "",
+        "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
+        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+        "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
+        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+        "SEARCHABLE_FIELD": [
+          customerData.customerName.toLowerCase(),
+          customerData.customerPhone,
+          customerData.customerId.toLowerCase(),
+        ],
+
+        "CALLED_STATUS": "Pending",
+        "FROM": "LOST_ADJUSTMENT",
+        "ADDED_BY": ["Salesman", "Sales Executive", "Driver"],
+        "CALL_TYPE_STATUS": "PENDING",
+        "ADDED_DATE": DateTime.now(),
+        "CREATED_AT": DateTime.now(),
+        "ASSIGNED_ROUTE": route,
+        'DOC_ID':["Cl$key", "Lt$key"],
+        'LOCATION': customerData.location,
+        'ROUTE_ID': customerData.routeId,
+        'MAIN_ROAD': customerData.mainRoad,
+        'LAND_MARK': customerData.landMark,
+        'EMAIL_ID': customerData.email,
+        'STREET_NAME': customerData.streetName,
+        'CUSTOMER_WHATSAPP': customerData.whatsappNumber,
+        'CUSTOMER_PRICE': customerData.customerPrice,
+        'CUSTOMER_STATUS': customerData.customerStatus,
+        'DND_STATUS': customerData.dndStatus,
+        'LATITUDE': customerData.latitude,
+        'LONGITUDE': customerData.longitude,
+        'SECTION': customerData.section,
+        'REMARK': remark,
+        'WEEKLY_CONSUMPTION': customerData.weeklyConsumption,
+        'CUSTOMER_BACHELOR': customerData.isBachelor,
+        'CREDIT_CUSTOMER': customerData.isCreditCustomer,
+        'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
+      };
+
+
+      if (hasLostItems) {
+        Map<String, dynamic> lostProductsMap = {};
+        int lostIndex = 0;
+        int lostBaseTime = DateTime.now().millisecondsSinceEpoch + 100;
+
+        Map<String, dynamic> productsMap = {};
+
+        inHandProductQty.forEach((productId, qty) {
+          if (qty > 0) {
+            String productName = "";
+
+            final product = cancelledAccessoriesList.firstWhere(
+                  (item) => item.productId == productId,
+              orElse: () => ProductsModel(
+                productId: productId,
+                productName: "",
+                price: 0,
+              ),
+            );
+
+            productName = product.productName;
+
+            productsMap[productId] = {
+              "PRODUCT_ID": productId,
+              "PRODUCT_NAME": productName,
+              "QUANTITY": qty,
+            };
+          }
+        });
+
+        if (inHandFiveGallonQty > 0) {
+          String fiveGallonId = fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '';
+
+          productsMap["FIVE_GALLON_BOTTLE"] = {
+            "PRODUCT_ID": fiveGallonId,
+            "PRODUCT_NAME": "Five Gallon Bottle",
+            "QUANTITY": inHandFiveGallonQty,
+          };
+        }
+
+        if (productsMap.isEmpty) {
+          if (customerData.customerStatus == "Cancel" ||
+              salesmanPro.serviceAgreementCategory == "Cancel") {
+            cancelledAccessoriesList.forEach((item) {
+              if (item.salesCount > 0) {
+                productsMap[item.productId] = {
+                  "PRODUCT_ID": item.productId,
+                  "PRODUCT_NAME": item.productName,
+                  "QUANTITY": item.salesCount,
+                };
+              }
+            });
+
+            if (fiveGallonCancelQuantity > 0) {
+              productsMap["FIVE_GALLON_BOTTLE"] = {
+                "PRODUCT_ID": "FIVE_GALLON",
+                "PRODUCT_NAME": "Five Gallon Bottle (Cancel)",
+                "QUANTITY": fiveGallonCancelQuantity,
+              };
+            }
+          }
+
+          if (productsMap.isEmpty) {
+            print(" No products to add!");
+            return;
+          }
+        }
+
+
+
+        for (var accessory in lostAccessoriesList.where((item) => item.salesCount > 0)) {
+          String productKey = "${lostBaseTime}_$lostIndex";
+          lostProductsMap[productKey] = {
+            "PRODUCT_ID": accessory.productId,
+            "PRODUCT_NAME": accessory.productName,
+            "PRICE": accessory.price,
+            "QUANTITY": accessory.salesCount,
+            "TOTAL_PRICE": accessory.price * accessory.salesCount,
+            "PLAN_TYPE": accessory.plans,
+            "CATEGORY": accessory.productCategory,
+            "ADDED_TIME": DateTime.now(),
+            "ADDED_TIME_MILLIS": DateTime.now().millisecondsSinceEpoch,
+          };
+          lostIndex++;
+        }
+
+        final lostFiveGallonData = {
+          "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
+          "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
+          "DEPOSIT": lostDepositFiveGallon,
+          "FACILITY": lostFacilityFiveGallon,
+          "TOTAL_PRICE": lostFiveGallonTotalPrice,
+          "TOTAL_COUNT": lostDepositFiveGallon + lostFacilityFiveGallon,
+        };
+
+        Map<String, dynamic> lostAgreementMap = {
+          "CALL_TYPE":finalCallType,
+          "PRODUCTS": lostProductsMap,
+          "FIVE_GALLON_BOTTLE": lostFiveGallonData,
+          "BILL_ID": "${customerData.route}_$key",
+          "AGREEMENT_TYPE": "LOST",
+          "AGREEMENT_ID": "Lt$key",
+          "DSR_BOTTLES": customerData.dsrBottles,
+          "REQUIRED_BOTTLES": customerData.dsrBottles,
+          "CUSTOMER_CATEGORY": customerData.classification,
+          "CUSTOMER_ID": customerData.customerId,
+          "CUSTOMER_NAME": customerData.customerName,
+          "CUSTOMER_PHONE": customerData.customerPhone,
+          "STREET": customerData.streetName,
+          "BUILDING_NAME": customerData.buildingName,
+          "BUILDING_NUMBER": customerData.buildingNumber,
+          "BUILDING_ID": customerData.buildingId,
+          "LANDMARK": customerData.landMark,
+          "REGION_ID": customerData.regionId,
+          "REGION": customerData.region,
+          "FLOOR": customerData.floor,
+          "ROOM_NUMBER": customerData.roomNumber,
+          "ROUTE_NUMBER": customerData.route,
+          // "TOTAL_PRICE": lostAgreementTotalAmount,
+          "TOTAL_BILL_AMOUNT": lostAgreementGrandTotal,
+          "GRAND_TOTAL": lostAgreementGrandTotal,
+          "REQUEST_REMARK": remark,
+          "REQUEST_STATUS": "PENDING",
+          "AGREEMENTS": ["CANCELLED", "LOST"],
+          "AGREEMENTS_ID": ["Cl$key", "Lt$key"],
+          "IN_HAND_FIVE_GALLON": inHandFiveGallonQty,
+          "IN_HAND_PRODUCTS": Map<String, int>.from(inHandProductQty),
+          "ADDED_BY_ID": userData["userId"] ?? "",
+          "ADDED_BY_NAME": userData["userName"] ?? "",
+          "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
+          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+          "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
+          "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+          "SEARCHABLE_FIELD": [
+            customerData.customerName.toLowerCase(),
+            customerData.customerPhone,
+            customerData.customerId.toLowerCase(),
+          ],
+          "CALLED_STATUS": "Pending",
+          "FROM": "LOST_ADJUSTMENT",
+          "ADDED_BY": ["Salesman", "Sales Executive", "Driver"],
+          "CALL_TYPE_STATUS": "PENDING",
+          "ADDED_DATE": DateTime.now(),
+          "CREATED_AT": DateTime.now(),
+          "ASSIGNED_ROUTE": route,
+          'DOC_ID':["Cl$key", "Lt$key"],
+          'LOCATION': customerData.location,
+          'ROUTE_ID': customerData.routeId,
+          'MAIN_ROAD': customerData.mainRoad,
+          'LAND_MARK': customerData.landMark,
+          'EMAIL_ID': customerData.email,
+          'STREET_NAME': customerData.streetName,
+          'CUSTOMER_WHATSAPP': customerData.whatsappNumber,
+          'CUSTOMER_PRICE': customerData.customerPrice,
+          'CUSTOMER_STATUS': customerData.customerStatus,
+          'DND_STATUS': customerData.dndStatus,
+          'LATITUDE': customerData.latitude,
+          'LONGITUDE': customerData.longitude,
+          'SECTION': customerData.section,
+          'REMARK': remark,
+          'WEEKLY_CONSUMPTION': customerData.weeklyConsumption,
+          'CUSTOMER_BACHELOR': customerData.isBachelor,
+          'CREDIT_CUSTOMER': customerData.isCreditCustomer,
+          'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
+          'LOST_PRODUCTS': productsMap,
+
+        };
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc("Lt$key")
+            .set(lostAgreementMap);
+
+        // Update Cancel Agreement with Lost reference
+        cancelAgreementMap["AGREEMENTS"] = ["CANCELLED", "LOST"];
+        cancelAgreementMap["AGREEMENTS_ID"] = ["Cl$key", "Lt$key"];
+      }
+
+      await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc("Cl$key")
+          .set(cancelAgreementMap);
+
+      debugPrint("Request submitted to CUSTOMER_CARE_LOGS successfully");
+
+      loadingSales(false);
+      notifyListeners();
+
+    } catch (e) {
+      debugPrint(" Error submitting request: $e");
+      loadingSales(false);
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  /// fetch the dats ..
+  Future<void> fetchCancelLostData(String agreementId, CustomerDetailsModel customerData) async {
+    try {
+      print("🔍 Fetching data for Agreement ID: $agreementId");
+
+      DocumentSnapshot doc = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(agreementId)
+          .get();
+
+      if (!doc.exists) {
+        print("❌ Document not found!");
+        return;
+      }
+
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      String agreementType = data['AGREEMENT_TYPE'] ?? '';
+
+      print("📄 Agreement Type: $agreementType");
+
+      List<dynamic> agreementIds = data['AGREEMENTS_ID'] ?? [];
+      print("📋 Agreement IDs: $agreementIds");
+
+      String cancelAgreementId = '';
+      String lostAgreementId = '';
+
+      for (String id in agreementIds) {
+        if (id.startsWith('Cl')) {
+          cancelAgreementId = id;
+        } else if (id.startsWith('Lt')) {
+          lostAgreementId = id;
+        }
+      }
+
+      print("🔵 Cancel ID: $cancelAgreementId");
+      print("🔴 Lost ID: $lostAgreementId");
+
+      // CANCEL DATA FETCH
+      // CANCEL DATA FETCH
+      if (cancelAgreementId.isNotEmpty) {
+        DocumentSnapshot cancelDoc = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(cancelAgreementId)
+            .get();
+
+        if (cancelDoc.exists) {
+          Map<String, dynamic> cancelData = cancelDoc.data() as Map<String, dynamic>;
+
+          print("✅ Fetching Cancel Data...");
+
+          // Cancel Five Gallon Data
+          Map<String, dynamic> cancelFiveGallon = cancelData['FIVE_GALLON_BOTTLE'] ?? {};
+          int cancelDeposit = cancelFiveGallon['DEPOSIT'] ?? 0;
+          int cancelFacility = cancelFiveGallon['FACILITY'] ?? 0;
+
+          print("🍾 Cancel Five Gallon - Deposit: $cancelDeposit, Facility: $cancelFacility");
+
+          // 🔥 TOTAL CANCEL = DEPOSIT + FACILITY
+          fiveGallonCancelQuantity = cancelDeposit + cancelFacility;
+
+          // keep original individual values
+          cancelledDepositFiveGallon = cancelDeposit;
+          cancelledFacilityFiveGallon = cancelFacility;
+
+          // Calculate cancel total
+          cancelFiveGallonTotalPrice =
+          (cancelDeposit * customerData.fiveGallonBottle.depositPrice);
+
+          print("🔥 Total CANCEL Count: $fiveGallonCancelQuantity");
+
+          // Cancel products
+          Map<String, dynamic> cancelProducts = cancelData['PRODUCTS'] ?? {};
+          print("📦 Cancel Products Count: ${cancelProducts.length}");
+
+          for (var accessory in cancelledAccessoriesList) {
+            int savedCount = 0;
+            cancelProducts.forEach((key, value) {
+              if (value['PRODUCT_ID'] == accessory.productId) {
+                savedCount = value['QUANTITY'] ?? 0;
+                print("   ✓ ${accessory.productName}: $savedCount");
+              }
+            });
+            accessory.salesCount = savedCount;
+          }
+        }
+      }
+
+
+      // LOST DATA FETCH
+      // LOST DATA FETCH
+      if (lostAgreementId.isNotEmpty) {
+        DocumentSnapshot lostDoc = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(lostAgreementId)
+            .get();
+
+        if (lostDoc.exists) {
+          Map<String, dynamic> lostData = lostDoc.data() as Map<String, dynamic>;
+
+          print("✅ Fetching Lost Data...");
+
+          // Lost Five Gallon Data
+          Map<String, dynamic> lostFiveGallon = lostData['FIVE_GALLON_BOTTLE'] ?? {};
+          int fetchedLostDeposit = lostFiveGallon['DEPOSIT'] ?? 0;
+          int fetchedLostFacility = lostFiveGallon['FACILITY'] ?? 0;
+
+          print("🍾 Lost Five Gallon - Deposit: $fetchedLostDeposit, Facility: $fetchedLostFacility");
+
+          // 🔥 TOTAL LOST = DEPOSIT + FACILITY
+          lostDepositQuantity = fetchedLostDeposit + fetchedLostFacility;
+
+          // keep original variables (no change)
+          lostDepositFiveGallon = fetchedLostDeposit;
+          lostFacilityFiveGallon = fetchedLostFacility;
+
+          // Calculate total price
+          lostFiveGallonTotalPrice =
+              (fetchedLostDeposit * customerData.fiveGallonBottle.depositPrice) +
+                  (fetchedLostFacility * customerData.fiveGallonBottle.facilityPrice);
+
+          print("🔥 Total LOST Count: $lostDepositQuantity");
+          print("💰 Lost Total Price: $lostFiveGallonTotalPrice");
+
+          // Lost Accessories
+          Map<String, dynamic> lostProducts = lostData['PRODUCTS'] ?? {};
+          print("📦 Lost Products Count: ${lostProducts.length}");
+
+          for (var accessory in lostAccessoriesList) {
+            int savedCount = 0;
+            lostProducts.forEach((key, value) {
+              if (value['PRODUCT_ID'] == accessory.productId) {
+                savedCount = value['QUANTITY'] ?? 0;
+                print("   ✓ ${accessory.productName}: $savedCount");
+              }
+            });
+            accessory.salesCount = savedCount;
+          }
+
+          // In-Hand Products
+          Map<String, dynamic> inHandProducts = lostData['IN_HAND_PRODUCTS'] ?? {};
+          print("📦 In-Hand Products: $inHandProducts");
+
+          inHandProducts.forEach((productId, quantity) {
+            inHandProductQty[productId] = quantity as int;
+            print("   ✓ Product $productId: $quantity");
+          });
+
+          inHandFiveGallonQty = lostData['IN_HAND_FIVE_GALLON'] ?? 0;
+          print("🍾 In-Hand Five Gallon: $inHandFiveGallonQty");
+        }
+      }
+
+
+      // Grand Total Calculate
+      print("💰 Calculating Grand Total...");
+      cancelGrandTotal(customerData);
+
+      print("✅ Fetch completed successfully!");
+      print("📊 Final Values:");
+      print("   Lost Deposit Quantity: $lostDepositQuantity");
+      print("   Lost Facility Quantity: $fiveGallonCancelQuantity");
+      print("   Cancel Quantity: $fiveGallonCancelQuantity");
+
+      notifyListeners();
+
+    } catch (e) {
+      print("❌ Error fetching cancel/lost data: $e");
+    }
+  }
 
 }

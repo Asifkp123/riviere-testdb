@@ -52,7 +52,8 @@ class AgreementService {
         required String phoneOrderId,
         required String fromShiftLocation,
         required Function callNextReplacement,
-      }) async {
+      })
+  async {
 
     if (authPro.fixedOtpList.contains("9048521267")) {
       callNextReplacement(
@@ -155,7 +156,8 @@ class AgreementService {
       String phoneOrderId,
       String fromShiftLocation,
       Function callNextReplacement,
-      ) async {
+      )
+  async {
     if (salesmanPro.fiveGallonLostDeposit != 0 ||
         salesmanPro.fiveGallonLostFacility != 0 ||
         salesmanPro.getSelectedLostAgreementItems()
@@ -182,7 +184,8 @@ class AgreementService {
       String phoneOrderId,
       String fromShiftLocation,
       Function callNextReplacement,
-      ) async {
+      )
+  async {
 
     print("wwwwwwwwwwwwwwwwwwwwwwwwww ${salesmanPro.checkCompleteProductCancelled(customerData)}");
     if(salesmanPro.checkCompleteProductCancelled(customerData)){

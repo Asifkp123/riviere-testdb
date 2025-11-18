@@ -250,16 +250,31 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
                 Consumer<SalesManProvider>(
                     builder: (context3,sPro,child,) {
+
+                      final hasLostCases = sPro.ticketPendingTasks.any((t) =>
+                      t.callType == "LostAdjustment" || t.callType == "LostAgreement");
+
+                      final ticketsToShow = hasLostCases
+                          ? sPro.ticketPendingTasks.fold<Map<String, TicketModelSm>>({}, (map, item) {
+                        if (item.callType == "LostAdjustment" || item.callType == "LostAgreement") {
+                          map[item.customerId] = item;
+                        } else {
+
+                          map[item.docId] = item;
+                        }
+                        return map;
+                      }).values.toList()
+                          : sPro.ticketPendingTasks;
                     return sPro.ticketPendingTasks.isNotEmpty?
                       Padding(
                         padding: const EdgeInsets.only(top: 10),
                         child: ListView.builder(
                           shrinkWrap: true,
                           padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
-                          itemCount:sPro.ticketPendingTasks.length,
+                            itemCount: ticketsToShow.length,
                           physics: const NeverScrollableScrollPhysics(),
                           itemBuilder: (BuildContext context52,int index) {
-                            var myTicketModelSm =sPro.ticketPendingTasks[index];
+                            var myTicketModelSm = ticketsToShow[index];
                           return InkWell(
                             onTap: () async {
                               switch(myTicketModelSm.callType){
@@ -378,14 +393,47 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
                                     final dataToUse = updatedCustomerData;
                                     salesmanPro.clearLostControllers();
-                                    salesmanPro.fetchLostQuantities(myTicketModelSm.docId,dataToUse!,"APPROVED");
+                                    // salesmanPro.fetchLostQuantities(myTicketModelSm.docId,dataToUse!,"APPROVED");
                                     salesmanPro.setLostAccessoriesList(dataToUse!);
                                     salesmanPro.setCancelledFiveGallon(dataToUse);
                                     salesmanPro.setCancelAgreementItems(dataToUse);
-                                    // salesmanPro.cancelGrandTotal(dataToUse);
+                                    await salesmanPro.fetchCancelLostData(myTicketModelSm.agreementId, dataToUse);
                                     Navigator.of(context).pop();
 
-                                    callNext(LostAdjustment(customerData: dataToUse,docId:myTicketModelSm.docId ,), context);
+                                    callNext(LostAdjustment(customerData: dataToUse,), context);
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          "Lost Adjustment will be available only after Sales Manager approval.",
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                  break;
+
+                                  case "LostAgreement":
+                                  if (myTicketModelSm.callTypeStatus == "APPROVED") {
+                                    showDialog(
+                                      context: context,
+                                      barrierDismissible: false,
+                                      builder: (_) => Center(
+                                        child: Image.asset('assets/loading.gif', scale: 5),
+                                      ),
+                                    );
+
+                                    print("passeddoc............."+myTicketModelSm.docId);
+                                    final updatedCustomerData = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
+                                    final dataToUse = updatedCustomerData;
+                                    salesmanPro.clearLostControllers();
+                                    // salesmanPro.fetchLostQuantities(myTicketModelSm.docId,dataToUse!,"APPROVED");
+                                    salesmanPro.setLostAccessoriesList(dataToUse!);
+                                    salesmanPro.setCancelledFiveGallon(dataToUse);
+                                    salesmanPro.setCancelAgreementItems(dataToUse);
+                                    await salesmanPro.fetchCancelLostData(myTicketModelSm.agreementId, dataToUse);
+                                    Navigator.of(context).pop();
+
+                                    callNext(LostAdjustment(customerData: dataToUse,), context);
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
@@ -418,7 +466,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     salesmanPro.setCancelAgreementItems(dataToUse);
                                     salesmanPro.cancelGrandTotal(dataToUse);
                                     Navigator.of(context).pop();
-                                    callNext(LostAdjustment(customerData: dataToUse,docId:myTicketModelSm.docId ,), context);
+                                    callNext(LostAdjustment(customerData: dataToUse,), context);
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
@@ -1804,6 +1852,44 @@ class TicketCard extends StatelessWidget {
                 Expanded(
                   child: Text_Widget(
                     text: "Lost Adjustment",
+                    fontSize: font15,
+                    color: Colors.black87,
+                    fontweight: wt500,
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                SizedBox(width: width * .085),
+                // Expanded(
+                //   child: Text_Widget(
+                //     text: ticket.bottleType??'',
+                //     fontSize: font12,
+                //     color: Colors.black87,
+                //     fontweight: wt400,
+                //   ),
+                // ),
+              ],
+            ),
+          ],
+        );
+
+        case "LostAgreement":
+        return Column(
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.do_disturb_alt_rounded,
+                  size: 30,
+                  color: Colors.red,
+                ),
+
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text_Widget(
+                    text: "Lost Agreement",
                     fontSize: font15,
                     color: Colors.black87,
                     fontweight: wt500,
