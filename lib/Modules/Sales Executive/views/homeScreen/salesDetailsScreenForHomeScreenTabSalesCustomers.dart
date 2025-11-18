@@ -1301,21 +1301,118 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           color: grey9B9B,
                           thickness: 1,
                         ),
+
                         sizedBoxHT3,
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: 'Total',
-                              fontSize: font14,
-                              fontweight: wt600,
-                            ),
-                            Text_Widget(
-                              text: "${customerData.totalAmount} AED",
-                              fontSize: font14,
-                              fontweight: wt600,
-                            ),
-                          ],
+                        Consumer<SalesExecutiveProvider>(
+                          builder: (context90, salesExecutivePro, child) {
+                            // Calculate total deposit amount (NO VAT on deposits)
+                            // 1. Five Gallon deposits
+                            double fiveGallonDepositAmount = 
+                                customerData.fiveGallonBottle.deposit * 
+                                salesExecutivePro.fiveGallonBottlePrice;
+
+                            // 2. Accessories with Deposit plan
+                            double accessoriesDepositAmount = customerData.products.values
+                                .where((item) => item.plans == "Deposit")
+                                .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+
+                            // Total deposit amount (excluded from VAT)
+                            double totalDepositAmount = fiveGallonDepositAmount + accessoriesDepositAmount;
+
+                            // Base total
+                            double baseTotal = customerData.totalAmount;
+
+                            // Taxable amount = Total - All deposits
+                            double taxableAmount = baseTotal - totalDepositAmount;
+
+                            double vatAmount = 0.0;
+                            double finalTotal = baseTotal; // Default: no VAT
+
+                            // Calculate VAT ONLY on taxable items (excluding deposits)
+                            // Only for EXCLUDING customers (or empty/null tax category)
+                            if ((customerData.customerTaxCategory == "EXCLUDING" ||
+                                (customerData.customerTaxCategory?.isEmpty ?? true)) &&
+                                taxableAmount > 0) {
+                              vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
+                              // finalTotal = baseTotal + vatAmount;
+                            }
+
+                            return Column(
+                              children: [
+                                // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
+                                if ((customerData.customerTaxCategory == "EXCLUDING" ||
+                                    (customerData.customerTaxCategory?.isEmpty ?? true)) &&
+                                    taxableAmount > 0) ...[
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Subtotal',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                      Text_Widget(
+                                        text: '${(finalTotal-vatAmount).toStringAsFixed(2)} AED',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT5,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'VAT (5%)',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                      Text_Widget(
+                                        text: '${vatAmount.toStringAsFixed(2)} AED',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                    ],
+                                  ),
+                                  if (totalDepositAmount > 0) ...[
+                                    sizedBoxHT5,
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: 'Deposit (No VAT)',
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
+                                        Text_Widget(
+                                          text: '${totalDepositAmount.toStringAsFixed(2)} AED',
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                  sizedBoxHT5,
+                                ],
+                                // Total - always shown
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Total',
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                    Text_Widget(
+                                      text: '${finalTotal.toStringAsFixed(2)} AED',
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),

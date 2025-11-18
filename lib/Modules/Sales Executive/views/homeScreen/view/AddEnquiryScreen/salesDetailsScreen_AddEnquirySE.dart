@@ -2049,7 +2049,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       fontweight: wt500,
                                     ),
                                     Text_Widget(
-                                      text: '${provider.taxableTotal.toStringAsFixed(2)} AED',
+                                      text: '${(provider.saleGrandTotalAmount - provider.vatValue).toStringAsFixed(2)} AED',
                                       fontSize: font14,
                                       fontweight: wt500,
                                     ),

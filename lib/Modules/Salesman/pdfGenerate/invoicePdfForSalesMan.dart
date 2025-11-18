@@ -7207,6 +7207,13 @@ class ServiceAgreementsPdfExportInDb {
                                 ),
                               ),
                               pw.Text(
+                                customerData.agreementId,
+                                style: pw.TextStyle(
+                                  fontSize: 11,
+                                  color: PdfColors.black,
+                                  fontWeight: pw.FontWeight.normal,
+                                ),
+                              ),  pw.Text(
                                 "${customerData.region}-${customerData.route}",
                                 style: pw.TextStyle(
                                   fontSize: 11,
@@ -7572,6 +7579,13 @@ class ServiceAgreementsPdfExportInDb {
                               ),
                             ),
                             pw.Text(
+                              customerData.agreementId,
+                              style: pw.TextStyle(
+                                fontSize: 11,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.normal,
+                              ),
+                            ),  pw.Text(
                               "${customerData.region}-${customerData.route}",
                               style: pw.TextStyle(
                                 fontSize: 11,

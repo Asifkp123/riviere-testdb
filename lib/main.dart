@@ -497,15 +497,9 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => PendingTasksProvider(),
     ),
-    ChangeNotifierProvider(
-      create: (context) => ServiceAgreementProvider(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => HeadCashierMainProvider(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => CashierSettlementProvider(),
-    ),
+    ChangeNotifierProvider(create: (context) => ServiceAgreementProvider(),),
+    ChangeNotifierProvider(create: (context) => HeadCashierMainProvider(),),
+    ChangeNotifierProvider(create: (context) => CashierSettlementProvider(),),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForServiceTechnician(),
     ),
@@ -555,9 +549,9 @@ class MyApp extends StatelessWidget {
             //
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
-            // home: const SplashScreenForSE(),
+            home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
-            // home:SplashScreenForSalesManager(),55
+            // home:SplashScreenForSalesManager(),
             // home: SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),

@@ -2377,8 +2377,10 @@ class SalesManProvider extends ChangeNotifier {
           .where('ADDED_BY_DATE',
               isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
-
+print("here reached");
       if (snapshot.docs.isEmpty) {
+        print("here reached1111111111");
+
         return [];
       }
 
@@ -2387,6 +2389,7 @@ class SalesManProvider extends ChangeNotifier {
       for (var doc in snapshot.docs) {
         final billData = doc.data();
         print("kssssssssssssssssss $billData");
+        print("here reached22222222");
 
         final billId = doc.id;
         print("tttttttttttttttttttt $billId");
@@ -4049,7 +4052,7 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> couponMap = {};
       for (var coupon in couponsDataList.where((item) => item.isSelected)) {
         couponMap[coupon.couponName] =
-            createCouponMap(coupon, customerData.route, key);
+            createCouponMap(coupon, customerData.route, key, customerData.customerTaxCategory!,);
       }
 
       salesMap["COUPON_DATA"] = couponMap;
@@ -4116,7 +4119,7 @@ class SalesManProvider extends ChangeNotifier {
           .set(salesMap, SetOptions(merge: true));
 
       for (var coupon in couponsDataList.where((item) => item.isSelected)) {
-        final couponData = createCouponMap(coupon, customerData.route, key);
+        final couponData = createCouponMap(coupon, customerData.route, key, customerData.customerTaxCategory!,);
 
         // Add extra customer fields
         couponData.addAll({
@@ -4270,6 +4273,8 @@ class SalesManProvider extends ChangeNotifier {
       salesMap.addAll({
         // "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
         "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount,
+        'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*dsrSaleCount : ((customerData.customerPrice)*dsrSaleCount) * 1.05,
+
         "FOC_BOTTLES": soldFocBottles,
       });
     } else {
@@ -4280,6 +4285,7 @@ class SalesManProvider extends ChangeNotifier {
                 customerData.fiveGallonBottle.facility,
             dsrSaleCount),
         "FILLED_FIVE_GALLON_BOTTLE": 0,
+
         "FOC_BOTTLES": 0,
       });
     }
@@ -4355,7 +4361,7 @@ class SalesManProvider extends ChangeNotifier {
           .where((item) => item.isSelected)) {
         String productKey = "${baseTime}_$index";
         extraProductsMap[productKey] =
-            createProductMap("EXTRA", accessory, customerData.route, key);
+            createProductMap("EXTRA", accessory, customerData.route, key,customerData.customerTaxCategory!,);
         index++;
       }
 
@@ -4435,7 +4441,7 @@ class SalesManProvider extends ChangeNotifier {
           .where((item) => item.salesCount > 0)) {
         String productKey = "${baseTime}_$index";
         returnProductsMap[productKey] = createProductMap(
-            "RETURN", accessory, customerData.route, key,
+            "RETURN", accessory, customerData.route, key,customerData.customerTaxCategory!,
             isReturn: true);
         index++;
       }
@@ -4485,7 +4491,7 @@ class SalesManProvider extends ChangeNotifier {
     for (var product in selectedPetBottles) {
       String productKey = "${baseTime}_$index";
       productsMap[productKey] =
-          createProductMap("NIL", product, customerData.route, key);
+          createProductMap("NIL", product, customerData.route, key,customerData.customerTaxCategory!,);
       index++;
     }
 
@@ -4533,7 +4539,7 @@ class SalesManProvider extends ChangeNotifier {
       print("dfjfnifudnuivndiun ${accessory.productName}");
       String productKey = "${baseTime}_$index";
       cancelProductsMap[productKey] = createProductMap(
-          "CANCEL", accessory, customerData.route, key,
+          "CANCEL", accessory, customerData.route, key,customerData.customerTaxCategory!,
           isCancel: true);
       index++;
     }
@@ -4620,7 +4626,7 @@ class SalesManProvider extends ChangeNotifier {
         print("dfjfnifudnuivndiun ${accessory.productName}");
         String productKey = "${baseTime}_$index";
         activeProductsMap[productKey] = createProductMap(
-            "CANCEL", accessory, customerData.route, key,
+            "CANCEL", accessory, customerData.route, key,customerData.customerTaxCategory!,
             isCancel: true);
         index++;
       }
@@ -4750,7 +4756,7 @@ class SalesManProvider extends ChangeNotifier {
         String productKey = "${baseTime}_$index";
         // lostProductsMap[accessory.productName] = createProductMap("LOST",accessory, customerData.route, key);
         lostProductsMap[productKey] =
-            createProductMap("LOST", accessory, customerData.route, key);
+            createProductMap("LOST", accessory, customerData.route, key,customerData.customerTaxCategory!,);
         index++;
       }
 
@@ -4781,7 +4787,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Map<String, dynamic> createProductMap(
-      String agreementType, dynamic item, String route, String key,
+      String agreementType, dynamic item, String route, String key,String taxCategory,
       {bool isReturn = false, bool isCancel = false}) {
     print("isCancel : ${isCancel}");
     print("item.productId,,,,,,,,,,,,,,,, : ${item.returnProductId}");
@@ -4792,6 +4798,8 @@ class SalesManProvider extends ChangeNotifier {
       'NAME': item.productName,
       'IMAGE_URL': item.productImage,
       'PRICE': isReturn ? 0 : item.price,
+
+      'PRODUCT_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING" ?(isReturn ? 0:item.price) *item.salesCount  : ((isReturn ? 0:item.price) *item.salesCount) * 1.05,
       if (isReturn) 'ORIGINAL_PRICE': item.price,
       // 'QUANTITY': isCancel? item.quantity:item.salesCount,
       'QUANTITY': item.salesCount,
@@ -4805,6 +4813,7 @@ class SalesManProvider extends ChangeNotifier {
     dynamic item,
     String route,
     String key,
+    String taxCategory,
   ) {
     return {
       'BILL_ID': "${route}_$key",
@@ -4819,6 +4828,7 @@ class SalesManProvider extends ChangeNotifier {
       'SYMBOL': item.symbol,
       'NUMBER_OF_BOTTLES': item.numberOfBottles,
       'OFFER': item.couponOfferPrice,
+      'COUPON_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING" ? item.couponPrice *1  : ( item.couponPrice *1) * 1.05,
       'QUANTITY': 1,
       "LEAF_COUNT": item.leafCount,
     };
@@ -4999,7 +5009,7 @@ class SalesManProvider extends ChangeNotifier {
         "EXTRA",
         accessory,
         customerData.route,
-        key,
+        key,customerData.customerTaxCategory!,
       );
     }
   }
@@ -5208,6 +5218,8 @@ class SalesManProvider extends ChangeNotifier {
           agreementType == "RETURN" ||
           agreementType == "LOST")
         "FIVE_GALLON_BOTTLE": fiveGallonData,
+      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*dsrSaleCount : (customerData.customerPrice) * 1.05,
+
       "BILL_ID": "${customerData.route}_$key",
       "TOTAL_PRICE": totalPrice,
       "TOTAL_BILL_AMOUNT": totalBillAmount,
@@ -5221,6 +5233,8 @@ class SalesManProvider extends ChangeNotifier {
       "PRODUCTS": productsMap,
       "PRODUCT_IDS": productsMap['PRODUCT_ID'],
       "FIVE_GALLON_BOTTLE": fiveGallonData,
+      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*dsrSaleCount : (customerData.customerPrice) * 1.05,
+
       "AGREEMENT_TYPE":
           agreementType == "LOST_AND_CANCEL" ? "LOST" : agreementType,
       "DSR_BOTTLES": showDSRSaleCount +
@@ -9471,7 +9485,7 @@ class SalesManProvider extends ChangeNotifier {
           .where((item) => item.salesCount > 0)) {
         String productKey = "${baseTime}_$index";
         returnProductsMap[productKey] = createProductMap(
-            "RETURN", accessory, customerData.route, key,
+            "RETURN", accessory, customerData.route, key,customerData.customerTaxCategory!,
             isReturn: true);
         index++;
       }
