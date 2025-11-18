@@ -660,7 +660,7 @@ class SalesManProvider extends ChangeNotifier {
   )
   async {
     print('🔴 fetchSaleBuildings called from SALESMAN PROVIDER');
-    print('Stack trace: ${StackTrace.current}');  // ADD THIS LINE
+    // print('Stack trace: ${StackTrace.current}');  // ADD THIS LINE
 
     isBuildingLoad = true;
     clearHomeCts();
