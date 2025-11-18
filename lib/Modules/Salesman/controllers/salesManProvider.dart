@@ -659,6 +659,9 @@ class SalesManProvider extends ChangeNotifier {
     String section,
   )
   async {
+    print('🔴 fetchSaleBuildings called from SALESMAN PROVIDER');
+    print('Stack trace: ${StackTrace.current}');  // ADD THIS LINE
+
     isBuildingLoad = true;
     clearHomeCts();
 
@@ -671,6 +674,7 @@ class SalesManProvider extends ChangeNotifier {
     } else if (type == "pending") {
       salesBuildingsData = await fetchPendingSaleCustomers(
           startDate, endDate, routeId, routeNumber, regionId, section);
+   // print(salesBuildingsData.printBuildingNames());
     }
 
     // If another request started after this one, ignore the result
@@ -11405,6 +11409,59 @@ class SalesManProvider extends ChangeNotifier {
     } catch (e) {
       print("Error fetching coupons: $e");
     }
+  }
+
+
+  List<CouponPurchaseModel> allCouponsList = [];
+
+  Future<void> getAllCoupons() async {
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('COUPONS')
+          .get();
+
+      allCouponsList = snapshot.docs.map((doc) {
+        final data = doc.data();
+
+        return CouponPurchaseModel(
+          id: doc.id,
+          couponId: data['COUPON_ID'] ?? '',
+          couponName: data['NAME'] ?? '',
+          price: _parsePrice(data['COUPON_PRICE']),   // 🔥 FIXED
+          leafCount: (data['LEAF_COUNT'] ?? 0).toInt(),
+        );
+      }).toList();
+
+
+      print("Coupons Loaded: ${allCouponsList.length}");
+    } catch (e) {
+      print("Error fetching coupons: $e");
+    }
+  }
+  double _parsePrice(dynamic value) {
+    if (value == null) return 0.0;
+
+    // If it's already a number
+    if (value is int) return value.toDouble();
+    if (value is double) return value;
+
+    // If Firestore stored it as a string
+    if (value is String) {
+      return double.tryParse(value) ?? 0.0;
+    }
+
+    // If it's a Map (your case)
+    if (value is Map) {
+      // Try common keys
+      if (value.containsKey('value')) {
+        return _parsePrice(value['value']);
+      }
+      if (value.containsKey('amount')) {
+        return _parsePrice(value['amount']);
+      }
+    }
+
+    return 0.0;
   }
 
 

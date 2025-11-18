@@ -11246,7 +11246,17 @@ bool isDeliveryLoading = false;
     buildingCustomerCount = 0;
     print('Starting fetchRequiredBottlesForPendingBuilding for ID: $id');
     print('Starting fetchRequiredBottlesForPendingBuilding for section: $section');
-    salesBuildingsSMData = await fetchBuildingFloorPendingEnquiry(startDate, endDate,regionId,routeId,route,section);
+    salesBuildingsSMData = await
+    fetchBuildingFloorPendingEnquiry(startDate, endDate,regionId,routeId,route,section);
+
+    // Print each building separately to avoid console truncation
+    print('Total buildings: ${salesBuildingsSMData!.buildings.length}');
+    salesBuildingsSMData!.buildings.forEach((key, building) {
+      final floorCount = building.floors.length;
+      final totalCustomers = building.floors.values.fold(0, (total, floor) => total + floor.enquiries.length);
+      print('Building: ${building.name} | ID: ${building.buildingId} | Section: ${building.section} | Route: ${building.routeNumber} | Floors: $floorCount | Customers: $totalCustomers');
+    });
+    
     filterSalesBuildingsSMData = salesBuildingsSMData;
     if (_searchQuery.isNotEmpty) {
       filterBuildingsBySearchQuery(_searchQuery); // Reapply search
@@ -11264,8 +11274,13 @@ bool isDeliveryLoading = false;
 
       isBuildingLoad = true;
       String today = DateFormat('EEEE').format(startDate);
+      DateTime currentDate = DateTime.now();
+      DateTime todayDate = DateTime(currentDate.year, currentDate.month, currentDate.day);
 
       try {
+        // ✅ Step 1: Update vacation status for THIS ROUTE only
+        await _updateRouteVacationStatusSM(regionId, routeNumber, today, section, todayDate);
+        
         // Execute all three queries in parallel instead of sequentially
         final results = await Future.wait([
           // Query 1: Get customers
@@ -11274,7 +11289,9 @@ bool isDeliveryLoading = false;
               .where("SECTION", isEqualTo: section)
               .where("REGION_ID", isEqualTo: regionId)
               .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-              .get(),
+        .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")  // ✅ This is present
+
+        .get(),
 
           // Query 2: Get bills
           db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
@@ -11333,6 +11350,134 @@ bool isDeliveryLoading = false;
       return BuildingsSMData(buildings: {});
     }
   }
+  
+  // ✅ Updated version - removes problematic Firestore filter
+  Future<void> _updateRouteVacationStatusSM(String regionId, String routeNumber,
+      String today, String section, DateTime currentDate) async {
+    try {
+      // Get ALL customers in this route (no vacation filter to avoid index issues)
+      final snapshot = await db
+          .collection('CUSTOMERS')
+          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("SECTION", isEqualTo: section)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .get();
+
+      if (snapshot.docs.isEmpty) {
+        print('⚠️ No customers found in this route');
+        return;
+      }
+
+      WriteBatch batch = db.batch();
+      int batchCount = 0;
+      int customersWithVacation = 0;
+      int statusUpdated = 0;
+
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+
+        // ✅ Filter in memory - check if has vacation dates
+        bool hasVacationDates =
+            data['VACATION_FROM'] != null && data['VACATION_TO'] != null;
+
+        if (!hasVacationDates) {
+          continue; // Skip customers without vacation dates
+        }
+
+        customersWithVacation++;
+        String currentStatus = data['CUSTOMER_STATUS'] ?? '';
+
+        bool isOnVacation = _isCustomerOnVacationSM(data, currentDate);
+        String newStatus = isOnVacation ? 'VACATION' : 'ACTIVE';
+
+        // Only update if status changed
+        if (currentStatus != newStatus) {
+          batch.update(doc.reference, {
+            'CUSTOMER_STATUS': newStatus,
+            'LAST_STATUS_UPDATE': FieldValue.serverTimestamp(),
+          });
+          batchCount++;
+          statusUpdated++;
+          if (batchCount >= 500) {
+            await batch.commit();
+            batch = db.batch();
+            batchCount = 0;
+          }
+        }
+      }
+
+      if (batchCount > 0) {
+        await batch.commit();
+      }
+    } catch (e) {
+      print('Error updating vacation status: $e');
+    }
+  }
+
+  bool _isCustomerOnVacationSM(
+      Map<String, dynamic> customerData, DateTime currentDate) {
+    // Check if required fields exist
+    if (!customerData.containsKey("VACATION_FROM") ||
+        !customerData.containsKey("VACATION_TO")) {
+      return false;
+    }
+
+    // Check for null values
+    if (customerData["VACATION_FROM"] == null ||
+        customerData["VACATION_TO"] == null) {
+      return false;
+    }
+
+    try {
+      DateTime vacationFrom;
+      DateTime vacationTo;
+
+      // Parse VACATION_FROM
+      var fromValue = customerData["VACATION_FROM"];
+      if (fromValue is Timestamp) {
+        vacationFrom = fromValue.toDate();
+      } else if (fromValue is String) {
+        vacationFrom = DateTime.parse(fromValue);
+      } else {
+        return false;
+      }
+
+      // Parse VACATION_TO
+      var toValue = customerData["VACATION_TO"];
+      if (toValue is Timestamp) {
+        vacationTo = toValue.toDate();
+      } else if (toValue is String) {
+        vacationTo = DateTime.parse(toValue);
+      } else {
+        return false;
+      }
+
+      // Normalize dates to remove time portion (midnight)
+      currentDate =
+          DateTime(currentDate.year, currentDate.month, currentDate.day);
+      vacationFrom =
+          DateTime(vacationFrom.year, vacationFrom.month, vacationFrom.day);
+      vacationTo = DateTime(vacationTo.year, vacationTo.month, vacationTo.day);
+
+      // ✅ Explicit check:
+      // If today == vacationFrom, immediately return true
+      if (currentDate.isAtSameMomentAs(vacationFrom)) {
+        return true;
+      }
+
+      // ✅ Check if today is within the vacation range (inclusive)
+      bool isInVacation = (currentDate.isAfter(vacationFrom) ||
+              currentDate.isAtSameMomentAs(vacationFrom)) &&
+          (currentDate.isBefore(vacationTo) ||
+              currentDate.isAtSameMomentAs(vacationTo));
+
+      return isInVacation;
+    } catch (e) {
+      return false;
+    }
+  }
+  
   Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate,String userId,String regionId,String routeId,String route,String section) async {
     buildingCustomerCount=0;
     filterSalesBuildingsSMData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate,userId,regionId,routeId,route,section);
