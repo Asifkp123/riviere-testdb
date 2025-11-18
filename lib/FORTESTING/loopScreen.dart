@@ -780,12 +780,13 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      // clearStockById("Route1755322966011");
+                      clearStockById("1752644562358");
                       // clearStockById("");
                       // clearStockById("1752644562358");
                       // deleteProduct("1752650742112");
                       // deleteUnwantedRoutes();
-                      deleteBillsByRoute("1739871736669000");
+                      // deleteBillsByRoute("9966");
+                      // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Test Region");
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
@@ -995,13 +996,13 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
     // .collection('SERVICE_AGREEMENTS')
     //  .collection('CUSTOMER_CARE_LOGS')
      .collection('STOCK_TRANSFER')
-    // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+    .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
     //     .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
-        .where('REGION_ID', isEqualTo: routeNumber)
+    //     .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
+        // .where('REGION_ID', isEqualTo: routeNumber)
     // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
     // .where('CUSTOMER_NAME', isEqualTo: "Ali")
         .get();
@@ -1011,8 +1012,8 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
       // .collection('BILLS')
       //     .collection('CREDIT_SETTLEMENT')
       // .collection('CUSTOMERS')
-      // .collection('STOCK_TRANSFER')
-      .collection('CUSTOMER_CARE_LOGS')
+      .collection('STOCK_TRANSFER')
+      // .collection('CUSTOMER_CARE_LOGS')
       // .collection('SERVICE_AGREEMENTS')
           .doc(doc.id)
           .delete();
@@ -1025,6 +1026,52 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
     debugPrint('❌ Error deleting bills for route $routeNumber: $e');
   }
 }
+
+Future<void> deleteAllTransfersDirect(String passedRegionId) async {
+  final firestore = FirebaseFirestore.instance;
+
+  print("🚀 Direct Delete Started for REGION_ID = $passedRegionId");
+
+  // ------------------------------------------------------
+  // 1️⃣ MAIN COLLECTION: STOCK_TRANSFER
+  // ------------------------------------------------------
+  final mainQuery = await firestore
+      .collection('STOCK_TRANSFER')
+      .where('REGION_ID', isEqualTo: passedRegionId)
+      .get();
+
+  for (var doc in mainQuery.docs) {
+    await doc.reference.delete();
+    print("🗑 Deleted MAIN STOCK_TRANSFER doc: ${doc.id}");
+  }
+
+  // ------------------------------------------------------
+  // 2️⃣ SUBCOLLECTION: STOCKS/{doc}/STOCK_TRANSFER
+  // ------------------------------------------------------
+  final stocksSnapshot = await firestore.collection('STOCKS').get();
+
+  for (var stockDoc in stocksSnapshot.docs) {
+    final subQuery = await firestore
+        .collection('STOCKS')
+        .doc(stockDoc.id)
+        .collection('STOCK_TRANSFER')
+        .where('REGION_ID', isEqualTo: passedRegionId)
+        .get();
+
+    for (var subDoc in subQuery.docs) {
+      await subDoc.reference.delete();
+      print("🗑 Deleted SUB STOCK_TRANSFER doc: ${subDoc.id} (STOCKS/${stockDoc.id})");
+    }
+  }
+
+  print("🔥 Direct Delete FINISHED for REGION_ID = $passedRegionId");
+}
+
+
+
+
+
+
 // Future<void> deleteBillsByRoute(String routeNumber) async {
 //   try {
 //     final querySnapshot = await FirebaseFirestore.instance

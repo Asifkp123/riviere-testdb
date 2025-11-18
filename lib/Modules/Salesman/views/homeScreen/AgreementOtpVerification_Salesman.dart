@@ -499,7 +499,7 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                   showCursor: true,
                   onChanged: (String pin) async {
                     if (pin.length == 6) {
-                      salesmanPro.updateLostAdjustmentStatus(docId??'');
+                      salesmanPro.updateLostAdjustmentStatus(agreementId: docId??'');
                       // final agreementId = salesmanPro.generateAgreementId(customerDetailsModel.customerId);
                       if (fromWhere == "RETURN_PRODUCT") {
                         salesmanPro.setReturnProductTotal();
@@ -614,7 +614,7 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                   width: width / 1.15,
                   height: height / 17,
                   onPressed: () {
-                    salesmanPro.updateLostAdjustmentStatus(docId??'');
+                    salesmanPro.updateLostAdjustmentStatus(agreementId: docId??'');
                     String agreementText =
                         getAgreementTextForCategory(category);
                     _showCustomBottomSheetAndNavigate(context, agreementText);
