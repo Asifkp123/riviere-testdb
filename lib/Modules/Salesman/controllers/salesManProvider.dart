@@ -8596,6 +8596,7 @@ class SalesManProvider extends ChangeNotifier {
           map["SYMBOL"] ?? "",
           map["REGION"] ?? "",
           map["REGION_ID"] ?? "",
+          map["DESCRIPTION"] ?? "",
           false,
           map["COUPON_PRICE"] ?? 0,
           map["COUPON_OFFER_PRICE"] ?? 0,
