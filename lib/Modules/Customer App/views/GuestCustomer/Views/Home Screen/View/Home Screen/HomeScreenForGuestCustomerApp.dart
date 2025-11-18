@@ -449,7 +449,7 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
               //   ],
               // ),
               Consumer<CustomerProvider>(
-                  builder: (context,custPro1,_) {
+                  builder: (context1,custPro1,_) {
                   return  custPro1.couponListLoader?const Center(child: SizedBox(
                     width: 35,
                       height: 35,
