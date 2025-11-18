@@ -465,6 +465,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     salesExecutiveProvider.couponPlusCoolerInDb();
     salesExecutiveProvider.freshCoolerIdInDb();
     salesManProvider.getAllProducts();
+    salesManProvider.getAllCoupons();
 
 
     pushAndRemoveUntil(

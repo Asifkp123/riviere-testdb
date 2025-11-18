@@ -4887,7 +4887,8 @@ class CombinedPdfExport {
     required String billId,
     required SalesManProvider salesmanPro,
     required String userPhone,
-  }) async {
+  })
+  async {
     final mergedPdf = pw.Document();
     final logoImage = await InvoicePdfExport._loadLogoImage();
     final backImageBytes = await rootBundle.load('assets/invoice_backside.png');
@@ -5589,17 +5590,16 @@ class CombinedPdfExport {
     ));
   }
 
-  static pw.Widget lostShareAgreementTable(
-    SalesManProvider salesmanPro,
-    CustomerDetailsModel customerData,
-    String agreementType,
-    pw.Font font,
-    pw.Font fontBold,
-    pw.Font fontMedium,
-  ) {
+  static pw.Widget lostShareAgreementTable(SalesManProvider salesmanPro, CustomerDetailsModel customerData,String agreementType,
+      pw.Font font,
+      pw.Font fontBold,
+      pw.Font fontMedium,
+      ) {
+
     List<List<String>> tableData = [];
 
-    if (agreementType == "Lost") {
+
+    if(agreementType=="Lost"){
       // Add sales items
       if (salesmanPro.lostDepositFiveGallon != 0) {
         tableData.add([
@@ -5617,23 +5617,22 @@ class CombinedPdfExport {
           'Facility',
           customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
           salesmanPro.lostFacilityFiveGallon.toString(),
-          (customerData.fiveGallonBottle.depositPrice *
-                  salesmanPro.lostFacilityFiveGallon)
-              .toStringAsFixed(2)
+          (customerData.fiveGallonBottle.depositPrice*salesmanPro.lostFacilityFiveGallon).toStringAsFixed(2)
         ]);
       }
       for (var item in salesmanPro.lostAccessoriesList) {
-        if (item.salesCount > 0) {
+        if(item.salesCount>0){
           tableData.add([
             item.productName,
             item.plans,
             item.price.toStringAsFixed(2),
             item.salesCount.toString(),
-            (item.salesCount * item.price).toStringAsFixed(2),
+            (item.salesCount*item.price).toStringAsFixed(2),
           ]);
         }
+
       }
-    } else {
+    }else{
       if (salesmanPro.cancelledFacilityFiveGallon != 0) {
         tableData.add([
           'Five Gallon',
@@ -5650,14 +5649,13 @@ class CombinedPdfExport {
           'Facility',
           customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
           salesmanPro.cancelledDepositFiveGallon.toString(),
-          (customerData.fiveGallonBottle.depositPrice *
-                  salesmanPro.cancelledDepositFiveGallon)
-              .toStringAsFixed(2)
+          (customerData.fiveGallonBottle.depositPrice* salesmanPro.cancelledDepositFiveGallon).toStringAsFixed(2)
         ]);
       }
 
       for (var item in salesmanPro.cancelledAccessoriesList) {
-        if (item.quantity > 0 && item.plans == "Facility") {
+
+        if(item.quantity>0&&item.plans=="Facility"){
           tableData.add([
             item.productName,
             item.plans,
@@ -5665,6 +5663,7 @@ class CombinedPdfExport {
           ]);
         }
       }
+
     }
 
     double totalAmountCalc = tableData.fold(0.0, (sum, row) {
@@ -5690,61 +5689,50 @@ class CombinedPdfExport {
           children: [
             pw.Padding(
               padding: const pw.EdgeInsets.all(5),
-              child: pw.Text('ITEM',
-                  style: pw.TextStyle(font: fontBold, fontSize: 8)),
+              child: pw.Text('ITEM', style: pw.TextStyle(font: fontBold, fontSize: 8)),
             ),
             pw.Padding(
               padding: const pw.EdgeInsets.all(5),
-              child: pw.Text('SALE TYPE',
-                  style: pw.TextStyle(font: fontBold, fontSize: 8)),
+              child: pw.Text('SALE TYPE', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),  pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('RATE', style: pw.TextStyle(font: fontBold, fontSize: 8)),
             ),
             pw.Padding(
               padding: const pw.EdgeInsets.all(5),
-              child: pw.Text('RATE',
-                  style: pw.TextStyle(font: fontBold, fontSize: 8)),
+              child: pw.Text('QTY', style: pw.TextStyle(font: fontBold, fontSize: 8)),
             ),
             pw.Padding(
               padding: const pw.EdgeInsets.all(5),
-              child: pw.Text('QTY',
-                  style: pw.TextStyle(font: fontBold, fontSize: 8)),
-            ),
-            pw.Padding(
-              padding: const pw.EdgeInsets.all(5),
-              child: pw.Text('AMOUNT',
-                  style: pw.TextStyle(font: fontBold, fontSize: 8)),
+              child: pw.Text('AMOUNT', style: pw.TextStyle(font: fontBold, fontSize: 8)),
             ),
           ],
         ),
         // Data Rows
         ...tableData.map((itemRow) => pw.TableRow(
-              children: [
-                pw.Padding(
-                  padding: const pw.EdgeInsets.all(5),
-                  child: pw.Text(itemRow[0],
-                      style: pw.TextStyle(font: font, fontSize: 7)),
-                ),
-                pw.Padding(
-                  padding: const pw.EdgeInsets.all(5),
-                  child: pw.Text(itemRow[1],
-                      style: pw.TextStyle(font: font, fontSize: 7)),
-                ),
-                pw.Padding(
-                  padding: const pw.EdgeInsets.all(5),
-                  child: pw.Text(itemRow[2],
-                      style: pw.TextStyle(font: font, fontSize: 7)),
-                ),
-                pw.Padding(
-                  padding: const pw.EdgeInsets.all(5),
-                  child: pw.Text(itemRow[3],
-                      style: pw.TextStyle(font: font, fontSize: 7)),
-                ),
-                pw.Padding(
-                  padding: const pw.EdgeInsets.all(5),
-                  child: pw.Text('${itemRow[4]} AED',
-                      style: pw.TextStyle(font: fontBold, fontSize: 7)),
-                ),
-              ],
-            )),
+          children: [
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[0], style: pw.TextStyle(font: font, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[1], style: pw.TextStyle(font: font, fontSize: 7)),
+            ), pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[2], style: pw.TextStyle(font: font, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[3], style: pw.TextStyle(font: font, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('${itemRow[4]} AED', style: pw.TextStyle(font: fontBold, fontSize: 7)),
+            ),
+          ],
+        )),
+
 
         // Total Row
         pw.TableRow(
@@ -5756,13 +5744,12 @@ class CombinedPdfExport {
             pw.Padding(
               padding: const pw.EdgeInsets.all(5),
               child: pw.Text(
-                  agreementType == "Lost" ? 'Total Amount:' : 'Return Amount:',
-                  style: pw.TextStyle(font: fontBold, fontSize: 8)),
-            ),
+                  agreementType == "Lost"
+                      ? 'Total Amount:' : 'Return Amount:',
+                  style: pw.TextStyle(font: fontBold, fontSize: 8)),),
             pw.Padding(
               padding: const pw.EdgeInsets.all(5),
-              child: pw.Text('${totalAmountCalc.toStringAsFixed(2)} AED',
-                  style: pw.TextStyle(font: fontBold, fontSize: 8)),
+              child: pw.Text('${totalAmountCalc.toStringAsFixed(2)} AED', style: pw.TextStyle(font: fontBold, fontSize: 8)),
             ),
           ],
         ),
