@@ -6,12 +6,14 @@ import 'package:riviere/Modules/Customer%20App/widget/containerWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/myColors.dart';
+import '../../../../../../../Models/couponModel.dart';
 import '../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../AddToCart/AddToCartGuestApp.dart';
 import '../../Payment/PaymentPageGuestApp.dart';
 
-class BestofferScreen extends StatelessWidget {
-  const BestofferScreen({super.key});
+class BestOfferScreen extends StatelessWidget {
+  CouponDetailsModel couponData;
+   BestOfferScreen({super.key,required this.couponData});
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +58,7 @@ class BestofferScreen extends StatelessWidget {
           children: [
              AppBar(
                scrolledUnderElevation: 0,
-              title: Text_Widget(
+              title: const Text_Widget(
                   text: "Best Offers", fontSize: 18, fontweight: FontWeight.w500),
               centerTitle: true,
                backgroundColor:Colors.grey.withOpacity(0.10),
@@ -64,7 +66,7 @@ class BestofferScreen extends StatelessWidget {
                   onTap: () {
                     back(context);
                   },
-                  child:  Icon(Icons.arrow_back_ios, color: Colors.black)),
+                  child:  const Icon(Icons.arrow_back_ios, color: Colors.black)),
               elevation: 0,
             ),
             Expanded(
@@ -79,7 +81,7 @@ class BestofferScreen extends StatelessWidget {
                           children: [
                             // Gradient background container
                             Container(
-                              height: height / 2.5,
+                              height: height / 2.8,
                               width: width,
                               decoration: const BoxDecoration(
                                 color: Colors.white,
@@ -89,17 +91,26 @@ class BestofferScreen extends StatelessWidget {
                                 ),
                               ),
                               child: Image.asset(
-                                "assets/bottle group.png",
+                                "assets/watterbackground.png",
                                 fit: BoxFit.fill,
                               ),
                             ),
 
                             // Price text in the top-right corner
                             Positioned(
+                              bottom: 1,
+                              right: 0,
+                              left: 0,
+                              child: Container(
+                                // padding: EdgeInsets.symmetric(horizontal: 15),
+                                  width: width,
+                                  child: Image.network(couponData.couponImage,fit: BoxFit.fitWidth,)),
+                            ),
+                            Positioned(
                               top: 10, // Adjust top positioning
                               right: 10, // Adjust right positioning
                               child: Text_Widget(
-                                text: "365 AED",
+                                text: "${couponData.couponPrice.toString()} AED",
                                 color: Colors.white,
                                 fontSize: 14,
                                 fontweight: FontWeight.w400,
@@ -107,7 +118,7 @@ class BestofferScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-
+                       sizedBoxHT8,
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -116,7 +127,7 @@ class BestofferScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  "365 AED",
+                                  "${couponData.couponPrice.toString()} AED",
                                   style: const TextStyle(
                                     fontSize: 29,
                                     fontWeight: FontWeight.w700,
@@ -125,7 +136,7 @@ class BestofferScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 5),
                                 Text(
-                                  "Buy 56 Bottle 365 AED",
+                                  "Buy 56 Bottle ${couponData.couponPrice} AED",
                                   style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w400,
@@ -140,10 +151,10 @@ class BestofferScreen extends StatelessWidget {
                                     color: const Color(0xFFFFF8E1),
                                     borderRadius: BorderRadius.circular(26),
                                   ),
-                                  child: Center(
+                                  child: const Center(
                                     child: Text(
                                       "Add-One",
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w400,
                                         color: Color(0xFFD64700),
@@ -152,17 +163,17 @@ class BestofferScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 10),
-                                Text(
+                                const Text(
                                   "8 FIVE GALLON +",
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w400,
                                     color: Colors.black,
                                   ),
                                 ),
-                                Text(
+                                const Text(
                                   "DISPENSER FREE",
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w400,
                                     color: Colors.black,
@@ -177,7 +188,7 @@ class BestofferScreen extends StatelessWidget {
                                 children: [
                                   FittedBox(
                                     child: Container(
-                                      padding: EdgeInsets.symmetric(horizontal: 20),
+                                      padding: const EdgeInsets.symmetric(horizontal: 20),
                                       height:55,
                                       decoration: BoxDecoration(
                                         color: Colors.white,
@@ -197,7 +208,7 @@ class BestofferScreen extends StatelessWidget {
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceAround,
                                           children: [
-                                            Text(
+                                            const Text(
                                               "Quantity",
                                               style: TextStyle(
                                                 fontSize: 12,
@@ -221,20 +232,20 @@ class BestofferScreen extends StatelessWidget {
                                                           borderRadius:
                                                               BorderRadius.circular(
                                                                   20)),
-                                                      child: Center(
+                                                      child: const Center(
                                                           child: Icon(Icons.remove,
                                                               color: Colors.white)),
                                                     ),
                                                   ),
-                                                  SizedBox(width: 10),
+                                                  const SizedBox(width: 10),
                                                   Text(
                                                     "${custController.quantity}",
-                                                    style: TextStyle(
+                                                    style: const TextStyle(
                                                       fontSize: 16,
                                                       fontWeight: FontWeight.w500,
                                                     ),
                                                   ),
-                                                  SizedBox(width: 10),
+                                                  const SizedBox(width: 10),
                                                   GestureDetector(
                                                     onTap: () {
                                                       custController.increment();
@@ -247,7 +258,7 @@ class BestofferScreen extends StatelessWidget {
                                                           borderRadius:
                                                               BorderRadius.circular(
                                                                   20)),
-                                                      child: Center(
+                                                      child: const Center(
                                                           child: Icon(Icons.add,
                                                               color: Colors.white)),
                                                     ),
@@ -267,21 +278,34 @@ class BestofferScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         // Description Text
-                        Text(
-                          "The perfect combination of a durable, reusable five-gallon water bottle and a sleek, compact mini water dispenser, designed to provide a convenient, eco-friendly, and space-saving solution for accessing fresh, clean drinking water, whether at home, in the office, or on the go.",
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            color: Colors.black,
+                        // Text(
+                        //   "The perfect combination of a durable, reusable five-gallon water bottle and a sleek, compact mini water dispenser, designed to provide a convenient, eco-friendly, and space-saving solution for accessing fresh, clean drinking water, whether at home, in the office, or on the go.",
+                        //   style: const TextStyle(
+                        //     fontSize: 12,
+                        //     fontWeight: FontWeight.w400,
+                        //     color: Colors.black,
+                        //   ),
+                        //   textAlign: TextAlign.justify,
+                        // ),
+                        // Description Text
+                        Align(
+                          alignment: AlignmentGeometry.centerLeft,
+                          child: Text(
+                            couponData.description,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.black,
+                            ),
+                            textAlign: TextAlign.justify,
                           ),
-                          textAlign: TextAlign.justify,
                         ),
                         sizedBoxHT10,
-                        Padding(
-                          padding: const EdgeInsets.only(left: 10),
+                        const Padding(
+                          padding: EdgeInsets.only(left: 10),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
+                            children: [
                               BulletPoint(text: 'Unique Quality Of Minerals'),
                               BulletPoint(text: 'BPA Free Bottles'),
                               BulletPoint(text: 'Low Sodium'),
@@ -301,7 +325,7 @@ class BestofferScreen extends StatelessWidget {
                               ),
                             ),
                             sizedBoxWT10,
-                            Text_Widget(
+                            const Text_Widget(
                               text: "Similar Products",
                               fontSize: 14,
                               fontweight: FontWeight.w500,
@@ -318,141 +342,148 @@ class BestofferScreen extends StatelessWidget {
                         ),
 
                         sizedBoxHT15,
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: BouncingScrollPhysics(),
-                        itemCount: coupenName.length,
-                        itemBuilder: (context, index) {
-                          return Padding(
-                            padding: const EdgeInsets.all(5),
-                            child: Container(
-                              width: width,
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: whiteF3F3),
-                                boxShadow: const [
-                                  BoxShadow(
+                      Consumer<CustomerProvider>(
+                        builder: (context1,custPro,_) {
+                          return custPro.similarCouponLoader?CircularProgressIndicator():
+                          custPro.similarProductCouponsList.isEmpty?Text("No Product Found"):
+                          ListView.builder(
+                            shrinkWrap: true,
+                            physics: const BouncingScrollPhysics(),
+                            itemCount: custPro.similarProductCouponsList.length,
+                            itemBuilder: (context, index) {
+                              var item = custPro.similarProductCouponsList[index];
+                              return Padding(
+                                padding: const EdgeInsets.all(5),
+                                child: Container(
+                                  width: width,
+                                  decoration: BoxDecoration(
                                     color: whiteFFFF,
-                                    offset: Offset(0, -1),
-                                    blurRadius: 16.6,
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    height: height / 5.8,
-                                    width: width / 3.5,
-                                    decoration: BoxDecoration(
-                                      image: DecorationImage(
-                                        image: AssetImage(offerImg[index]),
-                                        fit: BoxFit.fill,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: whiteF3F3),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: whiteFFFF,
+                                        offset: Offset(0, -1),
+                                        blurRadius: 16.6,
                                       ),
-                                    ),
+                                    ],
                                   ),
-                                  Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(4),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.end,
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        height: height / 5.8,
+                                        width: width / 3.5,
+                                        decoration: BoxDecoration(
+                                          image: DecorationImage(
+                                            image: NetworkImage(item.couponImage),
+                                            fit: BoxFit.fill,
+                                          ),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(4),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              Container(
-                                                padding: EdgeInsets.symmetric(horizontal: 12),
-                                                height: 30,
-                                                decoration: BoxDecoration(
-                                                  color: Color(0xFFFFF8E1),
-                                                  borderRadius: BorderRadius.circular(26),
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.end,
+                                                children: [
+                                                  Container(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                                                    height: 30,
+                                                    decoration: BoxDecoration(
+                                                      color: const Color(0xFFFFF8E1),
+                                                      borderRadius: BorderRadius.circular(26),
+                                                    ),
+                                                    child: const Center(
+                                                      child: Text(
+                                                          "10 Gallon Free",
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          fontWeight: FontWeight.w400,
+                                                          color: Color(0xFFD64700),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const Text_Widget(
+                                                text: "28 bottle + Cooler",
+                                                fontSize: 13,
+                                                fontweight: FontWeight.w600,
+                                                color: black1111,
+                                                textOverflow: TextOverflow.ellipsis,
+                                              ),
+                                              Text_Widget(
+                                                text: item.couponName,
+                                                fontSize: width / 34.45,
+                                                fontweight: FontWeight.w400,
+                                                color: const Color(0xff1C526A),
+                                                textOverflow: TextOverflow.ellipsis,
+                                              ),
+                                              RichText(
+                                                text: TextSpan(
+                                                  children: [
+                                                    TextSpan(
+                                                      text: '${item.couponPrice.toString()} AED',
+                                                      style: const TextStyle(
+                                                        fontSize: 18,
+                                                        fontWeight: FontWeight.w800,
+                                                        color: black1111,
+                                                      ),
+                                                    ),
+                                                    const TextSpan(
+                                                      text: "425 AED ",
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        fontWeight: FontWeight.w400,
+                                                        color: black1111,
+                                                        decoration: TextDecoration.lineThrough,
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
-                                                child: Center(
-                                                  child: Text(
-                                                    gallonFree[index],
-                                                    style: const TextStyle(
-                                                      fontSize: 12,
-                                                      fontWeight: FontWeight.w400,
-                                                      color: Color(0xFFD64700),
+                                              ),
+                                              const SizedBox(height: 10),
+                                              Align(
+                                                alignment: Alignment.centerRight,
+                                                child: InkWell(
+                                                  onTap: () {
+                                                    callNext(const PaymentpageGuestApp(), context);
+                                                  },
+                                                  child: Container(
+                                                    height: height / 22,
+                                                    decoration: BoxDecoration(
+                                                      color: blue2C3F,
+                                                      borderRadius: BorderRadius.circular(50),
+                                                    ),
+                                                    child: const Center(
+                                                      child: Text(
+                                                        'Buy Now',
+                                                        style: TextStyle(
+                                                          color: Colors.white,
+                                                          fontSize: 16,
+                                                          fontWeight: FontWeight.bold,
+                                                        ),
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
                                               ),
                                             ],
                                           ),
-                                          Text_Widget(
-                                            text: bottleName[index],
-                                            fontSize: 13,
-                                            fontweight: FontWeight.w600,
-                                            color: black1111,
-                                            textOverflow: TextOverflow.ellipsis,
-                                          ),
-                                          Text_Widget(
-                                            text: coupenName[index],
-                                            fontSize: width / 34.45,
-                                            fontweight: FontWeight.w400,
-                                            color: Color(0xff1C526A),
-                                            textOverflow: TextOverflow.ellipsis,
-                                          ),
-                                          RichText(
-                                            text: TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                  text: price[index],
-                                                  style: TextStyle(
-                                                    fontSize: 18,
-                                                    fontWeight: FontWeight.w800,
-                                                    color: black1111,
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text: priceone[index],
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w400,
-                                                    color: black1111,
-                                                    decoration: TextDecoration.lineThrough,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          SizedBox(height: 10),
-                                          Align(
-                                            alignment: Alignment.centerRight,
-                                            child: InkWell(
-                                              onTap: () {
-                                                callNext(PaymentpageGuestApp(), context);
-                                              },
-                                              child: Container(
-                                                height: height / 22,
-                                                decoration: BoxDecoration(
-                                                  color: blue2C3F,
-                                                  borderRadius: BorderRadius.circular(50),
-                                                ),
-                                                child: Center(
-                                                  child: Text(
-                                                    'Buy Now',
-                                                    style: TextStyle(
-                                                      color: Colors.white,
-                                                      fontSize: 16,
-                                                      fontWeight: FontWeight.bold,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
+                                ),
+                              );
+                            },
                           );
-                        },
+                        }
                       ),
                     Container(
                       height: 100,
@@ -492,7 +523,7 @@ class BestofferScreen extends StatelessWidget {
                                   },
                                 );
 
-                                Future.delayed(Duration(seconds: 3), () {
+                                Future.delayed(const Duration(seconds: 3), () {
                                   Navigator.of(context).pop();
                                   subValue.updateButtonText("Go to Cart");
                                 });
@@ -549,7 +580,7 @@ class BestofferScreen extends StatelessWidget {
                       // Buy Now Container
                       InkWell(
                           onTap: () {
-                            callNext(PaymentpageGuestApp(), context);
+                            callNext(const PaymentpageGuestApp(), context);
                           },
                           child: RoundedBlueButton(width: width / 2, text: "Buy Now"))
                     ],
@@ -576,10 +607,10 @@ class BulletPoint extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
+          const Padding(
             padding:
-                const EdgeInsets.only(top: 5.0), // Adjust the bullet's position
-            child: const Icon(
+                EdgeInsets.only(top: 5.0), // Adjust the bullet's position
+            child: Icon(
               Icons.circle,
               size: 8,
               color: blue2C3F,

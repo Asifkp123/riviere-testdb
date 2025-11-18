@@ -5,6 +5,7 @@ class CouponDetailsModel {
   String symbol;
   String region;
   String regionId;
+  String description;
   bool isSelected;
   num couponPrice;
   num couponOfferPrice;
@@ -18,6 +19,7 @@ class CouponDetailsModel {
       this.symbol,
       this.region,
       this.regionId,
+      this.description,
       this.isSelected,
       this.couponPrice,
       this.couponOfferPrice,
