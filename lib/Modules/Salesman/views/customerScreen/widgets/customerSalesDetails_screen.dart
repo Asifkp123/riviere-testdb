@@ -1844,7 +1844,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
 
                             if (isExcludingTax && taxableAmount > 0) {
                               vatAmount = taxableAmount * 0.05;
-                              finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+                              // finalTotal = taxableAmount + vatAmount + totalDepositAmount;
                             }
 
                             return Column(
@@ -1859,7 +1859,9 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                         fontweight: wt500,
                                       ),
                                       Text_Widget(
+                                        // text: '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
                                         text: '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
+
                                         fontSize: font14,
                                         fontweight: wt500,
                                       ),
