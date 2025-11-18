@@ -174,6 +174,9 @@ class AddBannerScreen extends StatelessWidget {
                                         }
 
                                         try {
+                                          if(adPro.addBannerLoader){
+                                            return;
+                                          }
 
                                           await adPro.addBanners(context);
 
