@@ -1534,7 +1534,16 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             children: [
                               buildPaymentCheckbox(context, 'Cash'),
                               buildPaymentCheckbox(context, 'Card'),
-                              // buildPaymentCheckbox(context, 'Coupon'),
+                              FutureBuilder(
+                                future: value1.getJobRole(),
+                                builder: (context, snapshot) {
+                                  if (!snapshot.hasData) return SizedBox();
+                                  return Visibility(
+                                    visible: snapshot.data == 'SALESMAN',
+                                    child: buildPaymentCheckbox(context, 'Coupon'),
+                                  );
+                                },
+                              ),
                             ],
                           ),
                           if (value1.salesPaymentType.length > 1 || value1.salesPaymentType.contains("Coupon"))
