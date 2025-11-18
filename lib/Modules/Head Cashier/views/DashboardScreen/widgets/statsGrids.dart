@@ -180,7 +180,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
 
             mainprovider.fetchCouponSalesForHeadCashier(adminRegionId, firstDate, endDate);
-            provider.showCouponBookSaleScreen(adminRegionId);
+            provider.showSaleByCoupenScreen(adminRegionId);
           },
           child: StatCardForHeadCashier(
             color: Color(0xFFF5F0FF),
@@ -239,6 +239,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
         );
       },
     ),
+
         InkWell(
           onTap: () async {
             await cash.fetchDepositReturnsHeadCash(

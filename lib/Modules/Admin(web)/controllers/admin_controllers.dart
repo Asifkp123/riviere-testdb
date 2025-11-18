@@ -20849,12 +20849,12 @@ String _searchQuery='';
 
       img.Image resized = img.copyResize(
         originalImage,
-        width: 800,
+        width: 900,
       );
 
       List<int> compressedBytes = img.encodeJpg(
         resized,
-        quality: 50,
+        quality: 80,
       );
 
       String base64Image = base64Encode(compressedBytes);

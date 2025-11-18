@@ -192,7 +192,7 @@ class FiveGallonBottlePageGuestApp extends StatelessWidget {
                             children: List.generate(downNmae.length, (subIndex) {
                               return InkWell(
                                 onTap: () {
-                                  callNext(BestofferScreen(), context);
+                                  // callNext(BestOfferScreen(), context);
                                 },
                                 highlightColor: Colors.transparent,
                                 splashColor: Colors.transparent,

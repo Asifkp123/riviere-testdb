@@ -13,7 +13,9 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 
+import '../../../Models/couponModel.dart';
 import '../../../Providers/MainProvider.dart';
+import '../../Admin(web)/models/bennersModelClass.dart';
 import '../views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
 import '../views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
@@ -574,6 +576,105 @@ class CustomerProvider extends ChangeNotifier {
     }
   }
 
+  List<BannerModel> bannersList = [];
 
+  bool listBannersLoader = false;
+
+  Future<void> fetchBanners() async {
+    try {
+      listBannersLoader = true;
+      notifyListeners();
+
+      bannersList.clear();
+
+      QuerySnapshot snapshot = await db
+          .collection("BANNERS")
+          .orderBy("ADDED_BY_TIME", descending: true)
+          .get();
+
+      for (var doc in snapshot.docs) {
+        bannersList.add(
+          BannerModel.fromMap(doc.data() as Map<String, dynamic>, doc.id),
+        );
+      }
+
+      print(bannersList.length);
+      print("dfdsfdfdsfdsf");
+    } catch (e) {
+      print("Error fetching banners: $e");
+    }
+
+    listBannersLoader = false;
+    notifyListeners();
+  }
+
+  List<CouponDetailsModel> couponsDataList = [];
+  bool couponListLoader = false;
+  fetchCoupons() async {
+    couponsDataList.clear();
+    couponListLoader = true;
+    notifyListeners();
+    final query = await db
+        .collection("COUPONS")
+        .where("REGION_ID", isEqualTo: "1757318619480000")
+        .get();
+    if (query.docs.isNotEmpty) {
+      couponsDataList.clear();
+      for (var element in query.docs) {
+        Map<dynamic, dynamic> map = element.data();
+        couponsDataList.add(CouponDetailsModel(
+          map["COUPON_ID"] ?? "",
+          map["COUPON_IMAGE"] ?? "",
+          map["NAME"] ?? "",
+          map["SYMBOL"] ?? "",
+          map["REGION"] ?? "",
+          map["REGION_ID"] ?? "",
+          map["DESCRIPTION"] ?? "",
+          false,
+          map["COUPON_PRICE"] ?? 0,
+          map["COUPON_OFFER_PRICE"] ?? 0,
+          map["BOTTLE_COUNT"] ?? 0,
+          map["LEAF_COUNT"] ?? 0,
+        ));
+      }
+      couponListLoader = false;
+      notifyListeners();
+    }
+  }
+  
+  List<CouponDetailsModel> similarProductCouponsList = [];
+  bool similarCouponLoader = false;
+  fetchSimilarCoupons(String couponId) async {
+    similarProductCouponsList.clear();
+    similarCouponLoader = true;
+    notifyListeners();
+    final query = await db
+        .collection("COUPONS")
+        .where("REGION_ID", isEqualTo: "1757318619480000")
+        .where("COUPON_ID",isNotEqualTo: couponId)
+        .get();
+    if (query.docs.isNotEmpty) {
+      similarProductCouponsList.clear();
+      for (var element in query.docs) {
+        Map<dynamic, dynamic> map = element.data();
+        similarProductCouponsList.add(CouponDetailsModel(
+          map["COUPON_ID"] ?? "",
+          map["COUPON_IMAGE"] ?? "",
+          map["NAME"] ?? "",
+          map["SYMBOL"] ?? "",
+          map["REGION"] ?? "",
+          map["REGION_ID"] ?? "",
+          map["DESCRIPTION"] ?? "",
+          false,
+          map["COUPON_PRICE"] ?? 0,
+          map["COUPON_OFFER_PRICE"] ?? 0,
+          map["BOTTLE_COUNT"] ?? 0,
+          map["LEAF_COUNT"] ?? 0,
+        ));
+      }
+      similarCouponLoader = false;
+      notifyListeners();
+    }
+  }
 
 }
