@@ -549,7 +549,7 @@ class MyApp extends StatelessWidget {
             //
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
-            // home: const SplashScreenForSE(),
+            home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
             home:SplashScreenForSalesManager(),
             // home: SplashScreenForDriver(),

@@ -2377,8 +2377,10 @@ class SalesManProvider extends ChangeNotifier {
           .where('ADDED_BY_DATE',
               isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
-
+print("here reached");
       if (snapshot.docs.isEmpty) {
+        print("here reached1111111111");
+
         return [];
       }
 
@@ -2387,6 +2389,7 @@ class SalesManProvider extends ChangeNotifier {
       for (var doc in snapshot.docs) {
         final billData = doc.data();
         print("kssssssssssssssssss $billData");
+        print("here reached22222222");
 
         final billId = doc.id;
         print("tttttttttttttttttttt $billId");
