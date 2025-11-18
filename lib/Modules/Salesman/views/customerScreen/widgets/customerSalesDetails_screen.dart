@@ -1859,7 +1859,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                         fontweight: wt500,
                                       ),
                                       Text_Widget(
-                                        text: '${taxableAmount.toStringAsFixed(2)} AED',
+                                        text: '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
                                         fontSize: font14,
                                         fontweight: wt500,
                                       ),

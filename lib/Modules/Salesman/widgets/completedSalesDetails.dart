@@ -1034,7 +1034,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                           (customerData.customerTaxCategory?.isEmpty ?? true)) &&
                                           taxableAmount > 0) {
                                         vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
-                                        finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+                                        // finalTotal = taxableAmount + vatAmount + totalDepositAmount;
                                       }
 
                                       return Column(
@@ -1052,7 +1052,8 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                   fontweight: wt500,
                                                 ),
                                                 Text_Widget(
-                                                  text: '${taxableAmount.toStringAsFixed(2)} AED',
+                                                  // text: '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
+                                                  text: '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
                                                   fontSize: font14,
                                                   fontweight: wt500,
                                                 ),
