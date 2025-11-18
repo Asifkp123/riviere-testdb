@@ -45,6 +45,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -1533,7 +1534,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             children: [
                               buildPaymentCheckbox(context, 'Cash'),
                               buildPaymentCheckbox(context, 'Card'),
-                              buildPaymentCheckbox(context, 'Coupon'),
+                              // buildPaymentCheckbox(context, 'Coupon'),
                             ],
                           ),
                           if (value1.salesPaymentType.length > 1 || value1.salesPaymentType.contains("Coupon"))

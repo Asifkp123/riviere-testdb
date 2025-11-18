@@ -11324,7 +11324,6 @@ class SalesManProvider extends ChangeNotifier {
 
   List<CouponPurchaseModel> couponPurchaseList = [];
   Future<void> getCustomerCoupons(String customerId) async {
-    print(customerId+' FJNRRF ');
     try {
       final snapshot = await FirebaseFirestore.instance
           .collection('COUPON_PURCHASE_DETAILS')
@@ -11345,9 +11344,11 @@ class SalesManProvider extends ChangeNotifier {
   List<CouponPurchaseModel> allCouponsList = [];
 
   Future<void> getAllCoupons() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
     try {
       final snapshot = await FirebaseFirestore.instance
-          .collection('COUPONS')
+          .collection('COUPONS').where('REGION_ID',isEqualTo: regionId)
           .get();
 
       allCouponsList = snapshot.docs.map((doc) {
