@@ -21,6 +21,7 @@ import '../../Branch Manager (web)/views/HomeScreen/Route.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../../Store Operator/modals/class.dart';
+import '../models/CouponReportModel.dart';
 import '../models/searchRoute_Model.dart';
 import '../models/credit_settlement_model.dart';
 import '../models/search_tabs_Model.dart';
@@ -4320,6 +4321,75 @@ clearSearchTabInHome(String queryId,String userId) async {
   void setFilteredDate(DateTime selectedDate){
     cashierModeOfsaleDateFilterTime=selectedDate;
     notifyListeners();
+  }
+
+  final List<CouponReportModelNew> couponLeafWiseReportList = [];
+
+  Map<String, CouponReportModelNew> couponLeafWiseReportMap = {};
+
+  Future<void> fetchCouponReportsByRoute(
+      String routeNumber, DateTime startOfDay, DateTime endOfDay,String staffID) async {
+    try {
+      couponLeafWiseReportMap.clear();
+
+      QuerySnapshot snap = await FirebaseFirestore.instance
+          .collection("BILLS")
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("ADDED_BY_ID", isEqualTo: staffID)
+          .where("COUPON_COUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThan: endOfDay)
+          .get();
+
+      for (var doc in snap.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // ✅ Extract actual coupon ID (not bill ID or timestamp)
+        final String couponId = (data["COUPON_ID"]?.toString() ?? "").trim();
+        final String couponName = (data["COUPON_NAME"]?.toString() ?? "").trim();
+        final int couponCount = (data["COUPON_COUNT"] ?? 0);
+        final double unitPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+
+        if (couponCount == 0 || couponName.isEmpty) continue;
+
+        final double lineTotal = couponCount * unitPrice;
+        final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
+
+        // ✅ Create unique key using COUPON_NAME + UnitPrice (more reliable than ID)
+        final String key = "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(2)}";
+
+        print("🔍 Key: $key | Name: $couponName | Qty: $couponCount | Price: ${unitPrice.toStringAsFixed(2)}");
+
+        // ✅ Aggregate if key exists, otherwise create new
+        if (couponLeafWiseReportMap.containsKey(key)) {
+          final existing = couponLeafWiseReportMap[key]!;
+          couponLeafWiseReportMap[key] = CouponReportModelNew(
+            billId: existing.billId,
+            couponId: existing.couponId,
+            couponName: existing.couponName,
+            unitPrice: existing.unitPrice,
+            couponCount: existing.couponCount + couponCount, // ✅ Sum quantity
+            totalPrice: existing.totalPrice + lineTotal,      // ✅ Sum total
+            saleDate: saleDate,
+          );
+        } else {
+          couponLeafWiseReportMap[key] = CouponReportModelNew(
+            billId: data["BILL_ID"] ?? "",
+            couponId: couponId,
+            couponName: couponName,
+            unitPrice: unitPrice,
+            couponCount: couponCount,
+            totalPrice: lineTotal,
+            saleDate: saleDate,
+          );
+        }
+      }
+
+      print("✅ Aggregated ${snap.docs.length} bills into ${couponLeafWiseReportMap.length} unique coupons");
+      notifyListeners();
+    } catch (e) {
+      print("❌ FETCH COUPON REPORT ERROR: $e");
+    }
   }
 
 }
