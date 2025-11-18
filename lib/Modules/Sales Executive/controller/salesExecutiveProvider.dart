@@ -98,6 +98,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 clearSalesDetailsControllers(BuildContext context){
   SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
   approvedFocBottles = 0;
+  salesPaymentControllers = {};
   facilityCountCt.text = '0';
   depositCountCt.text = '0';
   focRequestStatus = "";
@@ -1307,7 +1308,8 @@ fetchCustomerCategory(){
     final int couponCount = int.tryParse(salesPaymentControllers["Coupon"]?.text ?? '') ?? 0;
     numberOfCoupons=couponCount;
     final double couponAmount = couponCount *waterPrice;
-    final double totalEntered = cashAmount + cardAmount + couponAmount;
+    final double totalEntered = cashAmount + cardAmount  ;
+    // final double totalEntered = cashAmount + cardAmount + couponAmount ;
 
     // Call method to update salesDetailsGrandTotal
     calculateOrderTotal(context);
@@ -1318,11 +1320,13 @@ fetchCustomerCategory(){
     errorText3 = '';
     checkGrandAmountEqual = false;
 
+    print(totalEntered.toString()+' JR FRFJRFR '+saleGrandTotalAmount.toString());
     if (couponCount > (depositQuantity+facilityQuantity)) {
       errorText3 = "Coupon count cannot exceed ${(depositQuantity+facilityQuantity)}";
       salesPaymentControllers["Coupon"]?.clear();
       checkGrandAmountEqual = true;
-    } else if (totalEntered != saleGrandTotalAmount) {
+    } else if (totalEntered != saleGrandTotalAmount ) {
+      print(' Code enters here ');
       if (field == "Cash") {
         errorText1 = "Amount must equal Total";
       } else if (field == "Card") {
@@ -1331,8 +1335,17 @@ fetchCustomerCategory(){
         errorText3 = "Amount must equal Total";
       }
       checkGrandAmountEqual = true;
+    }else{
+      checkGrandAmountEqual = false;
     }
-
+    if (totalEntered == saleGrandTotalAmount) {
+      errorText1 = null;
+      errorText2 = null;
+      errorText3 = null;
+      checkGrandAmountEqual = false;
+    } else {
+      checkGrandAmountEqual = true;
+    }
     notifyListeners();
   }
 
@@ -4287,9 +4300,9 @@ setSelectedCurrentSupplier(){
         .fold(0.0, (total, price) => total + price);
 
     double waterTotal = double.parse(enquiryCustomerWaterPriceCt.text) * (facilityQuantity + depositQuantity);
-
+    int couponCount = int.tryParse(salesPaymentControllers['Coupon']?.text ?? '') ?? 0;
     // Calculate subtotal (before VAT)
-    saleGrandTotalAmount = fiveGallonTotal + petBottleTotal + couponAmount + accessoriesTotal + couponsTotal + waterTotal;
+    saleGrandTotalAmount = fiveGallonTotal + petBottleTotal + couponAmount + accessoriesTotal + couponsTotal + waterTotal - (couponCount* double.parse(enquiryCustomerWaterPriceCt.text));
 
     // ===== VAT CALCULATION =====
     // 1. Calculate deposit amount (NO VAT on deposits)
