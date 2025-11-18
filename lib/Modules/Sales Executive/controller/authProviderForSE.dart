@@ -614,6 +614,7 @@ userAuthorizedForSE(phoneNumber, context);
                     await salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
                      salesExecutiveProvider.fetchDeliveryDays();
                        authProviderForSalesMan.fixedOtpChecking();
+                       salesManProvider.getAllProducts();
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
                  //     break;
                  //   default:
