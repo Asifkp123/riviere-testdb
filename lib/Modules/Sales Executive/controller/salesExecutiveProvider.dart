@@ -2781,7 +2781,9 @@ if(fromWhere == "NEW"){
     finish(context);
     notifyListeners();
   }
-  Future<void> enquiryToBillsFromContinue(String key, CustomerDetailsModel customerData,String taskId,BuildContext context) async {
+  Future<void> enquiryToBillsFromContinue(String key, CustomerDetailsModel customerData,String taskId,
+      String couponID,String couponName,String couponLeafPrice,
+      BuildContext context) async {
     final String documentId = key;
     // final userData = await getUserData();
     final prefs = await SharedPreferences.getInstance();
@@ -2810,6 +2812,7 @@ if(fromWhere == "NEW"){
           }
     salesMap["FILLED_FIVE_GALLON_BOTTLE"] =depositQuantity+facilityQuantity;
     salesMap["FIVE_GALLON_BOTTLE"] = {
+
       "DEPOSIT": depositQuantity,
       "FACILITY": facilityQuantity,
       "TOTAL_PRICE": totalFiveGallonPrice,
@@ -2891,6 +2894,10 @@ if(fromWhere == "NEW"){
           double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
           if(paymentType.toUpperCase()=="COUPON"){
             salesMap[paymentType.toUpperCase()] = parsedValue*customerData.customerPrice;
+            salesMap['COUPON_ID'] = couponID;
+            salesMap['COUPON_NAME'] = couponName;
+            salesMap['COUPON_COUNT'] = parsedValue;
+            salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPrice);
           }else{
             salesMap[paymentType.toUpperCase()] = parsedValue;
           }
