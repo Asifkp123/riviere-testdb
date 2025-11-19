@@ -4328,7 +4328,7 @@ clearSearchTabInHome(String queryId,String userId) async {
   Map<String, CouponReportModelNew> couponLeafWiseReportMap = {};
 
   Future<void> fetchCouponReportsByRoute(
-      String routeNumber, DateTime startOfDay, DateTime endOfDay,String staffID) async {
+      String routeNumber, DateTime startOfDay, DateTime endOfDay, String staffID) async {
     try {
       couponLeafWiseReportMap.clear();
 
@@ -4344,7 +4344,6 @@ clearSearchTabInHome(String queryId,String userId) async {
       for (var doc in snap.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
-        // ✅ Extract actual coupon ID (not bill ID or timestamp)
         final String couponId = (data["COUPON_ID"]?.toString() ?? "").trim();
         final String couponName = (data["COUPON_NAME"]?.toString() ?? "").trim();
         final int couponCount = (data["COUPON_COUNT"] ?? 0);
@@ -4355,12 +4354,17 @@ clearSearchTabInHome(String queryId,String userId) async {
         final double lineTotal = couponCount * unitPrice;
         final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
 
-        // ✅ Create unique key using COUPON_NAME + UnitPrice (more reliable than ID)
+        // ✅ Create bill detail
+        final billDetail = BillDetail(
+          customerName: data["CUSTOMER_NAME"] ?? "Unknown",
+          customerPhone: data["CUSTOMER_PHONE"] ?? "",
+          quantity: couponCount,
+          totalPrice: lineTotal,
+          time: saleDate,
+        );
+
         final String key = "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(2)}";
 
-        print("🔍 Key: $key | Name: $couponName | Qty: $couponCount | Price: ${unitPrice.toStringAsFixed(2)}");
-
-        // ✅ Aggregate if key exists, otherwise create new
         if (couponLeafWiseReportMap.containsKey(key)) {
           final existing = couponLeafWiseReportMap[key]!;
           couponLeafWiseReportMap[key] = CouponReportModelNew(
@@ -4368,9 +4372,10 @@ clearSearchTabInHome(String queryId,String userId) async {
             couponId: existing.couponId,
             couponName: existing.couponName,
             unitPrice: existing.unitPrice,
-            couponCount: existing.couponCount + couponCount, // ✅ Sum quantity
-            totalPrice: existing.totalPrice + lineTotal,      // ✅ Sum total
+            couponCount: existing.couponCount + couponCount,
+            totalPrice: existing.totalPrice + lineTotal,
             saleDate: saleDate,
+            billDetails: [...existing.billDetails, billDetail], // ✅ Add bill detail
           );
         } else {
           couponLeafWiseReportMap[key] = CouponReportModelNew(
@@ -4381,6 +4386,7 @@ clearSearchTabInHome(String queryId,String userId) async {
             couponCount: couponCount,
             totalPrice: lineTotal,
             saleDate: saleDate,
+            billDetails: [billDetail], // ✅ Add bill detail
           );
         }
       }
@@ -4390,6 +4396,13 @@ clearSearchTabInHome(String queryId,String userId) async {
     } catch (e) {
       print("❌ FETCH COUPON REPORT ERROR: $e");
     }
+  }
+  int? expandedCouponIndex; // ✅ Add this
+
+  // ✅ Add this method
+  void toggleCouponExpansion(int index) {
+    expandedCouponIndex = expandedCouponIndex == index ? null : index;
+    notifyListeners();
   }
 
 }
