@@ -190,41 +190,198 @@ class CouponSaleForCashier extends StatelessWidget {
           );
         }
 
-        // ✅ Convert Map values to List for ListView
         final List<CouponReportModelNew> couponList =
         provider.couponLeafWiseReportMap.values.toList();
 
-        return Column(
-          children: [
-            buildCouponTableHeader(),
-            Expanded(
-              child: ListView.builder(
-                itemCount: couponList.length,
-                itemBuilder: (context, index) {
-                  return buildCouponTableRow(couponList[index], index);
-                },
-              ),
-            )
-          ],
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 50.0),
+          child: Column(
+            children: [
+              buildCouponTableHeader(),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: couponList.length,
+                  itemBuilder: (context, index) {
+                    return Column(
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            provider.toggleCouponExpansion(index);
+                          },
+                          child: buildCouponTableRow(
+                            context,
+                            couponList[index],
+                            index,
+                            provider.expandedCouponIndex == index,
+                          ),
+                        ),
+                        if (provider.expandedCouponIndex == index)
+                          buildExpandedDetails(couponList[index]),
+                      ],
+                    );
+                  },
+                ),
+              )
+            ],
+          ),
         );
       },
     );
   }
 
-  Widget buildCouponTableRow(CouponReportModelNew row, int index) {
+  Widget buildExpandedDetails(CouponReportModelNew row) {
+    return Container(
+      color: Colors.blue.shade50,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Sub-header
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade100,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Row(
+              children: const [
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    "Customer Name",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    "Phone",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    "Qty",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    "Total",
+                    textAlign: TextAlign.right,
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    "Time",
+                    textAlign: TextAlign.right,
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 4),
+          // Bill details list
+          ...row.billDetails.map((detail) {
+            return Container(
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+              margin: const EdgeInsets.only(bottom: 2),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Text(
+                      detail.customerName,
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      detail.customerPhone,
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 1,
+                    child: Text(
+                      detail.quantity.toString(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      detail.totalPrice.toStringAsFixed(2),
+                      textAlign: TextAlign.right,
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      "${outputDateTimeFormat.format(detail.time)}",
+                      textAlign: TextAlign.right,
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+        ],
+      ),
+    );
+  }
+
+
+  Widget buildCouponTableRow(
+      BuildContext context,
+      CouponReportModelNew row,
+      int index,
+      bool isExpanded,
+      ) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       decoration: BoxDecoration(
         color: index % 2 == 0 ? Colors.grey.shade100 : Colors.white,
+        border: Border(
+          left: BorderSide(
+            color: isExpanded ? Colors.blue : Colors.transparent,
+            width: 3,
+          ),
+        ),
       ),
       child: Row(
         children: [
           Expanded(
             flex: 1,
-            child: Text("${index + 1}", textAlign: TextAlign.center),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text("${index + 1}", textAlign: TextAlign.center),
+                SizedBox(width: 4),
+                Icon(
+                  isExpanded ? Icons.expand_less : Icons.expand_more,
+                  size: 16,
+                  color: Colors.grey,
+                ),
+              ],
+            ),
           ),
           Expanded(
-            flex: 3,
+            flex: 2,
             child: Text(row.couponName),
           ),
           Expanded(
@@ -439,6 +596,9 @@ class CouponSaleForCashier extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildSummaryColumn('${cashierPro.totalSalesCouponCount}', 'Count'),
+                    _buildSummaryColumn('${cashierPro.totalCouponQuantity}', 'Qty'),
+                    _buildSummaryColumn('${cashierPro.totalCouponPrice}', 'Price'),
+                    _buildSummaryColumn('${cashierPro.totalUniqueCustomers}', 'Customers'),
                     // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
                   ],
                 );
@@ -527,7 +687,7 @@ class CouponSaleForCashier extends StatelessWidget {
       child: Row(
         children: const [
           Expanded(flex: 1, child: Text("SL", textAlign: TextAlign.center)),
-          Expanded(flex: 3, child: Text("Coupon Name")),
+          Expanded(flex: 2, child: Text("Coupon Name")), // Changed from 3 to 2
           Expanded(flex: 2, child: Text("Unit Price", textAlign: TextAlign.right)),
           Expanded(flex: 2, child: Text("Qty", textAlign: TextAlign.center)),
           Expanded(flex: 2, child: Text("Total", textAlign: TextAlign.right)),

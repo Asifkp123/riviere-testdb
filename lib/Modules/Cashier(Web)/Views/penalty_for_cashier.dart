@@ -480,7 +480,8 @@ class BottleLossForCashier extends StatelessWidget {
     if (row['products'] != null && row['products'] is List) {
       productList = List<Map<String, dynamic>>.from(row['products']);
     }
-
+print("${row['products']}deeeeeeeeeeeeffffffffffffff");
+print("${productList.length}wfffffffffffffffffff");
     if (productList.isEmpty) {
       productList.add({'productName': '-', 'qty': 0, 'price': 0.0});
     }

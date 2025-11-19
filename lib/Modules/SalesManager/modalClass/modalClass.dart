@@ -528,7 +528,10 @@ class CustomerCareTaskClass {
           ? double.tryParse(json['GRAND_TOTAL']) ?? 0.0
           : json['GRAND_TOTAL'] ?? 0.0)
           .toDouble(),
-      id: json['DOC_ID'] ?? '-',
+      // id: json['DOC_ID'] ?? '-',
+      id: json['DOC_ID'] is List
+          ? (json['DOC_ID'].isNotEmpty ? json['DOC_ID'][0].toString() : '-')
+          : json['DOC_ID']?.toString() ?? '-',
       location: json['LOCATION'] ?? '-',
       mainRoad: json['MAIN_ROAD'] ?? '-',
       orderTime: json['ORDER_TIME']?.toString() ?? '-',

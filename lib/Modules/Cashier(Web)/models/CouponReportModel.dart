@@ -6,6 +6,7 @@ class CouponReportModelNew {
   final int couponCount;
   final double totalPrice;
   final DateTime saleDate;
+  final List<BillDetail> billDetails; // ✅ Added
 
   CouponReportModelNew({
     required this.billId,
@@ -15,6 +16,7 @@ class CouponReportModelNew {
     required this.couponCount,
     required this.totalPrice,
     required this.saleDate,
+    this.billDetails = const [], // ✅ Added with default empty list
   });
 
   CouponReportModelNew copyWith({
@@ -25,6 +27,7 @@ class CouponReportModelNew {
     int? couponCount,
     double? totalPrice,
     DateTime? saleDate,
+    List<BillDetail>? billDetails, // ✅ Added
   }) {
     return CouponReportModelNew(
       billId: billId ?? this.billId,
@@ -34,6 +37,24 @@ class CouponReportModelNew {
       couponCount: couponCount ?? this.couponCount,
       totalPrice: totalPrice ?? this.totalPrice,
       saleDate: saleDate ?? this.saleDate,
+      billDetails: billDetails ?? this.billDetails, // ✅ Added
     );
   }
+}
+
+// ✅ New class for individual bill details
+class BillDetail {
+  final String customerName;
+  final String customerPhone;
+  final int quantity;
+  final double totalPrice;
+  final DateTime time;
+
+  BillDetail({
+    required this.customerName,
+    required this.customerPhone,
+    required this.quantity,
+    required this.totalPrice,
+    required this.time,
+  });
 }
