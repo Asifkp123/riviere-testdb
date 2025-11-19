@@ -13,7 +13,10 @@ import '../../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../Customer Controller/CustomerApp Controller.dart';
+import '../../../../../Login Screen/registrationScreen.dart';
 import '../../../Payment/PaymentPageGuestApp.dart';
+import 'package:provider/provider.dart';
 
 
 class SmallBottleScreen extends StatelessWidget {
@@ -161,13 +164,19 @@ class SmallBottleScreen extends StatelessWidget {
                                           ]
                                         )),
                                     sizedBoxHT45,
-                                    PrimaryButton_Widget(text: 'Order Now',
-                                        fontweight: wt700,
-                                        fontSize: font14,
-                                        textColor: yellowFF00,
-                                        onPressed: (){
-                                      callNext(PaymentpageGuestApp(), context);
-                                        }
+                                    Consumer<CustomerProvider>(
+                                        builder: (context,custPro,_) {
+                                        return PrimaryButton_Widget(text: 'Order Now',
+                                            fontweight: wt700,
+                                            fontSize: font14,
+                                            textColor: yellowFF00,
+                                            onPressed: (){
+                                          // callNext(PaymentpageGuestApp(), context);
+                                              custPro.getAllRegions();
+                                              callNext(RegistrationscreenForCA(), context);
+                                            }
+                                        );
+                                      }
                                     ),
                   
                                   ],

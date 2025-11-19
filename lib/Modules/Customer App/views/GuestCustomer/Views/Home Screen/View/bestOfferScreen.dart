@@ -8,6 +8,7 @@ import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Models/couponModel.dart';
 import '../../../../../Customer Controller/CustomerApp Controller.dart';
+import '../../../../Login Screen/registrationScreen.dart';
 import '../../AddToCart/AddToCartGuestApp.dart';
 import '../../Payment/PaymentPageGuestApp.dart';
 
@@ -448,30 +449,36 @@ class BestOfferScreen extends StatelessWidget {
                                                 ),
                                               ),
                                               const SizedBox(height: 10),
-                                              Align(
-                                                alignment: Alignment.centerRight,
-                                                child: InkWell(
-                                                  onTap: () {
-                                                    callNext(const PaymentpageGuestApp(), context);
-                                                  },
-                                                  child: Container(
-                                                    height: height / 22,
-                                                    decoration: BoxDecoration(
-                                                      color: blue2C3F,
-                                                      borderRadius: BorderRadius.circular(50),
-                                                    ),
-                                                    child: const Center(
-                                                      child: Text(
-                                                        'Buy Now',
-                                                        style: TextStyle(
-                                                          color: Colors.white,
-                                                          fontSize: 16,
-                                                          fontWeight: FontWeight.bold,
+                                              Consumer<CustomerProvider>(
+                                                  builder: (context,custPro,_) {
+                                                  return Align(
+                                                    alignment: Alignment.centerRight,
+                                                    child: InkWell(
+                                                      onTap: () {
+                                                        // callNext(const PaymentpageGuestApp(), context);
+                                                        custPro.getAllRegions();
+                                                        callNext(RegistrationscreenForCA(), context);
+                                                      },
+                                                      child: Container(
+                                                        height: height / 22,
+                                                        decoration: BoxDecoration(
+                                                          color: blue2C3F,
+                                                          borderRadius: BorderRadius.circular(50),
+                                                        ),
+                                                        child: const Center(
+                                                          child: Text(
+                                                            'Buy Now',
+                                                            style: TextStyle(
+                                                              color: Colors.white,
+                                                              fontSize: 16,
+                                                              fontWeight: FontWeight.bold,
+                                                            ),
+                                                          ),
                                                         ),
                                                       ),
                                                     ),
-                                                  ),
-                                                ),
+                                                  );
+                                                }
                                               ),
                                             ],
                                           ),
@@ -505,29 +512,31 @@ class BestOfferScreen extends StatelessWidget {
                         builder: (context, subValue, child) {
                           return InkWell(
                             onTap: () {
-                              if (subValue.buttonText == "Go to Cart") {
-                                // Navigate to CartpageSubscriber
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(builder: (context) => Cartpage()),
-                                );
-                              } else {
-                                // Show the dialog with the GIF
-                                showDialog(
-                                  context: context,
-                                  barrierDismissible: false,
-                                  builder: (_) {
-                                    return Center(
-                                      child:
-                                          Image.asset("assets/gif/cartLoading.gif"),
-                                    );
-                                  },
-                                );
-
-                                Future.delayed(const Duration(seconds: 3), () {
-                                  Navigator.of(context).pop();
-                                  subValue.updateButtonText("Go to Cart");
-                                });
-                              }
+                              // if (subValue.buttonText == "Go to Cart") {
+                              //   // Navigate to CartpageSubscriber
+                              //   Navigator.of(context).push(
+                              //     MaterialPageRoute(builder: (context) => Cartpage()),
+                              //   );
+                              // } else {
+                              //   // Show the dialog with the GIF
+                              //   showDialog(
+                              //     context: context,
+                              //     barrierDismissible: false,
+                              //     builder: (_) {
+                              //       return Center(
+                              //         child:
+                              //             Image.asset("assets/gif/cartLoading.gif"),
+                              //       );
+                              //     },
+                              //   );
+                              //
+                              //   Future.delayed(const Duration(seconds: 3), () {
+                              //     Navigator.of(context).pop();
+                              //     subValue.updateButtonText("Go to Cart");
+                              //   });
+                              // }
+                              subValue.getAllRegions();
+                              callNext(RegistrationscreenForCA(), context);
                             },
                             child: Container(
                               height: height / 14,
@@ -578,11 +587,17 @@ class BestOfferScreen extends StatelessWidget {
                       //   ),
                       // ),
                       // Buy Now Container
-                      InkWell(
-                          onTap: () {
-                            callNext(const PaymentpageGuestApp(), context);
-                          },
-                          child: RoundedBlueButton(width: width / 2, text: "Buy Now"))
+                      Consumer<CustomerProvider>(
+                          builder: (context,custPro,_) {
+                          return InkWell(
+                              onTap: () {
+                                // callNext(const PaymentpageGuestApp(), context);
+                                custPro.getAllRegions();
+                                callNext(RegistrationscreenForCA(), context);
+                              },
+                              child: RoundedBlueButton(width: width / 2, text: "Buy Now"));
+                        }
+                      )
                     ],
                   ),
                 ),

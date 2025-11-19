@@ -34,12 +34,12 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
   void initState() {
     super.initState();
 
-    if (widget.otp.isNotEmpty) {
-      Future.delayed(const Duration(milliseconds: 500), () {
-        final provider = Provider.of<CustomerProvider>(context, listen: false);
-        provider.otpControllerCA.setText(widget.otp);
-      });
-    }
+    // if (widget.otp.isNotEmpty) {
+    //   Future.delayed(const Duration(milliseconds: 500), () {
+    //     final provider = Provider.of<CustomerProvider>(context, listen: false);
+    //     provider.otpControllerCA.setText(widget.otp);
+    //   });
+    // }
   }
 
   @override
@@ -196,7 +196,6 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                           ));
                         }
                         else {
-                          print("hjbhjdfbhjdf"+value.otpControllerCA.text);
                           loginProvider.verifyApi(
                               value.otpControllerCA.text, context,
                               widget.customerId, widget.customerName);
@@ -245,20 +244,20 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                         ),
                       ),
 
-                      if (loginProvider.countdown > 0)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8.0),
-                          child: Text(
-                            "(${loginProvider.countdown}s)",
-                            style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                                fontSize: font14,
-                                fontWeight: wt400,
-                                color: whiteFFFF.withOpacity(0.7),
-                              ),
-                            ),
-                          ),
-                        ),
+                      // if (loginProvider.countdown > 0)
+                      //   Padding(
+                      //     padding: const EdgeInsets.only(left: 8.0),
+                      //     child: Text(
+                      //       "(${loginProvider.countdown}s)",
+                      //       style: GoogleFonts.poppins(
+                      //         textStyle: TextStyle(
+                      //           fontSize: font14,
+                      //           fontWeight: wt400,
+                      //           color: whiteFFFF.withOpacity(0.7),
+                      //         ),
+                      //       ),
+                      //     ),
+                      //   ),
                     ],
                   ),
                   sizedBoxHT25,
