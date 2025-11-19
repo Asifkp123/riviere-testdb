@@ -3878,7 +3878,7 @@ print("here reached");
       String fromWhere, String phoneOrderId, String fromShiftLocation, {String? callType,})
   async {
     try {
-      print("callType.................."+callType!);
+      print("callType..................${callType ?? 'No Value'}");
       productsMapToBills = {};
       final userData = await getUserData();
       Map<String, dynamic> salesMap = {};
@@ -4084,6 +4084,7 @@ print("here reached");
           await processCancelWithLostAgreement(db, salesMap, cancelAgreementMap,
               customerData, key, userData, fromWhere, phoneOrderId);
           // await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+          if(callType!=null ){
           await processLostAgreement(
               salesMap,
               lostAgreementMap,
@@ -4094,6 +4095,7 @@ print("here reached");
               phoneOrderId,
               "LOST_AND_CANCEL",
               "LOST_WITH_CANCEL",callType);
+          }
         } else {
           print(" LOST SECTION SKIPPED — Reason: hasLostItems = FALSE");
           salesMap["AGREEMENTS"] = [
@@ -4113,8 +4115,12 @@ print("here reached");
           salesMap["PRODUCTS"] = productsMapToBills;
         }
       } else {
-        await processLostAgreement(salesMap, lostAgreementMap, customerData,
-            key, userData, fromWhere, phoneOrderId, "LOST", "LOST_ONLY",callType);
+
+        if(callType!=null ){
+          await processLostAgreement(salesMap, lostAgreementMap, customerData,
+              key, userData, fromWhere, phoneOrderId, "LOST", "LOST_ONLY",callType);
+        }
+
       }
 
       print("${customerData.route}_$key"+'  KFKRFRFRJFRF ');
