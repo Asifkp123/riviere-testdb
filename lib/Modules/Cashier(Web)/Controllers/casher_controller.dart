@@ -345,19 +345,38 @@ class CashierProvider with ChangeNotifier {
 
       // 🔹 Parse products (same logic you provided)
       List<Map<String, dynamic>> productsList = [];
-      if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-        int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-        if (fiveGallon > 0) {
+      // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+      //   int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      //   if (fiveGallon > 0) {
+      //     productsList.add({
+      //       'productName': 'Water',
+      //       'category': 'Water',
+      //       'price': data['CUSTOMER_PRICE'] ?? 6.5,
+      //       'qty': fiveGallon.toDouble(),
+      //       'agreementType': '',
+      //       'plan': '',
+      //       'productId': '',
+      //       'returnProductId': '',
+      //       'imageUrl': '',
+      //     });
+      //   }
+      // }
+      if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+        final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+
+        final qty = (fg["TOTAL_COUNT"] ?? 0).toDouble();
+        final price =data["AGREEMENT_TYPE"]!= "LOST"? (data["CUSTOMER_PRICE"] ?? 0).toDouble(): (fg["DEPOSIT_PRICE"] ?? 0).toDouble();
+
+        if (qty > 0) {
           productsList.add({
-            'productName': 'Water',
-            'category': 'Water',
-            'price': data['CUSTOMER_PRICE'] ?? 6.5,
-            'qty': fiveGallon.toDouble(),
-            'agreementType': '',
-            'plan': '',
-            'productId': '',
-            'returnProductId': '',
-            'imageUrl': '',
+            'productName': data["AGREEMENT_TYPE"]== "LOST"?"Five Gallon Bottle(Lost)":"Water",
+            'category':data["AGREEMENT_TYPE"]==  "LOST"?"Five Gallon Bottle(Lost)":"Water",
+            'price': price,
+            'qty': qty,
+            'agreementType': "",
+            'plan': "",
+            'returnProductId': "",
+            'imageUrl': "",
           });
         }
       }
@@ -3038,7 +3057,7 @@ bool isLoadingDailySettlement=false;
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
           final qty = (fg["TOTAL_COUNT"] ?? 0).toDouble();
-          final price =data["AGREEMENT_TYPE"]== "LOST"? (fg["DEPOSIT_PRICE"] ?? 0).toDouble(): (fg["FACILITY_PRICE"] ?? 0).toDouble();
+          final price =data["AGREEMENT_TYPE"]!= "LOST"? (data["CUSTOMER_PRICE"] ?? 0).toDouble(): (fg["DEPOSIT_PRICE"] ?? 0).toDouble();
 
           if (qty > 0) {
             productsList.add({

@@ -3725,22 +3725,42 @@ DateTime selectedDateForCashier=DateTime.now();
 
         /// ✅ Extract product details
         List<Map<String, dynamic>> productsList = [];
-        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-          if (fiveGallon > 0) {
+        // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+        //   int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        //   if (fiveGallon > 0) {
+        //     productsList.add({
+        //       'productName': 'Water',
+        //       'category': 'Water',
+        //       'price': data['CUSTOMER_PRICE'] ?? 6.5,
+        //       'qty': fiveGallon.toDouble(),
+        //       'agreementType': '',
+        //       'plan': '',
+        //       'productId': '',
+        //       'returnProductId': '',
+        //       'imageUrl': '',
+        //     });
+        //   }
+        // }
+        if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+          final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+
+          final qty = (fg["TOTAL_COUNT"] ?? 0).toDouble();
+          final price =data["AGREEMENT_TYPE"]== "LOST"? (fg["DEPOSIT_PRICE"] ?? 0).toDouble(): (fg["FACILITY_PRICE"] ?? 0).toDouble();
+
+          if (qty > 0) {
             productsList.add({
-              'productName': 'Water',
-              'category': 'Water',
-              'price': data['CUSTOMER_PRICE'] ?? 6.5,
-              'qty': fiveGallon.toDouble(),
-              'agreementType': '',
-              'plan': '',
-              'productId': '',
-              'returnProductId': '',
-              'imageUrl': '',
+              'productName': data["AGREEMENT_TYPE"]== "LOST"?"Five Gallon Bottle(Lost)":"Water",
+              'category':data["AGREEMENT_TYPE"]==  "LOST"?"Five Gallon Bottle(Lost)":"Water",
+              'price': price,
+              'qty': qty,
+              'agreementType': "",
+              'plan': "",
+              'returnProductId': "",
+              'imageUrl': "",
             });
           }
         }
+
         if (data["PRODUCTS"] != null) {
           var productsData = data["PRODUCTS"];
 
@@ -3750,7 +3770,7 @@ DateTime selectedDateForCashier=DateTime.now();
                 productsList.add({
                   'productName': value["NAME"] ?? "",
                   'category': value["CATEGORY"] ?? "",
-                  'price': (value["PRICE"] ?? 0).toDouble(),
+                  'price':value["PLAN"]=="Facility"?0.0: (value["PRICE"] ?? 0).toDouble(),
                   'qty': (value["QUANTITY"] ?? 0).toDouble(),
                   'agreementType': value["AGREEMENT_TYPE"] ?? "",
                   'plan': value["PLAN"] ?? "",
@@ -3766,7 +3786,7 @@ DateTime selectedDateForCashier=DateTime.now();
                 productsList.add({
                   'productName': product["NAME"] ?? "",
                   'category': product["CATEGORY"] ?? "",
-                  'price': (product["PRICE"] ?? 0).toDouble(),
+                  'price':product["PLAN"]=="Facility"?0.0: (product["PRICE"] ?? 0).toDouble(),
                   'qty': (product["QUANTITY"] ?? 0).toDouble(),
                   'agreementType': product["AGREEMENT_TYPE"] ?? "",
                   'plan': product["PLAN"] ?? "",
