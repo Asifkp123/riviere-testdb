@@ -3553,25 +3553,36 @@ print("here reached");
     // ⚠️ CRITICAL: Only count items that are SPECIFICALLY marked as deposits
     // Do NOT include extraFiveGallonTotalPrice if it includes regular sales
 
-    // Option A: If extraFiveGallonTotalPrice is ONLY for deposit bottles (not sales)
+    // Extra agreements - deposits added
     double extraAgreementDepositAmount = extraFiveGallonTotalPrice;
-
-    // Option B: If you need to calculate it manually from deposit-only items
-    // double extraAgreementDepositAmount = getSelectedExtraAgreementItems()
-    //     .where((item) => item.plans == "Deposit" && item.itemType == "Five Gallon")
-    //     .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
-
     double extraAgreementItemsDeposit = getSelectedExtraAgreementItems()
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
 
-    double totalDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit;
+    // Return agreements - deposits returned (negative value)
+    double returnAgreementDepositAmount = -returnFiveGallonTotalPrice;
+    double returnAgreementItemsDeposit = getSelectedReturnAgreementItems()
+        .where((item) => item.plans == "Deposit")
+        .fold(0.0, (sum, item) => sum - (item.price * item.salesCount));
 
+    double totalDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit + 
+                                returnAgreementDepositAmount + returnAgreementItemsDeposit;
+
+    print('============= VAT CALCULATION DEBUG =============');
+    print('baseTotal: $baseTotal');
+    print('extraAgreementDepositAmount: $extraAgreementDepositAmount');
+    print('extraAgreementItemsDeposit: $extraAgreementItemsDeposit');
+    print('returnAgreementDepositAmount: $returnAgreementDepositAmount');
+    print('returnAgreementItemsDeposit: $returnAgreementItemsDeposit');
+    print('totalDepositAmount: $totalDepositAmount');
+    print('extraAgreementGrandTotal: $extraAgreementGrandTotal');
+    print('returnAgreementGrandTotal: $returnAgreementGrandTotal');
 
     // 💸 Step 4: Taxable amount = Total - ONLY deposits (not regular sales)
-    double taxableAmount =( baseTotal - totalDepositAmount)  ;
-    print('$taxableAmount TaxableAMount');
-    if (taxableAmount < 0) taxableAmount = 0;
+    // For deposit returns (negative deposits), this ensures we calculate VAT on actual items only
+    double taxableAmount = baseTotal - totalDepositAmount;
+    print('taxableAmount (baseTotal - totalDepositAmount): $taxableAmount');
+    print('============= END DEBUG =============');
 
     // ⚖️ Step 5: VAT logic
     double vatAmount = 0.0;
@@ -3579,8 +3590,8 @@ print("here reached");
 
     if ((customerData.customerTaxCategory == "EXCLUDING" ||
         (customerData.customerTaxCategory?.isEmpty ?? true)) &&
-        taxableAmount > 0) {
-      // Apply 5% VAT only on non-deposit items
+        taxableAmount != 0) {
+      // Apply 5% VAT only on non-deposit items (for both sales and returns)
       vatAmount = taxableAmount * 0.05;
       finalTotal = taxableAmount + vatAmount + totalDepositAmount;
     }
