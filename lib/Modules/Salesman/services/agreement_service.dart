@@ -5,6 +5,7 @@ import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../controllers/authProviderForSalesMan.dart';
 import '../controllers/salesManProvider.dart';
+import '../models/ticketPendingModel.dart';
 import '../views/homeScreen/AgreementOtpVerification_Salesman.dart';
 
 class AgreementService {
@@ -220,12 +221,14 @@ class AgreementServiceForLostAdjustment {
   final AuthProviderForSalesMan authPro;
   final SalesExecutiveProvider salesExPro;
   final String? docId;
+  final TicketModelSm task;
 
   AgreementServiceForLostAdjustment(
       this.salesmanPro,
       this.authPro,
       this.salesExPro,
       this.docId,
+      this.task,
       );
 
   Future<void> handleAgreementForLostAdjustment(
@@ -267,7 +270,7 @@ class AgreementServiceForLostAdjustment {
           fromWhere: fromWhere,
           phoneOrderId: phoneOrderId,
           fromShiftLocation: fromShiftLocation,
-          docId: docId,
+          docId: docId,task: task,
         ),
         context,
       );

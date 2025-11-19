@@ -10,6 +10,7 @@ import '../../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../Login Screen/registrationScreen.dart';
 import '../../../AddToCart/AddToCartGuestApp.dart';
 import '../../../Payment/PaymentPageGuestApp.dart';
 import 'CustomFiveGallonCarousalGuestApp.dart';
@@ -223,83 +224,95 @@ class FiveGallonBottleDetailsPageGuestApp extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     // Go to Cart Container
-                    Expanded(
-                      child: InkWell(
-                        onTap: () {
-                          // Show the dialog with the GIF
-                          showDialog(
-                            context: context,
-                            barrierDismissible: false,
-                            builder: (_) {
-                              return Center(
-                                child:
-                                    Image.asset("assets/gif/cartLoading.gif"),
-                              );
-                            },
-                          );
+                    Consumer<CustomerProvider>(
+                        builder: (context,custPro,_) {
+                        return Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              // Show the dialog with the GIF
+                              // showDialog(
+                              //   context: context,
+                              //   barrierDismissible: false,
+                              //   builder: (_) {
+                              //     return Center(
+                              //       child:
+                              //           Image.asset("assets/gif/cartLoading.gif"),
+                              //     );
+                              //   },
+                              // );
+                              custPro.getAllRegions();
+                              callNext(RegistrationscreenForCA(), context);
 
-                          Future.delayed(Duration(seconds: 3), () {
-                            Navigator.of(context).pop();
-                          });
-                        },
-                        child: Container(
-                          height: height / 18,
-                          width: width / 2.4,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 30), // Padding inside the container
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(50),
-                            border: Border.all(color: whiteFFFF, width: 2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.1),
-                                spreadRadius: 1,
-                                blurRadius: 4,
-                                offset: Offset(0, 2),
+                              Future.delayed(Duration(seconds: 3), () {
+                                Navigator.of(context).pop();
+                              });
+                            },
+                            child: Container(
+                              height: height / 18,
+                              width: width / 2.4,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 30), // Padding inside the container
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(50),
+                                border: Border.all(color: whiteFFFF, width: 2),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.1),
+                                    spreadRadius: 1,
+                                    blurRadius: 4,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Text_Widget(
-                              // Assuming Text_Widget exists and works properly
-                              text: 'Add to Cart',
-                              color: blue3F9D, // Blue text color
-                              fontSize: 14,
-                              fontweight: wt600,
+                              child: Center(
+                                child: Text_Widget(
+                                  // Assuming Text_Widget exists and works properly
+                                  text: 'Add to Cart',
+                                  color: blue3F9D, // Blue text color
+                                  fontSize: 14,
+                                  fontweight: wt600,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
+                        );
+                      }
                     ),
                     //
                     // Buy Now Container
                     sizedBoxWT16,
-                    Expanded(
-                      child: InkWell(
-                        onTap: () {
-                          callNext(PaymentpageGuestApp(), context);
-                        },
-                        child: Container(
-                          height: height / 18,
-                          width: width / 2,
-                          decoration: BoxDecoration(
-                            color: blue2C3F, // Blue background
-                            borderRadius:
-                                BorderRadius.circular(50), // Rounded corners
-                          ),
-                          child: Center(
-                            child: Text(
-                              'Buy Now',
-                              style: TextStyle(
-                                color: Colors.white, // White text color
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
+                    Consumer<CustomerProvider>(
+                        builder: (context,custPro,_) {
+                        return Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              // callNext(PaymentpageGuestApp(), context);
+                              custPro.getAllRegions();
+                              callNext(RegistrationscreenForCA(), context);
+                            },
+                            child: Container(
+                              height: height / 18,
+                              width: width / 2,
+                              decoration: BoxDecoration(
+                                color: blue2C3F, // Blue background
+                                borderRadius:
+                                    BorderRadius.circular(50), // Rounded corners
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'Buy Now',
+                                  style: TextStyle(
+                                    color: Colors.white, // White text color
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
+                        );
+                      }
                     ),
                   ],
                 ),
