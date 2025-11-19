@@ -2398,7 +2398,8 @@ class SalesDetailsScreen extends StatelessWidget {
                             // double taxableAmount = saleManPro.salesDetailsGrandTotal - saleManPro.depositTotal - vatAmount -_getCouponTotal(saleManPro) ;
                             double totalDepositAmount = saleManPro.depositTotal;
                             double finalTotal = saleManPro.salesDetailsGrandTotal;
-
+                            print(customerData.customerTaxCategory);
+                            print("customerData.customerTaxCategory");
                             return Column(
                               children: [
 
