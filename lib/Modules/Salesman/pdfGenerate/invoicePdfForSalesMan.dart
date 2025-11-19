@@ -5596,6 +5596,7 @@ class CombinedPdfExport {
     required String billId,
     required SalesManProvider salesmanPro,
     required String userPhone,
+    String? callType,
   })
   async {
 
@@ -5612,7 +5613,7 @@ class CombinedPdfExport {
     bool hasLostItems = salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0) ||
         salesmanPro.lostFacilityFiveGallon != 0 ||
         salesmanPro.lostDepositFiveGallon != 0;
-
+    bool isLostAdjustment = (callType ?? "") == "LostAdjustment";
     if (isLostSelected && hasLostItems) {
       mergedPdf.addPage(
         pw.Page(
@@ -5693,7 +5694,7 @@ class CombinedPdfExport {
                       ],
                     ),
                     pw.SizedBox(height: 10),
-                    lostShareAgreementTable(salesmanPro, customerData, "Lost", font, fontBold, fontMedium),
+                    lostShareAgreementTable(salesmanPro, customerData, "Lost", font, fontBold, fontMedium,callType,),
                     pw.SizedBox(height: 10),
                     pw.RichText(
                       text: pw.TextSpan(
@@ -5813,7 +5814,7 @@ class CombinedPdfExport {
                     ],
                   ),
                   pw.SizedBox(height: 10),
-                  lostShareAgreementTable(salesmanPro, customerData, "Cancel", font, fontBold, fontMedium),
+                  lostShareAgreementTable(salesmanPro, customerData, "Cancel", font, fontBold, fontMedium,null,),
                   pw.SizedBox(height: 10),
                   pw.RichText(
                     text: pw.TextSpan(
@@ -6058,7 +6059,7 @@ class CombinedPdfExport {
 
                     // Items Table
                     lostShareAgreementTable(salesmanPro, customerData, "Lost",
-                        font, fontBold, fontMedium),
+                        font, fontBold, fontMedium,callType,),
 
                     pw.SizedBox(height: 10),
 
@@ -6214,9 +6215,6 @@ class CombinedPdfExport {
       filename: 'Agreements_$random.pdf',
     ));
   }
-
-
-
   static pw.Widget lostShareAgreementTable(
     SalesManProvider salesmanPro,
     CustomerDetailsModel customerData,
@@ -6224,8 +6222,10 @@ class CombinedPdfExport {
     pw.Font font,
     pw.Font fontBold,
     pw.Font fontMedium,
+        String? callType,
   ) {
     List<List<String>> tableData = [];
+    bool isLostAdjustment = (callType ?? "") == "LostAdjustment";
 
     if (agreementType == "Lost") {
       // Add sales items
@@ -6239,29 +6239,64 @@ class CombinedPdfExport {
         ]);
       }
       // Add facility items
+      // if (salesmanPro.lostFacilityFiveGallon != 0) {
+      //   tableData.add([
+      //     'Five Gallon',
+      //     'Facility',
+      //     customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
+      //     salesmanPro.lostFacilityFiveGallon.toString(),
+      //     (customerData.fiveGallonBottle.depositPrice *
+      //             salesmanPro.lostFacilityFiveGallon)
+      //         .toStringAsFixed(2)
+      //   ]);
+      // }
+      // for (var item in salesmanPro.lostAccessoriesList) {
+      //   if (item.salesCount > 0) {
+      //     tableData.add([
+      //       item.productName,
+      //       item.plans,
+      //       item.price.toStringAsFixed(2),
+      //       item.salesCount.toString(),
+      //       (item.salesCount * item.price).toStringAsFixed(2),
+      //     ]);
+      //   }
+      // }
       if (salesmanPro.lostFacilityFiveGallon != 0) {
+
+        String price = isLostAdjustment
+            ? '0'
+            : customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2);
+
+        String amount = isLostAdjustment
+            ? '0.0'
+            : (customerData.fiveGallonBottle.depositPrice * salesmanPro.lostFacilityFiveGallon).toStringAsFixed(2);
+
         tableData.add([
           'Five Gallon',
           'Facility',
-          customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
+          price,
           salesmanPro.lostFacilityFiveGallon.toString(),
-          (customerData.fiveGallonBottle.depositPrice *
-                  salesmanPro.lostFacilityFiveGallon)
-              .toStringAsFixed(2)
+          amount,
         ]);
       }
+
       for (var item in salesmanPro.lostAccessoriesList) {
         if (item.salesCount > 0) {
+          String price = isLostAdjustment ? '0' : item.price.toStringAsFixed(2);
+          String amount = isLostAdjustment ? '0.0' : (item.salesCount * item.price).toStringAsFixed(2);
+
           tableData.add([
             item.productName,
             item.plans,
-            item.price.toStringAsFixed(2),
+            price,
             item.salesCount.toString(),
-            (item.salesCount * item.price).toStringAsFixed(2),
+            amount,
           ]);
         }
       }
-    } else {
+    }
+
+    else {
       if (salesmanPro.cancelledFacilityFiveGallon != 0) {
         tableData.add([
           'Five Gallon',

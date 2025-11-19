@@ -1142,6 +1142,7 @@ class LostAdjustment extends StatelessWidget {
                                           });
                                     }
                                 ),
+
                                 sizedBoxHT5,
                                 const Divider(
                                   color: grey9B9B,
@@ -1161,8 +1162,11 @@ class LostAdjustment extends StatelessWidget {
                                         builder: (context32,salesmanPro,child) {
                                           return Text_Widget(
                                             text: task.callType == "LostAdjustment"
-                                                ? '0 AED'
+                                                ? (salesmanPro.cancelledDepositFiveGallon > 0
+                                                ? '-${salesmanPro.cancelledDepositFiveGallon * customerData.fiveGallonBottle!.depositPrice} AED'
+                                                : '0 AED')
                                                 : '${salesmanPro.cancelAgreementGrandTotal} AED',
+
                                             fontSize: font14,
                                             fontweight: wt600,
                                           );

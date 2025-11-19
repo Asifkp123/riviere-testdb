@@ -31,8 +31,9 @@ class CancelAndLostInvoiceScreen extends StatelessWidget {
   double totalAmount;
   String fromWhere;
   String userDesignation;
-   CancelAndLostInvoiceScreen({super.key,required this.customerData,required this.billId,required this.userPhone,
-    required this.totalAmount,required this.fromWhere,required this.userDesignation,});
+  final String? callType;
+  CancelAndLostInvoiceScreen({super.key,required this.customerData,required this.billId,required this.userPhone,
+    required this.totalAmount,required this.fromWhere,required this.userDesignation,required this.callType});
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +52,7 @@ class CancelAndLostInvoiceScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Consumer<SalesManProvider>(
               builder: (context56,salesmanPro,child) {
+                print("callType in invoice screen : $callType");
 print("cancelAgreementLostGrandTotal : ${salesmanPro.cancelAgreementLostGrandTotal}");
 print("cancelAgreementGrandTotal : ${salesmanPro.cancelAgreementGrandTotal}");
                 return Column(
@@ -58,10 +60,12 @@ print("cancelAgreementGrandTotal : ${salesmanPro.cancelAgreementGrandTotal}");
                     Column(
                       children: [
                         salesmanPro.agreementSelectionIndex == 0
-                            ? CancelAgreement(customerData: customerData, totalAmount: salesmanPro.cancelAgreementLostGrandTotal,
-                              userPhone: userPhone, agreementType: 'Lost', agreementList: salesmanPro.lostAccessoriesList,)
+                            ? CancelAgreement(customerData: customerData, totalAmount: callType == "LostAdjustment"
+                            ? 0
+                            : salesmanPro.cancelAgreementLostGrandTotal,
+                              userPhone: userPhone, agreementType: 'Lost', agreementList: salesmanPro.lostAccessoriesList, callType: callType,)
                             : CancelAgreement(customerData: customerData, totalAmount: salesmanPro.cancelAgreementTotalAmount,
-                          userPhone: userPhone, agreementType: 'Cancel', agreementList: salesmanPro.cancelledAccessoriesList,),
+                          userPhone: userPhone, agreementType: 'Cancel', agreementList: salesmanPro.cancelledAccessoriesList,  callType: callType, ),
                       ],
                     ),
 
@@ -138,6 +142,7 @@ print("cancelAgreementGrandTotal : ${salesmanPro.cancelAgreementGrandTotal}");
                               billId: billId,
                               salesmanPro: salesmanPro,
                               userPhone: userPhone,
+                              callType: callType,
                             );
 
                           }),
@@ -195,13 +200,14 @@ class CancelAgreement extends StatelessWidget {
   String userPhone;
   String agreementType;
   List<ProductsModel>agreementList;
+  final String? callType;
   CancelAgreement({super.key,required this.customerData,required this.totalAmount,
-    required this.userPhone,required this.agreementType,required this.agreementList,});
+    required this.userPhone,required this.agreementType,required this.agreementList,this.callType,});
 
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-
+print("callType in CancelAgreement widget : $callType");
     return AspectRatio(
       aspectRatio: 1 / 1.41,
       child: Container(
@@ -433,9 +439,53 @@ class CancelAgreement extends StatelessWidget {
               width: double.infinity,
               child:Consumer<SalesManProvider>(
                   builder: (context11, salesManPro, child) {
+                    bool isLostAdjustment = callType == "LostAdjustment";
+                    print("callType..........Agrement : $isLostAdjustment");
 print("dnkjvnidfvind : ${salesManPro.cancelledDepositFiveGallon}");
                     List<SalesTableItem> tableItems = [];
-                    if(agreementType=="Cancel"){
+                    // if(agreementType=="Cancel"){
+                    //   if (salesManPro.cancelledDepositFiveGallon != 0) {
+                    //     tableItems.add(
+                    //       SalesTableItem(
+                    //         itemName: 'Five Gallon',
+                    //         saleType: 'Deposit',
+                    //         price: customerData.fiveGallonBottle.depositPrice,
+                    //         quantity: salesManPro.cancelledDepositFiveGallon,
+                    //         amount:customerData.fiveGallonBottle.depositPrice* salesManPro.cancelledDepositFiveGallon,
+                    //       ),
+                    //     );
+                    //   }
+                    //   if (salesManPro.cancelledFacilityFiveGallon!= 0) {
+                    //     tableItems.add(
+                    //       SalesTableItem(
+                    //         itemName: 'Five Gallon',
+                    //         saleType: 'Facility',
+                    //         price: 0,
+                    //         quantity: salesManPro.cancelledFacilityFiveGallon,
+                    //         amount: 0,
+                    //       ),
+                    //     );
+                    //   }
+                    //   for (var item in salesManPro.cancelledAccessoriesList) {
+                    //     if(item.quantity>0||item.salesCount>0){
+                    //       tableItems.add(
+                    //         SalesTableItem(
+                    //           itemName: item.productName,
+                    //           saleType: item.plans,
+                    //           price: item.plans == "Sale" ? item.price : 0,
+                    //           quantity: item.quantity > 0 ? item.quantity : item.salesCount,
+                    //           amount: item.plans == "Sale"
+                    //               ? ((item.price * item.quantity > 0 ? item.quantity : item.salesCount).toDouble())
+                    //               : 0.0,
+                    //
+                    //         ),
+                    //       );
+                    //     }
+                    //   }
+                    // }
+
+                    if(agreementType == "Cancel") {
+                      // Five Gallon Deposit
                       if (salesManPro.cancelledDepositFiveGallon != 0) {
                         tableItems.add(
                           SalesTableItem(
@@ -443,11 +493,13 @@ print("dnkjvnidfvind : ${salesManPro.cancelledDepositFiveGallon}");
                             saleType: 'Deposit',
                             price: customerData.fiveGallonBottle.depositPrice,
                             quantity: salesManPro.cancelledDepositFiveGallon,
-                            amount:customerData.fiveGallonBottle.depositPrice* salesManPro.cancelledDepositFiveGallon,
+                            amount: customerData.fiveGallonBottle.depositPrice * salesManPro.cancelledDepositFiveGallon,
                           ),
                         );
                       }
-                      if (salesManPro.cancelledFacilityFiveGallon!= 0) {
+
+                      // Five Gallon Facility
+                      if (salesManPro.cancelledFacilityFiveGallon != 0) {
                         tableItems.add(
                           SalesTableItem(
                             itemName: 'Five Gallon',
@@ -458,23 +510,42 @@ print("dnkjvnidfvind : ${salesManPro.cancelledDepositFiveGallon}");
                           ),
                         );
                       }
-                      for (var item in salesManPro.cancelledAccessoriesList) {
-                        if(item.quantity>0||item.salesCount>0){
+                      print("setting call type .................."+callType.toString());
+                      if (callType == "LostAdjustment") {
+                        print(callType);
+                        print("enterlostadjustment..................");
+                        for (var item in salesManPro.cancelledAccessoriesFromAgreement) {
                           tableItems.add(
                             SalesTableItem(
                               itemName: item.productName,
                               saleType: item.plans,
                               price: item.plans == "Sale" ? item.price : 0,
-                              quantity: item.quantity > 0 ? item.quantity : item.salesCount,
-                              amount: item.plans == "Sale"
-                                  ? ((item.price * item.quantity > 0 ? item.quantity : item.salesCount).toDouble())
-                                  : 0.0,
-
+                              quantity: item.salesCount,
+                              amount: item.plans == "Sale" ? (item.price * item.salesCount).toDouble() : 0.0,
                             ),
                           );
                         }
                       }
+                      else {
+                        for (var item in salesManPro.cancelledAccessoriesList) {
+                          print("entercancel...............................");
+                          if(item.quantity > 0 || item.salesCount > 0) {
+                            tableItems.add(
+                              SalesTableItem(
+                                itemName: item.productName,
+                                saleType: item.plans,
+                                price: item.plans == "Sale" ? item.price : 0,
+                                quantity: item.quantity > 0 ? item.quantity : item.salesCount,
+                                amount: item.plans == "Sale"
+                                    ? ((item.price * (item.quantity > 0 ? item.quantity : item.salesCount)).toDouble())
+                                    : 0.0,
+                              ),
+                            );
+                          }
+                        }
+                      }
                     }
+
                     else{
                       if (salesManPro.lostDepositFiveGallon != 0) {
                         tableItems.add(
@@ -493,9 +564,10 @@ print("dnkjvnidfvind : ${salesManPro.cancelledDepositFiveGallon}");
                             itemName: 'Five Gallon',
                             saleType: 'Facility',
                             // price: 0,
-                            price: customerData.fiveGallonBottle.depositPrice,
+                            price: isLostAdjustment ? 0 : customerData.fiveGallonBottle.depositPrice,
                             quantity: salesManPro.lostFacilityFiveGallon,
-                            amount: customerData.fiveGallonBottle.depositPrice*salesManPro.lostFacilityFiveGallon,
+                            // amount: customerData.fiveGallonBottle.depositPrice*salesManPro.lostFacilityFiveGallon,
+                            amount: isLostAdjustment ? 0.0 : (customerData.fiveGallonBottle.depositPrice * salesManPro.lostFacilityFiveGallon),
                           ),
                         );
                       }
@@ -506,10 +578,12 @@ print("dnkjvnidfvind : ${salesManPro.cancelledDepositFiveGallon}");
                             SalesTableItem(
                               itemName: item.productName,
                               saleType: item.plans,
-                              price: item.plans == "Sale" ? 0:item.price,
+                              // price: item.plans == "Sale" ? 0:item.price,
+                                price: isLostAdjustment ? 0 : (item.plans == "Sale" ? 0 : item.price),
                               quantity:  item.salesCount,
-                              amount: item.plans == "Sale"?0.0:
-                              ((item.price * item.salesCount).toDouble())
+                              amount: isLostAdjustment ? 0.0 : (item.plans == "Sale" ? 0.0 : ((item.price * item.salesCount).toDouble())),
+                              // amount: item.plans == "Sale"?0.0:
+                              // ((item.price * item.salesCount).toDouble())
 
 
                             ),

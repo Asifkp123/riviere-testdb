@@ -6763,6 +6763,7 @@ print("here reached");
       String fromWhere,
       String phoneOrderId,
       String fromShiftLocation,String callType,) {
+    print("calltypepased"+callType);
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     notifyAgreementPdf(true);
     print("entered to verifyAgreementFixedOtp");
@@ -6821,6 +6822,7 @@ print("here reached");
               totalAmount: salesDetailsGrandTotal,
               fromWhere: fromWhere,
               userDesignation: '',
+              callType: callType,
             ),
             context);
       }
@@ -6897,6 +6899,7 @@ print("here reached");
                 totalAmount: salesDetailsGrandTotal,
                 fromWhere: fromWhere,
                 userDesignation: '',
+                callType: callType,
               ),
               context);
         }
@@ -6913,6 +6916,7 @@ print("here reached");
       String phoneOrderId,
       String userPhone,
       String fromShiftLocation,String callType,) {
+    print("calltypepased"+callType);
     notifyAgreementPdf(true);
     print("entered to verifyAgreementFixedOtp");
     String key = DateTime.now().microsecondsSinceEpoch.toString();
@@ -6970,6 +6974,7 @@ print("here reached");
               totalAmount: salesDetailsGrandTotal,
               fromWhere: fromWhere,
               userDesignation: '',
+              callType: callType,
             ),
             context);
       }
@@ -12077,6 +12082,7 @@ print("here reached");
   }
 
   /// fetch the dats .......
+  List<ProductsModel> cancelledAccessoriesFromAgreement = [];
   Future<void> fetchCancelLostData(String agreementId, CustomerDetailsModel customerData) async {
     try {
       DocumentSnapshot doc = await db
@@ -12134,7 +12140,34 @@ print("here reached");
             });
             accessory.salesCount = savedCount;
           }
+
+          cancelledAccessoriesFromAgreement.clear();
+          cancelProducts.forEach((key, value) {
+            if (value is Map && value['QUANTITY'] != null && value['QUANTITY'] > 0) {
+              cancelledAccessoriesFromAgreement.add(
+                ProductsModel(
+                  productId: value['PRODUCT_ID']?.toString() ?? '',
+                  productName: value['PRODUCT_NAME']?.toString() ?? 'Unknown',
+                  plans: value['PLAN_TYPE']?.toString() ?? 'Facility',
+                  price: (value['PRICE'] ?? 0).toDouble(),
+                  quantity: value['QUANTITY'] as int,
+                  salesCount: value['QUANTITY'] as int,
+                  productCategory: "Accessories",
+                ),
+              );
+            }
+          });
+
+          print("CANCELLED ACCESSORIES FROM AGREEMENT:");
+          if (cancelledAccessoriesFromAgreement.isEmpty) {
+            print("   → Empty (Customer lost everything or no return)");
+          } else {
+            cancelledAccessoriesFromAgreement.forEach((item) {
+              print("   → ${item.productName} × ${item.salesCount}");
+            });
+          }
         }
+
       }
 
 
