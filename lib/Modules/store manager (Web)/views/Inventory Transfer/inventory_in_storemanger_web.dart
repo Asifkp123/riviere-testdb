@@ -291,11 +291,9 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                 final filteredProducts = value2.inventoryProducts
                     .where((product) =>
                         !fiveGallonProductIds.contains(product.productId) &&
-                            product.productCategoryName !=
-                                "Five Gallon Filled Damage Bottle" ||
-                        product.productCategoryName !=
-                            "Empty Gallon Damage Bottle")
-                    .toList();
+                            product.productCategoryName != "Five Gallon Filled Damage Bottle" &&
+                        product.productCategoryName != "Empty Gallon Damage Bottle"
+                        &&(product.productName != "Filled Five Gallon Bottle" && product.productName != "Empty Five Gallon Bottle")).toList();
 
                 return ListView.builder(
                   itemCount: filteredProducts.length,
