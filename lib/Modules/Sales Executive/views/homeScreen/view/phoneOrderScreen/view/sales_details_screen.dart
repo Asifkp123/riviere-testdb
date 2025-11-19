@@ -2388,24 +2388,38 @@ class SalesDetailsScreen extends StatelessWidget {
                           thickness: 1,
                         ),
                         sizedBoxHT5,
-                        Consumer<SalesManProvider>(
-                          builder: (context23, saleManPro, child) {
-                            double vatAmount = saleManPro.vatValue;
-
-                            int couponCount = int.tryParse(salesmanPro.paymentControllers['Coupon']?.text ?? '') ?? 0;
-
-                            double taxableAmount = (customerData.customerPrice*(saleManPro.dsrSaleCount))-(couponCount*customerData.customerPrice) ;
-                            // double taxableAmount = saleManPro.salesDetailsGrandTotal - saleManPro.depositTotal - vatAmount -_getCouponTotal(saleManPro) ;
-                            double totalDepositAmount = saleManPro.depositTotal;
-                            double finalTotal = saleManPro.salesDetailsGrandTotal;
-
+                          Consumer<SalesManProvider>(
+                            builder: (context23, saleManPro, child) {
+                            // Get values directly from provider
+                            double subtotal = saleManPro.taxableTotal; // Subtotal (taxable items only, no VAT, no deposit)
+                            double vatAmount = saleManPro.vatValue; // VAT amount (5% on taxable items)
+                            double totalDepositAmount = saleManPro.depositTotal; // Deposit amount
+                            double finalTotal = saleManPro.salesDetailsGrandTotal; // Grand total
+                            
+                            // For display: show absolute values for subtotal and VAT (always positive)
+                            // But keep deposit and total with their actual sign
+                            double displaySubtotal = subtotal.abs();
+                            double displayVAT = vatAmount.abs();
+                            double displayNetAmount = displaySubtotal + displayVAT;
+                            
+                            print(customerData.customerTaxCategory);
+                            print("customerData.customerTaxCategory");
+                            print("Subtotal (taxable items only, no VAT): $subtotal");
+                            print("Display Subtotal (absolute): $displaySubtotal");
+                            print("VAT Amount (5%): $vatAmount");
+                            print("Display VAT (absolute): $displayVAT");
+                            print("Display Net Amount: $displayNetAmount");
+                            print("Deposit Amount: $totalDepositAmount");
+                            print("Final Total: $finalTotal");
+                            
                             return Column(
                               children: [
 
                                 // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
+                                // Show for both positive (sales) and negative (returns) amounts
                                 if ((customerData.customerTaxCategory == "EXCLUDING" ||
                                     (customerData.customerTaxCategory?.isEmpty ?? true)) &&
-                                    vatAmount > 0) ...[
+                                    vatAmount != 0) ...[
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
@@ -2415,9 +2429,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                         fontweight: wt500,
                                       ),
                                       Text_Widget(
-                                        // text: '${finalTotal-vatAmount} AED',
-                                        text: '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
-
+                                        text: '${displaySubtotal.toStringAsFixed(2)} AED',
                                         fontSize: font14,
                                         fontweight: wt500,
                                       ),
@@ -2428,24 +2440,44 @@ class SalesDetailsScreen extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
-                                        text: '',
+                                        text: 'VAT (5%)',
                                         fontSize: font14,
                                         fontweight: wt500,
                                       ),
                                       Text_Widget(
-                                        text: 'VAT (5%) ${vatAmount.toStringAsFixed(2)} AED',
+                                        text: '${displayVAT.toStringAsFixed(2)} AED',
                                         fontSize: font14,
                                         fontweight: wt500,
                                       ),
                                     ],
                                   ),
-                                  if (totalDepositAmount > 0) ...[
+                                  if (totalDepositAmount != 0) ...[
                                     sizedBoxHT5,
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text_Widget(
-                                          text: 'Deposit (No VAT)',
+                                          text: 'Net Amount',
+                                          fontSize: font14,
+                                          fontweight: wt600,
+                                          color: blue3F9D,
+                                        ),
+                                        Text_Widget(
+                                          text: '${displayNetAmount.toStringAsFixed(2)} AED',
+                                          fontSize: font14,
+                                          fontweight: wt600,
+                                          color: blue3F9D,
+                                        ),
+                                      ],
+                                    ),
+                                    sizedBoxHT5,
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: totalDepositAmount < 0 
+                                              ? 'Deposit Return (No VAT)' 
+                                              : 'Deposit (No VAT)',
                                           fontSize: font14,
                                           fontweight: wt500,
                                         ),
