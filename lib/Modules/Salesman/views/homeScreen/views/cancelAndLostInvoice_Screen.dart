@@ -65,12 +65,12 @@ print("cancelAgreementGrandTotal : ${salesmanPro.cancelAgreementGrandTotal}");
                       ],
                     ),
 
-                    // salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0) ||
-                    //     salesmanPro.lostFacilityFiveGallon != 0 ||
-                    //     salesmanPro.lostDepositFiveGallon != 0
-                    //     ?
-                    salesmanPro.lostDepositQuantity > 0 ||
-                        salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0)?
+                    salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0) ||
+                        salesmanPro.lostFacilityFiveGallon != 0 ||
+                        salesmanPro.lostDepositFiveGallon != 0
+                        ?
+                    // salesmanPro.lostDepositQuantity > 0 ||
+                    //     salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0)?
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 15.0),
                       child: Row(
@@ -189,7 +189,6 @@ print("cancelAgreementGrandTotal : ${salesmanPro.cancelAgreementGrandTotal}");
     );
   }
 }
-
 class CancelAgreement extends StatelessWidget {
   final CustomerDetailsModel customerData;
   final double totalAmount;
@@ -460,8 +459,7 @@ print("dnkjvnidfvind : ${salesManPro.cancelledDepositFiveGallon}");
                         );
                       }
                       for (var item in salesManPro.cancelledAccessoriesList) {
-                        // if(item.quantity>0||item.salesCount>0){
-                        if(item.quantity > 0) {
+                        if(item.quantity>0||item.salesCount>0){
                           tableItems.add(
                             SalesTableItem(
                               itemName: item.productName,
@@ -477,103 +475,50 @@ print("dnkjvnidfvind : ${salesManPro.cancelledDepositFiveGallon}");
                         }
                       }
                     }
-                    // else{
-                    //   if (salesManPro.lostDepositFiveGallon != 0) {
-                    //     tableItems.add(
-                    //       SalesTableItem(
-                    //         itemName: 'Five Gallon',
-                    //         saleType: 'Deposit',
-                    //         price:0,
-                    //         quantity: salesManPro.lostDepositFiveGallon,
-                    //         amount:0.0,
-                    //       ),
-                    //     );
-                    //   }
-                    //   if (salesManPro.lostFacilityFiveGallon!= 0) {
-                    //     tableItems.add(
-                    //       SalesTableItem(
-                    //         itemName: 'Five Gallon',
-                    //         saleType: 'Facility',
-                    //         // price: 0,
-                    //         price: customerData.fiveGallonBottle.depositPrice,
-                    //         quantity: salesManPro.lostFacilityFiveGallon,
-                    //         amount: customerData.fiveGallonBottle.depositPrice*salesManPro.lostFacilityFiveGallon,
-                    //       ),
-                    //     );
-                    //   }
-                    //   for (var item in salesManPro.lostAccessoriesList) {
-                    //     // if(item.quantity>0||item.salesCount>0){
-                    //     if(item.salesCount>0){
-                    //       tableItems.add(
-                    //         SalesTableItem(
-                    //           itemName: item.productName,
-                    //           saleType: item.plans,
-                    //           price: item.plans == "Sale" ? 0:item.price,
-                    //           quantity:  item.salesCount,
-                    //           amount: item.plans == "Sale"?0.0:
-                    //           ((item.price * item.salesCount).toDouble())
-                    //
-                    //
-                    //         ),
-                    //       );
-                    //     }
-                    //   }
-                    //
-                    // }
-                    else { // Lost Agreement
-
-                      int depositToShow = salesManPro.lostDepositFiveGallon;
-                      int facilityToShow = salesManPro.lostFacilityFiveGallon;
-
-                      if (depositToShow == 0 && facilityToShow == 0 && salesManPro.lostDepositQuantity > 0) {
-                        depositToShow = salesManPro.originalLostDeposit;
-                        facilityToShow = salesManPro.originalLostFacility;
-                      }
-
-                      if (depositToShow > 0) {
+                    else{
+                      if (salesManPro.lostDepositFiveGallon != 0) {
                         tableItems.add(
                           SalesTableItem(
                             itemName: 'Five Gallon',
                             saleType: 'Deposit',
-                            price: 0,
-                            quantity: depositToShow,
-                            amount: 0.0,
+                            price:0,
+                            quantity: salesManPro.lostDepositFiveGallon,
+                            amount:0.0,
                           ),
                         );
                       }
-
-                      if (facilityToShow > 0) {
+                      if (salesManPro.lostFacilityFiveGallon!= 0) {
                         tableItems.add(
                           SalesTableItem(
                             itemName: 'Five Gallon',
                             saleType: 'Facility',
-                            price: 0,
-                            quantity: facilityToShow,
-                            amount: 0,
+                            // price: 0,
+                            price: customerData.fiveGallonBottle.depositPrice,
+                            quantity: salesManPro.lostFacilityFiveGallon,
+                            amount: customerData.fiveGallonBottle.depositPrice*salesManPro.lostFacilityFiveGallon,
                           ),
                         );
                       }
-
                       for (var item in salesManPro.lostAccessoriesList) {
-                        int qtyToShow = item.salesCount;
-
-                        if (qtyToShow == 0 && salesManPro.originalLostAccessoriesCount.containsKey(item.productId)) {
-                          qtyToShow = salesManPro.originalLostAccessoriesCount[item.productId] ?? 0;
-                        }
-
-                        if(qtyToShow > 0) {
+                        // if(item.quantity>0||item.salesCount>0){
+                        if(item.salesCount>0){
                           tableItems.add(
                             SalesTableItem(
                               itemName: item.productName,
                               saleType: item.plans,
-                              price: 0,  // ← Price 0
-                              quantity: qtyToShow,
-                              amount: 0,  // ← Amount 0
+                              price: item.plans == "Sale" ? 0:item.price,
+                              quantity:  item.salesCount,
+                              amount: item.plans == "Sale"?0.0:
+                              ((item.price * item.salesCount).toDouble())
+
+
                             ),
                           );
                         }
                       }
+
                     }
+
                     if (tableItems.isEmpty) {
                       return const SizedBox.shrink();
                     }
@@ -944,6 +889,8 @@ print("dnkjvnidfvind : ${salesManPro.cancelledDepositFiveGallon}");
     );
   }
 }
+
+
 class CustomIconButton extends StatelessWidget {
   final double? size;
   final int index;
@@ -999,3 +946,6 @@ class CustomIconButton extends StatelessWidget {
   }
 
 }
+
+
+

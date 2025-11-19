@@ -270,6 +270,7 @@ class CustomerCareTaskClass {
   double? latitude;
   double? longitude;
   String? approvedStatus;
+  String? cancelRemark;
 
 
   CustomerCareTaskClass({
@@ -384,6 +385,7 @@ class CustomerCareTaskClass {
     this.latitude,
     this.longitude,
     this.approvedStatus,
+    this.cancelRemark,
 
   });
   String get formattedDate {
@@ -483,6 +485,7 @@ class CustomerCareTaskClass {
 
 
     return CustomerCareTaskClass(
+      cancelRemark: json['REQUEST_REMARK'] ?? '-',
       addedAdminType: json['ADDED_ADMIN_TYPE'] ?? '-',
       addedByName: json['ADDED_BY_NAME'] ?? '-',
       addedDate: json['ADDED_DATE']?.toString() ?? '-',
@@ -636,6 +639,7 @@ class CustomerCareTaskClass {
 
   Map<String, dynamic> toJson() {
     return {
+      "REQUEST_REMARK":cancelRemark,
       'ADDED_ADMIN_TYPE': addedAdminType,
       'ADDED_BY_NAME': addedByName,
       'ADDED_DATE': addedDate,

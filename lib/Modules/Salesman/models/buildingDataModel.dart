@@ -18,11 +18,8 @@ class BuildingsData {
     List<EnquiryModel> enquiries = rawEnquiries.map((data) {
       try {
         EnquiryModel enquiry = EnquiryModel.fromMap(data);
-        // Skip if customerId, buildingName, OR buildingId is empty
-        if (enquiry.customerId.isEmpty || 
-            enquiry.buildingName.trim().isEmpty || 
-            enquiry.buildingId.trim().isEmpty) {
-          print('⚠️ Skipping enquiry - customerId: "${enquiry.customerId}", buildingName: "${enquiry.buildingName}", buildingId: "${enquiry.buildingId}"');
+        // Only skip if customerId OR buildingName is empty
+        if (enquiry.customerId.isEmpty || enquiry.buildingName.trim().isEmpty) {
           return null;
         }
         return enquiry;

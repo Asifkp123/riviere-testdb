@@ -2646,6 +2646,7 @@ class MainProvider with ChangeNotifier {
 
           // Create and add service agreement
           serviceAgreementsBySalesManager.add(ServiceAgreementModelForSalesmanager(
+            agreementId:map["AGREEMENT_ID"] ?? '',
             billId: map["BILL_ID"] ?? '',
             customerId: map["CUSTOMER_ID"] ?? '',
             customerName: map["CUSTOMER_NAME"] ?? '',
@@ -2755,6 +2756,7 @@ class MainProvider with ChangeNotifier {
 
           // Create and add service agreement
           serviceAgreementsBySalesManager.add(ServiceAgreementModelForSalesmanager(
+            agreementId:map["AGREEMENT_ID"] ?? '',
             billId: map["BILL_ID"] ?? '',
             customerId: map["CUSTOMER_ID"] ?? '',
             customerName: map["CUSTOMER_NAME"] ?? '',

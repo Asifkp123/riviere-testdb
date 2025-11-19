@@ -2,12 +2,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Provider/DbProviderForStoreOperator.dart';
+import '../routeHomeScreen/Widget/LoadedAndUnLoadedList_Approved.dart';
 
 class Stockrejectedlistscreen extends StatelessWidget {
   const Stockrejectedlistscreen({Key? key}) : super(key: key);
@@ -25,22 +27,326 @@ class Stockrejectedlistscreen extends StatelessWidget {
                   child: Center(child:  CircularProgressIndicator())),
             ):
             SingleChildScrollView(
-            child: Column(
-              children: [
-                if (value.loadedOnlyRejectedList.isNotEmpty)
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+              child: Column(
+                children: [
+                  if (value.loadedOnlyRejectedList.isNotEmpty)
+                    ListView.builder(
+                      itemCount: value.loadedOnlyRejectedList.length,
+                      shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final transfer = value.loadedOnlyRejectedList[index];
+                        return Container(
+
+                          margin: EdgeInsets.symmetric(vertical: 12),
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(13),
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey.withOpacity(0.2),
+                                spreadRadius: 1,
+                                blurRadius: 4,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  SizedBox(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        if (transfer.executiveName != null && transfer.executiveName!.isNotEmpty)
+                                          Text_Widget(
+                                            text: "Executive Name: ${transfer.executiveName}",
+                                            fontSize: font16,
+                                            fontweight: wt500,
+                                          )
+                                        else
+                                          Text_Widget(
+                                            text: "Route No: ${transfer.transferToRoute != null && transfer.transferToRoute!.isNotEmpty ? transfer.transferToRoute : 'N/A'}",
+                                            fontSize: font16,
+                                            fontweight: wt500,
+                                          ),
+
+                                        Text_Widget(
+                                          text: value.formatDate(transfer.addedDate ?? 'No Date'),
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      children: [
+                                        Text_Widget(
+                                          text: transfer.transferStatus?? 'No Status',
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                          color: Colors.green,
+                                        ),
+                                        Text_Widget(
+                                          text: value.formatTime(transfer.addedDate ?? 'No Time'),
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                          color: grey5454,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              StockTransferContainer_Widget(
+                                title: 'Loaded',
+                                filledCount: transfer.fiveGallonBottle ?? 0,
+                                emptyCount: transfer.emptyFiveGallonBottle ?? 0,
+                                items: [
+                                  // Map five gallon bottle info
+                                  {
+                                    'label': 'Five Gallon Bottle',
+                                    'count': (transfer.fiveGallonBottle ?? 0).toString(),
+                                  },
+                                  {
+                                    'label': 'Empty Five Gallon Bottle',
+                                    'count': (transfer.emptyFiveGallonBottle ?? 0).toString(),
+                                  },
+                                  // Convert otherProducts list to the correct format
+                                  if (transfer.otherProducts != null)
+                                    ...List.generate(transfer.otherProducts!.length, (index) {
+                                      var product = transfer.otherProducts![index];
+                                      return {
+                                        'label': product['productName'] ?? 'Product ${index + 1}',
+                                        'count': (product['quantity'] ?? 0).toString(),
+                                      };
+                                    }),
+                                ],
+                                icon: CupertinoIcons.arrow_up_circle_fill,
+                                color: greenA140,
+                                backgroundColor: Color.fromRGBO(186, 255, 186, 0.5),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+
+                  if (value.loadedAndUnloadedRejectedList.isNotEmpty)
+                    sizedBoxHT15,
                   ListView.builder(
-                    itemCount: value.loadedOnlyRejectedList.length,
                     shrinkWrap: true,
+                    itemCount: value.loadedAndUnloadedRejectedList.length ~/ 2,
                     physics: NeverScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
-                      final transfer = value.loadedOnlyRejectedList[index];
-                      return Container(
+                      // Find the loaded and unloaded transfers with the same ID
+                      final loadedTransfer = value.loadedAndUnloadedRejectedList.firstWhere(
+                              (t) => t.transferId == value.loadedAndUnloadedRejectedList[index * 2].transferId && t.transferType == "LOADED"
+                      );
+                      final unloadedTransfer = value.loadedAndUnloadedRejectedList.firstWhere(
+                              (t) => t.transferId == value.loadedAndUnloadedRejectedList[index * 2].transferId && t.transferType == "UNLOADED"
+                      );
 
-                        margin: EdgeInsets.symmetric(vertical: 12),
+                      return Container(
                         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                         decoration: BoxDecoration(
                           color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(13),
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.2),
+                              spreadRadius: 1,
+                              blurRadius: 4,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        margin: const EdgeInsets.only(bottom: 8), // Add spacing if needed
+                        child: Column(
+                          children: [
+                            // Header Section (Route & Date)
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                SizedBox(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      if (loadedTransfer.executiveName != null && loadedTransfer.executiveName!.isNotEmpty)
+                                        Text_Widget(
+                                          text: "Executive Name: ${loadedTransfer.executiveName}",
+                                          fontSize: font16,
+                                          fontweight: wt500,
+                                        )
+                                      else
+
+                                        Text_Widget(
+                                          text: "Route No: ${loadedTransfer.transferToRoute != null && loadedTransfer.transferToRoute!.isNotEmpty ? loadedTransfer.transferToRoute : 'N/A'}",
+                                          fontSize: font16,
+                                          fontweight: wt500,
+                                        ),
+                                      Text_Widget(
+                                        text: value.formatDate(loadedTransfer.addedDate?? 'no Date'),
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Text_Widget(
+                                        text: loadedTransfer.transferStatus?? 'No Status',
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                        color: greenB315,
+                                      ),
+                                      Text_Widget(
+                                        text: value.formatTime(loadedTransfer.addedDate?? 'no Time'),
+                                        fontSize: font14,
+                                        fontweight: wt500,
+                                        color: grey5454,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            // For the loadedAndUnloadedList section
+                            StockTransferContainer_WidgetClose(
+                              title: 'Loaded',
+                              filledCount: loadedTransfer.fiveGallonBottle ?? 0,
+                              emptyCount: loadedTransfer.emptyFiveGallonBottle ?? 0,
+                              items: [
+                                // Map five gallon bottle info
+                                {
+                                  'label': 'Five Gallon Bottle',
+                                  'count': (loadedTransfer.fiveGallonBottle ?? 0).toString(),
+                                },
+                                {
+                                  'label': 'Empty Five Gallon Bottle',
+                                  'count': (loadedTransfer.emptyFiveGallonBottle ?? 0).toString(),
+                                },
+                                // Handle otherProducts - this fixes the Iterable error
+                                if (loadedTransfer.otherProducts != null)
+                                  ...(() {
+                                    List<Map<String, String>> result = [];
+                                    // Check if otherProducts is a List
+                                    if (loadedTransfer.otherProducts! is List) {
+                                      for (var item in loadedTransfer.otherProducts as List) {
+                                        result.add({
+                                          'label': item["productName"] ?? 'Unknown Product',
+                                          'count': (item["quantity"] ?? 0).toString(),
+                                        });
+                                      }
+                                    }
+                                    // Check if otherProducts is a Map
+                                    else if (loadedTransfer.otherProducts! is Map) {
+                                      (loadedTransfer.otherProducts as Map).forEach((key, value) {
+                                        if (value is Map && value.containsKey("productName") && value.containsKey("quantity")) {
+                                          result.add({
+                                            'label': value["productName"] ?? 'Unknown Product',
+                                            'count': (value["quantity"] ?? 0).toString(),
+                                          });
+                                        } else {
+                                          result.add({
+                                            'label': key.toString(),
+                                            'count': value.toString(),
+                                          });
+                                        }
+                                      });
+                                    }
+                                    return result;
+                                  })(),
+                              ],
+                              icon: CupertinoIcons.arrow_up_circle_fill,
+                              color: greenA140,
+                              backgroundColor: const Color.fromRGBO(186, 255, 186, 0.5),
+                              items2: [],
+                            ),
+
+                            // For the loadedAndUnloadedList section
+                            StockTransferContainer_WidgetClose(
+                              title: 'Unloaded',
+                              filledCount: unloadedTransfer.fiveGallonBottle ?? 0,
+                              emptyCount: unloadedTransfer.emptyFiveGallonBottle ?? 0,
+                              items: [
+                                // Map five gallon bottle info
+                                {
+                                  'label': 'Five Gallon Bottle',
+                                  'count': (unloadedTransfer.fiveGallonBottle ?? 0).toString(),
+                                },
+                                {
+                                  'label': 'Empty Five Gallon Bottle',
+                                  'count': (unloadedTransfer.emptyFiveGallonBottle ?? 0).toString(),
+                                },
+                                // Handle otherProducts - this fixes the Iterable error
+                                if (unloadedTransfer.otherProducts != null)
+                                  ...(() {
+                                    List<Map<String, String>> result = [];
+                                    // Check if otherProducts is a List
+                                    if (unloadedTransfer.otherProducts! is List) {
+                                      for (var item in unloadedTransfer.otherProducts as List) {
+                                        result.add({
+                                          'label': item["productName"] ?? 'Unknown Product',
+                                          'count': (item["quantity"] ?? 0).toString(),
+                                        });
+                                      }
+                                    }
+                                    // Check if otherProducts is a Map
+                                    else if (unloadedTransfer.otherProducts! is Map) {
+                                      (unloadedTransfer.otherProducts as Map).forEach((key, value) {
+                                        if (value is Map && value.containsKey("productName") && value.containsKey("quantity")) {
+                                          result.add({
+                                            'label': value["productName"] ?? 'Unknown Product',
+                                            'count': (value["quantity"] ?? 0).toString(),
+                                          });
+                                        } else {
+                                          result.add({
+                                            'label': key.toString(),
+                                            'count': value.toString(),
+                                          });
+                                        }
+                                      });
+                                    }
+                                    return result;
+                                  })(),
+                              ],
+                              icon: CupertinoIcons.arrow_down_circle_fill,
+                              color: grey5454,
+                              backgroundColor: Color.fromRGBO(255, 208, 202, 0.5),
+                              items2: [],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+
+                  // unlode section.......
+                  if (value.loadedAndUnloadedApprovedList.isNotEmpty)
+                    sizedBoxHT15,
+                  ListView.builder(
+                    itemCount: value.unloadedOnlyRejectedList.length,
+                    shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
+                    itemBuilder: (context, index) {
+                      final transfer = value.unloadedOnlyRejectedList[index];
+                      return Container(
+                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
                               color: grey.withOpacity(0.2),
@@ -73,7 +379,7 @@ class Stockrejectedlistscreen extends StatelessWidget {
                                         ),
 
                                       Text_Widget(
-                                        text: value.formatDate(transfer.addedDate ?? 'No Date'),
+                                        text: value.formatDate(transfer.addedDate?? 'no Date'),
                                         fontSize: font14,
                                         fontweight: wt500,
                                       ),
@@ -88,10 +394,10 @@ class Stockrejectedlistscreen extends StatelessWidget {
                                         text: transfer.transferStatus?? 'No Status',
                                         fontSize: font14,
                                         fontweight: wt500,
-                                        color: redFF4200,
+                                        color: greenB315,
                                       ),
                                       Text_Widget(
-                                        text: value.formatTime(transfer.addedDate ?? 'No Time'),
+                                        text: value.formatTime(transfer.addedDate?? 'no Time'),
                                         fontSize: font14,
                                         fontweight: wt500,
                                         color: grey5454,
@@ -102,7 +408,7 @@ class Stockrejectedlistscreen extends StatelessWidget {
                               ],
                             ),
                             StockTransferContainer_Widget(
-                              title: 'Loaded',
+                              title: 'Unloaded',
                               filledCount: transfer.fiveGallonBottle ?? 0,
                               emptyCount: transfer.emptyFiveGallonBottle ?? 0,
                               items: [
@@ -125,16 +431,18 @@ class Stockrejectedlistscreen extends StatelessWidget {
                                     };
                                   }),
                               ],
-                              icon: CupertinoIcons.arrow_up_circle_fill,
-                              color: greenA140,
-                              backgroundColor: Color.fromRGBO(186, 255, 186, 0.5),
+                              icon: CupertinoIcons.arrow_down_circle_fill,
+                              color: grey5454,
+                              backgroundColor: Color.fromRGBO(255, 208, 202, 0.5),
                             ),
                           ],
                         ),
                       );
                     },
                   ),
-              ],
+
+                ],
+              ),
             ),
           );
         }

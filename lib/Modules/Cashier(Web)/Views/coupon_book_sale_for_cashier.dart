@@ -14,6 +14,7 @@ import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
+import '../models/CouponReportModel.dart';
 
 class CouponSaleForCashier extends StatelessWidget {
   String fromWhere;
@@ -94,7 +95,69 @@ class CouponSaleForCashier extends StatelessWidget {
                                     ),
                                     child: Column(
                                       children: [
-                                        Expanded(child: _buildMainTableSection(context))
+                                        Container(width: 150,
+                                          height: 35,
+                                          decoration: BoxDecoration(
+                                            color: yellowEB,
+                                            borderRadius: BorderRadius.circular(16),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: grey.withOpacity(0.2),
+                                                spreadRadius: 1,
+                                                blurRadius: 4,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                          child: Center(
+                                            child: Consumer<CashierProvider>(
+                                                builder: (context58,casheirPro,child) {
+                                                  return InkWell(
+                                                    onTap: () async {
+                                                      DateTime? pickedDate = await showDatePicker(
+                                                        context: context,
+                                                        initialDate: DateTime.now(),
+                                                        firstDate: DateTime(2000),
+                                                        lastDate: DateTime.now(),
+                                                        builder: (context, child) {
+                                                          return Theme(
+                                                            data: Theme.of(context).copyWith(
+                                                                colorScheme: ColorScheme.light(primary: blue3F9D)
+                                                            ),
+                                                            child: child!,
+                                                          );
+                                                        },
+                                                      );
+                                                      if (pickedDate != null) {
+
+                                                        DateTime now = pickedDate;
+                                                        DateTime startOfDay = DateTime(now.year, now.month, now.day);
+                                                        DateTime endOfDay = startOfDay.add(Duration(days: 1));
+                                                        casheirPro.fetchCouponReportsByRoute(casheirPro.searchStaffRoute[0],startOfDay,endOfDay,casheirPro.searchStaffId);
+
+                                                      }
+                                                    },
+                                                    child: Container(
+                                                      padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 12),
+                                                      width: 150,
+                                                      child: Center(
+                                                        child: Text(
+                                                          'Select Date',
+                                                          style: GoogleFonts.poppins(
+                                                            fontSize: 14,
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w400,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  );
+                                                }
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(height: 25,),
+                                        Expanded(child: buildCouponReportTable(context))
                                       ],
                                     ),
                                   ),
@@ -111,6 +174,85 @@ class CouponSaleForCashier extends StatelessWidget {
         }
     );
   }
+
+
+
+
+  Widget buildCouponReportTable(BuildContext context) {
+    return Consumer<CashierProvider>(
+      builder: (context, provider, child) {
+        if (provider.couponLeafWiseReportMap.isEmpty) {
+          return Center(
+            child: Text(
+              "No Data Found",
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            ),
+          );
+        }
+
+        // ✅ Convert Map values to List for ListView
+        final List<CouponReportModelNew> couponList =
+        provider.couponLeafWiseReportMap.values.toList();
+
+        return Column(
+          children: [
+            buildCouponTableHeader(),
+            Expanded(
+              child: ListView.builder(
+                itemCount: couponList.length,
+                itemBuilder: (context, index) {
+                  return buildCouponTableRow(couponList[index], index);
+                },
+              ),
+            )
+          ],
+        );
+      },
+    );
+  }
+
+  Widget buildCouponTableRow(CouponReportModelNew row, int index) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      decoration: BoxDecoration(
+        color: index % 2 == 0 ? Colors.grey.shade100 : Colors.white,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 1,
+            child: Text("${index + 1}", textAlign: TextAlign.center),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(row.couponName),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              row.unitPrice.toStringAsFixed(2),
+              textAlign: TextAlign.right,
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              row.couponCount.toString(),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              row.totalPrice.toStringAsFixed(2),
+              textAlign: TextAlign.right,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSummarySection() {
     return Container(
       width: 230,
@@ -291,7 +433,7 @@ class CouponSaleForCashier extends StatelessWidget {
           ):
           Consumer<CashierProvider>(
               builder: (context21,cashierPro,child) {
-                print("count cash......."+cashierPro.totalSalesCouponCount.toString());
+                print("count cash.......PPPP  "+cashierPro.totalSalesCouponCount.toString());
                 print("amount cash......."+cashierPro.totalSalesCouponAmount.toString());
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -377,271 +519,22 @@ class CouponSaleForCashier extends StatelessWidget {
     );
   }
 
-  Widget _buildMainTableSection(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    return Column(
-      children: [
-        _buildTableHeader(),
-        fromWhere == "FINANCE" || fromWhere == "BM"
-            ? Expanded(
-          child: Consumer<FinanaceManagerMainProvider>(
-              builder: (context34, cashierPro, child) {
-                return cashierPro.couponReportList.isNotEmpty
-                    ? ListView.separated(
-                  itemCount: cashierPro.couponReportList.length,
-                  separatorBuilder: (_, __) =>
-                  const Divider(color: greyDADA, height: 1),
-                  itemBuilder: (context, index) => _buildPaymentRow(
-                      cashierPro.couponReportList[index], index),
-                )
-                    : Container(
-                  height: height / 2,
-                  alignment: Alignment.center,
-                  child: Text_Widget(
-                    text: "No Data found",
-                    fontSize: font14,
-                    fontweight: wt500,
-                    color: Colors.black,
-                  ),
-                );
-              }),
-        )
-            : Expanded(
-          child: Consumer<CashierProvider>(
-              builder: (context34, cashierPro, child) {
-                return cashierPro.couponReportList.isNotEmpty
-                    ? ListView.separated(
-                  itemCount: cashierPro.couponReportList.length,
-                  separatorBuilder: (_, __) =>
-                  const Divider(color: greyDADA, height: 1),
-                  itemBuilder: (context, index) => _buildPaymentRow(
-                      cashierPro.couponReportList[index], index),
-                )
-                    : Container(
-                  height: height / 2,
-                  alignment: Alignment.center,
-                  child: Text_Widget(
-                    text: "No Data found",
-                    fontSize: font14,
-                    fontweight: wt500,
-                    color: Colors.black,
-                  ),
-                );
-              }),
-        ),
-      ],
-    );
-  }
 
-  Widget _buildTableHeader() {
-    final headers = [
-      'SL No.',
-      'Customer Name',
-      'Mobile number',
-      'Customer Id',
-      'Product',
-      fromWhere=="CASHIER"?'Coupon Count':'Price',
-      // 'Qty',
-      fromWhere=="CASHIER"?'':'Amount',
-      'Time'
-    ];
-
-    final flexMap = {
-      'SL No.': 0.8,
-      'Customer Name': 2.0,
-      'Mobile number': 1.5,
-      'Customer Id': 1.2,
-      'Product': 1.8, // 👈 slightly more for long product names
-      'Coupon Count': 1.2,
-      'Price': 1.0,
-      // 'Qty': 0.8,
-      'Amount': 1.0,
-      'Time': 1.2,
-    };
-
+  Widget buildCouponTableHeader() {
     return Container(
-      color: blueF3FF,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      color: Colors.blue.shade50,
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       child: Row(
-        children: headers.where((h) => h.isNotEmpty).map((header) {
-          final flex = (flexMap[header]! * 10).round();
-          final isLeftAlign = ['Customer Name', 'Product'].contains(header);
-          final isRightAlign = ['Price', 'Amount'].contains(header);
-
-          return Expanded(
-            flex: flex,
-            child: Align(
-              alignment: isLeftAlign
-                  ? Alignment.centerLeft
-                  : (isRightAlign ? Alignment.centerRight : Alignment.center),
-              child: Text(
-                header,
-                // textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: black1111,
-                  ),
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-
-  Widget _buildPaymentRow(SalesReportModelForSe row, int index) {
-    // ✅ Collect all products
-    List<Map<String, dynamic>> productList = [];
-
-    // Add 5 Gallon Bottle if exists
-    if (row.fiveGallonBottle.totalCount > 0) {
-      productList.add({
-        'productName': 'Water',
-        'price': row.fiveGallonBottle.totalPrice / row.fiveGallonBottle.totalCount,
-        'qty': row.fiveGallonBottle.totalCount,
-      });
-    }
-
-    // Add normal products
-    if (row.products.isNotEmpty) {
-      row.products.forEach((key, value) {
-        if (value is ProductsModel) {
-          productList.add({
-            'productName': value.productName ?? '',
-            'price': value.price ?? 0,
-            'qty': value.quantity ?? 0,
-          });
-        }
-      });
-    }
-
-    // Add fallback
-    if (productList.isEmpty) {
-      productList.add({'productName': 'No products', 'price': 0, 'qty': 0});
-    }
-
-    final isEvenRow = index % 2 == 0;
-
-    return Container(
-      color: isEvenRow ? Colors.grey.shade50 : Colors.white,
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start, // 👈 Top alignment here
-        children: [
-          // SL No
-          _buildMultiLineCell(
-            iText: ['${index + 1}'],
-            flex: 0.8,
-            center: true,
-          ),
-
-          // Customer Name
-          _buildMultiLineCell(
-            iText: [row.customerName],
-            flex: 2,
-            left: true,
-          ),
-
-          // Mobile number
-          _buildMultiLineCell(
-            iText: [row.phone],
-            flex: 1.5,
-            center: true,
-          ),
-
-          // Customer ID
-          _buildMultiLineCell(
-            iText: [row.customerId],
-            flex: 1.2,
-            center: true,
-          ),
-
-          // Product (multi-line)
-          _buildMultiLineCell(
-            iText: productList.map<String>((p) => p['productName']?.toString() ?? '-').toList(),
-            flex: 1.8,
-            left: true,
-          ),
-
-          // Price (multi-line)
-          fromWhere=="CASHIER"?SizedBox.shrink(): _buildMultiLineCell(
-            iText: productList
-                .map<String>((p) => '${(p['price'] ?? 0).toStringAsFixed(2)} AED')
-                .toList(),
-            flex: 1,
-            center: true,
-          ),
-
-          // Qty (multi-line)
-          // _buildMultiLineCell(
-          //   iText: productList.map<String>((p) => (p['qty'] ?? 0).toString()).toList(),
-          //   flex: 0.8,
-          //   center: true,
-          // ),
-
-          // Amount (only once)
-          _buildMultiLineCell(
-            iText: [  fromWhere!="CASHIER"?'${row.coupon.toStringAsFixed(2)} AED ':'${row.couponCount} '],
-            flex: fromWhere!="CASHIER"?1.0:1.2,
-            center: true,
-
-          ),
-
-          // Time (only once)
-          _buildMultiLineCell(
-            iText: [outputTimeFormat.format(row.saleDate)],
-            flex: 1.2,
-            center: true,
-          ),
+        children: const [
+          Expanded(flex: 1, child: Text("SL", textAlign: TextAlign.center)),
+          Expanded(flex: 3, child: Text("Coupon Name")),
+          Expanded(flex: 2, child: Text("Unit Price", textAlign: TextAlign.right)),
+          Expanded(flex: 2, child: Text("Qty", textAlign: TextAlign.center)),
+          Expanded(flex: 2, child: Text("Total", textAlign: TextAlign.right)),
         ],
       ),
     );
   }
-
-  /// 🔹 Top-aligned multi-line text cells
-  Widget _buildMultiLineCell({
-    required List<String> iText,
-    required double flex,
-    bool left = false,
-    bool center = false,
-    bool right = false,
-  }) {
-    return Expanded(
-      flex: (flex * 10).round(),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Column(
-          crossAxisAlignment: left
-              ? CrossAxisAlignment.start
-              : (right ? CrossAxisAlignment.end : CrossAxisAlignment.center),
-          mainAxisAlignment: MainAxisAlignment.start, // 👈 aligns content to top
-          children: iText
-              .map(
-                (t) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 1.2),
-              child: Text(
-                t,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-            ),
-          )
-              .toList(),
-        ),
-      ),
-    );
-  }
-
 
 
 }

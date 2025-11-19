@@ -5,6 +5,7 @@ import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../controllers/authProviderForSalesMan.dart';
 import '../controllers/salesManProvider.dart';
+import '../models/ticketPendingModel.dart';
 import '../views/homeScreen/AgreementOtpVerification_Salesman.dart';
 
 class AgreementService {
@@ -52,7 +53,8 @@ class AgreementService {
         required String phoneOrderId,
         required String fromShiftLocation,
         required Function callNextReplacement,
-      }) async {
+      })
+  async {
 
     if (authPro.fixedOtpList.contains("9048521267")) {
       callNextReplacement(
@@ -155,7 +157,8 @@ class AgreementService {
       String phoneOrderId,
       String fromShiftLocation,
       Function callNextReplacement,
-      ) async {
+      )
+  async {
     if (salesmanPro.fiveGallonLostDeposit != 0 ||
         salesmanPro.fiveGallonLostFacility != 0 ||
         salesmanPro.getSelectedLostAgreementItems()
@@ -182,7 +185,8 @@ class AgreementService {
       String phoneOrderId,
       String fromShiftLocation,
       Function callNextReplacement,
-      ) async {
+      )
+  async {
 
     print("wwwwwwwwwwwwwwwwwwwwwwwwww ${salesmanPro.checkCompleteProductCancelled(customerData)}");
     if(salesmanPro.checkCompleteProductCancelled(customerData)){
@@ -217,12 +221,14 @@ class AgreementServiceForLostAdjustment {
   final AuthProviderForSalesMan authPro;
   final SalesExecutiveProvider salesExPro;
   final String? docId;
+  final TicketModelSm task;
 
   AgreementServiceForLostAdjustment(
       this.salesmanPro,
       this.authPro,
       this.salesExPro,
       this.docId,
+      this.task,
       );
 
   Future<void> handleAgreementForLostAdjustment(
@@ -264,7 +270,7 @@ class AgreementServiceForLostAdjustment {
           fromWhere: fromWhere,
           phoneOrderId: phoneOrderId,
           fromShiftLocation: fromShiftLocation,
-          docId: docId,
+          docId: docId,task: task,
         ),
         context,
       );
@@ -321,16 +327,12 @@ class AgreementServiceForLostAdjustment {
       String phoneOrderId,
       String fromShiftLocation,
       Function callNextReplacement,
-      ) async {
-    // OLD CODE (WRONG):
-    // if (salesmanPro.fiveGallonLostDeposit != 0 ||
-    //     salesmanPro.fiveGallonLostFacility != 0 ||
-    //     salesmanPro.getSelectedLostAgreementItems().any((e) => e.salesCount != 0)) {
-
-    // NEW CODE (CORRECT):
-    // Check original lost quantity instead of current (which might be 0 after approval)
-    if (salesmanPro.lostDepositQuantity > 0 ||
-        salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0)) {
+      )
+  async {
+    if (salesmanPro.fiveGallonLostDeposit != 0 ||
+        salesmanPro.fiveGallonLostFacility != 0 ||
+        salesmanPro.getSelectedLostAgreementItems()
+            .any((e) => e.salesCount != 0)) {
       await _verifyOrSendOtp(
         context,
         category: "Lost",
@@ -357,37 +359,27 @@ class AgreementServiceForLostAdjustment {
   async {
 
     print("wwwwwwwwwwwwwwwwwwwwwwwwww ${salesmanPro.checkCompleteProductCancelled(customerData)}");
-    await _verifyOrSendOtp(
-      context,
-      category: "Cancel",
-      phoneNumber: customerData.customerPhone,
-      customerData: customerData,
-      fromWhere: fromWhere,
-      phoneOrderId: phoneOrderId,
-      fromShiftLocation: fromShiftLocation,
-      callNextReplacement: callNextReplacement,
-    );
-    // if(salesmanPro.checkCompleteProductCancelled(customerData)){
-    //   if (customerData.fiveGallonBottle.deposit != 0 ||
-    //       customerData.fiveGallonBottle.facility != 0 ||
-    //       salesmanPro.cancelledAccessoriesList
-    //           .any((e) => e.salesCount != 0)) {
-    //     await _verifyOrSendOtp(
-    //       context,
-    //       category: "Cancel",
-    //       phoneNumber: customerData.customerPhone,
-    //       customerData: customerData,
-    //       fromWhere: fromWhere,
-    //       phoneOrderId: phoneOrderId,
-    //       fromShiftLocation: fromShiftLocation,
-    //       callNextReplacement: callNextReplacement,
-    //     );
-    //   } else {
-    //     showSnackbar(context, "No agreement found");
-    //
-    //   }
-    // }else{
-    //   showSnackbar(context, "Cannot cancel. Five-gallon bottles or accessories are insufficient");
-    // }
+    if(salesmanPro.checkCompleteProductCancelled(customerData)){
+      if (customerData.fiveGallonBottle.deposit != 0 ||
+          customerData.fiveGallonBottle.facility != 0 ||
+          salesmanPro.cancelledAccessoriesList
+              .any((e) => e.salesCount != 0)) {
+        await _verifyOrSendOtp(
+          context,
+          category: "Cancel",
+          phoneNumber: customerData.customerPhone,
+          customerData: customerData,
+          fromWhere: fromWhere,
+          phoneOrderId: phoneOrderId,
+          fromShiftLocation: fromShiftLocation,
+          callNextReplacement: callNextReplacement,
+        );
+      } else {
+        showSnackbar(context, "No agreement found");
+
+      }
+    }else{
+      showSnackbar(context, "Cannot cancel. Five-gallon bottles or accessories are insufficient");
+    }
   }
 }

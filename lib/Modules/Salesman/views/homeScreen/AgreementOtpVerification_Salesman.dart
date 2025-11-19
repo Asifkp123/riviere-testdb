@@ -21,6 +21,7 @@ import '../../../../Models/productModel.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../controllers/authProviderForSalesMan.dart';
 import '../../controllers/serviceAgreementController.dart';
+import '../../models/ticketPendingModel.dart';
 
 class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
   CustomerDetailsModel customerDetailsModel;
@@ -181,7 +182,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                               fromWhere,
                               phoneOrderId,
                               phoneNumber,
-                              fromShiftLocation);
+                              fromShiftLocation,'');
                           salesmanPro
                               .salesDetailsGrandTotalSum(customerDetailsModel);
                         } else {
@@ -199,7 +200,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                               customerDetailsModel,
                               fromWhere,
                               phoneOrderId,
-                              fromShiftLocation);
+                              fromShiftLocation, "task.callType",);
                           salesmanPro
                               .salesDetailsGrandTotalSum(customerDetailsModel);
                         }
@@ -265,7 +266,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                         customerDetailsModel,
                         fromWhere,
                         phoneOrderId,
-                        fromShiftLocation);
+                      fromShiftLocation ,"task.callType",);
 
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     // String agreementText = getAgreementTextForCategory(category);
@@ -387,6 +388,7 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
   final String phoneOrderId;
   final String fromShiftLocation;
   final String? docId;
+  final TicketModelSm task;
   AgreementOtpVerificationSalesManLostAd(
       {super.key,
       required this.category,
@@ -394,7 +396,7 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
       required this.customerDetailsModel,
       required this.fromWhere,
       required this.phoneOrderId,
-      required this.fromShiftLocation,this.docId});
+      required this.fromShiftLocation,this.docId,required this.task,});
 
   @override
   Widget build(BuildContext context) {
@@ -499,7 +501,7 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                   showCursor: true,
                   onChanged: (String pin) async {
                     if (pin.length == 6) {
-                      salesmanPro.updateLostAdjustmentStatus(docId??'');
+                      salesmanPro.updateLostAdjustmentStatus(agreementId: docId??'');
                       // final agreementId = salesmanPro.generateAgreementId(customerDetailsModel.customerId);
                       if (fromWhere == "RETURN_PRODUCT") {
                         salesmanPro.setReturnProductTotal();
@@ -540,7 +542,7 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                               fromWhere,
                               phoneOrderId,
                               phoneNumber,
-                              fromShiftLocation);
+                              fromShiftLocation,task.callType);
                           salesmanPro
                               .salesDetailsGrandTotalSum(customerDetailsModel);
                         } else {
@@ -558,7 +560,7 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                               customerDetailsModel,
                               fromWhere,
                               phoneOrderId,
-                              fromShiftLocation);
+                              fromShiftLocation ,task.callType,);
                           salesmanPro
                               .salesDetailsGrandTotalSum(customerDetailsModel);
                         }
@@ -614,7 +616,7 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                   width: width / 1.15,
                   height: height / 17,
                   onPressed: () {
-                    salesmanPro.updateLostAdjustmentStatus(docId??'');
+                    salesmanPro.updateLostAdjustmentStatus(agreementId: docId??'');
                     String agreementText =
                         getAgreementTextForCategory(category);
                     _showCustomBottomSheetAndNavigate(context, agreementText);
@@ -625,7 +627,7 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                         customerDetailsModel,
                         fromWhere,
                         phoneOrderId,
-                        fromShiftLocation);
+                      fromShiftLocation ,task.callType,);
 
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     // String agreementText = getAgreementTextForCategory(category);

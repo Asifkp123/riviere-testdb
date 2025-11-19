@@ -197,143 +197,141 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                       child: PrimaryButton_Widget(
                         text: 'Request',
                         fontSize: font14,
-                          onPressed: () {
-                            if (isCancelTab) {
-                              if (!salesmanPro.checkCompleteProductCancelled(customerData)) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Please complete product cancellation before requesting."),
-                                    backgroundColor: Colors.redAccent,
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
-                                return;
-                              }
+                        onPressed: () {
+                          if (isCancelTab) {
+                            if (!salesmanPro.checkCompleteProductCancelled(customerData)) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Please complete product cancellation before requesting."),
+                                  backgroundColor: Colors.redAccent,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                              return;
                             }
-                            final hasLostItems =
-                                salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0) ||
-                                    salesmanPro.lostFacilityFiveGallon > 0 ||
-                                    salesmanPro.lostDepositFiveGallon > 0;
+                          }
 
-                            if (hasLostItems) {
-                              final bool userEnteredAnyQty =
-                                  (salesmanPro.inHandFiveGallonQty > 0) ||
-                                      (salesmanPro.inHandProductQty.values.any((q) => q > 0));
-
-                              if (!userEnteredAnyQty) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Please set quantity for Five Gallon or any accessory before requesting."),
-                                    backgroundColor: Colors.redAccent,
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
-                                return;
-                              }
-                            }
-
-                            showDialog(
-                              context: context,
-                              builder: (BuildContext dialogContext) {
-                                return Consumer<SalesManProvider>(
-                                  builder: (context, salesmanPro, child) {
-                                    return AlertDialog(
-                                      backgroundColor: Colors.white,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      title:  Text_Widget(
-                                        text: 'Confirm Request',
-                                        fontSize: font16,
-                                        fontweight: wt600,
-                                        color: Colors.black,
-                                      ),
-                                      content: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext dialogContext) {
+                              return Consumer<SalesManProvider>(
+                                builder: (context, salesmanPro, child) {
+                                  return AlertDialog(
+                                    backgroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    title: Text_Widget(
+                                      text: 'Confirm Request',
+                                      fontSize: font16,
+                                      fontweight: wt600,
+                                      color: Colors.black,
+                                    ),
+                                    content: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(
+                                          text: "Are you sure you want to apply this request?",
+                                          fontSize: font14,
+                                          color: grey9B9B,
+                                        ),
+                                        sizedBoxHT10,
+                                        TextField(
+                                          controller: salesmanPro.requestRemarkController,
+                                          decoration: InputDecoration(
+                                            hintText: 'Enter your remark here...',
+                                            border: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            contentPadding: const EdgeInsets.symmetric(
+                                                vertical: 8, horizontal: 10),
+                                          ),
+                                          maxLines: 2,
+                                          style: const TextStyle(fontSize: 13),
+                                        ),
+                                      ],
+                                    ),
+                                    actions: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text_Widget(
-                                            text: "Are you sure you want to apply this lost adjustment amount?",
-                                            fontSize: font14,
-                                            color: grey9B9B,
-                                          ),
-                                          sizedBoxHT10,
-                                          TextField(
-                                            controller: salesmanPro.requestRemarkController,
-                                            decoration: InputDecoration(
-                                              hintText: 'Enter your remark here...',
-                                              border: OutlineInputBorder(
-                                                borderRadius: BorderRadius.circular(8),
-                                              ),
-                                              contentPadding: const EdgeInsets.symmetric(
-                                                  vertical: 8, horizontal: 10),
+                                          Expanded(
+                                            child: SecondaryButton_Widget(
+                                              height: 34,
+                                              text: 'Cancel',
+                                              onPressed: () {
+                                                Navigator.of(dialogContext).pop();
+                                                salesmanPro.clearRequestRemark();
+                                              },
                                             ),
-                                            maxLines: 2,
-                                            style: const TextStyle(fontSize: 13),
                                           ),
-                                        ],
-                                      ),
-                                      actions: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Expanded(
-                                              child: SecondaryButton_Widget(
-                                                height: 34,
-                                                text: 'Cancel',
-                                                onPressed: () {
-                                                  Navigator.of(dialogContext).pop();
-                                                  salesmanPro.clearRequestRemark();
-                                                },
-                                              ),
-                                            ),
-                                            sizedBoxWT10,
-                                            Expanded(
-                                              child: PrimaryButton_Widget(
-                                                height: 34,
-                                                text: 'Confirm',
-                                                onPressed: () async {
-                                                  if (salesmanPro.requestRemarkController.text
-                                                      .trim()
-                                                      .isEmpty) {
-                                                    ScaffoldMessenger.of(context).showSnackBar(
-                                                      const SnackBar(
-                                                        content: Text(
-                                                            'Please enter a remark before confirming.'),
-                                                        backgroundColor: Colors.redAccent,
-                                                        duration: Duration(seconds: 2),
-                                                      ),
-                                                    );
-                                                    return;
-                                                  }
-
-                                                  Navigator.of(dialogContext).pop();
-                                                  salesmanPro.addLostAdjustMend(customerData, salesmanPro.requestRemarkController.text.trim(),context);
-                                                  salesmanPro.clearRequestRemark();
-
-                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                          sizedBoxWT10,
+                                          Expanded(
+                                            child: PrimaryButton_Widget(
+                                              height: 34,
+                                              text: 'Confirm',
+                                              onPressed: () async {
+                                                if (salesmanPro.requestRemarkController.text
+                                                    .trim()
+                                                    .isEmpty) {
+                                                  ScaffoldMessenger.of(dialogContext).showSnackBar(
                                                     const SnackBar(
-                                                      content:
-                                                      Text('Request sent successfully.'),
+                                                      content: Text('Please enter a remark before confirming.'),
+                                                      backgroundColor: Colors.redAccent,
+                                                      duration: Duration(seconds: 2),
+                                                    ),
+                                                  );
+                                                  return;
+                                                }
+
+                                                final scaffoldMessenger = ScaffoldMessenger.of(context);
+                                                final navigator = Navigator.of(context);
+
+                                                Navigator.of(dialogContext).pop();
+
+                                                try {
+                                                  await salesmanPro.lostWithCancelAdd(
+                                                    context,
+                                                    customerData,
+                                                    salesmanPro.requestRemarkController.text.trim(),
+                                                  );
+
+                                                  salesmanPro.clearRequestRemark();
+                                                  scaffoldMessenger.showSnackBar(
+                                                    const SnackBar(
+                                                      content: Text('Request sent successfully.'),
                                                       backgroundColor: Colors.green,
                                                       duration: Duration(seconds: 2),
                                                     ),
                                                   );
-                                                  Navigator.of(context).pop();
-                                                  Navigator.of(context).pop();
-                                                  // Navigator.of(context).pop();
-                                                },
-                                              ),
+
+                                                  await Future.delayed(const Duration(milliseconds: 300));
+
+                                                  navigator.pop();
+                                                  navigator.pop();
+
+                                                } catch (e) {
+                                                  scaffoldMessenger.showSnackBar(
+                                                    SnackBar(
+                                                      content: Text('Error: ${e.toString()}'),
+                                                      backgroundColor: Colors.red,
+                                                      duration: const Duration(seconds: 3),
+                                                    ),
+                                                  );
+                                                }
+                                              },
                                             ),
-                                          ],
-                                        ),
-                                      ],
-                                    );
-                                  },
-                                );
-                              },
-                            );
-                          },
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+                            },
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -368,9 +366,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                             onPressed: salesmanPro.isOtpLoading
                                 ? null
                                 : () => runOnce(() async {
-                              final salesExPro = Provider.of<SalesExecutiveProvider>(
-                                  context,
-                                  listen: false);
+                              final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                               final salesmanPro =
                               Provider.of<SalesManProvider>(context,
                                   listen: false);

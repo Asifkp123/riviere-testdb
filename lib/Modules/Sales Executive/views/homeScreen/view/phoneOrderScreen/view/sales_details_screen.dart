@@ -650,6 +650,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                     const SizedBox(width: 8),
                                     InkWell(
                                       onTap: () async {
+                                        print(' FIRJFRF '+salesManPro.fiveGallonList.first.productId);
+
                                         final stockId = await salesManPro.getUnifiedRouteId(context);
                                         if (stockId == null) return;
 
@@ -2413,7 +2415,9 @@ class SalesDetailsScreen extends StatelessWidget {
                                         fontweight: wt500,
                                       ),
                                       Text_Widget(
-                                        text: '${taxableAmount.toStringAsFixed(2)} AED',
+                                        // text: '${finalTotal-vatAmount} AED',
+                                        text: '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
+
                                         fontSize: font14,
                                         fontweight: wt500,
                                       ),

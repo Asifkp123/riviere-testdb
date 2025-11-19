@@ -1336,23 +1336,27 @@ class CashierHomeScreen extends StatelessWidget {
                                                 ],
                                               ),
                                               SizedBox(width: width / 16),
-                                              Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  Text_Widget(
-                                                    text: "${cashierPro.totalCouponsFromData}",  // ← Provider variable!
-                                                    fontSize: 24,
-                                                    fontweight: wt600,
-                                                    color: violet13A2,
-                                                  ),
-                                                  Text_Widget(
-                                                    text: "Total Coupons",
-                                                    fontSize: 15,
-                                                    fontweight: wt500,
-                                                    color: grey5454,
-                                                  ),
-                                                ],
-                                              ),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text_Widget(
+                                                      text: "${cashierPro.totalCouponsFromData}",
+                                                      fontSize: 24,
+                                                      fontweight: wt600,
+                                                      color: Colors.green,
+                                                    ),
+                                                    Text_Widget(
+                                                      text: "Total Coupons",
+                                                      fontSize: 15,
+                                                      fontweight: wt500,
+                                                      color: grey5454,
+                                                      textOverflow: TextOverflow.ellipsis,
+                                                    ),
+                                                  ],
+                                                ),
+                                              )
+
                                             ],
                                           ),
                                         ],
@@ -1404,7 +1408,12 @@ class CashierHomeScreen extends StatelessWidget {
                                 }
                                 else if (index  == 6) {
                                   print("DEMKFLMRFLRF");
-                                  cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
+
+                                  DateTime now = DateTime.now();
+                                  DateTime startOfDay = DateTime(now.year, now.month, now.day);
+                                  DateTime endOfDay = startOfDay.add(Duration(days: 1));
+                                  cashierPro.fetchCouponReportsByRoute(routeNumber,startOfDay, endOfDay,cashierPro.searchStaffId);
+                                  // cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
                                   callNext( CouponSaleForCashier(fromWhere: 'CASHIER',), context);
                                 } else if  (index  == 8) {
                                   print("FLKMKLREMLF ");
