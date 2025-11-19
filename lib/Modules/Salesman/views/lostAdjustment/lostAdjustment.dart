@@ -1160,7 +1160,9 @@ class LostAdjustment extends StatelessWidget {
                                     Consumer<SalesManProvider>(
                                         builder: (context32,salesmanPro,child) {
                                           return Text_Widget(
-                                            text: '${salesmanPro.cancelAgreementGrandTotal} AED',
+                                            text: task.callType == "LostAdjustment"
+                                                ? '0 AED'
+                                                : '${salesmanPro.cancelAgreementGrandTotal} AED',
                                             fontSize: font14,
                                             fontweight: wt600,
                                           );
@@ -1242,7 +1244,7 @@ class LostAdjustment extends StatelessWidget {
                           final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                           final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
                           final authPro = Provider.of<AuthProviderForSalesMan>(context, listen: false);
-                          final service = AgreementServiceForLostAdjustment(salesmanPro, authPro, salesExPro,task.agreementId);
+                          final service = AgreementServiceForLostAdjustment(salesmanPro, authPro, salesExPro,task.agreementId,task);
                           await service.handleAgreementForLostAdjustment(
                             context,
                             category: provider.serviceAgreementCategory,

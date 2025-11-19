@@ -124,9 +124,12 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Subscription/Views/subscribeNowScreen.dart';
 import 'package:riviere/Modules/Customer%20App/widget/containerWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../../../Constants/myColors.dart';
+import '../../../../../Customer Controller/CustomerApp Controller.dart';
+import '../../../../Login Screen/registrationScreen.dart';
 class SubscriptionScreen extends StatelessWidget {
   const SubscriptionScreen({super.key});
 
@@ -215,11 +218,16 @@ class SubscriptionScreen extends StatelessWidget {
             Spacer(),
             Padding(
               padding: const EdgeInsets.all(8.0),
-              child: InkWell(
-                onTap: () {
-                  callNext(SubscribeNowScreen(), context);
-                },
-                  child: FittedBox(child: RoundedBlueButton( width: width, text: "Subscribe Now"))),
+              child: Consumer<CustomerProvider>(
+                  builder: (context,custPro,_) {
+                  return InkWell(
+                    onTap: () {
+                      custPro.getAllRegions();
+                      callNext(RegistrationscreenForCA(), context);
+                    },
+                      child: FittedBox(child: RoundedBlueButton( width: width, text: "Subscribe Now")));
+                }
+              ),
             )
           ],
         ),

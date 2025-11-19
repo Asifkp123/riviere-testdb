@@ -4,8 +4,11 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/Accessories/Accessories%20Page.dart';
+import 'package:provider/provider.dart';
 
+import '../../../Login Screen/registrationScreen.dart';
 import '../BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 
 class addToCartGuestApp extends StatelessWidget {
@@ -87,29 +90,34 @@ class addToCartGuestApp extends StatelessWidget {
               ),
               SizedBox(height: 30),
               // Add Products button
-              Container(
-                width: width * 0.5,
-                height: 45,
-                child: ElevatedButton(
-                  onPressed: () {
-                    callNext(AccessoriesPage(), context);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue[900],
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(22),
+              Consumer<CustomerProvider>(
+                builder: (context,custPro,_) {
+                  return Container(
+                    width: width * 0.5,
+                    height: 45,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        custPro.getAllRegions();
+                        callNext(RegistrationscreenForCA(), context);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue[900],
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: Text(
+                        'Add Products',
+                        style: GoogleFonts.poppins(
+                          fontSize: width / 26,
+                          fontWeight: wt500,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    'Add Products',
-                    style: GoogleFonts.poppins(
-                      fontSize: width / 26,
-                      fontWeight: wt500,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
+                  );
+                }
               ),
             ],
           ),

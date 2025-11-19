@@ -3875,9 +3875,10 @@ print("here reached");
 
   Map<String, dynamic> productsMapToBills = {};
   Future<void> addDailySales(CustomerDetailsModel customerData, String key,
-      String fromWhere, String phoneOrderId, String fromShiftLocation)
+      String fromWhere, String phoneOrderId, String fromShiftLocation, {String? callType,})
   async {
     try {
+      print("callType..................${callType ?? 'No Value'}");
       productsMapToBills = {};
       final userData = await getUserData();
       Map<String, dynamic> salesMap = {};
@@ -4060,10 +4061,21 @@ print("here reached");
           .where((item) => item.isSelected)
           .fold(0.0, (total, product) => total + (product.couponPrice));
       if (isCancelAgreement == "YES") {
-        // Check if there are any lost items
+
+
+        // print("👉 lostDepositQuantity        : $lostDepositQuantity");
+        // print("👉 fiveGallonLostDeposit      : $fiveGallonLostDeposit");
+        // print("👉 fiveGallonLostFacility     : $fiveGallonLostFacility");
+        // print("👉 getSelectedLostAgreementItems():");
+        // for (var item in getSelectedLostAgreementItems()) {
+        //   print("   - ${item.productName} | salesCount = ${item.salesCount}");
+        // }
+
         bool hasLostItems = getSelectedLostAgreementItems()
                 .any((item) => item.salesCount > 0) ||
             lostDepositQuantity != 0;
+
+
         if (hasLostItems) {
           print("entered totttttttttttt $cancelAgreementGrandTotal");
           if (cancelAgreementGrandTotal > 0) {
@@ -4072,7 +4084,9 @@ print("here reached");
           await processCancelWithLostAgreement(db, salesMap, cancelAgreementMap,
               customerData, key, userData, fromWhere, phoneOrderId);
           // await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
-          await processLostAgreement(
+
+          if(callType!=null){
+            await processLostAgreementAdjustment(
               salesMap,
               lostAgreementMap,
               customerData,
@@ -4081,8 +4095,11 @@ print("here reached");
               fromWhere,
               phoneOrderId,
               "LOST_AND_CANCEL",
-              "LOST_WITH_CANCEL");
+              "LOST_WITH_CANCEL",);
+          }
+
         } else {
+          print(" LOST SECTION SKIPPED — Reason: hasLostItems = FALSE");
           salesMap["AGREEMENTS"] = [
             "CANCELLED",
           ];
@@ -4100,8 +4117,12 @@ print("here reached");
           salesMap["PRODUCTS"] = productsMapToBills;
         }
       } else {
-        await processLostAgreement(salesMap, lostAgreementMap, customerData,
-            key, userData, fromWhere, phoneOrderId, "LOST", "LOST_ONLY");
+
+
+          await processLostAgreement(salesMap, lostAgreementMap, customerData,
+              key, userData, fromWhere, phoneOrderId, "LOST", "LOST_ONLY",);
+
+
       }
 
       print("${customerData.route}_$key"+'  KFKRFRFRJFRF ');
@@ -4370,7 +4391,7 @@ print("here reached");
           extraFiveGallonDepositQty,
           extraFiveGallonFacilityQty,
           extraFiveGallonTotalPrice,
-          true);
+          true,);
 
       await createAgreement(
           salesMap,
@@ -4400,7 +4421,7 @@ print("here reached");
           extraFiveGallonDepositQty,
           extraFiveGallonFacilityQty,
           extraFiveGallonTotalPrice,
-          true);
+          true,);
       if ((updateExtraFiveGallonBottleMap.isNotEmpty ||
               extraProductsMap.isNotEmpty) &&
           customerData.customerId.isNotEmpty) {
@@ -4451,7 +4472,7 @@ print("here reached");
           fiveGallonReturnDeposit,
           fiveGallonReturnFacility,
           returnFiveGallonTotalPrice,
-          false);
+          false,);
 
       // salesMap["PRODUCTS"]=returnProductsMap;
       await createAgreement(
@@ -4526,6 +4547,7 @@ print("here reached");
       String fromWhere,
       String phoneOrderId)
   async {
+    print("processcancel with lost agreement called");
     salesMap["STATUS"] = "COMPLETED";
     // salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
     salesMap["RETURN_BOTTLES"] =
@@ -4605,6 +4627,7 @@ print("here reached");
         .doc("Cl$key")
         .set(cancelAgreementMap);
   }
+
 
   Future<void> processCancelWithoutLostAgreement(
     Map<String, dynamic> salesMap,
@@ -4733,12 +4756,14 @@ print("here reached");
       String fromWhere,
       String phoneOrderId,
       String agreementType,
-      String agreements)
+      String agreements,)
   async {
+    print("LOST ONLY  called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
 
     if (selectedSaleAgreements.contains(AgreementType.lost)) {
+
       int index = 0;
       int baseTime = DateTime.now().millisecondsSinceEpoch;
       if (agreements == "LOST_ONLY") {
@@ -4754,18 +4779,30 @@ print("here reached");
       for (var accessory in getSelectedLostAgreementItems()
           .where((item) => item.salesCount > 0)) {
         String productKey = "${baseTime}_$index";
-        // lostProductsMap[accessory.productName] = createProductMap("LOST",accessory, customerData.route, key);
-        lostProductsMap[productKey] =
-            createProductMap("LOST", accessory, customerData.route, key,customerData.customerTaxCategory!,);
+
+
+        /// changed......
+        // var productMap = createProductMap("LOST", accessory, customerData.route, key);
+        // if (callType == "LostAdjustment") {
+        //   productMap["PRICE"] = 0;
+        // }
+        // lostProductsMap[productKey] = productMap;
+        // index++;
+
+        // lostProductsMap[accessory.productName] = createProductMap("LOST",accessory, customerData.route, key);// old yaser code
+        lostProductsMap[productKey] = createProductMap("LOST", accessory, customerData.route, key,customerData.customerTaxCategory!,);/// sreerag commented
         index++;
       }
+
 
       updateFiveGallonBottle(
           updateLostFiveGallonBottleMap,
           fiveGallonLostDeposit,
           fiveGallonLostFacility,
           lostFiveGallonTotalPrice,
-          false);
+          false,);
+
+
       productsMapToBills.addAll(lostProductsMap);
       await createAgreement(
           salesMap,
@@ -4785,6 +4822,80 @@ print("here reached");
       // }
     }
   }
+
+  Future<void> processLostAgreementAdjustment(
+      Map<String, dynamic> salesMap,
+      Map<String, dynamic> lostAgreementMap,
+      CustomerDetailsModel customerData,
+      String key,
+      Map<String, dynamic> userData,
+      String fromWhere,
+      String phoneOrderId,
+      String agreementType,
+      String agreements,
+      )
+  async {
+    print("processLostAgreement called with agreementType: $agreementType");
+    Map<String, dynamic> updateLostFiveGallonBottleMap = {};
+    Map<String, dynamic> lostProductsMap = {};
+
+    if (selectedSaleAgreements.contains(AgreementType.lost)) {
+      int index = 0;
+      int baseTime = DateTime.now().millisecondsSinceEpoch;
+
+      if (agreements == "LOST_ONLY") {
+        salesMap["AGREEMENTS"] = ["LOST"];
+        salesMap["AGREEMENTS_ID"] = ["Lt$key"];
+      } else {
+        salesMap["AGREEMENTS"] = ["CANCELLED", "LOST"];
+        lostAgreementMap["AGREEMENTS"] = ["CANCELLED", "LOST"];
+        salesMap["AGREEMENTS_ID"] = ["Cl$key", "Lt$key"];
+        lostAgreementMap["AGREEMENTS_ID"] = ["Cl$key", "Lt$key"];
+      }
+
+      for (var accessory in getSelectedLostAgreementItems()
+          .where((item) => item.salesCount > 0)) {
+        String productKey = "${baseTime}_$index";
+
+        var productMap = createProductMap(
+          "LOST",
+          accessory,
+          customerData.route,
+          key,
+          customerData.customerTaxCategory!,
+        );
+
+        productMap["PRICE"] = 0;
+        productMap["PRODUCT_VAT_AMOUNT_TOTAL"] = 0;
+
+        lostProductsMap[productKey] = productMap;
+        index++;
+      }
+
+
+      updateFiveGallonBottleForAdjustment(
+        updateLostFiveGallonBottleMap,
+        fiveGallonLostDeposit,
+        fiveGallonLostFacility,
+        false,
+      );
+
+      productsMapToBills.addAll(lostProductsMap);
+
+      await createAgreementForLostAdjustment(
+        salesMap,
+        lostAgreementMap,
+        updateLostFiveGallonBottleMap,
+        lostProductsMap,
+        customerData,
+        key,
+        userData,
+        fromWhere,
+        phoneOrderId,
+      );
+    }
+  }
+
 
   Map<String, dynamic> createProductMap(
       String agreementType, dynamic item, String route, String key,String taxCategory,
@@ -4834,10 +4945,36 @@ print("here reached");
     };
   }
 
-  void updateFiveGallonBottle(Map<String, dynamic> updateMap, int deposit,
-      int facility, double totalPrice, bool isIncrement) {
-    final incrementValue = isIncrement ? 1 : -1;
+  // void updateFiveGallonBottle(Map<String, dynamic> updateMap, int deposit,
+  //     int facility, double totalPrice, bool isIncrement) {
+  //   final incrementValue = isIncrement ? 1 : -1;
+  //
+  //   if (deposit != 0) {
+  //     updateMap['FIVE_GALLON_BOTTLE.DEPOSIT'] =
+  //         FieldValue.increment(deposit * incrementValue);
+  //   }
+  //   if (facility != 0) {
+  //     updateMap['FIVE_GALLON_BOTTLE.FACILITY'] =
+  //         FieldValue.increment(facility * incrementValue);
+  //   }
+  //   if (totalPrice != 0) {
+  //     updateMap['FIVE_GALLON_BOTTLE.TOTAL_PRICE'] =
+  //         FieldValue.increment(totalPrice * incrementValue);
+  //   }
+  //   if (deposit != 0 || facility != 0) {
+  //     updateMap['FIVE_GALLON_BOTTLE.TOTAL_COUNT'] =
+  //         FieldValue.increment((deposit + facility) * incrementValue);
+  //   }
+  // }
 
+  void updateFiveGallonBottle(Map<String, dynamic> updateMap, int deposit,
+      int facility, double totalPrice, bool isIncrement,) {
+    final incrementValue = isIncrement ? 1 : -1;
+    // if (callType == "LostAdjustment") {
+    //   deposit = 0;
+    //   facility = 0;
+    //   totalPrice = 0;
+    // }
     if (deposit != 0) {
       updateMap['FIVE_GALLON_BOTTLE.DEPOSIT'] =
           FieldValue.increment(deposit * incrementValue);
@@ -4850,6 +4987,33 @@ print("here reached");
       updateMap['FIVE_GALLON_BOTTLE.TOTAL_PRICE'] =
           FieldValue.increment(totalPrice * incrementValue);
     }
+    if (deposit != 0 || facility != 0) {
+      updateMap['FIVE_GALLON_BOTTLE.TOTAL_COUNT'] =
+          FieldValue.increment((deposit + facility) * incrementValue);
+    }
+  }
+
+  void updateFiveGallonBottleForAdjustment(
+      Map<String, dynamic> updateMap,
+      int deposit,
+      int facility,
+      bool isIncrement,
+      ) {
+    final incrementValue = isIncrement ? 1 : -1;
+
+    if (deposit != 0) {
+      updateMap['FIVE_GALLON_BOTTLE.DEPOSIT'] =
+          FieldValue.increment(deposit * incrementValue);
+    }
+    if (facility != 0) {
+      updateMap['FIVE_GALLON_BOTTLE.FACILITY'] =
+          FieldValue.increment(facility * incrementValue);
+    }
+
+    updateMap['FIVE_GALLON_BOTTLE.DEPOSIT_PRICE'] = 0;
+    updateMap['FIVE_GALLON_BOTTLE.FACILITY_PRICE'] = 0;
+    updateMap['FIVE_GALLON_BOTTLE.TOTAL_PRICE'] = 0;
+
     if (deposit != 0 || facility != 0) {
       updateMap['FIVE_GALLON_BOTTLE.TOTAL_COUNT'] =
           FieldValue.increment((deposit + facility) * incrementValue);
@@ -5283,6 +5447,99 @@ print("here reached");
         .doc("$prefix$key")
         .set(agreementMap);
   }
+
+
+  /// for adjustment ........
+  // 🔥 NEW FUNCTION - Only for LostAdjustment
+  Future<void> createAgreementForLostAdjustment(
+      Map<String, dynamic> salesMap,
+      Map<String, dynamic> lostAgreementMap,
+      Map<String, dynamic> updateFiveGallonMap,
+      Map<String, dynamic> lostProductsMap,
+      CustomerDetailsModel customerData,
+      String key,
+      Map<String, dynamic> userData,
+      String fromWhere,
+      String phoneOrderId,
+      ) async {
+
+
+    for (var paymentType in selectedPaymentTypes) {
+      lostAgreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
+    }
+
+    final fiveGallonData = {
+      "DEPOSIT_PRICE": 0,
+      "FACILITY_PRICE": 0,
+      "DEPOSIT": fiveGallonLostDeposit,
+      "FACILITY": fiveGallonLostFacility,
+      "TOTAL_PRICE": 0,
+      "TOTAL_COUNT": fiveGallonLostDeposit + fiveGallonLostFacility,
+    };
+
+
+    lostAgreementMap["AGREEMENTS"] = ["CANCELLED", "LOST"];
+    lostAgreementMap["AGREEMENTS_ID"] = ["Cl$key", "Lt$key"];
+
+    salesMap["AGREEMENTS"] = ["CANCELLED", "LOST"];
+    salesMap["AGREEMENTS_ID"] = ["Cl$key", "Lt$key"];
+
+    lostAgreementMap.addAll({
+      "BILL_ID": "${customerData.route}_$key",
+      "PRODUCTS": lostProductsMap,
+      "PRODUCT_IDS": lostProductsMap['PRODUCT_ID'],
+      "FIVE_GALLON_BOTTLE": fiveGallonData,
+      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': 0,
+      "AGREEMENT_TYPE": "LOST",
+      "DSR_BOTTLES": showDSRSaleCount + extraFiveGallonFacilityQty + extraFiveGallonDepositQty,
+      "REQUIRED_BOTTLES": customerData.dsrBottles,
+      "CUSTOMER_CATEGORY": customerData.classification,
+      "CUSTOMER_ID": customerData.customerId,
+      "CUSTOMER_NAME": customerData.customerName,
+      "CUSTOMER_PHONE": customerData.customerPhone,
+      "STREET": customerData.streetName,
+      "BUILDING_NAME": customerData.buildingName,
+      "BUILDING_NUMBER": customerData.buildingNumber,
+      "BUILDING_ID": customerData.buildingId,
+      "LANDMARK": customerData.landMark,
+      "REGION": customerData.region,
+      "REGION_ID": customerData.regionId,
+      "ROUTE_NUMBER": customerData.route,
+      "FLOOR": customerData.floor,
+      "ROOM_NUMBER": customerData.roomNumber,
+      "DELIVERY_DAY": customerData.serviceDay,
+      "EMAIL_ID": customerData.email,
+      "AGREEMENT_ID": "Lt$key",
+      "ADDED_BY_ID": userData["userId"] ?? "",
+      "ADDED_BY_NAME": userData["userName"] ?? "",
+      "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
+      "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+      "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
+      "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+      'SEARCHABLE_FIELD': [
+        customerData.customerName.toLowerCase() ?? '',
+        customerData.customerPhone,
+        customerData.customerId.toLowerCase(),
+      ],
+      "TOTAL_PRICE": 0,
+      "TOTAL_BILL_AMOUNT": 0,
+      "GRAND_TOTAL": 0,
+      "RETURN_AMOUNT": 0,
+    });
+
+
+    await db
+        .collection("CUSTOMERS")
+        .doc(customerData.customerId)
+        .update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": lostProductsMap});
+
+    await db
+        .collection("SERVICE_AGREEMENTS")
+        .doc("Lt$key")
+        .set(lostAgreementMap);
+  }
+
+
 
   /// lost service agreements
   int lostDepositQuantity = 0;
@@ -6505,7 +6762,7 @@ print("here reached");
       CustomerDetailsModel customerData,
       String fromWhere,
       String phoneOrderId,
-      String fromShiftLocation) {
+      String fromShiftLocation,String callType,) {
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     notifyAgreementPdf(true);
     print("entered to verifyAgreementFixedOtp");
@@ -6520,8 +6777,7 @@ print("here reached");
             AgreementType.lost,
           );
         }
-        addDailySales(
-            customerData, key, fromWhere, phoneOrderId, fromShiftLocation);
+        addDailySales(customerData, key, fromWhere, phoneOrderId, fromShiftLocation,callType:callType,);
 
         // cancelGrandTotal(customerData);
         break;
@@ -6581,7 +6837,7 @@ print("here reached");
       CustomerDetailsModel customerData,
       String fromWhere,
       String phoneOrderId,
-      String fromShiftLocation) {
+      String fromShiftLocation,String callType,) {
     if (otpNumber == enteredOtp) {
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       notifyAgreementPdf(true);
@@ -6597,8 +6853,7 @@ print("here reached");
               AgreementType.lost,
             );
           }
-          addDailySales(
-              customerData, key, fromWhere, phoneOrderId, fromShiftLocation);
+          addDailySales(customerData, key, fromWhere, phoneOrderId, fromShiftLocation,callType:callType,);
 
           // cancelGrandTotal(customerData);
           break;
@@ -6657,7 +6912,7 @@ print("here reached");
       String fromWhere,
       String phoneOrderId,
       String userPhone,
-      String fromShiftLocation) {
+      String fromShiftLocation,String callType,) {
     notifyAgreementPdf(true);
     print("entered to verifyAgreementFixedOtp");
     String key = DateTime.now().microsecondsSinceEpoch.toString();
@@ -6671,7 +6926,7 @@ print("here reached");
           );
         }
         addDailySales(
-            customerData, key, fromWhere, phoneOrderId, fromShiftLocation);
+            customerData, key, fromWhere, phoneOrderId, fromShiftLocation,callType:callType,);
         notifyCancelAgreement();
         // cancelGrandTotal(customerData);
         break;
@@ -9497,7 +9752,7 @@ print("here reached");
         fiveGallonReturnDeposit,
         fiveGallonReturnFacility,
         returnFiveGallonTotalPrice,
-        false);
+        false,);
 
     // salesMap["PRODUCTS"]=returnProductsMap;
     await createAgreement(
@@ -10981,10 +11236,15 @@ print("here reached");
 
       String callType = "LostAgreement";
 
+      // bool hasLostItems =
+      //     lostDepositQuantity > 0 ||
+      //         lostAccessoriesList.any((item) => item.salesCount > 0);
       bool hasLostItems =
-          lostDepositQuantity > 0 ||
-              lostAccessoriesList.any((item) => item.salesCount > 0);
-
+          lostAccessoriesList.any((e) => e.salesCount > 0) ||
+              lostDepositFiveGallon > 0 ||
+              lostFacilityFiveGallon > 0 ||
+              inHandFiveGallonQty > 0 ||
+              inHandProductQty.values.any((q) => q > 0);
       if (!hasLostItems &&
           inHandProductQty.values.any((q) => q > 0)) {
         callType = "LostAdjustment";
@@ -11490,7 +11750,7 @@ print("here reached");
       )
   async {
     try {
-      print("clikedddddddddddddddddddd");
+      print("clikeddddddddddddddddddddffffffff");
       final prefs = await SharedPreferences.getInstance();
       final salesmanPro = Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
       String? userId = prefs.getString('userId');
@@ -11501,9 +11761,16 @@ print("here reached");
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       final userData = await getUserData();
 
-      bool hasLostItems = lostAccessoriesList.any((e) => e.salesCount != 0) ||
-          lostFacilityFiveGallon > 0 ||
-          lostDepositFiveGallon > 0;
+      // bool hasLostItems = lostAccessoriesList.any((e) => e.salesCount != 0) ||
+      //     lostFacilityFiveGallon > 0 ||
+      //     lostDepositFiveGallon > 0;
+
+      bool hasLostItems =
+          lostAccessoriesList.any((e) => e.salesCount > 0) ||
+              lostDepositFiveGallon > 0 ||
+              lostFacilityFiveGallon > 0 ||
+              inHandFiveGallonQty > 0 ||
+              inHandProductQty.values.any((q) => q > 0);
 
       Map<String, dynamic> cancelProductsMap = {};
       int cancelIndex = 0;
@@ -11894,6 +12161,8 @@ print("here reached");
           lostDepositFiveGallon = fetchedLostDeposit;
           lostFacilityFiveGallon = fetchedLostFacility;
 
+          fiveGallonLostDeposit = fetchedLostDeposit;
+          fiveGallonLostFacility = fetchedLostFacility;
           /// Calculate total pric................
           lostFiveGallonTotalPrice =
               (fetchedLostDeposit * customerData.fiveGallonBottle.depositPrice) +

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../AddToCart/addToCartSubApp.dart';
@@ -175,30 +176,30 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
 
                 // Profile.....
                 BottomNavigationBarItem(
-                  icon: Container(
-                    width: width / 7.67,
-                    padding: EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: customerValue.subscriberCurrentIndex == 3
-                          ? Colors.blue.withOpacity(0.1)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: ColorFiltered(
-                      colorFilter: ColorFilter.mode(
-                        customerValue.subscriberCurrentIndex == 3
-                            ? blue2C3F
-                            : Colors.black,
-                        BlendMode.srcIn,
+                  icon:Container(
+                      width: width / 7.67,
+                      padding: EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: customerValue.subscriberCurrentIndex == 3
+                            ? Colors.blue.withOpacity(0.1)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(22),
                       ),
-                      child: Image.asset(
-                        'assets/images/Profile For Bottom.png',
-                        height: 24,
-                        width: 24,
-                        color: Colors.black,
+                      child: ColorFiltered(
+                        colorFilter: ColorFilter.mode(
+                          customerValue.subscriberCurrentIndex == 3
+                              ? blue2C3F
+                              : Colors.black,
+                          BlendMode.srcIn,
+                        ),
+                        child: Image.asset(
+                          'assets/images/Profile For Bottom.png',
+                          height: 24,
+                          width: 24,
+                          color: Colors.black,
+                        ),
                       ),
                     ),
-                  ),
                   label: 'Profile',
                 ),
               ],

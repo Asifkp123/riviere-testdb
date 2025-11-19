@@ -14,8 +14,11 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 
 import '../../../Models/couponModel.dart';
+import '../../../Models/productModel.dart';
 import '../../../Providers/MainProvider.dart';
+import '../../Admin(web)/models/adminModels.dart';
 import '../../Admin(web)/models/bennersModelClass.dart';
+import '../Models/mergedProductModel.dart';
 import '../views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
 import '../views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
@@ -676,5 +679,260 @@ class CustomerProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  
+  List<MergedProductModel>productPetBottlesAndAccessoriesList = [];
+
+  bool productPetBottlesAndAccessoriesLoader = false;
+
+  Future<void> fetchPetBottlesAndAccessories(String region) async {
+    debugPrint("Fetching products for region: $region");
+
+    try {
+      productPetBottlesAndAccessoriesList.clear();
+      productPetBottlesAndAccessoriesLoader = true;
+      notifyListeners();
+
+      final QuerySnapshot snapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", whereIn: {"Accessories", "Pet Bottles"})
+          .get();
+
+      for (var document in snapshot.docs) {
+        Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+        double price = 0;
+        double offerPrice = 0;
+
+        Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
+        Map<String, dynamic>? regionMap = productPrice?[region];
+
+        if (regionMap != null) {
+          price = (regionMap["PRICE"] ?? 0).toDouble();
+          offerPrice = (regionMap["OFFER_PRICE"] ?? 0).toDouble();
+        }
+
+        print("PRICE: $price | OFFER: $offerPrice");
+        double offerPercentage = 0;
+
+        if (price > 0 && offerPrice > 0 && offerPrice < price) {
+          offerPercentage = ((price - offerPrice) / price) * 100;
+        }
+
+        productPetBottlesAndAccessoriesList.add(
+          MergedProductModel(
+            map["PRODUCT_ID"] ?? "",
+            map["PRODUCT_IMAGE"] ?? "",
+            map["PRODUCT_NAME"] ?? "",
+            price,
+            0,
+            false,
+            '',
+            map["PRODUCT_CATEGORY_NAME"] ?? "",
+            offerPrice,
+            offerPercentage,
+            region,
+            map["RETURN_PRODUCT_ID"] ?? "",
+          ),
+        );
+      }
+    } catch (error) {
+      debugPrint("Error fetching products: $error");
+      productPetBottlesAndAccessoriesList.clear();
+      productPetBottlesAndAccessoriesLoader = false;
+    }
+    productPetBottlesAndAccessoriesLoader = false;
+    notifyListeners();
+  }
+
+
+  List<RegionModel> regionModelList = [];
+
+  bool isLoadingRegions = false;
+
+  String selectedRegionId = "";
+  TextEditingController regionController = TextEditingController();
+
+  Future<void> getAllRegions() async {
+    try {
+      isLoadingRegions = true;
+      notifyListeners();
+
+      final value = await db
+          .collection("REGIONS")
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      regionModelList.clear();
+
+      if (value.docs.isNotEmpty) {
+        for (var element in value.docs) {
+          final reg = element.data() as Map<String, dynamic>;
+
+          regionModelList.add(
+            RegionModel(
+              element.id,
+              reg["REGION_NAME"]?.toString() ?? "",
+              false,
+            ),
+          );
+        }
+        if (selectedRegionId.isNotEmpty &&
+            regionModelList.any((r) => r.regionId == selectedRegionId)) {
+          regionController.text = regionModelList
+              .firstWhere((r) => r.regionId == selectedRegionId)
+              .regionName;
+        }
+      }
+    } catch (e) {
+      print("⚠️ Error fetching regions: $e");
+    } finally {
+      isLoadingRegions = false;
+      notifyListeners();
+    }
+  }
+
+  void setSelectedRegion(String regionId) {
+    selectedRegionId = regionId;
+    regionController.text = regionModelList
+        .firstWhere((r) => r.regionId == regionId)
+        .regionName;
+
+    notifyListeners();
+  }
+
+
+  TextEditingController custNameController = TextEditingController();
+  TextEditingController custPhoneController = TextEditingController();
+  TextEditingController custWhatsAppController = TextEditingController();
+  TextEditingController custIDController = TextEditingController();
+  TextEditingController custBuildingNameController = TextEditingController();
+  TextEditingController custRegionNameController = TextEditingController();
+
+
+  Future<void> fetchCustDetails(String custID) async {
+    try {
+      DocumentSnapshot doc = await db.collection("CUSTOMERS").doc(custID).get();
+
+      if (doc.exists) {
+        Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+        custNameController.text = map["CUSTOMER_NAME"] ?? "";
+        custPhoneController.text = map["CUSTOMER_PHONE"] ?? "";
+
+        List whatsappList = map["CUSTOMER_WHATSAPP_NUMBERS"] ?? [];
+        custWhatsAppController.text = whatsappList.isNotEmpty ? whatsappList[0] : "";
+
+        custIDController.text = map["CUSTOMER_ID"] ?? "";
+        custBuildingNameController.text = map["BUILDING_NAME"] ?? "";
+        custRegionNameController.text = map["REGION"] ?? "";
+      } else {
+        debugPrint("Customer document not found!");
+      }
+    } catch (e) {
+      debugPrint("failed to fetch customer : $e");
+    }
+
+    notifyListeners();
+  }
+
+
+  Future<bool> _showConfirmationDialog(
+      BuildContext context, String title, String message) async {
+    return await showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            child: Text("No"),
+            onPressed: () => Navigator.pop(context, false),
+          ),
+          ElevatedButton(
+            child: Text("Yes"),
+            onPressed: () => Navigator.pop(context, true),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  Future<void> pickImage(ImageSource source, String id, BuildContext parentContext) async {
+    final pickedFile = await picker.pickImage(source: source, imageQuality: 20);
+
+    if (pickedFile == null) return;
+
+    serviceRequestPhotoFile = File(pickedFile.path);
+
+    bool setImage = await _showConfirmationDialog(
+      parentContext,  // <- MUST use parent context
+      "Set this picture?",
+      "Do you want to use this selected image?",
+    );
+
+    if (!setImage) return;
+
+    bool addDb = await _showConfirmationDialog(
+      parentContext, // <- MUST use parent context
+      "Add to Database?",
+      "Do you want to update this customer's profile picture?",
+    );
+
+    if (!addDb) return;
+
+    await uploadCustomerImage(id);
+  }
+
+  Future<void> uploadCustomerImage(String customerId) async {
+    if (serviceRequestPhotoFile == null) return;
+
+    isUploading = true;
+    notifyListeners();
+
+    try {
+      String fileName = "customer_images/${DateTime.now().millisecondsSinceEpoch}.jpg";
+
+      firebase_storage.Reference ref =
+      firebase_storage.FirebaseStorage.instance.ref().child(fileName);
+
+      await ref.putFile(serviceRequestPhotoFile!);
+      String url = await ref.getDownloadURL();
+
+      await db.collection("CUSTOMERS").doc(customerId).update({
+        "PROFILE_IMAGE": url,
+      });
+
+      // Update local UI
+      photoUrlController.text = url;
+      serviceRequestPhotoNetwork = url;
+
+    } catch (e) {
+      print("Upload error: $e");
+    }
+
+    isUploading = false;
+    notifyListeners();
+  }
+
+  void confirmRemoveImage(BuildContext context, String id) async {
+    bool remove = await _showConfirmationDialog(
+      context,
+      "Remove Image?",
+      "Do you want to delete this profile picture?",
+    );
+
+    if (!remove) return;
+
+    await db.collection("CUSTOMERS").doc(id).update({
+      "PROFILE_IMAGE": "",
+    });
+
+    photoUrlController.text = "";
+    notifyListeners();
+  }
+
+
 
 }

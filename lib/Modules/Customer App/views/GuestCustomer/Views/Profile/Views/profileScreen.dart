@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/myColors.dart';
+import '../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../../widget/containerWidget.dart';
+import '../../../../Login Screen/registrationScreen.dart';
 import '../../GuestModule/CustomerSupport_GuestModule.dart';  // Make sure this widget exists
 
 class ProfileScreen extends StatelessWidget {
@@ -154,13 +157,18 @@ class ProfileScreen extends StatelessWidget {
               // RoundedButton at the bottom
               Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: RoundedBlueButton(
-                  width: width / 2,
-                  text: 'Join with Us',
+                child: Consumer<CustomerProvider>(
+                    builder: (context,custPro,_) {
+                    return RoundedBlueButton(
+                      width: width / 2,
+                      text: 'Login',
 
-                  onPressed: () {
-                    print('Join with Us');
-                  },
+                      onPressed: () {
+                        custPro.getAllRegions();
+                        callNext(RegistrationscreenForCA(), context);
+                      },
+                    );
+                  }
                 ),
               ),
             ],

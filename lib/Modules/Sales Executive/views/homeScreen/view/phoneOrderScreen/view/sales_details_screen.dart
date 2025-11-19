@@ -2390,22 +2390,39 @@ class SalesDetailsScreen extends StatelessWidget {
                         sizedBoxHT5,
                         Consumer<SalesManProvider>(
                           builder: (context23, saleManPro, child) {
-                            double vatAmount = saleManPro.vatValue;
-
-                            int couponCount = int.tryParse(salesmanPro.paymentControllers['Coupon']?.text ?? '') ?? 0;
-
-                            double taxableAmount = (customerData.customerPrice*(saleManPro.dsrSaleCount))-(couponCount*customerData.customerPrice) ;
-                            // double taxableAmount = saleManPro.salesDetailsGrandTotal - saleManPro.depositTotal - vatAmount -_getCouponTotal(saleManPro) ;
+                            // Get base values from provider
                             double totalDepositAmount = saleManPro.depositTotal;
-                            double finalTotal = saleManPro.salesDetailsGrandTotal;
+                            double baseTotal = saleManPro.salesDetailsGrandTotal;
 
+                            // Calculate taxable amount (excluding deposits)
+                            // Taxable amount = water + other taxable items (NOT including deposits)
+                            double taxableAmount = baseTotal - totalDepositAmount;
+
+                            // Calculate VAT locally (5% of taxable amount only)
+                            double vatAmount = 0.0;
+                            double finalTotal = baseTotal; // Default: no VAT
+
+                            // Calculate VAT ONLY on taxable items (excluding deposits)
+                            // Only for EXCLUDING customers (or empty/null tax category)
+                            // Handle both positive and negative amounts (returns/refunds)
+
+                             baseTotal = saleManPro.salesDetailsGrandTotal-vatAmount;
+
+                            print(customerData.customerTaxCategory);
+                            print("customerData.customerTaxCategory");
+                            print("Taxable Amount (Subtotal): $taxableAmount");
+                            print("VAT Amount (5%): $vatAmount");
+                            print("Deposit Amount: $totalDepositAmount");
+                            print("Final Total: $finalTotal");
+                            
                             return Column(
                               children: [
 
                                 // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
+                                // Show for both positive (sales) and negative (returns) amounts
                                 if ((customerData.customerTaxCategory == "EXCLUDING" ||
                                     (customerData.customerTaxCategory?.isEmpty ?? true)) &&
-                                    vatAmount > 0) ...[
+                                    taxableAmount != 0) ...[
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
@@ -2415,9 +2432,9 @@ class SalesDetailsScreen extends StatelessWidget {
                                         fontweight: wt500,
                                       ),
                                       Text_Widget(
-                                        // text: '${finalTotal-vatAmount} AED',
-                                        text: '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
+                                        text: '${(finalTotal-vatAmount).toStringAsFixed(2)} AED',
 
+                                        // text: '${taxableAmount.toStringAsFixed(2)} AED',
                                         fontSize: font14,
                                         fontweight: wt500,
                                       ),
@@ -2428,24 +2445,24 @@ class SalesDetailsScreen extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
-                                        text: '',
+                                        text: 'VAT (5%)',
                                         fontSize: font14,
                                         fontweight: wt500,
                                       ),
                                       Text_Widget(
-                                        text: 'VAT (5%) ${vatAmount.toStringAsFixed(2)} AED',
+                                        text: '${vatAmount.toStringAsFixed(2)} AED',
                                         fontSize: font14,
                                         fontweight: wt500,
                                       ),
                                     ],
                                   ),
-                                  if (totalDepositAmount > 0) ...[
+                                  if (totalDepositAmount != 0) ...[
                                     sizedBoxHT5,
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text_Widget(
-                                          text: 'Deposit (No VAT)',
+                                          text: totalDepositAmount > 0 ? 'Deposit (No VAT)' : 'Deposit Return (No VAT)',
                                           fontSize: font14,
                                           fontweight: wt500,
                                         ),
