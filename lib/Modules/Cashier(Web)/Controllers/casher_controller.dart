@@ -4309,6 +4309,7 @@ clearSearchTabInHome(String queryId,String userId) async {
       loaderBool=false;
       notifyListeners();
       print('✅ Loaded ${todayBillsMap.length} bills for today into global map.');
+      print(todayBillsMap);
     } catch (e) {
       loaderBool=false;
       notifyListeners();
