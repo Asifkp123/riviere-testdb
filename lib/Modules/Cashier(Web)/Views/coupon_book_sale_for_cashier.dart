@@ -596,6 +596,9 @@ class CouponSaleForCashier extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildSummaryColumn('${cashierPro.totalSalesCouponCount}', 'Count'),
+                    _buildSummaryColumn('${cashierPro.totalCouponQuantity}', 'Qty'),
+                    _buildSummaryColumn('${cashierPro.totalCouponPrice}', 'Price'),
+                    _buildSummaryColumn('${cashierPro.totalUniqueCustomers}', 'Customers'),
                     // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
                   ],
                 );
