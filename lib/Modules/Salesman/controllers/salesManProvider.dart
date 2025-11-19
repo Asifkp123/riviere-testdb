@@ -8680,9 +8680,12 @@ print("here reached");
           map["LEAF_COUNT"] ?? 0,
         ));
       }
+      // print(couponsDataList.length);
+      // print("djbhfhdgf");
       notifyListeners();
     }
   }
+
 
   String dailyClosingStatus = "";
   fetchDailyClosingStatus(String regionId, String routeNumber) async {
