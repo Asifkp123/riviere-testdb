@@ -215,7 +215,9 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           final timestampMillis =
                               DateTime.now().microsecondsSinceEpoch;
                           String billId = timestampMillis.toString();
-                          await provider.enquiryToBillsFromContinue(billId, customerDetailsModel,taskId,context,);
+                          await provider.enquiryToBillsFromContinue(billId, customerDetailsModel,taskId,salesmanPro.couponIDController.text,
+                            salesmanPro.couponNameController.text,salesmanPro.couponLeafPriceController.text,
+                            context,);
                           List<Map<String, dynamic>> items = [];
                           List<Map<String, dynamic>> agreementItems = [];
 

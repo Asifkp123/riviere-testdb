@@ -1581,6 +1581,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                           displayStringForOption: (option) => option.couponName,
 
                                           onSelected: (selectedCoupon) {
+                                            print(selectedCoupon.price.toString()+' FRJKFNRKFRF '+selectedCoupon.leafCount.toString());
                                             salesmanPro.setSelectedCoupenDetails(selectedCoupon.couponName,selectedCoupon.id,
                                                 selectedCoupon.leafCount,selectedCoupon.price);
                                           },
