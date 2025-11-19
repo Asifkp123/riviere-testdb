@@ -4326,11 +4326,22 @@ clearSearchTabInHome(String queryId,String userId) async {
   final List<CouponReportModelNew> couponLeafWiseReportList = [];
 
   Map<String, CouponReportModelNew> couponLeafWiseReportMap = {};
+  int totalCouponQuantity = 0;
+  double totalCouponPrice = 0.0;
+  int totalUniqueCustomers = 0;
 
   Future<void> fetchCouponReportsByRoute(
       String routeNumber, DateTime startOfDay, DateTime endOfDay, String staffID) async {
     try {
       couponLeafWiseReportMap.clear();
+
+      // ✅ Reset totals
+      totalCouponQuantity = 0;
+      totalCouponPrice = 0.0;
+      totalUniqueCustomers = 0;
+
+      // ✅ Set to track unique customers
+      Set<String> uniqueCustomerPhones = {};
 
       QuerySnapshot snap = await FirebaseFirestore.instance
           .collection("BILLS")
@@ -4348,16 +4359,22 @@ clearSearchTabInHome(String queryId,String userId) async {
         final String couponName = (data["COUPON_NAME"]?.toString() ?? "").trim();
         final int couponCount = (data["COUPON_COUNT"] ?? 0);
         final double unitPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+        final String customerPhone = (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
 
         if (couponCount == 0 || couponName.isEmpty) continue;
 
         final double lineTotal = couponCount * unitPrice;
         final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
 
+        // ✅ Add to unique customers set
+        if (customerPhone.isNotEmpty) {
+          uniqueCustomerPhones.add(customerPhone);
+        }
+
         // ✅ Create bill detail
         final billDetail = BillDetail(
           customerName: data["CUSTOMER_NAME"] ?? "Unknown",
-          customerPhone: data["CUSTOMER_PHONE"] ?? "",
+          customerPhone: customerPhone,
           quantity: couponCount,
           totalPrice: lineTotal,
           time: saleDate,
@@ -4375,7 +4392,7 @@ clearSearchTabInHome(String queryId,String userId) async {
             couponCount: existing.couponCount + couponCount,
             totalPrice: existing.totalPrice + lineTotal,
             saleDate: saleDate,
-            billDetails: [...existing.billDetails, billDetail], // ✅ Add bill detail
+            billDetails: [...existing.billDetails, billDetail],
           );
         } else {
           couponLeafWiseReportMap[key] = CouponReportModelNew(
@@ -4386,18 +4403,28 @@ clearSearchTabInHome(String queryId,String userId) async {
             couponCount: couponCount,
             totalPrice: lineTotal,
             saleDate: saleDate,
-            billDetails: [billDetail], // ✅ Add bill detail
+            billDetails: [billDetail],
           );
         }
       }
 
+      // ✅ Calculate totals from aggregated data
+      totalCouponQuantity = couponLeafWiseReportMap.values
+          .fold(0, (sum, item) => sum + item.couponCount);
+
+      totalCouponPrice = couponLeafWiseReportMap.values
+          .fold(0.0, (sum, item) => sum + item.totalPrice);
+
+      totalUniqueCustomers = uniqueCustomerPhones.length;
+
       print("✅ Aggregated ${snap.docs.length} bills into ${couponLeafWiseReportMap.length} unique coupons");
+      print("📊 Total Qty: $totalCouponQuantity | Total Price: ${totalCouponPrice.toStringAsFixed(2)} | Unique Customers: $totalUniqueCustomers");
+
       notifyListeners();
     } catch (e) {
       print("❌ FETCH COUPON REPORT ERROR: $e");
     }
-  }
-  int? expandedCouponIndex; // ✅ Add this
+  }  int? expandedCouponIndex; // ✅ Add this
 
   // ✅ Add this method
   void toggleCouponExpansion(int index) {
