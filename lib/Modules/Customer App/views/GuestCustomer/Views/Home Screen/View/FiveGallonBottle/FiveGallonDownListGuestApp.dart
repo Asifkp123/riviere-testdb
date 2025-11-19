@@ -7,7 +7,10 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/PaymentPage/PaymentPageSubApp.dart';
 import '../../../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../../../Constants/myColors.dart';
+import '../../../../../../Customer Controller/CustomerApp Controller.dart';
+import '../../../../../Login Screen/registrationScreen.dart';
 import '../../../Payment/PaymentPageGuestApp.dart';
+import 'package:provider/provider.dart';
 
 
 List<String> AccessoriesName = [
@@ -197,31 +200,36 @@ Widget GallonPageDownListWidget(BuildContext context) {
                     ),
                     SizedBox(height: 8),
                     // "Buy Now" Button
-                    Center(
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          onPressed: () {
-                            callNext(PaymentPageSubApp(), context);
-
-                          },
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            side: BorderSide(color: Colors.grey.withOpacity(0.20)),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(28),
+                    Consumer<CustomerProvider>(
+                        builder: (context,custPro,_) {
+                        return Center(
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton(
+                              onPressed: () {
+                                // callNext(PaymentPageSubApp(), context);
+                                custPro.getAllRegions();
+                                callNext(RegistrationscreenForCA(), context);
+                              },
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                side: BorderSide(color: Colors.grey.withOpacity(0.20)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(28),
+                                ),
+                              ),
+                              child: Text(
+                                "Buy Now",
+                                style: GoogleFonts.poppins(
+                                  fontSize: width / 30.45,
+                                  fontWeight: wt600,
+                                  color: blue3F9D,
+                                ),
+                              ),
                             ),
                           ),
-                          child: Text(
-                            "Buy Now",
-                            style: GoogleFonts.poppins(
-                              fontSize: width / 30.45,
-                              fontWeight: wt600,
-                              color: blue3F9D,
-                            ),
-                          ),
-                        ),
-                      ),
+                        );
+                      }
                     ),
                   ],
                 ),

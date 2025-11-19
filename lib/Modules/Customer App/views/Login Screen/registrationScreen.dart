@@ -9,6 +9,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
@@ -79,40 +80,45 @@ class RegistrationscreenForCA extends StatelessWidget {
                             },),
                         sizedBoxHT25,
 
-                        CustomTextFormField_Widget(
-                          title: 'Mobile Number',
-                          controller: provider.mobileNumberController,
-                          keyboardType: TextInputType.phone,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(10),
-                          ],
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your phone number';
-                            } else if (value.length != 10) {
-                              return 'Phone number must be 10 digits long';
-                            }
-                            return null;
-                          },),
+                        Consumer<MainProvider>(
+                          builder: (context,mainPro,_) {
+                            return CustomTextFormField_Widget(
+                              title: 'Mobile Number',
+                              controller: provider.mobileNumberController,
+                              keyboardType: TextInputType.phone,
+                              onChanged: (value){
+                                if (provider.isSameAsMobileCA) {
+                                  provider.updateWhatsAppNumber(value);
+                                }
+                                },
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(10),
+                              ],
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter your phone number';
+                                } else if (value.length != 10) {
+                                  return 'Phone number must be 10 digits long';
+                                }
+                                return null;
+                              },);
+                          }
+                        ),
                         sizedBoxHT16,
 
-                        Consumer<MainProvider>(
-                          builder: (context, value, child) {
+                        Consumer2<MainProvider,LoginProvider>(
+                          builder: (context, value,logPro, child) {
                             return Row(
                               children: [
                                 Transform.scale(
                                   scale: 1.05,
                                   child: Checkbox(
-                                    value: value.isSameAsMobileCA,
+                                    value: logPro.isSameAsMobileCA,
                                     onChanged: (bool? value1) {
-                                      value.toggleSameAsMobileCA(value1!);
-                                      if (value1) {
-                                        provider.whatsappNumberController.text = provider.mobileNumberController.text;
-                                      }
+                                      logPro.toggleSameAsMobileNumber(value1!);
                                     },
                                     shape: const CircleBorder(),
-                                    fillColor: MaterialStateProperty.all(whiteFFFF),
                                     activeColor: blue8ED0,
                                     checkColor: Colors.white,
                                     side: const BorderSide(color: blue8ED0),
@@ -137,6 +143,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                         CustomTextFormField_Widget(
                           title: 'WhatsApp Number',
                           keyboardType: TextInputType.phone,
+                          controller: provider.whatsappNumberController,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
                             LengthLimitingTextInputFormatter(10),
@@ -151,15 +158,35 @@ class RegistrationscreenForCA extends StatelessWidget {
                           },),
                         sizedBoxHT25,
 
-                        CustomTextFormField_Widget(
-                          title: 'Region',
-                         controller:  provider.regionController,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your Region';
-                            }
-                            return null;
-                          },),
+                        Consumer<CustomerProvider>(
+                          builder: (context, provider, _) {
+                            return CustomDropdownFormField(
+                              title: "Region",
+                              value: provider.selectedRegionId.isEmpty
+                                  ? null
+                                  : provider.selectedRegionId,
+
+                              items: provider.regionModelList.map((region) {
+                                return DropdownMenuItem(
+                                  value: region.regionId,
+                                  child: Text(region.regionName),
+                                );
+                              }).toList(),
+
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return "Please select a Region";
+                                }
+                                return null;
+                              },
+
+                              onChanged: (value) {
+                                provider.setSelectedRegion(value!);
+                              },
+                            );
+                          },
+                        ),
+
                         sizedBoxHT25,
 
                         CustomTextFormField_Widget(
@@ -222,6 +249,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                             width:width,
                             onPressed: (){
                             if (formKey.currentState!.validate()) {
+                              provider.otpController.clear();
                              provider.registerCustomer(context);
                                }
 
@@ -308,6 +336,59 @@ class CustomTextFormField_Widget extends StatelessWidget {
         inputFormatters: inputFormatters,
         validator: validator,
         onChanged: onChanged,
+      ),
+    );
+  }
+}
+
+class CustomDropdownFormField extends StatelessWidget {
+  final String title;
+  final String? value;
+  final List<DropdownMenuItem<String>> items;
+  final String? Function(String?)? validator;
+  final ValueChanged<String?> onChanged;
+
+  const CustomDropdownFormField({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.items,
+    this.validator,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+
+    return Container(
+      height: 60,
+      padding: const EdgeInsets.only(top: 10,),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: whiteFFFF,
+      ),
+      child: DropdownButtonFormField<String>(
+        value: value,
+        items: items,
+        validator: validator,
+        onChanged: onChanged,
+
+        decoration: InputDecoration(
+          label: Text_Widget(
+            text: title,
+            fontSize: font12,
+            color: grey9B9B,
+          ),
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          border: const OutlineInputBorder(borderSide: BorderSide.none),
+        ),
+
+        style: TextStyle(
+          fontSize: font14,
+          fontWeight: wt500,
+          color: black0000,
+        ),
       ),
     );
   }

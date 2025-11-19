@@ -641,7 +641,19 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
               SizedBox(
                 height: height / 23.87,
               ),
-              LastList(),
+              Consumer<CustomerProvider>(
+                builder: (context1,custPro,_) {
+                  return custPro.productPetBottlesAndAccessoriesLoader?const Center(child: SizedBox(
+                      width: 35,
+                      height: 35,
+                      child: CircularProgressIndicator())):
+                  custPro.productPetBottlesAndAccessoriesList.isEmpty?const Center(child: Padding(
+                    padding: EdgeInsets.only(top: 10.0),
+                    child: Text("No Coupons Available"),
+                  )):
+                  LastList();
+                }
+              ),
 
               SizedBox(
                 height: height / 23.87,
