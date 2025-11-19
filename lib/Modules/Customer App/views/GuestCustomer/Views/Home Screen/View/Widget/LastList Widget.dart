@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 
 import '../hotCoolDispenser.dart';
 import '../riviere1.5LtrBittleScreen.dart';
@@ -40,124 +42,129 @@ List<Widget> page = [
 ];
 
 Widget LastList() {
-  return LayoutBuilder(
-    builder: (context, constraints) {
-      final width = constraints.maxWidth;
-      final height = constraints.maxWidth;
-      return Container(
-        height: width * 0.7,
-        child: ListView.builder(
-          scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.all(width * 0.02),
-          itemBuilder: (context, index) {
-            return InkWell(
-              onTap: () {
-                callNext(page[index], context);
-              },
-              child: Container(
-                width: width * 0.5,
-                margin: EdgeInsets.only(right: width * 0.02),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(width * 0.03),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 10,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Product Image
-                    Stack(
-                      children: [
-                        Center(
-                          child: Container(
-                            height: width * 0.37,
-                            margin: EdgeInsets.symmetric(
-                              vertical: width * 0.05,
-                              horizontal: width * 0.02,
-                            ),
-                            child: Image.asset(
-                              image[index],
-                              scale: 4,
-                            ),
-                          ),
+  return Consumer<CustomerProvider>(
+    builder: (context,custPro,_) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final height = constraints.maxWidth;
+          return Container(
+            height: width * 0.7,
+            child: ListView.builder(
+              itemCount: custPro.productPetBottlesAndAccessoriesList.length,
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.all(width * 0.02),
+              itemBuilder: (context, index) {
+                var item = custPro.productPetBottlesAndAccessoriesList[index];
+                return InkWell(
+                  onTap: () {
+                    // callNext(page[index], context);
+                  },
+                  child: Container(
+                    width: width * 0.5,
+                    margin: EdgeInsets.only(right: width * 0.02),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(width * 0.03),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 10,
+                          offset: Offset(0, 2),
                         ),
-                        Positioned(
-                          left: width/89.56,
-                          bottom: height / 3.80,
-                          child: Image.asset(
-                            "assets/gif/offer.gif",
-                            width: 80,
-                            height: 80,
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Product Image
+                        Stack(
+                          children: [
+                            Center(
+                              child: Container(
+                                height: width * 0.37,
+                                margin: EdgeInsets.symmetric(
+                                  vertical: width * 0.05,
+                                  horizontal: width * 0.02,
+                                ),
+                                child: Image.network(
+                                 item.productImage,
+                                  scale: 4,
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              left: width/89.56,
+                              bottom: height / 3.80,
+                              child: Image.asset(
+                                "assets/gif/offer.gif",
+                                width: 80,
+                                height: 80,
+                              ),
+                            ),
+                          ],
+                        ),
+                        // Product Details
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: width * 0.02),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Product Name
+                              Text(
+                                item.productName,
+                                style: GoogleFonts.poppins(
+                                  fontSize: width/28.34,
+                                  fontWeight: wt400,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              SizedBox(height: width * 0.01),
+                              // Original Price and Offer Row
+                              Row(
+                                children: [
+                                  // Current Price
+                                  Text(
+                                    item.offerPrice.toStringAsFixed(2),
+                                    style: GoogleFonts.poppins(
+                                      fontSize: width * 0.038,
+                                      fontWeight: wt600,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                  SizedBox(width: width * 0.02),
+                                  Text(
+                                    item.price.toStringAsFixed(2),
+                                    style: GoogleFonts.poppins(
+                                      fontSize: width * 0.035,
+                                      color: Colors.grey,
+                                      decoration: TextDecoration.lineThrough,
+                                    ),
+                                  ),
+                                  SizedBox(width: width * 0.02),
+                                  Text(
+                                    "${item.offerPercentage.toStringAsFixed(2)}% off",
+                                    style: GoogleFonts.poppins(
+                                      fontSize: width * 0.035,
+                                      color: Color(0xffD64700),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                    // Product Details
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: width * 0.02),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Product Name
-                          Text(
-                            lastListNames[index],
-                            style: GoogleFonts.poppins(
-                              fontSize: width/28.34,
-                              fontWeight: wt400,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          SizedBox(height: width * 0.01),
-                          // Original Price and Offer Row
-                          Row(
-                            children: [
-                              // Current Price
-                              Text(
-                                actualPrices[index],
-                                style: GoogleFonts.poppins(
-                                  fontSize: width * 0.038,
-                                  fontWeight: wt600,
-                                  color: Colors.black,
-                                ),
-                              ),
-                              SizedBox(width: width * 0.02),
-                              Text(
-                                originalPrices[index],
-                                style: GoogleFonts.poppins(
-                                  fontSize: width * 0.035,
-                                  color: Colors.grey,
-                                  decoration: TextDecoration.lineThrough,
-                                ),
-                              ),
-                              SizedBox(width: width * 0.02),
-                              Text(
-                                offerPercentages[index],
-                                style: GoogleFonts.poppins(
-                                  fontSize: width * 0.035,
-                                  color: Color(0xffD64700),
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-          itemCount: 2,
-        ),
+                  ),
+                );
+              },
+            ),
+          );
+        },
       );
-    },
+    }
   );
 }

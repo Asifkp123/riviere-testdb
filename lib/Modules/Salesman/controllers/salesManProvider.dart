@@ -3875,9 +3875,10 @@ print("here reached");
 
   Map<String, dynamic> productsMapToBills = {};
   Future<void> addDailySales(CustomerDetailsModel customerData, String key,
-      String fromWhere, String phoneOrderId, String fromShiftLocation)
+      String fromWhere, String phoneOrderId, String fromShiftLocation, {String? callType,})
   async {
     try {
+      print("callType..................${callType ?? 'No Value'}");
       productsMapToBills = {};
       final userData = await getUserData();
       Map<String, dynamic> salesMap = {};
@@ -4060,10 +4061,21 @@ print("here reached");
           .where((item) => item.isSelected)
           .fold(0.0, (total, product) => total + (product.couponPrice));
       if (isCancelAgreement == "YES") {
-        // Check if there are any lost items
+
+
+        // print("👉 lostDepositQuantity        : $lostDepositQuantity");
+        // print("👉 fiveGallonLostDeposit      : $fiveGallonLostDeposit");
+        // print("👉 fiveGallonLostFacility     : $fiveGallonLostFacility");
+        // print("👉 getSelectedLostAgreementItems():");
+        // for (var item in getSelectedLostAgreementItems()) {
+        //   print("   - ${item.productName} | salesCount = ${item.salesCount}");
+        // }
+
         bool hasLostItems = getSelectedLostAgreementItems()
                 .any((item) => item.salesCount > 0) ||
             lostDepositQuantity != 0;
+
+
         if (hasLostItems) {
           print("entered totttttttttttt $cancelAgreementGrandTotal");
           if (cancelAgreementGrandTotal > 0) {
@@ -4072,6 +4084,7 @@ print("here reached");
           await processCancelWithLostAgreement(db, salesMap, cancelAgreementMap,
               customerData, key, userData, fromWhere, phoneOrderId);
           // await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+          if(callType!=null ){
           await processLostAgreement(
               salesMap,
               lostAgreementMap,
@@ -4081,8 +4094,10 @@ print("here reached");
               fromWhere,
               phoneOrderId,
               "LOST_AND_CANCEL",
-              "LOST_WITH_CANCEL");
+              "LOST_WITH_CANCEL",callType);
+          }
         } else {
+          print(" LOST SECTION SKIPPED — Reason: hasLostItems = FALSE");
           salesMap["AGREEMENTS"] = [
             "CANCELLED",
           ];
@@ -4100,8 +4115,12 @@ print("here reached");
           salesMap["PRODUCTS"] = productsMapToBills;
         }
       } else {
-        await processLostAgreement(salesMap, lostAgreementMap, customerData,
-            key, userData, fromWhere, phoneOrderId, "LOST", "LOST_ONLY");
+
+        if(callType!=null ){
+          await processLostAgreement(salesMap, lostAgreementMap, customerData,
+              key, userData, fromWhere, phoneOrderId, "LOST", "LOST_ONLY",callType);
+        }
+
       }
 
       print("${customerData.route}_$key"+'  KFKRFRFRJFRF ');
@@ -4370,7 +4389,7 @@ print("here reached");
           extraFiveGallonDepositQty,
           extraFiveGallonFacilityQty,
           extraFiveGallonTotalPrice,
-          true);
+          true,"");
 
       await createAgreement(
           salesMap,
@@ -4400,7 +4419,7 @@ print("here reached");
           extraFiveGallonDepositQty,
           extraFiveGallonFacilityQty,
           extraFiveGallonTotalPrice,
-          true);
+          true,"");
       if ((updateExtraFiveGallonBottleMap.isNotEmpty ||
               extraProductsMap.isNotEmpty) &&
           customerData.customerId.isNotEmpty) {
@@ -4451,7 +4470,7 @@ print("here reached");
           fiveGallonReturnDeposit,
           fiveGallonReturnFacility,
           returnFiveGallonTotalPrice,
-          false);
+          false,'');
 
       // salesMap["PRODUCTS"]=returnProductsMap;
       await createAgreement(
@@ -4606,6 +4625,9 @@ print("here reached");
         .set(cancelAgreementMap);
   }
 
+
+
+
   Future<void> processCancelWithoutLostAgreement(
     Map<String, dynamic> salesMap,
     Map<String, dynamic> cancelAgreementMap,
@@ -4733,12 +4755,13 @@ print("here reached");
       String fromWhere,
       String phoneOrderId,
       String agreementType,
-      String agreements)
+      String agreements,String? callType,)
   async {
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
 
     if (selectedSaleAgreements.contains(AgreementType.lost)) {
+
       int index = 0;
       int baseTime = DateTime.now().millisecondsSinceEpoch;
       if (agreements == "LOST_ONLY") {
@@ -4754,18 +4777,30 @@ print("here reached");
       for (var accessory in getSelectedLostAgreementItems()
           .where((item) => item.salesCount > 0)) {
         String productKey = "${baseTime}_$index";
-        // lostProductsMap[accessory.productName] = createProductMap("LOST",accessory, customerData.route, key);
-        lostProductsMap[productKey] =
-            createProductMap("LOST", accessory, customerData.route, key,customerData.customerTaxCategory!,);
+
+
+        /// changed......
+        // var productMap = createProductMap("LOST", accessory, customerData.route, key);
+        // if (callType == "LostAdjustment") {
+        //   productMap["PRICE"] = 0;
+        // }
+        // lostProductsMap[productKey] = productMap;
+        // index++;
+
+        // lostProductsMap[accessory.productName] = createProductMap("LOST",accessory, customerData.route, key);// old yaser code
+        lostProductsMap[productKey] = createProductMap("LOST", accessory, customerData.route, key,customerData.customerTaxCategory!,);/// sreerag commented
         index++;
       }
+
 
       updateFiveGallonBottle(
           updateLostFiveGallonBottleMap,
           fiveGallonLostDeposit,
           fiveGallonLostFacility,
           lostFiveGallonTotalPrice,
-          false);
+          false,callType);
+
+
       productsMapToBills.addAll(lostProductsMap);
       await createAgreement(
           salesMap,
@@ -4834,10 +4869,36 @@ print("here reached");
     };
   }
 
-  void updateFiveGallonBottle(Map<String, dynamic> updateMap, int deposit,
-      int facility, double totalPrice, bool isIncrement) {
-    final incrementValue = isIncrement ? 1 : -1;
+  // void updateFiveGallonBottle(Map<String, dynamic> updateMap, int deposit,
+  //     int facility, double totalPrice, bool isIncrement) {
+  //   final incrementValue = isIncrement ? 1 : -1;
+  //
+  //   if (deposit != 0) {
+  //     updateMap['FIVE_GALLON_BOTTLE.DEPOSIT'] =
+  //         FieldValue.increment(deposit * incrementValue);
+  //   }
+  //   if (facility != 0) {
+  //     updateMap['FIVE_GALLON_BOTTLE.FACILITY'] =
+  //         FieldValue.increment(facility * incrementValue);
+  //   }
+  //   if (totalPrice != 0) {
+  //     updateMap['FIVE_GALLON_BOTTLE.TOTAL_PRICE'] =
+  //         FieldValue.increment(totalPrice * incrementValue);
+  //   }
+  //   if (deposit != 0 || facility != 0) {
+  //     updateMap['FIVE_GALLON_BOTTLE.TOTAL_COUNT'] =
+  //         FieldValue.increment((deposit + facility) * incrementValue);
+  //   }
+  // }
 
+  void updateFiveGallonBottle(Map<String, dynamic> updateMap, int deposit,
+      int facility, double totalPrice, bool isIncrement,String? callType, ) {
+    final incrementValue = isIncrement ? 1 : -1;
+    // if (callType == "LostAdjustment") {
+    //   deposit = 0;
+    //   facility = 0;
+    //   totalPrice = 0;
+    // }
     if (deposit != 0) {
       updateMap['FIVE_GALLON_BOTTLE.DEPOSIT'] =
           FieldValue.increment(deposit * incrementValue);
@@ -4855,6 +4916,8 @@ print("here reached");
           FieldValue.increment((deposit + facility) * incrementValue);
     }
   }
+
+
 
   Future<void> updateCustomerProducts(
     CustomerDetailsModel customerData,
@@ -6505,7 +6568,7 @@ print("here reached");
       CustomerDetailsModel customerData,
       String fromWhere,
       String phoneOrderId,
-      String fromShiftLocation) {
+      String fromShiftLocation,String callType,) {
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     notifyAgreementPdf(true);
     print("entered to verifyAgreementFixedOtp");
@@ -6520,8 +6583,7 @@ print("here reached");
             AgreementType.lost,
           );
         }
-        addDailySales(
-            customerData, key, fromWhere, phoneOrderId, fromShiftLocation);
+        addDailySales(customerData, key, fromWhere, phoneOrderId, fromShiftLocation,callType:callType,);
 
         // cancelGrandTotal(customerData);
         break;
@@ -6581,7 +6643,7 @@ print("here reached");
       CustomerDetailsModel customerData,
       String fromWhere,
       String phoneOrderId,
-      String fromShiftLocation) {
+      String fromShiftLocation,String callType,) {
     if (otpNumber == enteredOtp) {
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       notifyAgreementPdf(true);
@@ -6597,8 +6659,7 @@ print("here reached");
               AgreementType.lost,
             );
           }
-          addDailySales(
-              customerData, key, fromWhere, phoneOrderId, fromShiftLocation);
+          addDailySales(customerData, key, fromWhere, phoneOrderId, fromShiftLocation,callType:callType,);
 
           // cancelGrandTotal(customerData);
           break;
@@ -6657,7 +6718,7 @@ print("here reached");
       String fromWhere,
       String phoneOrderId,
       String userPhone,
-      String fromShiftLocation) {
+      String fromShiftLocation,String callType,) {
     notifyAgreementPdf(true);
     print("entered to verifyAgreementFixedOtp");
     String key = DateTime.now().microsecondsSinceEpoch.toString();
@@ -6671,7 +6732,7 @@ print("here reached");
           );
         }
         addDailySales(
-            customerData, key, fromWhere, phoneOrderId, fromShiftLocation);
+            customerData, key, fromWhere, phoneOrderId, fromShiftLocation,callType:callType,);
         notifyCancelAgreement();
         // cancelGrandTotal(customerData);
         break;
@@ -9497,7 +9558,7 @@ print("here reached");
         fiveGallonReturnDeposit,
         fiveGallonReturnFacility,
         returnFiveGallonTotalPrice,
-        false);
+        false,"");
 
     // salesMap["PRODUCTS"]=returnProductsMap;
     await createAgreement(
@@ -10981,10 +11042,15 @@ print("here reached");
 
       String callType = "LostAgreement";
 
+      // bool hasLostItems =
+      //     lostDepositQuantity > 0 ||
+      //         lostAccessoriesList.any((item) => item.salesCount > 0);
       bool hasLostItems =
-          lostDepositQuantity > 0 ||
-              lostAccessoriesList.any((item) => item.salesCount > 0);
-
+          lostAccessoriesList.any((e) => e.salesCount > 0) ||
+              lostDepositFiveGallon > 0 ||
+              lostFacilityFiveGallon > 0 ||
+              inHandFiveGallonQty > 0 ||
+              inHandProductQty.values.any((q) => q > 0);
       if (!hasLostItems &&
           inHandProductQty.values.any((q) => q > 0)) {
         callType = "LostAdjustment";
@@ -11490,7 +11556,7 @@ print("here reached");
       )
   async {
     try {
-      print("clikedddddddddddddddddddd");
+      print("clikeddddddddddddddddddddffffffff");
       final prefs = await SharedPreferences.getInstance();
       final salesmanPro = Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
       String? userId = prefs.getString('userId');
@@ -11501,9 +11567,16 @@ print("here reached");
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       final userData = await getUserData();
 
-      bool hasLostItems = lostAccessoriesList.any((e) => e.salesCount != 0) ||
-          lostFacilityFiveGallon > 0 ||
-          lostDepositFiveGallon > 0;
+      // bool hasLostItems = lostAccessoriesList.any((e) => e.salesCount != 0) ||
+      //     lostFacilityFiveGallon > 0 ||
+      //     lostDepositFiveGallon > 0;
+
+      bool hasLostItems =
+          lostAccessoriesList.any((e) => e.salesCount > 0) ||
+              lostDepositFiveGallon > 0 ||
+              lostFacilityFiveGallon > 0 ||
+              inHandFiveGallonQty > 0 ||
+              inHandProductQty.values.any((q) => q > 0);
 
       Map<String, dynamic> cancelProductsMap = {};
       int cancelIndex = 0;
@@ -11894,6 +11967,8 @@ print("here reached");
           lostDepositFiveGallon = fetchedLostDeposit;
           lostFacilityFiveGallon = fetchedLostFacility;
 
+          fiveGallonLostDeposit = fetchedLostDeposit;
+          fiveGallonLostFacility = fetchedLostFacility;
           /// Calculate total pric................
           lostFiveGallonTotalPrice =
               (fetchedLostDeposit * customerData.fiveGallonBottle.depositPrice) +

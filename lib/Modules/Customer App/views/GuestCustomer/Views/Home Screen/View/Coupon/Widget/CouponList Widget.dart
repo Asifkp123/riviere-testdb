@@ -6,7 +6,10 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import '../../../../../../../../../Constants/myColors.dart';
+import '../../../../../../../Customer Controller/CustomerApp Controller.dart';
+import '../../../../../../Login Screen/registrationScreen.dart';
 import '../../../../Payment/PaymentPageGuestApp.dart';
+import 'package:provider/provider.dart';
 
 
 List<String> couponName = ["Coupon", "Coupon"];
@@ -83,25 +86,30 @@ Widget CouponListWidget(BuildContext context) {
                         sizedBoxHT5,
                         Row(
                           children: [
-                            ElevatedButton(
-                              onPressed: () {
-                                callNext(PaymentpageGuestApp(), context);
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: blue3F9D,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(25),
-                                ),
-                                padding: const EdgeInsets.symmetric(horizontal: 37, vertical: 3),
-                              ),
-                              child: Text(
-                                buynow[index],
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 12,
-                                ),
-                              ),
+                            Consumer<CustomerProvider>(
+                                builder: (context,custPro,_) {
+                                return ElevatedButton(
+                                  onPressed: () {
+                                    custPro.getAllRegions();
+                                    callNext(RegistrationscreenForCA(), context);
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: blue3F9D,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(25),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(horizontal: 37, vertical: 3),
+                                  ),
+                                  child: Text(
+                                    buynow[index],
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                );
+                              }
                             ),
                             // SizedBox(width: 90,),
                           ],
