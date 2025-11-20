@@ -4089,9 +4089,39 @@ print("here reached");
 
         if (hasLostItems) {
           print("entered totttttttttttt $cancelAgreementGrandTotal");
-          if (cancelAgreementGrandTotal > 0) {
-            salesMap['CASH'] = cancelAgreementGrandTotal;
+          double finalAmountForDB = cancelAgreementGrandTotal;
+
+          if (callType == "LostAdjustment" && cancelAgreementDepositReturnAmount < 0) {
+            double normalAmount = cancelAgreementDepositReturnAmount;
+            double adjustedAmount = -(cancelledDepositFiveGallon * customerData.fiveGallonBottle!.depositPrice);
+            finalAmountForDB = adjustedAmount;
+
+            print(" LostAdjustment detected:");
+            print("   Normal amount (before): $normalAmount");
+            print("   Adjusted amount (after): $finalAmountForDB");
+
+
+            cancelAgreementMap['GRAND_TOTAL'] = finalAmountForDB;
+            cancelAgreementMap['RETURN_AMOUNT'] = finalAmountForDB;
+            cancelAgreementMap['TOTAL_BILL_AMOUNT'] = finalAmountForDB;
+            cancelAgreementMap['CANCELLED_AMOUNT'] = finalAmountForDB;
+            cancelAgreementMap['TOTAL_PRICE'] = finalAmountForDB;
+
+            salesMap['GRAND_TOTAL'] = finalAmountForDB;
+            salesMap['RETURN_AMOUNT'] = finalAmountForDB;
+            salesMap['TOTAL_BILL_AMOUNT'] = finalAmountForDB;
+            salesMap['TOTAL_PRICE'] = finalAmountForDB;
           }
+
+          if (finalAmountForDB > 0) {
+            salesMap['CASH'] = finalAmountForDB;
+          }
+
+
+          // if (cancelAgreementGrandTotal > 0) {
+          //   salesMap['CASH'] = cancelAgreementGrandTotal;
+          // }
+
           await processCancelWithLostAgreement(db, salesMap, cancelAgreementMap,
               customerData, key, userData, fromWhere, phoneOrderId);
           // await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
@@ -4117,8 +4147,7 @@ print("here reached");
           salesMap["AGREEMENTS_ID"] = [
             "Cl$key",
           ];
-          cancelAgreementMap['RETURN_AMOUNT'] =
-              cancelAgreementDepositReturnAmount;
+          cancelAgreementMap['RETURN_AMOUNT'] = cancelAgreementDepositReturnAmount;
           salesMap['RETURN_AMOUNT'] = cancelAgreementDepositReturnAmount;
           salesMap['TOTAL_BILL_AMOUNT'] = cancelAgreementGrandTotal;
           cancelAgreementMap['GRAND_TOTAL'] = 0;
@@ -11874,7 +11903,7 @@ print("here reached");
         "CALLED_STATUS": "Pending",
         "FROM": "LOST_ADJUSTMENT",
         "ADDED_BY": ["Salesman", "Sales Executive", "Driver"],
-        "CALL_TYPE_STATUS": "PENDING",
+        "CALL_TYPE_STATUS": "APPROVED",
         "ADDED_DATE": DateTime.now(),
         "CREATED_AT": DateTime.now(),
         "ASSIGNED_ROUTE": route,
@@ -12041,7 +12070,7 @@ print("here reached");
           "CALLED_STATUS": "Pending",
           "FROM": "LOST_ADJUSTMENT",
           "ADDED_BY": ["Salesman", "Sales Executive", "Driver"],
-          "CALL_TYPE_STATUS": "PENDING",
+          "CALL_TYPE_STATUS": "APPROVED",
           "ADDED_DATE": DateTime.now(),
           "CREATED_AT": DateTime.now(),
           "ASSIGNED_ROUTE": route,
