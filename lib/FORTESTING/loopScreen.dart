@@ -780,7 +780,8 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      clearStockById("1752644562358");
+                      // clearStockById("1752644562358");
+                      addFiveCustomersOnly();
                       // clearStockById("");
                       // clearStockById("1752644562358");
                       // deleteProduct("1752650742112");
@@ -1067,6 +1068,160 @@ Future<void> deleteAllTransfersDirect(String passedRegionId) async {
   print("🔥 Direct Delete FINISHED for REGION_ID = $passedRegionId");
 }
 
+Future<void> addFiveCustomersOnly() async {
+  final firestore = FirebaseFirestore.instance;
+
+  CollectionReference customersRef =
+  firestore.collection("CUSTOMERS");
+
+  // ---- CUSTOMER LISTS ----
+  List<String> customerNames = [
+    "Customer One",
+    "Customer Two",
+    "Customer Three",
+    "Customer Four",
+    "Customer Five",
+  ];
+
+  List<String> customerIds = [
+    "CT1763610150001",
+    "CT1763610150002",
+    "CT1763610150003",
+    "CT1763610150004",
+    "CT1763610150005",
+  ];
+
+  // FIVE GALLON MAP
+  Map<String, dynamic> fiveGallonMap = {
+    "DEPOSIT": 4,
+    "DEPOSIT_PRICE": 20,
+    "FACILITY": 2,
+    "FACILITY_PRICE": 6.5,
+    "TOTAL_COUNT": 6,
+    "TOTAL_PRICE": 93,
+  };
+
+  // PRODUCTS MAP
+  Map<String, dynamic> productsMap = {
+    "16 Bottle Rack": {
+      "AGREEMENT_TYPE": "NEW",
+      "CATEGORY": "Accessories",
+      "IMAGE_URL":
+      "https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/products%2F1747819874900.jpg?alt=media&token=8a925540-2e9e-4438-ad28-cdc70b49d40f",
+      "NAME": " 16 Bottle Rack",
+      "PLAN": "Facility",
+      "PRICE": 10,
+      "PRODUCT_ID": "1747819878577",
+      "QUANTITY": 1,
+      "RETURN_PRODUCT_ID": ""
+    },
+    "Fresh Mini Water Dispenser": {
+      "AGREEMENT_TYPE": "NEW",
+      "CATEGORY": "Accessories",
+      "IMAGE_URL":
+      "https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/products%2F1747819533143.jpg?alt=media&token=b9740ac2-1ccb-447f-890b-2ba793d77d93",
+      "NAME": " Fresh Mini Water Dispenser",
+      "PLAN": "Facility",
+      "PRICE": 10,
+      "PRODUCT_ID": "1747819536664",
+      "QUANTITY": 1,
+      "RETURN_PRODUCT_ID": "1747819518679"
+    },
+    "Used Manual Pump": {
+      "AGREEMENT_TYPE": "NEW",
+      "CATEGORY": "Accessories",
+      "IMAGE_URL":
+      "https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/products%2F1747819378717.jpg?alt=media&token=78a1ebf7-77dc-4194-b4a3-0bfd7d338e0c",
+      "NAME": " Used Manual Pump",
+      "PLAN": "Facility",
+      "PRICE": 10,
+      "PRODUCT_ID": "1747819381960",
+      "QUANTITY": 1,
+      "RETURN_PRODUCT_ID": "1747819381960"
+    },
+    "6 Bottle Rack": {
+      "AGREEMENT_TYPE": "NEW",
+      "CATEGORY": "Accessories",
+      "IMAGE_URL":
+      "https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/products%2F1747819754271.jpg?alt=media&token=c81f2b9c-c8c0-4c83-9a2b-df820c96dcf3",
+      "NAME": "6 Bottle Rack",
+      "PLAN": "Facility",
+      "PRICE": 10,
+      "PRODUCT_ID": "1747819758306",
+      "QUANTITY": 1,
+      "RETURN_PRODUCT_ID": ""
+    }
+  };
+
+  // LOOP TO ADD 5 CUSTOMERS
+  for (int i = 0; i < 5; i++) {
+    // DOC ID FORMAT → CCE + Timestamp
+    String uniqueId =
+        "CCE${DateTime.now().millisecondsSinceEpoch}";
+
+    Map<String, dynamic> data = {
+      // ✨ REQUIRED FIELDS
+      "CUSTOMER_NAME": customerNames[i],
+      "CUSTOMER_ID": customerIds[i],
+      "CUSTOMER_PHONE": "68686865",
+      "CUSTOMER_CATEGORY": "Residence Customer",
+      "CUSTOMER_STATUS": "ACTIVE",
+      "CUSTOMER_PRICE": 6.5,
+
+      // ⭐ EXACT DELIVERY DAY FIELD
+      "DELIVERY_DAY": "Tuesday",
+
+      "AGREEMENT_TYPE": "NEW",
+      "AGREEMENT_ID": "Nw$uniqueId",
+
+      "REGION": "Al Barsha",
+      "REGION_ID": "1757318619480000",
+
+      "ROUTE_NUMBER": "9048",
+
+      "BUILDING_ID": "1763445716224",
+      "BUILDING_NAME": "Mct building ",
+      "BUILDING_LOCATION": "Dicupula, Angola",
+      "BUILDING_NUMBER": "h",
+      "ROOM_NUMBER": "HX",
+      "FLOOR": "YX",
+
+      "FILLED_FIVE_GALLON_BOTTLE": 6,
+      "DSR_BOTTLES": 6,
+      "RETURN_BOTTLES": 0,
+
+      "TOTAL_PRICE": 119,
+      "GRAND_TOTAL": 119,
+      "TOTAL_FIVE_GALLON_BOTTLE_PRICE": 39,
+      "TAXABLE_TOTAL": 39,
+
+      "CASH": 119,
+      "CREDIT": 0,
+      "COUPON": 0,
+      "COUPON_AMOUNT": 0,
+      "DEPOSIT_TOTAL": 80,
+      "VAT_AMOUNT": 0,
+
+      "LAST_SERVICE_DATE": Timestamp.now(),
+      "LAST_SERVICE_QUANTITY": 6,
+
+      "PAYMENT_TYPE": ["CASH"],
+
+      // 🔥 FULL MAPS
+      "PRODUCTS": productsMap,
+      "FIVE_GALLON_BOTTLE": fiveGallonMap,
+
+      "SEARCHABLE_FIELD": [
+        customerNames[i].toLowerCase(),
+        "68686865",
+        customerIds[i].toLowerCase()
+      ],
+    };
+
+    // ADD TO CUSTOMERS COLLECTION
+    await customersRef.doc(uniqueId).set(data);
+  }
+}
 
 
 

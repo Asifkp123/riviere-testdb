@@ -4376,6 +4376,38 @@ clearSearchTabInHome(String queryId,String userId) async {
     }
   }
 
+  Future<void> fetchTodayBillsToGlobalMapByRoute(String routeNumber, String regionId, DateTime startOfDay, DateTime endOfDay) async {
+    print('Fetching bills for route: $routeNumber, region: $regionId');
+    try {
+      loaderBool = true;
+      todayBillsMap.clear();
+      notifyListeners();
+
+      final QuerySnapshot snapshot = await db
+          .collection('BILLS')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
+      // Filter out CANCEL agreements in code
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        if (data['AGREEMENT_TYPE'] != 'CANCEL') {
+          todayBillsMap[doc.id] = data;
+        }
+      }
+      loaderBool = false;
+      notifyListeners();
+      print('✅ Loaded ${todayBillsMap.length} bills for route $routeNumber into global map.');
+    } catch (e) {
+      loaderBool = false;
+      notifyListeners();
+      print("❌ Error fetching route bills: $e");
+    }
+  }
+
   DateTime cashierModeOfsaleDateFilterTime = DateTime.now();
 
   void setFilteredDate(DateTime selectedDate){
