@@ -189,7 +189,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             DateTime now = dateProvider.selectedDate;
             DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
             DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
-            cashierProvider.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,adminRegionId);
+            cashierProvider.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,adminRegionId,'CASHIER');
             provider.showSaleByCoupenScreen(adminRegionId);
           },
           child: StatCardForHeadCashier(

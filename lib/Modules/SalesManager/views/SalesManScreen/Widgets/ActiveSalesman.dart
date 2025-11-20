@@ -52,7 +52,7 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                         // salesmanBySmPro.fetchTodayDeliveriesCount(item.staffRegionId, item.staffRoute.first, start, end,),
                          managerProvider.fetchSalesGraphDataForSalesMen(start,end,item.staffRouteId.first,item.staffRoute.first,item.staffRegionId,item.staffId,item.section),
 
-                        managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), 'salesman',item.staffRoute.first,staffId: item.staffId),
+                        managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), 'salesman',item.staffRoute.first,staffId: item.staffId,agreementType: "NEW"),
                       ]);
 
                       Navigator.of(context).pop();

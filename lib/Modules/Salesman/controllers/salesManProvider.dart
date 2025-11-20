@@ -4615,7 +4615,8 @@ print("here reached");
           customerData.fiveGallonBottle.depositPrice,
       "TOTAL_COUNT": cancelledDepositFiveGallon + cancelledFacilityFiveGallon,
     };
-
+    double finalReturnAmount = salesMap['RETURN_AMOUNT'] ?? cancelAgreementDepositReturnAmount;
+    double finalTotalBillAmount = salesMap['TOTAL_BILL_AMOUNT'] ?? cancelAgreementGrandTotal;
     cancelAgreementMap.addAll({
       "PRODUCTS": cancelProductsMap,
       "PRODUCT_IDS": cancelProductsMap['PRODUCT_ID'],
@@ -4638,7 +4639,8 @@ print("here reached");
       "FLOOR": customerData.floor,
       "ROOM_NUMBER": customerData.roomNumber,
       "ROUTE_NUMBER": customerData.route,
-      "RETURN_AMOUNT": cancelAgreementDepositReturnAmount,
+      // "RETURN_AMOUNT": cancelAgreementDepositReturnAmount,
+      "RETURN_AMOUNT": finalReturnAmount,
       "AGREEMENT_ID": "Cl$key",
       "ADDED_BY_ID": userData["userId"] ?? "",
       "ADDED_BY_NAME": userData["userName"] ?? "",
@@ -4647,7 +4649,8 @@ print("here reached");
       "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "TOTAL_PRICE": cancelAgreementTotalAmount,
-      "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
+      // "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
+      "TOTAL_BILL_AMOUNT": finalTotalBillAmount,
       "CANCELLED_REMARKS": cancelRemarkController.text,
       'SEARCHABLE_FIELD': [
         customerData.customerName.toLowerCase() ?? '',
@@ -11903,7 +11906,7 @@ print("here reached");
         "CALLED_STATUS": "Pending",
         "FROM": "LOST_ADJUSTMENT",
         "ADDED_BY": ["Salesman", "Sales Executive", "Driver"],
-        "CALL_TYPE_STATUS": "APPROVED",
+        "CALL_TYPE_STATUS": "PENDING",
         "ADDED_DATE": DateTime.now(),
         "CREATED_AT": DateTime.now(),
         "ASSIGNED_ROUTE": route,
@@ -12070,7 +12073,7 @@ print("here reached");
           "CALLED_STATUS": "Pending",
           "FROM": "LOST_ADJUSTMENT",
           "ADDED_BY": ["Salesman", "Sales Executive", "Driver"],
-          "CALL_TYPE_STATUS": "APPROVED",
+          "CALL_TYPE_STATUS": "PENDING",
           "ADDED_DATE": DateTime.now(),
           "CREATED_AT": DateTime.now(),
           "ASSIGNED_ROUTE": route,
