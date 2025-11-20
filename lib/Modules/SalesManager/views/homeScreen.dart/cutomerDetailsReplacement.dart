@@ -682,6 +682,19 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                       }).toList(),
 
                     sizedBoxHT8,
+                    Text_Widget(
+                      text: "Remark",
+                      fontSize: font14,
+                      fontweight: wt500,
+                      color: grey9B9B,
+                    ),
+                    Text_Widget(
+                      text: customerData.cancelRemark!,
+                      fontSize: font13,
+                      fontweight: wt500,
+                      color: Colors.black,
+                    ),
+                    sizedBoxHT8,
                   ],
                 )
             ):
