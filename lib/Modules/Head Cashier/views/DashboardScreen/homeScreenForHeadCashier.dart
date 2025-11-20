@@ -77,7 +77,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<Widget> sections = [
       DashboardScreenForHeadCashier(adminRegionId: adminRegionId,fromWhere: 'HeadCashier',),
-      CashiersHome(),
+      // CashiersHome(),
       HeadCashierRoutes(),
       HeadCashierSettlementTab(),
       HeadCashierCreditSettlement(),
@@ -154,7 +154,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         ],
                       ),
                       const Spacer(),
-                      sidebarProvider.selectedIndex==0|| sidebarProvider.selectedIndex==5&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true&&sidebarProvider.showCorporateCustomerInvoiceScreen == true?SizedBox():
+                      sidebarProvider.selectedIndex==0|| sidebarProvider.selectedIndex==4&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true&&sidebarProvider.showCorporateCustomerInvoiceScreen == true?SizedBox():
                       sidebarProvider.selectedIndex!=3? Container(
                           width: 200,
                           decoration: BoxDecoration(
@@ -602,13 +602,13 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                 ?  TotalSalesAmountForCashier(fromWhere: 'DASHBOARD',)
                                 : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
                                 ? TotalReceivedAmountForCashier(fromWhere:"DASHBOARD",)
-                                : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
+                                : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 4
                                 ? PaymentHistoryForHeadCashier(customer:sidebarProvider.customerPayment!,)
-                                : sidebarProvider.showCorporateRequestsDetailScreen == true && sidebarProvider.selectedIndex == 5
+                                : sidebarProvider.showCorporateRequestsDetailScreen == true && sidebarProvider.selectedIndex == 4
                                 ? CorporateCustomerRequestsDetailScreen(corporateCustomerRequest: dateProvider.selectedCorporateRequest!,)
-                                : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 5
+                                : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 4
                                 ? CorporateCustomersRequestListScreen()
-                                : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
+                                : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 4
                                 ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId,customer:sidebarProvider.customer ) :
                                  sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
                                 ?  TotalSalesAmountForCashier(fromWhere:"HC",)
