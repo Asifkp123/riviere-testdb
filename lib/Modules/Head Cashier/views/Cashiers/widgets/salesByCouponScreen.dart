@@ -11,6 +11,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/my_functions.dart';
+import '../../../../Cashier(Web)/Controllers/casher_controller.dart';
+import '../../../../Cashier(Web)/models/CouponReportModel.dart';
 import '../../../../Sales Executive/models/salesReportModelForSe.dart';
 import '../../../Controllers/HeadCashierMainProvider.dart';
 import '../../../Controllers/headCashierDashboardScreenController.dart';
@@ -66,7 +68,7 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
                       ),
                       child: Column(
                         children: [
-                          Expanded(child: _buildMainTableSection(context)),
+                          Expanded(child: buildCouponReportTable(context)),
                         ],
                       ),
                     ),
@@ -79,71 +81,274 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
     );
   }
 
-  Widget _buildSalesByCardHeader() {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(13),
-        image: const DecorationImage(
-          image: AssetImage('assets/images/Component 22.png'),
-          fit: BoxFit.cover,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            offset: const Offset(0, 16),
-            blurRadius: 16,
-            spreadRadius: -2,
+
+
+  Widget buildCouponReportTable(BuildContext context) {
+    return Consumer<CashierProvider>(
+      builder: (context, provider, child) {
+        if (provider.couponLeafWiseReportMap.isEmpty) {
+          return Center(
+            child: Text(
+              "No Data Found",
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            ),
+          );
+        }
+
+        final List<CouponReportModelNew> couponList =
+        provider.couponLeafWiseReportMap.values.toList();
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 50.0),
+          child: Column(
+            children: [
+              buildCouponTableHeader(),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: couponList.length,
+                  itemBuilder: (context, index) {
+                    return Column(
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            provider.toggleCouponExpansion(index);
+                          },
+                          child: buildCouponTableRow(
+                            context,
+                            couponList[index],
+                            index,
+                            provider.expandedCouponIndex == index,
+                          ),
+                        ),
+                        if (provider.expandedCouponIndex == index)
+                          buildExpandedDetails(couponList[index]),
+                      ],
+                    );
+                  },
+                ),
+              )
+            ],
           ),
-        ],
-      ),
+        );
+      },
+    );
+  }
+
+  Widget buildExpandedDetails(CouponReportModelNew row) {
+    return Container(
+      color: Colors.blue.shade50,
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          // Sub-header
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade100,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Row(
+              children: const [
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    "Customer Name",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    "Phone",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    "Qty",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    "Total",
+                    textAlign: TextAlign.right,
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    "Time",
+                    textAlign: TextAlign.right,
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 4),
+          // Bill details list
+          ...row.billDetails.map((detail) {
+            return Container(
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+              margin: const EdgeInsets.only(bottom: 2),
               decoration: BoxDecoration(
-                color: const Color(0xFFEBEBEB),
-                borderRadius: BorderRadius.circular(20),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(4),
               ),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset('assets/finantialManager/couponbooksale.png', scale: 4),
-                  sizedBoxWT8,
-                  Text(
-                    'Coupon Book Sale',
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            fontSize: 14,
-                            fontWeight: wt600,
-                            color: black1111
-                        )
+                  Expanded(
+                    flex: 3,
+                    child: Text(
+                      detail.customerName,
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      detail.customerPhone,
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 1,
+                    child: Text(
+                      detail.quantity.toString(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      detail.totalPrice.toStringAsFixed(2),
+                      textAlign: TextAlign.right,
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      "${outputDateTimeFormat.format(detail.time)}",
+                      textAlign: TextAlign.right,
+                      style: TextStyle(fontSize: 12),
                     ),
                   ),
                 ],
               ),
+            );
+          }).toList(),
+        ],
+      ),
+    );
+  }
+
+
+  Widget buildCouponTableRow(
+      BuildContext context,
+      CouponReportModelNew row,
+      int index,
+      bool isExpanded,
+      ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      decoration: BoxDecoration(
+        color: index % 2 == 0 ? Colors.grey.shade100 : Colors.white,
+        border: Border(
+          left: BorderSide(
+            color: isExpanded ? Colors.blue : Colors.transparent,
+            width: 3,
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 1,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text("${index + 1}", textAlign: TextAlign.center),
+                SizedBox(width: 4),
+                Icon(
+                  isExpanded ? Icons.expand_less : Icons.expand_more,
+                  size: 16,
+                  color: Colors.grey,
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 15),
-          Consumer<HeadCashierMainProvider>(
-              builder: (context21, hcProvider, child) {
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _buildSummaryColumn('${hcProvider.totalSalesCouponCount}', 'Count'),
-                    _buildSummaryColumn('${amountFormat(hcProvider.totalSalesCouponAmount)} AED', 'Payments'),
-                  ],
-                );
-              }
+          Expanded(
+            flex: 2,
+            child: Text(row.couponName),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              row.unitPrice.toStringAsFixed(2),
+              textAlign: TextAlign.right,
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              row.couponCount.toString(),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              row.totalPrice.toStringAsFixed(2),
+              textAlign: TextAlign.right,
+            ),
           ),
         ],
       ),
     );
   }
+
+  Widget _buildSalesmanCard(String title, String value, Color valueColor) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+      decoration: _buildBoxDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+              title,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  fontSize: 12,
+                  fontWeight: wt500,
+                  color: grey5454,
+                ),
+              )
+          ),
+          sizedBoxHT3,
+          Text(
+              value,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  fontSize: 14,
+                  fontWeight: wt500,
+                  color: valueColor,
+                ),
+              )
+          ),
+        ],
+      ),
+    );
+  }
+
 
   Widget _buildSummaryColumn(String value, String label) {
     final isAED = value.contains('AED');
@@ -178,8 +383,8 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
         )
             : Text(
             value,
-            style: GoogleFonts.poppins(
-              textStyle: const TextStyle(
+            style:GoogleFonts.poppins(
+              textStyle:  const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w600,
                 color: violet13A2,
@@ -189,8 +394,8 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
         sizedBoxHT8,
         Text(
             label,
-            style: GoogleFonts.poppins(
-              textStyle: const TextStyle(
+            style:GoogleFonts.poppins(
+              textStyle:  const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color: grey5454,
@@ -200,6 +405,7 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
       ],
     );
   }
+
 
   BoxDecoration _buildBoxDecoration() {
     return BoxDecoration(
@@ -215,260 +421,21 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
       ],
     );
   }
-
-  Widget _buildMainTableSection(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    return Column(
-      children: [
-        _buildTableHeader(),
-        Expanded(
-          child: Consumer<HeadCashierMainProvider>(
-              builder: (context34, hcProvider, child) {
-                return hcProvider.couponReportListForHC.isNotEmpty
-                    ? ListView.separated(
-                  itemCount: hcProvider.couponReportListForHC.length,
-                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
-                  itemBuilder: (context, index) => _buildPaymentRow(hcProvider.couponReportListForHC[index], index),
-                )
-                    : Container(
-                  height: height / 2,
-                  alignment: Alignment.center,
-                  child: Text_Widget(
-                    text: "No Data found",
-                    fontSize: font14,
-                    fontweight: wt500,
-                    color: Colors.black,
-                  ),
-                );
-              }
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTableHeader() {
-    const headers = [
-      'SL No.',
-      'Customer Name',
-      'Mobile number',
-      'Customer Id',
-      'Product',
-      'Coupon Count',
-      // 'Amount',
-      'Time',
-    ];
-
-    final flexMap = {
-      'SL No.': 1,
-      'Customer Name': 2,
-      'Mobile number': 2,
-      'Customer Id': 2,
-      'Product': 2,
-      'Coupon Count': 1,
-      // 'Amount': 1,
-      'Time': 2,
-    };
-
+  Widget buildCouponTableHeader() {
     return Container(
-      color: blueF3FF,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+      color: Colors.blue.shade50,
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       child: Row(
-        children: headers.map((header) {
-          return Expanded(
-            flex: flexMap[header]!,
-            child: Align(
-              alignment: _getColumnAlignment(header),
-              child: Text(
-                textAlign: TextAlign.center,
-                header,
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: black1111,
-                  ),
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-  Widget _buildPaymentRow(SalesReportModelForSe row, int index) {
-    final List<Map<String, dynamic>> products = row.productsList ?? [];
-
-    print(row.productsList.length.toString() + ' RJFNRRF ');
-
-    // Calculate total amount and quantity from products
-    double totalAmount = 0.0;
-    int totalQty = 0;
-    String productNames = '';
-
-    for (var prod in products) {
-      final double price = (prod['price'] ?? 0).toDouble();
-      final double qty = (prod['qty'] ?? 0).toDouble();
-      totalAmount += price * qty;
-      totalQty += qty.toInt();
-
-      // Concatenate product names
-      if (productNames.isNotEmpty) productNames += ', ';
-      productNames += prod['productName']?.toString() ?? 'Unknown';
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-      child: Row(
-        children: [
-          // SL No. - flex: 1
-          Expanded(
-            flex: 1,
-            child: Text(
-              '${index + 1}',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
-                ),
-              ),
-            ),
-          ),
-          // Customer Name - flex: 2
-          Expanded(
-            flex: 2,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                row.customerName,
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    fontSize: 14,
-                    fontWeight: wt500,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // Mobile number - flex: 2
-          Expanded(
-            flex: 2,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(
-                row.phone,
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    fontSize: 14,
-                    fontWeight: wt500,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // Customer Id - flex: 2
-          Expanded(
-            flex: 2,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(
-                row.customerId,
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    fontSize: 14,
-                    fontWeight: wt500,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // Product - flex: 2
-          Expanded(
-            flex: 2,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                productNames.isNotEmpty ? productNames : '-',
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    fontSize: 14,
-                    fontWeight: wt500,
-                    color: Colors.black,
-                  ),
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-          // Qty - flex: 1
-          // Expanded(
-          //   flex: 1,
-          //   child: Align(
-          //     alignment: Alignment.center,
-          //     child: Text(
-          //       totalQty.toString(),
-          //       style: GoogleFonts.poppins(
-          //         textStyle: TextStyle(
-          //           fontSize: 14,
-          //           fontWeight: wt500,
-          //           color: Colors.black,
-          //         ),
-          //       ),
-          //     ),
-          //   ),
-          // ),
-          // Amount - flex: 1
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(
-                '${ row.couponCount}',
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    fontSize: 14,
-                    fontWeight: wt500,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // Time - flex: 2
-          Expanded(
-            flex: 2,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(
-                outputTimeFormat.format(row.saleDate),
-                textAlign: TextAlign.right,
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    fontSize: 14,
-                    fontWeight: wt500,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-            ),
-          ),
+        children: const [
+          Expanded(flex: 1, child: Text("SL", textAlign: TextAlign.center)),
+          Expanded(flex: 2, child: Text("Coupon Name")), // Changed from 3 to 2
+          Expanded(flex: 2, child: Text("Unit Price", textAlign: TextAlign.right)),
+          Expanded(flex: 2, child: Text("Qty", textAlign: TextAlign.center)),
+          Expanded(flex: 2, child: Text("Total", textAlign: TextAlign.right)),
         ],
       ),
     );
-  }  Alignment _getColumnAlignment(String columnName) {
-    switch (columnName) {
-      case 'Customer Name':
-      case 'Product':
-        return Alignment.centerLeft;
-      default:
-        return Alignment.center;
-    }
   }
+
 
 }

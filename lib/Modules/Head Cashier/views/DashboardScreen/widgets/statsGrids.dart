@@ -175,11 +175,21 @@ class StatsGridForHeadCashier extends StatelessWidget {
         // ),
         InkWell(
           onTap: () {
+            print(' JR FHJBRHJRF ');
+            CashierProvider cashierProvider =
+            Provider.of<CashierProvider>(context,
+                listen: false);
             final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
             DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
             DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
 
             mainprovider.fetchCouponSalesForHeadCashier(adminRegionId, firstDate, endDate);
+            print(dateProvider.selectedDate.toString()+' FJRFNRJKFRNF ');
+
+            DateTime now = dateProvider.selectedDate;
+            DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+            DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+            cashierProvider.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,adminRegionId);
             provider.showSaleByCoupenScreen(adminRegionId);
           },
           child: StatCardForHeadCashier(
