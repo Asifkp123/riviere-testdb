@@ -30,30 +30,32 @@ class InvoicePreviewScreen extends StatelessWidget {
           Navigator.pop(context);
         },
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (showHeader && meta != null) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
-                meta!['title'] ?? fromWhere,
-                style: TextStyle(
-                  fontSize: font16,
-                  fontWeight: wt600,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (showHeader && meta != null) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Text(
+                  meta!['title'] ?? fromWhere,
+                  style: TextStyle(
+                    fontSize: font16,
+                    fontWeight: wt600,
+                  ),
                 ),
               ),
-            ),
-            for (final key in const ['customer', 'billId', 'deliveryType', 'agreement', 'reference'])
-              if ((meta![key] ?? '').toString().isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-                  child: Text(meta![key]!),
-                ),
-            const Divider(height: 24),
+              for (final key in const ['customer', 'billId', 'deliveryType', 'agreement', 'reference'])
+                if ((meta![key] ?? '').toString().isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                    child: Text(meta![key]!),
+                  ),
+              const Divider(height: 24),
+            ],
+            Expanded(child: SfPdfViewer.memory(pdfBytes)),
           ],
-          Expanded(child: SfPdfViewer.memory(pdfBytes)),
-        ],
+        ),
       ),
     );
   }

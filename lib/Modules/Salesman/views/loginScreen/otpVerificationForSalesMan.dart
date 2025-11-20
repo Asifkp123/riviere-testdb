@@ -89,151 +89,155 @@ class _OtpVerificationScreenSalesManState extends State<OtpVerificationScreenSal
           backgroundColor: whiteFFFF,
         ),
       ),
-      body: Column(
-        children: [
-          if (!authProvider.isConnected)
-            Container(
-              color: Colors.orange,
-              padding: const EdgeInsets.all(8),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.warning, color: Colors.white),
-                  SizedBox(width: 8),
-                  Text(
-                    "No internet connection",
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ],
-              ),
-            ),
-          Expanded(
-            child: Container(
-              width: width,
-              height: height,
-              color: whiteFFFF,
-              child: ListView(
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  sizedBoxHT35,
-                  Image(
-                    image: const AssetImage("assets/riviere.png"),
-                    height: height / 14.12,
-                  ),
-                  sizedBoxHT87,
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text_Widget(
-                          text: "Detecting OTP (${authProvider.formattedTime})",
-                          fontSize: font14,
-                          fontweight: wt500,
-                        ),
-                        sizedBoxHT25,
-                        const Text_Widget(
-                          text:
-                          "We have sent 6-digit password on your mobile number",
-                          fontSize: 11.5,
-                        ),
-                        const SizedBox(height: 5,),
-                        Text_Widget(
-                          text: " ${widget.phone}",
-                          fontSize: font12,
-                        ),
-                        sizedBoxHT25,
-                      ],
+      body: SafeArea(
+        child: Column(
+          children: [
+            if (!authProvider.isConnected)
+              Container(
+                color: Colors.orange,
+                padding: const EdgeInsets.all(8),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.warning, color: Colors.white),
+                    SizedBox(width: 8),
+                    Text(
+                      "No internet connection",
+                      style: TextStyle(color: Colors.white),
                     ),
-                  ),
-                  Consumer<AuthProviderForSalesMan>(
-                      builder: (context23,authProvider,child) {
-                        return Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Pinput(
-                            length: 6,
-                            defaultPinTheme: defaultPinTheme,
-                            focusedPinTheme: focusedPinTheme,
-                            submittedPinTheme: submittedPinTheme,
-                            // controller: authProvider.otpController,
-                            pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
-                            showCursor: true,
-                            onCompleted: (pin) {
-                              if (authProvider.fixedOtpList.contains(widget.phone)) {
-                                authProvider.checkValueForKey(widget.phone,pin,context);
-                              }else{
-                                authProvider.verifyOtp(context,widget.phone);
-
-                              }
-                              authProvider.updateOTP(pin);
-                              //authProvider.login(context);
-                            },
-                            onChanged: (pin) {
-                              if (pin.length == 6) {
+                  ],
+                ),
+              ),
+            Expanded(
+              child: Container(
+                width: width,
+                height: height,
+                color: whiteFFFF,
+                child: ListView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    sizedBoxHT35,
+                    Image(
+                      image: const AssetImage("assets/riviere.png"),
+                      height: height / 14.12,
+                    ),
+                    sizedBoxHT87,
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text_Widget(
+                            text: "Detecting OTP (${authProvider.formattedTime})",
+                            fontSize: font14,
+                            fontweight: wt500,
+                          ),
+                          sizedBoxHT25,
+                          const Text_Widget(
+                            text:
+                            "We have sent 6-digit password on your mobile number",
+                            fontSize: 11.5,
+                          ),
+                          const SizedBox(height: 5,),
+                          Text_Widget(
+                            text: " ${widget.phone}",
+                            fontSize: font12,
+                          ),
+                          sizedBoxHT25,
+                        ],
+                      ),
+                    ),
+                    Consumer<AuthProviderForSalesMan>(
+                        builder: (context23,authProvider,child) {
+                          return Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Pinput(
+                              length: 6,
+                              defaultPinTheme: defaultPinTheme,
+                              focusedPinTheme: focusedPinTheme,
+                              submittedPinTheme: submittedPinTheme,
+                              // controller: authProvider.otpController,
+                              pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
+                              showCursor: true,
+                              onCompleted: (pin) {
                                 if (authProvider.fixedOtpList.contains(widget.phone)) {
                                   authProvider.checkValueForKey(widget.phone,pin,context);
                                 }else{
                                   authProvider.verifyOtp(context,widget.phone);
-
+        
                                 }
-                              }
-                            },
-                          ),
-                        );
-                      }
-                  ),
-                  sizedBoxHT15,
-                  TextButton(
-                    onPressed: authProvider.canResendOtp
-                        ? () => authProvider.sendOTP(context,widget.phone)
-                        : null,
-                    child: Text('Resend OTP',
-                        style: GoogleFonts.poppins(
-                          textStyle: TextStyle(
-                            fontSize: font14,
-                            fontWeight: wt500,
-                            color: authProvider.canResendOtp
-                                ? blue8ED0
-                                : Colors.grey,
-                            decoration: TextDecoration.underline,
-                            decorationColor: authProvider.canResendOtp
-                                ? blue8ED0
-                                : Colors.grey,
-                            decorationThickness: 2,
-                            decorationStyle: TextDecorationStyle.solid,
-                          ),
-                        )),
-                  ),
-                  sizedBoxHT25,
-                ],
+                                authProvider.updateOTP(pin);
+                                //authProvider.login(context);
+                              },
+                              onChanged: (pin) {
+                                if (pin.length == 6) {
+                                  if (authProvider.fixedOtpList.contains(widget.phone)) {
+                                    authProvider.checkValueForKey(widget.phone,pin,context);
+                                  }else{
+                                    authProvider.verifyOtp(context,widget.phone);
+        
+                                  }
+                                }
+                              },
+                            ),
+                          );
+                        }
+                    ),
+                    sizedBoxHT15,
+                    TextButton(
+                      onPressed: authProvider.canResendOtp
+                          ? () => authProvider.sendOTP(context,widget.phone)
+                          : null,
+                      child: Text('Resend OTP',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              fontSize: font14,
+                              fontWeight: wt500,
+                              color: authProvider.canResendOtp
+                                  ? blue8ED0
+                                  : Colors.grey,
+                              decoration: TextDecoration.underline,
+                              decorationColor: authProvider.canResendOtp
+                                  ? blue8ED0
+                                  : Colors.grey,
+                              decorationThickness: 2,
+                              decorationStyle: TextDecorationStyle.solid,
+                            ),
+                          )),
+                    ),
+                    sizedBoxHT25,
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
-        child: PrimaryButton_Widget_AddProduct(
-          text: "Verify",
-          fontSize: 16,
-          width: double.infinity,
-          height: 50,
-          onPressed: authProvider.isLoading
-              ? null
-              : () {
-                  authProvider.verifyOtp(context,widget.phone);
-
-                },
-          child: authProvider.isLoading
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
-                  ),
-                )
-              : null,
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
+          child: PrimaryButton_Widget_AddProduct(
+            text: "Verify",
+            fontSize: 16,
+            width: double.infinity,
+            height: 50,
+            onPressed: authProvider.isLoading
+                ? null
+                : () {
+                    authProvider.verifyOtp(context,widget.phone);
+        
+                  },
+            child: authProvider.isLoading
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : null,
+          ),
         ),
       ),
     );
