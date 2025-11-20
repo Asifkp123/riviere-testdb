@@ -12,6 +12,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/my_functions.dart';
 import '../../../../Admin(web)/models/adminModels.dart';
+import '../../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../../Cashier(Web)/Views/corporate_ customers_for_cashier.dart';
 import '../../../../Cashier(Web)/Views/coupon_book_sale_for_cashier.dart';
 import '../../../../Cashier(Web)/Views/penalty_for_cashier.dart';
@@ -568,6 +569,10 @@ class HeadCashiersInfo extends StatelessWidget {
                                 DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
                                 fm.fetchCouponSalesForBMCash(firstDate,endDate,value.selectedCashierId??'');
                                 callNext(CouponSaleForCashier(fromWhere: 'BM',), context);
+                                CashierProvider cashierProvider =
+                                Provider.of<CashierProvider>(context,
+                                    listen: false);
+                                cashierProvider.resetDateFiltertext();
                               }
                             },
                             child: Container(

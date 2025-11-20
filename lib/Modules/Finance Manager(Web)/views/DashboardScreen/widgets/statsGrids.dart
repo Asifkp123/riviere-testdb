@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/wid
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/totalAmountCard.dart';
 
 import '../../../../../Constants/my_functions.dart';
+import '../../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../../Cashier(Web)/Views/corporate_ customers_for_cashier.dart';
 import '../../../../Cashier(Web)/Views/coupon_book_sale_for_cashier.dart';
 import '../../../../Cashier(Web)/Views/penalty_for_cashier.dart';
@@ -27,6 +28,7 @@ class StatsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DashboardScreenProvider headProvider = Provider.of<DashboardScreenProvider>(context);
     return Consumer<DashboardScreenProvider>(
       builder: (context2,value2,child) {
         return Consumer<FinanaceManagerMainProvider>(
@@ -222,10 +224,14 @@ class StatsGrid extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: () {
-                  DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
+
+                    print(' FIJRIFRFRFR ');
+                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                   if(fromWhere=="BM"){
                     provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
+                    cashierProvider.resetDateFiltertext();
                     callNext(CouponSaleForCashier(fromWhere: 'BM',), context);
                   }else{
                     if (selectedRegionId == "All") {
@@ -233,6 +239,12 @@ class StatsGrid extends StatelessWidget {
                     }else{
                       provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
                     }
+                    print(' FIJRIFRFRFR ${headProvider.selectedDate}');
+                    DateTime now = headProvider.selectedDate;
+                    DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+                    DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+                    cashierProvider.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,'','FM');
+                    cashierProvider.resetDateFiltertext();
 
                     value2.showCouponSale();
                   }
