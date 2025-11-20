@@ -345,19 +345,38 @@ class CashierProvider with ChangeNotifier {
 
       // 🔹 Parse products (same logic you provided)
       List<Map<String, dynamic>> productsList = [];
-      if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-        int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-        if (fiveGallon > 0) {
+      // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+      //   int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      //   if (fiveGallon > 0) {
+      //     productsList.add({
+      //       'productName': 'Water',
+      //       'category': 'Water',
+      //       'price': data['CUSTOMER_PRICE'] ?? 6.5,
+      //       'qty': fiveGallon.toDouble(),
+      //       'agreementType': '',
+      //       'plan': '',
+      //       'productId': '',
+      //       'returnProductId': '',
+      //       'imageUrl': '',
+      //     });
+      //   }
+      // }
+      if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+        final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+
+        final qty = (fg["TOTAL_COUNT"] ?? 0).toDouble();
+        final price =data["AGREEMENT_TYPE"]!= "LOST"? (data["CUSTOMER_PRICE"] ?? 0).toDouble(): (fg["DEPOSIT_PRICE"] ?? 0).toDouble();
+
+        if (qty > 0) {
           productsList.add({
-            'productName': 'Water',
-            'category': 'Water',
-            'price': data['CUSTOMER_PRICE'] ?? 6.5,
-            'qty': fiveGallon.toDouble(),
-            'agreementType': '',
-            'plan': '',
-            'productId': '',
-            'returnProductId': '',
-            'imageUrl': '',
+            'productName': data["AGREEMENT_TYPE"]== "LOST"?"Five Gallon Bottle(Lost)":"Water",
+            'category':data["AGREEMENT_TYPE"]==  "LOST"?"Five Gallon Bottle(Lost)":"Water",
+            'price': price,
+            'qty': qty,
+            'agreementType': "",
+            'plan': "",
+            'returnProductId': "",
+            'imageUrl': "",
           });
         }
       }
@@ -2906,23 +2925,44 @@ bool isLoadingDailySettlement=false;
       }
 
       // ✅ Parse products
+      // List<Map<String, dynamic>> productsList = [];
+      // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+      //   int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      //   if (fiveGallon > 0) {
+      //     productsList.add({
+      //       'productName': 'Water',
+      //       'category': 'Water',
+      //       'price': data['CUSTOMER_PRICE'] ?? 6.5,
+      //       'qty': fiveGallon.toDouble(),
+      //       'agreementType': '',
+      //       'plan': '',
+      //       'productId': '',
+      //       'returnProductId': '',
+      //       'imageUrl': '',
+      //     });
+      //   }
+      // }
       List<Map<String, dynamic>> productsList = [];
-      if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-        int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-        if (fiveGallon > 0) {
+      if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+        final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+
+        final qty = (fg["TOTAL_COUNT"] ?? 0).toDouble();
+        final price =data["AGREEMENT_TYPE"]== "LOST"? (fg["DEPOSIT_PRICE"] ?? 0).toDouble(): (fg["FACILITY_PRICE"] ?? 0).toDouble();
+
+        if (qty > 0) {
           productsList.add({
-            'productName': 'Water',
-            'category': 'Water',
-            'price': data['CUSTOMER_PRICE'] ?? 6.5,
-            'qty': fiveGallon.toDouble(),
-            'agreementType': '',
-            'plan': '',
-            'productId': '',
-            'returnProductId': '',
-            'imageUrl': '',
+            'productName': data["AGREEMENT_TYPE"]== "LOST"?"Five Gallon Bottle(Lost)":"Water",
+            'category':data["AGREEMENT_TYPE"]==  "LOST"?"Five Gallon Bottle(Lost)":"Water",
+            'price': price,
+            'qty': qty,
+            'agreementType': "",
+            'plan': "",
+            'returnProductId': "",
+            'imageUrl': "",
           });
         }
       }
+
       if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
         final Map<String, dynamic> productsMap = Map<String, dynamic>.from(
             data["PRODUCTS"]);
@@ -2937,7 +2977,7 @@ bool isLoadingDailySettlement=false;
                   'productId': product["PRODUCT_ID"] ?? "",
                   'productName': product["NAME"] ?? "",
                   'category': product["CATEGORY"] ?? "",
-                  'price': (product["PRICE"] ?? 0).toDouble(),
+                  'price':product["PLAN"]=="Facility"?0.0: (product["PRICE"] ?? 0).toDouble(),
                   'originalPrice': (product["ORIGINAL_PRICE"] ?? 0).toDouble(),
                   'qty': (product["QUANTITY"] ?? 0).toDouble(),
                   'agreementType': product["AGREEMENT_TYPE"] ?? "",
@@ -2950,7 +2990,7 @@ bool isLoadingDailySettlement=false;
                 productsList.add({
                   'productName': product["NAME"] ?? "",
                   'category': product["CATEGORY"] ?? "",
-                  'price': (product["PRICE"] ?? 0).toDouble(),
+                  'price':product["PLAN"]=="Facility"?0.0: (product["PRICE"] ?? 0).toDouble(),
                   'qty': (product["QUANTITY"] ?? 0).toDouble(),
                   'agreementType': product["AGREEMENT_TYPE"] ?? "",
                   'plan': product["PLAN"] ?? "",
@@ -3012,32 +3052,51 @@ bool isLoadingDailySettlement=false;
             ? Map<String, dynamic>.from(data["PRODUCTS"])
             : {};
 
-
-        // ✅ Convert each product entry into a structured list
         List<Map<String, dynamic>> productsList = [];
-        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-          if (fiveGallon > 0) {
+        if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+          final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+
+          final qty = (fg["TOTAL_COUNT"] ?? 0).toDouble();
+          final price =data["AGREEMENT_TYPE"]!= "LOST"? (data["CUSTOMER_PRICE"] ?? 0).toDouble(): (fg["DEPOSIT_PRICE"] ?? 0).toDouble();
+
+          if (qty > 0) {
             productsList.add({
-              'productName': 'Water',
-              'category': 'Water',
-              'price': data['CUSTOMER_PRICE'] ?? 6.5,
-              'qty': fiveGallon.toDouble(),
-              'agreementType': '',
-              'plan': '',
-              'productId': '',
-              'returnProductId': '',
-              'imageUrl': '',
+              'productName': data["AGREEMENT_TYPE"]== "LOST"?"Five Gallon Bottle(Lost)":"Water",
+              'category':data["AGREEMENT_TYPE"]==  "LOST"?"Five Gallon Bottle(Lost)":"Water",
+              'price': price,
+              'qty': qty,
+              'agreementType': "",
+              'plan': "",
+              'returnProductId': "",
+              'imageUrl': "",
             });
           }
         }
+        // // ✅ Convert each product entry into a structured list
+        // List<Map<String, dynamic>> productsList = [];
+        // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+        //   int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        //   if (fiveGallon > 0) {
+        //     productsList.add({
+        //       'productName': 'Water',
+        //       'category': 'Water',
+        //       'price': data['CUSTOMER_PRICE'] ?? 6.5,
+        //       'qty': fiveGallon.toDouble(),
+        //       'agreementType': '',
+        //       'plan': '',
+        //       'productId': '',
+        //       'returnProductId': '',
+        //       'imageUrl': '',
+        //     });
+        //   }
+        // }
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
-              'price': (product["PRICE"] ?? 0).toDouble(),
+              'price':product["PLAN"]=="Facility"?0.0: (product["PRICE"] ?? 0).toDouble(),
               'qty': (product["QUANTITY"] ?? 0).toDouble(),
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': product["PLAN"] ?? "",
@@ -4309,6 +4368,7 @@ clearSearchTabInHome(String queryId,String userId) async {
       loaderBool=false;
       notifyListeners();
       print('✅ Loaded ${todayBillsMap.length} bills for today into global map.');
+      print(todayBillsMap);
     } catch (e) {
       loaderBool=false;
       notifyListeners();

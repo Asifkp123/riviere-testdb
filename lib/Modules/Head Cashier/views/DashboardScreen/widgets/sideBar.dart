@@ -43,15 +43,15 @@ final String regionId;
               sidebarProvider.clearDate();
             }
           ),
-          SidebarItem(
-            icon: "assets/finantialManager/headcashier.png",
-            label: 'Cashiers',
-            selected: sidebarProvider.selectedIndex == 1,
-            onTap: (){
-              sidebarProvider.clearDate();
-              sidebarProvider.setSelectedIndex(1);
-            }
-          ),
+          // SidebarItem(
+          //   icon: "assets/finantialManager/headcashier.png",
+          //   label: 'Cashiers',
+          //   selected: sidebarProvider.selectedIndex == 1,
+          //   onTap: (){
+          //     sidebarProvider.clearDate();
+          //     sidebarProvider.setSelectedIndex(1);
+          //   }
+          // ),
           // SidebarItem(
           //   icon: "assets/finantialManager/routs.png",
           //   label: 'Routes',
@@ -67,17 +67,17 @@ final String regionId;
           SidebarItem(
             icon: "assets/finantialManager/settlementreport.png",
             label: 'Settlement Report',
-            selected: sidebarProvider.selectedIndex == 3,
+            selected: sidebarProvider.selectedIndex == 2,
             onTap: (){
-              sidebarProvider.setSelectedIndex(3);
+              sidebarProvider.setSelectedIndex(2);
               sidebarProvider.clearDate();
             }
           ),
           SidebarItem(
             icon: "assets/finantialManager/creditsettlement.png",
             label: 'Credit Settlement',
-            selected: sidebarProvider.selectedIndex == 4,
-            onTap: () { sidebarProvider.setSelectedIndex(4);
+            selected: sidebarProvider.selectedIndex == 3,
+            onTap: () { sidebarProvider.setSelectedIndex(3);
               sidebarProvider.clearDate();
             headCashierProvider.getCreditSettlementReport(regionId);
             },
@@ -85,7 +85,7 @@ final String regionId;
           SidebarItem(
             icon: "assets/finantialManager/corporatecustomermain.png",
             label: 'Corporate Customers',
-            selected: sidebarProvider.selectedIndex == 5,
+            selected: sidebarProvider.selectedIndex == 4,
             onTap: () {
               print("heeee");
               sidebarProvider.clearDate();
@@ -97,7 +97,7 @@ final String regionId;
               provider.clearFiltersForPaymentStatus();
               provider.clearSearchForCop();
 
-              sidebarProvider.setSelectedIndex(5);
+              sidebarProvider.setSelectedIndex(4);
             },
 
             // onTap: () => sidebarProvider.setSelectedIndex(5),

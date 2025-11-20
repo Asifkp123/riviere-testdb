@@ -44,6 +44,7 @@ class ProductWiseSaleScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+
                       Consumer2<SaleReportScreenProvider, SalesManProvider>(
                         builder: (context, salesReportPro, salesManPro, child) {
                           return Visibility(visible: !salesReportPro.productReportIsLoading,

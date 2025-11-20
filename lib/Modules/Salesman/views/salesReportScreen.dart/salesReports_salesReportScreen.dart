@@ -152,7 +152,7 @@ class SalesReportForSalesMan extends StatelessWidget {
                                       // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
                                       //     ?
                       // "${formatAmount(item.totalBillAmount)} AED",
-                      "${item.totalBillAmount} AED",
+                      "${item.totalBillAmount.toStringAsFixed(2)} AED",
                                           // : "${item.totalAmount} AED",
 
                                       fontSize: font12,fontweight: FontWeight.w600,),
@@ -334,7 +334,7 @@ class SalesReportForSalesMan extends StatelessWidget {
                                             ],
                                           ),
                                           Text_Widget(
-                                            text:  "${item.totalBillAmount} AED",
+                                            text:  "${item.totalBillAmount.toStringAsFixed(2)} AED",
                                             // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
                                             //     ? "${formatAmount(item.totalBillAmount)} AED"
                                             //     : "${item.totalAmount} AED",
@@ -429,7 +429,7 @@ class SalesReportForSalesMan extends StatelessWidget {
                                                     fontSize: font11,
                                                   ),
                                                   Text_Widget(
-                                                    text: '${items.price * items.quantity} AED',
+                                                    text: '${items.price * items.quantity.toStringAsFixed(2)} AED',
                                                     fontSize: font13,
                                                   )
                                                 ],
@@ -457,7 +457,7 @@ class SalesReportForSalesMan extends StatelessWidget {
                                                   fontSize: font11,
                                                 ),
                                                 Text_Widget(
-                                                  text: '${items.price} AED',
+                                                  text: '${items.price.toStringAsFixed(2)} AED',
                                                   fontSize: font11,
                                                 ),
                                               ],

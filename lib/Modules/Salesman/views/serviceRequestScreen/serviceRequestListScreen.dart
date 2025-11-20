@@ -257,14 +257,15 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                       final ticketsToShow = hasLostCases
                           ? sPro.ticketPendingTasks.fold<Map<String, TicketModelSm>>({}, (map, item) {
                         if (item.callType == "LostAdjustment" || item.callType == "LostAgreement") {
-                          map[item.customerId] = item;
+                          String uniqueKey = "${item.customerId}_${item.callType}";
+                          map[uniqueKey] = item;
                         } else {
-
                           map[item.docId] = item;
                         }
                         return map;
                       }).values.toList()
                           : sPro.ticketPendingTasks;
+
                     return sPro.ticketPendingTasks.isNotEmpty?
                       Padding(
                         padding: const EdgeInsets.only(top: 10),
