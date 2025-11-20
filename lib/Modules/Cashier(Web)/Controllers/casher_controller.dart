@@ -345,19 +345,38 @@ class CashierProvider with ChangeNotifier {
 
       // 🔹 Parse products (same logic you provided)
       List<Map<String, dynamic>> productsList = [];
-      if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-        int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-        if (fiveGallon > 0) {
+      // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+      //   int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      //   if (fiveGallon > 0) {
+      //     productsList.add({
+      //       'productName': 'Water',
+      //       'category': 'Water',
+      //       'price': data['CUSTOMER_PRICE'] ?? 6.5,
+      //       'qty': fiveGallon.toDouble(),
+      //       'agreementType': '',
+      //       'plan': '',
+      //       'productId': '',
+      //       'returnProductId': '',
+      //       'imageUrl': '',
+      //     });
+      //   }
+      // }
+      if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+        final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+
+        final qty = (fg["TOTAL_COUNT"] ?? 0).toDouble();
+        final price =data["AGREEMENT_TYPE"]!= "LOST"? (data["CUSTOMER_PRICE"] ?? 0).toDouble(): (fg["DEPOSIT_PRICE"] ?? 0).toDouble();
+
+        if (qty > 0) {
           productsList.add({
-            'productName': 'Water',
-            'category': 'Water',
-            'price': data['CUSTOMER_PRICE'] ?? 6.5,
-            'qty': fiveGallon.toDouble(),
-            'agreementType': '',
-            'plan': '',
-            'productId': '',
-            'returnProductId': '',
-            'imageUrl': '',
+            'productName': data["AGREEMENT_TYPE"]== "LOST"?"Five Gallon Bottle(Lost)":"Water",
+            'category':data["AGREEMENT_TYPE"]==  "LOST"?"Five Gallon Bottle(Lost)":"Water",
+            'price': price,
+            'qty': qty,
+            'agreementType': "",
+            'plan': "",
+            'returnProductId': "",
+            'imageUrl': "",
           });
         }
       }
@@ -3038,7 +3057,7 @@ bool isLoadingDailySettlement=false;
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
           final qty = (fg["TOTAL_COUNT"] ?? 0).toDouble();
-          final price =data["AGREEMENT_TYPE"]== "LOST"? (fg["DEPOSIT_PRICE"] ?? 0).toDouble(): (fg["FACILITY_PRICE"] ?? 0).toDouble();
+          final price =data["AGREEMENT_TYPE"]!= "LOST"? (data["CUSTOMER_PRICE"] ?? 0).toDouble(): (fg["DEPOSIT_PRICE"] ?? 0).toDouble();
 
           if (qty > 0) {
             productsList.add({
@@ -4349,6 +4368,7 @@ clearSearchTabInHome(String queryId,String userId) async {
       loaderBool=false;
       notifyListeners();
       print('✅ Loaded ${todayBillsMap.length} bills for today into global map.');
+      print(todayBillsMap);
     } catch (e) {
       loaderBool=false;
       notifyListeners();
@@ -4470,6 +4490,100 @@ clearSearchTabInHome(String queryId,String userId) async {
   void toggleCouponExpansion(int index) {
     expandedCouponIndex = expandedCouponIndex == index ? null : index;
     notifyListeners();
+  }
+
+  Future<void> fetchCouponReportsByRouteHeadCashier(DateTime startOfDay, DateTime endOfDay, String regionID) async {
+    try {
+      couponLeafWiseReportMap.clear();
+
+      // ✅ Reset totals
+      totalCouponQuantity = 0;
+      totalCouponPrice = 0.0;
+      totalUniqueCustomers = 0;
+
+      // ✅ Set to track unique customers
+      Set<String> uniqueCustomerPhones = {};
+
+      QuerySnapshot snap = await FirebaseFirestore.instance
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionID)
+          .where("COUPON_COUNT", isGreaterThan: 0)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThan: endOfDay)
+          .get();
+
+      for (var doc in snap.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        final String couponId = (data["COUPON_ID"]?.toString() ?? "").trim();
+        final String couponName = (data["COUPON_NAME"]?.toString() ?? "").trim();
+        final int couponCount = (data["COUPON_COUNT"] ?? 0);
+        final double unitPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+        final String customerPhone = (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
+
+        if (couponCount == 0 || couponName.isEmpty) continue;
+
+        final double lineTotal = couponCount * unitPrice;
+        final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
+
+        // ✅ Add to unique customers set
+        if (customerPhone.isNotEmpty) {
+          uniqueCustomerPhones.add(customerPhone);
+        }
+
+        // ✅ Create bill detail
+        final billDetail = BillDetail(
+          customerName: data["CUSTOMER_NAME"] ?? "Unknown",
+          customerPhone: customerPhone,
+          quantity: couponCount,
+          totalPrice: lineTotal,
+          time: saleDate,
+        );
+
+        final String key = "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(2)}";
+
+        if (couponLeafWiseReportMap.containsKey(key)) {
+          final existing = couponLeafWiseReportMap[key]!;
+          couponLeafWiseReportMap[key] = CouponReportModelNew(
+            billId: existing.billId,
+            couponId: existing.couponId,
+            couponName: existing.couponName,
+            unitPrice: existing.unitPrice,
+            couponCount: existing.couponCount + couponCount,
+            totalPrice: existing.totalPrice + lineTotal,
+            saleDate: saleDate,
+            billDetails: [...existing.billDetails, billDetail],
+          );
+        } else {
+          couponLeafWiseReportMap[key] = CouponReportModelNew(
+            billId: data["BILL_ID"] ?? "",
+            couponId: couponId,
+            couponName: couponName,
+            unitPrice: unitPrice,
+            couponCount: couponCount,
+            totalPrice: lineTotal,
+            saleDate: saleDate,
+            billDetails: [billDetail],
+          );
+        }
+      }
+
+      // ✅ Calculate totals from aggregated data
+      totalCouponQuantity = couponLeafWiseReportMap.values
+          .fold(0, (sum, item) => sum + item.couponCount);
+
+      totalCouponPrice = couponLeafWiseReportMap.values
+          .fold(0.0, (sum, item) => sum + item.totalPrice);
+
+      totalUniqueCustomers = uniqueCustomerPhones.length;
+
+      print("✅ Aggregated ${snap.docs.length} bills into ${couponLeafWiseReportMap.length} unique coupons");
+      print("📊 Total Qty: $totalCouponQuantity | Total Price: ${totalCouponPrice.toStringAsFixed(2)} | Unique Customers: $totalUniqueCustomers");
+
+      notifyListeners();
+    } catch (e) {
+      print("❌ FETCH COUPON REPORT ERROR: $e");
+    }
   }
 
 }
