@@ -1053,7 +1053,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                 ),
                                                 Text_Widget(
                                                   // text: '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
-                                                  text: '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
+                                                  text: '${(summary.customerPrice * summary.filledfivegallonbottle).toStringAsFixed(2)} AED',
                                                   fontSize: font14,
                                                   fontweight: wt500,
                                                 ),
