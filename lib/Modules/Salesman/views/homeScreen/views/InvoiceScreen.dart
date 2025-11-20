@@ -46,7 +46,9 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
       child: Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
-          title: provider.selectedIndexforinvoice==1&&salesmanPro.shouldShowInvoice()?"Tax Invoice":'Service Agreement',
+          title: provider.selectedIndexforinvoice==1&&salesmanPro.shouldShowInvoice()?
+          customerData.creditCustomerStatus == "PENDING"||customerData.creditCustomerStatus == ""?
+          "Tax Invoice":'Delivery Note':'Service Agreement',
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
@@ -64,7 +66,6 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                 children: [
                   provider.selectedIndexforinvoice == 1&&salesmanPro.shouldShowInvoice()
                       ?
-
                   customerData.creditCustomerStatus == "PENDING"||customerData.creditCustomerStatus == ""?
 
                   AspectRatio(
@@ -3534,6 +3535,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                   totalAmount: totalAmount,
                                   userPhone: userPhone,
                                   agreementType: salesmanPro.serviceAgreementType(),showInvoice: true,
+                                  showDeliveryNote: showDeliveryNote,
                                 );
                               } else if(salesmanPro.isAgreementGenerated&&salesmanPro.shouldShowInvoice()==false){
                                 print("eeeeeee");
@@ -3545,6 +3547,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                   totalAmount: totalAmount,
                                   userPhone: userPhone,
                                   agreementType: salesmanPro.serviceAgreementType(),showInvoice: false,
+                                  showDeliveryNote: showDeliveryNote,
                                 );
 
                               } else {
