@@ -1898,9 +1898,9 @@ print("dfbuybrgrebyue : $regionId");
     QuerySnapshot followUpSnapshot = await db
         .collection("ENQUIRIES")
         .where("ADDED_BY_ID", isEqualTo: staffId)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-        .where("ENQUIRY_STATUS", isEqualTo: "FOLLOW_UP")
+        .where('FOLLOW_UP_DATE', isGreaterThanOrEqualTo: firstDate)
+        .where('FOLLOW_UP_DATE', isLessThanOrEqualTo: endDate)
+        // .where("ENQUIRY_STATUS", isEqualTo: "FOLLOW_UP")
 
         .get();
 
