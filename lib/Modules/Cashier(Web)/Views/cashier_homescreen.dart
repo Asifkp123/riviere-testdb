@@ -1414,6 +1414,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   DateTime startOfDay = DateTime(now.year, now.month, now.day);
                                   DateTime endOfDay = startOfDay.add(const Duration(days: 1));
                                   cashierPro.fetchCouponReportsByRoute(routeNumber,startOfDay, endOfDay,cashierPro.searchStaffId);
+                                  cashierPro.resetDateFiltertext();
                                   // cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
                                   callNext( CouponSaleForCashier(fromWhere: 'CASHIER',), context);
                                 } else if  (index  == 8) {
