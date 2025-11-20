@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -81,11 +82,8 @@ class CustomersSalesman_salesManager extends StatelessWidget {
                     builder: (context, provider, _) {
                       return CustomTabBarForCustomerEnquiries(
                         onCategorySelected: (category) {
-                          print(provider.enquiriesCount);
-                          print(provider.salesCount);
-                          print(provider.followUpCount);
-                          print("sddddddddd");
-                          provider.getExecutiveCounts(staffId);
+
+                          provider.getExecutiveCounts(staffId,staffRegion);
                           final status = category == "Enquiries"
                               ? "SAVED"
                               : category == "Sales"
@@ -124,13 +122,14 @@ class CustomersSalesman_salesManager extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  child: customerList.isEmpty
+                  child: customerProvider.isLoading?
+                  Image.asset('assets/loading.gif', scale: 4.5,):customerList.isEmpty
                       ? Center(
                       child: Text(
                           customerProvider.isSearching
                               ? "No search results found"
                               : "No Customers Found for this ${isSalesExecutive ? 'Executive' : 'Salesman'}",
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)
+                          style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500)
                       )
                   )
                       : ListView.builder(
