@@ -239,8 +239,6 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset('assets/images/credit red.png', scale: 4),
-                  const SizedBox(width: 8),
                   Text(
                     'Sales By Credit',
                     style: TextStyle(
@@ -261,7 +259,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _buildSummaryColumn('${hcProvider.salesByCreditCountInfo}', 'Count'),
-                  _buildSummaryColumn('${hcProvider.salesByCreditInfo} AED', 'Payments'),
+                  _buildSummaryColumn('${hcProvider.salesByCreditInfo}', 'Total Amount'),
                 ],
               );
             },
@@ -272,7 +270,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _buildSummaryColumn('${hcProvider.totalCreditCount}', 'Count'),
-                  _buildSummaryColumn('${amountFormat(hcProvider.totalSalesByCreditAmount)} AED', 'Payments'),
+                  _buildSummaryColumn('${amountFormat(hcProvider.totalSalesByCreditAmount)}', 'Total Amount'),
                 ],
               );
             },
@@ -283,7 +281,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildSummaryColumn('${cashierPro.totalCreditCount}', 'Count'),
-                    _buildSummaryColumn('${amountFormat(cashierPro.totalSalesByCreditAmount)} AED', 'Payments'),
+                    _buildSummaryColumn('${amountFormat(cashierPro.totalSalesByCreditAmount)}', 'Total Amount'),
                   ],
                 );
               }
@@ -293,33 +291,9 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
     );
   }
   Widget _buildSummaryColumn(String value, String label) {
-    final isAED = value.contains('AED');
     return Column(
       children: [
-        isAED
-            ? RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: value.split(' ')[0],
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
-                  color: orange770A,
-                ),
-              ),
-              const TextSpan(
-                text: ' AED',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: grey5454,
-                ),
-              ),
-            ],
-          ),
-        )
-            : Text(
+        Text(
           value,
           style: const TextStyle(
             fontSize: 24,
@@ -422,6 +396,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
       'Product',
       'Qty',
       'Price',
+      'Total Price',
       'Time'
     ];
 
@@ -433,6 +408,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
       'Product': 2.5, // More space for long product names
       'Qty': 0.8,
       'Price': 0.9,
+      'Total Price': 1.0,
       'Time': 1.2,
     };
 
@@ -489,8 +465,17 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
       'Product': 2.5,
       'Qty': 0.8,
       'Price': 0.9,
+      'Total Price': 1.0,
       'Time': 1.2,
     };
+
+    // Calculate total price for this row (quantity * price for each product)
+    double totalPrice = 0.0;
+    for (var prod in productList) {
+      double qty = (prod['qty'] ?? 0).toDouble();
+      double price = (prod['price'] ?? 0).toDouble();
+      totalPrice += qty * price;
+    }
 
     return Container(
       decoration: const BoxDecoration(
@@ -576,7 +561,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 2.0),
                       child: Text(
-                        '₹${(prod['price'] ?? 0).toStringAsFixed(2)}',
+                        '${(prod['price'] ?? 0).toStringAsFixed(2)}',
                         style: GoogleFonts.poppins(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w400,
@@ -587,6 +572,14 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                   }).toList(),
                 ),
               ),
+            ),
+
+            // Total Price (only once, top aligned)
+            _buildCell(
+              i: 0,
+              text: totalPrice.toStringAsFixed(2),
+              flex: flexMap['Total Price']!,
+              align: Alignment.center,
             ),
 
             // Time (only once)

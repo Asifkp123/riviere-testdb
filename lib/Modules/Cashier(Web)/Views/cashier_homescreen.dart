@@ -217,7 +217,7 @@ class CashierHomeScreen extends StatelessWidget {
                             ),
 
 
-                            SizedBox(width: 10,),
+                            const SizedBox(width: 10,),
                             SizedBox(
                               // color: Colors.red,
                               height: 50,
@@ -377,7 +377,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                             cashierPro.clearSearchTabInHome(item.queryId, cashierId);
 
                                                             // Delay a frame to let list update before accessing the new list
-                                                            await Future.delayed(Duration(milliseconds: 10));
+                                                            await Future.delayed(const Duration(milliseconds: 10));
 
                                                             // Determine new index after deletion
                                                             int newIndex = currentIndex;
@@ -717,7 +717,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   );
                                 }
                             ),
-                            SizedBox(width: 15,),
+                            const SizedBox(width: 15,),
                             Consumer<CashierProvider>(
                                 builder: (context58, cashierPro,child){
                                 return Container(
@@ -1111,7 +1111,7 @@ class CashierHomeScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   buttonText,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -1156,7 +1156,8 @@ class CashierHomeScreen extends StatelessWidget {
                           )
                               : SingleChildScrollView(
                             scrollDirection: Axis.vertical,
-                            child: _buildItemsTable(value.todayBillsMap),
+                            child:
+                            _buildItemsTable(value.todayBillsMap),
                           )
                               : null,
                         );
@@ -1245,7 +1246,7 @@ class CashierHomeScreen extends StatelessWidget {
                                         isRoute: false,
                                       );
                                       callNext(
-                                        CouponBookSaleForCashier(fromWhere: 'CASHIER'),
+                                        const CouponBookSaleForCashier(fromWhere: 'CASHIER'),
                                         context,
                                       );
                                     },
@@ -1411,7 +1412,7 @@ class CashierHomeScreen extends StatelessWidget {
 
                                   DateTime now = DateTime.now();
                                   DateTime startOfDay = DateTime(now.year, now.month, now.day);
-                                  DateTime endOfDay = startOfDay.add(Duration(days: 1));
+                                  DateTime endOfDay = startOfDay.add(const Duration(days: 1));
                                   cashierPro.fetchCouponReportsByRoute(routeNumber,startOfDay, endOfDay,cashierPro.searchStaffId);
                                   // cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
                                   callNext( CouponSaleForCashier(fromWhere: 'CASHIER',), context);
@@ -1446,7 +1447,7 @@ class CashierHomeScreen extends StatelessWidget {
                                     isRoute: false,
                                   );
                                   callNext(
-                                    CouponBookSaleForCashier(
+                                    const CouponBookSaleForCashier(
                                         // fromWhere: isRouteSelection ? 'ROUTE' : 'CASHIER'),
                                         fromWhere: 'CASHIER'),
                                     context,
@@ -2002,7 +2003,7 @@ class CashierHomeScreen extends StatelessWidget {
 
                                             ],),
                                           ),
-                                          SizedBox(height:10),
+                                          const SizedBox(height:10),
                                           Align(alignment: Alignment.bottomRight,
                                             child: Visibility(visible:fromWhere != 'BRANCH_MANAGER',
                                               child: InkWell(
@@ -2452,10 +2453,10 @@ class CashierHomeScreen extends StatelessWidget {
                                           width: width*0.4,
                                           // color: Colors.green,
 
-                                        child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                                        child: const Column(mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
                                             Text('Cash received by cashier and settled.',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 17,
                                                 color: Colors.green,
                                                 fontWeight: FontWeight.w600,
@@ -2652,8 +2653,8 @@ class CashierHomeScreen extends StatelessWidget {
                     builder: (context25, cashierPro, child) {
                       return
                         cashierPro.isLoadingDailySettlement?
-                        Align(alignment: Alignment.center,
-                          child: const SizedBox(
+                        const Align(alignment: Alignment.center,
+                          child: SizedBox(
                               width: 32,
                               height: 32,
                               child: CircularProgressIndicator(color: blue0DED,)),
@@ -2779,7 +2780,9 @@ class CashierHomeScreen extends StatelessWidget {
      // Method 1: Check FIVE_GALLON_BOTTLE map
      if (billData['FIVE_GALLON_BOTTLE'] != null &&
          billData['FIVE_GALLON_BOTTLE'] is Map) {
-       qty = (billData['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0).toDouble();
+       // qty = (billData['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0).toDouble();
+       qty = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
+
        price = (billData['CUSTOMER_PRICE'] ?? 0).toDouble();
        print('   Found FIVE_GALLON_BOTTLE map: qty=$qty, price=$price');
      }
@@ -2824,6 +2827,7 @@ class CashierHomeScreen extends StatelessWidget {
          groupedData[key] = {
            'item': itemName,
            'mode': modeOfSale, // Already converted CARD → CASH
+           // 'qty': qty,
            'qty': qty,
            'price': price,
            'taxable': itemTaxable,
