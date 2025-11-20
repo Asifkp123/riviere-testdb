@@ -17,6 +17,7 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../modalClass/modalClass.dart';
 import '../Customers/widgets/CustomCustomersTabBar.dart';
 import 'cutomerDetailsReplacement.dart';
 class AssignedToMeScreen extends StatelessWidget {
@@ -104,7 +105,8 @@ Widget pending(BuildContext context, String addedById,
     "Support Agent",
     "Other",
     "LostAdjustment",
-    "CancelAgreement"
+    "CancelAgreement",
+    "LostAgreement"
   ];
 
   var height = MediaQuery.of(context).size.height;
@@ -122,16 +124,33 @@ Widget pending(BuildContext context, String addedById,
             );
           }
 
-          return
-            provider.filteredPendingCustomerCareList.isEmpty?
-            Text("No Tasks"):
-            ListView.builder(
+          final List<CustomerCareTaskClass> rawList = provider.filteredPendingCustomerCareList;
+
+          final hasLostCases = rawList.any((t) =>
+          t.callType == "LostAdjustment" || t.callType == "LostAgreement");
+
+          final tasksToShow = hasLostCases
+              ? rawList.fold<Map<String, CustomerCareTaskClass>>({}, (map, item) {
+            if (item.callType == "LostAdjustment" || item.callType == "LostAgreement") {
+              String uniqueKey = "${item.customerId}_${item.callType}";
+              map[uniqueKey] = item;
+            } else {
+              map[item.id] = item;
+            }
+            return map;
+          }).values.toList()
+              : rawList;
+
+          return tasksToShow.isEmpty
+              ? Text("No Tasks")
+              :
+          ListView.builder(
             shrinkWrap: true,
-            itemCount: provider.filteredPendingCustomerCareList.length,
+            itemCount: tasksToShow.length,
             physics: const BouncingScrollPhysics(),
             // padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
             itemBuilder: (context, index) {
-              final task = provider.filteredPendingCustomerCareList[index];
+              final task = tasksToShow[index];
               bool isThisTaskUpdating = provider.updatingTaskIds.contains(task.id);
               return InkWell(
                 onTap: () {
@@ -755,6 +774,7 @@ Widget pending(BuildContext context, String addedById,
                           task.callType =="Equipment Issue" || task.callType =="Support Agent" ||
                           task.callType == "Other" ||
                           task.callType == "LostAdjustment"||
+                          task.callType == "LostAgreement"||
                           task.callType == "CancelAgreement"
                           ?
                       const SizedBox():
@@ -856,6 +876,34 @@ Widget pending(BuildContext context, String addedById,
                             child: Center(
                               child: Text(
                                 "Adjustment",
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                      if (task.callType == "LostAgreement" && task.approvedStatus != "APPROVED")
+                        InkWell(
+                          onTap: (){
+                            provider.weeklyAverageConsumption(task.customerId);
+                            provider.setInitialCount(task.bottleCount!.toInt());
+                            callNext(CustomerDetailsScreenReplacement(customerData: task,from: "lost",), context);
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 7),
+                            decoration: BoxDecoration(
+                                color: blue3F9D,
+                                // border: Border.all(color: blue008E,width: 2),
+                                borderRadius: BorderRadius.circular(18)
+                            ),
+                            child: Center(
+                              child: Text(
+                                "Approve Lost Agreement",
                                 style: GoogleFonts.poppins(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w500,
@@ -994,6 +1042,12 @@ IconData _getIconForCallType(String callType) {
       return Icons.swap_horiz;
 
 case "CancelAgreement":
+      return Icons.close;
+
+      case "LostAgreement":
+      return Icons.do_disturb_alt_rounded;
+
+      case "CancelAgreement":
       return Icons.close;
 
     default:
