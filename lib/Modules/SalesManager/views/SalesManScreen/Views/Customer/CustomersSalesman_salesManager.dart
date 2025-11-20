@@ -81,6 +81,10 @@ class CustomersSalesman_salesManager extends StatelessWidget {
                     builder: (context, provider, _) {
                       return CustomTabBarForCustomerEnquiries(
                         onCategorySelected: (category) {
+                          print(provider.enquiriesCount);
+                          print(provider.salesCount);
+                          print(provider.followUpCount);
+                          print("sddddddddd");
                           provider.getExecutiveCounts(staffId);
                           final status = category == "Enquiries"
                               ? "SAVED"
