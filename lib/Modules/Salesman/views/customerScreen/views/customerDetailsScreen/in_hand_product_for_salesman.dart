@@ -26,57 +26,59 @@ class InHandProductForSalesman extends StatelessWidget {
          Navigator.pop(context);
        },
      ),
-     body: Padding(
-       padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 14),
-       child: SingleChildScrollView(
-         child:Consumer<CustomerDetailsProvider>(
-             builder: (context54,customerPro,child) {
-               return customerPro.inHandProductIsLoading? Container(
-                 height: height/2,
-                 alignment: Alignment.center,
-                 child: const SizedBox(
-                     width: 20,
-                     height: 20,
-                     child: CircularProgressIndicator(color: blue0DED,)),
-               ):
-                 customerPro.inHandProductData.isNotEmpty? Column(
-                 children: [
-                   if (customerPro.inHandProductData.containsKey('fiveGallonBottle'))
-                     FiveGallonDisplayWidget(
-                       productName: "Five Gallon Bottle",
-                       imageAsset: "assets/Bottle.png",
-                       facilityData: customerPro.inHandProductData['fiveGallonBottle']['facility'],
-                       secondRowData: customerPro.inHandProductData['fiveGallonBottle']['deposit'],
-                       secondRowLabel: "Deposit",
-                       total: customerPro.inHandProductData['fiveGallonBottle']['total'].toDouble(),
-                       fromWhere: 'Five Gallon Bottle',
-                     ),
-
-                   sizedBoxHT5,
-
-                   // Display all other products
-                   if (customerPro.inHandProductData.containsKey('products'))
-                     ...customerPro.inHandProductData['products'].entries.map((entry) {
-                       final productId = entry.key;
-                       final product = entry.value;
-                       return ProductDisplayWidget(
-                         productName: product['name'],
-                         // imageAsset: getProductImage(product['name']),
-                         imageAsset: product['image'],
-                         facilityData: product['facility'],
-                         secondRowData: product['sale'],
-                         secondRowLabel: "Sale",
-                         total: product['total'].toDouble(), fromWhere: 'Product',
-                       );
-                     }).toList(),
-                 ],
-               ):Container(
-                 height: height/2,
-                 alignment: Alignment.center,
-                 child: Text("No data found",style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),),
-               );
-             }
-         )
+     body: SafeArea(
+       child: Padding(
+         padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 14),
+         child: SingleChildScrollView(
+           child:Consumer<CustomerDetailsProvider>(
+               builder: (context54,customerPro,child) {
+                 return customerPro.inHandProductIsLoading? Container(
+                   height: height/2,
+                   alignment: Alignment.center,
+                   child: const SizedBox(
+                       width: 20,
+                       height: 20,
+                       child: CircularProgressIndicator(color: blue0DED,)),
+                 ):
+                   customerPro.inHandProductData.isNotEmpty? Column(
+                   children: [
+                     if (customerPro.inHandProductData.containsKey('fiveGallonBottle'))
+                       FiveGallonDisplayWidget(
+                         productName: "Five Gallon Bottle",
+                         imageAsset: "assets/Bottle.png",
+                         facilityData: customerPro.inHandProductData['fiveGallonBottle']['facility'],
+                         secondRowData: customerPro.inHandProductData['fiveGallonBottle']['deposit'],
+                         secondRowLabel: "Deposit",
+                         total: customerPro.inHandProductData['fiveGallonBottle']['total'].toDouble(),
+                         fromWhere: 'Five Gallon Bottle',
+                       ),
+       
+                     sizedBoxHT5,
+       
+                     // Display all other products
+                     if (customerPro.inHandProductData.containsKey('products'))
+                       ...customerPro.inHandProductData['products'].entries.map((entry) {
+                         final productId = entry.key;
+                         final product = entry.value;
+                         return ProductDisplayWidget(
+                           productName: product['name'],
+                           // imageAsset: getProductImage(product['name']),
+                           imageAsset: product['image'],
+                           facilityData: product['facility'],
+                           secondRowData: product['sale'],
+                           secondRowLabel: "Sale",
+                           total: product['total'].toDouble(), fromWhere: 'Product',
+                         );
+                       }).toList(),
+                   ],
+                 ):Container(
+                   height: height/2,
+                   alignment: Alignment.center,
+                   child: Text("No data found",style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),),
+                 );
+               }
+           )
+         ),
        ),
      ),
    );

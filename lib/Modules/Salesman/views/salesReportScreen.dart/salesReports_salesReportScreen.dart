@@ -429,7 +429,7 @@ class SalesReportForSalesMan extends StatelessWidget {
                                                     fontSize: font11,
                                                   ),
                                                   Text_Widget(
-                                                    text: '${items.price * items.quantity.toStringAsFixed(2)} AED',
+                                                    text: '${items.price * items.quantity} AED',
                                                     fontSize: font13,
                                                   )
                                                 ],

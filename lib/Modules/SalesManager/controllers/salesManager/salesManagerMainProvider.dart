@@ -1875,7 +1875,7 @@ print("dfbuybrgrebyue : $regionId");
   int followUpCount = 0;
   int enquiriesCount = 0;
 
-  Future<void> getExecutiveCounts(String staffId, {bool filterByFollowUpDate = false})
+  Future<void> getExecutiveCounts(String staffId,String regionId,{bool filterByFollowUpDate = false})
   async {
     salesCount = 0;
     followUpCount = 0;
@@ -1887,6 +1887,8 @@ print("dfbuybrgrebyue : $regionId");
       DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
     QuerySnapshot salesSnapshot = await db
         .collection("ENQUIRIES")
+        .where("REGION_ID", isEqualTo: regionId)
+
         .where("ADDED_BY_ID", isEqualTo: staffId)
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -1897,10 +1899,13 @@ print("dfbuybrgrebyue : $regionId");
 
     QuerySnapshot followUpSnapshot = await db
         .collection("ENQUIRIES")
+        .where("REGION_ID", isEqualTo: regionId)
+
         .where("ADDED_BY_ID", isEqualTo: staffId)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-        .where("ENQUIRY_STATUS", isEqualTo: "FOLLOW_UP")
+        .where("ENQUIRY_STATUS", whereIn: ["FOLLOW_UP", "SAVED"])
+        .where('FOLLOW_UP_DATE', isGreaterThanOrEqualTo: firstDate)
+        .where('FOLLOW_UP_DATE', isLessThanOrEqualTo: endDate)
+        // .where("ENQUIRY_STATUS", isEqualTo: "FOLLOW_UP")
 
         .get();
 
@@ -1909,6 +1914,7 @@ print("dfbuybrgrebyue : $regionId");
 
     QuerySnapshot enruiriesSnapShot = await db
         .collection("ENQUIRIES")
+        .where("REGION_ID", isEqualTo: regionId)
         .where("ADDED_BY_ID", isEqualTo: staffId)
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
@@ -9067,14 +9073,15 @@ bool isDeliveryLoading = false;
       DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
       final customersRef = FirebaseFirestore.instance.collection("ENQUIRIES");
       QuerySnapshot querySnapshot;
-
+print(status);
+print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
       if (status == "FOLLOW_UP") {
         querySnapshot = await customersRef
             .where("REGION_ID", isEqualTo: regionId)
             .where("ADDED_BY_ID", isEqualTo: staffId)
             .where("ENQUIRY_STATUS", whereIn: ["FOLLOW_UP", "SAVED"])
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('FOLLOW_UP_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('FOLLOW_UP_DATE', isLessThanOrEqualTo: endDate)
             .get();
       } else {
         querySnapshot = await customersRef

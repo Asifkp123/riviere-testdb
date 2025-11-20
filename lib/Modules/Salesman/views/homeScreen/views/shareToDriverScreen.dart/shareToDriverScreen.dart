@@ -40,54 +40,58 @@ class ShareToDriverScreen extends StatelessWidget {
           child: Scaffold(
             backgroundColor: whiteF7F7,
 
-             body: ListView(
-           children: [
-             const SizedBox(
-               height: 20,
+             body: SafeArea(
+               child: ListView(
+                          children: [
+               const SizedBox(
+                 height: 20,
+               ),
+                           Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+               builder: (context56, provider,salesHomePro, child) {
+               
+                          return Padding(
+               padding: const EdgeInsets.symmetric(horizontal: 10,),
+               child: BuildingTile(
+                 building: building,
+                 provider: provider,
+                 addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: 'SHARE TO DRIVER',
+               ),
+                          );
+               },
+               ),
+                          ],
+               ),
              ),
-            Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-             builder: (context56, provider,salesHomePro, child) {
-
-           return Padding(
-             padding: const EdgeInsets.symmetric(horizontal: 10,),
-             child: BuildingTile(
-               building: building,
-               provider: provider,
-               addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: 'SHARE TO DRIVER',
-             ),
-           );
-             },
-             ),
-           ],
-             ),
-            bottomNavigationBar: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Consumer<SalesManProvider>(
-                      builder: (context32,salesmanPro,child) {
-                        return PrimaryButton_Widget(
-                          text: "Share to Driver",
-                          onPressed: () async {
-                            final prefs = await SharedPreferences.getInstance();
-                            String? route =  prefs.getString('route');
-                            String? section = prefs.getString('section');
-                            String? regionId = prefs.getString('regionId');
-                            String routeId = prefs.getStringList('routeId')?.first ?? '';
-                            DateTime day = DateTime.now();
-                            DateTime firstDate = DateTime(day.year, day.month, day.day);
-                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesmanPro.fetchSaleBuildings('pending',firstDate,endDate,routeId,route!,regionId!,section!);
-                            salesmanPro.shareToDriverSalesBuildings(building.buildingId,building.name,building.section);
-                           _showCustomBottomSheetAndNavigate(context,from);
-
-                          },
-                        );
-                      }
+            bottomNavigationBar: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Consumer<SalesManProvider>(
+                        builder: (context32,salesmanPro,child) {
+                          return PrimaryButton_Widget(
+                            text: "Share to Driver",
+                            onPressed: () async {
+                              final prefs = await SharedPreferences.getInstance();
+                              String? route =  prefs.getString('route');
+                              String? section = prefs.getString('section');
+                              String? regionId = prefs.getString('regionId');
+                              String routeId = prefs.getStringList('routeId')?.first ?? '';
+                              DateTime day = DateTime.now();
+                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              salesmanPro.fetchSaleBuildings('pending',firstDate,endDate,routeId,route!,regionId!,section!);
+                              salesmanPro.shareToDriverSalesBuildings(building.buildingId,building.name,building.section);
+                             _showCustomBottomSheetAndNavigate(context,from);
+              
+                            },
+                          );
+                        }
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

@@ -64,85 +64,87 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
         title: "Assigned Task",
         height: 66,
       ),
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(15.0),
-              child: Column(
-                children: [
-                  Consumer<Servicerequestcontrollers>(
-                    builder: (context, controller, _) {
-                      return ReusableTabBar(
-                        categories: const ["Pending", "Completed"],
-                        selectedCategory: controller.selectedCategory,
-                        onCategorySelected: (selectedCategory) async {
-                          try{
-
-                            final serviceController =
-                            Provider.of<Servicerequestcontrollers>(context, listen: false);
-                            final salesManProvider =
-                            Provider.of<SalesManProvider>(context, listen: false);
-                            final salesExecutiveProvider =
-                            Provider.of<SalesExecutiveProvider>(context, listen: false);
-
-                            controller.setCategory(selectedCategory);
-
-                            if (selectedCategory == "Pending") {
-                              await serviceController.fetchPendingServiceRequests(
-                                addedRoute,
-                                regionId,
-                              );
-
-                              if (fromWhere == "SE") {
-                                await salesExecutiveProvider.fetchDeliveriesCount(
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(15.0),
+                child: Column(
+                  children: [
+                    Consumer<Servicerequestcontrollers>(
+                      builder: (context, controller, _) {
+                        return ReusableTabBar(
+                          categories: const ["Pending", "Completed"],
+                          selectedCategory: controller.selectedCategory,
+                          onCategorySelected: (selectedCategory) async {
+                            try{
+        
+                              final serviceController =
+                              Provider.of<Servicerequestcontrollers>(context, listen: false);
+                              final salesManProvider =
+                              Provider.of<SalesManProvider>(context, listen: false);
+                              final salesExecutiveProvider =
+                              Provider.of<SalesExecutiveProvider>(context, listen: false);
+        
+                              controller.setCategory(selectedCategory);
+        
+                              if (selectedCategory == "Pending") {
+                                await serviceController.fetchPendingServiceRequests(
+                                  addedRoute,
                                   regionId,
-                                  'PENDING',
                                 );
+        
+                                if (fromWhere == "SE") {
+                                  await salesExecutiveProvider.fetchDeliveriesCount(
+                                    regionId,
+                                    'PENDING',
+                                  );
+                                }
                               }
-                            }
-                            else if (selectedCategory == "Completed") {
-                              await serviceController.fetchApprovedServiceRequests(
-                                addedRoute,
-                                regionId,
-                              );
-
-                              await salesManProvider.fetchCompletedAssignedTasks(
-                                regionId,
-                                addedRoute,
-                                fromWhere,
-                                addedById,
-                              );
-
-                              if (fromWhere == "SE") {
-                                await salesExecutiveProvider.fetchDeliveriesCount(
+                              else if (selectedCategory == "Completed") {
+                                await serviceController.fetchApprovedServiceRequests(
+                                  addedRoute,
                                   regionId,
-                                  'COMPLETED',
                                 );
+        
+                                await salesManProvider.fetchCompletedAssignedTasks(
+                                  regionId,
+                                  addedRoute,
+                                  fromWhere,
+                                  addedById,
+                                );
+        
+                                if (fromWhere == "SE") {
+                                  await salesExecutiveProvider.fetchDeliveriesCount(
+                                    regionId,
+                                    'COMPLETED',
+                                  );
+                                }
                               }
+                            }catch(e){
+        
                             }
-                          }catch(e){
-
-                          }
-
-                        },
-                      );
-                    },
-                  ),
-
-                  sizedBoxHT10,
-                ],
+        
+                          },
+                        );
+                      },
+                    ),
+        
+                    sizedBoxHT10,
+                  ],
+                ),
               ),
             ),
-          ),
-          SliverToBoxAdapter(
-            child: Consumer<Servicerequestcontrollers>(
-              builder: (context48, controller, child) {
-                return getContentForSelectedCategory(controller.selectedCategory,context);
-              },
+            SliverToBoxAdapter(
+              child: Consumer<Servicerequestcontrollers>(
+                builder: (context48, controller, child) {
+                  return getContentForSelectedCategory(controller.selectedCategory,context);
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

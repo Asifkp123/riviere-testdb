@@ -53,47 +53,49 @@ class ServiceAgreementSubscreen extends StatelessWidget {
             salesmanPro.clearCancelAgreement();
             finish(context);
           },),
-          body: Consumer<ServiceAgreementProviderForSalesMan>(
-              builder: (context56, provider, child) {
-              return Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    Consumer<ServiceAgreementProviderForSalesMan>(
-                      builder: (context56, provider, child) {
-                        return Container(
-                          height: 45,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: whiteE6E6),
-                            borderRadius: BorderRadius.circular(10.91),
-                            color: whiteFFFF,
-                          ),
-                          width: double.infinity,
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                Expanded(child: buildTab("Extra")),
-                                const SizedBox(width: 5),
-                                Expanded(child: buildTab("Return")),
-                                const SizedBox(width: 5),
-                                Expanded(child: buildTab("Lost")),
-                                const SizedBox(width: 5),
-                                Expanded(child: buildTab("Cancel")),
-                              ],
+          body: SafeArea(
+            child: Consumer<ServiceAgreementProviderForSalesMan>(
+                builder: (context56, provider, child) {
+                return Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      Consumer<ServiceAgreementProviderForSalesMan>(
+                        builder: (context56, provider, child) {
+                          return Container(
+                            height: 45,
+                            decoration: BoxDecoration(
+                              border: Border.all(color: whiteE6E6),
+                              borderRadius: BorderRadius.circular(10.91),
+                              color: whiteFFFF,
                             ),
-                          ),
-                        );
-                      },
-                    ),
-                    sizedBoxHT10,
-                    getContentForSelectedCategory(provider.serviceAgreementCategory,customerData,context)
-                  ],
-                ),
-              );
-            }
+                            width: double.infinity,
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Expanded(child: buildTab("Extra")),
+                                  const SizedBox(width: 5),
+                                  Expanded(child: buildTab("Return")),
+                                  const SizedBox(width: 5),
+                                  Expanded(child: buildTab("Lost")),
+                                  const SizedBox(width: 5),
+                                  Expanded(child: buildTab("Cancel")),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      sizedBoxHT10,
+                      getContentForSelectedCategory(provider.serviceAgreementCategory,customerData,context)
+                    ],
+                  ),
+                );
+              }
+            ),
           ),
           floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
           // floatingActionButton: Padding(

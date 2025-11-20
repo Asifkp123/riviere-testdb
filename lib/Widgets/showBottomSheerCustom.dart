@@ -21,156 +21,158 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
     barrierColor: Colors.black54,
     builder: (context) {
       return StatefulBuilder(builder: (context, setState) {
-        return Container(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height * 0.8,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.only(
-              left: 16,
-              right: 16,
-              top: 15,
+        return SafeArea(
+          child: Container(
+            width: MediaQuery.of(context).size.width,
+            height: MediaQuery.of(context).size.height * 0.8,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
-            child: Column(
-              children: [
-                const Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(left: 8.0),
-                      child: Text(
-                        "Select or Add Location",
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 10),
-                Consumer<SalesExecutiveProvider>(
-                  builder: (context12,provider,child) {
-                    return TextFormField(
-                      controller: searchController,
-                      onChanged: (value) {
-                        setState(() {
-                          provider.filteredLocationList =provider.locationList
-                              .where((location) => location.locationName.toLowerCase()
-                              .contains(value.toLowerCase()))
-                              .toList();
-                        });
-                      },
-                      decoration: InputDecoration(
-                        contentPadding: const EdgeInsets.symmetric(vertical: 5),
-                        hintText: "Select Location",
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon:  searchController.text.isNotEmpty
-                            ? IconButton(
-                          icon: Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.grey),
-                            ),
-                            child: const Icon(Icons.close, size: 17),
-                          ),
-                          onPressed: () {
-
-                            setState(() {
-                              searchController.clear();
-                              provider.enquiryCustomerLocationCt.clear();
-                              provider.filteredLocationList = List.from(provider.locationList);
-                            });
-                          },
-                        )
-                            : null,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 15,
+              ),
+              child: Column(
+                children: [
+                  const Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(left: 8.0),
+                        child: Text(
+                          "Select or Add Location",
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          textAlign: TextAlign.center,
                         ),
                       ),
-                    );
-                  }
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 15,
-                    horizontal: 10,
+                    ],
                   ),
-                  child: InkWell(
-                    onTap: (){
-                      finish(context);
-                      addNewLocationBottomSheet(context,route,region,formKey);
-                    },
-                    child: Row(
-                      children: [
-                        const Icon(Icons.add, size: 20,color:blue3F9D,),
-                        Text(
-                          " Add New Location",
-                          style:GoogleFonts.poppins(
-                              fontSize: 15,fontWeight: FontWeight.w500,color: blue3F9D
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child:Consumer<SalesExecutiveProvider>(
-                      builder: (context125,provider,child) {
-                      return  provider.filteredLocationList.isNotEmpty?
-                        ListView.separated(
-                        itemCount: provider.filteredLocationList.length,
-                          padding: const EdgeInsets.only(bottom: 15),
-                        separatorBuilder: (_, index) => const Divider(height: 1),
-                        itemBuilder: (_, index) {
-                          bool isSelected = selectedIndex == index;
-                          var item=provider.filteredLocationList[index];
-                          return InkWell(
-                            onTap: () {
-                              setState(() {
-                                selectedIndex = index;
-                                provider.setLocation(item.locationName);
-                                provider.enquiryCustomerBuildingNameCt.clear();
-                                provider.enquiryCustomerBuildingSectionCt.clear();
-                                provider.enquiryCustomerBuildingNumberCt.clear();
-                                provider.enquiryCustomerBuildingIdCt.clear();
-                                 provider.fetchBuildings(region,route,item.locationName);
-                              });
-                              finish(context);
-                            },
-                            child: Container(
-                              color: isSelected ? blueDBF3 : Colors.transparent,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 10,
-                                  horizontal: 10,
-                                ),
-                                child: Text(
-                                  item.locationName,
-                                  style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
-
-                                ),
-                              ),
-                            ),
-                          );
+          
+                  const SizedBox(height: 10),
+                  Consumer<SalesExecutiveProvider>(
+                    builder: (context12,provider,child) {
+                      return TextFormField(
+                        controller: searchController,
+                        onChanged: (value) {
+                          setState(() {
+                            provider.filteredLocationList =provider.locationList
+                                .where((location) => location.locationName.toLowerCase()
+                                .contains(value.toLowerCase()))
+                                .toList();
+                          });
                         },
-                      ): Padding(
-                        padding: const EdgeInsets.only(top: 80),
-                        child: Text_Widget(
-                          text: "No Data found !!!",
-                          fontSize: font14,
-                          fontweight: wt500,
-                          color: Colors.grey,
+                        decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.symmetric(vertical: 5),
+                          hintText: "Select Location",
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon:  searchController.text.isNotEmpty
+                              ? IconButton(
+                            icon: Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.grey),
+                              ),
+                              child: const Icon(Icons.close, size: 17),
+                            ),
+                            onPressed: () {
+          
+                              setState(() {
+                                searchController.clear();
+                                provider.enquiryCustomerLocationCt.clear();
+                                provider.filteredLocationList = List.from(provider.locationList);
+                              });
+                            },
+                          )
+                              : null,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                       );
                     }
                   ),
-                ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 15,
+                      horizontal: 10,
+                    ),
+                    child: InkWell(
+                      onTap: (){
+                        finish(context);
+                        addNewLocationBottomSheet(context,route,region,formKey);
+                      },
+                      child: Row(
+                        children: [
+                          const Icon(Icons.add, size: 20,color:blue3F9D,),
+                          Text(
+                            " Add New Location",
+                            style:GoogleFonts.poppins(
+                                fontSize: 15,fontWeight: FontWeight.w500,color: blue3F9D
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child:Consumer<SalesExecutiveProvider>(
+                        builder: (context125,provider,child) {
+                        return  provider.filteredLocationList.isNotEmpty?
+                          ListView.separated(
+                          itemCount: provider.filteredLocationList.length,
+                            padding: const EdgeInsets.only(bottom: 15),
+                          separatorBuilder: (_, index) => const Divider(height: 1),
+                          itemBuilder: (_, index) {
+                            bool isSelected = selectedIndex == index;
+                            var item=provider.filteredLocationList[index];
+                            return InkWell(
+                              onTap: () {
+                                setState(() {
+                                  selectedIndex = index;
+                                  provider.setLocation(item.locationName);
+                                  provider.enquiryCustomerBuildingNameCt.clear();
+                                  provider.enquiryCustomerBuildingSectionCt.clear();
+                                  provider.enquiryCustomerBuildingNumberCt.clear();
+                                  provider.enquiryCustomerBuildingIdCt.clear();
+                                   provider.fetchBuildings(region,route,item.locationName);
+                                });
+                                finish(context);
+                              },
+                              child: Container(
+                                color: isSelected ? blueDBF3 : Colors.transparent,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                    horizontal: 10,
+                                  ),
+                                  child: Text(
+                                    item.locationName,
+                                    style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
+          
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ): Padding(
+                          padding: const EdgeInsets.only(top: 80),
+                          child: Text_Widget(
+                            text: "No Data found !!!",
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: Colors.grey,
+                          ),
+                        );
+                      }
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -398,165 +400,167 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
     barrierColor: Colors.black54,
     builder: (context) {
       return StatefulBuilder(builder: (context45, setState) {
-        return Container(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height * 0.8,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.only(
-              left: 16,
-              right: 16,
-              top: 15,
+        return SafeArea(
+          child: Container(
+            width: MediaQuery.of(context).size.width,
+            height: MediaQuery.of(context).size.height * 0.8,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
-            child: Column(
-              children: [
-                const Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(left: 8.0),
-                      child: Text(
-                        "Select or Add Building",
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    // IconButton(
-                    //   icon: Container(
-                    //     height: 23,
-                    //       width: 23,
-                    //       decoration: BoxDecoration(
-                    //         color: Colors.white,
-                    //         shape: BoxShape.circle,
-                    //         border: Border.all(color: Colors.black,)
-                    //       ),
-                    //       child: const Icon(Icons.close, size: 18,color: Colors.black,)),
-                    //   onPressed: () => Navigator.pop(context),
-                    // ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Consumer<SalesExecutiveProvider>(
-                  builder: (context12,provider,child) {
-                    return TextFormField(
-                      controller: searchController,
-                      onChanged: (value) {
-                        setState(() {
-                          provider.filteredBuildingsList =provider.buildingsList
-                              .where((location) => location.buildingName.toLowerCase()
-                              .contains(value.toLowerCase()))
-                              .toList();
-                        });
-                      },
-                      decoration: InputDecoration(
-                        contentPadding: const EdgeInsets.symmetric(vertical: 5),
-                        hintText: "Search Buildings",
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon:  searchController.text.isNotEmpty
-                            ? IconButton(
-                          icon: Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.grey),
-                            ),
-                            child: const Icon(Icons.close, size: 17),
-                          ),
-                          onPressed: () {
-
-                            setState(() {
-                              searchController.clear();
-                              provider.enquiryCustomerBuildingNameCt.clear();
-                              provider.enquiryCustomerBuildingNumberCt.clear();
-                              provider.filteredBuildingsList = List.from(provider.buildingsList);
-                            });
-                          },
-                        )
-                            : null,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 15,
+              ),
+              child: Column(
+                children: [
+                  const Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(left: 8.0),
+                        child: Text(
+                          "Select or Add Building",
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          textAlign: TextAlign.center,
                         ),
                       ),
-                    );
-                  }
-                ),
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 15,
-                    horizontal: 10,
+                      // IconButton(
+                      //   icon: Container(
+                      //     height: 23,
+                      //       width: 23,
+                      //       decoration: BoxDecoration(
+                      //         color: Colors.white,
+                      //         shape: BoxShape.circle,
+                      //         border: Border.all(color: Colors.black,)
+                      //       ),
+                      //       child: const Icon(Icons.close, size: 18,color: Colors.black,)),
+                      //   onPressed: () => Navigator.pop(context),
+                      // ),
+                    ],
                   ),
-                  child: InkWell(
-                    onTap: (){
-                      finish(context);
-                      addNewBuildingBottomSheet(context,route,region,formKey);
-
-                    },
-                    child: Row(
-                      children: [
-                        const Icon(Icons.add, size: 20,color:blue3F9D,),
-                        Text(
-                          " Add New Building",
-                          style:GoogleFonts.poppins(
-                            fontSize: 15,fontWeight: FontWeight.w500,color: blue3F9D
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child:Consumer<SalesExecutiveProvider>(
-                      builder: (context125,provider,child) {
-                      return  provider.filteredBuildingsList.isNotEmpty?
-                        ListView.separated(
-                        itemCount: provider.filteredBuildingsList.length,
-                          padding: const EdgeInsets.only(bottom: 15),
-                        separatorBuilder: (_, index) => const Divider(height: 1),
-                        itemBuilder: (_, index) {
-                          bool isSelected = selectedIndex == index;
-                          var item=provider.filteredBuildingsList[index];
-                          return InkWell(
-                            onTap: () {
-                              setState(() {
-                                selectedIndex = index;
-                                provider.setBuildingName(item.buildingName,item.buildingId,item.buildingNumber,item.section);
-                              });
-                              finish(context);
-                            },
-                            child: Container(
-                              color: isSelected ? blueDBF3 : Colors.transparent,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 10,
-                                  horizontal: 10,
-                                ),
-                                child: Text(
-                                  "${item.buildingName} - No:${item.buildingNumber}",
-                                  style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
-                                ),
-                              ),
-                            ),
-                          );
+                  const SizedBox(height: 10),
+                  Consumer<SalesExecutiveProvider>(
+                    builder: (context12,provider,child) {
+                      return TextFormField(
+                        controller: searchController,
+                        onChanged: (value) {
+                          setState(() {
+                            provider.filteredBuildingsList =provider.buildingsList
+                                .where((location) => location.buildingName.toLowerCase()
+                                .contains(value.toLowerCase()))
+                                .toList();
+                          });
                         },
-                      ):
-                        Padding(
-                        padding: const EdgeInsets.only(top: 80),
-                        child: Text_Widget(
-                        text: "No Data found !!!",
-                        fontSize: font14,
-                        fontweight: wt500,
-                        color: Colors.grey,
+                        decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.symmetric(vertical: 5),
+                          hintText: "Search Buildings",
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon:  searchController.text.isNotEmpty
+                              ? IconButton(
+                            icon: Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.grey),
+                              ),
+                              child: const Icon(Icons.close, size: 17),
+                            ),
+                            onPressed: () {
+          
+                              setState(() {
+                                searchController.clear();
+                                provider.enquiryCustomerBuildingNameCt.clear();
+                                provider.enquiryCustomerBuildingNumberCt.clear();
+                                provider.filteredBuildingsList = List.from(provider.buildingsList);
+                              });
+                            },
+                          )
+                              : null,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
-                        );
+                      );
                     }
                   ),
-                ),
-              ],
+          
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 15,
+                      horizontal: 10,
+                    ),
+                    child: InkWell(
+                      onTap: (){
+                        finish(context);
+                        addNewBuildingBottomSheet(context,route,region,formKey);
+          
+                      },
+                      child: Row(
+                        children: [
+                          const Icon(Icons.add, size: 20,color:blue3F9D,),
+                          Text(
+                            " Add New Building",
+                            style:GoogleFonts.poppins(
+                              fontSize: 15,fontWeight: FontWeight.w500,color: blue3F9D
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child:Consumer<SalesExecutiveProvider>(
+                        builder: (context125,provider,child) {
+                        return  provider.filteredBuildingsList.isNotEmpty?
+                          ListView.separated(
+                          itemCount: provider.filteredBuildingsList.length,
+                            padding: const EdgeInsets.only(bottom: 15),
+                          separatorBuilder: (_, index) => const Divider(height: 1),
+                          itemBuilder: (_, index) {
+                            bool isSelected = selectedIndex == index;
+                            var item=provider.filteredBuildingsList[index];
+                            return InkWell(
+                              onTap: () {
+                                setState(() {
+                                  selectedIndex = index;
+                                  provider.setBuildingName(item.buildingName,item.buildingId,item.buildingNumber,item.section);
+                                });
+                                finish(context);
+                              },
+                              child: Container(
+                                color: isSelected ? blueDBF3 : Colors.transparent,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                    horizontal: 10,
+                                  ),
+                                  child: Text(
+                                    "${item.buildingName} - No:${item.buildingNumber}",
+                                    style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ):
+                          Padding(
+                          padding: const EdgeInsets.only(top: 80),
+                          child: Text_Widget(
+                          text: "No Data found !!!",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.grey,
+                          ),
+                          );
+                      }
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
