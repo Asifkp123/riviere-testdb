@@ -2780,7 +2780,9 @@ class CashierHomeScreen extends StatelessWidget {
      // Method 1: Check FIVE_GALLON_BOTTLE map
      if (billData['FIVE_GALLON_BOTTLE'] != null &&
          billData['FIVE_GALLON_BOTTLE'] is Map) {
-       qty = (billData['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0).toDouble();
+       // qty = (billData['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0).toDouble();
+       qty = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
+
        price = (billData['CUSTOMER_PRICE'] ?? 0).toDouble();
        print('   Found FIVE_GALLON_BOTTLE map: qty=$qty, price=$price');
      }
@@ -2825,6 +2827,7 @@ class CashierHomeScreen extends StatelessWidget {
          groupedData[key] = {
            'item': itemName,
            'mode': modeOfSale, // Already converted CARD → CASH
+           // 'qty': qty,
            'qty': qty,
            'price': price,
            'taxable': itemTaxable,

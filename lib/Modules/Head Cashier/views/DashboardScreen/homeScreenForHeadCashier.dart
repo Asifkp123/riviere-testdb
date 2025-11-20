@@ -77,7 +77,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<Widget> sections = [
       DashboardScreenForHeadCashier(adminRegionId: adminRegionId,fromWhere: 'HeadCashier',),
-      CashiersHome(),
+      // CashiersHome(),
       HeadCashierRoutes(),
       HeadCashierSettlementTab(),
       HeadCashierCreditSettlement(),

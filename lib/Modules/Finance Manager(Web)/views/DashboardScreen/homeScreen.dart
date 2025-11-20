@@ -72,7 +72,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<Widget> sections = [
       Dashboardsection(),
-      HeadCashiersHome(),
+      // HeadCashiersHome(),
       FinanceRoutes(),
       FinanceSettlementTab(),
       CreditSettlement(),
