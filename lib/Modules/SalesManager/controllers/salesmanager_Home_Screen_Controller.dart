@@ -350,7 +350,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "Equipment Issue",
             "Support Agent",
             "Other",
-            "LostAdjustment"
+            "LostAdjustment",
           ])
           .where("ADDED_BY", isEqualTo: "Salesman")
           .where("REGION_ID", isEqualTo: regionId)
@@ -362,9 +362,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       QuerySnapshot snapshot3 = await db
           .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: ["LostAdjustment", "CancelAgreement"])
-          .where("ADDED_BY",
-              arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
+          .where('CALL_TYPE', whereIn: ["LostAdjustment", "CancelAgreement","LostAgreement"])
+          .where("ADDED_BY", arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
           .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
@@ -1662,7 +1661,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     String regionId,
     DateTime firstDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     // reset counters
     taskCount = 0;
     newEnquiryCount = 0;
@@ -1715,7 +1715,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       final q3 = db
           .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: ["LostAdjustment", "CancelAgreement"])
+          .where('CALL_TYPE', whereIn: ["LostAdjustment", "CancelAgreement","LostAgreement"])
           .where("ADDED_BY",
           arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
           .where("REGION_ID", isEqualTo: regionId)
@@ -1726,10 +1726,40 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       final results = await Future.wait([q1, q2, q3]);
 
-      final mergedTaskCount =
-          results[0].docs.length +
-              results[1].docs.length +
-              results[2].docs.length;
+      // final mergedTaskCount =
+      //     results[0].docs.length +
+      //         results[1].docs.length +
+      //         results[2].docs.length;
+
+
+      List<QueryDocumentSnapshot> allDocs = [
+        ...results[0].docs,
+        ...results[1].docs,
+        ...results[2].docs,
+      ];
+
+      Map<String, dynamic> uniqueMap = {};
+
+      for (var doc in allDocs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final callType = data["CALL_TYPE"];
+        final customerId = data["CUSTOMER_ID"];
+        final docId = doc.id;
+
+        if (callType == "LostAdjustment" || callType == "LostAgreement") {
+          String key = "${customerId}_${callType}";
+          uniqueMap[key] = data;
+        } else {
+          uniqueMap[docId] = data;
+        }
+      }
+
+
+      final mergedTaskCount = uniqueMap.length;
+
+      print("TOTAL TASK COUNT = $mergedTaskCount");
+
+
 
       print("TOTAL TASK COUNT = $mergedTaskCount");
       // final taskFuture = applyDateRange(

@@ -4376,6 +4376,38 @@ clearSearchTabInHome(String queryId,String userId) async {
     }
   }
 
+  Future<void> fetchTodayBillsToGlobalMapByRoute(String routeNumber, String regionId, DateTime startOfDay, DateTime endOfDay) async {
+    print('Fetching bills for route: $routeNumber, region: $regionId');
+    try {
+      loaderBool = true;
+      todayBillsMap.clear();
+      notifyListeners();
+
+      final QuerySnapshot snapshot = await db
+          .collection('BILLS')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          .get();
+
+      // Filter out CANCEL agreements in code
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        if (data['AGREEMENT_TYPE'] != 'CANCEL') {
+          todayBillsMap[doc.id] = data;
+        }
+      }
+      loaderBool = false;
+      notifyListeners();
+      print('✅ Loaded ${todayBillsMap.length} bills for route $routeNumber into global map.');
+    } catch (e) {
+      loaderBool = false;
+      notifyListeners();
+      print("❌ Error fetching route bills: $e");
+    }
+  }
+
   DateTime cashierModeOfsaleDateFilterTime = DateTime.now();
 
   void setFilteredDate(DateTime selectedDate){
@@ -4492,7 +4524,7 @@ clearSearchTabInHome(String queryId,String userId) async {
     notifyListeners();
   }
 
-  Future<void> fetchCouponReportsByRouteHeadCashier(DateTime startOfDay, DateTime endOfDay, String regionID) async {
+    Future<void> fetchCouponReportsByRouteHeadCashier(DateTime startOfDay, DateTime endOfDay, String regionID,String from) async {
     try {
       couponLeafWiseReportMap.clear();
 
@@ -4503,14 +4535,24 @@ clearSearchTabInHome(String queryId,String userId) async {
 
       // ✅ Set to track unique customers
       Set<String> uniqueCustomerPhones = {};
+      QuerySnapshot snap ;
+      if(from=='CASHIER'){
+        snap = await FirebaseFirestore.instance
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionID)
+            .where("COUPON_COUNT", isGreaterThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThan: endOfDay)
+            .get();
+      }else{
+        snap = await FirebaseFirestore.instance
+            .collection("BILLS")
+            .where("COUPON_COUNT", isGreaterThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThan: endOfDay)
+            .get();
+      }
 
-      QuerySnapshot snap = await FirebaseFirestore.instance
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionID)
-          .where("COUPON_COUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThan: endOfDay)
-          .get();
 
       for (var doc in snap.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -4585,5 +4627,18 @@ clearSearchTabInHome(String queryId,String userId) async {
       print("❌ FETCH COUPON REPORT ERROR: $e");
     }
   }
+
+  String showFilterDate='Select Date';
+  var outputDateFormat = DateFormat('dd-MM-yyyy');
+  void setFilterDate(DateTime date){
+    showFilterDate = outputDateFormat.format(date);
+  }
+
+  void resetDateFiltertext(){
+    showFilterDate='Select Date';
+    notifyListeners();
+  }
+
+
 
 }

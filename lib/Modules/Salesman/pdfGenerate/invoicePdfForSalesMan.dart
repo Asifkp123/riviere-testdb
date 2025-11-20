@@ -6095,6 +6095,7 @@ class CombinedPdfExport {
         salesmanPro.lostFacilityFiveGallon != 0 ||
         salesmanPro.lostDepositFiveGallon != 0;
     bool isLostAdjustment = (callType ?? "") == "LostAdjustment";
+    print("calltype in pdf: $callType");
     if (isLostSelected && hasLostItems) {
       mergedPdf.addPage(
         pw.Page(
@@ -6295,7 +6296,7 @@ class CombinedPdfExport {
                     ],
                   ),
                   pw.SizedBox(height: 10),
-                  lostShareAgreementTable(salesmanPro, customerData, "Cancel", font, fontBold, fontMedium,null,),
+                  lostShareAgreementTable(salesmanPro, customerData, "Cancel", font, fontBold, fontMedium,callType,),
                   pw.SizedBox(height: 10),
                   pw.RichText(
                     text: pw.TextSpan(
@@ -6707,7 +6708,7 @@ class CombinedPdfExport {
   ) {
     List<List<String>> tableData = [];
     bool isLostAdjustment = (callType ?? "") == "LostAdjustment";
-
+print("callType in tableeeeeeeeeeeeeeeeee: $callType");
     if (agreementType == "Lost") {
       // Add sales items
       if (salesmanPro.lostDepositFiveGallon != 0) {
@@ -6799,16 +6800,39 @@ class CombinedPdfExport {
               .toStringAsFixed(2)
         ]);
       }
-
-      for (var item in salesmanPro.cancelledAccessoriesList) {
-        if (item.quantity > 0 && item.plans == "Facility") {
-          tableData.add([
-            item.productName,
-            item.plans,
-            item.salesCount.toString(),
-          ]);
+      print("callType in IF section......................: $callType");
+      if (callType == "LostAdjustment" || callType == "LostAgreement") {
+        print("contesionworkedddddddddddddd");
+        for (var item in salesmanPro.cancelledAccessoriesFromAgreement) {
+          if (item.quantity > 0 && item.plans == "Facility") {
+            tableData.add([
+              item.productName,
+              item.plans,
+              '0',
+              item.salesCount.toString(),
+              '0.0',
+            ]);
+          }
+        }
+         }else{
+        for (var item in salesmanPro.cancelledAccessoriesList) {
+          print("callType in else section......................: $callType");
+          print("ELSEsECTION......................");
+          if (item.quantity > 0 && item.plans == "Facility") {
+            tableData.add([
+              item.productName,
+              item.plans,
+              '0',
+              item.salesCount.toString(),
+              '0.0',
+            ]);
+          }
         }
       }
+
+
+
+
     }
 
     double totalAmountCalc = tableData.fold(0.0, (sum, row) {
