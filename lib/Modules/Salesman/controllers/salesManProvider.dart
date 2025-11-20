@@ -3438,6 +3438,7 @@ print("here reached");
         errorText3 = "Coupon count cannot exceed $dsrSaleCount";
         paymentControllers["Coupon"]?.clear();
         checkGrandAmountEqual = true;
+        salesDetailsGrandTotal=0;
       } else if ((totalEntered != grandTotal )&& (couponSelectedCount!=returnCountt)) {
         if (field == "Cash") {
           errorText1 = "Amount must equal Total";
@@ -3464,6 +3465,7 @@ print("here reached");
 
     notifyListeners();
   }
+
 
   clearSaleDetailsControllers() {
     _isProcessing = false;
@@ -4032,6 +4034,22 @@ print("here reached");
               // paymentTypeList.add(selectedType);
               paymentTypeListNew.add(selectedType);
             }
+          }
+          else{
+            for (var paymentType in selectedPaymentTypes) {
+              String textValue = paymentControllers[paymentType]?.text ?? '0';
+              double parsedValue =
+              textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
+              if (paymentType.toUpperCase() == "COUPON") {
+                salesMap[paymentType.toUpperCase()] =
+                    parsedValue * customerData.customerPrice;
+                salesMap['COUPON_ID'] = couponIDController.text;
+                salesMap['COUPON_NAME'] = couponNameController.text;
+                salesMap['COUPON_COUNT'] = parsedValue;
+                salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPriceController.text);
+              }
+            }
+
           }
         }
       } else {
