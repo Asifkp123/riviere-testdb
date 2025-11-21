@@ -901,7 +901,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                             return;
                                           }
                                           Navigator.of(dialogContext).pop();
-                                          value.updateLostAdjustment(
+                                          value.updateLostAdjustmentForArray(
                                             customerData.id,
                                           );
 
@@ -923,6 +923,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                   );
                 }
             ):
+
+
 
             from == "cancel"?
             Consumer<SalesManagerHomeScreenProvider>(
@@ -1021,6 +1023,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                 :Column(
               children: [
                 customerData.callType =="Service Issue" || customerData.callType =="Quality" ||
+                    customerData.callType =="CancelAgreement" ||customerData.callType =="LostAdjustment" ||
+                     customerData.callType =="LostAgreement" ||
                     customerData.callType =="Equipment Issue" || customerData.callType =="Support Agent" ||
                     customerData.callType =="Other"?const SizedBox(): Consumer<SalesManagerHomeScreenProvider>(
                   builder: (context, value, _) {
