@@ -271,7 +271,7 @@ class CustomerCareTaskClass {
   double? longitude;
   String? approvedStatus;
   String? cancelRemark;
-
+  Map<String, dynamic>? lostProducts;
 
   CustomerCareTaskClass({
     required this.addedAdminType,
@@ -386,6 +386,7 @@ class CustomerCareTaskClass {
     this.longitude,
     this.approvedStatus,
     this.cancelRemark,
+    this.lostProducts,
 
   });
   String get formattedDate {
@@ -636,6 +637,9 @@ class CustomerCareTaskClass {
           : json['LONGITUDE'] ?? 0.0)
           .toDouble(),
       approvedStatus: json['APPROVED_STATUS'] ?? '-',
+      lostProducts: json['LOST_PRODUCTS'] is Map
+          ? Map<String, dynamic>.from(json['LOST_PRODUCTS'])
+          : null,
 
     );
   }
@@ -751,6 +755,7 @@ class CustomerCareTaskClass {
       'COMPLAINT_ID': complaintId,
       'FILLED_FIVE_GALLON_BOTTLE_ID': filledFiveGallonBottleId,
       'APPROVED_STATUS': approvedStatus,
+      'LOST_PRODUCTS': lostProducts,
 
     };
   }

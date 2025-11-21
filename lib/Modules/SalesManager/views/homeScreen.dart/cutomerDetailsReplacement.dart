@@ -578,58 +578,83 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                 ),
               );
             }),
+
             from == "lost"?
             Container(
-              width: double.infinity,
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.2),
-                    spreadRadius: 1,
-                    blurRadius: 3,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
-              ),
-              child:
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text_Widget(
-                    text: "Product Name",
-                    fontSize: font14,
-                    fontweight: wt500,
-                    color: grey9B9B,
-                  ),
-
-                  if (customerData.fiveGallonBottleDetails != null)
-                    Text_Widget(
-                      text: "${customerData.fiveGallonBottleDetails!['PRODUCT_NAME'] ?? ''} (${customerData.fiveGallonBottleDetails!['QUANTITY'] ?? 0})",
-                      fontSize: font13,
-                      fontweight: wt500,
-                      color: Colors.black,
+                width: double.infinity,
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.2),
+                      spreadRadius: 1,
+                      blurRadius: 3,
+                      offset: const Offset(0, 1),
                     ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text_Widget(
+                      text: "Product Name",
+                      fontSize: font14,
+                      fontweight: wt500,
+                      color: grey9B9B,
+                    ),
+                    sizedBoxHT8,
 
-                  if (customerData.products.isNotEmpty)
-                    ...customerData.products.values.map((product) {
-                      return Padding(
-                        padding: EdgeInsets.only(top: 4),
-                        child: Text_Widget(
-                          text: "${product['PRODUCT_NAME'] ?? ''} (${product['QUANTITY'] ?? 0})",
-                          fontSize: font13,
-                          fontweight: wt500,
-                          color: Colors.black,
+                    if (customerData.callType == "LostAgreement") ...[
+                      if (customerData.fiveGallonBottleDetails != null &&
+                          customerData.fiveGallonBottleDetails!['TOTAL_COUNT'] != null)
+                        Padding(
+                          padding: EdgeInsets.only(bottom: 4),
+                          child: Text_Widget(
+                            text: "Five Gallon Bottle (${customerData.fiveGallonBottleDetails!['TOTAL_COUNT']})",
+                            fontSize: font13,
+                            fontweight: wt500,
+                            color: Colors.black,
+                          ),
                         ),
-                      );
-                    }).toList(),
 
-                  sizedBoxHT8,
-                ],
-              )
+                      if (customerData.products.isNotEmpty)
+                        ...customerData.products.values.map((product) {
+                          return Padding(
+                            padding: EdgeInsets.only(bottom: 4),
+                            child: Text_Widget(
+                              text: "${product['PRODUCT_NAME'] ?? ''} (${product['QUANTITY'] ?? 0})",
+                              fontSize: font13,
+                              fontweight: wt500,
+                              color: Colors.black,
+                            ),
+                          );
+                        }).toList(),
+                    ],
+
+                    if (customerData.callType == "LostAdjustment") ...[
+                      if (customerData.lostProducts != null)
+                        ...customerData.lostProducts!.entries.map((entry) {
+                          var product = entry.value;
+                          return Padding(
+                            padding: EdgeInsets.only(bottom: 4),
+                            child: Text_Widget(
+                              text: "${product['PRODUCT_NAME'] ?? ''} (${product['QUANTITY'] ?? 0})",
+                              fontSize: font13,
+                              fontweight: wt500,
+                              color: Colors.black,
+                            ),
+                          );
+                        }).toList(),
+                    ],
+
+
+
+                    sizedBoxHT8,
+                  ],
+                )
             ):
 
             from == "cancel"?
@@ -649,8 +674,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                     ),
                   ],
                 ),
-                child:
-                Column(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text_Widget(
@@ -659,19 +683,23 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                       fontweight: wt500,
                       color: grey9B9B,
                     ),
-
-                    if (customerData.fiveGallonBottleDetails != null)
-                      Text_Widget(
-                        text: "${customerData.fiveGallonBottleDetails!['PRODUCT_NAME'] ?? ''} (${customerData.fiveGallonBottleDetails!['QUANTITY'] ?? 0})",
-                        fontSize: font13,
-                        fontweight: wt500,
-                        color: Colors.black,
+                    sizedBoxHT8,
+                    if (customerData.fiveGallonBottleDetails != null &&
+                        customerData.fiveGallonBottleDetails!['TOTAL_COUNT'] != null)
+                      Padding(
+                        padding: EdgeInsets.only(bottom: 4),
+                        child: Text_Widget(
+                          text: "Five Gallon Bottle (${customerData.fiveGallonBottleDetails!['TOTAL_COUNT']})",
+                          fontSize: font13,
+                          fontweight: wt500,
+                          color: Colors.black,
+                        ),
                       ),
 
                     if (customerData.products.isNotEmpty)
                       ...customerData.products.values.map((product) {
                         return Padding(
-                          padding: EdgeInsets.only(top: 4),
+                          padding: EdgeInsets.only(bottom: 4),
                           child: Text_Widget(
                             text: "${product['PRODUCT_NAME'] ?? ''} (${product['QUANTITY'] ?? 0})",
                             fontSize: font13,
@@ -688,8 +716,9 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                       fontweight: wt500,
                       color: grey9B9B,
                     ),
+                    sizedBoxHT4,
                     Text_Widget(
-                      text: customerData.cancelRemark!,
+                      text: customerData.cancelRemark ?? '-',
                       fontSize: font13,
                       fontweight: wt500,
                       color: Colors.black,
@@ -800,6 +829,10 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                 ],
               ),
             ),
+
+
+
+
             from == "lost"?
             Consumer<SalesManagerHomeScreenProvider>(
                 builder: (context, value, _) {
