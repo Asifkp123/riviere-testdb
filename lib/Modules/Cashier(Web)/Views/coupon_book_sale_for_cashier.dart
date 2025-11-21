@@ -133,7 +133,13 @@ class CouponSaleForCashier extends StatelessWidget {
                                                         DateTime now = pickedDate;
                                                         DateTime startOfDay = DateTime(now.year, now.month, now.day);
                                                         DateTime endOfDay = startOfDay.add(Duration(days: 1));
-                                                        casheirPro.fetchCouponReportsByRoute(casheirPro.searchStaffRoute[0],startOfDay,endOfDay,casheirPro.searchStaffId);
+                                                        casheirPro.setFilterDate(pickedDate);
+                                                        if(fromWhere=='FINANCE'){
+                                                          casheirPro.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,'','FM');
+
+                                                        }else{
+                                                          casheirPro.fetchCouponReportsByRoute(casheirPro.searchStaffRoute[0],startOfDay,endOfDay,casheirPro.searchStaffId);
+                                                        }
 
                                                       }
                                                     },
@@ -141,13 +147,19 @@ class CouponSaleForCashier extends StatelessWidget {
                                                       padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 12),
                                                       width: 150,
                                                       child: Center(
-                                                        child: Text(
-                                                          'Select Date',
-                                                          style: GoogleFonts.poppins(
-                                                            fontSize: 14,
-                                                            color: Colors.black,
-                                                            fontWeight: FontWeight.w400,
-                                                          ),
+                                                        child: Row(
+                                                          children: [
+                                                            Icon(Icons.calendar_month),
+                                                            SizedBox(width: 5,),
+                                                            Text(
+                                                              casheirPro.showFilterDate,
+                                                              style: GoogleFonts.poppins(
+                                                                fontSize: 14,
+                                                                color: Colors.black,
+                                                                fontWeight: FontWeight.w400,
+                                                              ),
+                                                            ),
+                                                          ],
                                                         ),
                                                       ),
                                                     ),

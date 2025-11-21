@@ -271,8 +271,9 @@ class CustomerCareTaskClass {
   double? longitude;
   String? approvedStatus;
   String? cancelRemark;
-
-
+  Map<String, dynamic>? lostProducts;
+  List<String>? agreementsIdArray;
+  String? lostAgreementId;
   CustomerCareTaskClass({
     required this.addedAdminType,
     required this.addedByName,
@@ -386,6 +387,9 @@ class CustomerCareTaskClass {
     this.longitude,
     this.approvedStatus,
     this.cancelRemark,
+    this.lostProducts,
+    this.agreementsIdArray,
+    this.lostAgreementId,
 
   });
   String get formattedDate {
@@ -482,6 +486,18 @@ class CustomerCareTaskClass {
     }
 
 
+    List<String>? docIdArray;
+    String? lostDocId;
+
+    if (json['DOC_ID'] is List && (json['DOC_ID'] as List).isNotEmpty) {
+      docIdArray = List<String>.from(json['DOC_ID']);
+
+
+      lostDocId = docIdArray.firstWhere(
+            (id) => id.toString().startsWith('Lt'),
+        orElse: () => docIdArray!.first,
+      );
+    }
 
 
     return CustomerCareTaskClass(
@@ -636,7 +652,11 @@ class CustomerCareTaskClass {
           : json['LONGITUDE'] ?? 0.0)
           .toDouble(),
       approvedStatus: json['APPROVED_STATUS'] ?? '-',
-
+      lostProducts: json['LOST_PRODUCTS'] is Map
+          ? Map<String, dynamic>.from(json['LOST_PRODUCTS'])
+          : null,
+      agreementsIdArray: docIdArray,
+      lostAgreementId: lostDocId,
     );
   }
 
@@ -751,6 +771,9 @@ class CustomerCareTaskClass {
       'COMPLAINT_ID': complaintId,
       'FILLED_FIVE_GALLON_BOTTLE_ID': filledFiveGallonBottleId,
       'APPROVED_STATUS': approvedStatus,
+      'LOST_PRODUCTS': lostProducts,
+      'AGREEMENTS_ID': agreementsIdArray,
+      'AGREEMENT_ID': lostAgreementId,
 
     };
   }

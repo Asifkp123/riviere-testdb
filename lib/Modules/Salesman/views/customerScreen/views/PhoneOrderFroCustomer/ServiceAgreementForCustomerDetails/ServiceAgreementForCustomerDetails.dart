@@ -37,161 +37,204 @@ class ServiceAgreementsScreenCustomerDetails extends StatelessWidget {
             onBackPressed: () => Navigator.pop(context),
             height: height / 12.7,
           ),
-          body: LayoutBuilder(
-            builder: (context, constraints) {
-              // ✅ Limit content width on large screens
-              return Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 700),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
-                    child: Column(
-                      children: [
-                        Consumer<ServiceAgreementProviderForSalesMan>(
-                          builder: (context58, serviceProvider, child) {
-                            return ServiceScreenTabbarCustomer(
-                              onCategorySelected: (category) {
-                                categoryProvider.setSelectedCategory(category);
-                                serviceProvider.fetchServiceAgreementsForCustomer(
-                                  customerId,
-                                  category.toUpperCase(),
-                                );
-                              },
-                              ServiceNew: serviceProvider.serviceAgreementsForCustomerList.length,
-                              SerivceExtra: serviceProvider.serviceAgreementsForCustomerList.length,
-                              ServiceReturn: serviceProvider.serviceAgreementsForCustomerList.length,
-                              ServiceLost: serviceProvider.serviceAgreementsForCustomerList.length,
-                              ServiceCancel: serviceProvider.serviceAgreementsForCustomerList.length,
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 15),
-
-                        Expanded(
-                          child: Consumer<ServiceAgreementProviderForSalesMan>(
-                            builder: (context57, provider, child) {
-                              if (provider.serviceAgreementsForCustomerList.isEmpty) {
-                                return Center(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: const [
-                                      Text_Widget(
-                                        text: "No Agreements Found!",
-                                        fontSize: 13,
-                                        fontweight: FontWeight.w500,
-                                      ),
-                                      SizedBox(height: 5),
-                                    ],
-                                  ),
-                                );
-                              }
-
-                              return ListView.builder(
-                                itemCount: provider.serviceAgreementsForCustomerList.length,
-                                padding: EdgeInsets.zero,
-                                itemBuilder: (context58, index) {
-                                  var item = provider.serviceAgreementsForCustomerList[index];
-                                  return InkWell(
-                                    onTap: () => provider.toggleForCustomer(index),
-                                    child: AnimatedContainer(
-                                      duration: const Duration(milliseconds: 300),
-                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                                      margin: const EdgeInsets.only(bottom: 15),
-                                      decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(7),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: grey.withOpacity(0.2),
-                                            spreadRadius: 1,
-                                            blurRadius: 2,
-                                            offset: const Offset(0, 1),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          if (item.fiveGallonBottle.deposit != 0)
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text_Widget(
-                                                  text:
-                                                  "Five Gallon - Deposit (${item.fiveGallonBottle.deposit})",
-                                                  fontSize: font12h,
-                                                  fontweight: wt400,
-                                                  color: Colors.black,
-                                                ),
-                                                Text_Widget(
-                                                  text:
-                                                  "${item.fiveGallonBottle.deposit * item.fiveGallonBottle.depositPrice} AED",
-                                                  fontSize: font12h,
-                                                  fontweight: wt400,
-                                                  color: Colors.black,
-                                                ),
-                                              ],
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // ✅ Limit content width on large screens
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 700),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
+                      child: Column(
+                        children: [
+                          Consumer<ServiceAgreementProviderForSalesMan>(
+                            builder: (context58, serviceProvider, child) {
+                              return ServiceScreenTabbarCustomer(
+                                onCategorySelected: (category) {
+                                  categoryProvider.setSelectedCategory(category);
+                                  serviceProvider.fetchServiceAgreementsForCustomer(
+                                    customerId,
+                                    category.toUpperCase(),
+                                  );
+                                },
+                                ServiceNew: serviceProvider.serviceAgreementsForCustomerList.length,
+                                SerivceExtra: serviceProvider.serviceAgreementsForCustomerList.length,
+                                ServiceReturn: serviceProvider.serviceAgreementsForCustomerList.length,
+                                ServiceLost: serviceProvider.serviceAgreementsForCustomerList.length,
+                                ServiceCancel: serviceProvider.serviceAgreementsForCustomerList.length,
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 15),
+            
+                          Expanded(
+                            child: Consumer<ServiceAgreementProviderForSalesMan>(
+                              builder: (context57, provider, child) {
+                                if (provider.serviceAgreementsForCustomerList.isEmpty) {
+                                  return Center(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: const [
+                                        Text_Widget(
+                                          text: "No Agreements Found!",
+                                          fontSize: 13,
+                                          fontweight: FontWeight.w500,
+                                        ),
+                                        SizedBox(height: 5),
+                                      ],
+                                    ),
+                                  );
+                                }
+            
+                                return ListView.builder(
+                                  itemCount: provider.serviceAgreementsForCustomerList.length,
+                                  padding: EdgeInsets.zero,
+                                  itemBuilder: (context58, index) {
+                                    var item = provider.serviceAgreementsForCustomerList[index];
+                                    return InkWell(
+                                      onTap: () => provider.toggleForCustomer(index),
+                                      child: AnimatedContainer(
+                                        duration: const Duration(milliseconds: 300),
+                                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                        margin: const EdgeInsets.only(bottom: 15),
+                                        decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(7),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: grey.withOpacity(0.2),
+                                              spreadRadius: 1,
+                                              blurRadius: 2,
+                                              offset: const Offset(0, 1),
                                             ),
-
-                                          if (item.fiveGallonBottle.facility != 0)
-                                            Padding(
-                                              padding: const EdgeInsets.only(top: 5),
-                                              child: Row(
+                                          ],
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            if (item.fiveGallonBottle.deposit != 0)
+                                              Row(
                                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                 children: [
                                                   Text_Widget(
                                                     text:
-                                                    "Five Gallon - Facility (${item.fiveGallonBottle.facility})",
+                                                    "Five Gallon - Deposit (${item.fiveGallonBottle.deposit})",
                                                     fontSize: font12h,
                                                     fontweight: wt400,
                                                     color: Colors.black,
                                                   ),
                                                   Text_Widget(
-                                                    text: item.agreementType == "LOST"
-                                                        ? "${item.fiveGallonBottle.depositPrice} AED"
-                                                        : "0 AED",
+                                                    text:
+                                                    "${item.fiveGallonBottle.deposit * item.fiveGallonBottle.depositPrice} AED",
                                                     fontSize: font12h,
                                                     fontweight: wt400,
                                                     color: Colors.black,
                                                   ),
                                                 ],
                                               ),
-                                            ),
-
-                                          // ✅ PET Bottles
-                                          if (item.products.values
-                                              .where((e) => e.productCategory == "Pet Bottles")
-                                              .isNotEmpty)
-                                            Padding(
-                                              padding: const EdgeInsets.only(top: 5),
-                                              child: ListView.builder(
+            
+                                            if (item.fiveGallonBottle.facility != 0)
+                                              Padding(
+                                                padding: const EdgeInsets.only(top: 5),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    Text_Widget(
+                                                      text:
+                                                      "Five Gallon - Facility (${item.fiveGallonBottle.facility})",
+                                                      fontSize: font12h,
+                                                      fontweight: wt400,
+                                                      color: Colors.black,
+                                                    ),
+                                                    Text_Widget(
+                                                      text: item.agreementType == "LOST"
+                                                          ? "${item.fiveGallonBottle.depositPrice} AED"
+                                                          : "0 AED",
+                                                      fontSize: font12h,
+                                                      fontweight: wt400,
+                                                      color: Colors.black,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+            
+                                            // ✅ PET Bottles
+                                            if (item.products.values
+                                                .where((e) => e.productCategory == "Pet Bottles")
+                                                .isNotEmpty)
+                                              Padding(
+                                                padding: const EdgeInsets.only(top: 5),
+                                                child: ListView.builder(
+                                                  itemCount: item.products.values
+                                                      .where((e) => e.productCategory == "Pet Bottles")
+                                                      .length,
+                                                  physics: const NeverScrollableScrollPhysics(),
+                                                  shrinkWrap: true,
+                                                  itemBuilder: (context5, index) {
+                                                    var productItem = item.products.values
+                                                        .where((e) =>
+                                                    e.productCategory == "Pet Bottles")
+                                                        .toList()[index];
+                                                    return Padding(
+                                                      padding:
+                                                      const EdgeInsets.symmetric(vertical: 2),
+                                                      child: Row(
+                                                        mainAxisAlignment:
+                                                        MainAxisAlignment.spaceBetween,
+                                                        children: [
+                                                          Text_Widget(
+                                                            text:
+                                                            '${productItem.productName} (${productItem.quantity})',
+                                                            fontSize: font12h,
+                                                            fontweight: wt400,
+                                                            color: Colors.black,
+                                                          ),
+                                                          Text_Widget(
+                                                            text:
+                                                            '${productItem.price * productItem.quantity} AED',
+                                                            fontSize: font12h,
+                                                            fontweight: wt400,
+                                                            color: Colors.black,
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                              ),
+            
+                                            // ✅ Accessories
+                                            if (item.products.values
+                                                .where((e) => e.productCategory == "Accessories")
+                                                .isNotEmpty)
+                                              ListView.builder(
                                                 itemCount: item.products.values
-                                                    .where((e) => e.productCategory == "Pet Bottles")
+                                                    .where((e) => e.productCategory == "Accessories")
                                                     .length,
                                                 physics: const NeverScrollableScrollPhysics(),
                                                 shrinkWrap: true,
                                                 itemBuilder: (context5, index) {
-                                                  var productItem = item.products.values
+                                                  var accessoriesItem = item.products.values
                                                       .where((e) =>
-                                                  e.productCategory == "Pet Bottles")
+                                                  e.productCategory == "Accessories")
                                                       .toList()[index];
                                                   return Padding(
-                                                    padding:
-                                                    const EdgeInsets.symmetric(vertical: 2),
+                                                    padding: const EdgeInsets.only(top: 5),
                                                     child: Row(
                                                       mainAxisAlignment:
                                                       MainAxisAlignment.spaceBetween,
                                                       children: [
                                                         Text_Widget(
                                                           text:
-                                                          '${productItem.productName} (${productItem.quantity})',
+                                                          '${accessoriesItem.productName} - ${accessoriesItem.plans} (${accessoriesItem.quantity})',
                                                           fontSize: font12h,
                                                           fontweight: wt400,
                                                           color: Colors.black,
                                                         ),
                                                         Text_Widget(
                                                           text:
-                                                          '${productItem.price * productItem.quantity} AED',
+                                                          '${accessoriesItem.plans == "Sale" ? accessoriesItem.price * accessoriesItem.quantity : 0} AED',
                                                           fontSize: font12h,
                                                           fontweight: wt400,
                                                           color: Colors.black,
@@ -201,211 +244,170 @@ class ServiceAgreementsScreenCustomerDetails extends StatelessWidget {
                                                   );
                                                 },
                                               ),
-                                            ),
-
-                                          // ✅ Accessories
-                                          if (item.products.values
-                                              .where((e) => e.productCategory == "Accessories")
-                                              .isNotEmpty)
-                                            ListView.builder(
-                                              itemCount: item.products.values
-                                                  .where((e) => e.productCategory == "Accessories")
-                                                  .length,
-                                              physics: const NeverScrollableScrollPhysics(),
-                                              shrinkWrap: true,
-                                              itemBuilder: (context5, index) {
-                                                var accessoriesItem = item.products.values
-                                                    .where((e) =>
-                                                e.productCategory == "Accessories")
-                                                    .toList()[index];
-                                                return Padding(
-                                                  padding: const EdgeInsets.only(top: 5),
-                                                  child: Row(
-                                                    mainAxisAlignment:
-                                                    MainAxisAlignment.spaceBetween,
+            
+                                            // ✅ Expanded section
+                                            if (item.isExpanded) ...[
+                                              const SizedBox(height: 10),
+                                              const Divider(thickness: 0.5, color: Colors.grey),
+                                              Row(
+                                                children: [
+                                                  Image.asset("assets/images/user 2.png", scale: 3),
+                                                  const SizedBox(width: 5),
+                                                  Text_Widget(
+                                                    text: item.customerName,
+                                                    fontSize: font12,
+                                                    color: Colors.black,
+                                                  ),
+                                                ],
+                                              ),
+                                              sizedBoxHT5,
+                                              Row(
+                                                children: [
+                                                  const Icon(Icons.call_outlined, size: 18),
+                                                  const SizedBox(width: 5),
+                                                  Text_Widget(
+                                                    text: item.customerPhone,
+                                                    fontSize: font12,
+                                                    color: Colors.black,
+                                                  ),
+                                                ],
+                                              ),
+                                              sizedBoxHT5,
+                                              Row(
+                                                children: [
+                                                  Image.asset(
+                                                      "assets/images/corporate_fare.png",
+                                                      scale: 3),
+                                                  const SizedBox(width: 5),
+                                                  Text_Widget(
+                                                    text:
+                                                    "${item.buildingName} - ${item.buildingNumber}",
+                                                    fontSize: font12,
+                                                    color: Colors.black,
+                                                  ),
+                                                ],
+                                              ),
+                                              sizedBoxHT5,
+                                              Row(
+                                                children: [
+                                                  Row(
                                                     children: [
+                                                      Image.asset(
+                                                          "assets/images/Frame 15893.png",
+                                                          scale: 4),
+                                                      const SizedBox(width: 5),
                                                       Text_Widget(
-                                                        text:
-                                                        '${accessoriesItem.productName} - ${accessoriesItem.plans} (${accessoriesItem.quantity})',
-                                                        fontSize: font12h,
-                                                        fontweight: wt400,
-                                                        color: Colors.black,
-                                                      ),
-                                                      Text_Widget(
-                                                        text:
-                                                        '${accessoriesItem.plans == "Sale" ? accessoriesItem.price * accessoriesItem.quantity : 0} AED',
-                                                        fontSize: font12h,
-                                                        fontweight: wt400,
+                                                        text: item.route,
+                                                        fontSize: font12,
                                                         color: Colors.black,
                                                       ),
                                                     ],
                                                   ),
-                                                );
-                                              },
-                                            ),
-
-                                          // ✅ Expanded section
-                                          if (item.isExpanded) ...[
-                                            const SizedBox(height: 10),
-                                            const Divider(thickness: 0.5, color: Colors.grey),
-                                            Row(
-                                              children: [
-                                                Image.asset("assets/images/user 2.png", scale: 3),
-                                                const SizedBox(width: 5),
-                                                Text_Widget(
-                                                  text: item.customerName,
-                                                  fontSize: font12,
-                                                  color: Colors.black,
-                                                ),
-                                              ],
-                                            ),
-                                            sizedBoxHT5,
-                                            Row(
-                                              children: [
-                                                const Icon(Icons.call_outlined, size: 18),
-                                                const SizedBox(width: 5),
-                                                Text_Widget(
-                                                  text: item.customerPhone,
-                                                  fontSize: font12,
-                                                  color: Colors.black,
-                                                ),
-                                              ],
-                                            ),
-                                            sizedBoxHT5,
-                                            Row(
-                                              children: [
-                                                Image.asset(
-                                                    "assets/images/corporate_fare.png",
-                                                    scale: 3),
-                                                const SizedBox(width: 5),
-                                                Text_Widget(
-                                                  text:
-                                                  "${item.buildingName} - ${item.buildingNumber}",
-                                                  fontSize: font12,
-                                                  color: Colors.black,
-                                                ),
-                                              ],
-                                            ),
-                                            sizedBoxHT5,
-                                            Row(
-                                              children: [
-                                                Row(
-                                                  children: [
-                                                    Image.asset(
-                                                        "assets/images/Frame 15893.png",
-                                                        scale: 4),
-                                                    const SizedBox(width: 5),
-                                                    Text_Widget(
-                                                      text: item.route,
-                                                      fontSize: font12,
-                                                      color: Colors.black,
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(width: 10),
-                                                Row(
-                                                  children: [
-                                                    Image.asset("assets/images/iconservice.png",
-                                                        scale: 4),
-                                                    const SizedBox(width: 5),
-                                                    Text_Widget(
-                                                      text: item.floor,
-                                                      fontSize: font12,
-                                                      color: Colors.black,
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(width: 10),
-                                                Row(
-                                                  children: [
-                                                    Image.asset("assets/images/bed.png", scale: 4),
-                                                    const SizedBox(width: 5),
-                                                    Text_Widget(
-                                                      text: item.roomNumber.isNotEmpty
-                                                          ? item.roomNumber
-                                                          : "",
-                                                      fontSize: font12,
-                                                      color: Colors.black,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                            sizedBoxHT16,
-                                            Consumer<ServiceAgreementProviderForSalesMan>(
-                                              builder:
-                                                  (context54, serviceProvider, child) {
-                                                return serviceProvider.isGeneratePdf
-                                                    ? const SizedBox(
-                                                  height: 18,
-                                                  width: 18,
-                                                  child: CircularProgressIndicator(
-                                                      color: blue2C3F),
-                                                )
-                                                    : InkWell(
-                                                  onTap: () async {
-                                                    serviceProvider.isLoadingPdf(true);
-                                                    await ServiceAgreementsPdfExportInDb
-                                                        .shareServiceAgreementPdf(
-                                                      agreementType: item.agreementType
-                                                          .isNotEmpty
-                                                          ? item.agreementType[0] +
-                                                          item.agreementType
-                                                              .substring(1)
-                                                              .toLowerCase()
-                                                          : "",
-                                                      customerData: item,
-                                                      serviceProvider: serviceProvider,
-                                                      totalAmount: item.totalPrice,
-                                                      userPhone: '',
-                                                      context: context,
-                                                    );
-                                                  },
-                                                  child: Container(
-                                                    height: height / 19,
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.white,
-                                                      borderRadius:
-                                                      BorderRadius.circular(10),
-                                                      border: Border.all(
-                                                          color: Colors.black,
-                                                          width: 0.5),
-                                                    ),
-                                                    child: Row(
-                                                      mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                      children: [
-                                                        Image.asset(
-                                                            "assets/images/export.png",
-                                                            scale: 3),
-                                                        const SizedBox(width: 7),
-                                                        Text_Widget(
-                                                          text: "Share Agreement",
-                                                          fontSize: 13,
-                                                          fontweight: wt500,
-                                                        ),
-                                                      ],
-                                                    ),
+                                                  const SizedBox(width: 10),
+                                                  Row(
+                                                    children: [
+                                                      Image.asset("assets/images/iconservice.png",
+                                                          scale: 4),
+                                                      const SizedBox(width: 5),
+                                                      Text_Widget(
+                                                        text: item.floor,
+                                                        fontSize: font12,
+                                                        color: Colors.black,
+                                                      ),
+                                                    ],
                                                   ),
-                                                );
-                                              },
-                                            ),
+                                                  const SizedBox(width: 10),
+                                                  Row(
+                                                    children: [
+                                                      Image.asset("assets/images/bed.png", scale: 4),
+                                                      const SizedBox(width: 5),
+                                                      Text_Widget(
+                                                        text: item.roomNumber.isNotEmpty
+                                                            ? item.roomNumber
+                                                            : "",
+                                                        fontSize: font12,
+                                                        color: Colors.black,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
+                                              sizedBoxHT16,
+                                              Consumer<ServiceAgreementProviderForSalesMan>(
+                                                builder:
+                                                    (context54, serviceProvider, child) {
+                                                  return serviceProvider.isGeneratePdf
+                                                      ? const SizedBox(
+                                                    height: 18,
+                                                    width: 18,
+                                                    child: CircularProgressIndicator(
+                                                        color: blue2C3F),
+                                                  )
+                                                      : InkWell(
+                                                    onTap: () async {
+                                                      serviceProvider.isLoadingPdf(true);
+                                                      await ServiceAgreementsPdfExportInDb
+                                                          .shareServiceAgreementPdf(
+                                                        agreementType: item.agreementType
+                                                            .isNotEmpty
+                                                            ? item.agreementType[0] +
+                                                            item.agreementType
+                                                                .substring(1)
+                                                                .toLowerCase()
+                                                            : "",
+                                                        customerData: item,
+                                                        serviceProvider: serviceProvider,
+                                                        totalAmount: item.totalPrice,
+                                                        userPhone: '',
+                                                        context: context,
+                                                      );
+                                                    },
+                                                    child: Container(
+                                                      height: height / 19,
+                                                      decoration: BoxDecoration(
+                                                        color: Colors.white,
+                                                        borderRadius:
+                                                        BorderRadius.circular(10),
+                                                        border: Border.all(
+                                                            color: Colors.black,
+                                                            width: 0.5),
+                                                      ),
+                                                      child: Row(
+                                                        mainAxisAlignment:
+                                                        MainAxisAlignment.center,
+                                                        children: [
+                                                          Image.asset(
+                                                              "assets/images/export.png",
+                                                              scale: 3),
+                                                          const SizedBox(width: 7),
+                                                          Text_Widget(
+                                                            text: "Share Agreement",
+                                                            fontSize: 13,
+                                                            fontweight: wt500,
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ],
                                           ],
-                                        ],
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                },
-                              );
-                            },
+                                    );
+                                  },
+                                );
+                              },
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         );
       },

@@ -376,165 +376,167 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
           ),
           body: pages[homeProvider.selectedIndex],
           // Display the selected page
-          bottomNavigationBar: Container(
-            width: 410,
-            height: 65,
-            decoration: BoxDecoration(
-              color: blue3F9D,
-              boxShadow: [
-                BoxShadow(
-                  color: black0000.withOpacity(0.2),
-                  spreadRadius: 1,
-                  blurRadius: 10,
-                  offset: const Offset(0, 0.75),
-                ),
-              ],
-            ),
-            child: Consumer5<
-                SalesmenHomescreenProvider,
-                    SalesExecutiveProvider,
-                    SalesManProvider,
-                    SaleReportScreenProvider,
-                    ServiceAgreementProviderForSalesMan>(
-                builder: (context23, homeProvider, salesExPro, salesManPro,
-                    salesReportPro, serviceProvider, child) {
-              return BottomNavigationBar(
-                currentIndex: homeProvider.selectedIndex,
-                onTap: (index) async {
-                  final prefs = await SharedPreferences.getInstance();
-                  String section = prefs.getString('section')??"";
-                  String routeId = prefs.getStringList('routeId')?.first ?? '';
-                  homeProvider.onItemTapped(index);
-                  switch (index) {
-                    case 0:
-                      salesManPro.buildingSearchClear();
-                      homeProvider.toggleModeBuildingList();
-                      homeProvider.selectCategory("Pending");
-                      homeProvider.toggleModeBuildingList();
-                      salesExPro.fetchNotificationForSalesMan(widget.regionId,widget.route);
-                      DateTime day = DateTime.now();
-                      DateTime firstDate =
-                          DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(
-                          const Duration(hours: 23, seconds: 59, minutes: 59));
-                      salesManPro.updateHomeDate(
-                          DateFormat('E,dd MMM').format(day), day);
-                      salesManPro.fetchSaleBuildings('pending',firstDate, endDate,routeId,widget.route,widget.regionId,section);
-                      break;
-                    case 1:
-
-                      DateTime day = DateTime.now();
-                      DateTime firstDate =
-                          DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                      salesReportPro.setSalesDashboardDateDefault();
-                      salesReportPro.fetchDashboardReportForSalesman(widget.userId, firstDate, endDate);
-                      salesReportPro.selectCategory('Dashboard');
-                      salesManPro.fetchCreditAmount(widget.userId);
-                      salesManPro.fetchTotalPaidCreditAmount();
-                      break;
-                    case 2:
-                      DateTime day = DateTime.now();
-                      DateTime firstDate =
-                      DateTime(day.year, day.month, day.day);
-                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                      driverProvider.getDamageDataHome();
-                      driverProvider.fetchDriverStatus(widget.routeId);
-                      salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);
-                      break;
-                    case 3:
-                      DateTime day = DateTime.now();
-                      DateTime firstDate =
-                          DateTime(day.year, day.month, day.day);
-                      DateTime endDate = DateTime(
-                          day.year, day.month, day.day, 23, 59, 59, 999);
-                      serviceProvider.fetchServiceAgreementsForSalesMan(
-                          widget.userId, "NEW", firstDate, endDate);
-                      serviceProvider.updateSelectDateExtra(day);
-                      break;
-                    case 4:
-                      salesManPro.categorySelection('Customers');
-                      salesExPro.clearCalenderVariables();
-                      break;
-                  }
-                },
-                backgroundColor: blue3F9D,
-                selectedLabelStyle:
-                    TextStyle(color: whiteFFFF, fontSize: font10),
-                unselectedLabelStyle:
-                    TextStyle(color: whiteFFFF, fontSize: font10),
-                unselectedItemColor: whiteFFFF,
-                selectedItemColor: whiteFFFF,
-                showUnselectedLabels: true,
-                type: BottomNavigationBarType.fixed,
-                items: <BottomNavigationBarItem>[
-                  BottomNavigationBarItem(
-                    icon: Container(
-                      height: 29,
-                      width: 29,
-                      decoration: BoxDecoration(
-                          color:
-                              homeProvider.selectedIndex == 0 ? blue8ED0 : null,
-                          borderRadius: BorderRadius.circular(9)),
-                      child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
-                    ),
-                    label: 'Home',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Container(
-                      height: 29,
-                      width: 29,
-                      decoration: BoxDecoration(
-                          color:
-                              homeProvider.selectedIndex == 1 ? blue8ED0 : null,
-                          borderRadius: BorderRadius.circular(9)),
-                      child: Image.asset(
-                          scale: 2.5, 'assets/icons/salesReport_Icon.png'),
-                    ),
-                    label: 'Sales Report',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Container(
-                      height: 29,
-                      width: 29,
-                      decoration: BoxDecoration(
-                          color:
-                              homeProvider.selectedIndex == 2 ? blue8ED0 : null,
-                          borderRadius: BorderRadius.circular(9)),
-                      child: Image.asset(
-                          scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
-                    ),
-                    label: 'Current Status',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Container(
-                      height: 29,
-                      width: 29,
-                      decoration: BoxDecoration(
-                          color:
-                              homeProvider.selectedIndex == 3 ? blue8ED0 : null,
-                          borderRadius: BorderRadius.circular(9)),
-                      child: Image.asset(
-                          scale: 1.2, 'assets/icons/ServiceAgreementIcon.png'),
-                    ),
-                    label: 'Agreements',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Container(
-                      height: 29,
-                      width: 29,
-                      decoration: BoxDecoration(
-                          color:
-                              homeProvider.selectedIndex == 4 ? blue8ED0 : null,
-                          borderRadius: BorderRadius.circular(9)),
-                      child: Image.asset(
-                          scale: 2.5, 'assets/icons/customers_Icon.png'),
-                    ),
-                    label: 'Customers',
+          bottomNavigationBar: SafeArea(
+            child: Container(
+              width: 410,
+              height: 65,
+              decoration: BoxDecoration(
+                color: blue3F9D,
+                boxShadow: [
+                  BoxShadow(
+                    color: black0000.withOpacity(0.2),
+                    spreadRadius: 1,
+                    blurRadius: 10,
+                    offset: const Offset(0, 0.75),
                   ),
                 ],
-              );
-            }),
+              ),
+              child: Consumer5<
+                  SalesmenHomescreenProvider,
+                      SalesExecutiveProvider,
+                      SalesManProvider,
+                      SaleReportScreenProvider,
+                      ServiceAgreementProviderForSalesMan>(
+                  builder: (context23, homeProvider, salesExPro, salesManPro,
+                      salesReportPro, serviceProvider, child) {
+                return BottomNavigationBar(
+                  currentIndex: homeProvider.selectedIndex,
+                  onTap: (index) async {
+                    final prefs = await SharedPreferences.getInstance();
+                    String section = prefs.getString('section')??"";
+                    String routeId = prefs.getStringList('routeId')?.first ?? '';
+                    homeProvider.onItemTapped(index);
+                    switch (index) {
+                      case 0:
+                        salesManPro.buildingSearchClear();
+                        homeProvider.toggleModeBuildingList();
+                        homeProvider.selectCategory("Pending");
+                        homeProvider.toggleModeBuildingList();
+                        salesExPro.fetchNotificationForSalesMan(widget.regionId,widget.route);
+                        DateTime day = DateTime.now();
+                        DateTime firstDate =
+                            DateTime(day.year, day.month, day.day);
+                        DateTime endDate = firstDate.add(
+                            const Duration(hours: 23, seconds: 59, minutes: 59));
+                        salesManPro.updateHomeDate(
+                            DateFormat('E,dd MMM').format(day), day);
+                        salesManPro.fetchSaleBuildings('pending',firstDate, endDate,routeId,widget.route,widget.regionId,section);
+                        break;
+                      case 1:
+            
+                        DateTime day = DateTime.now();
+                        DateTime firstDate =
+                            DateTime(day.year, day.month, day.day);
+                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                        salesReportPro.setSalesDashboardDateDefault();
+                        salesReportPro.fetchDashboardReportForSalesman(widget.userId, firstDate, endDate);
+                        salesReportPro.selectCategory('Dashboard');
+                        salesManPro.fetchCreditAmount(widget.userId);
+                        salesManPro.fetchTotalPaidCreditAmount();
+                        break;
+                      case 2:
+                        DateTime day = DateTime.now();
+                        DateTime firstDate =
+                        DateTime(day.year, day.month, day.day);
+                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                        driverProvider.getDamageDataHome();
+                        driverProvider.fetchDriverStatus(widget.routeId);
+                        salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);
+                        break;
+                      case 3:
+                        DateTime day = DateTime.now();
+                        DateTime firstDate =
+                            DateTime(day.year, day.month, day.day);
+                        DateTime endDate = DateTime(
+                            day.year, day.month, day.day, 23, 59, 59, 999);
+                        serviceProvider.fetchServiceAgreementsForSalesMan(
+                            widget.userId, "NEW", firstDate, endDate);
+                        serviceProvider.updateSelectDateExtra(day);
+                        break;
+                      case 4:
+                        salesManPro.categorySelection('Customers');
+                        salesExPro.clearCalenderVariables();
+                        break;
+                    }
+                  },
+                  backgroundColor: blue3F9D,
+                  selectedLabelStyle:
+                      TextStyle(color: whiteFFFF, fontSize: font10),
+                  unselectedLabelStyle:
+                      TextStyle(color: whiteFFFF, fontSize: font10),
+                  unselectedItemColor: whiteFFFF,
+                  selectedItemColor: whiteFFFF,
+                  showUnselectedLabels: true,
+                  type: BottomNavigationBarType.fixed,
+                  items: <BottomNavigationBarItem>[
+                    BottomNavigationBarItem(
+                      icon: Container(
+                        height: 29,
+                        width: 29,
+                        decoration: BoxDecoration(
+                            color:
+                                homeProvider.selectedIndex == 0 ? blue8ED0 : null,
+                            borderRadius: BorderRadius.circular(9)),
+                        child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
+                      ),
+                      label: 'Home',
+                    ),
+                    BottomNavigationBarItem(
+                      icon: Container(
+                        height: 29,
+                        width: 29,
+                        decoration: BoxDecoration(
+                            color:
+                                homeProvider.selectedIndex == 1 ? blue8ED0 : null,
+                            borderRadius: BorderRadius.circular(9)),
+                        child: Image.asset(
+                            scale: 2.5, 'assets/icons/salesReport_Icon.png'),
+                      ),
+                      label: 'Sales Report',
+                    ),
+                    BottomNavigationBarItem(
+                      icon: Container(
+                        height: 29,
+                        width: 29,
+                        decoration: BoxDecoration(
+                            color:
+                                homeProvider.selectedIndex == 2 ? blue8ED0 : null,
+                            borderRadius: BorderRadius.circular(9)),
+                        child: Image.asset(
+                            scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
+                      ),
+                      label: 'Current Status',
+                    ),
+                    BottomNavigationBarItem(
+                      icon: Container(
+                        height: 29,
+                        width: 29,
+                        decoration: BoxDecoration(
+                            color:
+                                homeProvider.selectedIndex == 3 ? blue8ED0 : null,
+                            borderRadius: BorderRadius.circular(9)),
+                        child: Image.asset(
+                            scale: 1.2, 'assets/icons/ServiceAgreementIcon.png'),
+                      ),
+                      label: 'Agreements',
+                    ),
+                    BottomNavigationBarItem(
+                      icon: Container(
+                        height: 29,
+                        width: 29,
+                        decoration: BoxDecoration(
+                            color:
+                                homeProvider.selectedIndex == 4 ? blue8ED0 : null,
+                            borderRadius: BorderRadius.circular(9)),
+                        child: Image.asset(
+                            scale: 2.5, 'assets/icons/customers_Icon.png'),
+                      ),
+                      label: 'Customers',
+                    ),
+                  ],
+                );
+              }),
+            ),
           ),
         ),
       );

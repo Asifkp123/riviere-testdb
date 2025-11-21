@@ -9,6 +9,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../Admin(web)/models/adminModels.dart';
+import '../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../Head Cashier/views/DashboardScreen/widgets/statCard.dart';
 import '../../../Head Cashier/views/DashboardScreen/widgets/totalAmountCard.dart';
 import '../../Controllers/dashboardScreenController.dart';
@@ -582,6 +583,10 @@ class HeadCashiersDetailsScreen extends StatelessWidget {
                       String? staffId = provider.selectedStaffId;
                       provider.fetchCouponSalesStaff(firstDate,endDate,staffId??'');
                       value2.showOnlineCouponScreenHC();
+                      CashierProvider cashierProvider =
+                      Provider.of<CashierProvider>(context,
+                          listen: false);
+                      cashierProvider.resetDateFiltertext();
                     },
                     child: StatCardForHeadCashier(
                       color: Color(0xFFF5F0FF),

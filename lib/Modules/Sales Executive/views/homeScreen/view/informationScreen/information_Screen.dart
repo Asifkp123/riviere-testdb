@@ -36,44 +36,46 @@ List<String>images=[
         },
         height: height / 12.7,
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text_Widget(
-                  text: 'Coupons',
-                  fontSize: font15,
-                  fontweight: wt600,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text_Widget(
+                    text: 'Coupons',
+                    fontSize: font15,
+                    fontweight: wt600,
+                  ),
                 ),
-              ),
-
-              sizedBoxHT10,
-              Consumer<SalesManProvider>(
-                builder: (context32,salesmanPro,child) {
-                  return ListView.builder(
-                    itemCount: 4,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemBuilder: (context58, index) {
-                      // final item = salesmanPro.informationListForSaleMan[index];
-                      return  Container(
-                        width: width,
-                        height: 125,
-                        margin: const EdgeInsets.only(bottom: 4),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          image:  DecorationImage(image: AssetImage(images[index]),fit: BoxFit.fill),
-
-                        ),
-                      );
-                    },
-                  );
-                }
-              )
-            ],
+        
+                sizedBoxHT10,
+                Consumer<SalesManProvider>(
+                  builder: (context32,salesmanPro,child) {
+                    return ListView.builder(
+                      itemCount: 4,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context58, index) {
+                        // final item = salesmanPro.informationListForSaleMan[index];
+                        return  Container(
+                          width: width,
+                          height: 125,
+                          margin: const EdgeInsets.only(bottom: 4),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            image:  DecorationImage(image: AssetImage(images[index]),fit: BoxFit.fill),
+        
+                          ),
+                        );
+                      },
+                    );
+                  }
+                )
+              ],
+            ),
           ),
         ),
       ),

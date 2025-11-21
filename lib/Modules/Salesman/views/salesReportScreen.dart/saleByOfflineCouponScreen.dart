@@ -50,266 +50,203 @@ class saleByOfflineCouponScreen extends StatelessWidget {
         },
         height: height / 12.7,
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 13),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Consumer<SaleReportScreenProvider>(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 13),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Consumer<SaleReportScreenProvider>(
+                          builder: (context22,reportPro,child) {
+                            return SearchBar_Widget(
+                              length: width,
+                              label: "Search",
+                              onChanged: (text){
+                                reportPro.searchCouponReport(text);
+                              },
+                            );
+                          }
+                      ),
+                    ),
+                    sizedBoxWT8,
+                    Consumer<SaleReportScreenProvider>(
                         builder: (context22,reportPro,child) {
-                          return SearchBar_Widget(
-                            length: width,
-                            label: "Search",
-                            onChanged: (text){
-                              reportPro.searchCouponReport(text);
+                          return CalenderBoxWithDateSalesReport(
+                            iconColor: blue3F9D,
+                            onDateSelected: (DateTime selectedDate) {
+                              DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              reportPro.setSalesByCardDefault(selectedDate);
+                              reportPro.fetchCouponsData(userId,firstDate,endDate);
+        
                             },
-                          );
+                            controller:reportPro.salesByCardDateCt ,);
                         }
                     ),
-                  ),
-                  sizedBoxWT8,
-                  Consumer<SaleReportScreenProvider>(
-                      builder: (context22,reportPro,child) {
-                        return CalenderBoxWithDateSalesReport(
-                          iconColor: blue3F9D,
-                          onDateSelected: (DateTime selectedDate) {
-                            DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            reportPro.setSalesByCardDefault(selectedDate);
-                            reportPro.fetchCouponsData(userId,firstDate,endDate);
-
-                          },
-                          controller:reportPro.salesByCardDateCt ,);
-                      }
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-
-            // Padding(
-            //   padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 14),
-            //   child: SearchBar_Widget(
-            //     length: width,
-            //     label: "Search",
-            //   ),
-            // ),
-            // Row(
-            //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            //   children: [
-            //     Container(
-            //       height: height / 18.7,
-            //       width: width / 1.3,
-            //       padding: const EdgeInsets.symmetric(horizontal: 12),
-            //       decoration: BoxDecoration(
-            //         borderRadius: BorderRadius.circular(14),
-            //         color: whiteFFFF,
-            //       ),
-            //       child: TextField(
-            //         keyboardType: const TextInputType.numberWithOptions(),
-            //         style: GoogleFonts.poppins(
-            //           textStyle: TextStyle(
-            //             fontSize: font14,
-            //             color: black0000,
-            //           ),
-            //         ),
-            //         controller: value.datePickerSalesByOfflineCouponController,
-            //         //readOnly: true,
-            //         decoration: const InputDecoration(
-            //           focusedBorder: InputBorder.none,
-            //           enabledBorder: InputBorder.none,
-            //           errorBorder: InputBorder.none,
-            //           disabledBorder: InputBorder.none,
-            //         ),
-            //       ),
-            //     ),
-            //     Container(
-            //       height: height / 18,
-            //       width: width / 7.7,
-            //       decoration: BoxDecoration(
-            //         borderRadius: BorderRadius.circular(14),
-            //         color: whiteFFFF,
-            //       ),
-            //       child: IconButton(
-            //         color: black0000,
-            //         icon: const Icon(
-            //           Icons.calendar_month_outlined,
-            //           color: CupertinoColors.black,
-            //         ),
-            //         onPressed: () {
-            //           value.toggleSalesByOfflineCouponContainerVisibility();
-            //         },
-            //       ),
-            //     ),
-            //   ],
-            // ),
-            sizedBoxHT5,
-            if (value.isSalesByOfflineCouponContainerVisible)
-              SalesByOflineCoupon_DatePicker(),
-            Consumer<SaleReportScreenProvider>(
-                builder: (context,sa,_) {
-                  return  Container_Widget(
-                      backgroundColor:blueE0F4,
-                      title: 'Sales By Coupon',
-                      paymentData:"${sa.amountFormat(sa.totalSalesCouponDetails.toDouble())}AED",
-                      countData: sa.totalSalesCouponCountDetails.toString(),
-                      textColor: blue51C2);
-                }
-            ),
-            sizedBoxHT10,
-            Consumer<SaleReportScreenProvider>(
-                builder: (context, provider, child) {
-              return ListView.builder(
-                  itemCount: provider.filterCouponReportList.length,
-                  shrinkWrap: true,
-                  physics:  const NeverScrollableScrollPhysics(),
-                  itemBuilder: (context, index) {
-                    SalesReportModelForSe item=provider.filterCouponReportList[index];
-                    
-                    if(provider.filterCouponReportList.isEmpty){
-                      return Center(
-                        child: Text("No Data Found!",style: GoogleFonts.poppins(
-                            fontSize: font14,
-                            color: black0000,
-                        )
-                        ),
-                      );
-                    }
-
-                    return InkWell(
-                      onTap: () {
-                        provider.couponExpand(index); // Toggle the specific index
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        margin: const EdgeInsets.only(left: 15, right: 15, bottom: 15),
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: grey.withOpacity(0.2),
-                              spreadRadius: 1,
-                              blurRadius: 2,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(
-                                        text: "Customer Name", fontSize: font11),
-                                    Container(
-                                      padding:
-                                      const EdgeInsets.symmetric(horizontal: 6),
-                                      margin: const EdgeInsets.symmetric(horizontal: 5),
-                                      constraints:
-                                      BoxConstraints(maxWidth: width /2.9),
-                                      decoration: BoxDecoration(
-                                        color: greyF3F3,
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      child: Text_Widget(
-                                        text: item.customerName,
-                                        fontSize: font11,
-                                        color: blue3F9D,
-                                      ),
-                                    )
-                                  ],
-                                ),
-                                if (!item.isExpandedList)
-                                  Text_Widget(
-                                    text: "${item.couponCount} ", fontSize: font12,fontweight: FontWeight.w600,),
-
-                              ],
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(top: 6),
-                              child: Row(
+        
+              // Padding(
+              //   padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 14),
+              //   child: SearchBar_Widget(
+              //     length: width,
+              //     label: "Search",
+              //   ),
+              // ),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              //   children: [
+              //     Container(
+              //       height: height / 18.7,
+              //       width: width / 1.3,
+              //       padding: const EdgeInsets.symmetric(horizontal: 12),
+              //       decoration: BoxDecoration(
+              //         borderRadius: BorderRadius.circular(14),
+              //         color: whiteFFFF,
+              //       ),
+              //       child: TextField(
+              //         keyboardType: const TextInputType.numberWithOptions(),
+              //         style: GoogleFonts.poppins(
+              //           textStyle: TextStyle(
+              //             fontSize: font14,
+              //             color: black0000,
+              //           ),
+              //         ),
+              //         controller: value.datePickerSalesByOfflineCouponController,
+              //         //readOnly: true,
+              //         decoration: const InputDecoration(
+              //           focusedBorder: InputBorder.none,
+              //           enabledBorder: InputBorder.none,
+              //           errorBorder: InputBorder.none,
+              //           disabledBorder: InputBorder.none,
+              //         ),
+              //       ),
+              //     ),
+              //     Container(
+              //       height: height / 18,
+              //       width: width / 7.7,
+              //       decoration: BoxDecoration(
+              //         borderRadius: BorderRadius.circular(14),
+              //         color: whiteFFFF,
+              //       ),
+              //       child: IconButton(
+              //         color: black0000,
+              //         icon: const Icon(
+              //           Icons.calendar_month_outlined,
+              //           color: CupertinoColors.black,
+              //         ),
+              //         onPressed: () {
+              //           value.toggleSalesByOfflineCouponContainerVisibility();
+              //         },
+              //       ),
+              //     ),
+              //   ],
+              // ),
+              sizedBoxHT5,
+              if (value.isSalesByOfflineCouponContainerVisible)
+                SalesByOflineCoupon_DatePicker(),
+              Consumer<SaleReportScreenProvider>(
+                  builder: (context,sa,_) {
+                    return  Container_Widget(
+                        backgroundColor:blueE0F4,
+                        title: 'Sales By Coupon',
+                        paymentData:"${sa.amountFormat(sa.totalSalesCouponDetails.toDouble())}AED",
+                        countData: sa.totalSalesCouponCountDetails.toString(),
+                        textColor: blue51C2);
+                  }
+              ),
+              sizedBoxHT10,
+              Consumer<SaleReportScreenProvider>(
+                  builder: (context, provider, child) {
+                return ListView.builder(
+                    itemCount: provider.filterCouponReportList.length,
+                    shrinkWrap: true,
+                    physics:  const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context, index) {
+                      SalesReportModelForSe item=provider.filterCouponReportList[index];
+                      
+                      if(provider.filterCouponReportList.isEmpty){
+                        return Center(
+                          child: Text("No Data Found!",style: GoogleFonts.poppins(
+                              fontSize: font14,
+                              color: black0000,
+                          )
+                          ),
+                        );
+                      }
+        
+                      return InkWell(
+                        onTap: () {
+                          provider.couponExpand(index); // Toggle the specific index
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          margin: const EdgeInsets.only(left: 15, right: 15, bottom: 15),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey.withOpacity(0.2),
+                                spreadRadius: 1,
+                                blurRadius: 2,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                          text: "Water", fontSize: font11),
+                                          text: "Customer Name", fontSize: font11),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 8),
-                                        margin: const EdgeInsets.symmetric(
-                                            horizontal: 5),
+                                        padding:
+                                        const EdgeInsets.symmetric(horizontal: 6),
+                                        margin: const EdgeInsets.symmetric(horizontal: 5),
                                         constraints:
-                                        BoxConstraints(maxWidth: width / 1.6),
+                                        BoxConstraints(maxWidth: width /2.9),
                                         decoration: BoxDecoration(
                                           color: greyF3F3,
                                           borderRadius: BorderRadius.circular(16),
                                         ),
                                         child: Text_Widget(
-                                          text:item.waterQuantity.toString(),
-                                          fontSize: font12,fontweight: FontWeight.w600,
+                                          text: item.customerName,
+                                          fontSize: font11,
+                                          color: blue3F9D,
                                         ),
-                                      ),
+                                      )
                                     ],
                                   ),
                                   if (!item.isExpandedList)
                                     Text_Widget(
-                                      text: outputDateTimeFormat.format(item.saleDate),
-                                      fontSize: font11,fontweight: FontWeight.w500,color: Colors.grey,),
-
+                                      text: "${item.couponCount} ", fontSize: font12,fontweight: FontWeight.w600,),
+        
                                 ],
                               ),
-                            ),
-
-                            // Expanded content
-                            if (item.isExpandedList)
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 6),
-                                    child: Row(
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
                                       children: [
                                         Text_Widget(
-                                            text: "Building Name", fontSize: font11),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                                          margin: const EdgeInsets.only(left: 5),
-                                          constraints:
-                                          BoxConstraints(maxWidth: width / 1.75),
-                                          decoration: BoxDecoration(
-                                            color: greyF3F3,
-                                            borderRadius: BorderRadius.circular(16),
-                                          ),
-                                          child: Text_Widget(
-                                            text: item.buildingName,
-                                            fontSize: font11,
-                                            color: blue3F9D,
-                                          ),
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 6),
-                                    child: Row(
-                                      children: [
-                                        Text_Widget(
-                                            text: "Mobile Number",
-                                            fontSize: font11),
+                                            text: "Water", fontSize: font11),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 6),
+                                              horizontal: 8),
                                           margin: const EdgeInsets.symmetric(
                                               horizontal: 5),
                                           constraints:
@@ -319,120 +256,185 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                                             borderRadius: BorderRadius.circular(16),
                                           ),
                                           child: Text_Widget(
-                                            text:item.phone,
-                                            fontSize: font11,
-                                            color: blue3F9D,
+                                            text:item.waterQuantity.toString(),
+                                            fontSize: font12,fontweight: FontWeight.w600,
                                           ),
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 6),
-                                    child: Row(
-                                      children: [
-                                        Text_Widget(
-                                            text: "Customer Type",
-                                            fontSize: font11),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 6),
-                                          margin: const EdgeInsets.symmetric(
-                                              horizontal: 5),
-                                          constraints:
-                                          BoxConstraints(maxWidth: width / 1.6),
-                                          decoration: BoxDecoration(
-                                            color: greyF3F3,
-                                            borderRadius: BorderRadius.circular(16),
-                                          ),
-                                          child: Text_Widget(
-                                            text: item.customerType,
-                                            fontSize: font11,
-                                            color: blue3F9D,
-                                          ),
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 6,right: 1),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Text_Widget(
-                                                text: "Floor Number", fontSize: font11),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 6),
-                                              margin: const EdgeInsets.symmetric(
-                                                  horizontal: 5),
-                                              constraints:
-                                              BoxConstraints(maxWidth: width / 1.6),
-                                              decoration: BoxDecoration(
-                                                color: greyF3F3,
-                                                borderRadius: BorderRadius.circular(16),
-                                              ),
-                                              child: Text_Widget(
-                                                text: item.floorNumber,
-                                                fontSize: font11,
-                                                color: blue3F9D,
-                                              ),
-                                            ),
-                                          ],
                                         ),
-                                        Text_Widget(
-                                          text: "${item.couponCount} ", fontSize: font14,fontweight: FontWeight.w600,),
                                       ],
                                     ),
-                                  ),
-
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 6),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Text_Widget(
-                                                text: "Room Number", fontSize: font11),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 6),
-                                              margin: const EdgeInsets.symmetric(
-                                                  horizontal: 5),
-                                              constraints:
-                                              BoxConstraints(maxWidth: width / 1.6),
-                                              decoration: BoxDecoration(
-                                                color: greyF3F3,
-                                                borderRadius: BorderRadius.circular(16),
-                                              ),
-                                              child: Text_Widget(
-                                                text:item.roomNumber.isNotEmpty? item.roomNumber:"-",
-                                                fontSize: font11,
-                                                color: blue3F9D,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        Text_Widget(
-                                          text: outputDateTimeFormat.format(item.saleDate), fontSize: font11,fontweight: FontWeight.w500,color: Colors.grey,),
-                                      ],
-                                    ),
-                                  ),
-
-
-                                ],
+                                    if (!item.isExpandedList)
+                                      Text_Widget(
+                                        text: outputDateTimeFormat.format(item.saleDate),
+                                        fontSize: font11,fontweight: FontWeight.w500,color: Colors.grey,),
+        
+                                  ],
+                                ),
                               ),
-
-                          ],
+        
+                              // Expanded content
+                              if (item.isExpandedList)
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+        
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Row(
+                                        children: [
+                                          Text_Widget(
+                                              text: "Building Name", fontSize: font11),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                                            margin: const EdgeInsets.only(left: 5),
+                                            constraints:
+                                            BoxConstraints(maxWidth: width / 1.75),
+                                            decoration: BoxDecoration(
+                                              color: greyF3F3,
+                                              borderRadius: BorderRadius.circular(16),
+                                            ),
+                                            child: Text_Widget(
+                                              text: item.buildingName,
+                                              fontSize: font11,
+                                              color: blue3F9D,
+                                            ),
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Row(
+                                        children: [
+                                          Text_Widget(
+                                              text: "Mobile Number",
+                                              fontSize: font11),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 6),
+                                            margin: const EdgeInsets.symmetric(
+                                                horizontal: 5),
+                                            constraints:
+                                            BoxConstraints(maxWidth: width / 1.6),
+                                            decoration: BoxDecoration(
+                                              color: greyF3F3,
+                                              borderRadius: BorderRadius.circular(16),
+                                            ),
+                                            child: Text_Widget(
+                                              text:item.phone,
+                                              fontSize: font11,
+                                              color: blue3F9D,
+                                            ),
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Row(
+                                        children: [
+                                          Text_Widget(
+                                              text: "Customer Type",
+                                              fontSize: font11),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 6),
+                                            margin: const EdgeInsets.symmetric(
+                                                horizontal: 5),
+                                            constraints:
+                                            BoxConstraints(maxWidth: width / 1.6),
+                                            decoration: BoxDecoration(
+                                              color: greyF3F3,
+                                              borderRadius: BorderRadius.circular(16),
+                                            ),
+                                            child: Text_Widget(
+                                              text: item.customerType,
+                                              fontSize: font11,
+                                              color: blue3F9D,
+                                            ),
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6,right: 1),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Text_Widget(
+                                                  text: "Floor Number", fontSize: font11),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                    horizontal: 6),
+                                                margin: const EdgeInsets.symmetric(
+                                                    horizontal: 5),
+                                                constraints:
+                                                BoxConstraints(maxWidth: width / 1.6),
+                                                decoration: BoxDecoration(
+                                                  color: greyF3F3,
+                                                  borderRadius: BorderRadius.circular(16),
+                                                ),
+                                                child: Text_Widget(
+                                                  text: item.floorNumber,
+                                                  fontSize: font11,
+                                                  color: blue3F9D,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          Text_Widget(
+                                            text: "${item.couponCount} ", fontSize: font14,fontweight: FontWeight.w600,),
+                                        ],
+                                      ),
+                                    ),
+        
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Text_Widget(
+                                                  text: "Room Number", fontSize: font11),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                    horizontal: 6),
+                                                margin: const EdgeInsets.symmetric(
+                                                    horizontal: 5),
+                                                constraints:
+                                                BoxConstraints(maxWidth: width / 1.6),
+                                                decoration: BoxDecoration(
+                                                  color: greyF3F3,
+                                                  borderRadius: BorderRadius.circular(16),
+                                                ),
+                                                child: Text_Widget(
+                                                  text:item.roomNumber.isNotEmpty? item.roomNumber:"-",
+                                                  fontSize: font11,
+                                                  color: blue3F9D,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          Text_Widget(
+                                            text: outputDateTimeFormat.format(item.saleDate), fontSize: font11,fontweight: FontWeight.w500,color: Colors.grey,),
+                                        ],
+                                      ),
+                                    ),
+        
+        
+                                  ],
+                                ),
+        
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  });
-            }),
-          ],
+                      );
+                    });
+              }),
+            ],
+          ),
         ),
       ),
     );

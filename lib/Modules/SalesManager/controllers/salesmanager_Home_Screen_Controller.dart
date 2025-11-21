@@ -350,7 +350,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "Equipment Issue",
             "Support Agent",
             "Other",
-            "LostAdjustment"
+            "LostAdjustment",
           ])
           .where("ADDED_BY", isEqualTo: "Salesman")
           .where("REGION_ID", isEqualTo: regionId)
@@ -362,9 +362,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       QuerySnapshot snapshot3 = await db
           .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: ["LostAdjustment", "CancelAgreement"])
-          .where("ADDED_BY",
-              arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
+          .where('CALL_TYPE', whereIn: ["LostAdjustment", "CancelAgreement","LostAgreement"])
+          .where("ADDED_BY", arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
           .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
@@ -384,14 +383,65 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       for (var doc in allDocs) {
         try {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (data['CALL_TYPE'] == 'LostAdjustment' ||
+              data['CALL_TYPE'] == 'LostAgreement') {
+
+            if (data['DOC_ID'] is List && (data['DOC_ID'] as List).isNotEmpty) {
+              List<String> docIds = List<String>.from(data['DOC_ID']);
+
+              String? ltDocId;
+              try {
+                ltDocId = docIds.firstWhere((id) => id.startsWith('Lt'));
+              } catch (e) {
+                ltDocId = null;
+              }
+
+              if (ltDocId != null && ltDocId.isNotEmpty) {
+                try {
+                  DocumentSnapshot ltDoc = await db
+                      .collection("CUSTOMER_CARE_LOGS")
+                      .doc(ltDocId)
+                      .get();
+
+                  if (ltDoc.exists) {
+                    Map<String, dynamic> ltData = ltDoc.data() as Map<String, dynamic>;
+
+                    if (data['CALL_TYPE'] == 'LostAgreement') {
+                      data['PRODUCTS'] = ltData['PRODUCTS'] ?? {};
+                      data['FIVE_GALLON_BOTTLE'] = ltData['FIVE_GALLON_BOTTLE'];
+                    } else if (data['CALL_TYPE'] == 'LostAdjustment') {
+                      data['LOST_PRODUCTS'] = ltData['LOST_PRODUCTS'] ?? {};
+                    }
+                  }
+                } catch (fetchError) {
+                  print("Error fetching Lt document: $fetchError");
+                }
+              }
+            }
+          }
+
           CustomerCareTaskClass customerCareTask =
-              CustomerCareTaskClass.fromJson(data);
+          CustomerCareTaskClass.fromJson(data);
           pendingCustomerCareList.add(customerCareTask);
         } catch (docError) {
           print("Error processing document ${doc.id}: $docError");
           continue;
         }
       }
+
+
+      // for (var doc in allDocs) {
+      //   try {
+      //     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      //     CustomerCareTaskClass customerCareTask =
+      //         CustomerCareTaskClass.fromJson(data);
+      //     pendingCustomerCareList.add(customerCareTask);
+      //   } catch (docError) {
+      //     print("Error processing document ${doc.id}: $docError");
+      //     continue;
+      //   }
+      // }
 
       filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
       print("Total fetched: ${filteredPendingCustomerCareList.length}");
@@ -436,10 +486,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       QuerySnapshot snapshot2 = await db
           .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE',
-              whereIn: ["LostAdjustment", "CancelAgreement", 'Replacement'])
-          .where("ADDED_BY",
-              arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
+          .where('CALL_TYPE', whereIn: ["LostAdjustment", "CancelAgreement","LostAgreement"])
+          .where("ADDED_BY", arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
           .where("REGION_ID", isEqualTo: regionId)
           .where("APPROVED_STATUS", isEqualTo: "APPROVED")
           .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
@@ -1662,7 +1710,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     String regionId,
     DateTime firstDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     // reset counters
     taskCount = 0;
     newEnquiryCount = 0;
@@ -1715,7 +1764,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       final q3 = db
           .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: ["LostAdjustment", "CancelAgreement"])
+          .where('CALL_TYPE', whereIn: ["LostAdjustment", "CancelAgreement","LostAgreement"])
           .where("ADDED_BY",
           arrayContainsAny: ["Salesman", "Sales Executive", "Driver"])
           .where("REGION_ID", isEqualTo: regionId)
@@ -1726,10 +1775,40 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       final results = await Future.wait([q1, q2, q3]);
 
-      final mergedTaskCount =
-          results[0].docs.length +
-              results[1].docs.length +
-              results[2].docs.length;
+      // final mergedTaskCount =
+      //     results[0].docs.length +
+      //         results[1].docs.length +
+      //         results[2].docs.length;
+
+
+      List<QueryDocumentSnapshot> allDocs = [
+        ...results[0].docs,
+        ...results[1].docs,
+        ...results[2].docs,
+      ];
+
+      Map<String, dynamic> uniqueMap = {};
+
+      for (var doc in allDocs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final callType = data["CALL_TYPE"];
+        final customerId = data["CUSTOMER_ID"];
+        final docId = doc.id;
+
+        if (callType == "LostAdjustment" || callType == "LostAgreement") {
+          String key = "${customerId}_${callType}";
+          uniqueMap[key] = data;
+        } else {
+          uniqueMap[docId] = data;
+        }
+      }
+
+
+      final mergedTaskCount = uniqueMap.length;
+
+      print("TOTAL TASK COUNT = $mergedTaskCount");
+
+
 
       print("TOTAL TASK COUNT = $mergedTaskCount");
       // final taskFuture = applyDateRange(
@@ -3169,7 +3248,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   Future<void> updateLostAdjustment(
     String docId,
-  ) async {
+  )
+  async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
@@ -3198,6 +3278,46 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print('Error updating bottle count: $e');
+    }
+  }
+
+  Future<void> updateLostAdjustmentForArray(String docId) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('userId');
+
+      print("🔄 Starting Lost update for: $docId");
+
+      // Get agreementsIdArray from the model
+      CustomerCareTaskClass? taskItem = filteredPendingCustomerCareList.firstWhere(
+            (item) => item.id == docId,
+      );
+
+      List<String> docIdsToUpdate = taskItem.agreementsIdArray ?? [docId];
+
+      print("📋 Updating ${docIdsToUpdate.length} documents: ${docIdsToUpdate.join(', ')}");
+
+      // Update data map
+      Map<String, dynamic> updateData = {
+        'APPROVED_BY_ID': userId,
+        'APPROVED_STATUS': "APPROVED",
+        'CALL_TYPE_STATUS': "APPROVED",
+      };
+
+      // Update all documents in both collections
+      for (String id in docIdsToUpdate) {
+        await db.collection('CUSTOMER_COMPLAINTS').doc(id).set(updateData, SetOptions(merge: true));
+        await db.collection('CUSTOMER_CARE_LOGS').doc(id).set(updateData, SetOptions(merge: true));
+        print("✅ Updated: $id");
+      }
+
+      filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
+      notifyListeners();
+
+      print("🎉 Completed! Updated ${docIdsToUpdate.length} documents");
+
+    } catch (e) {
+      print('❌ Error: $e');
     }
   }
 

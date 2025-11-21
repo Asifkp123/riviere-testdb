@@ -267,134 +267,136 @@ class PhoneOrderScreen extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          // Determine if we're on a mobile, tablet, or desktop layout
-          final isMobile = constraints.maxWidth < 600;
-          final isTablet = constraints.maxWidth >= 600 && constraints.maxWidth < 1024;
-          final isDesktop = constraints.maxWidth >= 1024;
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Determine if we're on a mobile, tablet, or desktop layout
+            final isMobile = constraints.maxWidth < 600;
+            final isTablet = constraints.maxWidth >= 600 && constraints.maxWidth < 1024;
+            final isDesktop = constraints.maxWidth >= 1024;
 
-          // Calculate responsive padding
-          final horizontalPadding = isMobile ? 15.0 : (isTablet ? 30.0 : 60.0);
-          final verticalPadding = isMobile ? 15.0 : 20.0;
+            // Calculate responsive padding
+            final horizontalPadding = isMobile ? 15.0 : (isTablet ? 30.0 : 60.0);
+            final verticalPadding = isMobile ? 15.0 : 20.0;
 
-          return ConstrainedBox(
-            // Limit max width on large screens
-            constraints: BoxConstraints(
-              maxWidth: isDesktop ? 1400 : double.infinity,
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: horizontalPadding,
-                vertical: verticalPadding,
+            return ConstrainedBox(
+              // Limit max width on large screens
+              constraints: BoxConstraints(
+                maxWidth: isDesktop ? 1400 : double.infinity,
               ),
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    // Tab Bar
-                    Consumer2<SalesmenHomescreenProvider, SalesManProvider>(
-                      builder: (context58, salesHomePro, salesmanPro, child) {
-                        return CustomTabBarPhoneOrder(
-                          showServiceTab: true,
-                          onCategorySelected: (category) async {
-                            final prefs = await SharedPreferences.getInstance();
-                            final String? regionId = prefs.getString('regionId');
-                            final String categoryUpper = category.toUpperCase();
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: horizontalPadding,
+                  vertical: verticalPadding,
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      // Tab Bar
+                      Consumer2<SalesmenHomescreenProvider, SalesManProvider>(
+                        builder: (context58, salesHomePro, salesmanPro, child) {
+                          return CustomTabBarPhoneOrder(
+                            showServiceTab: true,
+                            onCategorySelected: (category) async {
+                              final prefs = await SharedPreferences.getInstance();
+                              final String? regionId = prefs.getString('regionId');
+                              final String categoryUpper = category.toUpperCase();
 
-                            if (regionId == null) return;
+                              if (regionId == null) return;
 
-                            final DateTime now = DateTime.now();
-                            final DateTime startOfDay = DateTime(now.year, now.month, now.day);
-                            final DateTime endOfDay =
-                            startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              final DateTime now = DateTime.now();
+                              final DateTime startOfDay = DateTime(now.year, now.month, now.day);
+                              final DateTime endOfDay =
+                              startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-                            salesHomePro.selectCategoryPhoneOrder(category);
-                            salesmanPro.updatePhoneOrderDate(now);
+                              salesHomePro.selectCategoryPhoneOrder(category);
+                              salesmanPro.updatePhoneOrderDate(now);
 
-                            // 🟦 Case 1: Regular Sales Executive
-                            if (fromWhere != 'BRANCH_MANAGER') {
-                              final String? jobRole = prefs.getString('job_role');
-                              final String? routeName = prefs.getString('route');
-                              final String? routeId =
-                              (prefs.getStringList('routeId') ?? []).isNotEmpty ? prefs.getStringList('routeId')!.first : null;
+                              // 🟦 Case 1: Regular Sales Executive
+                              if (fromWhere != 'BRANCH_MANAGER') {
+                                final String? jobRole = prefs.getString('job_role');
+                                final String? routeName = prefs.getString('route');
+                                final String? routeId =
+                                (prefs.getStringList('routeId') ?? []).isNotEmpty ? prefs.getStringList('routeId')!.first : null;
 
-                              if (jobRole == null || routeName == null || routeId == null) return;
+                                if (jobRole == null || routeName == null || routeId == null) return;
 
-                              print("🔹 Selected Category: $categoryUpper");
+                                print("🔹 Selected Category: $categoryUpper");
 
-                              await salesmanPro.fetchPhoneOrdersForSalesMan(
-                                regionId,
-                                jobRole,
-                                routeName,
-                                categoryUpper,
-                                startOfDay,
-                                endOfDay,
-                              );
-                            } else {
-                              final String designation = userDesignation.toUpperCase();
-
-                              print("🔸 Designation: $designation");
-
-                              if (designation != 'SALES EXECUTIVE') {
                                 await salesmanPro.fetchPhoneOrdersForSalesMan(
                                   regionId,
-                                  bmSalesProvider.salesmanDetails.staffJobRole,
-                                  bmSalesProvider.salesmanDetails.routeNumber.first,
+                                  jobRole,
+                                  routeName,
                                   categoryUpper,
                                   startOfDay,
                                   endOfDay,
                                 );
                               } else {
-                                await salesmanPro.fetchBranchWisePhoneOrdersForSalesMan(
-                                  regionId,
-                                  bmSalesProvider.bmSalesExcecutiveData.jobRole,
-                                  bmSalesProvider.bmSalesExcecutiveData.routeNo,
-                                  categoryUpper,
-                                  startOfDay,
-                                  endOfDay,
-                                  bmSalesProvider.bmSalesExcecutiveData.id,
-                                );
+                                final String designation = userDesignation.toUpperCase();
+
+                                print("🔸 Designation: $designation");
+
+                                if (designation != 'SALES EXECUTIVE') {
+                                  await salesmanPro.fetchPhoneOrdersForSalesMan(
+                                    regionId,
+                                    bmSalesProvider.salesmanDetails.staffJobRole,
+                                    bmSalesProvider.salesmanDetails.routeNumber.first,
+                                    categoryUpper,
+                                    startOfDay,
+                                    endOfDay,
+                                  );
+                                } else {
+                                  await salesmanPro.fetchBranchWisePhoneOrdersForSalesMan(
+                                    regionId,
+                                    bmSalesProvider.bmSalesExcecutiveData.jobRole,
+                                    bmSalesProvider.bmSalesExcecutiveData.routeNo,
+                                    categoryUpper,
+                                    startOfDay,
+                                    endOfDay,
+                                    bmSalesProvider.bmSalesExcecutiveData.id,
+                                  );
+                                }
                               }
-                            }
-                          },
-                        );
-                      },
-                    ),
-                    sizedBoxHT10,
+                            },
+                          );
+                        },
+                      ),
+                      sizedBoxHT10,
 
-                    // Search and Date Filter Row - Responsive
-                    Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
-                      builder: (context23, salesmanPro, salesHomePro, child) {
-                        return isMobile
-                            ? _buildMobileSearchAndFilter(
-                          context,
-                          salesmanPro,
-                          salesHomePro,
-                        )
-                            : _buildDesktopSearchAndFilter(
-                          context,
-                          salesmanPro,
-                          salesHomePro,
-                          isTablet,
-                        );
-                      },
-                    ),
-                    sizedBoxHT10,
+                      // Search and Date Filter Row - Responsive
+                      Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
+                        builder: (context23, salesmanPro, salesHomePro, child) {
+                          return isMobile
+                              ? _buildMobileSearchAndFilter(
+                            context,
+                            salesmanPro,
+                            salesHomePro,
+                          )
+                              : _buildDesktopSearchAndFilter(
+                            context,
+                            salesmanPro,
+                            salesHomePro,
+                            isTablet,
+                          );
+                        },
+                      ),
+                      sizedBoxHT10,
 
-                    // Content Area
-                    Consumer<SalesmenHomescreenProvider>(
-                      builder: (context58, salesHomePro, child) {
-                        return getContentForSelectedCategory(
-                          salesHomePro.currentTabPhoneOrder,
-                        );
-                      },
-                    ),
-                  ],
+                      // Content Area
+                      Consumer<SalesmenHomescreenProvider>(
+                        builder: (context58, salesHomePro, child) {
+                          return getContentForSelectedCategory(
+                            salesHomePro.currentTabPhoneOrder,
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

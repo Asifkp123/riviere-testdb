@@ -511,7 +511,7 @@ print("dnkjvnidfvind : ${salesManPro.cancelledDepositFiveGallon}");
                         );
                       }
                       print("setting call type .................."+callType.toString());
-                      if (callType == "LostAdjustment") {
+                      if (callType == "LostAdjustment"||callType == "LostAgreement") {
                         print(callType);
                         print("enterlostadjustment..................");
                         for (var item in salesManPro.cancelledAccessoriesFromAgreement) {

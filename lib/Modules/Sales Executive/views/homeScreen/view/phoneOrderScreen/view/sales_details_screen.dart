@@ -1457,13 +1457,14 @@ class SalesDetailsScreen extends StatelessWidget {
                 }
               ),
 
-                  if(salesmanPro.salesDetailsGrandTotal-salesmanPro.bankTransferAmount>0)
+                  // if ((salesmanPro.salesDetailsGrandTotal - salesmanPro.bankTransferAmount> 0 || (int.tryParse(salesmanPro.paymentControllers['Coupon']?.text ?? '0') ?? 0) > 0))
                   if(customerData.approvedCreditCustomer!="YES")
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
+                      int count =(int.tryParse(salesmanPro.paymentControllers['Coupon']?.text ?? '0') ?? 0);
                       return
                         // customerData.isCreditCustomer!="YES"?
-                        salesmanPro.salesDetailsGrandTotal >0?
+                        // salesmanPro.salesDetailsGrandTotal >0 || count>0 ?
                         Container(
                         margin: const EdgeInsets.only(top: 16),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -1489,7 +1490,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 children: [
                                   buildPaymentCheckbox(context, 'Cash',fromWhere),
                                   buildPaymentCheckbox(context, 'Card',fromWhere),
-                                  if (salesmanPro.salesDetailsGrandTotal >= 6.5)
+                                  // if (salesmanPro.salesDetailsGrandTotal >= 6.5)
                                   buildPaymentCheckbox(context, 'Coupon',fromWhere),
                                 ],
                               ),
@@ -1715,7 +1716,8 @@ class SalesDetailsScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                      ):emptySizedBox;
+                      );
+                            // :emptySizedBox;
                     },
                   ),
                   Consumer<MainProvider>(builder: (context458, value, child) {
@@ -2750,6 +2752,15 @@ class SalesDetailsScreen extends StatelessWidget {
                     // }
                     if(!value! && provider.selectedPaymentTypes.length > 1) {
                       provider.checkGrandTotalAmount(context, paymentType, customerData,fromWhere,0);
+                    }
+                    if(paymentType=='Coupon'){
+                      provider.checkGrandTotalAmount(
+                          context,
+                          paymentType,
+                          customerData,
+                          fromWhere,
+                          0
+                      );
                     }
 
                   },
