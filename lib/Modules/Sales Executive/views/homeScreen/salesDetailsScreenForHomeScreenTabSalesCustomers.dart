@@ -1328,13 +1328,14 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
         
                               double vatAmount = 0.0;
                               double finalTotal = baseTotal; // Default: no VAT
-        
                               // Calculate VAT ONLY on taxable items (excluding deposits)
                               // Only for EXCLUDING customers (or empty/null tax category)
                               if ((customerData.customerTaxCategory == "EXCLUDING" ||
                                   (customerData.customerTaxCategory?.isEmpty ?? true)) &&
                                   taxableAmount > 0) {
-                                vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
+                                // vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
+                                // vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
+                                vatAmount = customerData.totalVatAmount; // 5% VAT on non-deposit items only
                                 // finalTotal = baseTotal + vatAmount;
                               }
         
