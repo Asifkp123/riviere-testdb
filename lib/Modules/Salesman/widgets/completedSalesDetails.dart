@@ -1037,7 +1037,10 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                           vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
                                           // finalTotal = taxableAmount + vatAmount + totalDepositAmount;
                                         }
-        
+
+                                        print(summary.totalBillAmount);
+                                        print("summary.totalBillAmount");
+
                                         return Column(
                                           children: [
                                             // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers

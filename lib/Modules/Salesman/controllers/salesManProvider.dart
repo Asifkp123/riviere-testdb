@@ -851,7 +851,7 @@ class SalesManProvider extends ChangeNotifier {
       await _updateRouteVacationStatus(
           regionId, routeNumber, today, section, todayDate);
 
-      print('today  '+today);
+      // print('today  '+today);
       // ✅ Step 2: Now fetch ACTIVE customers (status already updated)
       final results = await Future.wait([
         db
@@ -9498,7 +9498,7 @@ print("here reached");
 
     QuerySnapshot<Map<String, dynamic>> replacementSnapshot = await db
         .collection("CUSTOMER_CARE_LOGS")
-        .where("CALL_TYPE", whereIn:["Replacement","LostAdjustment","CancelAgreement"] )
+        .where("CALL_TYPE", whereIn:["Replacement","LostAdjustment","CancelAgreement", "LostAgreement",] )
         .where("REGION_ID", isEqualTo: regionId)
         .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
         .where("CALLED_STATUS", isEqualTo: "Completed")
