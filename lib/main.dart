@@ -548,7 +548,7 @@ class MyApp extends StatelessWidget {
             //Driver
             //
             // home:SplashScreenForStoreOperator(),
-            // home: SplashScreenForStoreManager(),
+            home: SplashScreenForStoreManager(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
@@ -582,7 +582,7 @@ class MyApp extends StatelessWidget {
             //  home: AdvancedSearch(),
             //  home: HomeScreen_CustomerCare(),
             // home:LoginScreenForStoreManager(),
-            // home:SplashScreenForFinanceManager(),
+            home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
             // home:Addlocationscreen(),
           );

@@ -1835,7 +1835,8 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
 
                             final double baseTotal = provider.saleGrandTotalAmount;
                             final double taxableAmount = baseTotal - totalDepositAmount;
-
+                            final waterPrice = customerData.customerPrice*(provider.facilityQuantity+provider.depositQuantity);
+                            final subTotalAmount = waterPrice+fiveGallonDepositAmount;
                             double vatAmount = 0.0;
                             double finalTotal = baseTotal;
 
@@ -1860,7 +1861,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                       ),
                                       Text_Widget(
                                         // text: '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
-                                        text: '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
+                                        text: '${subTotalAmount.toStringAsFixed(2)} AED',
 
                                         fontSize: font14,
                                         fontweight: wt500,
@@ -1877,7 +1878,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                         fontweight: wt500,
                                       ),
                                       Text_Widget(
-                                        text: '${vatAmount.toStringAsFixed(2)} AED',
+                                        text: '${(waterPrice*0.05).toStringAsFixed(2)} AED',
                                         fontSize: font14,
                                         fontweight: wt500,
                                       ),
