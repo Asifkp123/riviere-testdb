@@ -2058,7 +2058,9 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
 
                         Expanded(
                           child: dashPro.routeVisible == false
-                              ? PrimaryButton_Widget(
+              ? storeManagerProvider.isValidating
+              ? Center(child: CircularProgressIndicator())
+                  :  PrimaryButton_Widget(
                                   text: 'Continue',
                                   onPressed: () async {
                                     bool isSelectionValid = false;
@@ -2289,7 +2291,10 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     dash.showTransferPreviewScreen();
                                   },
                                   width: width,
-                                )
+                                ):
+                               storeManagerProvider.isValidating
+                              ? Center(child: CircularProgressIndicator())
+
                               : PrimaryButton_Widget(
                             text: 'Continue',
                             onPressed: () async {

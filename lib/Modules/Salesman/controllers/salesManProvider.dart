@@ -6024,6 +6024,59 @@ print("here reached");
     notifyListeners();
   }
 
+  // void cancelGrandTotal(CustomerDetailsModel customerData) {
+  //   cancelAgreementLostGrandTotal = 0;
+  //   cancelAgreementDepositReturnAmount = 0;
+  //
+  //   // Calculate total lost accessories amount
+  //   double totalLostAccessoriesAmount = lostAccessoriesList
+  //       .where((product) => product.salesCount != 0)
+  //       .fold(0.0,
+  //           (total, product) => total + (product.price * product.salesCount));
+  //
+  //   double totalDepositAmount = customerData.fiveGallonBottle.deposit *
+  //       customerData.fiveGallonBottle.depositPrice;
+  //   double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
+  //
+  //   // Calculate charges and refunds
+  //   // Lost charges: Only facility bottles charged at 20 each, deposit bottles = 0 charge
+  //   double lostFacilityCharges =
+  //       lostFacilityFiveGallon * depositPrice; // 20 per facility bottle
+  //   double lostDepositCharges = 0; // Deposit lost bottles = 0 charge
+  //
+  //   // Cancel refunds: Only deposit bottles refunded at 20 each, facility bottles = 0 refund
+  //   double cancelDepositRefund =
+  //       cancelledDepositFiveGallon * depositPrice; // 20 per deposit bottle
+  //   double cancelFacilityRefund = 0; // Facility cancel bottles = 0 refund
+  //
+  //   double totalCharges = lostFacilityCharges + totalLostAccessoriesAmount;
+  //   double totalRefunds = cancelDepositRefund;
+  //
+  //   // Net calculation: charges - refunds
+  //   double netAmount = totalCharges - totalRefunds;
+  //
+  //   // Set values based on requirement
+  //   cancelAgreementGrandTotal =
+  //       netAmount; // Positive = customer pays, Negative = customer receives
+  //   cancelAgreementTotalAmount = totalRefunds;
+  //   cancelAgreementLostGrandTotal = totalCharges;
+  //
+  //   // Deposit return amount calculation
+  //   if (totalRefunds > totalCharges) {
+  //     cancelAgreementDepositReturnAmount =
+  //         totalCharges - totalRefunds; // Customer receives
+  //   } else {
+  //     cancelAgreementDepositReturnAmount = 0;
+  //   }
+  //
+  //   print("Net amount (+ customer pays, - customer receives): $netAmount");
+  //   print(
+  //       "cancelAgreementDepositReturnAmount: $cancelAgreementDepositReturnAmount");
+  //   print("Final charges: $cancelAgreementLostGrandTotal");
+  //   print("Final refunds: $cancelAgreementTotalAmount");
+  //
+  //   notifyListeners();
+  // }
   void cancelGrandTotal(CustomerDetailsModel customerData) {
     cancelAgreementLostGrandTotal = 0;
     cancelAgreementDepositReturnAmount = 0;
@@ -6031,53 +6084,53 @@ print("here reached");
     // Calculate total lost accessories amount
     double totalLostAccessoriesAmount = lostAccessoriesList
         .where((product) => product.salesCount != 0)
-        .fold(0.0,
-            (total, product) => total + (product.price * product.salesCount));
+        .fold(0.0, (total, product) {
+      // Adjustment: Subtract "in hand" quantity from lost quantity
+      int adjustedQuantity = product.salesCount - (inHandProductQty[product.productId] ?? 0);
+      if (adjustedQuantity < 0) adjustedQuantity = 0;
+
+      return total + (product.price * adjustedQuantity);
+    });
 
     double totalDepositAmount = customerData.fiveGallonBottle.deposit *
         customerData.fiveGallonBottle.depositPrice;
     double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
 
-    // Calculate charges and refunds
-    // Lost charges: Only facility bottles charged at 20 each, deposit bottles = 0 charge
-    double lostFacilityCharges =
-        lostFacilityFiveGallon * depositPrice; // 20 per facility bottle
-    double lostDepositCharges = 0; // Deposit lost bottles = 0 charge
+    /// NEW LOGIC: Adjust lost facility charges by subtracting "in hand" quantity**........
+    int adjustedLostFacility = lostFacilityFiveGallon - inHandFiveGallonQty;
+    if (adjustedLostFacility < 0) adjustedLostFacility = 0;
 
-    // Cancel refunds: Only deposit bottles refunded at 20 each, facility bottles = 0 refund
-    double cancelDepositRefund =
-        cancelledDepositFiveGallon * depositPrice; // 20 per deposit bottle
-    double cancelFacilityRefund = 0; // Facility cancel bottles = 0 refund
+    /// Lost charges: Only ADJUSTED facility bottles charged..........
+    double lostFacilityCharges = adjustedLostFacility * depositPrice;
+    double lostDepositCharges = 0;
+
+    /// Cancel refunds: Only deposit bottles refunded
+    double cancelDepositRefund = cancelledDepositFiveGallon * depositPrice;
+    double cancelFacilityRefund = 0;
 
     double totalCharges = lostFacilityCharges + totalLostAccessoriesAmount;
     double totalRefunds = cancelDepositRefund;
 
-    // Net calculation: charges - refunds
+    // Net calculation
     double netAmount = totalCharges - totalRefunds;
 
-    // Set values based on requirement
-    cancelAgreementGrandTotal =
-        netAmount; // Positive = customer pays, Negative = customer receives
+    cancelAgreementGrandTotal = netAmount;
     cancelAgreementTotalAmount = totalRefunds;
     cancelAgreementLostGrandTotal = totalCharges;
 
-    // Deposit return amount calculation
     if (totalRefunds > totalCharges) {
-      cancelAgreementDepositReturnAmount =
-          totalCharges - totalRefunds; // Customer receives
+      cancelAgreementDepositReturnAmount = totalCharges - totalRefunds;
     } else {
       cancelAgreementDepositReturnAmount = 0;
     }
 
-    print("Net amount (+ customer pays, - customer receives): $netAmount");
-    print(
-        "cancelAgreementDepositReturnAmount: $cancelAgreementDepositReturnAmount");
-    print("Final charges: $cancelAgreementLostGrandTotal");
-    print("Final refunds: $cancelAgreementTotalAmount");
+    print("Adjusted Lost Facility: $adjustedLostFacility");
+    print("Net amount: $netAmount");
+    print("Lost charges: $totalCharges");
+    print("Refunds: $totalRefunds");
 
     notifyListeners();
   }
-
   void incrementCancelQuantity(
       int deposit, int facility, int focBottle, double depositPrice) {
     int totalLostCount = lostDepositQuantity;
@@ -6092,8 +6145,7 @@ print("here reached");
       int availableDeposit = deposit - totalDepositUsed;
 
       if (availableFacility > 0) {
-        print(
-            "Cancelling facility bottle (0 refund) - available facility: $availableFacility");
+        print("Cancelling facility bottle (0 refund) - available facility: $availableFacility");
         fiveGallonCancelQuantity++;
         cancelledFacilityFiveGallon++;
         // Facility cancel = 0 refund
@@ -6640,8 +6692,7 @@ print("here reached");
     notifyListeners();
   }
 
-  void getSelectedCancelAgreementItems(
-      CustomerDetailsModel customerData, String productId) {
+  void getSelectedCancelAgreementItems(CustomerDetailsModel customerData, String productId) {
     final List<ProductsModel> facilityAccessories = customerData.products.values
         .cast<ProductsModel>()
         .where((e) =>
@@ -11001,30 +11052,34 @@ print("here reached");
 
   int inHandFiveGallonQty = 0;
   Map<String, int> inHandProductQty = {};
-  void incrementFiveGallon() {
+  void incrementFiveGallon(CustomerDetailsModel customerData) {
     inHandFiveGallonQty++;
+    cancelGrandTotal(customerData);
     notifyListeners();
   }
 
-  void decrementFiveGallon() {
+  void decrementFiveGallon(CustomerDetailsModel customerData) {
     if (inHandFiveGallonQty > 0) {
       inHandFiveGallonQty--;
+      cancelGrandTotal(customerData);
       notifyListeners();
     }
   }
 
-  void incrementInHandProduct(String productId) {
+  void incrementInHandProduct(String productId,CustomerDetailsModel customerData) {
     if (!inHandProductQty.containsKey(productId)) {
       inHandProductQty[productId] = 0;
     }
     inHandProductQty[productId] = inHandProductQty[productId]! + 1;
+    cancelGrandTotal(customerData);
     notifyListeners();
   }
 
-  void decrementInHandProduct(String productId) {
+  void decrementInHandProduct(String productId,CustomerDetailsModel customerData) {
     if (inHandProductQty.containsKey(productId) &&
         inHandProductQty[productId]! > 0) {
       inHandProductQty[productId] = inHandProductQty[productId]! - 1;
+      cancelGrandTotal(customerData);
       notifyListeners();
     }
   }
