@@ -155,11 +155,13 @@ class CustomTabBarForFM extends StatelessWidget {
 
                         if (tab == "All") {
                           value.fetchCorporateCustomer();
+                          value.selectedRegionCustId='';
                         } else {
                           String? regionId;
                           for (var region in value.regionsListForFM) {
                             if (region.regionName == tab) {
                               regionId = region.regionId;
+                              value.selectedRegionCustId = regionId;
                               break;
                             }
                           }

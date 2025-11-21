@@ -44,6 +44,7 @@ class SummaryDetailsModel {
   int filledfivegallonbottle;
   double totalLostAmount;
   double totalBillAmount;
+  double totalVatAmount;
 
   SummaryDetailsModel({
     required this.billId,
@@ -62,6 +63,7 @@ class SummaryDetailsModel {
     required this.couponDataList,
     required this.totalLostAmount,
     required this.totalBillAmount,
+    required this.totalVatAmount,
 
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
@@ -171,6 +173,7 @@ class SummaryDetailsModel {
       couponDataList: couponsList,
       totalLostAmount: safeDouble(map['LOST_AMOUNT']),
       totalBillAmount: safeDouble(map['TOTAL_BILL_AMOUNT']),
+        totalVatAmount:safeDouble(map['VAT_AMOUNT']),
     );
   }
 

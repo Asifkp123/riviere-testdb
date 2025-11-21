@@ -3955,6 +3955,8 @@ print("here reached");
         addOtherCallCompletedStatus(phoneOrderId);
       }
 
+      print(vatValue);
+      print("vatValue");
       salesMap["CASH"] = 0.0;
       salesMap["CREDIT"] = 0.0;
       salesMap["CARD"] = 0.0;

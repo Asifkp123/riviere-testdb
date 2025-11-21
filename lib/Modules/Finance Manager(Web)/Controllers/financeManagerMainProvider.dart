@@ -16,6 +16,8 @@ import '../model/modelClass.dart';
 import 'package:pdf/widgets.dart' as pw;
 // import 'package:universal_html/html.dart' as html;
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as excel;
+
+import 'finance_manager_controllers.dart';
 // import 'dart:html' as html;
 // import 'package:universal_html/html.dart' as html;
 class FinanaceManagerMainProvider with ChangeNotifier {
@@ -2741,6 +2743,41 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       filterCreditSettlementByDate();
     }
   }
+
+  DateTime? selectedCreditCustomerDate;
+  TextEditingController creditCustomerDateController = TextEditingController();
+
+  Future<void> selectCreditCustomerDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedCreditCustomerDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+
+    if (picked != null) {
+      selectedCreditCustomerDate = picked;
+      creditCustomerDateController.text = "${picked.day}/${picked.month}/${picked.year}";
+
+      if (corporatesCustomerModelList.isEmpty) {
+        await fetchCorporateCustomer(regionId: selectedRegionCustId);
+      }
+
+      fetchCorporateCustomer(regionId: selectedRegionCustId);
+    }
+  }
+  void clearCreditCustomerDateFilter(BuildContext context) {
+    FinanceManagerProvider financeProviderM = Provider.of<FinanceManagerProvider>(context, listen: false);
+    selectedCreditCustomerDate = null;
+    creditCustomerDateController.clear();
+    resetRegionToAll();
+    financeProviderM.resetTabToAll();
+    financeProviderM.selectTab("All");
+    selectedRegionId = "";
+    fetchCorporateCustomer();
+    notifyListeners();
+  }
+
   void clearCreditSettlementDateFilter() {
     selectedCreditSettlementDate = null;
     creditSettlementDateController.clear();
@@ -3248,7 +3285,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   String selectedPaymentFilter = 'All';
   bool _isLoadinggg = false;
   bool get isLoadinggg => _isLoadinggg;
-
+  String selectedRegionCustId = "";
 
   Future<void> fetchCorporateCustomer({String? regionId}) async {
     try {
@@ -3259,15 +3296,19 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       hasInitialDataFetchCreditSettle = true;
       notifyListeners();
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime selected = selectedCreditCustomerDate ?? DateTime.now();
+      print(selectedCreditCustomerDate);
+      print("selectedCreditSettlementDate");
+
+      DateTime firstDate = DateTime(selected.year, selected.month, selected.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
 
       Query query = db
           .collection("CUSTOMERS")
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+
 
       if (regionId != null && regionId != "All") {
         query = query.where("REGION_ID", isEqualTo: regionId);
@@ -3327,21 +3368,21 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
             timestamp = (map["timestamp"] as Timestamp).toDate();
           } else {
-            print("Warning: 'timestamp' field is missing or invalid for document ${element.id}");
+            print("Warning: 'timestamp' field is missing or invalid for credit document ${element.id}");
           }
 
           DateTime followUpDate = DateTime.now();
           if (map["FOLLOW_UP_DATE"] != null && map["FOLLOW_UP_DATE"] is Timestamp) {
             followUpDate = (map["FOLLOW_UP_DATE"] as Timestamp).toDate();
           } else {
-            print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for document ${element.id}");
+            print("Warning: 'FOLLOW_UP_DATE' field is missing or invalid for credit document ${element.id}");
           }
 
           DateTime? paymentUpdatedDate;
           if (map["PAYMENT_UPDATED_DATE"] != null && map["PAYMENT_UPDATED_DATE"] is Timestamp) {
             paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
           } else {
-            print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
+            print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for credit document ${element.id}");
           }
 
           double totalAmount = 0.0;
