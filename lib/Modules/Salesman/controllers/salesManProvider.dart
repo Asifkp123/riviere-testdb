@@ -3547,8 +3547,9 @@ print("here reached");
         .fold(0.0, (total, product) => total + (product.couponPrice));
 
     // 🧾 Step 2: Base total (before VAT, including deposits)
+    // ⚠️ Lost agreement items are excluded from baseTotal - they will be added separately
     double baseTotal = (customerData.customerPrice * dsrSaleCount) +
-        (productTotal + couponAmount + extraAgreementGrandTotal + lostAgreementGrandTotal) -
+        (productTotal + couponAmount + extraAgreementGrandTotal) -
         (returnAgreementGrandTotal) - (couponCount*customerData.customerPrice);
 
     // 💰 Step 3: Calculate ONLY deposit amounts (NOT regular sales)
@@ -3567,23 +3568,52 @@ print("here reached");
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum - (item.price * item.salesCount));
 
+    // Lost agreements - calculate deposits and facility charges separately
+    double lostAgreementDepositAmount = fiveGallonLostDeposit * customerData.fiveGallonBottle.depositPrice;
+    double lostAgreementItemsDeposit = getSelectedLostAgreementItems()
+        .where((item) => item.plans == "Deposit")
+        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+    
+    // Lost agreement facility charges (should be taxable)
+    double lostAgreementFacilityAmount = fiveGallonLostFacility * customerData.fiveGallonBottle.facilityPrice;
+    double lostAgreementItemsFacility = getSelectedLostAgreementItems()
+        .where((item) => item.plans == "Facility")
+        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+    double lostAgreementTotalFacility = lostAgreementFacilityAmount + lostAgreementItemsFacility;
+
     double totalDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit + 
-                                returnAgreementDepositAmount + returnAgreementItemsDeposit;
+                                returnAgreementDepositAmount + returnAgreementItemsDeposit +
+                                lostAgreementDepositAmount + lostAgreementItemsDeposit;
+
+    // Calculate only return deposits (negative values) for taxable amount calculation
+    // Only deposit returns should be subtracted from taxable amount, not added deposits
+    double totalReturnDepositAmount = returnAgreementDepositAmount + returnAgreementItemsDeposit;
+    
+    // Calculate extra agreement deposits (positive values) - these should be excluded from taxable amount
+    double totalExtraDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit;
 
     print('============= VAT CALCULATION DEBUG =============');
-    print('baseTotal: $baseTotal');
+    print('baseTotal (without lost agreement): $baseTotal');
     print('extraAgreementDepositAmount: $extraAgreementDepositAmount');
     print('extraAgreementItemsDeposit: $extraAgreementItemsDeposit');
     print('returnAgreementDepositAmount: $returnAgreementDepositAmount');
     print('returnAgreementItemsDeposit: $returnAgreementItemsDeposit');
-    print('totalDepositAmount: $totalDepositAmount');
+    print('lostAgreementDepositAmount: $lostAgreementDepositAmount');
+    print('lostAgreementItemsDeposit: $lostAgreementItemsDeposit');
+    print('lostAgreementTotalFacility: $lostAgreementTotalFacility');
+    print('totalDepositAmount (all deposits): $totalDepositAmount');
+    print('totalExtraDepositAmount (extra deposits, positive): $totalExtraDepositAmount');
+    print('totalReturnDepositAmount (only returns, negative): $totalReturnDepositAmount');
     print('extraAgreementGrandTotal: $extraAgreementGrandTotal');
     print('returnAgreementGrandTotal: $returnAgreementGrandTotal');
+    print('lostAgreementGrandTotal: $lostAgreementGrandTotal');
 
-    // 💸 Step 4: Taxable amount = Total - ONLY deposits (not regular sales)
-    // For deposit returns (negative deposits), this ensures we calculate VAT on actual items only
-    double taxableAmount = baseTotal - totalDepositAmount;
-    print('taxableAmount (baseTotal - totalDepositAmount): $taxableAmount');
+    // 💸 Step 4: Taxable amount = Total - extra deposits - return deposits
+    // Lost agreement items are excluded from subtotal - they will be added to final total separately
+    // Extra deposits (positive) should be excluded from taxable amount
+    // Return deposits (negative) reduce taxable amount when subtracted
+    double taxableAmount = baseTotal - totalExtraDepositAmount - totalReturnDepositAmount;
+    print('taxableAmount (baseTotal - totalExtraDepositAmount - totalReturnDepositAmount, excluding lost agreement): $taxableAmount');
     print('============= END DEBUG =============');
 
     // ⚖️ Step 5: VAT logic
@@ -3594,8 +3624,17 @@ print("here reached");
         (customerData.customerTaxCategory?.isEmpty ?? true)) &&
         taxableAmount != 0) {
       // Apply 5% VAT only on non-deposit items (for both sales and returns)
+      // Lost agreement items are excluded from subtotal but included in final total
+      // Lost agreement items do NOT have VAT applied
       vatAmount = taxableAmount * 0.05;
-      finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+      // Final total = baseTotal (already includes extra deposits, already subtracted return deposits) 
+      //              + VAT on base + lost agreement total (no VAT on lost agreement)
+      // Use lostAgreementGrandTotal which already includes facility + deposits
+      finalTotal = baseTotal + vatAmount + lostAgreementGrandTotal;
+    } else {
+      // If no VAT, add lost agreement items to final total
+      // baseTotal already excludes lost agreement, so add the full lost agreement total
+      finalTotal = baseTotal + lostAgreementGrandTotal;
     }
     // 🧾 Step 6: Assign calculated values
     salesDetailsGrandTotal = finalTotal ;
