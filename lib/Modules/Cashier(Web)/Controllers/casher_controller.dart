@@ -818,7 +818,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
               .where("ADDED_BY_ID", isEqualTo: userId)
               .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
               .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-              .aggregate(sum('TOTAL_SALES_AMOUNT'))
+              .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
               .get(),
           // Card Payments Amount
           db
@@ -1020,7 +1020,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
           }
         }
 
-        totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
+        // totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
+        totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
         totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
         totalCountByCard = results[2].count ?? 0;
         totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
@@ -1166,7 +1167,10 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             // excessCount,
           ];
         } else {
+          print("asif 112121122222222  : $excessAmount");
+
           cashierSalesReportAmountList = [
+
             totalSalesAmount ,// index 0
             (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),  // index 1 total received amount
             totalSalesByCashAmount, // index 2
@@ -1201,6 +1205,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
       } catch (e) {
         debugPrint("Error: $e");
       } finally {
+      print(cashierSalesReportAmountList[0]);
+      print("ashierSalesReportAmountList[0]");
         isFetchingSalesReport = false;
       }
     }
@@ -4172,7 +4178,8 @@ clearSearchTabInHome(String queryId,String userId) async {
         }
       }
 
-      totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
+      // totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
+      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
