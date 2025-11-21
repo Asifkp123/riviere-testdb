@@ -565,16 +565,31 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
             ),
             Consumer<SalesManProvider>(
                 builder: (context3,sPro,child,) {
-                  return sPro.completedAssignedTasksList.isNotEmpty?
-                  Padding(
+                  final hasLostCases = sPro.completedAssignedTasksList.any((t) =>
+                  t.callType == "LostAdjustment" || t.callType == "LostAgreement");
+
+                  final tasksToShow = hasLostCases
+                      ? sPro.completedAssignedTasksList.fold<Map<String, TicketModelSm>>({}, (map, item) {
+                    if (item.callType == "LostAdjustment" || item.callType == "LostAgreement") {
+                      String uniqueKey = "${item.customerId}_${item.callType}";
+                      map[uniqueKey] = item;
+                    } else {
+                      map[item.docId] = item;
+                    }
+                    return map;
+                  }).values.toList()
+                      : sPro.completedAssignedTasksList;
+
+                  return tasksToShow.isNotEmpty
+                      ? Padding(
                     padding: const EdgeInsets.only(top: 10),
                     child: ListView.builder(
                         shrinkWrap: true,
                         padding: const EdgeInsets.only(left: 10,right: 10,bottom: 15),
-                        itemCount:sPro.completedAssignedTasksList.length,
+                        itemCount: tasksToShow.length,
                         physics: const NeverScrollableScrollPhysics(),
                         itemBuilder: (BuildContext context52,int index) {
-                          var myTicketModelSm =sPro.completedAssignedTasksList[index];
+                          var myTicketModelSm = tasksToShow[index];
                           return InkWell(
                             onTap: () async {
                               switch(myTicketModelSm.callType){

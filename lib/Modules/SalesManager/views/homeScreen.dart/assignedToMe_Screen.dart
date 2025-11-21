@@ -520,6 +520,31 @@ Widget pending(BuildContext context, String addedById,
                           ],
                         ),
                       ),
+                      task.callType=="LostAdjustment" || task.callType=="LostAgreement" || task.callType == "CancelAgreement"?
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.person,
+                              size: 20,
+                              color: Colors.black,
+                            ),
+
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                task.customerName,
+                                style: GoogleFonts.inter(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ):SizedBox(),
                       // Row(
                       //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       //   children: [
