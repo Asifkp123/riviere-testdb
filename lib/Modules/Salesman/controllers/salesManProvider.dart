@@ -851,7 +851,7 @@ class SalesManProvider extends ChangeNotifier {
       await _updateRouteVacationStatus(
           regionId, routeNumber, today, section, todayDate);
 
-      print('today  '+today);
+      // print('today  '+today);
       // ✅ Step 2: Now fetch ACTIVE customers (status already updated)
       final results = await Future.wait([
         db

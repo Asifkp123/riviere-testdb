@@ -733,7 +733,7 @@ class OrderCancelCompletedSalesDetailsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Sales Detailss',
+        title: 'Sales Details',
         fontSize: font16,
         fontWeight: wt600,
         onBackPressed: () {
