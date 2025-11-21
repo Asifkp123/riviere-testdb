@@ -3766,7 +3766,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     if (isFetchingSalesReport) {
       return;
     }
-    print("staring.............");
+    print("staring.............$startDate $endDate ");
     try {
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();

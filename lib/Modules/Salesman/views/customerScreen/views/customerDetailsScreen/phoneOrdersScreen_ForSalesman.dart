@@ -41,113 +41,115 @@ class PhoneOrderScreenForSalesman extends StatelessWidget {
         },
         height: height / 12.7,
       ),
-      body: SingleChildScrollView(
-        child: Center(
-          child: Container(
-            constraints: BoxConstraints(maxWidth: maxContentWidth),
-            child: Column(
-              children: [
-                const SizedBox(height: 15),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-                  child: isWeb
-                      ? Row(
-                    children: [
-                      Expanded(
-                        child: _buildDateSelector(
-                          context: context,
-                          height: height,
-                          isFromDate: true,
-                          customerId: customerId,
-                        ),
-                      ),
-                      const SizedBox(width: 15),
-                      Expanded(
-                        child: _buildDateSelector(
-                          context: context,
-                          height: height,
-                          isFromDate: false,
-                          customerId: customerId,
-                        ),
-                      ),
-                    ],
-                  )
-                      : Row(
-                    children: [
-                      Expanded(
-                        flex: 1,
-                        child: _buildDateSelector(
-                          context: context,
-                          height: height,
-                          isFromDate: true,
-                          customerId: customerId,
-                        ),
-                      ),
-                      sizedBoxWT15,
-                      Expanded(
-                        flex: 1,
-                        child: _buildDateSelector(
-                          context: context,
-                          height: height,
-                          isFromDate: false,
-                          customerId: customerId,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 15),
-                Consumer<CustomerDetailsProvider>(
-                  builder: (context57, provider, child) {
-                    return provider.customerPhoneOrdersList.isNotEmpty
-                        ? Padding(
-                      padding: EdgeInsets.symmetric(horizontal: horizontalPadding - 3),
-                      child: isWeb
-                          ? GridView.builder(
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: isDesktop ? 2 : 1,
-                          childAspectRatio: isDesktop ? 3.5 : 3,
-                          crossAxisSpacing: 15,
-                          mainAxisSpacing: 15,
-                        ),
-                        itemCount: provider.customerPhoneOrdersList.length,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemBuilder: (context58, index) {
-                          var item = provider.customerPhoneOrdersList[index];
-                          return _buildOrderCard(item, isWeb);
-                        },
-                      )
-                          : ListView.builder(
-                        itemCount: provider.customerPhoneOrdersList.length,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemBuilder: (context58, index) {
-                          var item = provider.customerPhoneOrdersList[index];
-                          return _buildOrderCard(item, isWeb);
-                        },
-                      ),
-                    )
-                        : Container(
-                      height: height / 2,
-                      alignment: Alignment.center,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Text_Widget(
-                            text: "No phoneorders found!",
-                            fontSize: 13,
-                            fontweight: FontWeight.w500,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Center(
+            child: Container(
+              constraints: BoxConstraints(maxWidth: maxContentWidth),
+              child: Column(
+                children: [
+                  const SizedBox(height: 15),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                    child: isWeb
+                        ? Row(
+                      children: [
+                        Expanded(
+                          child: _buildDateSelector(
+                            context: context,
+                            height: height,
+                            isFromDate: true,
+                            customerId: customerId,
                           ),
-                          sizedBoxHT5,
-                          sizedBoxHT15,
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ],
+                        ),
+                        const SizedBox(width: 15),
+                        Expanded(
+                          child: _buildDateSelector(
+                            context: context,
+                            height: height,
+                            isFromDate: false,
+                            customerId: customerId,
+                          ),
+                        ),
+                      ],
+                    )
+                        : Row(
+                      children: [
+                        Expanded(
+                          flex: 1,
+                          child: _buildDateSelector(
+                            context: context,
+                            height: height,
+                            isFromDate: true,
+                            customerId: customerId,
+                          ),
+                        ),
+                        sizedBoxWT15,
+                        Expanded(
+                          flex: 1,
+                          child: _buildDateSelector(
+                            context: context,
+                            height: height,
+                            isFromDate: false,
+                            customerId: customerId,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  Consumer<CustomerDetailsProvider>(
+                    builder: (context57, provider, child) {
+                      return provider.customerPhoneOrdersList.isNotEmpty
+                          ? Padding(
+                        padding: EdgeInsets.symmetric(horizontal: horizontalPadding - 3),
+                        child: isWeb
+                            ? GridView.builder(
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: isDesktop ? 2 : 1,
+                            childAspectRatio: isDesktop ? 3.5 : 3,
+                            crossAxisSpacing: 15,
+                            mainAxisSpacing: 15,
+                          ),
+                          itemCount: provider.customerPhoneOrdersList.length,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemBuilder: (context58, index) {
+                            var item = provider.customerPhoneOrdersList[index];
+                            return _buildOrderCard(item, isWeb);
+                          },
+                        )
+                            : ListView.builder(
+                          itemCount: provider.customerPhoneOrdersList.length,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemBuilder: (context58, index) {
+                            var item = provider.customerPhoneOrdersList[index];
+                            return _buildOrderCard(item, isWeb);
+                          },
+                        ),
+                      )
+                          : Container(
+                        height: height / 2,
+                        alignment: Alignment.center,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text_Widget(
+                              text: "No phoneorders found!",
+                              fontSize: 13,
+                              fontweight: FontWeight.w500,
+                            ),
+                            sizedBoxHT5,
+                            sizedBoxHT15,
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),

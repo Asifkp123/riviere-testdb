@@ -1521,7 +1521,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                               print(widget.staffRoutes+"route salesMen");
 
                               provider.getCustomers(widget.staffId!, false, widget.staffRegionId,'SAVED');
-                              provider.getExecutiveCounts(widget.staffId);
+                              provider.getExecutiveCounts(widget.staffId,widget.staffRegionId);
                             // }
                             callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,staffId:widget.staffId ,staffRegion: widget.staffRegionId,), context);
                           },

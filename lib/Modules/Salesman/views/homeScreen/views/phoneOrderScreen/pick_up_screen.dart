@@ -45,151 +45,153 @@ class PickUpScreen extends StatelessWidget {
         showBackButton: true,
         onBackPressed:() =>  finish(context),
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Center(
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Center(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
 
-                CircleAvatar(
-                  radius: 40,
-                  backgroundColor: Colors.white,
-                  child: Image.asset(
-                    'assets/images/personwithsearch.png',
-                    scale: 4,
+                  CircleAvatar(
+                    radius: 40,
+                    backgroundColor: Colors.white,
+                    child: Image.asset(
+                      'assets/images/personwithsearch.png',
+                      scale: 4,
+                    ),
                   ),
-                ),
-                sizedBoxHT10,
-                RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'Scan the QR Code\n',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: wt500,
-                          color: grey5454,
-                        ),
-                      ),
-                      TextSpan(
-                        text: 'on the product Customer holding',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: wt500,
-                          color: black0000,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                sizedBoxHT20,
-                // Container(
-                //   decoration: BoxDecoration(
-                //     color: Colors.white,
-                //     borderRadius: BorderRadius.circular(10),
-                //     boxShadow: [
-                //       BoxShadow(
-                //         color: Colors.grey.withOpacity(0.2),
-                //         spreadRadius: 2,
-                //         blurRadius: 4,
-                //         offset: const Offset(0, 2),
-                //       ),
-                //     ],
-                //   ),
-                //   child: ClipRRect(
-                //     borderRadius: BorderRadius.circular(10),
-                //     child: Image.asset(
-                //       'assets/images/pickupscaner.png',
-                //       scale: 4.5,
-                //       fit: BoxFit.cover,
-                //     ),
-                //   ),
-                // ),
-            
-                Consumer<SalesManProvider>(
-                    builder: (context3,salesmanPro,child) {
-                    return SizedBox(
-                      height: 185,
-                      width: 185,
-                      child: QRScannerWidget(
-                        onQRScanned: (scannedData) {
-                        salesmanPro.setPickupProductData(scannedData);
-                        },
-                      ),
-                    );
-                  }
-                ),
-            
-                sizedBoxHT15,
-                const Text(
-                  'Serial Number',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-                sizedBoxHT8,
-                Consumer<SalesManProvider>(
-                  builder: (context3,salesmanPro,child) {
-                    return Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.grey.shade300),
-                      ),
-                      child: TextFormField(
-                        controller:salesmanPro.pickUpProductSerialCt,
-                        decoration: const InputDecoration(
-                          hintText: 'Enter or scan serial number',
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 12,
+                  sizedBoxHT10,
+                  RichText(
+                    textAlign: TextAlign.center,
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: 'Scan the QR Code\n',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: wt500,
+                            color: grey5454,
                           ),
                         ),
-                        style: const TextStyle(
-                          fontSize: 14,
+                        TextSpan(
+                          text: 'on the product Customer holding',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: wt500,
+                            color: black0000,
+                          ),
                         ),
-                      ),
-                    );
-                  }
-                ),
-                sizedBoxHT29,
-                Consumer<SalesManProvider>(
-                    builder: (context33,salesmanPro,child) {
-                    return Padding(
-                      padding: const EdgeInsets.only(left: 16, right: 16),
-                      child: PrimaryButton_Widget(
-                          text: 'Submit',
-                          backgroundColor: blue3F9D,
-                          textColor: Colors.white,
-                          height: 47,
-                          width: width / 1.1,
-                          fontweight: wt400,
-                          onPressed:salesmanPro.servicePickUpLoader?null: () async {
-                            if(salesmanPro.pickUpProductSerialCt.text.isNotEmpty){
-                              salesmanPro.isLoadingPickUp(true);
+                      ],
+                    ),
+                  ),
+                  sizedBoxHT20,
+                  // Container(
+                  //   decoration: BoxDecoration(
+                  //     color: Colors.white,
+                  //     borderRadius: BorderRadius.circular(10),
+                  //     boxShadow: [
+                  //       BoxShadow(
+                  //         color: Colors.grey.withOpacity(0.2),
+                  //         spreadRadius: 2,
+                  //         blurRadius: 4,
+                  //         offset: const Offset(0, 2),
+                  //       ),
+                  //     ],
+                  //   ),
+                  //   child: ClipRRect(
+                  //     borderRadius: BorderRadius.circular(10),
+                  //     child: Image.asset(
+                  //       'assets/images/pickupscaner.png',
+                  //       scale: 4.5,
+                  //       fit: BoxFit.cover,
+                  //     ),
+                  //   ),
+                  // ),
 
-                              final product = await salesmanPro.getServiceProductIfExists(salesmanPro.pickUpProductSerialCt.text);
-                              if (product != null) {
-                                print("✅ Found product: ${product.productName}, price: ${product.price} returnid ${product.returnProductId}");
-                                alertPickUpScanQr(context,addedById,addedByName,addedByPhone,requestId,request,salesmanPro.pickUpProductSerialCt.text,product);
-                                salesmanPro.isLoadingPickUp(false);
-                              } else {
-                                print("❌ Product not found or not active");
-                                showSnackbar(context, 'Product not found or not active');
-                                salesmanPro.isLoadingPickUp(false);
+                  Consumer<SalesManProvider>(
+                      builder: (context3,salesmanPro,child) {
+                      return SizedBox(
+                        height: 185,
+                        width: 185,
+                        child: QRScannerWidget(
+                          onQRScanned: (scannedData) {
+                          salesmanPro.setPickupProductData(scannedData);
+                          },
+                        ),
+                      );
+                    }
+                  ),
+
+                  sizedBoxHT15,
+                  const Text(
+                    'Serial Number',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  sizedBoxHT8,
+                  Consumer<SalesManProvider>(
+                    builder: (context3,salesmanPro,child) {
+                      return Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.grey.shade300),
+                        ),
+                        child: TextFormField(
+                          controller:salesmanPro.pickUpProductSerialCt,
+                          decoration: const InputDecoration(
+                            hintText: 'Enter or scan serial number',
+                            border: InputBorder.none,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
+                          ),
+                          style: const TextStyle(
+                            fontSize: 14,
+                          ),
+                        ),
+                      );
+                    }
+                  ),
+                  sizedBoxHT29,
+                  Consumer<SalesManProvider>(
+                      builder: (context33,salesmanPro,child) {
+                      return Padding(
+                        padding: const EdgeInsets.only(left: 16, right: 16),
+                        child: PrimaryButton_Widget(
+                            text: 'Submit',
+                            backgroundColor: blue3F9D,
+                            textColor: Colors.white,
+                            height: 47,
+                            width: width / 1.1,
+                            fontweight: wt400,
+                            onPressed:salesmanPro.servicePickUpLoader?null: () async {
+                              if(salesmanPro.pickUpProductSerialCt.text.isNotEmpty){
+                                salesmanPro.isLoadingPickUp(true);
+
+                                final product = await salesmanPro.getServiceProductIfExists(salesmanPro.pickUpProductSerialCt.text);
+                                if (product != null) {
+                                  print("✅ Found product: ${product.productName}, price: ${product.price} returnid ${product.returnProductId}");
+                                  alertPickUpScanQr(context,addedById,addedByName,addedByPhone,requestId,request,salesmanPro.pickUpProductSerialCt.text,product);
+                                  salesmanPro.isLoadingPickUp(false);
+                                } else {
+                                  print("❌ Product not found or not active");
+                                  showSnackbar(context, 'Product not found or not active');
+                                  salesmanPro.isLoadingPickUp(false);
+                                }
                               }
-                            }
-            
-                          }),
-                    );
-                  }
-                ),
-              ],
+
+                            }),
+                      );
+                    }
+                  ),
+                ],
+              ),
             ),
           ),
         ),
