@@ -54,9 +54,11 @@ class SalesDetailsScreen extends StatelessWidget {
     required this.addedByName,required this.addedByPhone,required this.fromWhere,required this.userDesignation,
     required this.phoneOrderId,required this.fromShiftLocation,});
 
+
+
   @override
   Widget build(BuildContext context) {
-    print(fromWhere);
+    print(customerData.approvedFocBottles);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
@@ -689,7 +691,35 @@ class SalesDetailsScreen extends StatelessWidget {
                           ],
                         ),
 
-
+                        if(customerData.approvedFocBottles>0)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 18),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Icon(
+                                      CupertinoIcons.tag,
+                                      size: 24,
+                                      color: black0000,
+                                    ),
+                                    sizedBoxWT12,
+                                    Text_Widget(
+                                      text: 'FOC',
+                                      fontSize: font16,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(
+                                    width: width*.15,
+                                    child: Text_Widget(text: '${customerData.approvedFocBottles}',
+                                        fontweight: FontWeight.w500, fontSize: 16)),
+                              ],
+                            ),
+                          ),
                         sizedBoxHT20,
                         const Divider(
                           color: grey9B9B,
@@ -1785,6 +1815,24 @@ class SalesDetailsScreen extends StatelessWidget {
                             );
                           }
                         ),
+                        if (customerData.approvedFocBottles>0)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: 'FOC Water (${customerData.approvedFocBottles})',
+                                  fontSize: font14,
+                                ),
+                                Text_Widget(
+                                  text:
+                                  "0.0 AED",
+                                  fontSize: font14,
+                                ),
+                              ],
+                            ),
+                          ),
                         Visibility(
                           visible: (int.tryParse(salesmanPro.paymentControllers['Coupon']?.text ?? "0") ?? 0) > 0,
                           child: Padding(

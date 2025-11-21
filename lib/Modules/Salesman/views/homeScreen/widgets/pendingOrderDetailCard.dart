@@ -75,6 +75,8 @@ class PendingOrderDetailCard extends StatelessWidget {
                   salesmanPro.clearCancelAgreement();
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
+                  print(customerDetailsModel?.approvedFocBottles.toString());
+                  print(' KFJ FNRJKFRF ');
                   if (customerDetailsModel != null) {
                     bool isDeliveryToday = salesmanPro.isDeliveryToday(salesmanPro.dateController.text);
                     if (isDeliveryToday) {

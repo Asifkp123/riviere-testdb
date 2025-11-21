@@ -851,7 +851,7 @@ class SalesManProvider extends ChangeNotifier {
       await _updateRouteVacationStatus(
           regionId, routeNumber, today, section, todayDate);
 
-      print('today  '+today);
+      // print('today  '+today);
       // ✅ Step 2: Now fetch ACTIVE customers (status already updated)
       final results = await Future.wait([
         db
@@ -1861,7 +1861,6 @@ class SalesManProvider extends ChangeNotifier {
       print('⚠️ Nothing to decrement!');
       return;
     }
-
     // 🔹 Proceed with decrement logic
     if (extraQty != 0) {
       if (dsrSaleCount + soldFocBottles > extraQty) {
@@ -3547,8 +3546,9 @@ print("here reached");
         .fold(0.0, (total, product) => total + (product.couponPrice));
 
     // 🧾 Step 2: Base total (before VAT, including deposits)
+    // ⚠️ Lost agreement items are excluded from baseTotal - they will be added separately
     double baseTotal = (customerData.customerPrice * dsrSaleCount) +
-        (productTotal + couponAmount + extraAgreementGrandTotal + lostAgreementGrandTotal) -
+        (productTotal + couponAmount + extraAgreementGrandTotal) -
         (returnAgreementGrandTotal) - (couponCount*customerData.customerPrice);
 
     // 💰 Step 3: Calculate ONLY deposit amounts (NOT regular sales)
@@ -3567,23 +3567,52 @@ print("here reached");
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum - (item.price * item.salesCount));
 
+    // Lost agreements - calculate deposits and facility charges separately
+    double lostAgreementDepositAmount = fiveGallonLostDeposit * customerData.fiveGallonBottle.depositPrice;
+    double lostAgreementItemsDeposit = getSelectedLostAgreementItems()
+        .where((item) => item.plans == "Deposit")
+        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+    
+    // Lost agreement facility charges (should be taxable)
+    double lostAgreementFacilityAmount = fiveGallonLostFacility * customerData.fiveGallonBottle.facilityPrice;
+    double lostAgreementItemsFacility = getSelectedLostAgreementItems()
+        .where((item) => item.plans == "Facility")
+        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+    double lostAgreementTotalFacility = lostAgreementFacilityAmount + lostAgreementItemsFacility;
+
     double totalDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit + 
-                                returnAgreementDepositAmount + returnAgreementItemsDeposit;
+                                returnAgreementDepositAmount + returnAgreementItemsDeposit +
+                                lostAgreementDepositAmount + lostAgreementItemsDeposit;
+
+    // Calculate only return deposits (negative values) for taxable amount calculation
+    // Only deposit returns should be subtracted from taxable amount, not added deposits
+    double totalReturnDepositAmount = returnAgreementDepositAmount + returnAgreementItemsDeposit;
+    
+    // Calculate extra agreement deposits (positive values) - these should be excluded from taxable amount
+    double totalExtraDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit;
 
     print('============= VAT CALCULATION DEBUG =============');
-    print('baseTotal: $baseTotal');
+    print('baseTotal (without lost agreement): $baseTotal');
     print('extraAgreementDepositAmount: $extraAgreementDepositAmount');
     print('extraAgreementItemsDeposit: $extraAgreementItemsDeposit');
     print('returnAgreementDepositAmount: $returnAgreementDepositAmount');
     print('returnAgreementItemsDeposit: $returnAgreementItemsDeposit');
-    print('totalDepositAmount: $totalDepositAmount');
+    print('lostAgreementDepositAmount: $lostAgreementDepositAmount');
+    print('lostAgreementItemsDeposit: $lostAgreementItemsDeposit');
+    print('lostAgreementTotalFacility: $lostAgreementTotalFacility');
+    print('totalDepositAmount (all deposits): $totalDepositAmount');
+    print('totalExtraDepositAmount (extra deposits, positive): $totalExtraDepositAmount');
+    print('totalReturnDepositAmount (only returns, negative): $totalReturnDepositAmount');
     print('extraAgreementGrandTotal: $extraAgreementGrandTotal');
     print('returnAgreementGrandTotal: $returnAgreementGrandTotal');
+    print('lostAgreementGrandTotal: $lostAgreementGrandTotal');
 
-    // 💸 Step 4: Taxable amount = Total - ONLY deposits (not regular sales)
-    // For deposit returns (negative deposits), this ensures we calculate VAT on actual items only
-    double taxableAmount = baseTotal - totalDepositAmount;
-    print('taxableAmount (baseTotal - totalDepositAmount): $taxableAmount');
+    // 💸 Step 4: Taxable amount = Total - extra deposits - return deposits
+    // Lost agreement items are excluded from subtotal - they will be added to final total separately
+    // Extra deposits (positive) should be excluded from taxable amount
+    // Return deposits (negative) reduce taxable amount when subtracted
+    double taxableAmount = baseTotal - totalExtraDepositAmount - totalReturnDepositAmount;
+    print('taxableAmount (baseTotal - totalExtraDepositAmount - totalReturnDepositAmount, excluding lost agreement): $taxableAmount');
     print('============= END DEBUG =============');
 
     // ⚖️ Step 5: VAT logic
@@ -3594,8 +3623,17 @@ print("here reached");
         (customerData.customerTaxCategory?.isEmpty ?? true)) &&
         taxableAmount != 0) {
       // Apply 5% VAT only on non-deposit items (for both sales and returns)
+      // Lost agreement items are excluded from subtotal but included in final total
+      // Lost agreement items do NOT have VAT applied
       vatAmount = taxableAmount * 0.05;
-      finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+      // Final total = baseTotal (already includes extra deposits, already subtracted return deposits) 
+      //              + VAT on base + lost agreement total (no VAT on lost agreement)
+      // Use lostAgreementGrandTotal which already includes facility + deposits
+      finalTotal = baseTotal + vatAmount + lostAgreementGrandTotal;
+    } else {
+      // If no VAT, add lost agreement items to final total
+      // baseTotal already excludes lost agreement, so add the full lost agreement total
+      finalTotal = baseTotal + lostAgreementGrandTotal;
     }
     // 🧾 Step 6: Assign calculated values
     salesDetailsGrandTotal = finalTotal ;
@@ -3967,6 +4005,7 @@ print("here reached");
       salesMap["VAT_AMOUNT"] = vatValue;
       salesMap["DEPOSIT_TOTAL"] = depositTotal;
       salesMap["TAXABLE_TOTAL"] = taxableTotal;
+      salesMap["FOC_BOTTLES"] = customerData.approvedFocBottles;
 
       int totalReturnBottles =
           fiveGallonReturnDeposit + fiveGallonReturnFacility;
@@ -4347,76 +4386,90 @@ print("here reached");
       Map<String, dynamic> userData,
       CustomerDetailsModel customerData,
       String key) async {
-    double grandTotalAmount = salesDetailsGrandTotal;
-    if (dsrSaleCount + soldFocBottles > 0) {
-      salesMap.addAll({
-        // "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
-        "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount,
-        'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*dsrSaleCount : ((customerData.customerPrice)*dsrSaleCount) * 1.05,
 
-        "FOC_BOTTLES": soldFocBottles,
-      });
-    } else {
-      salesMap.addAll({
-        "DSR_BOTTLES": 0,
-        "CONSUMPTION_STATUS": updateConsumptionStatus(
-            customerData.fiveGallonBottle.deposit +
-                customerData.fiveGallonBottle.facility,
-            dsrSaleCount),
-        "FILLED_FIVE_GALLON_BOTTLE": 0,
-
-        "FOC_BOTTLES": 0,
-      });
+    // Helper: Add value only if the key does NOT already exist
+    void safeAdd(String k, dynamic v) {
+      if (!salesMap.containsKey(k)) {
+        salesMap[k] = v;
+      }
     }
 
-    salesMap.addAll({
-      "ADDED_BY_ID": userData["userId"] ?? "",
-      "ADDED_BY_NAME": userData["userName"] ?? "",
-      "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-      "ADDED_BY_DESIGNATION": (userData["job_role"] ?? "").toUpperCase(),
-      // "ADDED_BY_DESIGNATION":"SALESMAN",
-      "STATUS": "COMPLETED",
-      "BILL_ID": "${customerData.route}_$key",
-      "LAST_SERVICE_QUANTITY": dsrSaleCount,
-      "RETURN_BOTTLES": int.tryParse(returnDsrCt.text) ?? 0,
-      "NUMBER_OF_COUPONS": numberOfCoupons,
-      "TOTAL_FIVE_GALLON_BOTTLE_PRICE":
-          customerData.customerPrice * dsrSaleCount,
-      "CUSTOMER_ID": customerData.customerId,
-      "CUSTOMER_PHONE": customerData.customerPhone,
-      "CUSTOMER_NAME": customerData.customerName,
-      "CUSTOMER_CATEGORY": customerData.classification,
-      "CUSTOMER_STATUS": customerData.customerStatus,
-      "ROUTE_NUMBER": customerData.route,
-      "BUILDING_NAME": customerData.buildingName,
-      "BUILDING_NUMBER": customerData.buildingNumber,
-      "BUILDING_ID": customerData.buildingId,
-      "BUILDING_LOCATION": customerData.buildingLocation,
-      "CUSTOMER_PRICE": customerData.customerPrice,
-      "DELIVERY_DAY": customerData.serviceDay,
-      "REGION": customerData.region,
-      "REGION_ID": customerData.regionId,
-      "ROOM_NUMBER": customerData.roomNumber,
-      "SECTION": customerData.section,
-      "FLOOR": customerData.floor,
-      "CREDIT_CUSTOMER": customerData.isCreditCustomer,
-      "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
-      "ADDED_BY_DATE": FieldValue.serverTimestamp(),
-      "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
-      "GRAND_TOTAL": grandTotalAmount,
-      "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
-      "BILL_TYPE": "SALE",
-    });
+    double grandTotalAmount = salesDetailsGrandTotal;
 
+    if (dsrSaleCount + soldFocBottles > 0) {
+      safeAdd("FILLED_FIVE_GALLON_BOTTLE", dsrSaleCount);
+
+      safeAdd(
+        'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL',
+        customerData.customerTaxCategory == "INCLUDING"
+            ? (customerData.customerPrice) * dsrSaleCount
+            : ((customerData.customerPrice) * dsrSaleCount) * 1.05,
+      );
+
+      safeAdd("FOC_BOTTLES", soldFocBottles);
+
+    } else {
+      safeAdd("DSR_BOTTLES", 0);
+
+      safeAdd(
+        "CONSUMPTION_STATUS",
+        updateConsumptionStatus(
+          customerData.fiveGallonBottle.deposit +
+              customerData.fiveGallonBottle.facility,
+          dsrSaleCount,
+        ),
+      );
+
+      safeAdd("FILLED_FIVE_GALLON_BOTTLE", 0);
+      safeAdd("FOC_BOTTLES", 0);
+    }
+
+    // Base user + bill details
+    safeAdd("ADDED_BY_ID", userData["userId"] ?? "");
+    safeAdd("ADDED_BY_NAME", userData["userName"] ?? "");
+    safeAdd("ADDED_BY_PHONE", userData["phoneNumber"] ?? "");
+    safeAdd("ADDED_BY_DESIGNATION", (userData["job_role"] ?? "").toUpperCase());
+    safeAdd("STATUS", "COMPLETED");
+    safeAdd("BILL_ID", "${customerData.route}_$key");
+    safeAdd("LAST_SERVICE_QUANTITY", dsrSaleCount);
+    safeAdd("RETURN_BOTTLES", int.tryParse(returnDsrCt.text) ?? 0);
+    safeAdd("NUMBER_OF_COUPONS", numberOfCoupons);
+    safeAdd("TOTAL_FIVE_GALLON_BOTTLE_PRICE",
+        customerData.customerPrice * dsrSaleCount);
+    safeAdd("CUSTOMER_ID", customerData.customerId);
+    safeAdd("CUSTOMER_PHONE", customerData.customerPhone);
+    safeAdd("CUSTOMER_NAME", customerData.customerName);
+    safeAdd("CUSTOMER_CATEGORY", customerData.classification);
+    safeAdd("CUSTOMER_STATUS", customerData.customerStatus);
+    safeAdd("ROUTE_NUMBER", customerData.route);
+    safeAdd("BUILDING_NAME", customerData.buildingName);
+    safeAdd("BUILDING_NUMBER", customerData.buildingNumber);
+    safeAdd("BUILDING_ID", customerData.buildingId);
+    safeAdd("BUILDING_LOCATION", customerData.buildingLocation);
+    safeAdd("CUSTOMER_PRICE", customerData.customerPrice);
+    safeAdd("DELIVERY_DAY", customerData.serviceDay);
+    safeAdd("REGION", customerData.region);
+    safeAdd("REGION_ID", customerData.regionId);
+    safeAdd("ROOM_NUMBER", customerData.roomNumber);
+    safeAdd("SECTION", customerData.section);
+    safeAdd("FLOOR", customerData.floor);
+    safeAdd("CREDIT_CUSTOMER", customerData.isCreditCustomer);
+    safeAdd("APPROVED_CREDIT_CUSTOMER", customerData.approvedCreditCustomer);
+    safeAdd("ADDED_BY_DATE", FieldValue.serverTimestamp());
+    safeAdd("ADDED_BY_DATE_MILLIS", DateTime.now().millisecondsSinceEpoch);
+    safeAdd("GRAND_TOTAL", grandTotalAmount);
+    safeAdd("TOTAL_BILL_AMOUNT", salesDetailsGrandTotal);
+    safeAdd("BILL_TYPE", "SALE");
+
+    // SM data (if available)
     final smData = await fetchSMSharedPrefs();
     if (smData['SM_userId'] != null) {
-      salesMap.addAll({
-        "SM_ADDED_BY_ID": smData["SM_userId"] ?? "",
-        "SM_ADDED_BY_NAME": smData["SM_userName"] ?? "",
-        "SM_ADDED_BY_PHONE": smData["SM_phoneNumber"] ?? "",
-        "SM_ADDED_BY_DESIGNATION": (smData["SM_job_role"] ?? "").toUpperCase(),
-        "SM_SECTION": smData["SM_section"] ?? "",
-      });
+      safeAdd("SM_ADDED_BY_ID", smData["SM_userId"] ?? "");
+      safeAdd("SM_ADDED_BY_NAME", smData["SM_userName"] ?? "");
+      safeAdd("SM_ADDED_BY_PHONE", smData["SM_phoneNumber"] ?? "");
+      safeAdd("SM_ADDED_BY_DESIGNATION",
+          (smData["SM_job_role"] ?? "").toUpperCase());
+      safeAdd("SM_SECTION", smData["SM_section"] ?? "");
     }
   }
 

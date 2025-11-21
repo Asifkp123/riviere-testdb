@@ -633,6 +633,10 @@ class CustomerDetailsModel {
 
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
   factory CustomerDetailsModel.fromMap(Map<String, dynamic> map, String id) {
+    print(map["VAT_AMOUNT"]);
+    print(map["CUSTOMER_ID"]);
+    print(map["TOTAL_BILL_AMOUNT"]);
+    print("fwjbhbghjfsbgfh");
     List<FollowUpHistoryModel> followUpHistory = [
       FollowUpHistoryModel(
         'Initial contact made. Customer interested in our service',
@@ -799,7 +803,7 @@ class CustomerDetailsModel {
       enableDndStatus: (map["DND_STATUS"] ?? "") == "YES" ? true : false,
       customerTaxCategory: map['CUSTOMER_TAX_CATEGORY'] ?? 'INCLUDING',
       poNumber: map['PO_NUMBER']??'-',
-        totalVatAmount: 0
+        totalVatAmount: _toDoubleSafe(map['VAT_AMOUNT']),
 
     );
   }
