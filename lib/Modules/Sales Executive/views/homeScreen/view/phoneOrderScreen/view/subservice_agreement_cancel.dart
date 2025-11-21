@@ -446,7 +446,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                 // ➖ Decrement
                                 InkWell(
                                   onTap: () {
-                                    salesmanPro.decrementFiveGallon();
+                                    salesmanPro.decrementFiveGallon(customerData);
                                   },
                                   child: const CircleAvatar(
                                     radius: 15,
@@ -470,7 +470,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
 
                                 InkWell(
                                   onTap: () {
-                                    salesmanPro.incrementFiveGallon();
+                                    salesmanPro.incrementFiveGallon(customerData);
                                   },
                                   child: const CircleAvatar(
                                     radius: 15,
@@ -519,7 +519,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                   children: [
                                     InkWell(
                                       onTap: () {
-                                        salesmanPro.decrementInHandProduct(item.productId);
+                                        salesmanPro.decrementInHandProduct(item.productId,customerData);
                                       },
                                       child: const CircleAvatar(
                                         radius: 15,
@@ -543,7 +543,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
 
                                     InkWell(
                                       onTap: () {
-                                        salesmanPro.incrementInHandProduct(item.productId);
+                                        salesmanPro.incrementInHandProduct(item.productId,customerData);
                                       },
                                       child: const CircleAvatar(
                                         radius: 15,

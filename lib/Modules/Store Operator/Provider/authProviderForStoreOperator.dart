@@ -700,7 +700,7 @@ print("region.........."+operatorRegion);
 
       storeOperatorProvider.checkStoreOperatorExists(context, operatorPhone);
       storeOperatorProvider.getNotification();
-
+      storeOperatorProvider.loadRoutesForRegion(operatorRegion);
       final endProvider = DateTime.now();
       // debugPrint("✅ Provider methods done at $endProvider , took: ${endProvider.difference(startProvider).inMilliseconds} ms");
 

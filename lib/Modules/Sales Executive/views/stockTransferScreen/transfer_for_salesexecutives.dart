@@ -324,7 +324,9 @@ class TransferForSalesExecutives extends StatelessWidget {
             ),
 
             bottomNavigationBar: (value.selectedRoute != '' || value.selectedExecutiveForSt.isNotEmpty)
-                ? Padding(
+                ? value.isValidating
+                ? Center(child: Image.asset('assets/loading.gif', scale:5))
+                : Padding(
               padding:
               const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               child: PrimaryButton_Widget(

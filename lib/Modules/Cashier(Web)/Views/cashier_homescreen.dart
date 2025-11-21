@@ -2898,6 +2898,43 @@ class CashierHomeScreen extends StatelessWidget {
        }
      }
 
+     /// Process FOC_BOTTLES data......................
+
+     final double focBottles = (billData['FOC_BOTTLES'] ?? 0).toDouble();
+
+     if (focBottles > 0) {
+       const focItemName = 'FIVE_GALLON_BOTTLE';
+       const focMode = 'FOC';
+       const double focPrice = 0;
+
+       print('   FOC Bottles: qty=$focBottles');
+
+       // FOC items have zero price, taxable, vat, and net
+       final double focTaxable = 0;
+       final double focVat = 0;
+       final double focNet = 0;
+
+       // Use a single key for all FOC bottles to aggregate them
+       final focKey = '$focItemName-$focMode-0';
+       print('   FOC Key: $focKey');
+
+       if (groupedData.containsKey(focKey)) {
+         groupedData[focKey]!['qty'] += focBottles;
+         // price, taxable, vat, net remain 0
+         print('   ✅ Added to existing FOC group');
+       } else {
+         groupedData[focKey] = {
+           'item': focItemName,
+           'mode': focMode,
+           'qty': focBottles,
+           'price': focPrice,
+           'taxable': focTaxable,
+           'vat': focVat,
+           'net': focNet,
+         };
+         print('   ✅ Created new FOC group');
+       }
+     }
 
      // ✅ PRODUCTS
      if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
