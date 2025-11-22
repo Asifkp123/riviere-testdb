@@ -118,7 +118,6 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       // ComingSoonScreen(),
 
        addSupplierScreen(),
-      AddZoneScreen(addedBy: widget.addedByName),
       // ComingSoonScreen(),
       ComingSoonScreen(),
       BannersScreen(),

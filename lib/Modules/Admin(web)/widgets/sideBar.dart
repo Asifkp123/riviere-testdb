@@ -291,23 +291,23 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.getSupplierForAdmin();
               },
             ),
-            SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/zones.png",
-              label: 'Zone',
-              selected: sidebarProvider.selectedIndex == 21,
-              onTap: () {
-                sidebarProvider.setSelectedIndex(21);
-                adminProvider.resetSelectionZones();
-                // adminProvider.getZonesForAdmin();
-                adminProvider.getRegionsForAdmin();
-              },
-            ),
+            // SidebarItemForAdmin(
+            //   unselectedicon: "assets/adminImages/zones.png",
+            //   label: 'Zone',
+            //   selected: sidebarProvider.selectedIndex == 21,
+            //   onTap: () {
+            //     sidebarProvider.setSelectedIndex(21);
+            //     adminProvider.resetSelectionZones();
+            //     // adminProvider.getZonesForAdmin();
+            //     adminProvider.getRegionsForAdmin();
+            //   },
+            // ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/unavailable.png",
               label: 'DSR CLEARANCE ',
-              selected: sidebarProvider.selectedIndex == 22,
+              selected: sidebarProvider.selectedIndex == 21,
               onTap: () {
-                sidebarProvider.setSelectedIndex(22);
+                sidebarProvider.setSelectedIndex(21);
                 adminProvider.fetchDsrStatusCounts();
                 adminProvider.fetchAdminRoutes();
                 adminProvider.fetchAllRegions();
@@ -327,9 +327,9 @@ class SidebarForAdmin extends StatelessWidget {
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/coupon.png",
               label: 'Banners',
-              selected: sidebarProvider.selectedIndex == 23,
+              selected: sidebarProvider.selectedIndex == 22,
               onTap: () {
-                sidebarProvider.setSelectedIndex(23);
+                sidebarProvider.setSelectedIndex(22);
                 if(adminProvider.listBannersLoader){
                   return;
                 }
@@ -341,7 +341,7 @@ class SidebarForAdmin extends StatelessWidget {
                   "assets/adminImages/log-out (1).png", // Add a logout icon to your assets
               label: 'Logout',
               selected:
-                  sidebarProvider.selectedIndex == 24, // Adjust index as needed
+                  sidebarProvider.selectedIndex == 23, // Adjust index as needed
               onTap: () {
                 authProvider.otpController.clear();
                 if (!_isTapped) {
