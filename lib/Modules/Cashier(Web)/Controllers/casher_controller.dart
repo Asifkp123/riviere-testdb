@@ -3958,7 +3958,7 @@ clearSearchTabInHome(String queryId,String userId) async {
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('TOTAL_SALES_AMOUNT'))
+            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(),
         // Card Payments Amount
         db

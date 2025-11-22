@@ -146,56 +146,142 @@ class _LeftSection extends StatelessWidget {
 
   // Region..........
   static Widget _buildJobRegionDropdown() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text('Select Regions',
-              style: TextStyle(fontSize: 13, color: Colors.grey[600])),
-        ),
-        sizedBoxHT5,
-        Consumer<AdminProvider>(
-          builder: (context, regionProvider, child) {
-            return Container(
-              height: 50,
-              margin: EdgeInsets.symmetric(horizontal: 4),
-              padding: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(10),
+    return Consumer<AdminProvider>(
+      builder: (context, regionProvider, child) {
+        final allRegions =
+        regionProvider.regionModelList.map((e) => e.regionName).toList();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                'Select Regions',
+                style: TextStyle(fontSize: 13, color: Colors.grey[600]),
               ),
-              child: MultiSelectDialogField(
-                items: regionProvider.regionModelList
-                    .map((region) => MultiSelectItem<String>(
-                    region.regionName, region.regionName))
-                    .toList(),
-                initialValue: regionProvider.selectedNotificationRegions,
-                title: Text("Select Regions"),
-                buttonText: Text(
-                  regionProvider.selectedNotificationRegions.isNotEmpty
-                      ? regionProvider.selectedNotificationRegions.join(", ")
-                      : "Select Regions",
-                  style: TextStyle(color: Colors.black),
-                  overflow: TextOverflow.ellipsis,
+            ),
+            sizedBoxHT5,
+
+            GestureDetector(
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    // Create Temporary Local List for Selection
+                    List<String> tempSelected =
+                    List.from(regionProvider.selectedNotificationRegions);
+
+                    bool isSelectAll =
+                        tempSelected.length == allRegions.length;
+
+                    return StatefulBuilder(
+                      builder: (context, setState) {
+                        return AlertDialog(
+                          title: Text("Select Regions"),
+                          content: Container(
+                            width: MediaQuery.of(context).size.width * 0.25,
+                            height: MediaQuery.of(context).size.height * 0.4,
+                            child: Column(
+                              children: [
+                                // ---------------- SELECT ALL ----------------
+                                CheckboxListTile(
+                                  controlAffinity: ListTileControlAffinity.leading,
+                                  title: Text("Select All"),
+                                  value: isSelectAll,
+                                  onChanged: (val) {
+                                    setState(() {
+                                      if (val == true) {
+                                        tempSelected = List.from(allRegions);
+                                      } else {
+                                        tempSelected.clear();
+                                      }
+                                      isSelectAll = tempSelected.length == allRegions.length;
+                                    });
+                                  },
+                                ),
+
+                                Divider(),
+
+                                // ---------------- REGION CHECKBOXES ----------------
+                                Expanded(
+                                  child: ListView(
+                                    children: allRegions.map((region) {
+                                      return CheckboxListTile(
+                                        controlAffinity:
+                                        ListTileControlAffinity.leading, // checkbox first
+                                        title: Text(region),
+                                        value: tempSelected.contains(region),
+                                        onChanged: (val) {
+                                          setState(() {
+                                            if (val == true) {
+                                              tempSelected.add(region);
+                                            } else {
+                                              tempSelected.remove(region);
+                                            }
+
+                                            // Auto update Select All tick
+                                            isSelectAll =
+                                                tempSelected.length == allRegions.length;
+                                          });
+                                        },
+                                      );
+                                    }).toList(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              child: Text("Cancel"),
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                            TextButton(
+                              child: Text("OK"),
+                              onPressed: () {
+                                regionProvider.updateNotificationRegions(tempSelected);
+                                Navigator.pop(context);
+                              },
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+
+              // ---------- BUTTON UI ----------
+              child: Container(
+                height: 50,
+                margin: EdgeInsets.symmetric(horizontal: 4),
+                padding: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                onConfirm: (values) {
-                  regionProvider
-                      .updateNotificationRegions(values.cast<String>());
-                },
-                chipDisplay: MultiSelectChipDisplay.none(),
-                buttonIcon:
-                Icon(Icons.keyboard_arrow_down_sharp, color: Colors.black),
-                decoration: BoxDecoration(),
-                dialogWidth: MediaQuery.of(context).size.width * 0.3,
-                dialogHeight: MediaQuery.of(context).size.height * 0.3,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        regionProvider.selectedNotificationRegions.isEmpty
+                            ? "Select Regions"
+                            : regionProvider.selectedNotificationRegions.join(", "),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Icon(Icons.keyboard_arrow_down),
+                  ],
+                ),
               ),
-            );
-          },
-        ),
-      ],
+            ),
+          ],
+        );
+      },
     );
   }
+
 
   // Routes..........
   static Widget _buildJobRoutesDropdown() {
