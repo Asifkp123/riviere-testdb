@@ -738,6 +738,8 @@ class CashierHomeScreen extends StatelessWidget {
                                       cashierPro.fetchCreditAmountRouteWise(routeNumber);
                                       cashierPro.cashSettledOrNotRouteWise(routeNumber,firstDate,endDate);
                                       cashierPro.selectCashierDate(day);
+                                      cashierPro.makeExpandableFalse();
+
                                       await cashierPro.fetchSeOrRouteAllSalesReport(routeNumber, firstDate, endDate,isSalesmenRequired: true);
                                       await cashierPro.fetchTodayBillsToGlobalMapByRoute(routeNumber, regionId, firstDate, endDate);
                                       cashierPro.setSearchFocused(false);

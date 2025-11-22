@@ -109,7 +109,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
           return Scaffold(
             backgroundColor: whiteFFFF,
             body: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 50.0, vertical: 15),
+              padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 15),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [

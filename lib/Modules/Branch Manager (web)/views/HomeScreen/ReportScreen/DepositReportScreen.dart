@@ -1,0 +1,781 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'dart:math' as math;
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
+import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
+
+import '../../../../Customer Care (Web)/modalClass/modals.dart';
+import '../../../Providers/branch_manager_provider.dart';
+
+class DepositReportScreenBM extends StatelessWidget {
+  DepositReportScreenBM({super.key});
+
+  List<String> generateRoutes() {
+    return List.generate(
+      55,
+          (index) => 'Route-${101 + index}',
+    );
+  }
+
+  List<String> headingsForDepositReport = [
+    'Region',
+    'Route',
+    'Deposit Amount',
+    'Quantity',
+    'Customer Type',
+    'Customer Name',
+    'Customer ID',
+    'Phone Number',
+    'Service Day',
+    'DSR Bottles',
+    'Building Name',
+    'Building Number',
+    'Floor',
+    'Room Number',
+    'Active Date'
+  ];
+  Widget _buildDataTable(
+      List<String> columns, List<DepositReportModel> rows, BuildContext context) {
+    final adminPro = Provider.of<BranchManagerProvider>(context,listen: false);
+
+    if (adminPro.isLoadingDepositReport) {
+      return const Padding(
+        padding: EdgeInsets.all(32.0),
+        child: Center(
+          child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+        ),
+      );
+    }
+
+    if (adminPro.filterDepositReportList.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(32.0),
+        child: Center(child: Text('No data available')),
+      );
+    }
+
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints:
+          BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              dataTableTheme: DataTableThemeData(
+                headingTextStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
+                dataTextStyle: const TextStyle(fontSize: 14),
+                horizontalMargin: 12,
+                columnSpacing: 20,
+                dividerThickness: 0.5,
+                headingRowColor: MaterialStateProperty.all(blueF3FF),
+              ),
+            ),
+            child: DataTable(
+              border: TableBorder.all(
+                color: Colors.white,
+                width: 1.5,
+              ),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+              ),
+              columns: [
+                const DataColumn(
+                  label: Text(
+                    'SL',
+                    style: TextStyle(
+                        color: black1111,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),
+                  ),
+                ),
+                ...columns.map((column) => DataColumn(
+                  label: Text(
+                    column,
+                    style: const TextStyle(
+                        color: black1111,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),
+                  ),
+                )),
+              ],
+              rows: List.generate(
+                adminPro.filterDepositReportList.length,
+                    (index) {
+                  final model = adminPro.filterDepositReportList[index];
+                  int safeInt(dynamic value) {
+                    if (value == null) return 0;
+                    if (value is int) return value;
+                    if (value is double) return value.toInt();
+                    if (value is String) return int.tryParse(value) ?? 0;
+                    return 0;
+                  }
+                  int depositQty = safeInt(model.fiveGallonBottle?["DEPOSIT"]);
+                  int depositPrice = safeInt(model.fiveGallonBottle?["DEPOSIT_PRICE"]);
+
+                  int totalDepositAmount = depositQty * depositPrice;
+
+                  return DataRow(
+                    color: MaterialStateProperty.all(
+                      index.isEven ? Colors.white : whiteF5F5,
+                    ),
+                    cells: [
+                      // SL number
+                      DataCell(Text(
+                        '${index + 1}',
+                        style: const TextStyle(
+                            color: Color(0xFF545454),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600),
+                      )),
+                      DataCell(Text(model.region)),
+                      DataCell(Text(model.route)),
+                      DataCell(Text('$totalDepositAmount AED'),),
+                      DataCell(Text(depositQty.toString())),
+                      DataCell(Text(model.customerType)),
+                      DataCell(Text(model.customerName)),
+                      DataCell(Text(model.customerID)),
+                      DataCell(Text(model.customerPhone)),
+                      DataCell(Text(model.serviceDay)),
+                      DataCell(Text(model.dsrBottles.toString())),
+                      DataCell(Text(model.buildingName)),
+                      DataCell(Text(model.buildingNumber)),
+                      DataCell(Text(model.floor)),
+                      DataCell(Text(model.roomNumber)),
+                      DataCell(Text(DateFormat('dd/MM/yyyy').format(model.activeDate!))),
+                    ].map((cell) => DataCell(
+                      Text(
+                        (cell.child as Text).data ?? '',
+                        style: const TextStyle(
+                            color: Color(0xFF545454),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600),
+                      ),
+                    )).toList(),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  @override
+  Widget build(BuildContext context) {
+    final sidebarProvider =
+    Provider.of<DashboardScreenProviderForAdmin>(context);
+    return Scaffold(
+      backgroundColor: const Color(0xFFF4F4F4),
+      body: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(12),
+            topRight: Radius.circular(12),
+          ),
+        ),
+        child: Consumer<AdminWebProvider>(
+          builder: (context, filterProvider, child) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.1),
+                        spreadRadius: 1,
+                        blurRadius: 2,
+                        offset:
+                        const Offset(0, 4), // changes position of shadow
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      sidebarProvider.isReportSidebarVisible == false
+                          ? Container(
+                        height: 40,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          color: whiteF4F5,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Center(
+                          child: InkWell(
+                              onTap: () {
+                                sidebarProvider
+                                    .toggleReportSidebarVisibility();
+                              },
+                              child: Image.asset(
+                                'assets/arrow-right-double.png',
+                                scale: 4,
+                              )),
+                        ),
+                      )
+                          : const SizedBox(),
+                      const SizedBox(width: 16),
+                      Text_Widget(
+                        text: "Deposit Report",
+                        fontSize: 22,
+                        fontweight: wt500,
+                      ),
+                    ],
+                  ),
+                ),
+                sizedBoxHT10,
+                // Filter Chips
+
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Row(
+                    children: [
+                      Consumer<BranchManagerProvider>(
+                          builder: (context,adminPro,_) {
+                            return Container(
+                              width: 250,
+                              decoration: BoxDecoration(
+                                borderRadius: const BorderRadius.all(
+                                  Radius.circular(30.0),
+                                ),
+                                // color: whiteFFFF,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.5),
+                                    spreadRadius: 1,
+                                    blurRadius: 2,
+                                    offset: const Offset(
+                                        0, 1),
+                                  ),
+                                ],
+                              ),
+                              child: TextField(
+                                controller: adminPro.depositReportSearchQuery,
+                                decoration: const InputDecoration(
+                                  fillColor: whiteFFFF,
+                                  filled: true,
+                                  hintText: 'Search Name,ID,Building Name',
+                                  prefixIcon: Padding(
+                                    padding: EdgeInsets.only(left: 10.0),
+                                    child: Icon(Icons.search),
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderSide: BorderSide(color: grey),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(30.0),
+                                    ),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(color: grey),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(30.0),
+                                    ),
+                                  ),
+                                  disabledBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(color: grey),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(30.0),
+                                    ),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius:
+                                    BorderRadius.all(Radius.circular(30.0)),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+                      ),
+                      sizedBoxWT10,
+                      Expanded(
+                        flex: 14,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              flex: 1,
+                              child: Consumer<BranchManagerProvider>(
+                                  builder: (context,adPro,_) {
+                                    return InkWell(
+                                      onTap: () {
+                                        adPro.selectFromDateCustomerReport(context);
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 12),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(30),
+                                          color: Colors.white,
+                                          border: Border.all(color: Colors.grey),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.grey.withOpacity(0.5),
+                                              spreadRadius: 1,
+                                              blurRadius: 2,
+                                              offset: const Offset(0, 1),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                          MainAxisAlignment.spaceAround,
+                                          children: [
+                                            Text(
+                                              adPro.fromCustomerReportDate != null
+                                                  ? DateFormat('dd-MM-yyyy').format(adPro.fromCustomerReportDate!)
+                                                  : 'Select Date',
+                                              style: const TextStyle(
+                                                fontSize: 15,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            const SizedBox(width: 5),
+                                            const Icon(
+                                              Icons.calendar_month,
+                                              color: grey5454,
+                                              size: 24,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }
+                              ),
+                            ),
+                            const SizedBox(width: 16.0),
+                            Consumer<BranchManagerProvider>(
+                                builder: (context,adPro,_) {
+                                  return  Expanded(
+                                    flex: 1,
+                                    child: InkWell(
+                                      onTap: () {
+                                        adPro.selectToDateCustomerReport(context);
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 12),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(30),
+                                          color: Colors.white,
+                                          border: Border.all(color: Colors.grey),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.grey.withOpacity(0.5),
+                                              spreadRadius: 1,
+                                              blurRadius: 2,
+                                              offset: const Offset(0, 1),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                          MainAxisAlignment.spaceAround,
+                                          children: [
+                                            Text(
+                                              adPro.toCustomerReportDate != null
+                                                  ? DateFormat('dd-MM-yyyy').format(adPro.toCustomerReportDate!)
+                                                  : 'Select Date',
+                                              style: const TextStyle(
+                                                fontSize: 15,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            const SizedBox(width: 5),
+                                            const Icon(
+                                              Icons.calendar_month,
+                                              color: grey5454,
+                                              size: 24,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }
+                            ),
+                            const SizedBox(width: 16.0),
+                            Expanded(
+                                flex: 1,
+                                child:  Consumer<BranchManagerProvider>(
+                                    builder: (context,adminPro,_) {
+                                      return Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(30),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.grey.withOpacity(0.5),
+                                              spreadRadius: 1,
+                                              blurRadius: 2,
+                                              offset: const Offset(0, 1),
+                                            ),
+                                          ],
+                                        ),
+                                        child:  DropdownButtonExample(
+                                          options: adminPro.regionListForRepost,
+                                          initialValue: adminPro.selectedRegionForCustomerReport,
+                                          onChanged: (region) => adminPro.onRegionChangedServiceAgreement(region),
+                                        ),
+                                      );
+                                    }
+                                )),
+                            const SizedBox(width: 16.0),
+                            Expanded(
+                                flex: 1,
+                                child:  Consumer<BranchManagerProvider>(
+                                    builder: (context,adminPro,_) {
+                                      return Container(
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(30),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.5),
+                                                spreadRadius: 1,
+                                                blurRadius: 2,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                          child: CustomAutocomplete(
+                                            key: ValueKey(
+                                                adminPro.selectedRegionForCustomerReport),
+                                            showTitle: false,
+                                            onChanged: (v){
+                                              if(v!=null||v.isNotEmpty){
+                                                adminPro. setSelectedRouteForCustomerReport(v);
+                                              }else{
+
+                                                adminPro. setSelectedRouteForCustomerReport('Route');
+                                              }
+                                            },
+                                            title: "",
+                                            hintText: "Routes",
+                                            hintTextSize: 14,
+                                            hintTextColor: black1111,
+                                            options: adminPro.getRoutesByRegion(
+                                                context,
+                                                adminPro.selectedRegionForCustomerReport),
+                                            onSelected: (String? selection) {
+                                              if (selection != null) {
+                                                adminPro.setSelectedRouteForCustomerReport(
+                                                    selection);
+                                                print('Selected Route: $selection');
+                                              }
+                                            },
+                                            borderRadius: 30,
+                                            borderColor: grey9B9B,
+                                            showShadow: true,
+                                            titleStyle: TextStyle(
+                                                color: black1111,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 14
+                                            ),
+                                          )
+                                      );
+                                    }
+                                )),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(width: 10.0),
+                      Row(
+                        children: [
+                          Consumer<BranchManagerProvider>(
+                              builder: (context,adPro,_) {
+                                return InkWell(
+                                  onTap: (){
+                                    adPro.fetchInitialDepositReport(
+                                      queryText: adPro.depositReportSearchQuery.text,
+                                      customerTypeQuery:adPro.selectedCustomerTypeForReport,
+                                      regionQuery: adPro.selectedRegionForCustomerReport,
+                                      routeQuery: adPro.selectedRouteNoForReport,
+                                      serviceDay: adPro.selectedServiceDayForReport,
+                                      fromDate: adPro.fromCustomerReportDate,
+                                      toDate: adPro.toCustomerReportDate,
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12, horizontal: 15),
+                                    decoration: BoxDecoration(
+                                        color: blue3F9D,
+                                        borderRadius: BorderRadius.circular(27)),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(
+                                          Icons.search,
+                                          color: whiteFFFF,
+                                        ),
+                                        sizedBoxWT5,
+                                        const Text_Widget(
+                                          text: 'Search',
+                                          fontSize: 15,
+                                          fontweight: FontWeight.w500,
+                                          color: whiteF4F4,
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }
+                          ),
+                          const SizedBox(width: 10.0),
+                          Consumer<BranchManagerProvider>(
+                              builder: (context,adminPro,_) {
+                                return InkWell(
+                                  onTap: (){
+                                    adminPro.clearDepositReportModelReports();
+                                  },
+                                  child: Container(
+                                      height: 50,
+                                      width: 50,
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: grey),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Center(
+                                        child: Icon(
+                                          Icons.replay,
+                                          size: 30,
+                                          color: black0000,
+                                        ),
+                                      )),
+                                );
+                              }
+                          ),
+                        ],
+                      ),
+                      sizedBoxWT10,
+                      Consumer<BranchManagerProvider>(
+                          builder: (context,adminPro,_) {
+                            return InkWell(
+                              onTap: (){
+                                if(adminPro.filterDepositReportList.isNotEmpty) {
+                                  adminPro
+                                      .downloadFilteredDepositReportModelReportAsExcel();
+                                }
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 12, horizontal: 12),
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(30),
+                                    border: Border.all(color: blue3F9D)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Image.asset(
+                                      'assets/icons/excel.png',
+                                      scale: 4,
+                                      color: blue3F9D,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                      ),
+                    ],
+                  ),
+                ),
+                sizedBoxHT10,
+
+                Padding(
+                  padding: const EdgeInsets.only(
+                      left: 16.0, bottom: 16.0, right: 16.0),
+                  child: Consumer<BranchManagerProvider>(
+                      builder: (context,adminPro,_) {
+                        return Row(
+                          children: [
+                            Container(
+                              width: 200,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.5),
+                                    spreadRadius: 1,
+                                    blurRadius: 2,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              child: DropdownServiceAgreement(
+                                  options: [
+                                    'Customer Type',
+                                    'Residence Customer',
+                                    'Corporate customer',
+                                    'Watchman',
+                                    'Shop',
+                                  ],
+                                  value: adminPro.selectedCustomerTypeForReport,
+                                  onChanged: (String? selection) {
+                                    if (selection != null) {
+                                      adminPro.setSelecteedCustomerTypeForCustomerReport(
+                                          selection);
+                                    }}
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            Consumer<BranchManagerProvider>(
+                                builder: (context,adminPro,_) {
+                                  return Container(
+                                    width: 200,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                    child:  DropdownServiceAgreement(
+                                        options: [
+                                          'Service Day',
+                                          'Monday',
+                                          'Tuesday',
+                                          'Wednesday',
+                                          'Thursday',
+                                          'Saturday',
+                                          'Sunday',
+                                        ],
+                                        value: adminPro.selectedServiceDayForReport,
+                                        onChanged: (String? selection) {
+                                          if (selection != null) {
+                                            adminPro.setSelectedServiceDayForCustomerReport(
+                                                selection);
+                                          }
+                                        }
+                                    ),
+                                  );
+                                }
+                            ),
+
+                          ],
+                        );
+                      }
+                  ),
+                ),
+
+                // Data Table
+                Expanded(
+                  child: Consumer<BranchManagerProvider>(
+                      builder: (context,adPro,_) {
+                        return SingleChildScrollView(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: _buildDataTable(headingsForDepositReport, adPro.filterDepositReportList, context),
+                          ),
+                        );
+                      }
+                  ),
+                ),
+
+                Center(
+                  child: Consumer<BranchManagerProvider>(
+                      builder: (context,adminPro,_) {
+                        return
+                          adminPro.filterDepositReportList.isNotEmpty?const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: paginationWidget(),
+                          ):const SizedBox();
+                      }
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class paginationWidget extends StatelessWidget {
+  const paginationWidget({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<BranchManagerProvider>(
+      builder: (context, provider, child) {
+        return FirestorePaginationWidget(
+          totalDocCount: provider.depositReportDocCount,
+          pageSize: provider.depositReportPageSize,
+          currentPageIndex: provider.depositReportCurrentPageIndex,
+          isLoading: provider.isLoadingDepositReport,
+          callType: '',
+          onPageSelected: (pageIndex, callType) {
+            provider.fetchDepositReportAtPage(
+              pageIndex,
+              customerTypeQuery:provider.selectedCustomerTypeForReport,
+              queryText: provider.depositReportSearchQuery.text,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              routeQuery: provider.selectedRouteNoForReport,
+              serviceDay: provider.selectedServiceDayForReport,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
+            );
+          },
+          onPreviousPage: () {
+            provider.fetchDepositReportAtPage(
+              provider.depositReportCurrentPageIndex - 1,
+              customerTypeQuery:provider.selectedCustomerTypeForReport,
+              queryText: provider.depositReportSearchQuery.text,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              routeQuery: provider.selectedRouteNoForReport,
+              serviceDay: provider.selectedServiceDayForReport,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
+            );
+          },
+          onNextPage: (callType) {
+            provider.fetchDepositReportAtPage(
+              provider.depositReportCurrentPageIndex + 1,
+              customerTypeQuery:provider.selectedCustomerTypeForReport,
+              queryText: provider.depositReportSearchQuery.text,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              routeQuery: provider.selectedRouteNoForReport,
+              serviceDay: provider.selectedServiceDayForReport,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
+            );
+          },
+          // Optional: Customize colors
+          selectedColor: const Color(0xFF3F9DFF),
+          unselectedColor: Colors.white,
+          borderColor: const Color(0xFF9B9B9B),
+          textColor: const Color(0xFF111111),
+          selectedTextColor: Colors.white,
+        );
+      },
+    );
+  }
+}

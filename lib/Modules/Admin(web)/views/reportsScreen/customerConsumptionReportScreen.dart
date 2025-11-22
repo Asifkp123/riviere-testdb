@@ -597,47 +597,48 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                       left: 16.0, bottom: 16.0, right: 16.0),
                   child: Row(
                     children: [
-                      Consumer<AdminProvider>(
-                          builder: (context,adPro,_) {
-                          return SizedBox(
-                              width: width/8.7,
-                              child: InkWell(
-                                onTap: () {
-                                  adPro.setLowConsumptionButtonClicked();
-                                },
-                                child: Container(
-                                    height: 50,
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                          color: adPro.showConsumptionStatus ==
-                                                  true
-                                              ? blue8ED0
-                                              : transparent),
-                                      color: whiteF7F7,
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Center(
-                                      child: Text_Widget(
-                                        text: 'Low Consumption',
-                                        fontSize: 12,
-                                        color:
-                                        adPro.showConsumptionStatus == true
-                                                ? blue8ED0
-                                                : grey5454,
-                                      ),
-                                    )),
-                              ));
-                        }
-                      ),
-                      sizedBoxWT10,
+                      ///commented in 22/11/2025 don't remove
+                      // Consumer<AdminProvider>(
+                      //     builder: (context,adPro,_) {
+                      //     return SizedBox(
+                      //         width: width/8.7,
+                      //         child: InkWell(
+                      //           onTap: () {
+                      //             adPro.setLowConsumptionButtonClicked();
+                      //           },
+                      //           child: Container(
+                      //               height: 50,
+                      //               decoration: BoxDecoration(
+                      //                 border: Border.all(
+                      //                     color: adPro.showConsumptionStatus ==
+                      //                             true
+                      //                         ? blue8ED0
+                      //                         : transparent),
+                      //                 color: whiteF7F7,
+                      //                 borderRadius: BorderRadius.circular(30),
+                      //                 boxShadow: [
+                      //                   BoxShadow(
+                      //                     color: Colors.grey.withOpacity(0.5),
+                      //                     spreadRadius: 1,
+                      //                     blurRadius: 2,
+                      //                     offset: const Offset(0, 1),
+                      //                   ),
+                      //                 ],
+                      //               ),
+                      //               child: Center(
+                      //                 child: Text_Widget(
+                      //                   text: 'Low Consumption',
+                      //                   fontSize: 12,
+                      //                   color:
+                      //                   adPro.showConsumptionStatus == true
+                      //                           ? blue8ED0
+                      //                           : grey5454,
+                      //                 ),
+                      //               )),
+                      //         ));
+                      //   }
+                      // ),
+                      // sizedBoxWT10,
                       SizedBox(
                           width: width/8.7,
                           child:  Consumer<AdminProvider>(

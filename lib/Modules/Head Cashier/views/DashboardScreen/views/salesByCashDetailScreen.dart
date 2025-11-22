@@ -30,7 +30,7 @@ class SalesByCashDetailScreenForHeadCashier extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: Consumer<HeadCashierProvider>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
-        return Row(
+        return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
               flex: 4,
