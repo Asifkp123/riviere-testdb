@@ -8237,29 +8237,46 @@ bool productLoading=false;
 
   // JobRole DropDown......
 
-  String _selectedJobRoleNotification = '';
+  // String _selectedJobRoleNotification = '';
   bool _jobRoleEditableNotification = true;
   bool _showAllStaffJobRoleNotification = true;
 
-  String get selectedJobRoleNotification => _selectedJobRoleNotification;
+  List<String> _selectedJobRoleNotification = [];
+  List<String> get selectedJobRoleNotification => _selectedJobRoleNotification;
 
   bool get jobRoleEditableNotification => _jobRoleEditableNotification;
 
   bool get showAllStaffJobRoleNotification => _showAllStaffJobRoleNotification;
 
-  void setSelectedJobRoleNotification(String jobRole) {
-    _selectedJobRoleNotification = jobRole;
+  void toggleJobRole(String role) {
+    if (_selectedJobRoleNotification.contains(role)) {
+      _selectedJobRoleNotification.remove(role);
+    } else {
+      _selectedJobRoleNotification.add(role);
+    }
     notifyListeners();
   }
-
-  void updateJobRoleNotification(String newJobRole) {
+  void setAllJobRoles(List<String> roles) {
+    _selectedJobRoleNotification = roles;
+    notifyListeners();
+  }
+  void updateJobRoleNotification(String role) {
     if (_jobRoleEditableNotification) {
-      _selectedJobRoleNotification = newJobRole;
+
+      if (_selectedJobRoleNotification.contains(role)) {
+        _selectedJobRoleNotification.remove(role);     // unselect
+      } else {
+        _selectedJobRoleNotification.add(role);        // select
+      }
+
       _showAllStaffJobRoleNotification = false;
-      print("Updated Job Role: $_selectedJobRoleNotification");
+
+      print("Updated Job Roles: $_selectedJobRoleNotification");
+
       notifyListeners();
     }
   }
+
 
   // Region Multiple..........
 
@@ -8834,7 +8851,7 @@ bool productLoading=false;
     notificationDescriptionController.clear();
     _selectedNotificationRegions.clear();
     _selectedNotificationRoutes.clear();
-    _selectedJobRoleNotification = "";
+    _selectedJobRoleNotification.clear();
     notifyListeners();
   }
 
