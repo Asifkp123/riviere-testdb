@@ -5,9 +5,11 @@ import 'package:excel/excel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 
+import '../../Head Cashier/model/StaffNameModel.dart';
 import '../models/cashSettleMentModel.dart';
 
 class CashierSettlementProvider with ChangeNotifier {
+  final FirebaseFirestore db = FirebaseFirestore.instance;
   final CollectionReference _settlementReports = FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
   var outputDateFormat = DateFormat('dd-MM-yyyy');
 
@@ -175,7 +177,7 @@ class CashierSettlementProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
-  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber,String? from}) async {
+  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber, String? from}) async {
     if (_isLoading && !isRefresh) return;
     print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
 
@@ -207,16 +209,12 @@ class CashierSettlementProvider with ChangeNotifier {
     try {
       Query query = _settlementReports;
 
-      // SharedPreferences prefs = await SharedPreferences.getInstance();
-      // String? userRegionId = prefs.getString('regionId');
-      // print("Region ID: $userRegionId");
       String? userRegionId;
 
       if (from == "head") {
         SharedPreferences prefs = await SharedPreferences.getInstance();
         userRegionId = prefs.getString('staffRegionId');
-      }
-      else {
+      } else {
         SharedPreferences prefs = await SharedPreferences.getInstance();
         userRegionId = prefs.getString('regionId');
       }
@@ -231,6 +229,29 @@ class CashierSettlementProvider with ChangeNotifier {
         query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
       }
 
+      // 3. Staff Type Filter (STAFF_JOB_ROLE)
+      // 3. Staff Type Filter (STAFF_JOB_ROLE) or Cashier ID Filter
+      if (filterSelectedStaffType != null && filterSelectedStaffType!.isNotEmpty) {
+        if (filterSelectedStaffType == "Cashier") {
+          // For Cashier, filter by CASHIER_ID if selectedStaffId is provided
+          if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
+            print("Applied Cashier ID filter: $selectedStaffId");
+            query = query.where('CASHIER_ID', isEqualTo: selectedStaffId);
+          }
+        } else {
+          // For other staff types, filter by STAFF_JOB_ROLE
+          print("Applied Staff Type filter: $filterSelectedStaffType");
+          query = query.where('STAFF_JOB_ROLE', isEqualTo: filterSelectedStaffType);
+
+          // 4. Staff ID Filter (from selected staff) - only for non-Cashier types
+          if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
+            print("Applied Staff ID filter: $selectedStaffId");
+            query = query.where('STAFF_ID', isEqualTo: selectedStaffId);
+          }
+        }
+      }
+
+      // 5. Date Filter
       bool hasDateFilter = _filterDate != null && _filterDate!.isNotEmpty;
       if (hasDateFilter) {
         try {
@@ -259,6 +280,7 @@ class CashierSettlementProvider with ChangeNotifier {
         }
       }
 
+      // 6. Search Query (Cashier name search)
       bool hasSearchQuery = _searchQuery.isNotEmpty;
       String searchQuery = _searchQuery.trim();
       if (searchQuery.isNotEmpty) {
@@ -274,7 +296,7 @@ class CashierSettlementProvider with ChangeNotifier {
         query = query.orderBy(FieldPath.documentId, descending: true);
       }
 
-      // 5. Pagination
+      // 7. Pagination
       query = query.limit(_pageSize);
       if (_lastDocument != null && pageNumber == null) {
         query = query.startAfterDocument(_lastDocument!);
@@ -676,6 +698,86 @@ class CashierSettlementProvider with ChangeNotifier {
     }
   }
 
+  ValueNotifier<String?> selectedStaffType = ValueNotifier<String?>(null);
+  String? filterSelectedStaffType ;
+
+  TextEditingController staffName = TextEditingController();
+  bool _hasSearched = false;
+  bool get hasSearched => _hasSearched;
+
+  List<StaffNameModel> _staffList = [];
+  List<StaffNameModel> get staffList => _staffList;
+
+  String? _selectedStaffName;
+  String? get selectedStaffName => _selectedStaffName;
+
+  Future<void> getStaff(String from) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionID = prefs.getString('staffRegionId').toString();
+
+    try {
+      _staffList.clear();
+      _selectedStaffName = null;
+      notifyListeners();
+
+      String searchType;
+      if (from == "Executive") {
+        searchType = "Sales Executive";
+      } else if (from == "Driver") {
+        searchType = "Driver";
+      } else if (from == "Cashier") {
+        searchType = "Cashier";
+      } else {
+        searchType = "Salesman";
+      }
+
+      final QuerySnapshot adminSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_REGION_ID", isEqualTo: regionID)
+          .where("STAFF_JOB_ROLE", isEqualTo: searchType)
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .get();
+
+      for (var doc in adminSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        StaffNameModel staff = StaffNameModel(
+          data["STAFF_ID"] ?? "",
+          data["STAFF_NAME"] ?? "",
+          data["STAFF_JOB_ROLE"] ?? "",
+          data["STAFF_REGION_ID"] ?? "",
+          data["STAFF_REGION"] ?? "",
+        );
+
+        _staffList.add(staff);
+      }
+
+      print(_staffList.length.toString() + ' F RFRFMRKFR ');
+
+      // 🔥 VERY IMPORTANT FIX
+      _hasSearched = true;
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching : $e");
+      notifyListeners();
+    }
+  }
+
+  String? selectedStaffId;
+  void setSelectedStaff(String name, String id) {
+    _selectedStaffName = name;
+    selectedStaffId = id;
+    notifyListeners();
+  }
+
+  void clearDropdownData() {
+    _hasSearched = false;
+    _staffList = [];
+    _selectedStaffName = null;
+    selectedStaffId = null;
+    notifyListeners();
+  }
 
 
 

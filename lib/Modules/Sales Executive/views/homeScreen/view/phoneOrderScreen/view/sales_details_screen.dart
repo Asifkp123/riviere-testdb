@@ -2452,15 +2452,15 @@ class SalesDetailsScreen extends StatelessWidget {
                             double displayVAT = vatAmount.abs();
                             double displayNetAmount = displaySubtotal + displayVAT;
                             
-                            print(customerData.customerTaxCategory);
-                            print("customerData.customerTaxCategory");
-                            print("Subtotal (taxable items only, no VAT): $subtotal");
-                            print("Display Subtotal (absolute): $displaySubtotal");
-                            print("VAT Amount (5%): $vatAmount");
-                            print("Display VAT (absolute): $displayVAT");
-                            print("Display Net Amount: $displayNetAmount");
-                            print("Deposit Amount: $totalDepositAmount");
-                            print("Final Total: $finalTotal");
+                            // print(customerData.customerTaxCategory);
+                            // print("customerData.customerTaxCategory");
+                            // print("Subtotal (taxable items only, no VAT): $subtotal");
+                            // print("Display Subtotal (absolute): $displaySubtotal");
+                            // print("VAT Amount (5%): $vatAmount");
+                            // print("Display VAT (absolute): $displayVAT");
+                            // print("Display Net Amount: $displayNetAmount");
+                            // print("Deposit Amount: $totalDepositAmount");
+                            // print("Final Total: $finalTotal");
                             
                             return Column(
                               children: [

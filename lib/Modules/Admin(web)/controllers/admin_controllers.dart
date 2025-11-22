@@ -8768,12 +8768,15 @@ bool productLoading=false;
   }
 
   bool deleteNotiBool = false;
+
   Future<void> deletedNotifications(
       String notificationId, BuildContext context) async {
     deleteNotiBool = true;
     notifyListeners();
+
+    // Fetch notification data
     var notificationData =
-        await db.collection("NOTIFICATIONS").doc(notificationId).get();
+    await db.collection("NOTIFICATIONS").doc(notificationId).get();
 
     if (notificationData.exists) {
       Map<String, dynamic> notificatios = notificationData.data()!;
@@ -8784,26 +8787,29 @@ bool productLoading=false;
         "DELETED_TIME": DateTime.now(),
       });
 
-      int index = notificationList
-          .indexWhere((item) => item.notificationId == notificationId);
-      if (index != -1) {
-        notificationList
-            .removeWhere((item) => item.notificationId == notificationId);
-        _filteredStaffListForNotification
-            .removeWhere((item) => item.notificationId == notificationId);
-      }
+      await db.collection("NOTIFICATIONS").doc(notificationId).delete();
+
+      notificationList
+          .removeWhere((item) => item.notificationId == notificationId);
+      _filteredStaffListForNotification
+          .removeWhere((item) => item.notificationId == notificationId);
 
       notifyListeners();
+
+      // Success message
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Center(child: Text("Deleted Successfully")),
           backgroundColor: Colors.green,
         ),
       );
+
       deleteNotiBool = false;
       notifyListeners();
+
       finish(context);
 
+      // Optionally refresh notifications
       // await getNotification();
     }
   }

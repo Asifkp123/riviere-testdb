@@ -750,7 +750,7 @@ class CashierHomeScreen extends StatelessWidget {
                                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                                     ),
                                     child: Text(
-                                      'ROUTE',
+                                      'ROUTES',
                                       style: GoogleFonts.poppins(
                                         color: cashierPro.isRouteReportSelected?Colors.white:Colors.black,
                                         fontWeight: FontWeight.w500,
