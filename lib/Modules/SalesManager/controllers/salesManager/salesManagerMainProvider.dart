@@ -3974,9 +3974,66 @@ resetFocDate(){
           // Step 5: Process Pet Bottles and Accessories
           final productData = billData["PRODUCTS"];
 
+          // if (productData is Map<String, dynamic>) {
+          //   // print("Processing products in bill...");
+          //
+          //   for (var productName in productData.keys) {
+          //     final productInfo = productData[productName];
+          //     if (productInfo is Map<String, dynamic>) {
+          //       final quantity = _safeIntConversion(productInfo['QUANTITY']);
+          //       final plan = productInfo['PLAN'] ?? '';
+          //       final category = productInfo['CATEGORY'] ?? '';
+          //       final productId = productInfo['PRODUCT_ID'] ?? '';
+          //       final productVatAmountTotal = productInfo['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0.0;
+          //
+          //       // print("Product: $productName | Quantity: $quantity | Plan: $plan | Category: $category");
+          //
+          //       if (quantity > 0) {
+          //         final regionPrice = productPricesMap[productId] ?? 0.0;
+          //         final isSale = plan == 'Sale' || (category == 'Pet Bottles')|| (category == 'Accessories' && productName == 'Tissue (5pcs)');
+          //         // final isSale = plan == 'Sale';
+          //         final additionalTotal = isSale ? quantity * regionPrice : 0.0;
+          //
+          //         // print("Region Price: $regionPrice | Is Sale: $isSale | Additional Total: $additionalTotal");
+          //
+          //         // Update appropriate map
+          //         if (category == 'Pet Bottles' && petBottlesMap.containsKey(productId)) {
+          //           final existing = petBottlesMap[productId]!;
+          //           final newCount = existing.count + quantity;
+          //           final newTotal = existing.productTotal + additionalTotal;
+          //
+          //           petBottlesMap[productId] = existing.copyWith(
+          //             count: newCount,
+          //             productTotal: productVatAmountTotal,
+          //             // productTotal: newTotal,
+          //           );
+          //           // print("Updated Pet Bottle: ${existing.productName} | New Count: $newCount | New Total: $newTotal");
+          //
+          //         } else if (category == 'Accessories' && accessoriesMap.containsKey(productId)) {
+          //           final existing = accessoriesMap[productId]!;
+          //           final newCount = existing.count + quantity;
+          //           final newTotal = existing.productTotal + additionalTotal;
+          //
+          //           accessoriesMap[productId] = existing.copyWith(
+          //             count: newCount,
+          //             productTotal: productVatAmountTotal,
+          //           );
+          //           // print("Updated Accessory: ${existing.productName} | New Count: $newCount | New Total: $newTotal");
+          //         }else if (category == 'Others' && othersMap.containsKey(productId)) {
+          //           final existing = othersMap[productId]!;
+          //           final newCount = existing.count + quantity;
+          //           final newTotal = existing.productTotal + additionalTotal;
+          //
+          //           othersMap[productId] = existing.copyWith(
+          //             count: newCount,
+          //             productTotal: productVatAmountTotal,
+          //           );
+          //         }
+          //       }
+          //     }
+          //   }
+          // }
           if (productData is Map<String, dynamic>) {
-            // print("Processing products in bill...");
-
             for (var productName in productData.keys) {
               final productInfo = productData[productName];
               if (productInfo is Map<String, dynamic>) {
@@ -3984,56 +4041,45 @@ resetFocDate(){
                 final plan = productInfo['PLAN'] ?? '';
                 final category = productInfo['CATEGORY'] ?? '';
                 final productId = productInfo['PRODUCT_ID'] ?? '';
-                final productVatAmountTotal = productInfo['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0.0;
-
-                // print("Product: $productName | Quantity: $quantity | Plan: $plan | Category: $category");
 
                 if (quantity > 0) {
-                  final regionPrice = productPricesMap[productId] ?? 0.0;
-                  final isSale = plan == 'Sale' || (category == 'Pet Bottles')|| (category == 'Accessories' && productName == 'Tissue (5pcs)');
-                  // final isSale = plan == 'Sale';
-                  final additionalTotal = isSale ? quantity * regionPrice : 0.0;
 
-                  // print("Region Price: $regionPrice | Is Sale: $isSale | Additional Total: $additionalTotal");
+                  double productAmount = 0.0;
 
-                  // Update appropriate map
+                  if (productInfo['PRODUCT_VAT_AMOUNT_TOTAL'] != null) {
+                    productAmount = double.tryParse(productInfo['PRODUCT_VAT_AMOUNT_TOTAL'].toString()) ?? 0.0;
+                  } else {
+                    final price = double.tryParse(productInfo['PRICE']?.toString() ?? '0') ?? 0.0;
+                    productAmount = price * quantity;
+                  }
+
+                  print("Processing: $productName | Qty: $quantity | Amount: $productAmount");
+
                   if (category == 'Pet Bottles' && petBottlesMap.containsKey(productId)) {
                     final existing = petBottlesMap[productId]!;
-                    final newCount = existing.count + quantity;
-                    final newTotal = existing.productTotal + additionalTotal;
-
                     petBottlesMap[productId] = existing.copyWith(
-                      count: newCount,
-                      productTotal: productVatAmountTotal,
-                      // productTotal: newTotal,
+                      count: existing.count + quantity,
+                      productTotal: existing.productTotal + productAmount,
                     );
-                    // print("Updated Pet Bottle: ${existing.productName} | New Count: $newCount | New Total: $newTotal");
 
                   } else if (category == 'Accessories' && accessoriesMap.containsKey(productId)) {
                     final existing = accessoriesMap[productId]!;
-                    final newCount = existing.count + quantity;
-                    final newTotal = existing.productTotal + additionalTotal;
-
                     accessoriesMap[productId] = existing.copyWith(
-                      count: newCount,
-                      productTotal: productVatAmountTotal,
+                      count: existing.count + quantity,
+                      productTotal: existing.productTotal + productAmount,
                     );
-                    // print("Updated Accessory: ${existing.productName} | New Count: $newCount | New Total: $newTotal");
-                  }else if (category == 'Others' && othersMap.containsKey(productId)) {
-                    final existing = othersMap[productId]!;
-                    final newCount = existing.count + quantity;
-                    final newTotal = existing.productTotal + additionalTotal;
 
+                  } else if (category == 'Others' && othersMap.containsKey(productId)) {
+                    final existing = othersMap[productId]!;
                     othersMap[productId] = existing.copyWith(
-                      count: newCount,
-                      productTotal: productVatAmountTotal,
+                      count: existing.count + quantity,
+                      productTotal: existing.productTotal + productAmount,
                     );
                   }
                 }
               }
             }
           }
-
           final couponData = billData["COUPON_DATA"];
           if (couponData is Map<String, dynamic>) {
             // print("Processing products in bill...");

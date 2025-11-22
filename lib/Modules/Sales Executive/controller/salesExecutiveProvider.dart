@@ -2785,6 +2785,7 @@ if(fromWhere == "NEW"){
   Future<void> enquiryToBillsFromContinue(String key, CustomerDetailsModel customerData,String taskId,
       String couponID,String couponName,String couponLeafPrice,
       BuildContext context) async {
+    print("enquiryToBillsFromContinue called");
     final String documentId = key;
     // final userData = await getUserData();
     final prefs = await SharedPreferences.getInstance();
@@ -2837,6 +2838,7 @@ if(fromWhere == "NEW"){
         'PLAN': petBottle.plans,
         'CATEGORY': petBottle.productCategory,
         'RETURN_PRODUCT_ID': petBottle.returnProductId,
+        'PRODUCT_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?petBottle.price*petBottle.salesCount: petBottle.price*petBottle.salesCount * 1.05,
       };
     }
 
@@ -2852,6 +2854,7 @@ if(fromWhere == "NEW"){
         'PLAN': accessories.plans,
         'CATEGORY': accessories.productCategory,
         'RETURN_PRODUCT_ID': accessories.returnProductId,
+        'PRODUCT_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?accessories.price*accessories.salesCount: accessories.price*accessories.salesCount * 1.05,
       };
     }
 
@@ -2921,6 +2924,11 @@ if(fromWhere == "NEW"){
     salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
     // Final sales map entries
     salesMap.addAll({
+      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
+      customerData.customerTaxCategory == "INCLUDING"
+          ? (customerData.customerPrice) * depositQuantity + facilityQuantity
+          : (customerData.customerPrice) * 1.05,
+
       "ADDED_TYPE": "NIL",
       "ADDED_BY_ID": loginUserId!,
       "ADDED_BY_NAME": loginUserName!,
