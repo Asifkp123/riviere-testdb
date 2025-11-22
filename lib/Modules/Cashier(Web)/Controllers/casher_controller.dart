@@ -2504,8 +2504,8 @@ bool isLoadingDailySettlement=false;
         'CORPORATE_CUSTOMER_COUNT': totalSalesByCorporateCustomersCount,
         'MAINTENANCE_CHARGE_AMOUNT': 0,
         'MAINTENANCE_CHARGE_COUNT': 0,
-        'COUPON_BOOK_SALE_AMOUNT': 0,
-        'COUPON_BOOK_SALE_COUNT': 0,
+        'COUPON_BOOK_SALE_AMOUNT': totalCouponBookSaleAmount,
+        'COUPON_BOOK_SALE_COUNT': totalCouponBookSaleCount,
         'CREDIT': 0.0,
         'SALES_BY_CREDIT': totalSalesByCorporateCustomers,
         'SALES_BY_CREDIT_COUNT': totalSalesByCorporateCustomersCount,
@@ -2522,7 +2522,13 @@ bool isLoadingDailySettlement=false;
         'STATUS': 'Closed',
         'CREDIT_CUSTOMER_COUNT': totalCreditCustomerCount,
         'CREDIT_CUSTOMER_AMOUNT': totalCreditCustomerAmount,
-        'CREDIT_SETTLEMENT_WITH_PAYMENT_STATUS':'NO'
+        'CREDIT_SETTLEMENT_WITH_PAYMENT_STATUS':'NO',
+        'DEPOSIT_RETURNED_AMOUNT': depositReturnedAmount.abs(),
+        'DEPOSIT_RETURNED_COUNT': depositReturnedCount,
+        'SHORTAGE_AMOUNT': shortageAmount,
+        'SHORTAGE_COUNT': shortageCount,
+        'SALES_BY_COUPON_AMOUNT': totalSalesCouponAmount,
+        'SALES_BY_COUPON_COUNT': shortageCount,
       };
 
       /// If Excess Amount Paid > Receivable Amount , Excess Amount will decrease from credit
