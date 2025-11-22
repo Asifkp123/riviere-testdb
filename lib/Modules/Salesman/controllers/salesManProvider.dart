@@ -3524,6 +3524,7 @@ print("here reached");
 
   double salesGrandTotal = 0.0;
   double totalSalesAmount = 0.0;
+  double totalSalesOnly = 0.0;
   double vatValue = 0.0;
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
@@ -3531,6 +3532,7 @@ print("here reached");
     salesDetailsGrandTotal = 0;
     salesGrandTotal = 0.0;
     totalSalesAmount = 0.0;
+    totalSalesOnly = 0.0;
     vatValue = 0.0;
     depositTotal = 0.0;
     taxableTotal = 0.0;
@@ -3546,8 +3548,9 @@ print("here reached");
         .fold(0.0, (total, product) => total + (product.couponPrice));
 
     // 🧾 Step 2: Base total (before VAT, including deposits)
+    // ⚠️ Lost agreement items are excluded from baseTotal - they will be added separately
     double baseTotal = (customerData.customerPrice * dsrSaleCount) +
-        (productTotal + couponAmount + extraAgreementGrandTotal + lostAgreementGrandTotal) -
+        (productTotal + couponAmount + extraAgreementGrandTotal) -
         (returnAgreementGrandTotal) - (couponCount*customerData.customerPrice);
 
     // 💰 Step 3: Calculate ONLY deposit amounts (NOT regular sales)
@@ -3566,23 +3569,52 @@ print("here reached");
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum - (item.price * item.salesCount));
 
+    // Lost agreements - calculate deposits and facility charges separately
+    double lostAgreementDepositAmount = fiveGallonLostDeposit * customerData.fiveGallonBottle.depositPrice;
+    double lostAgreementItemsDeposit = getSelectedLostAgreementItems()
+        .where((item) => item.plans == "Deposit")
+        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+    
+    // Lost agreement facility charges (should be taxable)
+    double lostAgreementFacilityAmount = fiveGallonLostFacility * customerData.fiveGallonBottle.facilityPrice;
+    double lostAgreementItemsFacility = getSelectedLostAgreementItems()
+        .where((item) => item.plans == "Facility")
+        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+    double lostAgreementTotalFacility = lostAgreementFacilityAmount + lostAgreementItemsFacility;
+
     double totalDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit + 
-                                returnAgreementDepositAmount + returnAgreementItemsDeposit;
+                                returnAgreementDepositAmount + returnAgreementItemsDeposit +
+                                lostAgreementDepositAmount + lostAgreementItemsDeposit;
+
+    // Calculate only return deposits (negative values) for taxable amount calculation
+    // Only deposit returns should be subtracted from taxable amount, not added deposits
+    double totalReturnDepositAmount = returnAgreementDepositAmount + returnAgreementItemsDeposit;
+    
+    // Calculate extra agreement deposits (positive values) - these should be excluded from taxable amount
+    double totalExtraDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit;
 
     print('============= VAT CALCULATION DEBUG =============');
-    print('baseTotal: $baseTotal');
+    print('baseTotal (without lost agreement): $baseTotal');
     print('extraAgreementDepositAmount: $extraAgreementDepositAmount');
     print('extraAgreementItemsDeposit: $extraAgreementItemsDeposit');
     print('returnAgreementDepositAmount: $returnAgreementDepositAmount');
     print('returnAgreementItemsDeposit: $returnAgreementItemsDeposit');
-    print('totalDepositAmount: $totalDepositAmount');
+    print('lostAgreementDepositAmount: $lostAgreementDepositAmount');
+    print('lostAgreementItemsDeposit: $lostAgreementItemsDeposit');
+    print('lostAgreementTotalFacility: $lostAgreementTotalFacility');
+    print('totalDepositAmount (all deposits): $totalDepositAmount');
+    print('totalExtraDepositAmount (extra deposits, positive): $totalExtraDepositAmount');
+    print('totalReturnDepositAmount (only returns, negative): $totalReturnDepositAmount');
     print('extraAgreementGrandTotal: $extraAgreementGrandTotal');
     print('returnAgreementGrandTotal: $returnAgreementGrandTotal');
+    print('lostAgreementGrandTotal: $lostAgreementGrandTotal');
 
-    // 💸 Step 4: Taxable amount = Total - ONLY deposits (not regular sales)
-    // For deposit returns (negative deposits), this ensures we calculate VAT on actual items only
-    double taxableAmount = baseTotal - totalDepositAmount;
-    print('taxableAmount (baseTotal - totalDepositAmount): $taxableAmount');
+    // 💸 Step 4: Taxable amount = Total - extra deposits - return deposits
+    // Lost agreement items are excluded from subtotal - they will be added to final total separately
+    // Extra deposits (positive) should be excluded from taxable amount
+    // Return deposits (negative) reduce taxable amount when subtracted
+    double taxableAmount = baseTotal - totalExtraDepositAmount - totalReturnDepositAmount;
+    print('taxableAmount (baseTotal - totalExtraDepositAmount - totalReturnDepositAmount, excluding lost agreement): $taxableAmount');
     print('============= END DEBUG =============');
 
     // ⚖️ Step 5: VAT logic
@@ -3593,8 +3625,17 @@ print("here reached");
         (customerData.customerTaxCategory?.isEmpty ?? true)) &&
         taxableAmount != 0) {
       // Apply 5% VAT only on non-deposit items (for both sales and returns)
+      // Lost agreement items are excluded from subtotal but included in final total
+      // Lost agreement items do NOT have VAT applied
       vatAmount = taxableAmount * 0.05;
-      finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+      // Final total = baseTotal (already includes extra deposits, already subtracted return deposits) 
+      //              + VAT on base + lost agreement total (no VAT on lost agreement)
+      // Use lostAgreementGrandTotal which already includes facility + deposits
+      finalTotal = baseTotal + vatAmount + lostAgreementGrandTotal;
+    } else {
+      // If no VAT, add lost agreement items to final total
+      // baseTotal already excludes lost agreement, so add the full lost agreement total
+      finalTotal = baseTotal + lostAgreementGrandTotal;
     }
     // 🧾 Step 6: Assign calculated values
     salesDetailsGrandTotal = finalTotal ;
@@ -3602,6 +3643,28 @@ print("here reached");
         (productTotal + couponAmount + extraAgreementGrandTotal + lostAgreementGrandTotal) ;
     totalSalesAmount = (customerData.customerPrice * dsrSaleCount) +
         (productTotal + couponAmount + extraAgreementGrandTotal);
+
+    // Calculate totalSalesOnly: regular sales + extra agreement (including deposits)
+    // Excludes: return deposits, lost agreement
+    // Return deposits are excluded (not added) - they don't count as sales
+    double baseSalesOnly = (customerData.customerPrice * dsrSaleCount) + 
+                          productTotal + 
+                          couponAmount + 
+                          extraAgreementGrandTotal;
+    
+    // Calculate taxable amount for totalSalesOnly (exclude extra deposits)
+    double taxableSalesOnly = baseSalesOnly - totalExtraDepositAmount;
+    
+    // Add VAT if tax category is EXCLUDING
+    double salesOnlyVAT = 0.0;
+    if ((customerData.customerTaxCategory == "EXCLUDING" ||
+        (customerData.customerTaxCategory?.isEmpty ?? true)) &&
+        taxableSalesOnly != 0) {
+      salesOnlyVAT = taxableSalesOnly * 0.05;
+    }
+    
+    totalSalesOnly = baseSalesOnly + salesOnlyVAT;
+    // Note: Return deposits are already excluded since they're not included in the base calculation
 
     // Store for UI display
     vatValue = vatAmount;
@@ -3954,10 +4017,13 @@ print("here reached");
         addOtherCallCompletedStatus(phoneOrderId);
       }
 
+      print(vatValue);
+      print("vatValue");
       salesMap["CASH"] = 0.0;
       salesMap["CREDIT"] = 0.0;
       salesMap["CARD"] = 0.0;
       salesMap["COUPON"] = 0.0;
+      salesMap["SALES_AMOUNT_TOTAL_ONLY"] = totalSalesOnly;
       salesMap["TOTAL_SALES_AMOUNT"] = salesDetailsGrandTotal;
       salesMap["LOST_AMOUNT"] = lostAgreementGrandTotal;
 
@@ -6038,6 +6104,59 @@ print("here reached");
     notifyListeners();
   }
 
+  // void cancelGrandTotal(CustomerDetailsModel customerData) {
+  //   cancelAgreementLostGrandTotal = 0;
+  //   cancelAgreementDepositReturnAmount = 0;
+  //
+  //   // Calculate total lost accessories amount
+  //   double totalLostAccessoriesAmount = lostAccessoriesList
+  //       .where((product) => product.salesCount != 0)
+  //       .fold(0.0,
+  //           (total, product) => total + (product.price * product.salesCount));
+  //
+  //   double totalDepositAmount = customerData.fiveGallonBottle.deposit *
+  //       customerData.fiveGallonBottle.depositPrice;
+  //   double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
+  //
+  //   // Calculate charges and refunds
+  //   // Lost charges: Only facility bottles charged at 20 each, deposit bottles = 0 charge
+  //   double lostFacilityCharges =
+  //       lostFacilityFiveGallon * depositPrice; // 20 per facility bottle
+  //   double lostDepositCharges = 0; // Deposit lost bottles = 0 charge
+  //
+  //   // Cancel refunds: Only deposit bottles refunded at 20 each, facility bottles = 0 refund
+  //   double cancelDepositRefund =
+  //       cancelledDepositFiveGallon * depositPrice; // 20 per deposit bottle
+  //   double cancelFacilityRefund = 0; // Facility cancel bottles = 0 refund
+  //
+  //   double totalCharges = lostFacilityCharges + totalLostAccessoriesAmount;
+  //   double totalRefunds = cancelDepositRefund;
+  //
+  //   // Net calculation: charges - refunds
+  //   double netAmount = totalCharges - totalRefunds;
+  //
+  //   // Set values based on requirement
+  //   cancelAgreementGrandTotal =
+  //       netAmount; // Positive = customer pays, Negative = customer receives
+  //   cancelAgreementTotalAmount = totalRefunds;
+  //   cancelAgreementLostGrandTotal = totalCharges;
+  //
+  //   // Deposit return amount calculation
+  //   if (totalRefunds > totalCharges) {
+  //     cancelAgreementDepositReturnAmount =
+  //         totalCharges - totalRefunds; // Customer receives
+  //   } else {
+  //     cancelAgreementDepositReturnAmount = 0;
+  //   }
+  //
+  //   print("Net amount (+ customer pays, - customer receives): $netAmount");
+  //   print(
+  //       "cancelAgreementDepositReturnAmount: $cancelAgreementDepositReturnAmount");
+  //   print("Final charges: $cancelAgreementLostGrandTotal");
+  //   print("Final refunds: $cancelAgreementTotalAmount");
+  //
+  //   notifyListeners();
+  // }
   void cancelGrandTotal(CustomerDetailsModel customerData) {
     cancelAgreementLostGrandTotal = 0;
     cancelAgreementDepositReturnAmount = 0;
@@ -6045,53 +6164,53 @@ print("here reached");
     // Calculate total lost accessories amount
     double totalLostAccessoriesAmount = lostAccessoriesList
         .where((product) => product.salesCount != 0)
-        .fold(0.0,
-            (total, product) => total + (product.price * product.salesCount));
+        .fold(0.0, (total, product) {
+      // Adjustment: Subtract "in hand" quantity from lost quantity
+      int adjustedQuantity = product.salesCount - (inHandProductQty[product.productId] ?? 0);
+      if (adjustedQuantity < 0) adjustedQuantity = 0;
+
+      return total + (product.price * adjustedQuantity);
+    });
 
     double totalDepositAmount = customerData.fiveGallonBottle.deposit *
         customerData.fiveGallonBottle.depositPrice;
     double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
 
-    // Calculate charges and refunds
-    // Lost charges: Only facility bottles charged at 20 each, deposit bottles = 0 charge
-    double lostFacilityCharges =
-        lostFacilityFiveGallon * depositPrice; // 20 per facility bottle
-    double lostDepositCharges = 0; // Deposit lost bottles = 0 charge
+    /// NEW LOGIC: Adjust lost facility charges by subtracting "in hand" quantity**........
+    int adjustedLostFacility = lostFacilityFiveGallon - inHandFiveGallonQty;
+    if (adjustedLostFacility < 0) adjustedLostFacility = 0;
 
-    // Cancel refunds: Only deposit bottles refunded at 20 each, facility bottles = 0 refund
-    double cancelDepositRefund =
-        cancelledDepositFiveGallon * depositPrice; // 20 per deposit bottle
-    double cancelFacilityRefund = 0; // Facility cancel bottles = 0 refund
+    /// Lost charges: Only ADJUSTED facility bottles charged..........
+    double lostFacilityCharges = adjustedLostFacility * depositPrice;
+    double lostDepositCharges = 0;
+
+    /// Cancel refunds: Only deposit bottles refunded
+    double cancelDepositRefund = cancelledDepositFiveGallon * depositPrice;
+    double cancelFacilityRefund = 0;
 
     double totalCharges = lostFacilityCharges + totalLostAccessoriesAmount;
     double totalRefunds = cancelDepositRefund;
 
-    // Net calculation: charges - refunds
+    // Net calculation
     double netAmount = totalCharges - totalRefunds;
 
-    // Set values based on requirement
-    cancelAgreementGrandTotal =
-        netAmount; // Positive = customer pays, Negative = customer receives
+    cancelAgreementGrandTotal = netAmount;
     cancelAgreementTotalAmount = totalRefunds;
     cancelAgreementLostGrandTotal = totalCharges;
 
-    // Deposit return amount calculation
     if (totalRefunds > totalCharges) {
-      cancelAgreementDepositReturnAmount =
-          totalCharges - totalRefunds; // Customer receives
+      cancelAgreementDepositReturnAmount = totalCharges - totalRefunds;
     } else {
       cancelAgreementDepositReturnAmount = 0;
     }
 
-    print("Net amount (+ customer pays, - customer receives): $netAmount");
-    print(
-        "cancelAgreementDepositReturnAmount: $cancelAgreementDepositReturnAmount");
-    print("Final charges: $cancelAgreementLostGrandTotal");
-    print("Final refunds: $cancelAgreementTotalAmount");
+    print("Adjusted Lost Facility: $adjustedLostFacility");
+    print("Net amount: $netAmount");
+    print("Lost charges: $totalCharges");
+    print("Refunds: $totalRefunds");
 
     notifyListeners();
   }
-
   void incrementCancelQuantity(
       int deposit, int facility, int focBottle, double depositPrice) {
     int totalLostCount = lostDepositQuantity;
@@ -6106,8 +6225,7 @@ print("here reached");
       int availableDeposit = deposit - totalDepositUsed;
 
       if (availableFacility > 0) {
-        print(
-            "Cancelling facility bottle (0 refund) - available facility: $availableFacility");
+        print("Cancelling facility bottle (0 refund) - available facility: $availableFacility");
         fiveGallonCancelQuantity++;
         cancelledFacilityFiveGallon++;
         // Facility cancel = 0 refund
@@ -6654,8 +6772,7 @@ print("here reached");
     notifyListeners();
   }
 
-  void getSelectedCancelAgreementItems(
-      CustomerDetailsModel customerData, String productId) {
+  void getSelectedCancelAgreementItems(CustomerDetailsModel customerData, String productId) {
     final List<ProductsModel> facilityAccessories = customerData.products.values
         .cast<ProductsModel>()
         .where((e) =>
@@ -11015,30 +11132,34 @@ print("here reached");
 
   int inHandFiveGallonQty = 0;
   Map<String, int> inHandProductQty = {};
-  void incrementFiveGallon() {
+  void incrementFiveGallon(CustomerDetailsModel customerData) {
     inHandFiveGallonQty++;
+    cancelGrandTotal(customerData);
     notifyListeners();
   }
 
-  void decrementFiveGallon() {
+  void decrementFiveGallon(CustomerDetailsModel customerData) {
     if (inHandFiveGallonQty > 0) {
       inHandFiveGallonQty--;
+      cancelGrandTotal(customerData);
       notifyListeners();
     }
   }
 
-  void incrementInHandProduct(String productId) {
+  void incrementInHandProduct(String productId,CustomerDetailsModel customerData) {
     if (!inHandProductQty.containsKey(productId)) {
       inHandProductQty[productId] = 0;
     }
     inHandProductQty[productId] = inHandProductQty[productId]! + 1;
+    cancelGrandTotal(customerData);
     notifyListeners();
   }
 
-  void decrementInHandProduct(String productId) {
+  void decrementInHandProduct(String productId,CustomerDetailsModel customerData) {
     if (inHandProductQty.containsKey(productId) &&
         inHandProductQty[productId]! > 0) {
       inHandProductQty[productId] = inHandProductQty[productId]! - 1;
+      cancelGrandTotal(customerData);
       notifyListeners();
     }
   }

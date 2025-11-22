@@ -2957,6 +2957,7 @@ if(fromWhere == "NEW"){
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "GRAND_TOTAL": saleGrandTotalAmount,
       "TOTAL_SALES_AMOUNT": saleGrandTotalAmount,
+      "SALES_AMOUNT_TOTAL_ONLY": saleGrandTotalAmount,
       "TOTAL_BILL_AMOUNT": saleGrandTotalAmount,
       "TOTAL_PRICE": saleGrandTotalAmount,
       "AGREEMENT_TYPE": "NEW",

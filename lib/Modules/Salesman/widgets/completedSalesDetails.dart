@@ -1038,9 +1038,6 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                           // finalTotal = taxableAmount + vatAmount + totalDepositAmount;
                                         }
 
-                                        print(summary.totalBillAmount);
-                                        print("summary.totalBillAmount");
-
                                         return Column(
                                           children: [
                                             // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
@@ -1073,7 +1070,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                     fontweight: wt500,
                                                   ),
                                                   Text_Widget(
-                                                    text: '${vatAmount.toStringAsFixed(2)} AED',
+                                                    text: '${summary.totalVatAmount.toStringAsFixed(2)} AED',
                                                     fontSize: font14,
                                                     fontweight: wt500,
                                                   ),
