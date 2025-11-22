@@ -19,7 +19,7 @@ class _SidebarForBMState extends State<SidebarForBM> {
     final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context);
     final provider = Provider.of<SideBarProvider>(context);
     return Container(
-      width: 300,
+      width: 250,
       height: double.infinity,
       //padding: EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
@@ -104,13 +104,13 @@ class _SidebarForBMState extends State<SidebarForBM> {
                 },
                 title: 'Dashboard',
               ),
-              // SideBarItemForBM(
-              //   selected: sidebarProvider.selectedIndex == 1,
-              //   onTap: () {
-              //     sidebarProvider.setSelectedIndex(1);
-              //   },
-              //   title: 'Reports',
-              // ),
+              SideBarItemForBM(
+                selected: sidebarProvider.selectedIndex == 1,
+                onTap: () {
+                  sidebarProvider.setSelectedIndex(1);
+                },
+                title: 'Reports',
+              ),
             ],
           ),
           ExpansionTile(

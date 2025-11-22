@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:universal_html/html.dart' as html;
 
+import '../../Branch Manager (web)/Providers/branch_manager_provider.dart';
 import '../models/coupon_customers_model.dart';
 import '../models/missing_adjustment_model.dart';
 import 'admin_controllers.dart';
@@ -321,6 +322,25 @@ TextEditingController quantityController=TextEditingController();
     isUsingMissingAdjustmentAlgolia = false;
     notifyListeners();
   }
+  void refreshMissingAdjustmentReportBM(BranchManagerProvider adminPro) {
+    _selectedRouteNoForReport = '';
+    selectedMissingAdjustFilter = '';
+    selectProduct = '';
+    adminPro.selectedRegionForCustomerReport = '';
+    adminPro.selectedValueforreport = '';
+    fromDate = null;
+    toDate = null;
+    missingAdjustSearchController.clear();
+    quantityController.clear();
+
+    filterMissingAdjustmentList.clear();
+    missingAdjustmentList.clear();
+    missingAdjustmentCurrentPageIndex = 0;
+    missingAdjustmentTotalPages = 0;
+    missingAdjustmentDocCount = 0;
+    isUsingMissingAdjustmentAlgolia = false;
+    notifyListeners();
+  }
 /// coupon customers report section
 
   static final SearchClient _couponCustomerClient = SearchClient(
@@ -547,6 +567,22 @@ TextEditingController quantityController=TextEditingController();
 
 
   void refreshCouponCustomerReport(AdminProvider adminPro) {
+    _selectedRouteNoForReport = '';
+    selectedMissingAdjustFilter = '';
+    selectProduct = '';
+    adminPro.selectedRegionForCustomerReport = '';
+    fromDate = null;
+    toDate = null;
+    couponCustomerSearchController.clear();
+    filterCouponCustomerList.clear();
+    couponCustomerList.clear();
+    couponCustomerCurrentPageIndex = 0;
+    couponCustomerTotalPages = 0;
+    couponCustomerDocCount = 0;
+    isUsingCouponCustomerAlgolia = false;
+    notifyListeners();
+  }
+  void refreshCouponCustomerReportBM(BranchManagerProvider adminPro) {
     _selectedRouteNoForReport = '';
     selectedMissingAdjustFilter = '';
     selectProduct = '';
