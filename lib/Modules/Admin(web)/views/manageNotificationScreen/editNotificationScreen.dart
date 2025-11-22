@@ -16,7 +16,7 @@ class Editnotificationscreen extends StatelessWidget {
   final String notificationId;
   final List<String> notificationRegionName;
   final List<String> notificationRoutesName;
-  final String notificationJobRole;
+  final List<String> notificationJobRole;
   final String notificationTitle;
   final String notificationDescription;
   final String notificationDatetime;
@@ -38,7 +38,7 @@ class Editnotificationscreen extends StatelessWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       adminProvider.setSelectedNotificationRoutes(notificationRoutesName);
       adminProvider.setSelectedNotificationRegions(notificationRegionName);
-      adminProvider.setSelectedJobRoleNotification(notificationJobRole);
+      adminProvider.setAllJobRoles(notificationJobRole);
     });
 
     return Consumer<AdminProvider>(builder: (context1, adminValue, child) {
@@ -179,67 +179,68 @@ class Editnotificationscreen extends StatelessWidget {
   }
 
   // JobRole Dropdown
-  Widget _buildJobRoleDropdown() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(
-            'Notification to',
-            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-          ),
-        ),
-        SizedBox(height: 5),
-        Container(
-          height: 50,
-          margin: EdgeInsets.symmetric(horizontal: 4),
-          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.grey[200],
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Consumer<AdminProvider>(
-            builder: (context1, value, child) {
-              return Consumer<AdminProvider>(
-                builder: (context, adminProvider, child) {
-                  return DropdownButtonHideUnderline(
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: DropdownButton<String>(
-                        value:
-                            adminProvider.selectedJobRoleNotification.isNotEmpty
-                                ? adminProvider.selectedJobRoleNotification
-                                : null,
-                        hint: Text("Select JobRole",
-                            style: TextStyle(color: Colors.black)),
-                        items: value.jobRollModelList.map((role) {
-                          return DropdownMenuItem<String>(
-                            value: role.jobRollTitle,
-                            child: Text(role.jobRollTitle,
-                                style: TextStyle(
-                                    fontSize: 16, color: Colors.black)),
-                          );
-                        }).toList(),
-                        onChanged: adminProvider.jobRoleEditable
-                            ? (selectedValue) {
-                                adminProvider
-                                    .updateJobRoleNotification(selectedValue!);
-                              }
-                            : null,
-                        icon: Icon(Icons.keyboard_arrow_down_outlined,
-                            color: Colors.black),
-                      ),
-                    ),
-                  );
+  static Widget _buildJobRoleDropdown() {
+    return Consumer<AdminProvider>(
+      builder: (context, adminProvider, child) {
+        List<String> jobRoles =
+        adminProvider.jobRollModelList.map((e) => e.jobRollTitle).toList();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                'Notification to',
+                style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+              ),
+            ),
+            sizedBoxHT5,
+
+            Container(
+              height: 50,
+              margin: EdgeInsets.symmetric(horizontal: 4),
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.grey[200],
+                borderRadius: BorderRadius.circular(10),
+              ),
+
+              child: MultiSelectDialogField(
+                items: jobRoles.map((role) => MultiSelectItem(role, role)).toList(),
+
+                initialValue: adminProvider.selectedJobRoleNotification,
+
+                title: Text("Select Job Roles"),
+
+                buttonText: Text(
+                  adminProvider.selectedJobRoleNotification.isNotEmpty
+                      ? adminProvider.selectedJobRoleNotification.join(", ")
+                      : "Select Job Roles",
+                  style: TextStyle(color: Colors.black),
+                  overflow: TextOverflow.ellipsis,
+                ),
+
+                chipDisplay: MultiSelectChipDisplay.none(),
+
+                onConfirm: (values) {
+                  adminProvider.setAllJobRoles(values.cast<String>());
                 },
-              );
-            },
-          ),
-        ),
-      ],
+
+                buttonIcon: Icon(Icons.keyboard_arrow_down_sharp,
+                    color: Colors.black),
+
+                dialogWidth: MediaQuery.of(context).size.width * 0.3,
+                dialogHeight: MediaQuery.of(context).size.height * 0.4,
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
+
+
 
   // Region..........
   Widget _buildJobRegionDropdown() {

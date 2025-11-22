@@ -59,9 +59,9 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
       'Customer Name': 2.0,
       'Mobile number': 1.5,
       'Customer Id': 1.4,
-      'Product': 2.8,
-      'Qty': 0.9,
-      'Price': 1.0,
+      'Product': 1.8,
+      'Qty': 0.5,
+      'Price': 1.7,
       'Amount': 1.2,
       'Time': 1.2,
     };
@@ -106,9 +106,9 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
       'Customer Name': 2.0,
       'Mobile number': 1.5,
       'Customer Id': 1.4,
-      'Product': 2.8,
-      'Qty': 0.9,
-      'Price': 1.0,
+      'Product': 1.8,
+      'Qty': 0.5,
+      'Price': 1.7,
       'Amount': 1.2,
       'Time': 1.2,
     };
@@ -120,7 +120,7 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start, // 👈 Align entire row to top
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildCell('${index + 1}', flexMap['SL No.']!),
             _buildCell(row['customer name'] ?? '', flexMap['Customer Name']!,
@@ -128,28 +128,31 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
             _buildCell(row['customer phone'] ?? '', flexMap['Mobile number']!),
             _buildCell(row['customer id'] ?? '', flexMap['Customer Id']!),
 
-            // 🔹 Product Column — aligned to top with all products stacked here
+            // -----------------------------------------
+            // PRODUCT COLUMN
+            // -----------------------------------------
             Expanded(
               flex: (flexMap['Product']! * 10).toInt(),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start, // 👈 ensures top stacking
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: products.isNotEmpty
-                      ? products.map<Widget>((prod) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 2.0),
-                      child: Text(
-                        prod['productName'] ?? '-',
+                      ? [
+                    for (int i = 0; i < products.length; i++) ...[
+                      Text(
+                        products[i]['productName'] ?? '-',
                         style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                           color: Colors.black87,
                         ),
                       ),
-                    );
-                  }).toList()
+                      if (i < products.length - 1)
+                        SizedBox(height: 6), // SPACE BETWEEN ITEMS
+                    ]
+                  ]
                       : [
                     Text(
                       '-',
@@ -163,34 +166,44 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
               ),
             ),
 
-            // 🔹 Qty Column
+            // -----------------------------------------
+            // QTY COLUMN
+            // -----------------------------------------
             Expanded(
               flex: (flexMap['Qty']! * 10).toInt(),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.start, // 👈 align to top
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: products.isNotEmpty
-                      ? products.map<Widget>((prod) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 2.0),
-                      child: Text(
-                        '${prod['qty'] ?? 0}',
+                      ? [
+                    for (int i = 0; i < products.length; i++) ...[
+                      Text(
+                        '${products[i]['qty'] ?? 0}',
                         style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
                           color: Colors.black87,
                         ),
                       ),
-                    );
-                  }).toList()
-                      : [Text('0', style: GoogleFonts.poppins(fontSize: 13))],
+                      if (i < products.length - 1)
+                        SizedBox(height: 6), // SPACE BETWEEN ITEMS
+                    ]
+                  ]
+                      : [
+                    Text(
+                      '0',
+                      style: GoogleFonts.poppins(fontSize: 13),
+                    )
+                  ],
                 ),
               ),
             ),
 
-            // 🔹 Price Column
+            // -----------------------------------------
+            // PRICE COLUMN
+            // -----------------------------------------
             Expanded(
               flex: (flexMap['Price']! * 10).toInt(),
               child: Padding(
@@ -199,40 +212,51 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: products.isNotEmpty
-                      ? products.map<Widget>((prod) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 2.0),
-                      child: Text(
-                        '${(prod['price'] ?? 0).toStringAsFixed(2)} AED',
+                      ? [
+                    for (int i = 0; i < products.length; i++) ...[
+                      Text(
+                        '${(products[i]['price'] ?? 0).toStringAsFixed(2)} AED',
                         style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
                           color: Colors.black87,
                         ),
                       ),
-                    );
-                  }).toList()
+                      if (i < products.length - 1)
+                        SizedBox(height: 6), // SPACE BETWEEN ITEMS
+                    ]
+                  ]
                       : [
-                    Text('0.00 AED',
-                        style: GoogleFonts.poppins(fontSize: 13))
+                    Text(
+                      '0.00 AED',
+                      style: GoogleFonts.poppins(fontSize: 13),
+                    )
                   ],
                 ),
               ),
             ),
 
-            // 🔹 Amount
+            // -----------------------------------------
+            // AMOUNT COLUMN
+            // -----------------------------------------
             _buildCell(
-                '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED',
-                flexMap['Amount']!),
+              '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED',
+              flexMap['Amount']!,
+            ),
 
-            // 🔹 Time
-            _buildCell(outputTimeFormat.format(row['time']),
-                flexMap['Time']!),
+            // -----------------------------------------
+            // TIME COLUMN
+            // -----------------------------------------
+            _buildCell(
+              outputTimeFormat.format(row['time']),
+              flexMap['Time']!,
+            ),
           ],
         ),
       ),
     );
   }
+
 
 // 🔹 Common cell builder with padding & alignment
   Widget _buildCell(String text, double flex,
