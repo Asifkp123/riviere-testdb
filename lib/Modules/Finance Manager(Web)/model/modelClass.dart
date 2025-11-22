@@ -256,6 +256,12 @@ class SettlementReportClass {
   final String? type;
   final String? addedByName;
   final num? totalCredit;
+  final num? salesByCouponAmount;
+  final num? salesByCouponCount;
+  final num? depositReturnedAmount;
+  final num? depositReturnedCount;
+  final num? shortageAmount;
+  final num? shortageCount;
 
   SettlementReportClass({
     this.addedDate,
@@ -307,6 +313,12 @@ class SettlementReportClass {
     this.type,
     this.addedByName,
     this.totalCredit,
+    this.salesByCouponAmount,
+    this.salesByCouponCount,
+    this.depositReturnedAmount,
+    this.depositReturnedCount,
+    this.shortageAmount,
+    this.shortageCount,
   });
   factory SettlementReportClass.fromJson(Map<String, dynamic> json) {
     List<String>? parseRouteNumber(dynamic value) {
@@ -370,6 +382,12 @@ class SettlementReportClass {
       type: json['TYPE'] as String?,
       addedByName: json['ADDED_BY_NAME'] as String?,
       totalCredit: json['TOTAL_CREDIT'] as num?,
+      salesByCouponAmount: json['SALES_BY_COUPON_AMOUNT'] as num?,
+      salesByCouponCount: json['SALES_BY_COUPON_COUNT'] as num?,
+      depositReturnedAmount: json['DEPOSIT_RETURNED_AMOUNT'] as num?,
+      depositReturnedCount: json['DEPOSIT_RETURNED_COUNT'] as num?,
+      shortageAmount: json['SHORTAGE_AMOUNT'] as num?,
+      shortageCount: json['SHORTAGE_COUNT'] as num?,
     );
   }
 

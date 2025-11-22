@@ -135,7 +135,7 @@ void _handleSidebarTap(
         debugPrint('Head Cashiers selected - Fetch head cashiers data');
         break;
 
-      case 3:
+      case 2:
         financeProvider.resetRegionToAll();
         financeProviderM.resetTabToAll();
         financeProvider.fetchSettlementReport();
