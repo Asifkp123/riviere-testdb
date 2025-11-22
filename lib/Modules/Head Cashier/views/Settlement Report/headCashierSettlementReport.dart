@@ -29,6 +29,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
       provider.fetchTotalDocCount();
     });
 
+
     return WillPopScope(
       onWillPop: () async => false,
       child: Scaffold(
@@ -289,6 +290,8 @@ class HeadCashierSettlementReport extends StatelessWidget {
                     SizedBox(width: width / 80),
                     const DatePickersettlement(),
                     SizedBox(width: width / 80),
+                    MonthPicker(),
+                    SizedBox(width: width / 80),
                     Consumer<CashierSettlementProvider>(
                       builder: (context,provider,child) {
                         return InkWell(
@@ -361,10 +364,9 @@ class HeadCashierSettlementReport extends StatelessWidget {
                           onPressed: () {
                             cashierPro.selectedsettlementdate="";
                             value10.resetAndFetchPendingTaskProvider();
-                            value10.clearDropdownData();
                             value10.setSelectedRouteNo(null);
-                            value10.fetchSettlements(isRefresh: true);
                             value10.fetchTotalDocCount();
+                            value10.clearDropdownData();
                             cashierPro.notifyListeners();
                           },
                           child: Container(
@@ -1786,6 +1788,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
       ),
     );
   }
+
 }
 
 class DatePickersettlement extends StatelessWidget {
@@ -1851,3 +1854,68 @@ class DatePickersettlement extends StatelessWidget {
     }
   }
 }
+
+class MonthPicker extends StatelessWidget {
+  const MonthPicker();
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<CashierSettlementProvider>(
+        builder: (context, dateProvider, _){
+        return InkWell(
+          onTap: (){
+            dateProvider.selectMonth(context);
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: Colors.grey),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  offset: const Offset(0, 4),
+                  blurRadius: 8,
+                  spreadRadius: -2,
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  (dateProvider.selectedMonth ?? '').isNotEmpty
+                      ? dateProvider.selectedMonth!
+                      : 'Month',
+                  style: const TextStyle(fontSize: 14),
+                ),
+                const SizedBox(width: 25),
+                const Icon(Icons.calendar_month),
+              ],
+            ),
+          ),
+        );
+      }
+    );
+  }
+
+  Future<void> _showDatePicker(
+      BuildContext context, CashierProvider dateProvider) async {
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      final formattedDate =
+          "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
+      dateProvider.selectSettlementDate(formattedDate);
+      Provider.of<CashierSettlementProvider>(context, listen: false)
+          .setDateFilter(formattedDate);
+    }
+  }
+}
+
