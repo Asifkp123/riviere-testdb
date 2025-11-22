@@ -10267,6 +10267,9 @@ class ServiceAgreementsPdfExportInDb {
                 style: const pw.TextStyle(fontSize: 8)),
             pw.Text('E-mail: info@rivierewater.com',
                 style: const pw.TextStyle(fontSize: 8)),
+            pw.Text( 'TRN: 100264623800003',
+                style: const pw.TextStyle(fontSize: 8)),
+
           ],
         ),
       ],
