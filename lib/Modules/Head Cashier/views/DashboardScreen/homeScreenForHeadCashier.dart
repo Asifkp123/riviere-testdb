@@ -155,7 +155,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       ),
                       const Spacer(),
                       sidebarProvider.selectedIndex==0|| sidebarProvider.selectedIndex==4&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true&&sidebarProvider.showCorporateCustomerInvoiceScreen == true?SizedBox():
-                      sidebarProvider.selectedIndex!=3? Container(
+                      sidebarProvider.selectedIndex!=3&&sidebarProvider.selectedIndex!=2? Container(
                           width: 200,
                           decoration: BoxDecoration(
                             borderRadius: const BorderRadius.all(
@@ -176,7 +176,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           child:
 
 
-                          sidebarProvider.selectedIndex == 1 && sidebarProvider.showHeadCashierInfoScreen == true
+                          (sidebarProvider.selectedIndex == 1 && sidebarProvider.showHeadCashierInfoScreen == true)||(sidebarProvider.selectedIndex==2)
                               ? Container(color: Colors.transparent,)
                               : TextField(
                               controller: () {
@@ -262,7 +262,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 12.0),
                         child: StatusDropDown(),
                       ),
-                      sidebarProvider.selectedIndex == 1
+                      sidebarProvider.selectedIndex == 1 || sidebarProvider.selectedIndex==2
                           ? SizedBox.shrink()
                           :      sidebarProvider.selectedIndex!=3&&
                           sidebarProvider.showCorporateRequestsScreen != true&&
@@ -390,6 +390,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           ),
                         ),
                       ):SizedBox(),
+                      sidebarProvider.selectedIndex==2 ||
                       sidebarProvider.selectedIndex == 0 ||
                           sidebarProvider.selectedIndex == 1||
                           sidebarProvider.showCorporateRequestsScreen == true ||sidebarProvider.showCorporateCustomer2DetailScreen == true||sidebarProvider.showCorporateCustomerInvoiceScreen == true
