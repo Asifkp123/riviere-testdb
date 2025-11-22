@@ -389,10 +389,10 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                               ],
                             ),
                             child: TextField(
-                              controller: value.creditSettlementDateController,
+                              controller: value.creditCustomerDateController,
                               readOnly: true,
                               onTap: () {
-                                value.selectCreditSettlementDate(context);
+                                value.selectCreditCustomerDate(context);
                                 value.clearCreditSettlementSearch();
                               },
                               decoration: InputDecoration(
@@ -402,11 +402,11 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                   color: Colors.grey[600],
                                   size: 18,
                                 ),
-                                suffixIcon: value.selectedCreditSettlementDate != null
+                                suffixIcon: value.selectedCreditCustomerDate != null
                                     ? IconButton(
                                   icon: Icon(Icons.clear, size: 16),
                                   onPressed: () {
-                                    value.clearCreditSettlementDateFilter();
+                                    value.clearCreditCustomerDateFilter(context);
                                   },
                                 )
                                     : null,

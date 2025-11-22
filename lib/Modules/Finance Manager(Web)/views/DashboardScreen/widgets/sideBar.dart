@@ -144,13 +144,15 @@ void _handleSidebarTap(
       case 4:
         financeProvider.resetRegionToAll();
         financeProviderM.resetTabToAll();
+        financeProvider.clearCreditCustomerDateFilter(context);
         financeProvider.fetchCreditSettlementReport();
         break;
 
       case 5:
         financeProvider.resetRegionToAll();
         financeProviderM.resetTabToAll();
-        financeProvider.fetchCorporateCustomer();
+        financeProvider.clearCreditCustomerDateFilter(context);
+        // financeProvider.fetchCorporateCustomer();
         break;
 
       default:

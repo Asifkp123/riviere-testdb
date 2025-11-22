@@ -3524,6 +3524,7 @@ print("here reached");
 
   double salesGrandTotal = 0.0;
   double totalSalesAmount = 0.0;
+  double totalSalesOnly = 0.0;
   double vatValue = 0.0;
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
@@ -3531,6 +3532,7 @@ print("here reached");
     salesDetailsGrandTotal = 0;
     salesGrandTotal = 0.0;
     totalSalesAmount = 0.0;
+    totalSalesOnly = 0.0;
     vatValue = 0.0;
     depositTotal = 0.0;
     taxableTotal = 0.0;
@@ -3641,6 +3643,28 @@ print("here reached");
         (productTotal + couponAmount + extraAgreementGrandTotal + lostAgreementGrandTotal) ;
     totalSalesAmount = (customerData.customerPrice * dsrSaleCount) +
         (productTotal + couponAmount + extraAgreementGrandTotal);
+
+    // Calculate totalSalesOnly: regular sales + extra agreement (including deposits)
+    // Excludes: return deposits, lost agreement
+    // Return deposits are excluded (not added) - they don't count as sales
+    double baseSalesOnly = (customerData.customerPrice * dsrSaleCount) + 
+                          productTotal + 
+                          couponAmount + 
+                          extraAgreementGrandTotal;
+    
+    // Calculate taxable amount for totalSalesOnly (exclude extra deposits)
+    double taxableSalesOnly = baseSalesOnly - totalExtraDepositAmount;
+    
+    // Add VAT if tax category is EXCLUDING
+    double salesOnlyVAT = 0.0;
+    if ((customerData.customerTaxCategory == "EXCLUDING" ||
+        (customerData.customerTaxCategory?.isEmpty ?? true)) &&
+        taxableSalesOnly != 0) {
+      salesOnlyVAT = taxableSalesOnly * 0.05;
+    }
+    
+    totalSalesOnly = baseSalesOnly + salesOnlyVAT;
+    // Note: Return deposits are already excluded since they're not included in the base calculation
 
     // Store for UI display
     vatValue = vatAmount;
@@ -3993,10 +4017,13 @@ print("here reached");
         addOtherCallCompletedStatus(phoneOrderId);
       }
 
+      print(vatValue);
+      print("vatValue");
       salesMap["CASH"] = 0.0;
       salesMap["CREDIT"] = 0.0;
       salesMap["CARD"] = 0.0;
       salesMap["COUPON"] = 0.0;
+      salesMap["SALES_AMOUNT_TOTAL_ONLY"] = totalSalesOnly;
       salesMap["TOTAL_SALES_AMOUNT"] = salesDetailsGrandTotal;
       salesMap["LOST_AMOUNT"] = lostAgreementGrandTotal;
 
