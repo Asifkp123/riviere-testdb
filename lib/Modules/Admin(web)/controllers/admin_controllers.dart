@@ -8237,29 +8237,46 @@ bool productLoading=false;
 
   // JobRole DropDown......
 
-  String _selectedJobRoleNotification = '';
+  // String _selectedJobRoleNotification = '';
   bool _jobRoleEditableNotification = true;
   bool _showAllStaffJobRoleNotification = true;
 
-  String get selectedJobRoleNotification => _selectedJobRoleNotification;
+  List<String> _selectedJobRoleNotification = [];
+  List<String> get selectedJobRoleNotification => _selectedJobRoleNotification;
 
   bool get jobRoleEditableNotification => _jobRoleEditableNotification;
 
   bool get showAllStaffJobRoleNotification => _showAllStaffJobRoleNotification;
 
-  void setSelectedJobRoleNotification(String jobRole) {
-    _selectedJobRoleNotification = jobRole;
+  void toggleJobRole(String role) {
+    if (_selectedJobRoleNotification.contains(role)) {
+      _selectedJobRoleNotification.remove(role);
+    } else {
+      _selectedJobRoleNotification.add(role);
+    }
     notifyListeners();
   }
-
-  void updateJobRoleNotification(String newJobRole) {
+  void setAllJobRoles(List<String> roles) {
+    _selectedJobRoleNotification = roles;
+    notifyListeners();
+  }
+  void updateJobRoleNotification(String role) {
     if (_jobRoleEditableNotification) {
-      _selectedJobRoleNotification = newJobRole;
+
+      if (_selectedJobRoleNotification.contains(role)) {
+        _selectedJobRoleNotification.remove(role);     // unselect
+      } else {
+        _selectedJobRoleNotification.add(role);        // select
+      }
+
       _showAllStaffJobRoleNotification = false;
-      print("Updated Job Role: $_selectedJobRoleNotification");
+
+      print("Updated Job Roles: $_selectedJobRoleNotification");
+
       notifyListeners();
     }
   }
+
 
   // Region Multiple..........
 
@@ -8768,12 +8785,15 @@ bool productLoading=false;
   }
 
   bool deleteNotiBool = false;
+
   Future<void> deletedNotifications(
       String notificationId, BuildContext context) async {
     deleteNotiBool = true;
     notifyListeners();
+
+    // Fetch notification data
     var notificationData =
-        await db.collection("NOTIFICATIONS").doc(notificationId).get();
+    await db.collection("NOTIFICATIONS").doc(notificationId).get();
 
     if (notificationData.exists) {
       Map<String, dynamic> notificatios = notificationData.data()!;
@@ -8784,26 +8804,29 @@ bool productLoading=false;
         "DELETED_TIME": DateTime.now(),
       });
 
-      int index = notificationList
-          .indexWhere((item) => item.notificationId == notificationId);
-      if (index != -1) {
-        notificationList
-            .removeWhere((item) => item.notificationId == notificationId);
-        _filteredStaffListForNotification
-            .removeWhere((item) => item.notificationId == notificationId);
-      }
+      await db.collection("NOTIFICATIONS").doc(notificationId).delete();
+
+      notificationList
+          .removeWhere((item) => item.notificationId == notificationId);
+      _filteredStaffListForNotification
+          .removeWhere((item) => item.notificationId == notificationId);
 
       notifyListeners();
+
+      // Success message
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Center(child: Text("Deleted Successfully")),
           backgroundColor: Colors.green,
         ),
       );
+
       deleteNotiBool = false;
       notifyListeners();
+
       finish(context);
 
+      // Optionally refresh notifications
       // await getNotification();
     }
   }
@@ -8828,7 +8851,7 @@ bool productLoading=false;
     notificationDescriptionController.clear();
     _selectedNotificationRegions.clear();
     _selectedNotificationRoutes.clear();
-    _selectedJobRoleNotification = "";
+    _selectedJobRoleNotification.clear();
     notifyListeners();
   }
 

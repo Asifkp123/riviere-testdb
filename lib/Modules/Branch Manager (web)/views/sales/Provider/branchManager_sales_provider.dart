@@ -881,7 +881,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
-      final totalSalesAggregate = await billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get();
+      final totalSalesAggregate = await billsBaseQuery.aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get();
       final totalSalesAmount = totalSalesAggregate.getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
 
       final results = await Future.wait([

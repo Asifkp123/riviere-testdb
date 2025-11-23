@@ -738,6 +738,8 @@ class CashierHomeScreen extends StatelessWidget {
                                       cashierPro.fetchCreditAmountRouteWise(routeNumber);
                                       cashierPro.cashSettledOrNotRouteWise(routeNumber,firstDate,endDate);
                                       cashierPro.selectCashierDate(day);
+                                      cashierPro.makeExpandableFalse();
+
                                       await cashierPro.fetchSeOrRouteAllSalesReport(routeNumber, firstDate, endDate,isSalesmenRequired: true);
                                       await cashierPro.fetchTodayBillsToGlobalMapByRoute(routeNumber, regionId, firstDate, endDate);
                                       cashierPro.setSearchFocused(false);
@@ -750,7 +752,7 @@ class CashierHomeScreen extends StatelessWidget {
                                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                                     ),
                                     child: Text(
-                                      'ROUTE',
+                                      'ROUTES',
                                       style: GoogleFonts.poppins(
                                         color: cashierPro.isRouteReportSelected?Colors.white:Colors.black,
                                         fontWeight: FontWeight.w500,

@@ -1,113 +1,123 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/salesReport_BM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/serviceReport_BM.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/DSRClearanceReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/accessoriesTrackingReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/allCustomersScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/companyAdjustmentReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/complaintsReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/couponCustomersReport.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/couponIssueReport.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/couponRedemptionReport.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/customerConsumptionReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/dailySalesReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/depositReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/newEnquiriesReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/newReferalsReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/shiftedCustomersReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/storeReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
-import '../../../../../Constants/SizedBox.dart';
-import '../../../../../Constants/myColors.dart';
-import '../../../../../Providers/MainProvider.dart';
-import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import 'complaintsReport_BM.dart';
-import 'newCustomerReport_BM.dart';
+import '../../../../../Constants/comingSoon_view.dart';
+import '../../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../Providers/branch_manager_provider.dart';
+import 'CompanyAdjustmentReportScreen.dart';
+import 'ComplaintsReportScreen.dart';
+import 'CouponCustomersReport.dart';
+import 'CustomerConsumptionReportScreen.dart';
+import 'DailySalesReportScreen.dart';
+import 'DepositReportScreen.dart';
+import 'NewEnquiriesReportScreen.dart';
+import 'ServiceAgreementReportScreenBM.dart';
+import 'ServiceReportScreen.dart';
+import 'ShiftedCustomersReportScreen.dart';
+
 
 class ReportScreen_BM extends StatelessWidget {
-  const ReportScreen_BM({super.key});
+  final List<Widget> sections = [
+    Consumer<BranchManagerProvider>(builder: (context, adminPro, child) {
+      // adminPro.searchControllerforCustomerReport.clear();
+      return AllCustomersScreen();
+    }
+    ),
+    ServiceAgreementReportScreenBM(),
+    ///comment for future
+    //     ComingSoonScreen(),
+    CompanyAdjustmentReportScreenBM(),
+    CustomerConsumptionReportScreenBM(),
+    DepositReportScreenBM(),
+    ShiftedCustomersReportScreenBM(),
+    DailySalesReportScreenBM(),
+    NewEnquiriesReportScreenBM(),
+    // NewReferalsReportScreen(),
+    ComingSoonScreen(),
+    // ComingSoonScreen(),
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: whiteFFFF,
-      body: Container(
-        margin: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        padding: EdgeInsets.all(16),
-        decoration: BoxDecoration(
-            color: whiteFFFF,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: whiteEBEB)),
-        child: Consumer<MainProvider>(builder: (context, value, child) {
-          return Column(
-            children: [
-              ReportTabButton(),
-              sizedBoxHT16,
-              Expanded(
-                child: value.currentReportTab == 'Sales'
-                    ? SalesReportBm()
-                    : value.currentReportTab == 'New Customers'
-                        ? NewCustomerReportBm()
-                        : value.currentReportTab == 'Service'
-                            ? ServiceReportBm()
-                            : ComplaintsReportBm(),
-              ),
-              sizedBoxHT16,
-            ],
-          );
-        }),
-      ),
-    );
-  }
-}
+    ServiceReportScreenBM(),
+    ComplaintsReportScreenBM(),
+    // AccessoriesTrackingReportScreen(),
+    ComingSoonScreen(),
+    CouponCustomersReportBM(),
+    ComingSoonScreen(),
+    ComingSoonScreen(),
+    ComingSoonScreen(),
+    // ComingSoonScreen(),
+    // ComingSoonScreen(),
 
-class ReportTabButton extends StatelessWidget {
-  ReportTabButton({
-    Key? key,
-  }) : super(key: key);
 
-  final List<String> TabName = [
-    'Sales',
-    'New Customers',
-    'Service',
-    'Complaints',
+    // CouponRedemptionReport(),
+    // CouponIssueReport(),
+    // DSRClearanceReportScreen(),
+    StoreReportScreen(),
+    ComingSoonScreen(),
+    ComingSoonScreen(),
+    ComingSoonScreen(),
+
+    // Center(
+    //   child: Text('Customer Details Changes Report'),
+    // ),
+    // Center(
+    //   child: Text('Sales Commission Report'),
+    // ),
+    // Center(
+    //   child: Text('Executive Commission Report'),
+    // ),
   ];
 
   @override
   Widget build(BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
+    final sidebarProvider =
+    Provider.of<DashboardScreenProviderForAdmin>(context);
 
-    return Consumer<MainProvider>(
-      builder: (context, value, child) {
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center, // Centered alignment
-          children: TabName.map((category) {
-            final isSelected = value.currentReportTab == category;
-            return Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: GestureDetector(
-                  onTap: () {
-                    value.updateReportTab(category); // Dynamically update tab
-                  },
-                  child: Expanded(
-                    child: Container(
-                      padding: EdgeInsets.symmetric(vertical: 11),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.3),
-                            spreadRadius: 1,
-                            blurRadius: 4,
-                            offset: Offset(0, 0),
-                          ),
-                        ],
-                        color: isSelected ? blue8ED0 : Colors.white,
-                      ),
-                      child: Center(
-                        child: Text_Widget(
-                          text: category,
-                          fontSize: 14,
-                          fontweight: wt600,
-                          color: isSelected ? whiteFFFF : black0000,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
-        );
-      },
+    Widget getReportsContent() {
+      switch (sidebarProvider.selectedReportIndex) {
+        default:
+          return sections[sidebarProvider.selectedReportIndex];
+      }
+    }
+
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AnimatedContainer(
+              duration: Duration(milliseconds: 800),
+              curve: Curves.easeInOut,
+              width: sidebarProvider.isReportSidebarVisible ? 260.0 : 0.0,
+              child: ReportSidebarForAdmin()),
+
+          sizedBoxWT10,
+          // Main Content
+          Expanded(
+            child: getReportsContent(),
+          ),
+        ],
+      ),
     );
   }
 }

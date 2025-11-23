@@ -440,7 +440,8 @@ class NotificationClass {
   String notificationDescription;
   String notificationAddedBy;
   String notificationAddedTime;
-  String notificationJobRole;
+
+  List<String> notificationJobRole;
   List<String> notificationRegionId;
   List<String> notificationRegionName;
   List<String> notificationRouteId;

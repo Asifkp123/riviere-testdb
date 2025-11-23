@@ -30,6 +30,14 @@ class CashierSettlement {
   double pendingAmount;
   double totalSalesAmount;
   double receivableAmount;
+  final num? salesByCouponAmount;
+  final num? salesByCouponCount;
+  final num? depositReturnedAmount;
+  final num? depositReturnedCount;
+  final num? shortageAmount;
+  final num? shortageCount;
+  final num? couponBookSaleAmount;
+  final num? couponBookSaleCount;
 
   CashierSettlement({
     required this.docId,
@@ -61,6 +69,14 @@ class CashierSettlement {
     required this.pendingAmount,
     required this.totalSalesAmount,
     required this.receivableAmount,
+    required this.salesByCouponAmount,
+    required this.salesByCouponCount,
+    required this.depositReturnedAmount,
+    required this.depositReturnedCount,
+    required this.shortageAmount,
+    required this.shortageCount,
+    required this.couponBookSaleAmount,
+    required this.couponBookSaleCount,
 
   });
 
@@ -95,6 +111,14 @@ class CashierSettlement {
       pendingAmount: (data['PENDING_AMOUNT'] as num?)?.toDouble() ?? 0.0,
       totalSalesAmount: (data['TOTAL_SALES_AMOUNT'] as num?)?.toDouble() ?? 0.0,
       receivableAmount: (data['RECEIVABLE_AMOUNT'] as num?)?.toDouble() ?? 0.0,
+      salesByCouponAmount: data['SALES_BY_COUPON_AMOUNT'] as num?,
+      salesByCouponCount: data['SALES_BY_COUPON_COUNT'] as num?,
+      depositReturnedAmount: data['DEPOSIT_RETURNED_AMOUNT'] as num?,
+      depositReturnedCount: data['DEPOSIT_RETURNED_COUNT'] as num?,
+      shortageAmount: data['SHORTAGE_AMOUNT'] as num?,
+      shortageCount: data['SHORTAGE_COUNT'] as num?,
+      couponBookSaleAmount: data['COUPON_BOOK_SALE_AMOUNT'] as num?,
+        couponBookSaleCount: data['COUPON_BOOK_SALE_COUNT'] as num?
 
     );
   }
