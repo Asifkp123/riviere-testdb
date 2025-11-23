@@ -138,7 +138,7 @@ void _handleSidebarTap(
       case 2:
         financeProvider.resetRegionToAll();
         financeProviderM.resetTabToAll();
-        financeProvider.fetchSettlementReport();
+        financeProvider.fetchSettlementReportAlgolia();
         break;
 
       case 4:

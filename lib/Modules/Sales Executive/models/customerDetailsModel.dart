@@ -199,7 +199,7 @@ class CustomerDetailsModel {
   // Factory method to create a dummy CustomerDetailsModel for testing
   factory CustomerDetailsModel.dummy() {
     return CustomerDetailsModel(
-        agreementID: "Ex${DateTime.now().millisecondsSinceEpoch.toString()}",
+        agreementID: "${DateTime.now().millisecondsSinceEpoch.toString()}",
         addedByName: 'John Smith',
         enquiryId: 'ENQ-20250311-001',
         customerId: 'CUST-0012345',
@@ -715,7 +715,7 @@ class CustomerDetailsModel {
     }
     return CustomerDetailsModel(
       agreementID: map["AGREEMENT_ID"] ??
-          "Ex${DateTime.now().millisecondsSinceEpoch.toString()}",
+          "${DateTime.now().millisecondsSinceEpoch.toString()}",
       addedByName: map['ADDED_BY_NAME'] ?? '',
       addedByType: map['ADDED_ADMIN_TYPE'] ?? '',
       enquiryId: map['ENQUIRY_ID'] ?? '',

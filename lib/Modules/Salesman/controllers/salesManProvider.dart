@@ -4540,6 +4540,7 @@ print("here reached");
           key,
           userData,
           "EXTRA",
+          "Ex$key",
           "Ex",
           fromWhere,
           phoneOrderId,
@@ -4572,6 +4573,7 @@ print("here reached");
             key,
             userData,
             "EXTRA",
+            "Ex$key",
             "Ex",
             fromWhere,
             phoneOrderId,
@@ -4622,6 +4624,7 @@ print("here reached");
           key,
           userData,
           "RETURN",
+          "Rt$key",
           "Rt",
           fromWhere,
           phoneOrderId,
@@ -4954,6 +4957,7 @@ print("here reached");
           key,
           userData,
           agreementType,
+          "Lt$key",
           "Lt",
           fromWhere,
           phoneOrderId,
@@ -5403,6 +5407,7 @@ print("here reached");
       String key,
       Map<String, dynamic> userData,
       String agreementType,
+      String agreementId,
       String prefix,
       String fromWhere,
       String phoneOrderId,
@@ -5530,6 +5535,7 @@ print("here reached");
       "TOTAL_BILL_AMOUNT": totalBillAmount,
       "AGREEMENT_TYPE":
           agreementType == "LOST_AND_CANCEL" ? "CANCEL" : agreementType,
+      "AGREEMENT_ID":agreementId,
       if (extraFields != null) ...extraFields,
     });
 
@@ -7248,7 +7254,7 @@ print("here reached");
                 region: region,
                 regionId: regionId,
                 route: route,
-                taskId: taskId,
+                taskId: taskId, enquiryId: '',
               ),
               context);
         } else {
@@ -7264,7 +7270,7 @@ print("here reached");
                 region: region,
                 regionId: regionId,
                 route: route,
-                taskId: taskId,
+                taskId: taskId, enquiryId: '',
               ),
               context);
         }
@@ -9964,6 +9970,7 @@ print("here reached");
         key,
         userData,
         agreementType,
+        "Rt$key",
         "Rt",
         "PRODUCT_RETURN",
         '',
