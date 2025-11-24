@@ -586,7 +586,7 @@ class CouponSaleForCashier extends StatelessWidget {
                 ],
               );
             },
-          ):  fromWhere == "FINANCE"||fromWhere == "BM"
+          ):fromWhere == "FINANCE"||fromWhere == "BM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context21, cashierPro, child) {
               print("count......."+cashierPro.totalSalesCouponCount.toString());
@@ -600,7 +600,7 @@ class CouponSaleForCashier extends StatelessWidget {
               );
             },
           ):
-          Consumer<CashierProvider>(
+                Consumer<CashierProvider>(
               builder: (context21,cashierPro,child) {
                 print("count cash.......PPPP  "+cashierPro.totalSalesCouponCount.toString());
                 print("amount cash......."+cashierPro.totalSalesCouponAmount.toString());

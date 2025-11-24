@@ -51,6 +51,25 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT20,
+                  Container(
+                    // width: 500,
+                    padding: EdgeInsets.symmetric(horizontal: 20,vertical: 10),
+                    alignment: Alignment.topRight,
+                    child: Consumer<CashierProvider>(
+                        builder: (context21,cashierPro,child) {
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _buildSummaryColumn('${cashierPro.totalSalesCouponCount}', 'Count'),
+                              _buildSummaryColumn('${cashierPro.totalCouponQuantity}', 'Qty'),
+                              _buildSummaryColumn('${cashierPro.totalCouponPrice}', 'Price'),
+                              _buildSummaryColumn('${cashierPro.totalUniqueCustomers}', 'Customers'),
+                              // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
+                            ],
+                          );
+                        }
+                    ),
+                  ),
 
                   Expanded(
                     child: Container(
