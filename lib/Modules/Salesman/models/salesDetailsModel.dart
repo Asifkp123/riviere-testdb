@@ -154,9 +154,13 @@ class SummaryDetailsModel {
       }
     }
 
+    print( map['AGREEMENT_TYPE']);
+    print( map['AGREEMENT_ID']);
+    print("sdbndskjfnkj");
+
     return SummaryDetailsModel(
       billId: map['BILL_ID'] ?? '',
-      agreementId: map["AGREEMENT_ID"] ?? "Ex${DateTime.now().millisecondsSinceEpoch.toString()}",
+      agreementId: map["AGREEMENT_ID"] ?? "${DateTime.now().millisecondsSinceEpoch.toString()}",
       agreementType: map['AGREEMENT_TYPE'] ?? '',
       dsrBottles: safeInt(map['DSR_BOTTLES']),
       returnBottles: safeInt(map['RETURN_BOTTLES']),

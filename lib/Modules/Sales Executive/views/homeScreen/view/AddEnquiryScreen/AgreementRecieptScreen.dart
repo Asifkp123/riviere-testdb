@@ -37,7 +37,8 @@ class AgreementReceiptScreenSE extends StatelessWidget {
       regionId,
       route,
       loginUserType,
-      docId;
+      docId,
+      agreementId;
   final CustomerDetailsModel customerData;
   final List<Map<String, dynamic>> items;
   final List<Map<String, dynamic>> agreementItems;
@@ -56,11 +57,14 @@ class AgreementReceiptScreenSE extends StatelessWidget {
         required this.route,
         required this.loginUserType,
         required this.docId,
+        required this.agreementId,
         required this.agreementItems
       });
-
   @override
   Widget build(BuildContext context) {
+    print(docId);
+    print("docId");
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
@@ -2181,6 +2185,7 @@ print("customerData.creditCustomerStatus");
                                 userPhone: userPhone,
                                 items: agreementItems,
                                 docId: docId,
+                                agreementId: agreementId,
                               ),
                             ],
                           )
@@ -2855,7 +2860,7 @@ print("customerData.creditCustomerStatus");
                                         route: customerData.route,
                                         billid: docId,
                                         region: customerData.region,
-                                        agreementID: customerData.agreementID!,
+                                        agreementID: agreementId,
                                         context: context,
                                       ),
                                     ),
@@ -2979,6 +2984,7 @@ class ServiceAgreementContainer extends StatelessWidget {
 
   String userPhone;
   String docId;
+  String agreementId;
 
   ServiceAgreementContainer(
       {super.key,
@@ -2986,7 +2992,9 @@ class ServiceAgreementContainer extends StatelessWidget {
         required this.totalAmount,
         required this.userPhone,
         required this.items,
-        required this.docId});
+        required this.docId,
+        required this.agreementId,
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -3080,6 +3088,14 @@ class ServiceAgreementContainer extends StatelessWidget {
                             ),
                           );
                         }),
+                    Text(
+                      agreementId,
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                     Text(
                       "${customerData.region}-${customerData.route}",
                       style: GoogleFonts.inter(

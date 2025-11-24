@@ -465,6 +465,29 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
       notifyListeners();
     }
   }
+String agreementIdOfCust = '';
+  Future<void> getCustomerAgreement(String id,) async {
+    try {
+      agreementIdOfCust = '';
+      notifyListeners();
+      final docSnapshot = await db.collection('ENQUIRIES').doc(id).get();
+
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data() ?? {};
+
+        agreementIdOfCust = data['AGREEMENT_ID']?.toString() ?? '';
+
+        notifyListeners();
+      } else {
+        agreementIdOfCust = '';
+        notifyListeners();
+      }
+    } catch (e) {
+      print('❌ Error fetching AGREEMENT_ID: $e');
+      agreementIdOfCust = '';
+      notifyListeners();
+    }
+  }
 
   @override
   void dispose() {
@@ -2783,8 +2806,9 @@ if(fromWhere == "NEW"){
     notifyListeners();
   }
   Future<void> enquiryToBillsFromContinue(String key, CustomerDetailsModel customerData,String taskId,
-      String couponID,String couponName,String couponLeafPrice,
+      String couponID,String couponName,String couponLeafPrice,String enquiryId,
       BuildContext context) async {
+    print("enquiryToBillsFromContinue called");
     final String documentId = key;
     // final userData = await getUserData();
     final prefs = await SharedPreferences.getInstance();
@@ -2837,6 +2861,7 @@ if(fromWhere == "NEW"){
         'PLAN': petBottle.plans,
         'CATEGORY': petBottle.productCategory,
         'RETURN_PRODUCT_ID': petBottle.returnProductId,
+        'PRODUCT_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?petBottle.price*petBottle.salesCount: petBottle.price*petBottle.salesCount * 1.05,
       };
     }
 
@@ -2852,6 +2877,7 @@ if(fromWhere == "NEW"){
         'PLAN': accessories.plans,
         'CATEGORY': accessories.productCategory,
         'RETURN_PRODUCT_ID': accessories.returnProductId,
+        'PRODUCT_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?accessories.price*accessories.salesCount: accessories.price*accessories.salesCount * 1.05,
       };
     }
 
@@ -2921,6 +2947,11 @@ if(fromWhere == "NEW"){
     salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
     // Final sales map entries
     salesMap.addAll({
+      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
+      customerData.customerTaxCategory == "INCLUDING"
+          ? (customerData.customerPrice) * depositQuantity + facilityQuantity
+          : (customerData.customerPrice) * 1.05,
+
       "ADDED_TYPE": "NIL",
       "ADDED_BY_ID": loginUserId!,
       "ADDED_BY_NAME": loginUserName!,
@@ -2983,6 +3014,7 @@ if(fromWhere == "NEW"){
     await db.collection("BILLS").doc("${customerData.route}_$documentId").set(salesMap);
     await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(serviceAgreementMap);
+  await db.collection("ENQUIRIES").doc(enquiryId).update({"AGREEMENT_ID": "Nw$documentId"});
     if(taskId.isNotEmpty) {
       addOtherCallCompletedStatus(taskId);
     }

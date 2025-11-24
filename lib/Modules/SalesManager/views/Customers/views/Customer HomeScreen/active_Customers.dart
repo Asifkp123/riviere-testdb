@@ -52,7 +52,7 @@ Widget activeCustomers(BuildContext context,String addedRegion,String userName,S
                             final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
                             dateProvider.setDndStatusForCustomer(customerDetailsModel.enableDndStatus!);
                             salesExPro.weeklyAverageConsumption(customerDetailsModel.customerId);
-                            callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName,), context);
+                            callNext(CustomerDetailsScreenForSalesManager(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName,), context);
 
                             // if(salesExPro.searchAllCustomersList[index].enquiryStatus!="SALE"){
                             //   callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName,), context);

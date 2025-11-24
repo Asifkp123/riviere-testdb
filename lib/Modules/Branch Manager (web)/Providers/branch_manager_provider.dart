@@ -7165,7 +7165,7 @@ selectedRouteForVacationCustomer(String route){
             .where("REGION_ID", isEqualTo: regionId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('TOTAL_SALES_AMOUNT'))
+            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(),
 
         // ✅ 2. Cash Sales
@@ -7197,7 +7197,7 @@ selectedRouteForVacationCustomer(String route){
             .get(),
       ]);
 
-      totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
+      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCashAmount = results[1].getSum('CASH') ?? 0;
       totalSalesByCardAmount = results[2].getSum('CARD') ?? 0;
       depositReturnedAmount = results[3].getSum('RETURN_AMOUNT') ?? 0;

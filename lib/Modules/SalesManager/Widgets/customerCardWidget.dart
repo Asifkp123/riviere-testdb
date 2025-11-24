@@ -425,12 +425,12 @@ class CustomerCardWidgetSalesManager extends StatelessWidget {
                           ),
                         ),
                         sizedBoxWT10,
-                        Text_Widget(
-                          text:"10.0 AED" ,
-                          fontSize: 13.5,
-                          fontweight: wt600,
-                          color: blue3F9D,
-                        ),
+                        // Text_Widget(
+                        //   text:"10.0 AED" ,
+                        //   fontSize: 13.5,
+                        //   fontweight: wt600,
+                        //   color: blue3F9D,
+                        // ),
 
                       ],
                     ),
