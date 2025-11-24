@@ -101,6 +101,29 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
   }
 
 
+  Widget _buildSummaryColumn(String value, String label) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w600,
+            color: orange770A,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: grey5454,
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget buildCouponReportTable(BuildContext context) {
     return Consumer<CashierProvider>(
