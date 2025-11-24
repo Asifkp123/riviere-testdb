@@ -49,7 +49,7 @@ class CashierHomeScreen extends StatelessWidget {
       "Total Received Amount",
       "Sales By Cash",
       "Sales By Card",
-      "Corporate Customers",
+      // "Corporate Customers",
       "Sales By Credit",
       "Sales By Coupon",
       "Bottle Loss",
@@ -62,7 +62,7 @@ class CashierHomeScreen extends StatelessWidget {
       "",
       "assets/images/cash Icon.png",
       "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-      "assets/images/credit red.png",
+      // "assets/images/credit red.png",
       "assets/images/credit green.png",
       "assets/images/company-enterprise-icon 1.png",
       "assets/images/company-enterprise-icon 1.png",
@@ -75,7 +75,7 @@ class CashierHomeScreen extends StatelessWidget {
       Colors.transparent,
       orange770A,
       green7100,
-      yellowB500,
+      // yellowB500,
       yellowF49D,
       blue7BD9,
       blue51C2,
@@ -89,7 +89,7 @@ class CashierHomeScreen extends StatelessWidget {
       "",
       "Sales By Cash",
       "Sales By Card",
-      "Corporate Customers",
+      // "Corporate Customers",
       "Sales By Credit",
       "Sales By Coupon",
       "Bottle Loss",
@@ -102,7 +102,7 @@ class CashierHomeScreen extends StatelessWidget {
       blueAFC2,
       orange770A,
       green7100,
-      green500,
+      // green500,
       blue51C2,
       green71000,
       red70000,
@@ -117,7 +117,7 @@ class CashierHomeScreen extends StatelessWidget {
       blueAFC2,
       orange770A,
       green7100,
-      green500,
+      // green500,
       blue51C2,
       green71000,
       red70000,
@@ -1415,22 +1415,22 @@ class CashierHomeScreen extends StatelessWidget {
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CARD');
                                   callNext(SalesByCardForCashier(fromWhere: 'CASHIER'), context);
                                 }
-                                else if (index == 4) {
-                                  print("jnfkjrnenferf");
-                                  await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CREDIT');
-                                  callNext(CorporateCustomersForCashier(fromWhere: 'CASHIER'), context);
-                                }
-                                else if (index == 5 ) {
+                                // else if (index == 4) {
+                                //   print("jnfkjrnenferf");
+                                //   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CREDIT');
+                                //   callNext(CorporateCustomersForCashier(fromWhere: 'CASHIER'), context);
+                                // }
+                                else if (index == 4 ) {
                                   print("khnvknvkjnvkj5555");
                                   await cashierPro.fetchCustomersCredit(cashierPro.searchStaffId, startDate, endDate);
                                   callNext(SalesByCreditCutomersForCashier(fromWhere: 'CASHIER'), context);
                                 }
-                                else if (index == 7) {
+                                else if (index == 6) {
                                   print("DKEMKLMLRF");
                                   await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'LOST');
                                   callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
                                 }
-                                else if (index  == 6) {
+                                else if (index  == 5) {
                                   print("DEMKFLMRFLRF");
 
                                   DateTime now = DateTime.now();
@@ -1440,17 +1440,17 @@ class CashierHomeScreen extends StatelessWidget {
                                   cashierPro.resetDateFiltertext();
                                   // cashierPro.fetchCouponSales(cashierPro.searchStaffId,startDate, endDate);
                                   callNext( CouponSaleForCashier(fromWhere: 'CASHIER',), context);
-                                } else if  (index  == 8) {
+                                } else if  (index  == 7) {
                                   print("FLKMKLREMLF ");
                                   await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Shortage');
                                   callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Shortage'), context);
                                 }
-                                else if (index == 9) {
+                                else if (index == 8) {
                                   print("N KFKJERFNERFN  ");
                                   await cashierPro.fetchDepositReturns(cashierPro.searchStaffId,'');
                                   callNext(DepositReturn(fromWhere: 'CASHIER'), context);
                                 }
-                                else if (index == 10) {
+                                else if (index == 9) {
                                   // final isRouteSelection = fromWhere == 'ROUTE';
                                   final isRouteSelection = fromWhere == 'ROUTE';
 
