@@ -4023,7 +4023,14 @@ print("here reached");
       salesMap["CREDIT"] = 0.0;
       salesMap["CARD"] = 0.0;
       salesMap["COUPON"] = 0.0;
-      salesMap["SALES_AMOUNT_TOTAL_ONLY"] = totalSalesOnly;
+
+      String couponText = paymentControllers['Coupon']?.text ?? '';
+      double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
+
+
+      salesMap["SALES_AMOUNT_TOTAL_ONLY"] =
+          totalSalesOnly - (parsedCoupon * customerData.customerPrice);
+
       salesMap["TOTAL_SALES_AMOUNT"] = salesDetailsGrandTotal;
       salesMap["LOST_AMOUNT"] = lostAgreementGrandTotal;
 
@@ -4062,6 +4069,8 @@ print("here reached");
                   salesMap['COUPON_NAME'] = couponNameController.text;
                   salesMap['COUPON_COUNT'] = parsedValue;
                   salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPriceController.text);
+                  salesMap['COUPON_LEAF_ALL_SOLD_TOTAL'] = (parsedValue * double.parse(couponLeafPriceController.text));
+                  /// Coupon Price * Leaf Price ( not takes customer price )
                 } else {
                   salesMap[paymentType.toUpperCase()] = parsedValue;
                 }
@@ -4425,12 +4434,14 @@ print("here reached");
 
     if (dsrSaleCount + soldFocBottles > 0) {
       safeAdd("FILLED_FIVE_GALLON_BOTTLE", dsrSaleCount);
+      String couponText = paymentControllers['Coupon']?.text ?? '';
+      double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
 
       safeAdd(
         'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL',
         customerData.customerTaxCategory == "INCLUDING"
-            ? (customerData.customerPrice) * dsrSaleCount
-            : ((customerData.customerPrice) * dsrSaleCount) * 1.05,
+            ? (customerData.customerPrice) * (dsrSaleCount - parsedCoupon)
+            : ((customerData.customerPrice) * (dsrSaleCount - parsedCoupon)) * 1.05,
       );
 
       safeAdd("FOC_BOTTLES", soldFocBottles);
@@ -5512,7 +5523,8 @@ print("here reached");
       "TOTAL_PRICE": deposit * customerData.fiveGallonBottle.depositPrice,
       "TOTAL_COUNT": totalCount,
     };
-
+    String couponText = paymentControllers['Coupon']?.text ?? '';
+    double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
     salesMap.addAll({
       // "PRODUCTS": productsMap,
       "PRODUCTS": productsMapToBills,
@@ -5523,7 +5535,7 @@ print("here reached");
           agreementType == "RETURN" ||
           agreementType == "LOST")
         "FIVE_GALLON_BOTTLE": fiveGallonData,
-      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*dsrSaleCount : (customerData.customerPrice) * 1.05,
+      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*(dsrSaleCount-parsedCoupon) : (customerData.customerPrice) * 1.05,
 
       "BILL_ID": "${customerData.route}_$key",
       "TOTAL_PRICE": totalPrice,
@@ -5538,7 +5550,7 @@ print("here reached");
       "PRODUCTS": productsMap,
       "PRODUCT_IDS": productsMap['PRODUCT_ID'],
       "FIVE_GALLON_BOTTLE": fiveGallonData,
-      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*dsrSaleCount : (customerData.customerPrice) * 1.05,
+      'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL': customerData.customerTaxCategory == "INCLUDING" ?(customerData.customerPrice)*(dsrSaleCount-parsedCoupon) : (customerData.customerPrice) * 1.05,
 
       "AGREEMENT_TYPE":
           agreementType == "LOST_AND_CANCEL" ? "LOST" : agreementType,
