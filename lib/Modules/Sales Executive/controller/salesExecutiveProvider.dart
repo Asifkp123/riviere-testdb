@@ -2945,12 +2945,14 @@ if(fromWhere == "NEW"){
     }
 
     salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
+    final int couponCount = int.tryParse(salesPaymentControllers["Coupon"]?.text ?? '') ?? 0;
+
     // Final sales map entries
     salesMap.addAll({
       'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
       customerData.customerTaxCategory == "INCLUDING"
-          ? (customerData.customerPrice) * depositQuantity + facilityQuantity
-          : (customerData.customerPrice) * 1.05,
+          ? (customerData.customerPrice) * ((depositQuantity + facilityQuantity) - (couponCount) )
+          : (customerData.customerPrice) * ((depositQuantity + facilityQuantity) - (couponCount) ) * 1.05,
 
       "ADDED_TYPE": "NIL",
       "ADDED_BY_ID": loginUserId!,
