@@ -2121,7 +2121,7 @@ class CashierHomeScreen extends StatelessWidget {
                               Consumer<CashierProvider>(
                                 builder: (context32,cashierPro,child) {
                                   return
-                                    // !cashierPro.isCashSettled?
+                                    !cashierPro.isCashSettled?
                                     Expanded(
                                     child: Column(
                                       children: [
@@ -2464,7 +2464,7 @@ class CashierHomeScreen extends StatelessWidget {
                                         ),
                                       ],
                                     ),
-                                  );
+                                  ): const SizedBox.shrink();
                                         // :const Expanded(child: SizedBox.shrink());
                                 }
                               ),
