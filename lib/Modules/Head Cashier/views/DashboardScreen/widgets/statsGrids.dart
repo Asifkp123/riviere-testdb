@@ -195,8 +195,8 @@ class StatsGridForHeadCashier extends StatelessWidget {
           child: StatCardForHeadCashier(
             color: Color(0xFFF5F0FF),
         title: 'Sales By Coupon',
-        count: mainprovider.totalSalesCouponCount.toString(),
-        amount: mainprovider.totalSalesCouponAmount.toString(),
+        count: cash.couponLeafWiseReportMap.values.toList().length.toString(),
+        amount: '',
             icon: "assets/finantialManager/couponbooksale.png",
             themeColor: violet13A2,
           ),
