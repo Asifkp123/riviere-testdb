@@ -144,7 +144,7 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                       // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
                                       //     ?
                                       // "${formatAmount(item.totalBillAmount)} AED",
-                                      "${item.totalBillAmount} AED",
+                                      "${item.couponCount} ",
                                       // : "${item.totalAmount} AED",
 
                                       fontSize: font12,fontweight: FontWeight.w600,),
@@ -326,7 +326,7 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                             ],
                                           ),
                                           Text_Widget(
-                                            text:  "${item.totalBillAmount} AED",
+                                            text:  "${item.couponCount} ",
                                             // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
                                             //     ? "${formatAmount(item.totalBillAmount)} AED"
                                             //     : "${item.totalAmount} AED",

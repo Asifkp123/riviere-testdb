@@ -1143,8 +1143,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),
             totalSalesByCashAmount, // index 2
             totalSalesByCardAmount, // index 3
-            totalSalesByCorporateCustomers,
-            totalSaleCreditAmount,// index 4 (Corporate Customers)
+            // totalSalesByCorporateCustomers,
+            totalSaleCreditAmount,
             totalSalesCouponAmount, // index 5 (Penalty)
             totalPenalty, // 7
             shortageAmount,
@@ -1157,9 +1157,9 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             0, // index 1
             totalSalesByCashAmountCount, // index 2
             totalCountByCard, // index 3
-            totalSalesByCorporateCustomersCount,
+            // totalSalesByCorporateCustomersCount,
             totalSaleCreditCount,
-            totalSalesCouponCount, // index 5 (Penalty)
+    couponLeafWiseReportMap.values.toList().length, // index 5 (Penalty)
             totalPenaltyCount, // index 5 (Penalty)
             shortageCount,
             depositReturnedCount,
@@ -1175,7 +1175,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),  // index 1 total received amount
             totalSalesByCashAmount, // index 2
             totalSalesByCardAmount, // index 3
-            totalSalesByCorporateCustomers,
+            // totalSalesByCorporateCustomers,
             totalSaleCreditAmount,// index 4 (Corporate Customers)
             totalSalesCouponAmount, // index 5 (Penalty)
             totalPenalty, // 7
@@ -1190,9 +1190,10 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             0, // index 1
             totalSalesByCashAmountCount, // index 2
             totalCountByCard, // index 3
-            totalSalesByCorporateCustomersCount,
+            // totalSalesByCorporateCustomersCount,
             totalSaleCreditCount,
-            totalSalesCouponCount, // index 5 (Penalty)
+            couponLeafWiseReportMap.values.toList().length,
+            // totalSalesCouponCount, // index 5 (Penalty)
             totalPenaltyCount, // index 5 (Penalty)
             shortageCount,
             depositReturnedCount,

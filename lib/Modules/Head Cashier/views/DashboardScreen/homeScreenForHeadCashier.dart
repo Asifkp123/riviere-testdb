@@ -8,6 +8,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
@@ -85,6 +86,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
     ];
     final provider = Provider.of<HeadCashierProvider>(context);
     final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final cashPro = Provider.of<CashierProvider>(context);
     final sidebarProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     final value = Provider.of<HeadCashierMainProvider>(context);
     if (sidebarProvider.selectedIndex == 0 &&
@@ -97,6 +99,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
         sidebarProvider.fetchExecutiveDetailsByRegion();
         value.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate, endDate);
         value.fetchCouponSalesForHeadCashier(adminRegionId, firstDate, endDate);
+        cashPro.fetchCouponReportsByRouteHeadCashier(firstDate,endDate,adminRegionId,'CASHIER');
         sidebarProvider.fetchSettlementCountForDate(firstDate, endDate);
       });
 
