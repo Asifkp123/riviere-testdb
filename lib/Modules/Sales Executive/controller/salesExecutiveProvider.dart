@@ -465,6 +465,29 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
       notifyListeners();
     }
   }
+String agreementIdOfCust = '';
+  Future<void> getCustomerAgreement(String id,) async {
+    try {
+      agreementIdOfCust = '';
+      notifyListeners();
+      final docSnapshot = await db.collection('ENQUIRIES').doc(id).get();
+
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data() ?? {};
+
+        agreementIdOfCust = data['AGREEMENT_ID']?.toString() ?? '';
+
+        notifyListeners();
+      } else {
+        agreementIdOfCust = '';
+        notifyListeners();
+      }
+    } catch (e) {
+      print('❌ Error fetching AGREEMENT_ID: $e');
+      agreementIdOfCust = '';
+      notifyListeners();
+    }
+  }
 
   @override
   void dispose() {
@@ -2783,7 +2806,7 @@ if(fromWhere == "NEW"){
     notifyListeners();
   }
   Future<void> enquiryToBillsFromContinue(String key, CustomerDetailsModel customerData,String taskId,
-      String couponID,String couponName,String couponLeafPrice,
+      String couponID,String couponName,String couponLeafPrice,String enquiryId,
       BuildContext context) async {
     print("enquiryToBillsFromContinue called");
     final String documentId = key;
@@ -2991,6 +3014,7 @@ if(fromWhere == "NEW"){
     await db.collection("BILLS").doc("${customerData.route}_$documentId").set(salesMap);
     await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$key").set(salesMap);
     await db.collection("SERVICE_AGREEMENTS").doc("Nw$documentId").set(serviceAgreementMap);
+  await db.collection("ENQUIRIES").doc(enquiryId).update({"AGREEMENT_ID": "Nw$documentId"});
     if(taskId.isNotEmpty) {
       addOtherCallCompletedStatus(taskId);
     }

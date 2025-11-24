@@ -697,7 +697,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                             ),
                                           ):
                                           InkWell(
-                                            onTap: () => _handleShareAgreement(context, provider, customerData),
+                                            onTap: () => _handleShareAgreement(context, provider, customerData,provider.agreementIdOfCust),
                                             child: Container(
                                               height: height / 19,
                                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -729,7 +729,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     child:  Consumer<SalesExecutiveProvider>(
                                         builder: (context32,provider,child) {
                                         return InkWell(
-                                          onTap: () => _handleViewAgreement(context, provider, customerData),
+                                          onTap: () => _handleViewAgreement(context, provider, customerData,provider.agreementIdOfCust),
                                           child: Container(
                                             height: height / 19,
                                             alignment: Alignment.center,
@@ -1433,6 +1433,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
       BuildContext context,
       SalesExecutiveProvider provider,
       CustomerDetailsModel customerData,
+      String agreementId,
       ) async {
     if (provider.isDownloading) {
       showCustomSnackBar(context);
@@ -1520,7 +1521,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
         billid: customerData.customerId.substring(2),
         region: customerData.region,
         context: context,
-        agreementID: customerData.agreementID!,
+        agreementID: agreementId,
       );
 
       // Share the PDF
@@ -1539,6 +1540,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
       BuildContext context,
       SalesExecutiveProvider provider,
       CustomerDetailsModel customerData,
+      String agreementId,
       ) async {
     if (provider.viewAgreement) {
       showCustomSnackBar(context);
@@ -1624,7 +1626,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
         route: customerData.route,
         billid: customerData.customerId.substring(2),
         region: customerData.region,
-        agreementID: customerData.agreementID!,
+        agreementID: agreementId,
         context: context,
       );
 

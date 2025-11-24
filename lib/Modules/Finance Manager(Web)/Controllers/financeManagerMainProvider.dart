@@ -16,6 +16,7 @@ import '../model/modelClass.dart';
 import 'package:pdf/widgets.dart' as pw;
 // import 'package:universal_html/html.dart' as html;
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as excel;
+import 'package:algolia_client_search/algolia_client_search.dart';
 
 import 'finance_manager_controllers.dart';
 // import 'dart:html' as html;
@@ -1548,7 +1549,58 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   /// fetch settlement for Routes...........
 
-   TextEditingController creditSearchController = TextEditingController();
+
+  final TextEditingController routeController = TextEditingController();
+
+  String selectedCityRegion = 'All';
+  List<RouteDetails> routeDetailsList = [];
+  String _selectedRegions = 'All';
+
+  String get selectedRegions => _selectedRegions;
+  List<String> filteredRoutes = [];
+
+
+  List<String> getRoutesByRegion(BuildContext context, String region) {
+    if (region == 'All') {
+      final allRoutes = routeDetailsList.map((route) => route.routeNo).toList();
+
+      return allRoutes;
+    }
+
+    if (region.isEmpty) {
+      return [];
+    } else {
+      final routes = routeDetailsList
+          .where((route) => route.region == region)
+          .map((route) => route.routeNo)
+          .toList();
+
+      print('Filtered Routes: $routes');
+      return routes;
+    }
+  }
+
+  void setSelectedLocRegions(String region, BuildContext context) {
+    _selectedRegions = region;
+    filteredRoutes = getRouteNumbers(context, region);
+    if (kDebugMode) {}
+    notifyListeners();
+  }
+  List<String> getRouteNumbers(BuildContext context, String selectedRegion) {
+    if (selectedRegion == "All") {
+      return routeDetailsList.map((route) => route.routeNo).toList();
+    } else {
+      return routeDetailsList
+          .where((route) => route.region == selectedRegion)
+          .map((route) => route.routeNo)
+          .toList();
+    }
+  }
+
+
+
+
+  TextEditingController creditSearchController = TextEditingController();
   List<SettlementReportClass> settlementReportList = [];
   List<SettlementReportClass> filteredSettlementReport = [];
   String creditSearchQuery = '';
@@ -1588,6 +1640,70 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
   }
 
+  Future<void> fetchSettlementReportAlgolia({
+    String? regionId,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    try {
+      print("Fetching settlement via Algolia...");
+
+      // Build filter list
+      List<String> filtersList = [];
+
+      if (regionId != null && regionId != "All") {
+        filtersList.add('REGION_ID:"$regionId"');
+      }
+
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} '
+              'AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+        );
+      }
+
+      final filters =
+      filtersList.isEmpty ? null : filtersList.join(" AND ");
+
+      final searchParams = SearchForHits(
+        indexName: 'cashierSettlementFilters',
+        query: "", // no text search
+        hitsPerPage: 10000, // fetch all
+        page: 0,
+        filters: filters,
+      );
+
+      SearchResponses response = await _service.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      print("Algolia settlements found: ${hits.length}");
+
+      settlementReportList = hits.map((hit) {
+        final map = Map<String, dynamic>.from(hit);
+
+        return SettlementReportClass.fromJson(map);
+      }).toList();
+
+      filteredSettlementReport = settlementReportList;
+
+      clearCreditSettlementSearch();
+      notifyListeners();
+
+    } catch (e, st) {
+      print("Error in fetchSettlementReportAlgolia: $e\n$st");
+      settlementReportList = [];
+      notifyListeners();
+    }
+  }
+
+  static final SearchClient _service = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: '1324b961eba13b8808b7cc90d93d7961',
+  );
 
   /// Date Filtter for Settlemnt .....
 

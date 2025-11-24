@@ -31,7 +31,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
       region,
       regionId,
       route,
-      taskId;
+      taskId,
+      enquiryId;
   NewAgreementOtpScreenForSalesScreen({
     super.key,
     required this.phoneNumber,
@@ -45,6 +46,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
     required this.regionId,
     required this.route,
     required this.taskId,
+    required this.enquiryId,
   });
 
   @override
@@ -215,8 +217,10 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           final timestampMillis =
                               DateTime.now().microsecondsSinceEpoch;
                           String billId = timestampMillis.toString();
+                          String agreementId = "Nw$billId";
+
                           await provider.enquiryToBillsFromContinue(billId, customerDetailsModel,taskId,salesmanPro.couponIDController.text,
-                            salesmanPro.couponNameController.text,salesmanPro.couponLeafPriceController.text,
+                            salesmanPro.couponNameController.text,salesmanPro.couponLeafPriceController.text,enquiryId,
                             context,);
                           List<Map<String, dynamic>> items = [];
                           List<Map<String, dynamic>> agreementItems = [];
@@ -359,6 +363,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               loginUserType: '',
                               docId: billId,
                               agreementItems: agreementItems,
+                              agreementId: agreementId,
                             ),
                             context,
                           );

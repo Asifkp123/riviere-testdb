@@ -258,6 +258,7 @@ class SalesmanSalesList extends StatelessWidget {
     } else {
       salesExPro.getCustomerWiseBottlePrice(item.customerId,'SALES',);
       salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
+        salesExPro.getCustomerAgreement(item.enquiryId);
         if (customerDetailsModel != null) {
           if (item.customerCategory == "Watchman") {
             salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
