@@ -397,7 +397,9 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemBuilder: (context55, index) {
-                          final summary = summaryData[index];
+                          SummaryDetailsModel summary = summaryData[index];
+                          print(summary);
+                          print("summary1234");
                           return Column(
                             children: [
                               // Agreement Section
@@ -608,6 +610,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                               // ),
                               // Invoice Section
                               // shouldShowInvoiceForSaleCompleted(summaryData)
+
                               Consumer2<SalesManProvider, ServiceAgreementProviderForSalesMan>(
                                   builder: (context23, salesManPro, serviceProvider, child) {
                                     final bool showDeliveryNote = !(customerData.creditCustomerStatus == "PENDING" ||
@@ -618,7 +621,13 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                     final String formattedAgreement = summary.agreementType.isNotEmpty
                                         ? summary.agreementType[0] + summary.agreementType.substring(1).toLowerCase()
                                         : '';
-                                    return salesManPro.shouldShowInvoiceForSaleCompleted(summaryData)?
+                                    
+                                    // Check if payment type is ONLY "Coupon" (case-insensitive check)
+                                    final List<dynamic> paymentTypes = summary.paymentsTypes ?? [];
+                                    final bool isOnlyCouponPayment = paymentTypes.length == 1 && 
+                                        paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON");
+
+                                    return !isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(summaryData)?
                                     Container(
                                       margin: const EdgeInsets.only(top: 15,bottom: 10),
                                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
@@ -699,7 +708,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                     summaryData: summary,
                                                     showDeliveryNote: showDeliveryNote,
                                                   );
-        
+
                                                   Navigator.push(
                                                     context,
                                                     MaterialPageRoute(
@@ -781,25 +790,77 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                     ),
                                     sizedBoxHT5,
         
-                                    // Water Section
-                                    // (summary.agreementType != "LOST" && summary.agreementType != "CANCEL")
-                                    //     ?
-                                    summary.filledfivegallonbottle>0?
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text_Widget(
-                                          text: 'Water (${summary.filledfivegallonbottle ?? 0})',
-                                          fontSize: font14,
-                                        ),
-                                        Text_Widget(
-                                          text: "${summary.customerPrice * summary.filledfivegallonbottle} AED",
-                                          fontSize: font14,
-                                        ),
-                                      ],
-                                    )
-                                        : const SizedBox.shrink(),
-                                    // : const SizedBox.shrink(),
+                                    // Water Section - Differentiate between coupon and other payment methods
+                                    if (summary.filledfivegallonbottle > 0) ...[
+                                      // Calculate total coupon quantity
+                                      Builder(
+                                        builder: (context) {
+                                          // Use COUPON_COUNT from summary data (water bottles purchased with coupon)
+                                          final int totalCouponQuantity = summary.couponCount;
+                                          print(totalCouponQuantity);
+                                          print("totalCouponQuantity");
+ 
+                                          // Calculate water bottles by payment type
+                                          final int waterByCoupon = totalCouponQuantity;
+                                          final int waterByOtherPayment = summary.filledfivegallonbottle - totalCouponQuantity;
+                                          
+                                          // If coupons were used, show separately
+                                          if (waterByCoupon > 0) {
+                                            return Column(
+                                              children: [
+                                                // Show water bottles purchased with coupon
+                                                Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    Text_Widget(
+                                                      text: 'Water (${waterByCoupon}) ',
+                                                      fontSize: font14,
+                                                    ),
+                                                    Text_Widget(
+                                                      text: "By Coupon",
+                                                      fontSize: font14,
+                                                    ),
+                                                  ],
+                                                ),
+                                                // Show water bottles purchased with other payment methods (if any)
+                                                if (waterByOtherPayment > 0)
+                                                  Padding(
+                                                    padding: const EdgeInsets.only(top: 5),
+                                                    child: Row(
+                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                      children: [
+                                                        Text_Widget(
+                                                          text: 'Water (${waterByOtherPayment})',
+                                                          fontSize: font14,
+                                                        ),
+                                                        Text_Widget(
+                                                          text: "${summary.customerPrice * waterByOtherPayment} AED",
+                                                          fontSize: font14,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                              ],
+                                            );
+                                          } else {
+                                            // No coupons used, show total water (backward compatibility)
+                                            return Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text_Widget(
+                                                  text: 'Water (${summary.filledfivegallonbottle ?? 0})',
+                                                  fontSize: font14,
+                                                ),
+                                                Text_Widget(
+                                                  text: "${summary.customerPrice * summary.filledfivegallonbottle} AED",
+                                                  fontSize: font14,
+                                                ),
+                                              ],
+                                            );
+                                          }
+                                        },
+                                      ),
+                                    ],
         
                                     // Pet Bottles Section
                                     summary.products.values
@@ -1009,7 +1070,9 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         // 1. Five Gallon deposits from agreement
                                         double fiveGallonDepositAmount = summary.fiveGallonBottle.deposit *
                                             summary.fiveGallonBottle.depositPrice;
-        
+                                        final int waterByCoupon = summary.couponCount;
+                                        final int waterByOtherPayment = summary.filledfivegallonbottle - waterByCoupon;
+
                                         // 2. Accessories with Deposit plan
                                         double accessoriesDepositAmount = summary.products.values
                                             .where((item) => item.plans == "Deposit")
@@ -1023,11 +1086,29 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                             ? summary.agreementPrice
                                             : summary.totalBillAmount;
         
-                                        // Taxable amount = Total - All deposits
-                                        double taxableAmount = baseTotal - totalDepositAmount;
+                                        // Exclude coupon-purchased water from payable amount (already prepaid)
+                                        // Calculate amount for water purchased with OTHER payment methods
+
+                                        double waterAmountByOtherPayment = summary.customerPrice * waterByOtherPayment;
+        print(waterAmountByOtherPayment);
+        print("waterAmountByOtherPayment11");
+                                        // Calculate products amount (pet bottles and accessories sold)
+                                        double petBottlesAmount = summary.products.values
+                                            .where((e) => e.productCategory == "Pet Bottles")
+                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                        
+                                        double accessoriesSaleAmount = summary.products.values
+                                            .where((e) => e.productCategory == "Accessories" && e.plans == "Sale")
+                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+        
+                                        // Calculate subtotal excluding coupon purchases
+                                        double subtotalExcludingCoupon = waterAmountByOtherPayment + petBottlesAmount + accessoriesSaleAmount;
+        
+                                        // Taxable amount = Subtotal (excluding coupon) - All deposits
+                                        double taxableAmount = subtotalExcludingCoupon - totalDepositAmount;
         
                                         double vatAmount = 0.0;
-                                        double finalTotal = baseTotal; // Default: no VAT
+                                        double finalTotal = subtotalExcludingCoupon; // Default: no VAT
         
                                         // Calculate VAT ONLY on taxable items (excluding deposits)
                                         // Only for EXCLUDING customers (or empty/null tax category)
@@ -1035,7 +1116,10 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                             (customerData.customerTaxCategory?.isEmpty ?? true)) &&
                                             taxableAmount > 0) {
                                           vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
-                                          // finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+                                          finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+                                        } else {
+                                          // If no VAT, finalTotal is subtotal + deposits
+                                          finalTotal = subtotalExcludingCoupon + totalDepositAmount;
                                         }
 
                                         return Column(
@@ -1053,8 +1137,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                     fontweight: wt500,
                                                   ),
                                                   Text_Widget(
-                                                    // text: '${(finalTotal - vatAmount).toStringAsFixed(2)} AED',
-                                                    text: '${(summary.customerPrice * summary.filledfivegallonbottle).toStringAsFixed(2)} AED',
+                                                    text: '${subtotalExcludingCoupon.toStringAsFixed(2)} AED',
                                                     fontSize: font14,
                                                     fontweight: wt500,
                                                   ),

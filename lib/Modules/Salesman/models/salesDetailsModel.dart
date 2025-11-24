@@ -42,6 +42,7 @@ class SummaryDetailsModel {
   final Map<String, dynamic> products;
   final Map<String, dynamic> couponDataList;
   int filledfivegallonbottle;
+  int couponCount;
   double totalLostAmount;
   double totalBillAmount;
   double totalVatAmount;
@@ -61,6 +62,7 @@ class SummaryDetailsModel {
     required this.paymentsTypes,
     required this.filledfivegallonbottle,
     required this.couponDataList,
+    required this.couponCount,
     required this.totalLostAmount,
     required this.totalBillAmount,
     required this.totalVatAmount,
@@ -175,6 +177,7 @@ class SummaryDetailsModel {
       paymentsTypes: List<String>.from(map['PAYMENT_TYPE'] ?? []),
       filledfivegallonbottle: safeInt(map['FILLED_FIVE_GALLON_BOTTLE']),
       couponDataList: couponsList,
+      couponCount: safeInt(map['COUPON_COUNT'] ?? map['NUMBER_OF_COUPONS']),
       totalLostAmount: safeDouble(map['LOST_AMOUNT']),
       totalBillAmount: safeDouble(map['TOTAL_BILL_AMOUNT']),
         totalVatAmount:safeDouble(map['VAT_AMOUNT']),

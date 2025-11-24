@@ -4440,13 +4440,9 @@ clearSearchTabInHome(String queryId,String userId) async {
       String routeNumber, DateTime startOfDay, DateTime endOfDay, String staffID) async {
     try {
       couponLeafWiseReportMap.clear();
-
-      // ✅ Reset totals
       totalCouponQuantity = 0;
       totalCouponPrice = 0.0;
       totalUniqueCustomers = 0;
-
-      // ✅ Set to track unique customers
       Set<String> uniqueCustomerPhones = {};
 
       QuerySnapshot snap = await FirebaseFirestore.instance
@@ -4459,25 +4455,31 @@ clearSearchTabInHome(String queryId,String userId) async {
           .get();
 
       for (var doc in snap.docs) {
+        print(doc.id+' KRRJKFRFR '+staffID);
         final data = doc.data() as Map<String, dynamic>;
 
-        final String couponId = (data["COUPON_ID"]?.toString() ?? "").trim();
-        final String couponName = (data["COUPON_NAME"]?.toString() ?? "").trim();
+        // ✅ Extract coupon data from nested COUPON_DATA map
+        final couponData = data["COUPON_DATA"] as Map<String, dynamic>?;
+
+        final String couponId = (couponData?["COUPON_ID"]?.toString() ?? "").trim();
+        final String couponName = (couponData?["COUPON_NAME"]?.toString() ?? "").trim();
+        final double unitPrice = (couponData?["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+
         final int couponCount = (data["COUPON_COUNT"] ?? 0);
-        final double unitPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
         final String customerPhone = (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
 
-        if (couponCount == 0 || couponName.isEmpty) continue;
+        if (couponCount == 0 || couponName.isEmpty) {
+          print("⚠️ Skipping bill ${data["BILL_ID"]}: couponCount=$couponCount, couponName='$couponName'");
+          continue;
+        }
 
         final double lineTotal = couponCount * unitPrice;
         final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
 
-        // ✅ Add to unique customers set
         if (customerPhone.isNotEmpty) {
           uniqueCustomerPhones.add(customerPhone);
         }
 
-        // ✅ Create bill detail
         final billDetail = BillDetail(
           customerName: data["CUSTOMER_NAME"] ?? "Unknown",
           customerPhone: customerPhone,
@@ -4514,7 +4516,6 @@ clearSearchTabInHome(String queryId,String userId) async {
         }
       }
 
-      // ✅ Calculate totals from aggregated data
       totalCouponQuantity = couponLeafWiseReportMap.values
           .fold(0, (sum, item) => sum + item.couponCount);
 
@@ -4574,7 +4575,7 @@ clearSearchTabInHome(String queryId,String userId) async {
         final String couponId = (data["COUPON_ID"]?.toString() ?? "").trim();
         final String couponName = (data["COUPON_NAME"]?.toString() ?? "").trim();
         final int couponCount = (data["COUPON_COUNT"] ?? 0);
-        final double unitPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
         final String customerPhone = (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
 
         if (couponCount == 0 || couponName.isEmpty) continue;
