@@ -4140,6 +4140,7 @@ print("here reached");
                 double parsedValue =
                     textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
                 if (paymentType.toUpperCase() == "COUPON") {
+                  paymentTypeListNew.add("COUPON");
                   salesMap[paymentType.toUpperCase()] =
                       parsedValue * customerData.customerPrice;
                   salesMap['COUPON_ID'] = couponIDController.text;
@@ -4193,6 +4194,7 @@ print("here reached");
               double parsedValue =
               textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
               if (paymentType.toUpperCase() == "COUPON") {
+                paymentTypeListNew.add("COUPON");
                 salesMap[paymentType.toUpperCase()] =
                     parsedValue * customerData.customerPrice;
                 salesMap['COUPON_ID'] = couponIDController.text;
@@ -4211,6 +4213,7 @@ print("here reached");
         //   paymentTypeListNew.add("CASH");
         // }
       }
+      paymentTypeListNew = paymentTypeListNew.toSet().toList();
       salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
       if (fromWhere == "SALES" || fromWhere == "DRIVER") {
         salesMap["ADDED_TYPE"] = 'DSR';

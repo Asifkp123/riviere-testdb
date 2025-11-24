@@ -102,26 +102,26 @@ class StatsGridForHeadCashier extends StatelessWidget {
         ),
 
 
-        InkWell(
-          onTap: () {
-            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
-            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
-            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
-            ;
-            mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CREDIT',adminRegionId,firstDate,endDate);
-            // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
-            provider.showCorporateCustomersScreen();
-          },
-          child: StatCardForHeadCashier(
-              color: Color(0xFFF0FCFF),
-              icon: "assets/finantialManager/corporatecustomer.png",
-              themeColor: blue8ED0,
-              title: 'Corporate Customers',
-              subTitle2: 'Bottle Quantity',
-              count: mainprovider.totalSalesByCorporateCustomersCount.toString(),
-              notShowAED: true,
-              amount: mainprovider.totalSalesByCorporateCustomers.toString()),
-        ),
+        // InkWell(
+        //   onTap: () {
+        //     final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+        //     DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+        //     DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+        //     ;
+        //     mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CREDIT',adminRegionId,firstDate,endDate);
+        //     // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
+        //     provider.showCorporateCustomersScreen();
+        //   },
+        //   child: StatCardForHeadCashier(
+        //       color: Color(0xFFF0FCFF),
+        //       icon: "assets/finantialManager/corporatecustomer.png",
+        //       themeColor: blue8ED0,
+        //       title: 'Corporate Customers',
+        //       subTitle2: 'Bottle Quantity',
+        //       count: mainprovider.totalSalesByCorporateCustomersCount.toString(),
+        //       notShowAED: true,
+        //       amount: mainprovider.totalSalesByCorporateCustomers.toString()),
+        // ),
 
         InkWell(
           onTap: () {
@@ -195,8 +195,8 @@ class StatsGridForHeadCashier extends StatelessWidget {
           child: StatCardForHeadCashier(
             color: Color(0xFFF5F0FF),
         title: 'Sales By Coupon',
-        count: mainprovider.totalSalesCouponCount.toString(),
-        amount: mainprovider.totalSalesCouponAmount.toString(),
+        count: cash.couponLeafWiseReportMap.values.toList().length.toString(),
+        amount: '',
             icon: "assets/finantialManager/couponbooksale.png",
             themeColor: violet13A2,
           ),

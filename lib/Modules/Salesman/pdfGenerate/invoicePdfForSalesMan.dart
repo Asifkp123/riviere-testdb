@@ -10491,15 +10491,23 @@ class ServiceAgreementsPdfExportInDb {
       sl++;
     }
 
-    addRow('Five Gallon Water', summaryData.filledfivegallonbottle);
+    // Calculate water quantity excluding coupon payments (coupons already prepaid)
+    final List<dynamic> paymentTypes = summaryData.paymentsTypes ?? [];
+    final bool hasCouponPayment = paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON");
+    
+    int waterQuantityForDeliveryNote = summaryData.filledfivegallonbottle;
+    if (hasCouponPayment) {
+      // Subtract coupon count from total water count
+      waterQuantityForDeliveryNote = summaryData.filledfivegallonbottle - summaryData.couponCount;
+    }
+    
+    addRow('Five Gallon Water', waterQuantityForDeliveryNote);
 
     for (final item in summaryData.products.values) {
       addRow(item.productName, item.quantity);
     }
 
-    for (final coupon in summaryData.couponDataList.values) {
-      addRow(coupon.name, 1);
-    }
+    // Don't add coupons to delivery note - they're already prepaid
 
     return pw.Table(
       border: pw.TableBorder.all(color: PdfColors.grey, width: 0.8),
@@ -10590,10 +10598,20 @@ class ServiceAgreementsPdfExportInDb {
       ),
     );
 
-    // Add water items
-    if (summaryData.filledfivegallonbottle > 0) {
+    // Add water items - exclude coupon-purchased water (already prepaid)
+    // Calculate water quantity excluding coupon payments
+    final List<dynamic> paymentTypes = summaryData.paymentsTypes ?? [];
+    final bool hasCouponPayment = paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON");
+    
+    int waterQuantityForInvoice = summaryData.filledfivegallonbottle;
+    if (hasCouponPayment) {
+      // Subtract coupon count from total water count
+      waterQuantityForInvoice = summaryData.filledfivegallonbottle - summaryData.couponCount;
+    }
+    
+    if (waterQuantityForInvoice > 0) {
       double rate = customerData.customerPrice;
-      int quantity = summaryData.filledfivegallonbottle;
+      int quantity = waterQuantityForInvoice;
       double unitPrice = calculateUnitPrice(rate, taxCategory);
       double grossAmount = calculateGrossAmount(unitPrice, quantity);
       double vatAmount = calculateVATAmount(grossAmount);
@@ -10667,31 +10685,8 @@ class ServiceAgreementsPdfExportInDb {
       }
     }
 
-    // Add coupons
-    for (var coupon in summaryData.couponDataList.values) {
-      double rate = coupon.price;
-      int quantity = 1;
-      double unitPrice = calculateUnitPrice(rate, taxCategory);
-      double grossAmount = calculateGrossAmount(unitPrice, quantity);
-      double vatAmount = calculateVATAmount(grossAmount);
-      double netAmount = calculateNetAmount(grossAmount, vatAmount);
-
-      rows.add(
-        pw.TableRow(
-          children: [
-            _buildTableDataCell(slNo.toString(), font: font),
-            _buildTableDataCell(coupon.name, font: font),
-            _buildTableDataCell(quantity.toString(), font: font),
-            _buildTableDataCell(unitPrice.toStringAsFixed(2), font: font),
-            _buildTableDataCell(grossAmount.toStringAsFixed(2), font: font),
-            _buildTableDataCell('5%', font: font),
-            _buildTableDataCell(vatAmount.toStringAsFixed(2), font: font),
-            _buildTableDataCell(netAmount.toStringAsFixed(2), font: font),
-          ],
-        ),
-      );
-      slNo++;
-    }
+    // Don't add coupons to invoice table - they're already prepaid with payment and tax
+    // Coupons are excluded from invoice because they were purchased separately
 
     // Calculate totals
     double totalAmount =

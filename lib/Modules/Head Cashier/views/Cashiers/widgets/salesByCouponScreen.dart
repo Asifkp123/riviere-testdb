@@ -43,7 +43,7 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
                       ),
                       sizedBoxWT10,
                       Text_Widget(
-                        text: 'Coupon Sale',
+                        text: 'Coupon Sale ',
                         fontSize: 16,
                         fontweight: wt600,
                         color: black1111,
@@ -51,6 +51,25 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT20,
+                  Container(
+                    // width: 500,
+                    padding: EdgeInsets.symmetric(horizontal: 20,vertical: 10),
+                    alignment: Alignment.topRight,
+                    child: Consumer<CashierProvider>(
+                        builder: (context21,cashierPro,child) {
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _buildSummaryColumn('${cashierPro.couponLeafWiseReportMap.values.toList().length}', 'Count'),
+                              _buildSummaryColumn('${cashierPro.totalCouponQuantity}', 'Qty'),
+                              _buildSummaryColumn('${cashierPro.totalCouponPrice}', 'Price'),
+                              _buildSummaryColumn('${cashierPro.totalUniqueCustomers}', 'Customers'),
+                              // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
+                            ],
+                          );
+                        }
+                    ),
+                  ),
 
                   Expanded(
                     child: Container(
@@ -82,6 +101,29 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
   }
 
 
+  Widget _buildSummaryColumn(String value, String label) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w600,
+            color: orange770A,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: grey5454,
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget buildCouponReportTable(BuildContext context) {
     return Consumer<CashierProvider>(
@@ -315,112 +357,7 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
     );
   }
 
-  Widget _buildSalesmanCard(String title, String value, Color valueColor) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-      decoration: _buildBoxDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-              title,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: 12,
-                  fontWeight: wt500,
-                  color: grey5454,
-                ),
-              )
-          ),
-          sizedBoxHT3,
-          Text(
-              value,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: 14,
-                  fontWeight: wt500,
-                  color: valueColor,
-                ),
-              )
-          ),
-        ],
-      ),
-    );
-  }
 
-
-  Widget _buildSummaryColumn(String value, String label) {
-    final isAED = value.contains('AED');
-    return Column(
-      children: [
-        isAED
-            ? RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                  text: value.split(' ')[0],
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w600,
-                      color: violet13A2,
-                    ),
-                  )
-              ),
-              TextSpan(
-                  text: ' AED',
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: grey5454,
-                    ),
-                  )
-              ),
-            ],
-          ),
-        )
-            : Text(
-            value,
-            style:GoogleFonts.poppins(
-              textStyle:  const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
-                color: violet13A2,
-              ),
-            )
-        ),
-        sizedBoxHT8,
-        Text(
-            label,
-            style:GoogleFonts.poppins(
-              textStyle:  const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: grey5454,
-              ),
-            )
-        ),
-      ],
-    );
-  }
-
-
-  BoxDecoration _buildBoxDecoration() {
-    return BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(13),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.2),
-          offset: const Offset(0, 4),
-          blurRadius: 10,
-          spreadRadius: -2,
-        ),
-      ],
-    );
-  }
   Widget buildCouponTableHeader() {
     return Container(
       color: Colors.blue.shade50,
