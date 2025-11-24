@@ -55,7 +55,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
               },
               child: TotalAmountCardForHeadCashier(
                   title: "Total Received Amount",
-                  amount: totalReceivedAmount.toString(),
+                  amount: totalReceivedAmount.toStringAsFixed(2),
                   amountColor: Colors.green),
             );
           }
