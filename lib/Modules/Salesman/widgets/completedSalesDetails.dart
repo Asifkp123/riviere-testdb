@@ -397,7 +397,9 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemBuilder: (context55, index) {
-                          final summary = summaryData[index];
+                          SummaryDetailsModel summary = summaryData[index];
+                          print(summary);
+                          print("summary1234");
                           return Column(
                             children: [
                               // Agreement Section
@@ -608,6 +610,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                               // ),
                               // Invoice Section
                               // shouldShowInvoiceForSaleCompleted(summaryData)
+
                               Consumer2<SalesManProvider, ServiceAgreementProviderForSalesMan>(
                                   builder: (context23, salesManPro, serviceProvider, child) {
                                     final bool showDeliveryNote = !(customerData.creditCustomerStatus == "PENDING" ||
@@ -618,7 +621,15 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                     final String formattedAgreement = summary.agreementType.isNotEmpty
                                         ? summary.agreementType[0] + summary.agreementType.substring(1).toLowerCase()
                                         : '';
-                                    return salesManPro.shouldShowInvoiceForSaleCompleted(summaryData)?
+                                    
+                                    // Check if payment type is ONLY "Coupon" (case-insensitive check)
+                                    final List<dynamic> paymentTypes = summary.paymentsTypes ?? [];
+                                    final bool isOnlyCouponPayment = paymentTypes.length == 1 && 
+                                        paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON");
+                                    print(isOnlyCouponPayment);
+                                    print(paymentTypes);
+                                    print("paymentTypes");
+                                    return !isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(summaryData)?
                                     Container(
                                       margin: const EdgeInsets.only(top: 15,bottom: 10),
                                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
@@ -699,7 +710,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                     summaryData: summary,
                                                     showDeliveryNote: showDeliveryNote,
                                                   );
-        
+
                                                   Navigator.push(
                                                     context,
                                                     MaterialPageRoute(
