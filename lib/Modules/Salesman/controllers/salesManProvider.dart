@@ -4136,6 +4136,7 @@ print("here reached");
         //   paymentTypeListNew.add("CASH");
         // }
       }
+      paymentTypeListNew = paymentTypeListNew.toSet().toList();
       salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
       if (fromWhere == "SALES" || fromWhere == "DRIVER") {
         salesMap["ADDED_TYPE"] = 'DSR';

@@ -2946,6 +2946,7 @@ if(fromWhere == "NEW"){
 
     }
 
+    paymentTypeListNew = paymentTypeListNew.toSet().toList();
     salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
     final int couponCount = int.tryParse(salesPaymentControllers["Coupon"]?.text ?? '') ?? 0;
 
