@@ -152,7 +152,7 @@ class SalesReportForSalesMan extends StatelessWidget {
                                       // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
                                       //     ?
                       // "${formatAmount(item.totalBillAmount)} AED",
-                      "${item.totalBillAmount.toStringAsFixed(2)} AED",
+                      "${item.couponCount} ",
                                           // : "${item.totalAmount} AED",
 
                                       fontSize: font12,fontweight: FontWeight.w600,),
@@ -334,7 +334,7 @@ class SalesReportForSalesMan extends StatelessWidget {
                                             ],
                                           ),
                                           Text_Widget(
-                                            text:  "${item.totalBillAmount.toStringAsFixed(2)} AED",
+                                            text:   "${item.couponCount} ",
                                             // (item.agreements.contains("CANCELLED") && !item.agreements.contains("LOST"))
                                             //     ? "${formatAmount(item.totalBillAmount)} AED"
                                             //     : "${item.totalAmount} AED",
