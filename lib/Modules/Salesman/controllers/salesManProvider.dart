@@ -4122,6 +4122,7 @@ print("here reached");
                 salesMap['COUPON_NAME'] = couponNameController.text;
                 salesMap['COUPON_COUNT'] = parsedValue;
                 salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPriceController.text);
+                salesMap['COUPON_LEAF_ALL_SOLD_TOTAL'] = (parsedValue * double.parse(couponLeafPriceController.text));
               }
             }
 
