@@ -4063,6 +4063,7 @@ print("here reached");
                 double parsedValue =
                     textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
                 if (paymentType.toUpperCase() == "COUPON") {
+                  paymentTypeListNew.add("COUPON");
                   salesMap[paymentType.toUpperCase()] =
                       parsedValue * customerData.customerPrice;
                   salesMap['COUPON_ID'] = couponIDController.text;
@@ -4116,6 +4117,7 @@ print("here reached");
               double parsedValue =
               textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
               if (paymentType.toUpperCase() == "COUPON") {
+                paymentTypeListNew.add("COUPON");
                 salesMap[paymentType.toUpperCase()] =
                     parsedValue * customerData.customerPrice;
                 salesMap['COUPON_ID'] = couponIDController.text;

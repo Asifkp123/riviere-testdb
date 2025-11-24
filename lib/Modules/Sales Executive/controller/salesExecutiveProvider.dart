@@ -2920,11 +2920,13 @@ if(fromWhere == "NEW"){
           String textValue = salesPaymentControllers[paymentType]?.text ?? '0';
           double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
           if(paymentType.toUpperCase()=="COUPON"){
+            paymentTypeListNew.add("COUPON");
             salesMap[paymentType.toUpperCase()] = parsedValue*customerData.customerPrice;
             salesMap['COUPON_ID'] = couponID;
             salesMap['COUPON_NAME'] = couponName;
             salesMap['COUPON_COUNT'] = parsedValue;
             salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPrice);
+            salesMap['COUPON_LEAF_ALL_SOLD_TOTAL'] = (parsedValue * double.parse(couponLeafPrice));
           }else{
             salesMap[paymentType.toUpperCase()] = parsedValue;
           }

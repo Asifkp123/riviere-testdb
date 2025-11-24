@@ -4463,7 +4463,7 @@ clearSearchTabInHome(String queryId,String userId) async {
         final String couponId = (data["COUPON_ID"]?.toString() ?? "").trim();
         final String couponName = (data["COUPON_NAME"]?.toString() ?? "").trim();
         final int couponCount = (data["COUPON_COUNT"] ?? 0);
-        final double unitPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
         final String customerPhone = (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
 
         if (couponCount == 0 || couponName.isEmpty) continue;
