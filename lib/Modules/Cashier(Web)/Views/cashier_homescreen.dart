@@ -2382,7 +2382,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                           } else if (cashierPro.receiveAmountCt.text.isNotEmpty) {
                                                             if(cashierPro.dialyClosingStatus=='Closed'){
                                                               showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
-                                                                  cashierPro.salesPendingAmount.toString());
+                                                                  cashierPro.salesPendingAmount.toStringAsFixed(2));
                                                             }else{
                                                               showSnackbar(context, "Daily Closing Not Done Yet");
                                                             }
@@ -2605,7 +2605,8 @@ class CashierHomeScreen extends StatelessWidget {
                         ),
                         child: Column(
                           children: [
-                            _buildAmountDisplay("Receiving Amount", "$receivingAmount AED"),
+                            _buildAmountDisplay("Receiving Amount", "${    (double.tryParse(receivingAmount.isEmpty ? "0" : receivingAmount) ?? 0)
+                                .toStringAsFixed(2)} AED"),
                             const SizedBox(height: 16),
                             _buildAmountDisplay("Pending Amount", "$pendingAmount AED"),
                           ],
@@ -2629,7 +2630,8 @@ class CashierHomeScreen extends StatelessWidget {
                               children: [
                                 _buildAmountDisplay("Receivable Amount", "${ "${(cashierPro.totalSalesByCashAmount + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()} AED"}"),
                                 const SizedBox(height: 10),
-                                _buildAmountDisplay("Receiving Amount", "${cashierPro.receiveAmountCt.text} AED"),
+                                _buildAmountDisplay("Receiving Amount", "${    (double.tryParse(cashierPro.receiveAmountCt.text.isEmpty ? "0" : cashierPro.receiveAmountCt.text) ?? 0)
+                                    .toStringAsFixed(2)} AED"),
                                 const SizedBox(height: 10),
                                 _buildAmountDisplay(
                                   "Credit Settlement Amount",
