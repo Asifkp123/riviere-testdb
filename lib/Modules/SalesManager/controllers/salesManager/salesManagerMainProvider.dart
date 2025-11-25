@@ -3989,6 +3989,12 @@ resetFocDate(){
 
                   if (productInfo['PRODUCT_VAT_AMOUNT_TOTAL'] != null) {
                     productAmount = double.tryParse(productInfo['PRODUCT_VAT_AMOUNT_TOTAL'].toString()) ?? 0.0;
+
+                    final planType = productInfo['PLAN']?.toString() ?? '';
+                    if (category == 'Accessories' && planType == "Facility") {
+                      productAmount = 0;
+                    }
+
                   } else {
                     final price = double.tryParse(productInfo['PRICE']?.toString() ?? '0') ?? 0.0;
                     productAmount = price * quantity;

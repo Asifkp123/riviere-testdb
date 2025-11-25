@@ -1716,12 +1716,14 @@ String searchFieldName(String fieldName){
       //     .doc(settlement.id)
       //     .set(settlement.toJson());
 
+      print('${settlement.id} Sttilment IDDD ');
       await db
           .collection('CREDIT_SETTLEMENT')
           .doc(settlement.id)
           .set({
         ...settlement.toJson(),
         "ROUTE_NUMBER": FieldValue.arrayUnion([Route]),
+        "ROUTE_NO": int.tryParse(Route.toString()) ?? 0, /// Both cases added new field for fetch data (ROUTE_NUMBER have issue its some times List/String)
         "STAFF_JOB_ROLE": staffJobRole,
       });
 
@@ -2484,6 +2486,9 @@ bool isLoadingDailySettlement=false;
         'DOC_ID': searchStaffId,
         'CREDIT_LIMIT': searchStaffCreditLimit,
         'ROUTE_NUMBER': item.routeNumber,
+        'ROUTE_NO': (item.routeNumber != null && item.routeNumber.isNotEmpty)
+            ? int.tryParse(item.routeNumber.first.toString()) ?? 0
+            : 0,
         'REGION': item.region,
         'REGION_ID': item.regionId,
         'SEARCH_TYPE': item.searchType,
@@ -2549,7 +2554,6 @@ bool isLoadingDailySettlement=false;
           searchStaffType,searchStaffId
         );
       }
-
 
         await db.collection('CASHIER_SETTLEMENT').doc(millisEpoch).set(baseData);
 
@@ -3664,7 +3668,13 @@ bool isLoadingDailySettlement=false;
 
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
+        final grandTotal = (data["GRAND_TOTAL"] ?? 0).toDouble();
+        final paymentTypeList = data["PAYMENT_TYPE"] as List<dynamic>? ?? [];
+        final isCouponOnlySale = grandTotal == 0;
 
+        if (isCouponOnlySale) {
+          continue; 
+        }
         final Map<String, dynamic> productsMap =
         (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
             ? Map<String, dynamic>.from(data["PRODUCTS"])
