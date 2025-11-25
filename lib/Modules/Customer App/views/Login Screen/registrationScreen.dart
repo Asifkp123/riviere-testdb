@@ -240,20 +240,25 @@ class RegistrationscreenForCA extends StatelessWidget {
                           },),
                         sizedBoxHT25,
 
-                        provider.registerLoad
-                            ? const Center(child: CircularProgressIndicator(color: blue8ED0))
-                            :  PrimaryButton_Widget(
-                            text: 'Register',
-                            fontSize: font16,
-                            height: height/15.6,
-                            width:width,
-                            onPressed: (){
-                            if (formKey.currentState!.validate()) {
-                              provider.otpController.clear();
-                             provider.registerCustomer(context);
-                               }
+                       Consumer<LoginProvider>(
+                              builder: (context1,logPro,_) {
+                                return  logPro.registerLoad
+                                    ?  Center(child: CircularProgressIndicator(color: blue8ED0)) :
+                                PrimaryButton_Widget(
+                                    text: 'Register',
+                                    fontSize: font16,
+                                    height: height/15.6,
+                                    width:width,
+                                    onPressed: (){
+                                      if (formKey.currentState!.validate()) {
+                                        logPro.otpController.clear();
+                                        logPro.registerCustomer(context);
+                                      }
 
-                            }),
+                                    });
+                              }
+                            ),
+
                         sizedBoxHT25,
                         Center(child: Text_Widget(text: 'Already have an account?', fontSize: font14,color: whiteFFFF,)),
                         Center(child: TextButton(onPressed: (){}, child: InkWell(

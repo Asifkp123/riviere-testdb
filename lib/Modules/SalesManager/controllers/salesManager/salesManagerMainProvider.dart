@@ -4301,7 +4301,8 @@ resetFocDate(){
     required String regionName,
     required DateTime startDate,
     required DateTime endDate,
-  }) async {
+  })
+  async {
     double totalSalesAmount = 0.0;
 
     try {

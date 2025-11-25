@@ -3371,48 +3371,138 @@ print("here reached");
   int numberOfCoupons = 0;
   double couponAmountTotal=0;
 
+  // void checkGrandTotalAmount(BuildContext context, String field,
+  //     CustomerDetailsModel customerData, String fromWhere,double leafAmount) {
+  //
+  //   int couponSelectedCount = 0;
+  //   int returnCountt = 0;
+  //
+  //   final double cashAmount =
+  //       double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
+  //   final double cardAmount =
+  //       double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
+  //   final int couponCount =
+  //       int.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
+  //
+  //   if(couponCount>0){
+  //      couponSelectedCount = int.tryParse(paymentControllers['Coupon']?.text ?? '') ?? 0;
+  //      returnCountt = int.tryParse(returnDsrCt.text) ?? 0;
+  //   }
+  //
+  //   numberOfCoupons = couponCount;
+  //   // final double couponAmount = couponCount * customerData.customerPrice;
+  //   final double couponAmount = couponCount * leafAmount;
+  //   couponAmountTotal=couponAmount;
+  //   final double totalEntered = cashAmount + cardAmount + couponAmount;
+  //
+  //   print("Coupon Amount $couponAmount ");
+  //   // Call method to update salesDetailsGrandTotal
+  //   salesDetailsGrandTotalSum(customerData);
+  //
+  //
+  //   // Reset all errors
+  //   errorText1 = null;
+  //   errorText2 = null;
+  //   errorText3 = null;
+  //   checkGrandAmountEqual = false;
+  //   if (fromWhere == "PHONE_ORDER") {
+  //     double grandTotal = salesDetailsGrandTotal -
+  //         (returnAgreementGrandTotal + bankTransferAmount);
+  //     if (couponCount > dsrSaleCount) {
+  //       errorText3 = "Coupon count cannot exceed $dsrSaleCount";
+  //       paymentControllers["Coupon"]?.clear();
+  //       checkGrandAmountEqual = true;
+  //     } else if (totalEntered != grandTotal) {
+  //       if (field == "Cash") {
+  //         errorText1 = "Amount must equal Total";
+  //       } else if (field == "Card") {
+  //         errorText2 = "Amount must equal Total";
+  //       } else if (field == "Coupon") {
+  //         errorText3 = "Amount must equal Total";
+  //       }
+  //       checkGrandAmountEqual = true;
+  //     }
+  //     if (totalEntered.toStringAsFixed(2) == grandTotal.toStringAsFixed(2)) {
+  //       errorText1 = null;
+  //       errorText2 = null;
+  //       errorText3 = null;
+  //       checkGrandAmountEqual = false;
+  //     } else {
+  //       checkGrandAmountEqual = true;
+  //     }
+  //   } else {
+  //     // double grandTotal = salesDetailsGrandTotal-returnAgreementGrandTotal;
+  //     double grandTotal = salesDetailsGrandTotal;
+  //     if (couponCount > dsrSaleCount) {
+  //       errorText3 = "Coupon count cannot exceed $dsrSaleCount";
+  //       paymentControllers["Coupon"]?.clear();
+  //       checkGrandAmountEqual = true;
+  //       salesDetailsGrandTotal=0;
+  //     } else if ((totalEntered != grandTotal )&& (couponSelectedCount!=returnCountt)) {
+  //       if (field == "Cash") {
+  //         errorText1 = "Amount must equal Total";
+  //       } else if (field == "Card") {
+  //         errorText2 = "Amount must equal Total";
+  //       } else if (field == "Coupon") {
+  //         print("couponAmount $couponAmount");
+  //         if (couponAmount != grandTotal) {
+  //           errorText3 = "Amount must equal Total";
+  //         }
+  //       }
+  //       checkGrandAmountEqual = true;
+  //     }
+  //     if (totalEntered.toStringAsFixed(2) == grandTotal.toStringAsFixed(2)) {
+  //       print(" jcnsjncisniusvvnij ");
+  //       errorText1 = null;
+  //       errorText2 = null;
+  //       errorText3 = null;
+  //       checkGrandAmountEqual = false;
+  //     } else {
+  //       checkGrandAmountEqual = true;
+  //     }
+  //   }
+  //
+  //   notifyListeners();
+  // }
+
+
   void checkGrandTotalAmount(BuildContext context, String field,
-      CustomerDetailsModel customerData, String fromWhere,double leafAmount) {
+      CustomerDetailsModel customerData, String fromWhere, double leafAmount) {
 
     int couponSelectedCount = 0;
     int returnCountt = 0;
 
-    final double cashAmount =
-        double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
-    final double cardAmount =
-        double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
-    final int couponCount =
-        int.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
+    final double cashAmount = double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
+    final double cardAmount = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
+    final int couponCount = int.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
 
-    if(couponCount>0){
-       couponSelectedCount = int.tryParse(paymentControllers['Coupon']?.text ?? '') ?? 0;
-       returnCountt = int.tryParse(returnDsrCt.text) ?? 0;
+    if(couponCount > 0){
+      couponSelectedCount = int.tryParse(paymentControllers['Coupon']?.text ?? '') ?? 0;
+      returnCountt = int.tryParse(returnDsrCt.text) ?? 0;
     }
 
     numberOfCoupons = couponCount;
-    // final double couponAmount = couponCount * customerData.customerPrice;
     final double couponAmount = couponCount * leafAmount;
-    couponAmountTotal=couponAmount;
+    couponAmountTotal = couponAmount;
     final double totalEntered = cashAmount + cardAmount + couponAmount;
 
-    print("Coupon Amount $couponAmount ");
-    // Call method to update salesDetailsGrandTotal
     salesDetailsGrandTotalSum(customerData);
 
-
     // Reset all errors
-    // errorText1 = null;
-    // errorText2 = null;
-    // errorText3 = null;
+    errorText1 = null;
+    errorText2 = null;
+    errorText3 = null;
     checkGrandAmountEqual = false;
+
     if (fromWhere == "PHONE_ORDER") {
-      double grandTotal = salesDetailsGrandTotal -
-          (returnAgreementGrandTotal + bankTransferAmount);
+      double grandTotal = salesDetailsGrandTotal - (returnAgreementGrandTotal + bankTransferAmount);
+
       if (couponCount > dsrSaleCount) {
         errorText3 = "Coupon count cannot exceed $dsrSaleCount";
         paymentControllers["Coupon"]?.clear();
         checkGrandAmountEqual = true;
-      } else if (totalEntered != grandTotal) {
+      }
+      else if (totalEntered.toStringAsFixed(2) != grandTotal.toStringAsFixed(2)) {
         if (field == "Cash") {
           errorText1 = "Amount must equal Total";
         } else if (field == "Card") {
@@ -3422,49 +3512,36 @@ print("here reached");
         }
         checkGrandAmountEqual = true;
       }
-      if (totalEntered.toStringAsFixed(2) == grandTotal.toStringAsFixed(2)) {
-        errorText1 = null;
-        errorText2 = null;
-        errorText3 = null;
-        checkGrandAmountEqual = false;
-      } else {
-        checkGrandAmountEqual = true;
-      }
     } else {
-      // double grandTotal = salesDetailsGrandTotal-returnAgreementGrandTotal;
       double grandTotal = salesDetailsGrandTotal;
+
       if (couponCount > dsrSaleCount) {
         errorText3 = "Coupon count cannot exceed $dsrSaleCount";
         paymentControllers["Coupon"]?.clear();
         checkGrandAmountEqual = true;
-        salesDetailsGrandTotal=0;
-      } else if ((totalEntered != grandTotal )&& (couponSelectedCount!=returnCountt)) {
-        if (field == "Cash") {
-          errorText1 = "Amount must equal Total";
-        } else if (field == "Card") {
-          errorText2 = "Amount must equal Total";
-        } else if (field == "Coupon") {
-          print("couponAmount $couponAmount");
-          if (couponAmount != grandTotal) {
-            errorText3 = "Amount must equal Total";
-          }
-        }
-        checkGrandAmountEqual = true;
+        salesDetailsGrandTotal = 0;
       }
-      if (totalEntered.toStringAsFixed(2) == grandTotal.toStringAsFixed(2)) {
-        print(" jcnsjncisniusvvnij ");
-        errorText1 = null;
-        errorText2 = null;
-        errorText3 = null;
-        checkGrandAmountEqual = false;
-      } else {
-        checkGrandAmountEqual = true;
+      else if (totalEntered.toStringAsFixed(2) != grandTotal.toStringAsFixed(2)) {
+
+        if (field == "Coupon" && couponSelectedCount == returnCountt && couponCount > 0) {
+
+        } else {
+          if (field == "Cash") {
+            errorText1 = "Amount must equal Total";
+          } else if (field == "Card") {
+            errorText2 = "Amount must equal Total";
+          } else if (field == "Coupon") {
+            if (couponAmount != grandTotal) {
+              errorText3 = "Amount must equal Total";
+            }
+          }
+          checkGrandAmountEqual = true;
+        }
       }
     }
 
     notifyListeners();
   }
-
 
   clearSaleDetailsControllers() {
     _isProcessing = false;

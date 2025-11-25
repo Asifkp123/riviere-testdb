@@ -1648,7 +1648,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                       return Padding(
                                         padding: const EdgeInsets.only(top: 10),
                                         child: InkWell( onTap: (){
-                                          if(salesmanPro.couponNameController.text.isEmpty){
+                                          // if(salesmanPro.couponNameController.text.isEmpty){
+                                          //   showOverlayNotification(context, 'Select Coupon Name First', Colors.black);
+                                          // }
+                                          if(payment == "Coupon" && salesmanPro.couponNameController.text.isEmpty){
                                             showOverlayNotification(context, 'Select Coupon Name First', Colors.black);
                                           }
                                         },
@@ -1666,7 +1669,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                               ],
                                             ),
                                             child: TextFormField(
-                                              enabled: salesmanPro.couponNameController.text.isNotEmpty,
+                                              // enabled: salesmanPro.couponNameController.text.isNotEmpty,
+                                              enabled: payment == "Coupon"
+                                                  ? salesmanPro.couponNameController.text.isNotEmpty
+                                                  : true,
                                               controller: salesmanPro.paymentControllers[payment],
                                               decoration: InputDecoration(
                                                 contentPadding:
@@ -1688,39 +1694,74 @@ class SalesDetailsScreen extends StatelessWidget {
                                                     borderRadius: BorderRadius.all(Radius.circular(20)),
                                                     borderSide: BorderSide(color: Colors.black12)),
                                               ),
+                                              // onChanged: (value) {
+                                              //   final provider = salesmanPro;
+                                              //
+                                              //   // Find index of selected coupon
+                                              //   int index = provider.couponPurchaseList.indexWhere(
+                                              //         (e) => e.id == provider.couponIDController.text,
+                                              //   );
+                                              //
+                                              //   if (index == -1) {
+                                              //     print("❌ Coupon not found");
+                                              //     return;
+                                              //   }
+                                              //
+                                              //   final coupon = provider.couponPurchaseList[index];
+                                              //
+                                              //   // Prevent divide by zero
+                                              //   if (coupon.leafCount == 0) {
+                                              //     print("❌ leafCount is 0 — cannot divide");
+                                              //     return;
+                                              //   }
+                                              //
+                                              //   double leafAmount = coupon.price / coupon.leafCount;
+                                              //
+                                              //   print("${coupon.price} → Coupen Amount ${coupon.leafCount}");
+                                              //   print("$leafAmount → Leaf Amount");
+                                              //
+                                              //   // Call your method
+                                              //   provider.checkGrandTotalAmount(
+                                              //     context,
+                                              //     payment,
+                                              //     customerData,
+                                              //     fromWhere,
+                                              //     0
+                                              //   );
+                                              // },
                                               onChanged: (value) {
                                                 final provider = salesmanPro;
 
-                                                // Find index of selected coupon
-                                                int index = provider.couponPurchaseList.indexWhere(
-                                                      (e) => e.id == provider.couponIDController.text,
-                                                );
+                                                if (payment == "Coupon") {
+                                                  // Find index of selected coupon
+                                                  int index = provider.couponPurchaseList.indexWhere(
+                                                        (e) => e.id == provider.couponIDController.text,
+                                                  );
 
-                                                if (index == -1) {
-                                                  print("❌ Coupon not found");
-                                                  return;
+                                                  if (index == -1) {
+                                                    print("❌ Coupon not found");
+                                                    return;
+                                                  }
+
+                                                  final coupon = provider.couponPurchaseList[index];
+
+                                                  // Prevent divide by zero
+                                                  if (coupon.leafCount == 0) {
+                                                    print("❌ leafCount is 0 — cannot divide");
+                                                    return;
+                                                  }
+
+                                                  double leafAmount = coupon.price / coupon.leafCount;
+                                                  print("${coupon.price} → Coupen Amount ${coupon.leafCount}");
+                                                  print("$leafAmount → Leaf Amount");
                                                 }
 
-                                                final coupon = provider.couponPurchaseList[index];
-
-                                                // Prevent divide by zero
-                                                if (coupon.leafCount == 0) {
-                                                  print("❌ leafCount is 0 — cannot divide");
-                                                  return;
-                                                }
-
-                                                double leafAmount = coupon.price / coupon.leafCount;
-
-                                                print("${coupon.price} → Coupen Amount ${coupon.leafCount}");
-                                                print("$leafAmount → Leaf Amount");
-
-                                                // Call your method
                                                 provider.checkGrandTotalAmount(
-                                                  context,
-                                                  payment,
-                                                  customerData,
-                                                  fromWhere,
-                                                  0
+                                                    context,
+                                                    payment,
+                                                    customerData,
+                                                    fromWhere,
+                                                    0
                                                 );
                                               },
                                               keyboardType: TextInputType.number,
