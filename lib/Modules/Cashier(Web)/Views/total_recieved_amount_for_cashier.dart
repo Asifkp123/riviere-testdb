@@ -145,7 +145,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           Consumer<CashierProvider>(
               builder: (context32,cashierPro,child) {
                 print("object "+ cashierPro.searchStaffName,);
-                return isHeadCashier
+                return isHeadCashier||cashierPro.isRouteReportSelected
                     ? const SizedBox.shrink() // Show empty SizedBox when headCashier is true
                     :  _buildSalesmanCard(cashierPro.searchStaffType, cashierPro.searchStaffName, Colors.black);
               }
