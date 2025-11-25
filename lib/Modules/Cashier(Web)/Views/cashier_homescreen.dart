@@ -1203,7 +1203,7 @@ class CashierHomeScreen extends StatelessWidget {
                           itemCount: cashierPro.cashierSalesReportAmountList.length,
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context55, int index) {
-                            if (!cashierPro.isDriverSelected && index == 7) {
+                            if (!cashierPro.isDriverSelected && index == 8) {
                               return const SizedBox.shrink();
                             }
 
