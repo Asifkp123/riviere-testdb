@@ -80,6 +80,7 @@ final String regionId;
             onTap: () { sidebarProvider.setSelectedIndex(3);
               sidebarProvider.clearDate();
             headCashierProvider.getCreditSettlementReport(regionId);
+            headCashierProvider.fetchRoutes(regionId);
             },
           ),
           SidebarItem(
