@@ -1491,6 +1491,7 @@ class SalesDetailsScreen extends StatelessWidget {
                   if(customerData.approvedCreditCustomer!="YES")
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
+                      print("creditCustomer Value: ${customerData.approvedCreditCustomer}");
                       int count =(int.tryParse(salesmanPro.paymentControllers['Coupon']?.text ?? '0') ?? 0);
                       return
                         // customerData.isCreditCustomer!="YES"?
@@ -1791,6 +1792,8 @@ class SalesDetailsScreen extends StatelessWidget {
                             // :emptySizedBox;
                     },
                   ),
+
+
                   Consumer<MainProvider>(builder: (context458, value, child) {
                     return value.selectedValue == 'Coupon'
                         ? Column(
