@@ -4063,7 +4063,7 @@ bool isLoadingDailySettlement=false;
             .where("REGION_ID", isEqualTo: regionId)
 
             .where("ROUTE_NUMBER", isEqualTo: routeId)
-
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -4076,9 +4076,8 @@ bool isLoadingDailySettlement=false;
         final billsSnapshot = await db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("ROUTE_NUMBER", isEqualTo: routeId)
-
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -5005,7 +5004,7 @@ clearSearchTabInHome(String queryId,String userId) async {
             .where("COUPON", isGreaterThan: 0)
             .count()
             .get(),
-
+//14,,,,,,,,,,,
         db.collection("BILLS")
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
@@ -5197,7 +5196,7 @@ clearSearchTabInHome(String queryId,String userId) async {
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
-          totalSaleCreditAmount,// index 4 (Corporate Customers)
+          totalCreditCustomerAmount,// index 4 (Corporate Customers)
           totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
           shortageAmount,
@@ -5211,7 +5210,7 @@ clearSearchTabInHome(String queryId,String userId) async {
           totalSalesByCashAmountCount, // index 2
           totalCountByCard, // index 3
           totalSalesByCorporateCustomersCount,
-          totalSaleCreditCount,
+          totalCreditCustomerCount,
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
@@ -5226,7 +5225,7 @@ clearSearchTabInHome(String queryId,String userId) async {
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
-          totalSaleCreditAmount,// index 4 (Corporate Customers)
+          totalCreditCustomerAmount,// index 4 (Corporate Customers)
           totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
           shortageAmount,
@@ -5241,7 +5240,7 @@ clearSearchTabInHome(String queryId,String userId) async {
           totalSalesByCashAmountCount, // index 2
           totalCountByCard, // index 3
           totalSalesByCorporateCustomersCount,
-          totalSaleCreditCount,
+          totalCreditCustomerCount,
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
