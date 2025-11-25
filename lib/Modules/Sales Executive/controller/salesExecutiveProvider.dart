@@ -2920,11 +2920,13 @@ if(fromWhere == "NEW"){
           String textValue = salesPaymentControllers[paymentType]?.text ?? '0';
           double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
           if(paymentType.toUpperCase()=="COUPON"){
+            paymentTypeListNew.add("COUPON");
             salesMap[paymentType.toUpperCase()] = parsedValue*customerData.customerPrice;
             salesMap['COUPON_ID'] = couponID;
             salesMap['COUPON_NAME'] = couponName;
             salesMap['COUPON_COUNT'] = parsedValue;
             salesMap['COUPON_LEAF_PRICE'] = double.parse(couponLeafPrice);
+            salesMap['COUPON_LEAF_ALL_SOLD_TOTAL'] = (parsedValue * double.parse(couponLeafPrice));
           }else{
             salesMap[paymentType.toUpperCase()] = parsedValue;
           }
@@ -2944,13 +2946,16 @@ if(fromWhere == "NEW"){
 
     }
 
+    paymentTypeListNew = paymentTypeListNew.toSet().toList();
     salesMap["PAYMENT_TYPE"] = paymentTypeListNew;
+    final int couponCount = int.tryParse(salesPaymentControllers["Coupon"]?.text ?? '') ?? 0;
+
     // Final sales map entries
     salesMap.addAll({
       'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
       customerData.customerTaxCategory == "INCLUDING"
-          ? (customerData.customerPrice) * depositQuantity + facilityQuantity
-          : (customerData.customerPrice) * 1.05,
+          ? (customerData.customerPrice) * ((depositQuantity + facilityQuantity) - (couponCount) )
+          : (customerData.customerPrice) * ((depositQuantity + facilityQuantity) - (couponCount) ) * 1.05,
 
       "ADDED_TYPE": "NIL",
       "ADDED_BY_ID": loginUserId!,

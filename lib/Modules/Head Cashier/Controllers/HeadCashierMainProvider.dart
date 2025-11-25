@@ -3249,8 +3249,8 @@ DateTime selectedDateForCashier=DateTime.now();
       shortageCount=0;
       excessCount=0;
       excessAmount=0;
-print(totalSalesAmount);
-print("totalSalesAmounttotalSalesAmount");
+// print(totalSalesAmount);
+// print("totalSalesAmounttotalSalesAmount");
       final results = await Future.wait([
         db
             .collection("BILLS")

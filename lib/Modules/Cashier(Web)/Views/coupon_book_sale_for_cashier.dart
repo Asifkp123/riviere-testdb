@@ -586,7 +586,7 @@ class CouponSaleForCashier extends StatelessWidget {
                 ],
               );
             },
-          ):  fromWhere == "FINANCE"||fromWhere == "BM"
+          ):fromWhere == "FINANCE"||fromWhere == "BM"
               ? Consumer<FinanaceManagerMainProvider>(
             builder: (context21, cashierPro, child) {
               print("count......."+cashierPro.totalSalesCouponCount.toString());
@@ -600,17 +600,17 @@ class CouponSaleForCashier extends StatelessWidget {
               );
             },
           ):
-          Consumer<CashierProvider>(
+                Consumer<CashierProvider>(
               builder: (context21,cashierPro,child) {
                 print("count cash.......PPPP  "+cashierPro.totalSalesCouponCount.toString());
                 print("amount cash......."+cashierPro.totalSalesCouponAmount.toString());
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildSummaryColumn('${cashierPro.totalSalesCouponCount}', 'Count'),
-                    _buildSummaryColumn('${cashierPro.totalCouponQuantity}', 'Qty'),
-                    _buildSummaryColumn('${cashierPro.totalCouponPrice}', 'Price'),
-                    _buildSummaryColumn('${cashierPro.totalUniqueCustomers}', 'Customers'),
+                    _buildSummaryColumn('${cashierPro.couponLeafWiseReportMap.values.toList().length}', 'Count'),
+                    _buildSummaryColumn('${cashierPro.totalCouponQuantity.toStringAsFixed(2)}', 'Qty'),
+                    _buildSummaryColumn('${cashierPro.totalCouponPrice.toStringAsFixed(2)}', 'Price'),
+                    _buildSummaryColumn('${cashierPro.totalUniqueCustomers.toStringAsFixed(2)}', 'Customers'),
                     // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
                   ],
                 );
