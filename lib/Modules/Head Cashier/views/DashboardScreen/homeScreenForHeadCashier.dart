@@ -81,7 +81,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
       // CashiersHome(),
       HeadCashierRoutes(),
       HeadCashierSettlementTab(),
-      HeadCashierCreditSettlement(),
+      HeadCashierCreditSettlement(regionID: adminRegionId,),
       CorporateCustomersScreen()
     ];
     final provider = Provider.of<HeadCashierProvider>(context);

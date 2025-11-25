@@ -3,14 +3,18 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Admin(web)/controllers/pagination_provider.dart';
-import '../../Controllers/head_cashier_controllers.dart';
 import 'dart:math' as math;
 
+import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
+
 class HeadCashierCreditSettlement extends StatelessWidget {
-  HeadCashierCreditSettlement({super.key});
+  String regionID;
+  HeadCashierCreditSettlement({super.key,required this.regionID});
 
   final List<String> _locations = [
     'All',
@@ -158,7 +162,7 @@ class HeadCashierCreditSettlement extends StatelessWidget {
               ],
             ),
             SizedBox(height: height / 40),
-            CreditSettlementReport(context),
+            CreditSettlementReport(context,regionID),
           ],
         );
       }),
@@ -166,7 +170,7 @@ class HeadCashierCreditSettlement extends StatelessWidget {
   }
 }
 
-Widget CreditSettlementReport(BuildContext context) {
+Widget CreditSettlementReport(BuildContext context,String regionID) {
   ScrollController verticalScrollCT = ScrollController();
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
@@ -176,6 +180,319 @@ Widget CreditSettlementReport(BuildContext context) {
         padding: const EdgeInsets.symmetric(vertical: 15),
         child: Column(
           children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+              height: height / 10,
+              width: width,
+              decoration: const BoxDecoration(color: whiteFFFF),
+              child: Row(
+                children: [
+                  Consumer<HeadCashierProvider>(
+                    builder: (context, provider, child) {
+                      String? validSelectedRouteNo = provider.selectedRouteNo != null &&
+                          provider.routes.any((route) => route['ROUTE_NO'] == provider.selectedRouteNo)
+                          ? provider.selectedRouteNo
+                          : null;
+
+                      return Row(
+                        children: [
+                          Container(
+                            height: 40,
+                            width: MediaQuery.of(context).size.width / 6,
+                            decoration: BoxDecoration(
+                              color: Colors.white, // whiteFFFF
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(color: Colors.grey.withOpacity(0.5)), // grey9B9B
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                value: validSelectedRouteNo,
+                                hint: Text(
+                                  provider.routes.isEmpty ? "No Routes" : "Select Route",
+                                  style: GoogleFonts.poppins(
+                                    color: const Color(0xFF545454),
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                isExpanded: true,
+                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                items: provider.routes.map((route) {
+                                  return DropdownMenuItem<String>(
+                                    value: route['ROUTE_NO'],
+                                    child: Text(
+                                      route['ROUTE_NO'],
+                                      style: GoogleFonts.poppins(
+                                        color: const Color(0xFF111111),
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                                onChanged: provider.routes.isEmpty
+                                    ? null
+                                    : (value) {
+                                  provider.setSelectedRouteNo(value);
+                                  provider.getCreditSettlementReport(regionID);
+
+                                },
+                              ),
+                            ),
+                          ),
+                          if (validSelectedRouteNo != null) ...[
+                            SizedBox(width: MediaQuery.of(context).size.width / 80),
+                            GestureDetector(
+                              onTap: () {
+                                provider.setSelectedRouteNo(null);
+                                provider.getCreditSettlementReport(regionID);
+                              },
+                              child: Container(
+                                height: 40,
+                                width: 40,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  color: Colors.white,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      offset: const Offset(0, 4),
+                                      blurRadius: 4,
+                                      spreadRadius: -1,
+                                    ),
+                                  ],
+                                ),
+                                child: const Icon(
+                                  Icons.close,
+                                  color: Colors.red,
+                                  size: 20,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      );
+                    },
+                  ),
+                  SizedBox(width: width / 80),
+                  Expanded(
+                    child:  Consumer<HeadCashierProvider>(
+                        builder: (context5,pro,child) {
+                          return buildDropdownField(
+                            'Staff Type',
+                            ['Salesman','Executive','Driver','Cashier'],
+                            pro.selectedStaffType,
+                                (value) {
+                              pro.filterSelectedStaffType = value;
+                              pro.getStaff(value!,regionID);
+                            },
+                            100,
+                            height / 17,
+                            width / 125,
+                            16,
+                          );
+                        }
+                    ),
+                  ),
+                  SizedBox(width: width / 80),
+                  Expanded(
+                    child: Theme(
+                      data: Theme.of(context).copyWith(
+                        canvasColor: Colors.white,
+                        shadowColor: Colors.transparent,
+                        highlightColor: Colors.white,
+                        hoverColor: Colors.white,
+                        focusColor: Colors.white,
+                      ),
+                      child: Consumer<HeadCashierProvider>(
+                        builder: (contextss, value, child) {
+                          return Container(
+                            height: height / 17,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(color: const Color(0xFF9B9B9B)),
+                              // boxShadow: [
+                              //   BoxShadow(
+                              //     color: Colors.black.withOpacity(0.1),
+                              //     blurRadius: 4,
+                              //     offset: const Offset(0, 2),
+                              //   ),
+                              //   BoxShadow(
+                              //     color: Colors.black.withOpacity(0.2),
+                              //     blurRadius: 6,
+                              //     spreadRadius: -0.25,
+                              //     offset: const Offset(0, 4),
+                              //   ),
+                              // ],
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              child:
+                              DropdownButtonHideUnderline(
+                                child: DropdownButton<String>(
+                                  padding: EdgeInsets.zero,
+                                  isExpanded: true,
+
+                                  icon: Icon(
+                                    Icons.arrow_drop_down,
+                                    color: value.hasSearched
+                                        ? const Color(0xFF9B9B9B)
+                                        : Colors.grey.shade300,
+                                    size: width / 70,
+                                  ),
+
+                                  hint: Text(
+                                    value.selectedStaffName?.isNotEmpty == true
+                                        ? value.selectedStaffName!
+                                        : "Select Staff...",
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: width / 125,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+
+                                  value: value.selectedStaffName?.isNotEmpty == true
+                                      ? value.selectedStaffName
+                                      : null,
+
+                                  // 🔥 ENABLE ONLY IF LOADED
+                                  onChanged: value.hasSearched && value.staffList.isNotEmpty
+                                      ? (newValue) {
+                                    final selected = value.staffList
+                                        .firstWhere((e) => e.staffName == newValue);
+
+                                    value.setSelectedStaff(
+                                        selected.staffName, selected.id);
+                                    value.getCreditSettlementReport(regionID);
+
+                                  }
+                                      : null,
+
+                                  dropdownColor: Colors.white,
+
+                                  selectedItemBuilder: (BuildContext context) {
+                                    return value.staffList.map<Widget>((staffItem) {
+                                      return Container(
+                                        alignment: Alignment.centerLeft,
+                                        padding: const EdgeInsets.only(left: 0),
+                                        child: Text(
+                                          staffItem.staffName,
+                                          style: const TextStyle(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      );
+                                    }).toList();
+                                  },
+
+                                  items: value.selectedStaffType.value != null
+                                      ? value.staffList
+                                      .map<DropdownMenuItem<String>>((staffItem) {
+                                    return DropdownMenuItem<String>(
+                                      value: staffItem.staffName,
+                                      child: Container(
+                                        color: Colors.white,
+                                        child: Text(
+                                          staffItem.staffName,
+                                          style: const TextStyle(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    );
+                                  }).toList()
+                                      : [],
+
+                                  style: const TextStyle(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.bold,
+                                    backgroundColor: Colors.white,
+                                  ),
+
+                                  menuMaxHeight: 200,
+                                  alignment: AlignmentDirectional.centerStart,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: width / 80),
+                   DatePickersettlement(regionID: regionID,),
+                  SizedBox(width: width / 80),
+                  MonthPicker(regionID: regionID,),
+                  SizedBox(width: width / 80),
+                  Consumer<HeadCashierProvider>(
+                    builder: (context, value10200, child) {
+                      return InkWell(
+                        onTap: () {
+                          value10200.generateExcelCreditSettlment();
+                        },
+                        child: Container(
+                          height: 40,
+                          width: 40,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            color: whiteFFFF,
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF000000).withOpacity(0.2),
+                                offset: const Offset(0, 4),
+                                blurRadius: 4,
+                                spreadRadius: -1,
+                              ),
+                            ],
+                          ),
+                          child: Image.asset(
+                            "assets/icons/excel.png",
+                            scale: 5,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  Consumer<HeadCashierProvider>(
+                    builder: (context, value10, child) {
+                      return ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
+                          padding: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                        ),
+                        onPressed: () {
+                          value10.refreshSettlements(regionID);
+                        },
+                        child: Container(
+                          width: width / 40,
+                          height: height / 17,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.blue,
+                            boxShadow: [
+                              BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                              BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
+                            ],
+                          ),
+                          child: Icon(Icons.replay, color: Colors.white, size: width / 50),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
             Flexible(
               fit: FlexFit.tight,
               child: Container(
@@ -612,4 +929,119 @@ Widget _buildPageButton(int pageNum, PaginationProvider provider) {
       ),
     ),
   );
+}
+
+class DatePickersettlement extends StatelessWidget {
+  String regionID;
+  DatePickersettlement({super.key,required this.regionID});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<HeadCashierProvider>(
+        builder: (context, dateProvider, _){
+          return InkWell(
+            onTap: (){
+              _showDatePicker(context,regionID);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: Colors.grey),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    offset: const Offset(0, 4),
+                    blurRadius: 8,
+                    spreadRadius: -2,
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    dateProvider.selectedsettlementdate.isEmpty
+                        ? 'Today'
+                        : dateProvider.selectedsettlementdate,
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                  const SizedBox(width: 25),
+                  const Icon(Icons.calendar_month),
+                ],
+              ),
+            ),
+          );
+        }
+    );
+  }
+
+  Future<void> _showDatePicker(
+      BuildContext context,String regionID) async {
+
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      final headCashierProvider = Provider.of<HeadCashierProvider>(context, listen: false);
+      final formattedDate =
+          "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
+      headCashierProvider.selectSettlementDate(formattedDate,pickedDate);
+      headCashierProvider.getCreditSettlementReport(regionID);
+
+    }
+  }
+}
+
+class MonthPicker extends StatelessWidget {
+  String regionID;
+   MonthPicker({super.key,required this.regionID});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<HeadCashierProvider>(
+        builder: (context, dateProvider, _){
+          return InkWell(
+            onTap: (){
+              dateProvider.selectMonth(context,regionID);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: Colors.grey),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    offset: const Offset(0, 4),
+                    blurRadius: 8,
+                    spreadRadius: -2,
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    (dateProvider.selectedMonth ?? '').isNotEmpty
+                        ? dateProvider.selectedMonth!
+                        : 'Month',
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                  const SizedBox(width: 25),
+                  const Icon(Icons.calendar_month),
+                ],
+              ),
+            ),
+          );
+        }
+    );
+  }
+
 }
