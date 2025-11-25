@@ -161,46 +161,53 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                     onCompleted: (pin) => print(pin),
                   ),
                   sizedBoxHT25,
-                  PrimaryButton_Widget(
-                      text: 'Verify',
-                      fontSize: font16,
-                      height: height / 15.6,
-                      width: width,
-                      onPressed: () {
-                        // if (value.otpControllerCA.text.isNotEmpty) {
-                        //   // ScaffoldMessenger.of(context).showSnackBar(
-                        //   //   SnackBar(
-                        //   //     content: Text('Please enter the required value.'),
-                        //   //     duration: Duration(seconds: 2),
-                        //   //   ),
-                        //   // );
-                        // }
-                        // value.pageNavigationForCustomerApp(context);
-                        // callNext(BottomBar(), context);
-                        if(loginProvider.verifyFixedOtp(widget.phoneNumber,widget.otp)){
-                          // value.userAuthorized(phoneNumber,context);
-                          // callNextReplacement(WardHomeScreen(), context);
+                  Consumer<LoginProvider>(
+                    builder: (context,logPro,_) {
+                      return PrimaryButton_Widget(
+                          text: 'Verify',
+                          fontSize: font16,
+                          height: height / 15.6,
+                          width: width,
+                          onPressed: () {
+                            // if (value.otpControllerCA.text.isNotEmpty) {
+                            //   // ScaffoldMessenger.of(context).showSnackBar(
+                            //   //   SnackBar(
+                            //   //     content: Text('Please enter the required value.'),
+                            //   //     duration: Duration(seconds: 2),
+                            //   //   ),
+                            //   // );
+                            // }
+                            // value.pageNavigationForCustomerApp(context);
+                            // callNext(BottomBar(), context);
+                            if(logPro.otpLoader){
+                              return;
+                            }
+                            if(loginProvider.verifyFixedOtp(widget.phoneNumber,widget.otp)){
+                              // value.userAuthorized(phoneNumber,context);
+                              // callNextReplacement(WardHomeScreen(), context);
 
-                          loginProvider.otpLoader = true;
-                          print("Entered OTP: ${widget.otp}");
+                              loginProvider.otpLoader = true;
+                              print("Entered OTP: ${widget.otp}");
 
-                          // mainPro.fetchCreditClients();
-                          // mainPro.fetchMissedServices();
-                          // mainPro.generateWeeksForYear();
-                          value.notifyListeners();
-                          callNext(BottomNavigationBarForLoginCustomer(userId: widget.customerId, userName: widget.phoneNumber,), context);
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                            backgroundColor: Colors.green,
-                            content: Text("Login Success"),
-                            duration: Duration(milliseconds: 3000),
-                          ));
-                        }
-                        else {
-                          loginProvider.verifyApi(
-                              value.otpControllerCA.text, context,
-                              widget.customerId, widget.customerName);
-                        }
-                      }),
+                              // mainPro.fetchCreditClients();
+                              // mainPro.fetchMissedServices();
+                              // mainPro.generateWeeksForYear();
+                              value.notifyListeners();
+                              callNext(BottomNavigationBarForLoginCustomer(userId: widget.customerId, userName: widget.phoneNumber,), context);
+                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                backgroundColor: Colors.green,
+                                content: Text("Login Success"),
+                                duration: Duration(milliseconds: 3000),
+                              ));
+                            }
+                            else {
+                              loginProvider.verifyApi(
+                                  value.otpControllerCA.text, context,
+                                  widget.customerId, widget.customerName);
+                            }
+                          });
+                    }
+                  ),
                   sizedBoxHT45,
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
