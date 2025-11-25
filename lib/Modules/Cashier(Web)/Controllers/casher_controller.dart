@@ -1147,7 +1147,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             totalSalesByCashAmount, // index 2
             totalSalesByCardAmount, // index 3
             totalSalesByCorporateCustomers,
-            totalSaleCreditAmount,
+            totalCreditCustomerAmount,
             totalSalesCouponAmount, // index 5 (Penalty)
             totalPenalty, // 7
             shortageAmount,
@@ -1161,7 +1161,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             totalSalesByCashAmountCount, // index 2
             totalCountByCard, // index 3
             totalSalesByCorporateCustomersCount,
-            totalSaleCreditCount,
+            totalCreditCustomerCount,
     couponLeafWiseReportMap.values.toList().length, // index 5 (Penalty)
             totalPenaltyCount, // index 5 (Penalty)
             shortageCount,
@@ -1169,7 +1169,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             totalCouponBookSaleCount
             // excessCount,
           ];
-        } else {
+        }
+        else {
           print("asif 112121122222222  : $excessAmount");
 
           cashierSalesReportAmountList = [
@@ -1179,7 +1180,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             totalSalesByCashAmount, // index 2
             totalSalesByCardAmount, // index 3
             totalSalesByCorporateCustomers,
-            totalSaleCreditAmount,// index 4 (Corporate Customers)
+            totalCreditCustomerAmount,// index 4 (Corporate Customers)
             totalSalesCouponAmount, // index 5 (Penalty)
             totalPenalty, // 7
             shortageAmount,
@@ -1194,7 +1195,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             totalSalesByCashAmountCount, // index 2
             totalCountByCard, // index 3
             totalSalesByCorporateCustomersCount,
-            totalSaleCreditCount,
+            totalCreditCustomerCount,
             couponLeafWiseReportMap.values.toList().length,
             totalSalesCouponCount, // index 5 (Penalty)
             totalPenaltyCount, // index 5 (Penalty)
@@ -3924,6 +3925,7 @@ bool isLoadingDailySettlement=false;
         // 🔹 Get total count first
         final countSnapshot = await db
             .collection("BILLS")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("ADDED_BY_ID", isEqualTo: staffId)
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -3932,10 +3934,10 @@ bool isLoadingDailySettlement=false;
             .get();
 
         totalCreditCount = countSnapshot.count ?? 0;
-
         // 🔹 Fetch all matching bills
         final billsSnapshot = await db
             .collection("BILLS")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("ADDED_BY_ID", isEqualTo: staffId)
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -3948,7 +3950,7 @@ bool isLoadingDailySettlement=false;
 
           // ✅ Parse grand total safely
           double grandTotalAmount = 0;
-          final grandTotal = data["GRAND_TOTAL"];
+          final grandTotal = data["CREDIT"];
           if (grandTotal is int) {
             grandTotalAmount = grandTotal.toDouble();
           } else if (grandTotal is double) {
@@ -3986,10 +3988,18 @@ bool isLoadingDailySettlement=false;
             productsMap.forEach((key, value) {
               if (value is Map) {
                 final product = Map<String, dynamic>.from(value);
+
+                double productPrice = (product["PRICE"] ?? 0).toDouble();
+                String plan = product["PLAN"] ?? "";
+
+                if (plan.toLowerCase() == "facility") {
+                  productPrice = 0.0;
+                }
                 productsList.add({
                   'productName': product["NAME"] ?? "",
                   'category': product["CATEGORY"] ?? "",
-                  'price': (product["PRICE"] ?? 0).toDouble(),
+                  // 'price': (product["PRICE"] ?? 0).toDouble(),
+                  'price': productPrice,
                   'qty': (product["QUANTITY"] ?? 0).toDouble(),
                   'agreementType': product["AGREEMENT_TYPE"] ?? "",
                   'plan': product["PLAN"] ?? "",
@@ -4089,7 +4099,7 @@ bool isLoadingDailySettlement=false;
 
           // ✅ Parse grand total safely
           double grandTotalAmount = 0;
-          final grandTotal = data["GRAND_TOTAL"];
+          final grandTotal = data["CREDIT"];
           if (grandTotal is int) {
             grandTotalAmount = grandTotal.toDouble();
           } else if (grandTotal is double) {
@@ -4127,10 +4137,16 @@ bool isLoadingDailySettlement=false;
             productsMap.forEach((key, value) {
               if (value is Map) {
                 final product = Map<String, dynamic>.from(value);
+                double productPrice = (product["PRICE"] ?? 0).toDouble();
+                String plan = product["PLAN"] ?? "";
+
+                if (plan.toLowerCase() == "facility") {
+                  productPrice = 0.0;
+                }
                 productsList.add({
                   'productName': product["NAME"] ?? "",
                   'category': product["CATEGORY"] ?? "",
-                  'price': (product["PRICE"] ?? 0).toDouble(),
+                  'price': productPrice,
                   'qty': (product["QUANTITY"] ?? 0).toDouble(),
                   'agreementType': product["AGREEMENT_TYPE"] ?? "",
                   'plan': product["PLAN"] ?? "",
@@ -4200,6 +4216,7 @@ bool isLoadingDailySettlement=false;
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+          .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .count()
@@ -4212,6 +4229,7 @@ bool isLoadingDailySettlement=false;
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+          .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_BY_DATE', descending: true)
@@ -4257,13 +4275,16 @@ bool isLoadingDailySettlement=false;
           if (productsData is Map) {
             productsData.forEach((key, value) {
               if (value is Map<String, dynamic>) {
-                // Optional: parse into model (if needed later)
-                // products[key] = ProductsModel.fromMap(value);
+                double productPrice = (value["PRICE"] ?? 0).toDouble();
+                String plan = value["PLAN"] ?? "";
 
+                if (plan.toLowerCase() == "facility") {
+                  productPrice = 0.0;
+                }
                 productsList.add({
                   'productName': value["NAME"] ?? "",
                   'category': value["CATEGORY"] ?? "",
-                  'price': (value["PRICE"] ?? 0).toDouble(),
+                  'price': productPrice,
                   'qty': (value["QUANTITY"] ?? 0).toDouble(),
                   'agreementType': value["AGREEMENT_TYPE"] ?? "",
                   'plan': value["PLAN"] ?? "",
@@ -4276,10 +4297,16 @@ bool isLoadingDailySettlement=false;
           } else if (productsData is List) {
             for (var value in productsData) {
               if (value is Map<String, dynamic>) {
+                double productPrice = (value["PRICE"] ?? 0).toDouble();
+                String plan = value["PLAN"] ?? "";
+
+                if (plan.toLowerCase() == "facility") {
+                  productPrice = 0.0;
+                }
                 productsList.add({
                   'productName': value["NAME"] ?? "",
                   'category': value["CATEGORY"] ?? "",
-                  'price': (value["PRICE"] ?? 0).toDouble(),
+                  'price': productPrice,
                   'qty': (value["QUANTITY"] ?? 0).toDouble(),
                   'agreementType': value["AGREEMENT_TYPE"] ?? "",
                   'plan': value["PLAN"] ?? "",
