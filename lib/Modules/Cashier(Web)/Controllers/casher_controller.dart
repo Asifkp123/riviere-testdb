@@ -1162,7 +1162,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             totalCountByCard, // index 3
             totalSalesByCorporateCustomersCount,
             totalSaleCreditCount,
-    couponLeafWiseReportMap.values.toList().length, // index 5 (Penalty)
+            couponLeafWiseReportMap.values.toList().length,
             totalPenaltyCount, // index 5 (Penalty)
             shortageCount,
             depositReturnedCount,
@@ -4944,7 +4944,7 @@ clearSearchTabInHome(String queryId,String userId) async {
   }
 
 
-  Future<void> fetchSeOrRouteAllSalesReport(String routeID, DateTime startDate, DateTime endDate, {bool isSalesmenRequired=false})
+  Future<void> fetchSeOrRouteAllSalesReport(String routeID,regionId, DateTime startDate, DateTime endDate, {bool isSalesmenRequired=false})
   async {
     print("fetchSeOrRouteSalesReport called with ROUTE : $routeID, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
@@ -4985,6 +4985,8 @@ clearSearchTabInHome(String queryId,String userId) async {
         db
             .collection("BILLS")
             .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
@@ -4992,7 +4994,10 @@ clearSearchTabInHome(String queryId,String userId) async {
         // Card Payments Amount
         db
             .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
+
             .where("PAYMENT_TYPE", arrayContains: "CARD")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -5001,6 +5006,8 @@ clearSearchTabInHome(String queryId,String userId) async {
         // Card Payments Count
         db
             .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -5010,6 +5017,8 @@ clearSearchTabInHome(String queryId,String userId) async {
 
         // Corporate Customer Amount
         db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -5019,6 +5028,8 @@ clearSearchTabInHome(String queryId,String userId) async {
 
         // Corporate Customer Count
         db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("GRAND_TOTAL", isNotEqualTo:0)
@@ -5029,6 +5040,8 @@ clearSearchTabInHome(String queryId,String userId) async {
 
         db
             .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
         // .where("PAYMENT_TYPE", arrayContains: "CASH")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -5037,6 +5050,8 @@ clearSearchTabInHome(String queryId,String userId) async {
             .get(),
         db
             .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -5048,6 +5063,8 @@ clearSearchTabInHome(String queryId,String userId) async {
         // Credit Payments Amount
         db
             .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("PAYMENT_TYPE", arrayContains: "CREDIT")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -5056,6 +5073,8 @@ clearSearchTabInHome(String queryId,String userId) async {
             .get(),
         // Credit Payments Count
         db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -5065,6 +5084,8 @@ clearSearchTabInHome(String queryId,String userId) async {
 
         // lost.....
         db.collection("SERVICE_AGREEMENTS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -5072,6 +5093,8 @@ clearSearchTabInHome(String queryId,String userId) async {
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
         db.collection("SERVICE_AGREEMENTS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -5080,6 +5103,8 @@ clearSearchTabInHome(String queryId,String userId) async {
             .get(),
 
         db.collection("SERVICE_AGREEMENTS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -5090,6 +5115,8 @@ clearSearchTabInHome(String queryId,String userId) async {
         /// coupon book sale
 
         db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -5098,6 +5125,8 @@ clearSearchTabInHome(String queryId,String userId) async {
             .get(),
         // Credit Payments Count
         db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -5107,6 +5136,8 @@ clearSearchTabInHome(String queryId,String userId) async {
             .get(),
 //14,,,,,,,,,,,
         db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
@@ -5116,6 +5147,8 @@ clearSearchTabInHome(String queryId,String userId) async {
             .get(),
 
         db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
@@ -5126,6 +5159,8 @@ clearSearchTabInHome(String queryId,String userId) async {
 
 
         db.collection("SERVICE_AGREEMENTS")
+            .where("REGION_ID", isEqualTo: regionId)
+
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -5139,6 +5174,8 @@ clearSearchTabInHome(String queryId,String userId) async {
 
       final couponBookAmountSnapshot = await db
           .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+
           .where("ROUTE_NUMBER", isEqualTo: routeID)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -5148,6 +5185,8 @@ clearSearchTabInHome(String queryId,String userId) async {
 
       final couponBookCountSnapshot = await db
           .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+
           .where("ROUTE_NUMBER", isEqualTo: routeID)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -5159,6 +5198,8 @@ clearSearchTabInHome(String queryId,String userId) async {
       // Fetch list of coupon book sale documents for VAT calculation
       final couponBookListSnapshot = await db
           .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+
           .where("ROUTE_NUMBER", isEqualTo: routeID)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
@@ -5168,6 +5209,8 @@ clearSearchTabInHome(String queryId,String userId) async {
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
+          .where("REGION_ID", isEqualTo: regionId)
+
           .where("ROUTE_NUMBER", arrayContains: routeID)
           .where("TYPE", isEqualTo: "Shortage")
           .where("APPROVAL_STATUS", whereIn: ["PENDING", "REJECT"])
@@ -5191,6 +5234,8 @@ clearSearchTabInHome(String queryId,String userId) async {
 
       QuerySnapshot<Map<String, dynamic>> excessSnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
+          .where("REGION_ID", isEqualTo: regionId)
+
           .where("ROUTE_NUMBER", arrayContains: routeID)
           .where("TYPE", isEqualTo: "Excess")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
@@ -5291,13 +5336,14 @@ clearSearchTabInHome(String queryId,String userId) async {
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
-          totalSalesAmount, // index 0 totel sale amount
+          totalSalesAmount , // index 0 totel sale amount
+          // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
-          totalCreditCustomerAmount,// index 4 (Corporate Customers)
+          totalCreditCustomerAmount,
           totalSalesCouponAmount, // index 5 (Penalty)
           totalPenalty, // 7
           shortageAmount,
@@ -5312,16 +5358,20 @@ clearSearchTabInHome(String queryId,String userId) async {
           totalCountByCard, // index 3
           totalSalesByCorporateCustomersCount,
           totalCreditCustomerCount,
-          totalSalesCouponCount, // index 5 (Penalty)
+          couponLeafWiseReportMap.values.toList().length, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
           depositReturnedCount,
           totalCouponBookSaleCount
           // excessCount,
         ];
-      } else {
+      }
+      else {
+        print("asif 112121122222222  : $excessAmount");
+
         cashierSalesReportAmountList = [
-          totalSalesAmount, // index 0
+
+          totalSalesAmount ,// index 0
           (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),  // index 1 total received amount
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
@@ -5342,6 +5392,7 @@ clearSearchTabInHome(String queryId,String userId) async {
           totalCountByCard, // index 3
           totalSalesByCorporateCustomersCount,
           totalCreditCustomerCount,
+          couponLeafWiseReportMap.values.toList().length,
           totalSalesCouponCount, // index 5 (Penalty)
           totalPenaltyCount, // index 5 (Penalty)
           shortageCount,
