@@ -12047,6 +12047,7 @@ print("here reached");
 
 
   /// new cancl with lost logic add  .............
+  bool isLostWith = false;
   Future<void> lostWithCancelAdd(
       BuildContext context,
       CustomerDetailsModel customerData,

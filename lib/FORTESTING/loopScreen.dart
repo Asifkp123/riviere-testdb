@@ -780,13 +780,13 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      // clearStockById("1752644562358");
-                      addFiveCustomersOnly();
+                      clearStockById("Route1756891259864");
+                      // addFiveCustomersOnly();
                       // clearStockById("");
                       // clearStockById("1752644562358");
                       // deleteProduct("1752650742112");
                       // deleteUnwantedRoutes();
-                      deleteBillsByRoute("9048");
+                      // deleteBillsByRoute("8086");
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Test Region");
                     },
@@ -991,12 +991,12 @@ Future<void> clearStockById(String documentId) async {
 Future<void> deleteBillsByRoute(String routeNumber) async {
   try {
     final querySnapshot = await FirebaseFirestore.instance
-    .collection('BILLS')
+    // .collection('BILLS')
     //     .collection('CUSTOMERS')
     //     .collection('CREDIT_SETTLEMENT')
     // .collection('SERVICE_AGREEMENTS')
     //  .collection('CUSTOMER_CARE_LOGS')
-    //  .collection('STOCK_TRANSFER')
+     .collection('STOCK_TRANSFER')
     // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
@@ -1010,10 +1010,10 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
 
     for (final doc in querySnapshot.docs) {
       await FirebaseFirestore.instance
-      .collection('BILLS')
+      // .collection('BILLS')
       //     .collection('CREDIT_SETTLEMENT')
       // .collection('CUSTOMERS')
-      // .collection('STOCK_TRANSFER')
+      .collection('STOCK_TRANSFER')
       // .collection('CUSTOMER_CARE_LOGS')
       // .collection('SERVICE_AGREEMENTS')
           .doc(doc.id)

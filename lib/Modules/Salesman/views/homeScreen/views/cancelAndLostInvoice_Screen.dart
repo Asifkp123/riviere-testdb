@@ -60,10 +60,8 @@ print("cancelAgreementGrandTotal : ${salesmanPro.cancelAgreementGrandTotal}");
                     Column(
                       children: [
                         salesmanPro.agreementSelectionIndex == 0
-                            ? CancelAgreement(customerData: customerData, totalAmount: callType == "LostAdjustment"
-                            ? 0
-                            : salesmanPro.cancelAgreementLostGrandTotal,
-                              userPhone: userPhone, agreementType: 'Lost', agreementList: salesmanPro.lostAccessoriesList, callType: callType,)
+                            ? CancelAgreement(customerData: customerData, totalAmount: salesmanPro.cancelAgreementLostGrandTotal,
+                          userPhone: userPhone, agreementType: 'Lost', agreementList: salesmanPro.lostAccessoriesList, callType: callType,)
                             : CancelAgreement(customerData: customerData, totalAmount: salesmanPro.cancelAgreementTotalAmount,
                           userPhone: userPhone, agreementType: 'Cancel', agreementList: salesmanPro.cancelledAccessoriesList,  callType: callType, ),
                       ],

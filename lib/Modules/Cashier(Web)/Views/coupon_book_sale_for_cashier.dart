@@ -476,7 +476,7 @@ class CouponSaleForCashier extends StatelessWidget {
           ):
           Consumer<CashierProvider>(
               builder: (context32,cashierPro,child) {
-                return _buildSalesmanCard(
+                return  cashierPro.isRouteReportSelected?SizedBox():_buildSalesmanCard(
                   cashierPro.searchStaffType,   // default
                   cashierPro.searchStaffName ?? '',
                   Colors.black,

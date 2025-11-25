@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/credit_settlement_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,6 +10,7 @@ import 'package:pdf/widgets.dart' as pw;
 // import 'dart:html' as html;
 import 'package:excel/excel.dart';
 
+import '../model/StaffNameModel.dart';
 import 'HeadCashierMainProvider.dart';
 
 class HeadCashierProvider with ChangeNotifier {
@@ -283,58 +285,116 @@ print(selectedSalesmanId);
   }
 
   Future<void> getCreditSettlementReport(String regionId) async {
-    print(regionId+"regionnnnn");
-  try {
-    isLoadingSettlements = true;
-    notifyListeners();
-    
-    final snapshot = await db
-        .collection('CREDIT_SETTLEMENT')
-        .where('REGION_ID', isEqualTo: regionId)
-        .where('TYPE', isEqualTo: "SETTLED")
-        .orderBy('SETTLEMENT_DATE', descending: true)
-        .get();
-    
-    creditSettlements = snapshot.docs.map((doc) {
-      final data = doc.data() as Map<String, dynamic>;
-      return CreditSettlementModel(
-        id: doc.id,
-        salesmanId: data['STAFF_ID'] ?? '',
-        settlementDate: data['SETTLEMENT_DATE'] != null 
-            ? (data['SETTLEMENT_DATE'] as Timestamp).toDate() 
-            : DateTime.now(),
-        totalCredit: (data['TOTAL_CREDIT'] ?? 0.0).toDouble(),
-        receivedAmount: (data['RECEIVED_AMOUNT'] ?? 0.0).toDouble(),
-        pendingAmount: (data['PENDING_AMOUNT'] ?? 0.0).toDouble(),
-        addedByDate: data['ADDED_BY_DATE'] != null 
-            ? (data['ADDED_BY_DATE'] as Timestamp).toDate() 
-            : DateTime.now(),
-        addedByName: data['ADDED_BY_NAME'] ?? '',
-        employeeId: data['EMPLOYEE_ID'] ?? '',
-        cashierId: data['CASHIER_ID'] ?? '',
-        cashierPhone: data['CASHIER_PHONE'] ?? '',
-        region: data['REGION'] ?? '',
-        regionId: data['REGION_ID'] ?? '',
-        salesmanName: data['STAFF_NAME'] ?? '',
-        salesmanRoute: data['STAFF_ROUTE'] ?? '',
-      );
-    }).toList();
-    
-    filteredSettlements = List.from(creditSettlements);
-    calculateTotals();
-    
-    notifyListeners();
-  } catch (e) {
-    print('Error fetching credit settlements: $e');
-    creditSettlements = [];
-    filteredSettlements = [];
-  } finally {
-    isLoadingSettlements = false;
-    notifyListeners();
-  }
-}
+    print("$regionId regionnnnn nnnnnnn ${selectedStaffId}");
+    try {
+      isLoadingSettlements = true;
+      notifyListeners();
 
-  // Add these properties
+      Query query = db
+          .collection('CREDIT_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('TYPE', isEqualTo: "SETTLED");
+
+      // Add route filter if route is selected
+      if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
+        query = query.where('ROUTE_NO', isEqualTo: int.parse(_selectedRouteNo!));
+      }
+
+      // Add staff filter if staff is selected
+      if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
+        print(' FIJRJFRF ');
+        query = query.where('STAFF_ID', isEqualTo: selectedStaffId);
+      }
+
+      // Add date filter if date is selected (single day)
+      if (selectedFilterDate != null) {
+        // Set start of the selected day (00:00:00)
+        DateTime startOfDay = DateTime(
+          selectedFilterDate!.year,
+          selectedFilterDate!.month,
+          selectedFilterDate!.day,
+          0, 0, 0,
+        );
+
+        // Set end of the selected day (23:59:59)
+        DateTime endOfDay = DateTime(
+          selectedFilterDate!.year,
+          selectedFilterDate!.month,
+          selectedFilterDate!.day,
+          23, 59, 59,
+        );
+
+        query = query
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+      }
+      // Add month filter if month is selected (entire month)
+      else if (_selectedMonth != null) {
+        print(' jnnjnjnjjn ');
+        // First day of the selected month at 00:00:00
+        DateTime startOfMonth = DateTime(
+          _selectedMonth!.year,
+          _selectedMonth!.month,
+          1,
+          0, 0, 0,
+        );
+
+        // Last day of the selected month at 23:59:59
+        DateTime endOfMonth = DateTime(
+          _selectedMonth!.year,
+          _selectedMonth!.month + 1,
+          0, // Day 0 gives us the last day of previous month
+          23, 59, 59,
+        );
+
+        query = query
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfMonth))
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfMonth));
+      }
+
+      // Add ordering
+      query = query.orderBy('SETTLEMENT_DATE', descending: true);
+
+      final snapshot = await query.get();
+
+      creditSettlements = snapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return CreditSettlementModel(
+          id: doc.id,
+          salesmanId: data['STAFF_ID'] ?? '',
+          settlementDate: data['SETTLEMENT_DATE'] != null
+              ? (data['SETTLEMENT_DATE'] as Timestamp).toDate()
+              : DateTime.now(),
+          totalCredit: (data['TOTAL_CREDIT'] ?? 0.0).toDouble(),
+          receivedAmount: (data['RECEIVED_AMOUNT'] ?? 0.0).toDouble(),
+          pendingAmount: (data['PENDING_AMOUNT'] ?? 0.0).toDouble(),
+          addedByDate: data['ADDED_BY_DATE'] != null
+              ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
+              : DateTime.now(),
+          addedByName: data['ADDED_BY_NAME'] ?? '',
+          employeeId: data['EMPLOYEE_ID'] ?? '',
+          cashierId: data['CASHIER_ID'] ?? '',
+          cashierPhone: data['CASHIER_PHONE'] ?? '',
+          region: data['REGION'] ?? '',
+          regionId: data['REGION_ID'] ?? '',
+          salesmanName: data['STAFF_NAME'] ?? '',
+          salesmanRoute: data['STAFF_ROUTE'] ?? '',
+        );
+      }).toList();
+
+      filteredSettlements = List.from(creditSettlements);
+      calculateTotals();
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching credit settlements: $e');
+      creditSettlements = [];
+      filteredSettlements = [];
+    } finally {
+      isLoadingSettlements = false;
+      notifyListeners();
+    }
+  }  // Add these properties
   double totalCreditAmount = 0.0;
   double totalReceivedAmount = 0.0;
   double totalPendingAmount = 0.0;
@@ -535,5 +595,248 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
       notifyListeners();
     }
   }
+
+  String? _selectedRouteNo;
+  void setSelectedRouteNo(String? routeNo) {
+    _selectedRouteNo = routeNo;
+    notifyListeners();
+  }
+  List<Map<String, dynamic>> _routes = [];
+  String? get selectedRouteNo => _selectedRouteNo;
+  List<Map<String, dynamic>> get routes => _routes;
+
+  Future<void> fetchRoutes(String regionId) async {
+    try {
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      Map<String, Map<String, dynamic>> uniqueRoutes = {};
+
+      for (var doc in snapshot.docs) {
+        String routeNo = doc['ROUTE_NO'] as String;
+        print("Fetched ROUTE_NO: $routeNo");
+
+        uniqueRoutes[routeNo] = {
+          'ROUTE_NO': routeNo,
+        };
+      }
+
+      _routes = uniqueRoutes.values.toList();
+
+      if (_selectedRouteNo != null && !uniqueRoutes.containsKey(_selectedRouteNo)) {
+        _selectedRouteNo = null;
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching routes: $e");
+      _routes = [];
+      _selectedRouteNo = null;
+      notifyListeners();
+    }
+  }
+
+  ValueNotifier<String?> selectedStaffType = ValueNotifier<String?>(null);
+  String? filterSelectedStaffType ;
+
+  TextEditingController staffName = TextEditingController();
+  bool _hasSearched = false;
+  bool get hasSearched => _hasSearched;
+
+  List<StaffNameModel> _staffList = [];
+  List<StaffNameModel> get staffList => _staffList;
+
+  String? _selectedStaffName;
+  String? get selectedStaffName => _selectedStaffName;
+
+  Future<void> getStaff(String from,String regionID) async {
+
+    try {
+      _staffList.clear();
+      _selectedStaffName = null;
+      notifyListeners();
+      String searchType;
+      if (from == "Executive") {
+        searchType = "Sales Executive";
+      } else if (from == "Driver") {
+        searchType = "Driver";
+      } else if (from == "Cashier") {
+        searchType = "Cashier";
+      } else {
+        searchType = "Salesman";
+      }
+
+      final QuerySnapshot adminSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_REGION_ID", isEqualTo: regionID)
+          .where("STAFF_JOB_ROLE", isEqualTo: searchType)
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .get();
+      for (var doc in adminSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        StaffNameModel staff = StaffNameModel(
+          data["STAFF_ID"] ?? "",
+          data["STAFF_NAME"] ?? "",
+          data["STAFF_JOB_ROLE"] ?? "",
+          data["STAFF_REGION_ID"] ?? "",
+          data["STAFF_REGION"] ?? "",
+        );
+
+        _staffList.add(staff);
+      }
+
+
+      // 🔥 VERY IMPORTANT FIX
+      _hasSearched = true;
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching : $e");
+      notifyListeners();
+    }
+  }
+
+  String? selectedStaffId;
+  void setSelectedStaff(String name, String id) {
+    _selectedStaffName = name;
+    selectedStaffId = id;
+    notifyListeners();
+  }
+
+  String selectedsettlementdate = '';
+
+  void selectSettlementDate(String date,DateTime date2) {
+    selectedsettlementdate = date;
+    selectedFilterDate = date2;
+    notifyListeners();
+  }
+
+  DateTime? selectedFilterDate;
+
+  DateTime? _selectedMonth;
+  String? selectedMonth;
+  var outputMonthFormat = DateFormat('MMMM yyyy');
+
+  Future<void> selectMonth(BuildContext context,String regionID) async {
+    DateTime? pickedDate = await showMonthPicker(
+      context: context,
+      initialDate: _selectedMonth ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedMonth = pickedDate;
+      selectedMonth = outputMonthFormat.format(pickedDate);
+      getCreditSettlementReport(regionID);
+      notifyListeners();
+
+      // Call fetchSettlements with refresh to apply month filter
+      // await fetchSettlements(isRefresh: true);
+    }
+  }
+
+  Future<void> refreshSettlements(String regionId) async {
+    // Clear all filters
+    _selectedRouteNo = null;
+    selectedStaffId = null;
+    selectedFilterDate = null;
+    selectedsettlementdate = '';
+    _selectedMonth = null;
+    selectedMonth = null;
+
+    notifyListeners();
+
+    // Fetch data without any filters
+    await getCreditSettlementReport(regionId);
+  }
+
+  Future<void> generateExcelCreditSettlment() async {
+    final settlements = filteredSettlements;
+
+    if (settlements.isEmpty) {
+      print("No settlements data to export");
+      return;
+    }
+
+    print(filteredSettlements.length.toString()+' FRJKFRKFRF ');
+
+    final excel = Excel.createExcel();
+    final sheet = excel['Settlements'];
+
+    // Title
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Cashier Settlements Report';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .cellStyle = CellStyle(bold: true, fontSize: 14);
+
+    // Headers
+    final headers = [
+      'Sl No',
+      'Date',
+      'Time',
+      'Cashier',
+      'Route',
+      'Salesman',
+      'Credit Amount',
+      'Amount Paid',
+      'Credit Balance',
+    ];
+
+    for (var i = 0; i < headers.length; i++) {
+      final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+      cell.value = headers[i];
+      cell.cellStyle = CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+    }
+
+    // Data rows
+    int row = 3;
+    for (var i = 0; i < settlements.length; i++) {
+      final settlement = settlements[i];
+
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
+          i + 1;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value =
+          DateFormat('dd/MM/yyyy').format(settlement.settlementDate);
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+          DateFormat('hh:mm a').format(settlement.settlementDate);
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value =
+          settlement.addedByName;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value =
+          settlement.salesmanRoute;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value =
+          settlement.salesmanName;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value =
+      '${settlement.totalCredit.toStringAsFixed(2)} AED';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value =
+      '${settlement.receivedAmount.toStringAsFixed(2)} AED';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value =
+      '${settlement.pendingAmount.toStringAsFixed(2)} AED';
+
+      row++;
+    }
+
+    // Auto-fit columns
+    for (int i = 0; i < headers.length; i++) {
+      sheet.setColAutoFit(i);
+    }
+
+    try {
+      final bytes = excel.save();
+      if (bytes != null) {
+        // File saving logic
+        // Add your file saving implementation here
+      }
+    } catch (e) {
+      print('Error downloading Excel: $e');
+    }
+  }
+
+
 
 }
