@@ -37,6 +37,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     print(fromWhere);
+    print(billId);
     print("fromWherefromWhere");
     SalesManProvider salesmanPro=Provider.of<SalesManProvider>(context,listen: false);
     var width = MediaQuery.of(context).size.width;
@@ -1610,7 +1611,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
 
 
                       :
-                  ServiceAgreementContainer(customerData: customerData, totalAmount: totalAmount, userPhone: userPhone,),
+                  ServiceAgreementContainer(customerData: customerData, totalAmount: totalAmount, userPhone: userPhone,billId: billId,),
                 ],
               )
                         :
@@ -3620,7 +3621,8 @@ class ServiceAgreementContainer extends StatelessWidget {
   final CustomerDetailsModel customerData;
   final double totalAmount;
   String userPhone;
-   ServiceAgreementContainer({super.key,required this.customerData,required this.totalAmount,required this.userPhone,});
+  String billId;
+   ServiceAgreementContainer({super.key,required this.customerData,required this.totalAmount,required this.userPhone,required this.billId});
 
   @override
   Widget build(BuildContext context) {
@@ -3717,23 +3719,30 @@ class ServiceAgreementContainer extends StatelessWidget {
                   children: [
                     Consumer<ServiceAgreementProviderForSalesMan>(
                       builder: (context32,agreementPro,child) {
-                        return Text(
-                          "${agreementPro.serviceAgreementCategory} Agreement",
-                          style: GoogleFonts.inter(
-                            fontSize: 13,
-                            color: Colors.black,
-                            fontWeight: FontWeight.w800,
-                          ),
+                        return Column(
+                          children: [
+                            Text(
+                              // "${agreementPro.serviceAgreementCategory} Agreement",
+                              "${agreementPro.serviceAgreementCategory} Agreement",
+                              style: GoogleFonts.inter(
+                                fontSize: 13,
+                                color: Colors.black,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              "${getShortCategory(agreementPro.serviceAgreementCategory)+billId}",
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+
+                          ],
                         );
+
                       }
-                    ),
-                    Text(
-                      "${customerData.agreementID}",
-                      style: GoogleFonts.inter(
-                        fontSize: 11,
-                        color: Colors.black,
-                        fontWeight: FontWeight.w500,
-                      ),
                     ),
                     Text(
                       "${customerData.region}-${customerData.route}",
@@ -4464,4 +4473,10 @@ class SalesTableItem {
     required this.quantity,
     required this.amount,
   });
+}
+String getShortCategory(String category) {
+  if (category == "Extra") return "Ex";
+  if (category == "Return") return "Rt";
+  if (category == "Lost") return "Lt";
+  return category; // fallback
 }
