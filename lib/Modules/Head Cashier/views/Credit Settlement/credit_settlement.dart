@@ -284,7 +284,7 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                             pro.selectedStaffType,
                                 (value) {
                               pro.filterSelectedStaffType = value;
-                              pro.getStaff(value!);
+                              pro.getStaff(value!,regionID);
                             },
                             100,
                             height / 17,
@@ -369,6 +369,7 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
 
                                     value.setSelectedStaff(
                                         selected.staffName, selected.id);
+                                    value.getCreditSettlementReport(regionID);
 
                                   }
                                       : null,
@@ -429,45 +430,15 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                     ),
                   ),
                   SizedBox(width: width / 80),
-                  const DatePickersettlement(),
+                   DatePickersettlement(regionID: regionID,),
                   SizedBox(width: width / 80),
-                  MonthPicker(),
-                  SizedBox(width: width / 80),
-                  Consumer<HeadCashierProvider>(
-                      builder: (context,provider,child) {
-                        return InkWell(
-                          onTap: () {
-                          }, //extraProvider.searchAgreements(),
-                          child: Container(
-                            height: 40,
-                            width: 150,
-                            // padding: EdgeInsets.symmetric(vertical: 12),
-                            decoration: BoxDecoration(
-                                color: blue3F9D,
-                                borderRadius: BorderRadius.circular(27)),
-                            alignment: Alignment.center,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-
-                                sizedBoxWT5,
-                                Text_Widget(
-                                  text: 'Apply',
-                                  fontSize: 15,
-                                  fontweight: FontWeight.w500,
-                                  color: whiteF4F4,
-                                )
-                              ],
-                            ),
-                          ),
-                        );
-                      }
-                  ),
+                  MonthPicker(regionID: regionID,),
                   SizedBox(width: width / 80),
                   Consumer<HeadCashierProvider>(
                     builder: (context, value10200, child) {
                       return InkWell(
                         onTap: () {
+                          value10200.generateExcelCreditSettlment();
                         },
                         child: Container(
                           height: 40,
@@ -501,7 +472,7 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                         ),
                         onPressed: () {
-
+                          value10.refreshSettlements(regionID);
                         },
                         child: Container(
                           width: width / 40,
@@ -961,7 +932,8 @@ Widget _buildPageButton(int pageNum, PaginationProvider provider) {
 }
 
 class DatePickersettlement extends StatelessWidget {
-  const DatePickersettlement();
+  String regionID;
+  DatePickersettlement({super.key,required this.regionID});
 
   @override
   Widget build(BuildContext context) {
@@ -969,7 +941,7 @@ class DatePickersettlement extends StatelessWidget {
         builder: (context, dateProvider, _){
           return InkWell(
             onTap: (){
-              _showDatePicker(context);
+              _showDatePicker(context,regionID);
             },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -1006,7 +978,8 @@ class DatePickersettlement extends StatelessWidget {
   }
 
   Future<void> _showDatePicker(
-      BuildContext context) async {
+      BuildContext context,String regionID) async {
+
     final DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
@@ -1015,15 +988,19 @@ class DatePickersettlement extends StatelessWidget {
     );
 
     if (pickedDate != null) {
+      final headCashierProvider = Provider.of<HeadCashierProvider>(context, listen: false);
       final formattedDate =
           "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
+      headCashierProvider.selectSettlementDate(formattedDate,pickedDate);
+      headCashierProvider.getCreditSettlementReport(regionID);
 
     }
   }
 }
 
 class MonthPicker extends StatelessWidget {
-  const MonthPicker();
+  String regionID;
+   MonthPicker({super.key,required this.regionID});
 
   @override
   Widget build(BuildContext context) {
@@ -1031,6 +1008,7 @@ class MonthPicker extends StatelessWidget {
         builder: (context, dateProvider, _){
           return InkWell(
             onTap: (){
+              dateProvider.selectMonth(context,regionID);
             },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -1066,18 +1044,4 @@ class MonthPicker extends StatelessWidget {
     );
   }
 
-  Future<void> _showDatePicker(
-      BuildContext context,) async {
-    final DateTime? pickedDate = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2101),
-    );
-
-    if (pickedDate != null) {
-      final formattedDate =
-          "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
-    }
-  }
 }
