@@ -1251,6 +1251,55 @@ String searchFieldName(String fieldName){
   List<Map<String, dynamic>> depositReturnList = [];
   double totalDepositReturnAmount = 0.0;
   int totalDepositReturnCount = 0;
+  Future<void> fetchDepositReturnsByRoute(String routeId,regionId, String fromWhere) async {
+
+    depositReturnList.clear();
+    DateTime startDate = DateTime(
+      selectedCashierDateTime.year,
+      selectedCashierDateTime.month,
+      selectedCashierDateTime.day,
+    );
+    DateTime endDate = DateTime(
+      selectedCashierDateTime.year,
+      selectedCashierDateTime.month,
+      selectedCashierDateTime.day,
+      23, 59, 59, 999,
+    );
+
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot = await db
+          .collection("SERVICE_AGREEMENTS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeId)
+
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+          .where("RETURN_AMOUNT", isLessThan: 0)
+          .get();
+
+      totalDepositReturnAmount = 0;
+      totalDepositReturnCount = snapshot.docs.length;
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+        totalDepositReturnAmount += amount;
+        depositReturnList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'totalAmount': amount,
+          'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
+          'payment_type': data["PAYMENT_TYPE"] ?? [],
+        });
+      }
+      notifyListeners();
+      debugPrint("Listeners notified, function completed");
+    } catch (e) {
+      debugPrint("Error fetching deposit returns: $e");
+    }
+  }
   Future<void> fetchDepositReturns(String staffId, String fromWhere) async {
 
     depositReturnList.clear();
@@ -4791,6 +4840,58 @@ clearSearchTabInHome(String queryId,String userId) async {
 
 
   /// fetch shortage and excess........
+  Future<void> fetchShortageOrExcessByRoute(String routeId,regionId, String type) async {
+    print("clikedddddddddddddd");
+    customersByPaymentTypeList.clear();
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+    print("Fetching $type for staffId: $routeId from $firstDate to $endDate");
+
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot = await db.collection('SHORTAGE_OR_EXCESS')
+          .where("ROUTE_NUMBER", whereIn: [routeId])
+          .where("REGION_ID", isEqualTo:regionId)
+          .where("TYPE", isEqualTo: type)
+          // .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      print("Total docs fetched: ${snapshot.docs.length}");
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        print("Processing docId: ${doc.id}, data: $data");
+
+        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
+        String routeNumbers = (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
+
+        print("Route numbers: $routeNumbers, otherProducts count: ${otherProducts.length}");
+
+        for (var product in otherProducts) {
+          int quantity = product["quantity"] ?? 0;
+          double price = (product["PRICE"] ?? 0.0).toDouble();
+
+          print("  ➝ Product: ${product["productName"]}, Qty: $quantity, Price: $price");
+
+          customersByPaymentTypeList.add({
+            'route': routeNumbers,
+            'product_name': product["productName"] ?? "",
+            'quantity': quantity,
+            'price': price,
+          });
+        }
+      }
+    } catch (e, st) {
+      print("Error fetching $type data: $e");
+      print("Stacktrace: $st");
+    }
+
+    print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
+    notifyListeners();
+  }
   Future<void> fetchShortageOrExcess(String staffId, String type) async {
     print("clikedddddddddddddd");
     customersByPaymentTypeList.clear();

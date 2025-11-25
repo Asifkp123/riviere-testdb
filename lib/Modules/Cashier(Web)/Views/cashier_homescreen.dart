@@ -1444,12 +1444,12 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext( CouponSaleForCashier(fromWhere: 'CASHIER',), context);
                                 } else if  (index  == 8) {
                                   print("FLKMKLREMLF ");
-                                  await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Shortage');
+                                  await cashierPro.fetchShortageOrExcessByRoute(routeNumber,regionId, 'Shortage',);
                                   callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Shortage'), context);
                                 }
                                 else if (index == 9) {
                                   print("N KFKJERFNERFN  ");
-                                  await cashierPro.fetchDepositReturns(cashierPro.searchStaffId,'');
+                                  await cashierPro.fetchDepositReturnsByRoute(routeNumber,regionId,'');
                                   callNext(DepositReturn(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index == 10) {
