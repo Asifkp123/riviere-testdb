@@ -740,7 +740,7 @@ class CashierHomeScreen extends StatelessWidget {
                                       cashierPro.selectCashierDate(day);
                                       cashierPro.makeExpandableFalse();
 
-                                      await cashierPro.fetchSeOrRouteAllSalesReport(routeNumber, firstDate, endDate,isSalesmenRequired: true);
+                                      await cashierPro.fetchSeOrRouteAllSalesReport(routeNumber,regionId, firstDate, endDate,isSalesmenRequired: true);
                                       await cashierPro.fetchTodayBillsToGlobalMapByRoute(routeNumber, regionId, firstDate, endDate);
 
                                       FocusScope.of(context).unfocus();
@@ -922,7 +922,7 @@ class CashierHomeScreen extends StatelessWidget {
                                           if (cashierPro.isRouteReportSelected) {
                                             // Route-wise fetching
                                             await cashierPro.fetchTodayBillsToGlobalMapByRoute(routeNumber, regionId, firstDate, endDate);
-                                            await cashierPro.fetchSeOrRouteAllSalesReport(routeNumber, firstDate, endDate, isSalesmenRequired: true);
+                                            await cashierPro.fetchSeOrRouteAllSalesReport(routeNumber, regionId,firstDate, endDate, isSalesmenRequired: true);
                                             cashierPro.cashSettledOrNotRouteWise(routeNumber, firstDate, endDate);
                                           } else if (currentlySelectedStaffId != null) {
                                             cashierPro.fetchTodayBillsToGlobalMap(currentlySelectedStaffId, firstDate, endDate);
@@ -1444,12 +1444,12 @@ class CashierHomeScreen extends StatelessWidget {
                                   callNext( CouponSaleForCashier(fromWhere: 'CASHIER',), context);
                                 } else if  (index  == 8) {
                                   print("FLKMKLREMLF ");
-                                  await cashierPro.fetchShortageOrExcess(cashierPro.searchStaffId, 'Shortage');
+                                  await cashierPro.fetchShortageOrExcessByRoute(routeNumber,regionId, 'Shortage',);
                                   callNext(shortageExcess(fromWhere: 'CASHIER', dataType: 'Shortage'), context);
                                 }
                                 else if (index == 9) {
                                   print("N KFKJERFNERFN  ");
-                                  await cashierPro.fetchDepositReturns(cashierPro.searchStaffId,'');
+                                  await cashierPro.fetchDepositReturnsByRoute(routeNumber,regionId,'');
                                   callNext(DepositReturn(fromWhere: 'CASHIER'), context);
                                 }
                                 else if (index == 10) {

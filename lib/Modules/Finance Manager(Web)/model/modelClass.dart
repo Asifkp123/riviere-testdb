@@ -332,10 +332,22 @@ class SettlementReportClass {
       return null;
     }
 
+    DateTime? parseDate(dynamic value) {
+      if (value == null) return null;
+      if (value is Timestamp) return value.toDate();
+      if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
+      return null;
+    }
+
+
     return SettlementReportClass(
-      addedDate: (json['ADDED_DATE'] as Timestamp?)?.toDate(),
-      settlementDate: (json['SETTLEMENT_DATE'] as Timestamp?)?.toDate(),
-      addedByDate: (json['ADDED_BY_DATE'] as Timestamp?)?.toDate(),
+      // addedDate: (json['ADDED_DATE'] as Timestamp?)?.toDate(),
+      // settlementDate: (json['SETTLEMENT_DATE'] as Timestamp?)?.toDate(),
+      // addedByDate: (json['ADDED_BY_DATE'] as Timestamp?)?.toDate(),
+      addedDate: parseDate(json['ADDED_DATE']),
+      settlementDate: parseDate(json['SETTLEMENT_DATE']),
+      addedByDate: parseDate(json['ADDED_BY_DATE']),
+      createdAt: parseDate(json['CREATED_AT']),
       addedTime: json['ADDED_TIME'] as String?,
       addedByTime: json['ADDED_BY_TIME'] as String?,
       cashier: json['CASHIER'] as String?,
@@ -348,7 +360,7 @@ class SettlementReportClass {
       corporateCustomerCount: json['CORPORATE_CUSTOMER_COUNT'] as num?,
       couponBookSaleAmount: json['COUPON_BOOK_SALE_AMOUNT'] as num?,
       couponBookSaleCount: json['COUPON_BOOK_SALE_COUNT'] as num?,
-      createdAt: (json['CREATED_AT'] as Timestamp?)?.toDate(),
+      // createdAt: (json['CREATED_AT'] as Timestamp?)?.toDate(),
       credit: json['CREDIT'] as num?,
       creditAmount: json['CREDIT_AMOUNT'] as num?,
       creditLimit: json['CREDIT_LIMIT'] as num?,

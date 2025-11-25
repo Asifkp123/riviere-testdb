@@ -136,9 +136,13 @@ void _handleSidebarTap(
         break;
 
       case 2:
+        financeProvider.getRouteDetails();
+        financeProvider.fetchCashiersByJobRole();
+        financeProvider.fetchJobRoles();
         financeProvider.resetRegionToAll();
+        financeProvider.refreshSettlement();
         financeProviderM.resetTabToAll();
-        financeProvider.fetchSettlementReportAlgolia();
+        financeProvider.fetchSettlementReportAlgolia(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
         break;
 
       case 4:

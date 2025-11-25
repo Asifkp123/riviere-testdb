@@ -855,4 +855,5 @@ class CashierSettlementProvider with ChangeNotifier {
   }
 
 
+
 }
