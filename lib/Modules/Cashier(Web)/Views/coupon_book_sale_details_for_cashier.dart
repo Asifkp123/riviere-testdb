@@ -291,7 +291,7 @@ class _CouponBookSaleForCashierState extends State<CouponBookSaleForCashier> {
               if ((cashierPro.searchStaffName ?? '').isEmpty) {
                 return const SizedBox();
               }
-              return _buildSalesmanCard(
+              return cashierPro.isRouteReportSelected?SizedBox():_buildSalesmanCard(
                 cashierPro.searchStaffType,
                 cashierPro.searchStaffName ?? '',
                 Colors.black,
