@@ -1830,8 +1830,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                             final double accessoriesDepositAmount = provider.accessoriesList
                                 .where((product) => product.isSelected && product.plans == 'Deposit')
                                 .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
-                            final double totalDepositAmount =
-                                fiveGallonDepositAmount + accessoriesDepositAmount;
+                            final double totalDepositAmount = fiveGallonDepositAmount + accessoriesDepositAmount;
 
                             final double baseTotal = provider.saleGrandTotalAmount;
                             final double taxableAmount = baseTotal - totalDepositAmount;

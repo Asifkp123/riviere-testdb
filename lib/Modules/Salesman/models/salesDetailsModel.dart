@@ -76,27 +76,27 @@ class SummaryDetailsModel {
     facilityPrice: 0,
   ); // Default value assigned
   @override
-  String toString() {
-    return '''
-📄 SummaryDetailsModel:
-  BILL_ID: $billId
-  AGREEMENT_ID:$agreementId
-  AGREEMENT_TYPE: $agreementType
-  DSR_BOTTLES: $dsrBottles
-  RETURN_BOTTLES: $returnBottles
-  GRAND_TOTAL: $grandTotal
-  CUSTOMER_PRICE: $customerPrice
-  AGREEMENT_PRICE: $agreementPrice
-  ADDED_DATE: $addedDate
-  PAYMENT_TYPES: $paymentsTypes
-  FILLED_FIVE_GALLON_BOTTLE: $filledfivegallonbottle
-  TOTAL_LOST_AMOUNT: $totalLostAmount
-  TOTAL_BILL_AMOUNT: $totalBillAmount
-  FIVE_GALLON_BOTTLE: ${fiveGallonBottle.toMap()}
-  PRODUCTS: ${products.map((k, v) => MapEntry(k.toString(), v.toString()))}
-  COUPON_DATA_LIST: ${couponDataList.map((k, v) => MapEntry(k, v.toString()))}
-''';
-  }
+//   String toString() {
+//     return '''
+// 📄 SummaryDetailsModel:
+//   BILL_ID: $billId
+//   AGREEMENT_ID:$agreementId
+//   AGREEMENT_TYPE: $agreementType
+//   DSR_BOTTLES: $dsrBottles
+//   RETURN_BOTTLES: $returnBottles
+//   GRAND_TOTAL: $grandTotal
+//   CUSTOMER_PRICE: $customerPrice
+//   AGREEMENT_PRICE: $agreementPrice
+//   ADDED_DATE: $addedDate
+//   PAYMENT_TYPES: $paymentsTypes
+//   FILLED_FIVE_GALLON_BOTTLE: $filledfivegallonbottle
+//   TOTAL_LOST_AMOUNT: $totalLostAmount
+//   TOTAL_BILL_AMOUNT: $totalBillAmount
+//   FIVE_GALLON_BOTTLE: ${fiveGallonBottle.toMap()}
+//   PRODUCTS: ${products.map((k, v) => MapEntry(k.toString(), v.toString()))}
+//   COUPON_DATA_LIST: ${couponDataList.map((k, v) => MapEntry(k, v.toString()))}
+// ''';
+//   }
   factory SummaryDetailsModel.fromMap(Map<String, dynamic> map, String id) {
 
     int safeInt(dynamic value) {
