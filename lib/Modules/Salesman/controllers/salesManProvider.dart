@@ -4256,15 +4256,18 @@ print("here reached");
         //   print("   - ${item.productName} | salesCount = ${item.salesCount}");
         // }
 
+        // bool hasLostItems = getSelectedLostAgreementItems()
+        //         .any((item) => item.salesCount > 0) ||
+        //     lostDepositQuantity != 0;
         bool hasLostItems = getSelectedLostAgreementItems()
-                .any((item) => item.salesCount > 0) ||
-            lostDepositQuantity != 0;
-
+            .any((item) => item.salesCount > 0) ||
+            fiveGallonLostDeposit != 0 ||
+            fiveGallonLostFacility != 0;
 
         if (hasLostItems) {
           print("entered totttttttttttt $cancelAgreementGrandTotal");
           double finalAmountForDB = cancelAgreementGrandTotal;
-
+          double lostAmount = cancelAgreementLostGrandTotal;
           if (callType == "LostAdjustment" && cancelAgreementDepositReturnAmount < 0) {
             double normalAmount = cancelAgreementDepositReturnAmount;
             double adjustedAmount = -(cancelledDepositFiveGallon * customerData.fiveGallonBottle!.depositPrice);
@@ -4286,7 +4289,17 @@ print("here reached");
             salesMap['TOTAL_BILL_AMOUNT'] = finalAmountForDB;
             salesMap['TOTAL_PRICE'] = finalAmountForDB;
           }
+          else {
+            print("Normal lost adjustment - Amount: $finalAmountForDB");
+            print("new liost : $lostAmount");
 
+            salesMap['GRAND_TOTAL'] = finalAmountForDB;
+            salesMap['TOTAL_BILL_AMOUNT'] = finalAmountForDB;
+            salesMap['TOTAL_SALES_AMOUNT'] = finalAmountForDB;
+            salesMap['RETURN_AMOUNT'] = 0;
+          }
+
+          salesMap['LOST_AMOUNT'] = lostAmount;
           if (finalAmountForDB > 0) {
             salesMap['CASH'] = finalAmountForDB;
           }
@@ -4808,8 +4821,8 @@ print("here reached");
           customerData.fiveGallonBottle.depositPrice,
       "TOTAL_COUNT": cancelledDepositFiveGallon + cancelledFacilityFiveGallon,
     };
-    double finalReturnAmount = salesMap['RETURN_AMOUNT'] ?? cancelAgreementDepositReturnAmount;
-    double finalTotalBillAmount = salesMap['TOTAL_BILL_AMOUNT'] ?? cancelAgreementGrandTotal;
+    double finalReturnAmount = (salesMap['RETURN_AMOUNT'] ?? cancelAgreementDepositReturnAmount).toDouble();
+    double finalTotalBillAmount = (salesMap['TOTAL_BILL_AMOUNT'] ?? cancelAgreementGrandTotal).toDouble();
     cancelAgreementMap.addAll({
       "PRODUCTS": cancelProductsMap,
       "PRODUCT_IDS": cancelProductsMap['PRODUCT_ID'],
@@ -5102,7 +5115,7 @@ print("here reached");
           customerData.customerTaxCategory!,
         );
 
-        productMap["PRICE"] = 0;
+        productMap["PRICE"] = accessory.price;
         productMap["PRODUCT_VAT_AMOUNT_TOTAL"] = 0;
 
         lostProductsMap[productKey] = productMap;
@@ -5118,7 +5131,12 @@ print("here reached");
       );
 
       productsMapToBills.addAll(lostProductsMap);
+      double lostAmount = cancelAgreementLostGrandTotal;
+      lostAgreementMap['GRAND_TOTAL'] = lostAmount;
+      lostAgreementMap['TOTAL_BILL_AMOUNT'] = lostAmount;
+      lostAgreementMap['TOTAL_PRICE'] = lostAmount;
 
+      print("✅ Lost amount set: $lostAmount");
       await createAgreementForLostAdjustment(
         salesMap,
         lostAgreementMap,
@@ -5690,7 +5708,7 @@ print("here reached");
 
 
   /// for adjustment ........
-  // 🔥 NEW FUNCTION - Only for LostAdjustment
+  //  NEW FUNCTION - Only for LostAdjustment
   Future<void> createAgreementForLostAdjustment(
       Map<String, dynamic> salesMap,
       Map<String, dynamic> lostAgreementMap,
@@ -5701,18 +5719,24 @@ print("here reached");
       Map<String, dynamic> userData,
       String fromWhere,
       String phoneOrderId,
-      ) async {
+      )
+  async {
 
-
+    double lostAmount = lostAgreementMap['GRAND_TOTAL'] ?? cancelAgreementLostGrandTotal;
     for (var paymentType in selectedPaymentTypes) {
       lostAgreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
     }
+    final int newInHandQty = inHandFiveGallonQty;
 
+    final int finalFacility =
+    (fiveGallonLostFacility - newInHandQty) < 0
+        ? 0
+        : (fiveGallonLostFacility - newInHandQty);
     final fiveGallonData = {
-      "DEPOSIT_PRICE": 0,
+      "DEPOSIT_PRICE": 20,
       "FACILITY_PRICE": 0,
       "DEPOSIT": fiveGallonLostDeposit,
-      "FACILITY": fiveGallonLostFacility,
+      "FACILITY": finalFacility,
       "TOTAL_PRICE": 0,
       "TOTAL_COUNT": fiveGallonLostDeposit + fiveGallonLostFacility,
     };
@@ -5761,9 +5785,13 @@ print("here reached");
         customerData.customerPhone,
         customerData.customerId.toLowerCase(),
       ],
-      "TOTAL_PRICE": 0,
-      "TOTAL_BILL_AMOUNT": 0,
-      "GRAND_TOTAL": 0,
+      // "TOTAL_PRICE": 0,
+      // "TOTAL_BILL_AMOUNT": 0,
+      // "GRAND_TOTAL": 0,
+      // "RETURN_AMOUNT": 0,
+      "TOTAL_PRICE": lostAmount,
+      "TOTAL_BILL_AMOUNT": lostAmount,
+      "GRAND_TOTAL": lostAmount,
       "RETURN_AMOUNT": 0,
     });
 

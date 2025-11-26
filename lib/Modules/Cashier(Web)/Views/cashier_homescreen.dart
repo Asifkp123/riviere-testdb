@@ -667,6 +667,7 @@ class CashierHomeScreen extends StatelessWidget {
                                             splashColor: Colors.transparent,
                                             hoverColor: Colors.transparent,
                                             onTap: () async {
+                                              print(' code is printing here');
                                               if (cashierPro.isFetchingSalesReport) return;
                                               if (item.staffJobRole == "Driver"||item.staffJobRole == "Sales Executive") {
                                                 cashierPro.setDriverSelected(true);
@@ -693,6 +694,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                   item.staffJobRole,item.staffName,item.staffId, item.staffPhone,"ROUTE",
                                                   item.routeNumber, item.creditLimit);
                                               await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate,isSalesmenRequired: true);
+
                                               cashierPro.setSearchFocused(false);
                                               FocusScope.of(context).unfocus();
                                             },
@@ -1393,7 +1395,6 @@ class CashierHomeScreen extends StatelessWidget {
 
                             return InkWell(
                               onTap:cashierPro.isRouteReportSelected? () async {
-                                print(index.toString()+'qqqqqqqqqqqqqqqqqqqqqqqq');
                                 DateTime day = cashierPro.selectedCashierDateTime;
                                 DateTime startDate = DateTime(day.year, day.month, day.day);
                                 DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
@@ -2994,7 +2995,14 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
       final double depositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
       final double depositPrice = (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
 
-      if (depositQty > 0 && depositPrice > 0) {
+      // ✅ Check if AGREEMENTS contains "RETURN"
+      List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
+      bool hasReturnAgreement = agreements.contains('RETURN');
+
+      print('   Agreements: $agreements, Has RETURN: $hasReturnAgreement');
+
+      // Only process deposit if qty > 0, price > 0, AND no RETURN agreement
+      if (depositQty > 0 && depositPrice > 0 && !hasReturnAgreement) {
         const depositItemName = 'FIVE GALLON BOTTLE (DEPOSIT)';
 
         // Find non-COUPON payment type for deposit
@@ -3034,6 +3042,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
             };
           }
         }
+      } else if (hasReturnAgreement) {
+        print('   ⚠️ Skipping DEPOSIT - RETURN agreement found');
       }
     }
 

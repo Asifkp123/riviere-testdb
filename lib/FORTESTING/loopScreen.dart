@@ -780,7 +780,8 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      clearStockById("Route1756891259864");
+                      // clearStockById("Route1756891259864");
+                      saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
                       // clearStockById("1752644562358");
@@ -928,6 +929,129 @@ Future<void> resetAllStockValues() async {
     throw e;
   }
 }
+
+Future<void> saveFullSettlementLoop() async {
+  try {
+    // Your route list (dynamic changing items)
+    List<Map<String, dynamic>> routeList = [
+      {
+        "ROUTE_NO": "9048",
+        "ROUTE_ID": "Route1761994471396",
+      },
+      {
+        "ROUTE_NO": "3333",
+        "ROUTE_ID": "Route1760352174562",
+      },
+      {
+        "ROUTE_NO": "009",
+        "ROUTE_ID": "Route1760352210872",
+      },
+    ];
+
+    for (var route in routeList) {
+      String docId = DateTime.now().millisecondsSinceEpoch.toString();
+      DateTime now = DateTime.now();
+
+      await FirebaseFirestore.instance
+          .collection("CASHIER_SETTLEMENT")
+          .doc(docId)
+          .set({
+        "ADDED_BY": "Salesman",
+        "ADDED_BY_DATE": now,
+        "ADDED_DATE": now,
+        "ADDED_TIME": "${now.hour}:${now.minute} ${now.hour > 12 ? "PM" : "AM"}",
+
+        "CASHIER": "alCashier ",
+        "CASHIER_ID": "1759215527596",
+        "CASHIER_PHONE": "9048888888",
+
+        "CASH_RECEIVED": 100,
+
+        "COMPANY_ADJUSTMENT": 0,
+
+        "CORPORATE_CUSTOMER_AMOUNT": 151,
+        "CORPORATE_CUSTOMER_COUNT": 2,
+
+        "COUPON_BOOK_SALE_AMOUNT": 41.5,
+        "COUPON_BOOK_SALE_COUNT": 3,
+
+        "CREATED_AT": now,
+
+        "CREDIT": 0,
+        "CREDIT_CUSTOMER_AMOUNT": 91.5,
+        "CREDIT_CUSTOMER_COUNT": 1,
+        "CREDIT_LIMIT": 1000,
+        "CREDIT_SETTLEMENT_WITH_PAYMENT_STATUS": "NO",
+
+        "DATE": "${now.day}/${now.month}/${now.year}",
+
+        "DEPOSIT_RETURNED_AMOUNT": 5,
+        "DEPOSIT_RETURNED_COUNT": 1,
+
+        "DOC_ID": docId,
+
+        "MAINTENANCE_CHARGE_AMOUNT": 0,
+        "MAINTENANCE_CHARGE_COUNT": 0,
+
+        "PENALTY": 140,
+        "PENALTY_COUNT": 8,
+
+        "PENDING_AMOUNT": 186,
+        "RECEIVABLE_AMOUNT": 286,
+
+        "REGION": "Al Barsha",
+        "REGION_ID": "1757318619480000",
+
+        // ROUTE dynamic
+        "ROUTE_NO": route["ROUTE_NO"],
+        "ROUTE_NUMBER": [route["ROUTE_NO"]],
+        "ROUTE_ID": route["ROUTE_ID"],
+
+        "SALES_BY_CARD": 10,
+        "SALES_BY_CARD_COUNT": 1,
+
+        "SALES_BY_CASH": 291,
+        "SALES_BY_CASH_COUNT": 10,
+
+        "SALES_BY_COUPON_AMOUNT": 52,
+        "SALES_BY_COUPON_COUNT": 0,
+
+        "SALES_BY_CREDIT": 151,
+        "SALES_BY_CREDIT_COUNT": 2,
+
+        "SALES_BY_OFFLINE_COUPON": 0,
+        "SALES_BY_OFFLINE_COUPON_COUNT": 0,
+
+        "SALES_BY_ONLINE_COUPON": 0,
+        "SALES_BY_ONLINE_COUPON_COUNT": 0,
+
+        "SEARCH_TYPE": "ROUTE",
+
+        "SHORTAGE_AMOUNT": 0,
+        "SHORTAGE_COUNT": 0,
+
+        "STAFF_ID": "1757320361836",
+        "STAFF_JOB_ROLE": "Salesman",
+        "STAFF_NAME": "al salesMan",
+        "STAFF_PHONE": "9048555555",
+
+        "STATUS": "Closed",
+
+        "TOTAL_SALES_AMOUNT": 212.5,
+      });
+
+      await Future.delayed(Duration(milliseconds: 2)); // generate next doc ID
+    }
+
+    print("FULL DATA INSERTED SUCCESSFULLY");
+
+  } catch (e) {
+    print("ERROR: $e");
+  }
+}
+
+
+
 
 Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch batch) async {
   try {
