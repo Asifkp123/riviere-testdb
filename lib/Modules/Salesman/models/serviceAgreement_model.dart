@@ -17,6 +17,7 @@ class ServiceAgreementModelForSalesman {
   String floor;
   DateTime addedDate;
   double totalPrice;
+  double totalBillAmount;
   final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, AgreementProductModel> products; // ✅ now strongly typed map
   bool isExpanded;
@@ -46,6 +47,7 @@ class ServiceAgreementModelForSalesman {
     required this.products,
     required this.isExpanded,
     required this.totalPrice,
+    required this.totalBillAmount,
     required this.serviceDay,
     required this.email,
     required this.focBottles,
@@ -71,6 +73,7 @@ class ServiceAgreementModelForSalesman {
         convertedProducts[key] = AgreementProductModel.fromMap(value.toMap());
       }
     });
+
     return ServiceAgreementModelForSalesman(
       agreementId: agreementId,
       billId: order.enquiryId,
@@ -94,6 +97,7 @@ class ServiceAgreementModelForSalesman {
       products: convertedProducts,
       isExpanded: false,
       totalPrice: order.customerPrice,
+      totalBillAmount: order.customerPrice,
       serviceDay: order.serviceDay,
       email: order.email,
       focBottles:0,
@@ -102,6 +106,7 @@ class ServiceAgreementModelForSalesman {
     );
   }
   factory ServiceAgreementModelForSalesman.fromMap(Map<String, dynamic> map) {
+    print("fromMap - TOTAL_BILL_AMOUNT: ${map["TOTAL_BILL_AMOUNT"]}");
     return ServiceAgreementModelForSalesman(
       billId: map["BILL_ID"] ?? '',
       customerId: map["CUSTOMER_ID"] ?? '',
@@ -127,6 +132,11 @@ class ServiceAgreementModelForSalesman {
           MapEntry(key, AgreementProductModel.fromMap(value))),
       isExpanded: false,
       totalPrice: (map["TOTAL_PRICE"] ?? 0).toDouble(),
+      totalBillAmount: map["TOTAL_BILL_AMOUNT"] != null
+          ? (map["TOTAL_BILL_AMOUNT"] is int
+          ? (map["TOTAL_BILL_AMOUNT"] as int).toDouble()
+          : (map["TOTAL_BILL_AMOUNT"] as num).toDouble())
+          : 0.0,
       serviceDay: map["DELIVERY_DAY"] ?? '',
       email: map["EMAIL_ID"] ?? '',
       focBottles: map["FOC_BOTTLES"] ?? 0,
@@ -160,6 +170,7 @@ class ServiceAgreementModelForSalesman {
         for (var entry in products.entries) entry.key: entry.value.toMap(),
       },
       "TOTAL_PRICE": totalPrice,
+      "TOTAL_BILL_AMOUNT": totalBillAmount,
       "DELIVERY_DAY": serviceDay,
       "EMAIL_ID": email,
       "FOC_BOTTLES": focBottles,
