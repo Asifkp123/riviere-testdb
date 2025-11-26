@@ -390,9 +390,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   String? selectedRegionName;
 
 
-  void setSelectedRegion(String regionId, String regionName) {
+ Future <void> setSelectedRegion(String regionId, String regionName) async {
     selectedRegionId = regionId;
     selectedRegionName = regionName;
+    selectedCityRegion = regionId;
+    selectedRoute = null;
+    routeController.clear();
     notifyListeners();
   }
 
@@ -1566,13 +1569,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
 // Clear filter function
   Future<void> clearDateFilter() async {
-    selectedToDate = null;
-    toDateController.clear();
-    await fetchSettlementReportAlgolia(
-    regionId: selectedRegionId,
-    singleDate: DateTime.now(),
-    routeNo: selectedRoute,
-    );
+    selectedToDate = DateTime.now();
+    toDateController.text = "${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}";
     notifyListeners();
   }
   var outputDateFormat = DateFormat('dd-MM-yyyy');
@@ -1617,11 +1615,15 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Future<void> fetchStaffByJobRole(String jobRole) async {
     try {
-      final querySnapshot = await db
+      Query query =  db
           .collection("STAFF_DETAILS")
-          .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
-          .get();
+          .where("STAFF_JOB_ROLE", isEqualTo: jobRole);
 
+      if ( selectedRegionId!= "All") {
+        query = query.where("STAFF_REGION_ID", isEqualTo: selectedRegionId);
+      }
+
+      final querySnapshot = await query.get();
       staffListByRole.clear();
 
       for (var doc in querySnapshot.docs) {
@@ -1695,9 +1697,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   void setSelectJobRoll(String val) {
     selectedJobRoll = val;
+    fetchStaffByJobRole(val);
     selectedStaff = null;
     staffController.clear();
-    fetchStaffByJobRole(val);
     notifyListeners();
   }
 
@@ -1759,7 +1761,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       return allRoutes;
     }
 
-    if (regionId.isEmpty) {
+    else if (regionId.isEmpty) {
       return [];
     } else {
       final routes = routeDetailsList
@@ -1767,7 +1769,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           .map((route) => route.routeNo)
           .toList();
 
-      print('Filtered Routes: $routes');
+      debugPrint('Filtered Routes: $routes');
       return routes;
     }
   }
@@ -1830,7 +1832,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchSettlementReportAlgolia({
+  Future<void> fetchCashierSettlementReportAlgolia({
     String? regionId,
     String? routeNo,
     String? staffJobRole,
@@ -1897,7 +1899,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         filters: filters,
       );
 
-      SearchResponses response = await _service.search(
+      SearchResponses response = await cashSettlementFilter.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
@@ -1926,7 +1928,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
   }
 
-  static final SearchClient _service = SearchClient(
+  static final SearchClient cashSettlementFilter = SearchClient(
     appId: 'Z1LKBOALVV',
     apiKey: '1324b961eba13b8808b7cc90d93d7961',
   );
@@ -1940,13 +1942,118 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     selectedStaff = null;
     selectedCashier = null;
     staffController.clear();
-    toDateController.clear();
     routeController.clear();
     staffListByRole.clear();
+    selectedCityRegion = 'All';
     selectedToDate = DateTime.now();
+    toDateController.text = "${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}";
     selectedMonth = null;
     notifyListeners();
   }
+
+
+  Future<void> fetchCreditSettlementReportAlgolia({
+    String? regionId,
+    String? routeNo,
+    String? staffJobRole,
+    String? staffId,
+    String? cashierId,
+    DateTime? singleDate,
+    DateTime? selectedMonth,
+  }) async {
+    try {
+      hasInitialDataFetchCredit = true;
+      notifyListeners();
+
+      debugPrint("Fetching CREDIT settlement via Algolia...");
+
+      final filterableFields = {
+        'REGION_ID':  (regionId == null || regionId == "All") ? null : regionId,
+        'STAFF_ROUTE':  (routeNo == null || routeNo == "") ? null : routeNo,
+        'STAFF_JOB_ROLE':  (staffJobRole == null || staffJobRole == "") ? null : staffJobRole,
+        'STAFF_ID':  (staffId == null || staffId == "") ? null : staffId,
+        'CASHIER_ID':  (cashierId == null || cashierId == "") ? null : cashierId,
+        'TYPE': 'SETTLED',
+      };
+
+      List<String> filtersList = [];
+
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      if (singleDate != null && selectedMonth == null) {
+        final start = DateTime(
+            singleDate.year, singleDate.month, singleDate.day, 0, 0, 0);
+        final end = DateTime(
+            singleDate.year, singleDate.month, singleDate.day, 23, 59, 59);
+
+        filtersList.add(
+          'SETTLEMENT_DATE:${start.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}',
+        );
+      }
+
+      if (selectedMonth != null) {
+        final start =
+        DateTime(selectedMonth.year, selectedMonth.month, 1, 0, 0, 0);
+
+        final end = DateTime(selectedMonth.year, selectedMonth.month + 1, 1)
+            .subtract(const Duration(milliseconds: 1));
+
+        filtersList.add(
+          'SETTLEMENT_DATE:${start.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}',
+        );
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      final searchParams = SearchForHits(
+        indexName: 'creditSettlementFilters',
+        query: "",
+        hitsPerPage: 10000,
+        page: 0,
+        filters: filters,
+      );
+
+      SearchResponses response = await creditSettlementFilter.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      debugPrint("Algolia CREDIT settlements found: ${hits.length}");
+
+      creditSettlementReportList = hits.map((hit) {
+        final map = Map<String, dynamic>.from(hit);
+        return SettlementReportClass.fromJson(map);
+      }).toList();
+
+      filteredCreditReport = creditSettlementReportList;
+      baseFilteredList = creditSettlementReportList;
+
+      clearCreditSettlementSearch();
+      calculateTotals();
+
+      hasInitialDataFetchCredit = false;
+      notifyListeners();
+    } catch (e, st) {
+      debugPrint("Error in fetchCreditSettlementReportAlgolia: $e\n$st");
+      creditSettlementReportList = [];
+      filteredCreditReport = [];
+      baseFilteredList = [];
+      hasInitialDataFetchCredit = false;
+      notifyListeners();
+    }
+  }
+
+  static final SearchClient creditSettlementFilter = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: '280dc282839b77d064c967cec936b90c',
+  );
+
 
   /// Date Filtter for Settlemnt .....
 
@@ -3009,9 +3116,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       calculateTotals();
       notifyListeners();
 
-      // print('credit Settlemtn fetched successfully: ${creditSettlementReportList.length} items');
+      print('credit Settlemtn fetched successfully: ${creditSettlementReportList.length} items');
     } catch (e) {
-      print('Error fetching cashier settlements: $e');
+      print('Error fetching credit settlements: $e');
       creditSettlementReportList = [];
       isLoading = false;
       notifyListeners();

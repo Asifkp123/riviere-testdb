@@ -142,14 +142,17 @@ void _handleSidebarTap(
         financeProvider.resetRegionToAll();
         financeProvider.refreshSettlement();
         financeProviderM.resetTabToAll();
-        financeProvider.fetchSettlementReportAlgolia(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
+        financeProvider.fetchCashierSettlementReportAlgolia(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
         break;
 
-      case 4:
+      case 3:
+        financeProvider.getRouteDetails();
+        financeProvider.fetchCashiersByJobRole();
+        financeProvider.fetchJobRoles();
         financeProvider.resetRegionToAll();
         financeProviderM.resetTabToAll();
-        financeProvider.clearCreditCustomerDateFilter(context);
-        financeProvider.fetchCreditSettlementReport();
+        financeProvider.refreshSettlement();
+        financeProvider.fetchCreditSettlementReportAlgolia();
         break;
 
       case 5:
