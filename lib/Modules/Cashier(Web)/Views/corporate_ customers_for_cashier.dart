@@ -523,7 +523,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
           // Product Names
           _buildMultiLineCell(
             texts: productList.map((p) => (p['productName'] ?? '-') as String).toList(),
-            alignment: Alignment.centerLeft,
+            alignment: Alignment.center,
             flex: 2.2,
           ),
 

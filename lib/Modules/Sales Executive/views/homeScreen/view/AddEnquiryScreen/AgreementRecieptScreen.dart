@@ -69,8 +69,8 @@ class AgreementReceiptScreenSE extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
     print( customerData.creditCustomerStatus == "PENDING"||customerData.creditCustomerStatus == ""?"true":"false");
-print(customerData.creditCustomerStatus);
-print("customerData.creditCustomerStatus");
+    print(customerData.creditCustomerStatus);
+    print("customerData.creditCustomerStatus");
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -719,13 +719,13 @@ print("customerData.creditCustomerStatus");
                                                             if(customerData.trnNumber.isNotEmpty)
 
                                                               Text(
-                                                              "TRN : ${customerData.trnNumber}",
-                                                              style: GoogleFonts.inter(
-                                                                fontSize: 9,
-                                                                color: Colors.black,
-                                                                fontWeight: FontWeight.w400,
+                                                                "TRN : ${customerData.trnNumber}",
+                                                                style: GoogleFonts.inter(
+                                                                  fontSize: 9,
+                                                                  color: Colors.black,
+                                                                  fontWeight: FontWeight.w400,
+                                                                ),
                                                               ),
-                                                            ),
                                                           ],
                                                         );
                                                       }),
@@ -1438,7 +1438,7 @@ print("customerData.creditCustomerStatus");
                                   ),
                                 ),
                               ):
-/// delivery note 
+                              /// delivery note
                               AspectRatio(
                                 aspectRatio: 1 / 1.43,
                                 child: Container(
