@@ -10137,6 +10137,8 @@ class ServiceAgreementsPdfExportInDb {
     required String agreementType,
     bool showDeliveryNote = false,
   }) async {
+    print(summaryData);
+    print("summary121212");
     final pdf = pw.Document();
     final logoImage = await _loadLogoImage();
     final font = await PdfGoogleFonts.interRegular();
@@ -10504,6 +10506,10 @@ class ServiceAgreementsPdfExportInDb {
     addRow('Five Gallon Water', waterQuantityForDeliveryNote);
 
     for (final item in summaryData.products.values) {
+      if (item.productCategory == "Accessories" && item.plans == "Facility") {
+        print("SKIPPING: Accessories with Facility plan - ${item.productName}");
+        continue; // Skip this item
+      }
       addRow(item.productName, item.quantity);
     }
 
@@ -10636,6 +10642,13 @@ class ServiceAgreementsPdfExportInDb {
 
     // Add products
     for (var item in summaryData.products.values) {
+      print(item.productCategory);
+      print("item.productCategory");
+      if (item.productCategory == "Accessories" && item.plans == "Facility") {
+        print("SKIPPING: Accessories with Facility plan - ${item.productName}");
+        continue; // Skip this item
+      }
+
       if (item.productCategory == "Accessories" && item.plans == "Sale") {
         double rate = item.price;
         int quantity = item.quantity;

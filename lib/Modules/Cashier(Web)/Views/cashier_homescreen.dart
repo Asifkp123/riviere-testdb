@@ -1487,7 +1487,8 @@ class CashierHomeScreen extends StatelessWidget {
                                 // } else if (index == 12) {
                                 //   callNext(const CouponBookSaleForCashier(), context);
                                 // }
-                              }:() async {
+                              }:
+                                  () async {
                                 print(index.toString()+' INDEXXX 1212121221');
                                 DateTime day = cashierPro.selectedCashierDateTime;
                                 DateTime startDate = DateTime(day.year, day.month, day.day);
@@ -2993,7 +2994,14 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
       final double depositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
       final double depositPrice = (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
 
-      if (depositQty > 0 && depositPrice > 0) {
+      // ✅ Check if AGREEMENTS contains "RETURN"
+      List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
+      bool hasReturnAgreement = agreements.contains('RETURN');
+
+      print('   Agreements: $agreements, Has RETURN: $hasReturnAgreement');
+
+      // Only process deposit if qty > 0, price > 0, AND no RETURN agreement
+      if (depositQty > 0 && depositPrice > 0 && !hasReturnAgreement) {
         const depositItemName = 'FIVE GALLON BOTTLE (DEPOSIT)';
 
         // Find non-COUPON payment type for deposit
@@ -3033,6 +3041,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
             };
           }
         }
+      } else if (hasReturnAgreement) {
+        print('   ⚠️ Skipping DEPOSIT - RETURN agreement found');
       }
     }
 
