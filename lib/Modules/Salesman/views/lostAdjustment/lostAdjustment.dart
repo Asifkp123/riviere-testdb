@@ -1161,11 +1161,12 @@ class LostAdjustment extends StatelessWidget {
                                     Consumer<SalesManProvider>(
                                         builder: (context32,salesmanPro,child) {
                                           return Text_Widget(
-                                            text: task.callType == "LostAdjustment"
-                                                ? (salesmanPro.cancelledDepositFiveGallon > 0
-                                                ? '-${salesmanPro.cancelledDepositFiveGallon * customerData.fiveGallonBottle!.depositPrice} AED'
-                                                : '0 AED')
-                                                : '${salesmanPro.cancelAgreementGrandTotal} AED',
+                                            text:
+                                            // task.callType == "LostAdjustment"
+                                            //     ? (salesmanPro.cancelledDepositFiveGallon > 0 ? '-${salesmanPro.cancelledDepositFiveGallon * customerData.fiveGallonBottle!.depositPrice} AED'
+                                            //     : '0 AED')
+                                            //     :
+                                            '${salesmanPro.cancelAgreementGrandTotal} AED',
 
                                             fontSize: font14,
                                             fontweight: wt600,

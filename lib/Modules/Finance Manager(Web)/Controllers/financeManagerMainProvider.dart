@@ -12,6 +12,7 @@ import '../../Branch Manager (web)/Providers/branch_manager_provider.dart';
 import '../../Head Cashier/model/CorpurateCustomerListModel.dart';
 import '../../Head Cashier/model/modelClass.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
+import '../../SalesManager/modalClass/staffModel.dart';
 import '../model/modelClass.dart';
 import 'package:pdf/widgets.dart' as pw;
 // import 'package:universal_html/html.dart' as html;
@@ -390,6 +391,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
 
   void setSelectedRegion(String regionId, String regionName) {
+    selectedRegionId = regionId;
+    selectedRegionName = regionName;
+    notifyListeners();
+  }
+
+  void setSelectedSettlementRegion(String regionId, String regionName) {
     selectedRegionId = regionId;
     selectedRegionName = regionName;
     notifyListeners();
@@ -1512,6 +1519,29 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> selectToDate(BuildContext context) async {
+  //   final DateTime? picked = await showDatePicker(
+  //     context: context,
+  //     initialDate: selectedToDate ?? DateTime.now(),
+  //     firstDate: DateTime(2020),
+  //     lastDate: DateTime.now(),
+  //   );
+  //
+  //   if (picked != null) {
+  //     selectedToDate = picked;
+  //     toDateController.text = "${picked.day}/${picked.month}/${picked.year}";
+  //
+  //     print("Selected Date: ${picked.toString()}");
+  //     print("Total settlements: ${settlements.length}");
+  //
+  //     if (settlements.isEmpty) {
+  //       await fetchSettlementsForRoute();
+  //     }
+  //     filterByExactDate();
+  //
+  //     print("Filtered settlements: ${filteredSettlements.length}");
+  //   }
+  // }
   Future<void> selectToDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -1524,23 +1554,25 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       selectedToDate = picked;
       toDateController.text = "${picked.day}/${picked.month}/${picked.year}";
 
-      print("Selected Date: ${picked.toString()}");
-      print("Total settlements: ${settlements.length}");
+      // Convert to 00:00–23:59
+      final start = DateTime(picked.year, picked.month, picked.day, 0, 0, 0);
+      final end = DateTime(picked.year, picked.month, picked.day, 23, 59, 59);
 
-      if (settlements.isEmpty) {
-        await fetchSettlementsForRoute();
-      }
-      filterByExactDate();
+      // Call Algolia fetch
 
-      print("Filtered settlements: ${filteredSettlements.length}");
+      notifyListeners();
     }
   }
 
 // Clear filter function
-  void clearDateFilter() {
+  Future<void> clearDateFilter() async {
     selectedToDate = null;
     toDateController.clear();
-    filteredSettlements = List.from(settlements);
+    await fetchSettlementReportAlgolia(
+    regionId: selectedRegionId,
+    singleDate: DateTime.now(),
+    routeNo: selectedRoute,
+    );
     notifyListeners();
   }
   var outputDateFormat = DateFormat('dd-MM-yyyy');
@@ -1548,6 +1580,136 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
 
   /// fetch settlement for Routes...........
+
+  List<String> _jobRoles = [];
+
+  List<String> get jobRoles => _jobRoles;
+
+  Future<void> fetchJobRoles() async {
+    try {
+      final snapshot = await db.collection("JOBROLLS").get();
+      _jobRoles.clear();
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>? ?? {};
+        final title = data['JOBROLL_TITLE']?.toString().trim();
+
+        if (title != null && title.isNotEmpty) {
+          _jobRoles.add(title);
+        } else {
+          debugPrint('Missing JOBROLL_TITLE in doc: ${doc.id}');
+        }
+      }
+
+      debugPrint(' Fetched ${_jobRoles.length} job roles');
+    } catch (e) {
+      debugPrint('❌ Error fetching job roles: $e');
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  TextEditingController staffController = TextEditingController();
+
+  List<StaffModel> staffListByRole = [];
+
+  StaffModel? selectedStaff;
+
+  Future<void> fetchStaffByJobRole(String jobRole) async {
+    try {
+      final querySnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", isEqualTo: jobRole)
+          .get();
+
+      staffListByRole.clear();
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        final staff = StaffModel.fromMap(data);
+        if (staff.id.isNotEmpty && staff.name.isNotEmpty) {
+          staffListByRole.add(staff);
+        }
+      }
+
+      debugPrint("Fetched ${staffListByRole.length} staff for role $jobRole");
+    } catch (e) {
+      debugPrint("Error fetching staff: $e");
+    }
+
+    notifyListeners();
+  }
+
+
+  List<StaffModel> cashierModelList = [];
+
+  StaffModel? selectedCashier;
+
+  void setSelectedCashier(StaffModel val) {
+    selectedCashier = val;
+    notifyListeners();
+  }
+
+  void clearSelectedCashier() {
+    selectedCashier = null;
+    notifyListeners();
+  }
+
+
+
+  Future<void> fetchCashiersByJobRole() async {
+    try {
+      Query query = db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", isEqualTo: "Cashier");
+
+      if ( selectedRegionId!= "All") {
+        query = query.where("STAFF_REGION_ID", isEqualTo: selectedRegionId);
+      }
+
+      final querySnapshot = await query.get();
+
+      cashierModelList.clear();
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        final staff = StaffModel.fromMap(data);
+        if (staff.id.isNotEmpty && staff.name.isNotEmpty) {
+          cashierModelList.add(staff);
+        }
+      }
+
+      debugPrint("Fetched ${cashierModelList.length} staff for role");
+    } catch (e) {
+      debugPrint("Error fetching staff: $e");
+    }
+
+    notifyListeners();
+  }
+
+
+
+  String? selectedJobRoll;
+
+  void setSelectJobRoll(String val) {
+    selectedJobRoll = val;
+    selectedStaff = null;
+    staffController.clear();
+    fetchStaffByJobRole(val);
+    notifyListeners();
+  }
+
+
+  void setSelectedStaff(StaffModel staff) {
+    selectedStaff = staff;
+    staffController.text = staff.name;
+    selectedStaffId = staff.id;
+    notifyListeners();
+  }
+
+
 
 
   final TextEditingController routeController = TextEditingController();
@@ -1559,19 +1721,49 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   String get selectedRegions => _selectedRegions;
   List<String> filteredRoutes = [];
 
+  Future<void> getRouteDetails() async {
+    try {
+      QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
 
-  List<String> getRoutesByRegion(BuildContext context, String region) {
-    if (region == 'All') {
+      if (querySnapshot.docs.isNotEmpty) {
+        routeDetailsList.clear(); // ✅ Clear old data
+
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+          routeDetailsList.add(RouteDetails(
+            map["ROUTE_ID"] ?? '',
+            map["ROUTE_NO"] ?? '',
+            map["REGION_NAME"] ?? '',
+            map["REGION_ID"] ?? '',
+            map["ROUTE_NAME"] ?? '',
+            map["ADDED_BY"] ?? '',
+            (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+          ));
+        }
+        notifyListeners();
+      } else {
+        print("No routes found in Firestore.");
+      }
+    } catch (e) {
+      print("Error fetching routes: $e");
+    }
+    notifyListeners();
+  }
+
+
+  List<String> getRoutesByRegion(BuildContext context, String regionId) {
+    if (regionId == 'All') {
       final allRoutes = routeDetailsList.map((route) => route.routeNo).toList();
 
       return allRoutes;
     }
 
-    if (region.isEmpty) {
+    if (regionId.isEmpty) {
       return [];
     } else {
       final routes = routeDetailsList
-          .where((route) => route.region == region)
+          .where((route) => route.regionId == regionId)
           .map((route) => route.routeNo)
           .toList();
 
@@ -1580,21 +1772,19 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
   }
 
-  void setSelectedLocRegions(String region, BuildContext context) {
-    _selectedRegions = region;
-    filteredRoutes = getRouteNumbers(context, region);
-    if (kDebugMode) {}
+  String? selectedRoute;
+
+  Future<void> setSelectedRoute(String? val) async {
+    selectedRoute = val;
     notifyListeners();
   }
-  List<String> getRouteNumbers(BuildContext context, String selectedRegion) {
-    if (selectedRegion == "All") {
-      return routeDetailsList.map((route) => route.routeNo).toList();
-    } else {
-      return routeDetailsList
-          .where((route) => route.region == selectedRegion)
-          .map((route) => route.routeNo)
-          .toList();
-    }
+
+
+  DateTime? selectedMonth;
+
+  void setSelectedMonth(DateTime? val) {
+    selectedMonth = val;
+    notifyListeners();
   }
 
 
@@ -1642,28 +1832,62 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   Future<void> fetchSettlementReportAlgolia({
     String? regionId,
-    DateTime? fromDate,
-    DateTime? toDate,
+    String? routeNo,
+    String? staffJobRole,
+    String? staffId,
+    String? cashierId,
+    DateTime? singleDate,
+    DateTime? selectedMonth,
   }) async {
     try {
+      hasInitialDataFetch = true;
+      notifyListeners();
       print("Fetching settlement via Algolia...");
+      print(cashierId);
+      final filterableFields = {
+        'REGION_ID':
+        (regionId == null || regionId == "All") ? null : regionId,
+        'ROUTE_NUMBER': (routeNo == null || routeNo == "") ? null : routeNo,
+        'STAFF_JOB_ROLE': (staffJobRole == null || staffJobRole == "") ? null : staffJobRole,
+        'STAFF_ID': (staffId == null || staffId == "") ? null : staffId,
+        'CASHIER_ID': (cashierId == null || cashierId == "") ? null : cashierId,
+      };
 
-      // Build filter list
       List<String> filtersList = [];
 
-      if (regionId != null && regionId != "All") {
-        filtersList.add('REGION_ID:"$regionId"');
-      }
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
 
-      if (fromDate != null && toDate != null) {
+      // if (singleDate != null) {
+      //   final start = DateTime(singleDate.year, singleDate.month, singleDate.day, 0, 0, 0);
+      //   final end = DateTime(singleDate.year, singleDate.month, singleDate.day, 23, 59, 59);
+      //
+      //   filtersList.add(
+      //       'ADDED_DATE:${start.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}'
+      //   );
+      // }
+
+      if (selectedMonth != null) {
+        final start = DateTime(selectedMonth.year, selectedMonth.month, 1, 0, 0, 0);
+
+        final end = DateTime(selectedMonth.year, selectedMonth.month + 1, 1)
+            .subtract(const Duration(milliseconds: 1));
+
         filtersList.add(
-          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} '
-              'AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+            'ADDED_DATE:${start.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}'
         );
       }
 
-      final filters =
-      filtersList.isEmpty ? null : filtersList.join(" AND ");
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      // if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+      //   print(" No filters or queryText — skipping Algolia request.");
+      //   return [];
+      // }
 
       final searchParams = SearchForHits(
         indexName: 'cashierSettlementFilters',
@@ -1691,11 +1915,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       filteredSettlementReport = settlementReportList;
 
       clearCreditSettlementSearch();
+      hasInitialDataFetch = false;
       notifyListeners();
 
     } catch (e, st) {
       print("Error in fetchSettlementReportAlgolia: $e\n$st");
       settlementReportList = [];
+      hasInitialDataFetch = false;
       notifyListeners();
     }
   }
@@ -1704,6 +1930,23 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     appId: 'Z1LKBOALVV',
     apiKey: '1324b961eba13b8808b7cc90d93d7961',
   );
+
+  void refreshSettlement(){
+    selectedRoute = null;
+    selectedRegionId = null;
+    selectedRegionName = null;
+    selectedJobRoll = null;
+    selectedStaffId = null;
+    selectedStaff = null;
+    selectedCashier = null;
+    staffController.clear();
+    toDateController.clear();
+    routeController.clear();
+    staffListByRole.clear();
+    selectedToDate = DateTime.now();
+    selectedMonth = null;
+    notifyListeners();
+  }
 
   /// Date Filtter for Settlemnt .....
 

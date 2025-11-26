@@ -202,18 +202,24 @@ class CustomTabBarForFM extends StatelessWidget {
                     tabProvider.selectTab(tab);
 
                     if (tab == "All") {
-                      value.fetchSettlementReportAlgolia(); // All data
+                      // value.fetchSettlementReportAlgolia(regionId: tab,singleDate: value.selectedToDate,);
+                      value.setSelectedRegion( "All",  "All");
+                      value.getRoutesByRegion(context,"All");
                     } else {
                       String? regionId;
+                      String? regionName;
                       for (var region in value.regionsListForFM) {
                         if (region.regionName == tab) {
                           regionId = region.regionId;
+                          regionName = region.regionName;
                           break;
                         }
                       }
 
                       if (regionId != null) {
-                        value.fetchSettlementReportAlgolia(regionId: regionId);
+                        value.setSelectedRegion(regionId, regionName!);
+                        // value.fetchSettlementReportAlgolia(regionId: regionId,singleDate: value.selectedToDate,);
+                        value.getRoutesByRegion(context, regionId);
                       } else {
                         print("Region not found: $tab");
                         value.fetchSettlementReportAlgolia();

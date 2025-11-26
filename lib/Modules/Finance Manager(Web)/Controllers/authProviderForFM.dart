@@ -3,8 +3,10 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
 
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/homeScreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -197,6 +199,7 @@ class AuthProviderForFM with ChangeNotifier {
     // 🔹 Compare entered OTP with stored OTP
     if (enteredOTP == _otp) {
       try {
+        FinanaceManagerMainProvider financePro = Provider.of<FinanaceManagerMainProvider>(context,listen:false);
         // 🔹 Save OTP and login timestamp to Firestore
         SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -207,6 +210,7 @@ class AuthProviderForFM with ChangeNotifier {
         String? staffName = prefs.getString('staffName');
         String? staffId = prefs.getString('staffId');
         String? staffJobRole = prefs.getString('staffJobRole');
+
         await db.collection("LOGINS").doc(adminId).set(
             {
               'MOBILE': _mobileNumber,
@@ -229,7 +233,7 @@ class AuthProviderForFM with ChangeNotifier {
 
         // Add delay before navigation
         await Future.delayed(const Duration(milliseconds: 500));
-
+        financePro.getRouteDetails();
         // Navigate with mounted check
         if (context.mounted) {
           Navigator.pushReplacement(
