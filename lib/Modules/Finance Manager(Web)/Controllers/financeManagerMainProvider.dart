@@ -1861,14 +1861,14 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         }
       });
 
-      // if (singleDate != null) {
-      //   final start = DateTime(singleDate.year, singleDate.month, singleDate.day, 0, 0, 0);
-      //   final end = DateTime(singleDate.year, singleDate.month, singleDate.day, 23, 59, 59);
-      //
-      //   filtersList.add(
-      //       'ADDED_DATE:${start.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}'
-      //   );
-      // }
+      if (singleDate != null && selectedMonth == null) {
+        final start = DateTime(singleDate.year, singleDate.month, singleDate.day, 0, 0, 0);
+        final end = DateTime(singleDate.year, singleDate.month, singleDate.day, 23, 59, 59);
+
+        filtersList.add(
+            'ADDED_DATE:${start.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}'
+        );
+      }
 
       if (selectedMonth != null) {
         final start = DateTime(selectedMonth.year, selectedMonth.month, 1, 0, 0, 0);
