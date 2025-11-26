@@ -10513,7 +10513,27 @@ class ServiceAgreementsPdfExportInDb {
       addRow(item.productName, item.quantity);
     }
 
-    // Don't add coupons to delivery note - they're already prepaid
+    // Add coupons to delivery note
+    if (summaryData.couponDataList.isNotEmpty) {
+      summaryData.couponDataList.forEach((key, val) {
+        try {
+          String name = key.toString();
+          int qty = 1;
+
+          if (val is Map<String, dynamic>) {
+            name = val['NAME']?.toString() ?? val['name']?.toString() ?? name;
+            qty = (val['QUANTITY'] ?? val['qty'] ?? val['quantity'] ?? 1).toInt();
+          } else if (val is CouponModel) {
+            name = val.name;
+            qty = (val.toJson()['QUANTITY'] ?? val.qty ?? 1).toInt();
+          }
+
+          addRow(name, qty);
+        } catch (e) {
+          debugPrint('Error processing coupon $key in delivery note: $e');
+        }
+      });
+    }
 
     return pw.Table(
       border: pw.TableBorder.all(color: PdfColors.grey, width: 0.8),
@@ -10698,8 +10718,49 @@ class ServiceAgreementsPdfExportInDb {
       }
     }
 
-    // Don't add coupons to invoice table - they're already prepaid with payment and tax
-    // Coupons are excluded from invoice because they were purchased separately
+    // Add coupons to invoice table
+    if (summaryData.couponDataList.isNotEmpty) {
+      summaryData.couponDataList.forEach((key, val) {
+        try {
+          String name = key.toString();
+          double price = 0.0;
+          int qty = 1;
+
+          if (val is Map<String, dynamic>) {
+            name = val['NAME']?.toString() ?? val['name']?.toString() ?? name;
+            price = (val['PRICE'] ?? val['price'] ?? 0).toDouble();
+            qty = (val['QUANTITY'] ?? val['qty'] ?? val['quantity'] ?? 1).toInt();
+          } else if (val is CouponModel) {
+            name = val.name;
+            price = (val.toJson()['PRICE'] ?? val.price ?? 0).toDouble();
+            qty = (val.toJson()['QUANTITY'] ?? val.qty ?? 1).toInt();
+          }
+
+          double unitPrice = calculateUnitPrice(price, taxCategory);
+          double grossAmount = calculateGrossAmount(unitPrice, qty);
+          double vatAmount = calculateVATAmount(grossAmount);
+          double netAmount = calculateNetAmount(grossAmount, vatAmount);
+
+          rows.add(
+            pw.TableRow(
+              children: [
+                _buildTableDataCell(slNo.toString(), font: font),
+                _buildTableDataCell(name, font: font),
+                _buildTableDataCell(qty.toString(), font: font),
+                _buildTableDataCell(unitPrice.toStringAsFixed(2), font: font),
+                _buildTableDataCell(grossAmount.toStringAsFixed(2), font: font),
+                _buildTableDataCell('5%', font: font),
+                _buildTableDataCell(vatAmount.toStringAsFixed(2), font: font),
+                _buildTableDataCell(netAmount.toStringAsFixed(2), font: font),
+              ],
+            ),
+          );
+          slNo++;
+        } catch (e) {
+          debugPrint('Error processing coupon $key: $e');
+        }
+      });
+    }
 
     // Calculate totals
     double totalAmount =
