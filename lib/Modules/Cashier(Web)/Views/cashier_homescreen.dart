@@ -1395,7 +1395,6 @@ class CashierHomeScreen extends StatelessWidget {
 
                             return InkWell(
                               onTap:cashierPro.isRouteReportSelected? () async {
-                                print(index.toString()+' KFRFRFRF ');
                                 DateTime day = cashierPro.selectedCashierDateTime;
                                 DateTime startDate = DateTime(day.year, day.month, day.day);
                                 DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);

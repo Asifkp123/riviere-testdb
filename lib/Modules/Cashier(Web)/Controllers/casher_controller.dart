@@ -2809,11 +2809,17 @@ bool isLoadingDailySettlement=false;
     totalSalesProductsHistory.clear();
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
-      totalDsrBottles+= (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
-      totalDsrBottlesAmount+=(data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble()*(data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
-      /// vat added............
-      totalDsrBottlesAmount += (data["VAT_AMOUNT"] ?? 0).toDouble();
+      final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
+      final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
+
+      final netFilled = filled - coupon; // subtract coupon bottles
+
+      totalDsrBottles += netFilled;
+      totalDsrBottlesAmount += netFilled * (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+
+      print('$coupon COUPON COUNT IS ${doc.id}');
+
       if (data['PRODUCTS'] is Map<String, dynamic>) {
         final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
