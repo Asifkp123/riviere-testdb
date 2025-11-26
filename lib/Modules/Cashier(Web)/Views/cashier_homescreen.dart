@@ -1487,7 +1487,8 @@ class CashierHomeScreen extends StatelessWidget {
                                 // } else if (index == 12) {
                                 //   callNext(const CouponBookSaleForCashier(), context);
                                 // }
-                              }:() async {
+                              }:
+                                  () async {
                                 print(index.toString()+' INDEXXX 1212121221');
                                 DateTime day = cashierPro.selectedCashierDateTime;
                                 DateTime startDate = DateTime(day.year, day.month, day.day);
