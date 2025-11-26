@@ -608,9 +608,9 @@ class CouponSaleForCashier extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildSummaryColumn('${cashierPro.couponLeafWiseReportMap.values.toList().length}', 'Count'),
-                    _buildSummaryColumn('${cashierPro.totalCouponQuantity.toStringAsFixed(2)}', 'Qty'),
-                    _buildSummaryColumn('${cashierPro.totalCouponPrice.toStringAsFixed(2)}', 'Price'),
-                    _buildSummaryColumn('${cashierPro.totalUniqueCustomers.toStringAsFixed(2)}', 'Customers'),
+                    _buildSummaryColumn('${cashierPro.totalCouponQuantity.toStringAsFixed(0)}', 'Qty'),
+                    _buildSummaryColumn('${cashierPro.totalCouponPrice.toStringAsFixed(0)}', 'Price'),
+                    _buildSummaryColumn('${cashierPro.totalUniqueCustomers.toStringAsFixed(0)}', 'Customers'),
                     // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
                   ],
                 );
