@@ -776,6 +776,7 @@ print("route  "+route );
   double depositReturnedAmountNew = 0.0;
   int depositReturnedCount = 0;
     double totalVatAmount = 0.0;
+    int couponLeafCount = 0;
   int totalCouponsFromData = 0;
   Future<void> fetchSeOrRouteSalesReport(String userId, DateTime startDate, DateTime endDate, {bool isSalesmenRequired=false})
   async {
@@ -976,6 +977,14 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             .aggregate(sum('VAT_AMOUNT'))
             .get(),
 
+          db.collection("BILLS")
+              .where("ADDED_BY_ID", isEqualTo: userId)
+              .where("STATUS", isEqualTo: "COMPLETED")
+              .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+              .aggregate(sum('COUPON_COUNT'))
+              .get(),
+
         ]);
 
         QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
@@ -1042,6 +1051,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
         totalCreditCustomerCount = results[15].count ?? 0;
         depositReturnedCount  = results[16].count ?? 0;
        totalVatAmount = results[17].getSum('VAT_AMOUNT') ?? 0;
+        couponLeafCount =
+        (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
 
 
 
@@ -1051,7 +1062,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
         // excessCount    = results[18].count ?? 0;
 
 
-        print("totalcreditCount  $totalSaleCreditCount");
+        print("totalcreditCount  $couponLeafCount");
         print("totalcreditAmount  $totalSaleCreditAmount");
         print("excessAmount11111111111  $excessAmount");
         print("excessAmount  $userId");
@@ -1137,6 +1148,7 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
         // Fallback to aggregate (without VAT) when list is empty
         totalCouponBookSaleAmount = couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
       }
+      print('${couponLeafWiseReportMap.values.toList().length} JJJKKKK $couponLeafCount');
         if (isSalesmenRequired) {
           print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
           cashierSalesReportAmountList = [
@@ -1162,7 +1174,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             totalCountByCard, // index 3
             totalSalesByCorporateCustomersCount,
             totalCreditCustomerCount,
-            couponLeafWiseReportMap.values.toList().length,
+            couponLeafCount,
+            // couponLeafWiseReportMap.values.toList().length,
             totalPenaltyCount, // index 5 (Penalty)
             shortageCount,
             depositReturnedCount,
@@ -1196,7 +1209,8 @@ print("fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startD
             totalCountByCard, // index 3
             totalSalesByCorporateCustomersCount,
             totalCreditCustomerCount,
-            couponLeafWiseReportMap.values.toList().length,
+            couponLeafCount,
+            // couponLeafWiseReportMap.values.toList().length,
             totalSalesCouponCount, // index 5 (Penalty)
             totalPenaltyCount, // index 5 (Penalty)
             shortageCount,
@@ -5546,10 +5560,16 @@ clearSearchTabInHome(String queryId,String userId) async {
       String routeNumber, DateTime startOfDay, DateTime endOfDay, String staffID) async {
     try {
       couponLeafWiseReportMap.clear();
+
+      // ✅ Reset totals
       totalCouponQuantity = 0;
       totalCouponPrice = 0.0;
       totalUniqueCustomers = 0;
+
+      // ✅ Set to track unique customers
       Set<String> uniqueCustomerPhones = {};
+
+      print('$routeNumber LKFROLIFJROFJR $staffID');
 
       QuerySnapshot snap = await FirebaseFirestore.instance
           .collection("BILLS")
@@ -5561,17 +5581,14 @@ clearSearchTabInHome(String queryId,String userId) async {
           .get();
 
       for (var doc in snap.docs) {
-        print(doc.id+' KRRJKFRFR '+staffID);
+        print(doc.id + ' KRRJKFRFR ' + staffID);
         final data = doc.data() as Map<String, dynamic>;
 
-        // ✅ Extract coupon data from nested COUPON_DATA map
-        final couponData = data["COUPON_DATA"] as Map<String, dynamic>?;
-
-        final String couponId = (couponData?["COUPON_ID"]?.toString() ?? "").trim();
-        final String couponName = (couponData?["COUPON_NAME"]?.toString() ?? "").trim();
-        final double unitPrice = (couponData?["COUPON_LEAF_PRICE"] ?? 0).toDouble();
-
+        // ✅ Extract coupon data directly from document (matching second function)
+        final String couponId = (data["COUPON_ID"]?.toString() ?? "").trim();
+        final String couponName = (data["COUPON_NAME"]?.toString() ?? "").trim();
         final int couponCount = (data["COUPON_COUNT"] ?? 0);
+        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
         final String customerPhone = (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
 
         if (couponCount == 0 || couponName.isEmpty) {
@@ -5582,10 +5599,12 @@ clearSearchTabInHome(String queryId,String userId) async {
         final double lineTotal = couponCount * unitPrice;
         final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
 
+        // ✅ Add to unique customers set
         if (customerPhone.isNotEmpty) {
           uniqueCustomerPhones.add(customerPhone);
         }
 
+        // ✅ Create bill detail
         final billDetail = BillDetail(
           customerName: data["CUSTOMER_NAME"] ?? "Unknown",
           customerPhone: customerPhone,
@@ -5595,6 +5614,8 @@ clearSearchTabInHome(String queryId,String userId) async {
         );
 
         final String key = "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(2)}";
+
+        print('$key JJFKRJFKRFJR ');
 
         if (couponLeafWiseReportMap.containsKey(key)) {
           final existing = couponLeafWiseReportMap[key]!;
@@ -5622,6 +5643,7 @@ clearSearchTabInHome(String queryId,String userId) async {
         }
       }
 
+      // ✅ Calculate totals from aggregated data
       totalCouponQuantity = couponLeafWiseReportMap.values
           .fold(0, (sum, item) => sum + item.couponCount);
 
@@ -5638,6 +5660,7 @@ clearSearchTabInHome(String queryId,String userId) async {
       print("❌ FETCH COUPON REPORT ERROR: $e");
     }
   }
+
   Future<void> fetchCouponReportsForRoutes(
       String routeNumber,  String regionId, DateTime startOfDay, DateTime endOfDay, ) async {
     try {

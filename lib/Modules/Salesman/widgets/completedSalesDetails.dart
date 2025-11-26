@@ -16,6 +16,7 @@ import '../../../Constants/my_functions.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart' show SalesDetailsScreen;
+import '../../SalesManager/modalClass/coupenModel.dart';
 import '../controllers/salesManProvider.dart';
 import '../controllers/serviceAgreementController.dart';
 import '../models/salesDetailsModel.dart';
@@ -613,6 +614,8 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
 
                               Consumer2<SalesManProvider, ServiceAgreementProviderForSalesMan>(
                                   builder: (context23, salesManPro, serviceProvider, child) {
+                                    print(summary.filledfivegallonbottle );
+                                    print("summary.filledfivegallonbottle ");
                                     final bool showDeliveryNote = !(customerData.creditCustomerStatus == "PENDING" ||
                                         (customerData.creditCustomerStatus?.isEmpty ?? true));
                                     final String documentTitle = showDeliveryNote ? "Delivery Note" : "Tax Invoice";
@@ -797,9 +800,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         builder: (context) {
                                           // Use COUPON_COUNT from summary data (water bottles purchased with coupon)
                                           final int totalCouponQuantity = summary.couponCount;
-                                          print(totalCouponQuantity);
-                                          print("totalCouponQuantity");
- 
+
                                           // Calculate water bottles by payment type
                                           final int waterByCoupon = totalCouponQuantity;
                                           final int waterByOtherPayment = summary.filledfivegallonbottle - totalCouponQuantity;
@@ -1062,7 +1063,168 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                       thickness: 1,
                                     ),
                                     sizedBoxHT3,
-        
+                                    // // Total Section with VAT Calculation
+                                    // Consumer<SalesManProvider>(
+                                    //   builder: (context90, salesManPro, child) {
+                                    //     // Calculate total deposit amount (NO VAT on deposits)
+                                    //     // 1. Five Gallon deposits from agreement
+                                    //     double fiveGallonDepositAmount = summary.fiveGallonBottle.deposit *
+                                    //         summary.fiveGallonBottle.depositPrice;
+                                    //     final int waterByCoupon = summary.couponCount;
+                                    //     final int waterByOtherPayment = summary.filledfivegallonbottle - waterByCoupon;
+                                    //
+                                    //     // 2. Accessories with Deposit plan
+                                    //     double accessoriesDepositAmount = summary.products.values
+                                    //         .where((item) => item.plans == "Deposit")
+                                    //         .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                    //
+                                    //     // Total deposit amount (excluded from VAT)
+                                    //     double totalDepositAmount = fiveGallonDepositAmount + accessoriesDepositAmount;
+                                    //
+                                    //     // Get the base total
+                                    //     double baseTotal = summary.agreementType == "CANCEL"
+                                    //         ? summary.agreementPrice
+                                    //         : summary.totalBillAmount;
+                                    //
+                                    //     // Exclude coupon-purchased water from payable amount (already prepaid)
+                                    //     // Calculate amount for water purchased with OTHER payment methods
+                                    //
+                                    //     double waterAmountByOtherPayment = summary.customerPrice * waterByOtherPayment;
+                                    //     print(waterAmountByOtherPayment);
+                                    //     print("waterAmountByOtherPayment11");
+                                    //     // Calculate products amount (pet bottles and accessories sold)
+                                    //     double petBottlesAmount = summary.products.values
+                                    //         .where((e) => e.productCategory == "Pet Bottles")
+                                    //         .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                    //
+                                    //     double accessoriesSaleAmount = summary.products.values
+                                    //         .where((e) => e.productCategory == "Accessories" && e.plans == "Sale")
+                                    //         .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                    //
+                                    //     // ========== COUPON PRICE CALCULATION - ADDED ==========
+                                    //     // Calculate total coupon price from couponDataList
+                                    //     double totalCouponPrice = 0.0;
+                                    //     if (summary.couponDataList.isNotEmpty) {
+                                    //       try {
+                                    //         summary.couponDataList.values.forEach((coupon) {
+                                    //           if (coupon is CouponModel) {
+                                    //             totalCouponPrice += (coupon.price * coupon.qty);
+                                    //           } else {
+                                    //             // Fallback: try to access as dynamic map
+                                    //             try {
+                                    //               final price = (coupon as dynamic).price ?? 0.0;
+                                    //               final qty = (coupon as dynamic).qty ?? 0;
+                                    //               totalCouponPrice += (price * qty);
+                                    //             } catch (e) {
+                                    //               print("Error calculating coupon price: $e");
+                                    //             }
+                                    //           }
+                                    //         });
+                                    //       } catch (e) {
+                                    //         print("Error processing couponDataList: $e");
+                                    //       }
+                                    //     }
+                                    //     print("totalCouponPrice: $totalCouponPrice");
+                                    //     print("couponDataList length: ${summary.couponDataList.length}");
+                                    //
+                                    //     // Calculate subtotal including coupon prices
+                                    //     double subtotalIncludingCoupon = waterAmountByOtherPayment + petBottlesAmount + accessoriesSaleAmount + totalCouponPrice;
+                                    //
+                                    //     // Taxable amount = Subtotal (including coupon) - All deposits
+                                    //     double taxableAmount = subtotalIncludingCoupon - totalDepositAmount;
+                                    //
+                                    //     double vatAmount = 0.0;
+                                    //     double finalTotal = subtotalIncludingCoupon; // Default: no VAT
+                                    //
+                                    //     // Calculate VAT ONLY on taxable items (excluding deposits)
+                                    //     // Only for EXCLUDING customers (or empty/null tax category)
+                                    //     if ((customerData.customerTaxCategory == "EXCLUDING" ||
+                                    //         (customerData.customerTaxCategory?.isEmpty ?? true)) &&
+                                    //         taxableAmount > 0) {
+                                    //       vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
+                                    //       finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+                                    //     } else {
+                                    //       // If no VAT, finalTotal is subtotal + deposits
+                                    //       finalTotal = subtotalIncludingCoupon + totalDepositAmount;
+                                    //     }
+                                    //
+                                    //     return Column(
+                                    //       children: [
+                                    //         // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
+                                    //         if ((customerData.customerTaxCategory == "EXCLUDING" ||
+                                    //             (customerData.customerTaxCategory?.isEmpty ?? true)) &&
+                                    //             taxableAmount > 0) ...[
+                                    //           Row(
+                                    //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    //             children: [
+                                    //               Text_Widget(
+                                    //                 text: 'Subtotal',
+                                    //                 fontSize: font14,
+                                    //                 fontweight: wt500,
+                                    //               ),
+                                    //               Text_Widget(
+                                    //                 text: '${subtotalIncludingCoupon.toStringAsFixed(2)} AED',
+                                    //                 fontSize: font14,
+                                    //                 fontweight: wt500,
+                                    //               ),
+                                    //             ],
+                                    //           ),
+                                    //           sizedBoxHT5,
+                                    //           Row(
+                                    //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    //             children: [
+                                    //               Text_Widget(
+                                    //                 text: 'VAT (5%)',
+                                    //                 fontSize: font14,
+                                    //                 fontweight: wt500,
+                                    //               ),
+                                    //               Text_Widget(
+                                    //                 text: '${summary.totalVatAmount.toStringAsFixed(2)} AED',
+                                    //                 fontSize: font14,
+                                    //                 fontweight: wt500,
+                                    //               ),
+                                    //             ],
+                                    //           ),
+                                    //           if (totalDepositAmount > 0) ...[
+                                    //             sizedBoxHT5,
+                                    //             Row(
+                                    //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    //               children: [
+                                    //                 Text_Widget(
+                                    //                   text: 'Deposit (No VAT)',
+                                    //                   fontSize: font14,
+                                    //                   fontweight: wt500,
+                                    //                 ),
+                                    //                 Text_Widget(
+                                    //                   text: '${totalDepositAmount.toStringAsFixed(2)} AED',
+                                    //                   fontSize: font14,
+                                    //                   fontweight: wt500,
+                                    //                 ),
+                                    //               ],
+                                    //             ),
+                                    //           ],
+                                    //           sizedBoxHT5,
+                                    //         ],
+                                    //         // Total - always shown
+                                    //         Row(
+                                    //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    //           children: [
+                                    //             Text_Widget(
+                                    //               text: 'Total ',
+                                    //               fontSize: font14,
+                                    //               fontweight: wt600,
+                                    //             ),
+                                    //             Text_Widget(
+                                    //               text: '${finalTotal.toStringAsFixed(2)} AED',
+                                    //               fontSize: font14,
+                                    //               fontweight: wt600,
+                                    //             ),
+                                    //           ],
+                                    //         ),
+                                    //       ],
+                                    //     );
+                                    //   },
+                                    // ),
                                     // Total Section with VAT Calculation
                                     Consumer<SalesManProvider>(
                                       builder: (context90, salesManPro, child) {
@@ -1077,49 +1239,81 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         double accessoriesDepositAmount = summary.products.values
                                             .where((item) => item.plans == "Deposit")
                                             .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
-        
+
                                         // Total deposit amount (excluded from VAT)
                                         double totalDepositAmount = fiveGallonDepositAmount + accessoriesDepositAmount;
-        
+
                                         // Get the base total
                                         double baseTotal = summary.agreementType == "CANCEL"
                                             ? summary.agreementPrice
                                             : summary.totalBillAmount;
-        
+
                                         // Exclude coupon-purchased water from payable amount (already prepaid)
                                         // Calculate amount for water purchased with OTHER payment methods
 
                                         double waterAmountByOtherPayment = summary.customerPrice * waterByOtherPayment;
-        print(waterAmountByOtherPayment);
-        print("waterAmountByOtherPayment11");
+                                        print(waterAmountByOtherPayment);
+                                        print("waterAmountByOtherPayment11");
                                         // Calculate products amount (pet bottles and accessories sold)
                                         double petBottlesAmount = summary.products.values
                                             .where((e) => e.productCategory == "Pet Bottles")
                                             .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
-                                        
+
                                         double accessoriesSaleAmount = summary.products.values
                                             .where((e) => e.productCategory == "Accessories" && e.plans == "Sale")
                                             .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
-        
-                                        // Calculate subtotal excluding coupon purchases
-                                        double subtotalExcludingCoupon = waterAmountByOtherPayment + petBottlesAmount + accessoriesSaleAmount;
-        
-                                        // Taxable amount = Subtotal (excluding coupon) - All deposits
-                                        double taxableAmount = subtotalExcludingCoupon - totalDepositAmount;
-        
+
+                                        // ========== COUPON PRICE CALCULATION - ADDED ==========
+                                        // Calculate total coupon price from couponDataList
+                                        double totalCouponPrice = 0.0;
+                                        if (summary.couponDataList.isNotEmpty) {
+                                          try {
+                                            summary.couponDataList.values.forEach((coupon) {
+                                              if (coupon is CouponModel) {
+                                                totalCouponPrice += (coupon.price * coupon.qty);
+                                              } else {
+                                                // Fallback: try to access as dynamic map
+                                                try {
+                                                  final price = (coupon as dynamic).price ?? 0.0;
+                                                  final qty = (coupon as dynamic).qty ?? 0;
+                                                  totalCouponPrice += (price * qty);
+                                                } catch (e) {
+                                                  print("Error calculating coupon price: $e");
+                                                }
+                                              }
+                                            });
+                                          } catch (e) {
+                                            print("Error processing couponDataList: $e");
+                                          }
+                                        }
+                                        print("totalCouponPrice: $totalCouponPrice");
+                                        print("couponDataList length: ${summary.couponDataList.length}");
+
+                                        // Calculate subtotal including coupon prices
+                                        double subtotalIncludingCoupon = waterAmountByOtherPayment + petBottlesAmount + accessoriesSaleAmount + totalCouponPrice;
+
+                                        // Taxable amount = Subtotal (including coupon) - All deposits
+                                        double taxableAmount = subtotalIncludingCoupon - totalDepositAmount;
+
                                         double vatAmount = 0.0;
-                                        double finalTotal = subtotalExcludingCoupon; // Default: no VAT
-        
+                                        double finalTotal = subtotalIncludingCoupon; // Default: no VAT
+
                                         // Calculate VAT ONLY on taxable items (excluding deposits)
                                         // Only for EXCLUDING customers (or empty/null tax category)
                                         if ((customerData.customerTaxCategory == "EXCLUDING" ||
                                             (customerData.customerTaxCategory?.isEmpty ?? true)) &&
                                             taxableAmount > 0) {
                                           vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
-                                          finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+                                          // Final total = taxable amount + VAT
+                                          // Deposits are already excluded from taxable amount
+                                          // Deposits reduce the total (subtract positive deposits, negative returns already handled)
+                                          finalTotal = taxableAmount + vatAmount;
+                                          // Subtract deposits from total (they reduce the amount customer pays)
+                                          // If deposits are negative (returns), subtracting them adds to total (correct)
+                                          finalTotal = finalTotal - totalDepositAmount;
                                         } else {
-                                          // If no VAT, finalTotal is subtotal + deposits
-                                          finalTotal = subtotalExcludingCoupon + totalDepositAmount;
+                                          // If no VAT, subtract deposits from subtotal
+                                          finalTotal = subtotalIncludingCoupon - totalDepositAmount;
                                         }
 
                                         return Column(
@@ -1137,7 +1331,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                     fontweight: wt500,
                                                   ),
                                                   Text_Widget(
-                                                    text: '${subtotalExcludingCoupon.toStringAsFixed(2)} AED',
+                                                    text: '${subtotalIncludingCoupon.toStringAsFixed(2)} AED',
                                                     fontSize: font14,
                                                     fontweight: wt500,
                                                   ),
@@ -1202,6 +1396,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
+
         
                               // Add some spacing between each summary item
                               if (index < summaryData.length - 1) const SizedBox(height: 20),
