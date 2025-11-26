@@ -5114,7 +5114,8 @@ print("here reached");
           key,
           customerData.customerTaxCategory!,
         );
-
+        final int typedQty = accessory.salesCount;
+        productMap["LOST_QUANTITY"] = typedQty;
         productMap["PRICE"] = accessory.price;
         productMap["PRODUCT_VAT_AMOUNT_TOTAL"] = 0;
 
@@ -5728,15 +5729,17 @@ print("here reached");
     }
     final int newInHandQty = inHandFiveGallonQty;
 
-    final int finalFacility =
-    (fiveGallonLostFacility - newInHandQty) < 0
-        ? 0
-        : (fiveGallonLostFacility - newInHandQty);
+    // final int finalFacility =
+    // (fiveGallonLostFacility - newInHandQty) < 0
+    //     ? 0
+    //     : (fiveGallonLostFacility - newInHandQty);
+
     final fiveGallonData = {
       "DEPOSIT_PRICE": 20,
       "FACILITY_PRICE": 0,
+      "LOST_FIVE_GALLON": newInHandQty,
       "DEPOSIT": fiveGallonLostDeposit,
-      "FACILITY": finalFacility,
+      "FACILITY": fiveGallonLostFacility,
       "TOTAL_PRICE": 0,
       "TOTAL_COUNT": fiveGallonLostDeposit + fiveGallonLostFacility,
     };

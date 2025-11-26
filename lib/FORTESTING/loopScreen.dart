@@ -780,8 +780,8 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      // clearStockById("Route1756891259864");
-                      saveFullSettlementLoop();
+                      clearStockById("Route1756891259864");
+                      // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
                       // clearStockById("1752644562358");
@@ -1121,11 +1121,11 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
     // .collection('SERVICE_AGREEMENTS')
     //  .collection('CUSTOMER_CARE_LOGS')
      .collection('STOCK_TRANSFER')
-    // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+    .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
     // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
     // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+    //     .where('ROUTE_NUMBER', isEqualTo: routeNumber)
     //     .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
         // .where('REGION_ID', isEqualTo: routeNumber)
     // .where('DELIVERY_DAY', isEqualTo: "Tuesday")

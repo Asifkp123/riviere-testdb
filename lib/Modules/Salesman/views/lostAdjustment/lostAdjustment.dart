@@ -1135,7 +1135,7 @@ class LostAdjustment extends StatelessWidget {
                                                 ),
                                                 Text_Widget(
                                                     text: '${item.price*item.salesCount} AED',
-                                                    fontSize: font13,color: Colors.red
+                                                    fontSize: font13,color: Colors.black
                                                 )
                                               ],
                                             );
