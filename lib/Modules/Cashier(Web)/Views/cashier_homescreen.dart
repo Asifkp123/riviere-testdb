@@ -3063,6 +3063,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
       }
 
       // ✅ Process FACILITY data
+// ✅ Process FACILITY data
       if (facilityQty > 0) {
         const facilityItemName = 'FIVE_GALLON_BOTTLE (FACILITY)';
 
@@ -3079,36 +3080,24 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
         }
 
         if (facilityMode != 'UNKNOWN') {
-          // Facility items: show qty and price, calculate taxable/vat/net
-          final double facilityTaxable = facilityQty * facilityPrice;
-          double facilityVat = 0;
-          double facilityNet = 0;
+          // 🚫 Facility should show only QTY, everything else is 0
+          final double facilityTaxable = 0;
+          final double facilityVat = 0;
+          final double facilityNet = 0;
 
-          if (billTaxCategory == 'EXCLUDING') {
-            facilityVat = facilityTaxable * 0.05;
-            facilityNet = facilityTaxable + facilityVat;
-          } else if (billTaxCategory == 'INCLUDING') {
-            facilityVat = 0;
-            facilityNet = facilityTaxable;
-          }
-
-          final facilityKey = '$facilityItemName-$facilityMode-$facilityPrice';
-          print('   Facility Key: $facilityKey, qty=$facilityQty, taxable=$facilityTaxable, vat=$facilityVat, net=$facilityNet');
+          final facilityKey = '$facilityItemName-$facilityMode-0';
 
           if (groupedData.containsKey(facilityKey)) {
             groupedData[facilityKey]!['qty'] += facilityQty;
-            groupedData[facilityKey]!['taxable'] += facilityTaxable;
-            groupedData[facilityKey]!['vat'] += facilityVat;
-            groupedData[facilityKey]!['net'] += facilityNet;
           } else {
             groupedData[facilityKey] = {
               'item': facilityItemName,
               'mode': facilityMode,
               'qty': facilityQty,
-              'price': facilityPrice,
-              'taxable': facilityTaxable,
-              'vat': facilityVat,
-              'net': facilityNet,
+              'price': 0,
+              'taxable': 0,
+              'vat': 0,
+              'net': 0,
             };
           }
         }
