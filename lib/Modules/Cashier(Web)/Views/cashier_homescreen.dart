@@ -2886,7 +2886,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
 
     // ✅ Get coupon information
     final double couponCount = (billData['COUPON_COUNT'] ?? 0).toDouble();
-     double couponLeafPrice = (billData['COUPON_LEAF_PRICE'] ?? 0).toDouble();
+    double couponLeafPrice = (billData['COUPON_LEAF_PRICE'] ?? 0).toDouble();
     print('   Coupon Count: $couponCount, Coupon Leaf Price: $couponLeafPrice');
 
     // ✅ Check for FIVE_GALLON_BOTTLE data
@@ -2940,10 +2940,6 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
           price = customerPrice;
           print('   → $modeOfSale: qty=$qty (total $totalQty - coupon $couponCount), price=$price');
         }
-
-        // Only process if qty > 0 and price > 0
-// Replace the VAT calculation section for FIVE_GALLON_BOTTLE (around lines 68-82)
-// with this corrected logic:
 
         if (qty > 0 && price > 0) {
           // Calculate item-specific amounts
@@ -3241,6 +3237,12 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
 
   final List<Map<String, dynamic>> itemDetails = groupedData.values.toList();
 
+  // Calculate the total net amount
+  double totalNetAmount = 0;
+  for (var item in itemDetails) {
+    totalNetAmount += (item['net'] ?? 0);
+  }
+
   return DataTable(
     headingRowColor: WidgetStateProperty.all(Colors.blue.shade100),
     columnSpacing: 20,
@@ -3270,19 +3272,43 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
         label: Text('Net', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
     ],
-    rows: List.generate(itemDetails.length, (index) {
-      final data = itemDetails[index];
-      return DataRow(cells: [
-        DataCell(Text('${index + 1}')),
-        DataCell(Text(data['item'] ?? '')),
-        DataCell(Text(data['mode'] ?? '')),
-        DataCell(Text(data['qty'].toString())),
-        DataCell(Text(data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2))),
-        DataCell(Text(data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2))),
-        DataCell(Text(data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2))),
-        DataCell(Text(data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2))),
-      ]);
-    }),
+    rows: [
+      // Regular data rows
+      ...List.generate(itemDetails.length, (index) {
+        final data = itemDetails[index];
+        return DataRow(cells: [
+          DataCell(Text('${index + 1}')),
+          DataCell(Text(data['item'] ?? '')),
+          DataCell(Text(data['mode'] ?? '')),
+          DataCell(Text(data['qty'].toString())),
+          DataCell(Text(data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2))),
+          DataCell(Text(data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2))),
+          DataCell(Text(data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2))),
+          DataCell(Text(data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2))),
+        ]);
+      }),
+      // Total row
+      DataRow(
+        color: WidgetStateProperty.all(Colors.white),
+        cells: [
+          const DataCell(Text('')),
+          const DataCell(Text('')),
+          const DataCell(Text('')),
+          const DataCell(Text('')),
+          const DataCell(Text('')),
+          const DataCell(Text('')),
+          const DataCell(
+            Text('TOTAL:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          ),
+          DataCell(
+            Text(
+              totalNetAmount.toStringAsFixed(2),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+          ),
+        ],
+      ),
+    ],
   );
 }
 
