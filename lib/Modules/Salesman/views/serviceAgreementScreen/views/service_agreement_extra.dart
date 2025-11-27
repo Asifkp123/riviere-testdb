@@ -141,11 +141,14 @@ import '../../../controllers/salesManProvider.dart';
                                       color: Colors.black),
                                   Text_Widget(
                                       text: item.agreementType == "LOST"
-                                          ? "${item.fiveGallonBottle.facility * item.fiveGallonBottle.depositPrice} AED"
+                                          ? (item.fiveGallonBottle.lostFiveGallon == item.fiveGallonBottle.facility
+                                          ? "0 AED"
+                                          : "${(item.fiveGallonBottle.facility - item.fiveGallonBottle.lostFiveGallon) * item.fiveGallonBottle.depositPrice} AED")
                                           : "0 AED",
                                       fontSize: font12h,
                                       fontweight: wt400,
-                                      color: Colors.black),
+                                      color: Colors.black
+                                  ),
                                 ],
                               ),
                             ):const SizedBox.shrink(),
