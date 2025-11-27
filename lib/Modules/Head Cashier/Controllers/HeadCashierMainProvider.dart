@@ -3720,6 +3720,7 @@ DateTime selectedDateForCashier=DateTime.now();
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .get();
+
         break;
 
       default:
@@ -3766,25 +3767,19 @@ DateTime selectedDateForCashier=DateTime.now();
 
       final agreementType = data["AGREEMENT_TYPE"] ?? "";
 
-// CASE 1: FIVE_GALLON_BOTTLE MAP EXISTS
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-        int bottleCount = 0;
 
         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
         final facilityCount = (fg["FACILITY"] ?? 0).toInt();
-        bottleCount = fg["TOTAL_COUNT"] ?? 0;
-
         final mainQty = totalQty - depositCount;
         double price = 0.0;
 
+
+
+        // ---------------- AGREEMENT TYPES ----------------
         if (agreementType == "LOST") {
-          if (facilityCount > 0) {
-            price = 20.0;
-          } else if (depositCount > 0) {
-            price = 0.0;
-          }
 
           if (depositCount > 0) {
             productsList.add({
@@ -3801,14 +3796,65 @@ DateTime selectedDateForCashier=DateTime.now();
           }
         }
 
-        if (mainQty > 0) {
+        else if (agreementType == "NEW" || agreementType == "EXTRA") {
+          if (depositCount > 0) {
+            productsList.add({
+              'productName': "Five Gallon Deposit",
+              'category': "Five Gallon Deposit",
+              'price': 20.0,
+              'qty': depositCount.toDouble(),
+              'agreementType': agreementType,
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
+        else if (agreementType == "RETURN") {
+          if (depositCount > 0) {
+            productsList.add({
+              'productName': "Five Gallon Deposit(Lost)",
+              'category': "Five Gallon Deposit",
+              'price': -20.0,
+              'qty': depositCount.toDouble(),
+              'agreementType': agreementType,
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
+        else {
+          if (depositCount > 0) {
+            productsList.add({
+              'productName': "Five Gallon Deposit",
+              'category': "Five Gallon Deposit",
+              'price': 20.0,
+              'qty': depositCount.toDouble(),
+              'agreementType': agreementType,
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
+            });
+          }
+        }
+
+        // ---------------- MAIN WATER PRODUCT ----------------
+        if (mainQty > 0&&agreementType == "LOST") {
+          final name = agreementType == "LOST"
+              ? "Five Gallon Bottle(Lost)"
+              : "Water";
+
           productsList.add({
-            'productName':
-            agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water",
-            'category':
-            agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water",
+            'productName': name,
+            'category': name,
             'price': price,
-            'qty': bottleCount,
+            'qty': totalQty.toDouble(),
             'agreementType': agreementType,
             'plan': "",
             'productId': "",
@@ -3817,16 +3863,16 @@ DateTime selectedDateForCashier=DateTime.now();
           });
         }
 
-        //   EXTRA WATER PRODUCT
+        // ---------------- EXTRA WATER PRODUCT ----------------
         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
 
-        if (agreementType == "LOST" && filled > 0) {
-          final extraPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+        if (filled > 0) {
+          final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
           productsList.add({
             'productName': "Water",
             'category': "Water",
-            'price': extraPrice,
+            'price': price,
             'qty': filled,
             'agreementType': agreementType,
             'plan': "",
@@ -3837,7 +3883,7 @@ DateTime selectedDateForCashier=DateTime.now();
         }
       }
 
-// CASE 2: FIVE_GALLON_BOTTLE MAP DOES NOT EXIST
+// ---------------- CASE 2: NO FIVE_GALLON_BOTTLE ----------------
       else {
         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
 
