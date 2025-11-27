@@ -56,10 +56,12 @@ class TableDataForSalesByCardForHeadCashier extends StatelessWidget {
       'SL No.': 0.7,
       'Customer Name': 2.0,
       'Mobile number': 1.5,
+
       'Customer Id': 1.4,
-      'Product': 2.8,
-      'Qty': 0.9,
-      'Price': 1.0,
+      'Product': 1.8,
+      'Qty': 0.5,
+      'Price': 1.7,
+
       'Amount': 1.2,
       'Time': 1.2,
     };
@@ -103,9 +105,9 @@ class TableDataForSalesByCardForHeadCashier extends StatelessWidget {
       'Customer Name': 2.0,
       'Mobile number': 1.5,
       'Customer Id': 1.4,
-      'Product': 2.8,
-      'Qty': 0.9,
-      'Price': 1.0,
+      'Product': 1.8,
+      'Qty': 0.5,
+      'Price': 1.7,
       'Amount': 1.2,
       'Time': 1.2,
     };
@@ -135,7 +137,8 @@ class TableDataForSalesByCardForHeadCashier extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: products.isNotEmpty
                       ? products.map<Widget>((prod) {
-                    return Padding(
+                    return Container(
+                      height: 40,
                       padding: const EdgeInsets.only(bottom: 2.0),
                       child: Text(
                         prod['productName'] ?? '-',
@@ -148,7 +151,8 @@ class TableDataForSalesByCardForHeadCashier extends StatelessWidget {
                     );
                   }).toList()
                       : [
-                    Text('-', style: GoogleFonts.poppins(fontSize: 13)),
+                    SizedBox(
+                        height: 40,child: Text('-', style: GoogleFonts.poppins(fontSize: 13))),
                   ],
                 ),
               ),
@@ -164,7 +168,8 @@ class TableDataForSalesByCardForHeadCashier extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: products.isNotEmpty
                       ? products.map<Widget>((prod) {
-                    return Padding(
+                    return Container(
+                      height: 40,
                       padding: const EdgeInsets.only(bottom: 2.0),
                       child: Text(
                         '${prod['qty'] ?? 0}',
@@ -176,7 +181,8 @@ class TableDataForSalesByCardForHeadCashier extends StatelessWidget {
                       ),
                     );
                   }).toList()
-                      : [Text('0', style: GoogleFonts.poppins(fontSize: 13))],
+                      : [SizedBox(
+                      height: 40,child: Text('0', style: GoogleFonts.poppins(fontSize: 13)))],
                 ),
               ),
             ),
@@ -191,7 +197,8 @@ class TableDataForSalesByCardForHeadCashier extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: products.isNotEmpty
                       ? products.map<Widget>((prod) {
-                    return Padding(
+                    return Container(
+                      height: 40,
                       padding: const EdgeInsets.only(bottom: 2.0),
                       child: Text(
                         '${(prod['price'] ?? 0).toStringAsFixed(2)} AED',
@@ -204,8 +211,11 @@ class TableDataForSalesByCardForHeadCashier extends StatelessWidget {
                     );
                   }).toList()
                       : [
-                    Text('0.00 AED',
-                        style: GoogleFonts.poppins(fontSize: 13))
+                    SizedBox(
+                  height: 40,
+                      child: Text('0.00 AED',
+                          style: GoogleFonts.poppins(fontSize: 13)),
+                    )
                   ],
                 ),
               ),

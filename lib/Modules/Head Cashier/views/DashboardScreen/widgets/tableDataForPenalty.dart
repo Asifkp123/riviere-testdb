@@ -56,9 +56,9 @@ class TableDataForPenaltyForHeadCashier extends StatelessWidget {
       'Customer Name': 2.0,
       'Mobile number': 1.5,
       'Customer Id': 1.4,
-      'Product': 2.8,
-      'Qty': 0.9,
-      'Price': 1.0,
+      'Product': 1.8,
+      'Qty': 0.5,
+      'Price': 1.7,
       'Amount': 1.2,
       'Time': 1.2,
     };
@@ -102,9 +102,9 @@ class TableDataForPenaltyForHeadCashier extends StatelessWidget {
       'Customer Name': 2.0,
       'Mobile number': 1.5,
       'Customer Id': 1.4,
-      'Product': 2.8,
-      'Qty': 0.9,
-      'Price': 1.0,
+      'Product': 1.8,
+      'Qty': 0.5,
+      'Price': 1.7,
       'Amount': 1.2,
       'Time': 1.2,
     };
@@ -134,7 +134,8 @@ class TableDataForPenaltyForHeadCashier extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.start, // ⬅ top align
                   children: products.isNotEmpty
                       ? products.map<Widget>((prod) {
-                    return Padding(
+                    return Container(
+                      height: 40,
                       padding: const EdgeInsets.only(bottom: 2.0),
                       child: Text(
                         prod['productName'] ?? '-',
@@ -147,11 +148,14 @@ class TableDataForPenaltyForHeadCashier extends StatelessWidget {
                     );
                   }).toList()
                       : [
-                    Text(
-                      '-',
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        color: Colors.black54,
+                    SizedBox(
+                      height: 40,
+                      child: Text(
+                        '-',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          color: Colors.black54,
+                        ),
                       ),
                     ),
                   ],
@@ -162,31 +166,32 @@ class TableDataForPenaltyForHeadCashier extends StatelessWidget {
             // 🔹 Qty column (match product stacking)
             Expanded(
               flex: (flexMap['Qty']! * 10).toInt(),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: products.isNotEmpty
-                      ? products.map<Widget>((prod) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 2.0),
-                      child: Text(
-                        '${prod['qty'] ?? 0}',
-                        style: GoogleFonts.poppins(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black87,
-                        ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: products.isNotEmpty
+                    ? products.map<Widget>((prod) {
+                  return Container(
+                    height: 40,
+                    padding: const EdgeInsets.only(bottom: 2.0),
+                    child: Text(
+                      '${prod['qty'] ?? 0}',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.black87,
                       ),
-                    );
-                  }).toList()
-                      : [
-                    Text('0',
+                    ),
+                  );
+                }).toList()
+                    : [
+                  SizedBox(
+                    height: 40,
+                    child: Text('0',
                         style: GoogleFonts.poppins(
-                            fontSize: 13, color: Colors.black87))
-                  ],
-                ),
+                            fontSize: 13, color: Colors.black87)),
+                  )
+                ],
               ),
             ),
 
@@ -200,7 +205,8 @@ class TableDataForPenaltyForHeadCashier extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: products.isNotEmpty
                       ? products.map<Widget>((prod) {
-                    return Padding(
+                    return Container(
+                      height: 40,
                       padding: const EdgeInsets.only(bottom: 2.0),
                       child: Text(
                         '${(prod['price'] ?? 0).toStringAsFixed(2)} AED',
@@ -213,9 +219,12 @@ class TableDataForPenaltyForHeadCashier extends StatelessWidget {
                     );
                   }).toList()
                       : [
-                    Text('0.00 AED',
-                        style: GoogleFonts.poppins(
-                            fontSize: 13, color: Colors.black87))
+                    SizedBox(
+                      height: 40,
+                      child: Text('0.00 AED',
+                          style: GoogleFonts.poppins(
+                              fontSize: 13, color: Colors.black87)),
+                    )
                   ],
                 ),
               ),
