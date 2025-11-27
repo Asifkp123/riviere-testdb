@@ -25,9 +25,10 @@ class TotalSalesAmountForCashier extends StatefulWidget {
 class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier> {
   Set<int> expandedItems = {};
 
-
   @override
   Widget build(BuildContext context) {
+    print(widget.fromWhere+' FRKMFKRFMRF ');
+
     return LayoutBuilder(
         builder: (context,BoxConstraints constraints) {
           return Scaffold(
@@ -521,15 +522,6 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
         child: Row(
           children: [
             Expanded(flex: 1, child: Text(index.toString())),
-            // Expanded(flex: 2, child: Text(d['billId'] ?? '')),
-            // Expanded(
-            //   flex: 2,
-            //   child: Text(
-            //     (d['date'] != null)
-            //         ? DateFormat('dd/MM/yyyy').format(d['date'].toDate())
-            //         : '',
-            //   ),
-            // ),
             Expanded(flex: 1, child: Text('${d['quantity'] ?? d['deposit'] ?? "-"}')),
             Expanded(flex: 1, child: Text('${(d['unitPrice'] ?? 0).toStringAsFixed(2)} AED')),
             Expanded(flex: 1, child: Text('${(d['amount'] ?? 0).toStringAsFixed(2)} AED')),
