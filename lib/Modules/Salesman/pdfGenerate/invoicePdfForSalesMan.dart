@@ -9116,7 +9116,41 @@ class ServiceAgreementsPdfExportInDb {
             : '0.00',
       ]);
     }
+    // if (agreementData.fiveGallonBottle.facility != 0) {
+    //   tableData.add([
+    //     'Five Gallon',
+    //     'Facility',
+    //     agreementType == "Lost"
+    //         ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
+    //         : '0',
+    //     agreementData.fiveGallonBottle.facility.toString(),
+    //     agreementType == "Lost"
+    //         ? (agreementData.fiveGallonBottle.facility *
+    //                 agreementData.fiveGallonBottle.depositPrice)
+    //             .toStringAsFixed(2)
+    //         : '0.00',
+    //   ]);
+    // }
+
+
     if (agreementData.fiveGallonBottle.facility != 0) {
+      double facilityAmount = 0.0;
+      int actualQuantity = agreementData.fiveGallonBottle.facility;
+
+      if (agreementType == "Lost") {
+        if (agreementData.fiveGallonBottle.lostFiveGallon ==
+            agreementData.fiveGallonBottle.facility) {
+          facilityAmount = 0.0;
+          actualQuantity = 0;
+        } else {
+          int remainingBottles = agreementData.fiveGallonBottle.facility -
+              agreementData.fiveGallonBottle.lostFiveGallon;
+          facilityAmount = remainingBottles *
+              agreementData.fiveGallonBottle.depositPrice;
+          actualQuantity = remainingBottles;
+        }
+      }
+
       tableData.add([
         'Five Gallon',
         'Facility',
@@ -9125,12 +9159,13 @@ class ServiceAgreementsPdfExportInDb {
             : '0',
         agreementData.fiveGallonBottle.facility.toString(),
         agreementType == "Lost"
-            ? (agreementData.fiveGallonBottle.facility *
-                    agreementData.fiveGallonBottle.depositPrice)
-                .toStringAsFixed(2)
+            ? facilityAmount.toStringAsFixed(2)
             : '0.00',
       ]);
     }
+
+
+
     if (agreementData.focBottles != 0) {
       tableData.add([
         'Foc bottle',
@@ -9140,20 +9175,43 @@ class ServiceAgreementsPdfExportInDb {
         '0.00',
       ]);
     }
+    // for (var item in agreementData.products.values) {
+    //   if (item.productCategory == "Accessories" && item.plans == "Facility") {
+    //     tableData.add([
+    //       item.productName,
+    //       item.plans ?? "",
+    //       agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
+    //       item.quantity.toString(),
+    //       agreementType == "Lost"
+    //           ? (item.price * item.quantity).toStringAsFixed(2)
+    //           : '0.0',
+    //     ]);
+    //   }
+    // }
     for (var item in agreementData.products.values) {
       if (item.productCategory == "Accessories" && item.plans == "Facility") {
+        double accessoryAmount = 0.0;
+
+        if (agreementType == "Lost") {
+          if (item.lostQuantity == item.quantity) {
+            accessoryAmount = 0.0;
+          } else {
+            int remainingQty = item.quantity - item.lostQuantity;
+            accessoryAmount = remainingQty * item.price;
+          }
+        }
+
         tableData.add([
           item.productName,
           item.plans ?? "",
           agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
           item.quantity.toString(),
           agreementType == "Lost"
-              ? (item.price * item.quantity).toStringAsFixed(2)
+              ? accessoryAmount.toStringAsFixed(2)
               : '0.0',
         ]);
       }
     }
-
     double totalAmountCalc = tableData.fold(0.0, (sum, row) {
       double val = double.tryParse(row[4]) ?? 0.0;
       return sum + val;
