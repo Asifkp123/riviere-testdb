@@ -913,7 +913,7 @@ class FiveGallonBottleModel {
   final double totalCount;
   final double depositPrice;
   final double facilityPrice;
-
+  final int lostFiveGallon;
   FiveGallonBottleModel({
     required this.deposit,
     required this.facility,
@@ -921,6 +921,7 @@ class FiveGallonBottleModel {
     required this.totalCount,
     required this.depositPrice,
     required this.facilityPrice,
+    this.lostFiveGallon = 0,
   });
 
   factory FiveGallonBottleModel.fromMap(Map<String, dynamic> map) {
@@ -931,6 +932,7 @@ class FiveGallonBottleModel {
       totalCount: (map['TOTAL_COUNT'] ?? 0.0).toDouble(),
       depositPrice: (map['DEPOSIT_PRICE'] ?? 0.0).toDouble(),
       facilityPrice: (map['FACILITY_PRICE'] ?? 0.0).toDouble(),
+      lostFiveGallon: (map['LOST_FIVE_GALLON'] ?? 0).toInt(),
     );
   }
 
@@ -942,6 +944,7 @@ class FiveGallonBottleModel {
       'TOTAL_COUNT': totalCount,
       'DEPOSIT_PRICE': totalCount,
       'FACILITY_PRICE': totalCount,
+      'LOST_FIVE_GALLON': lostFiveGallon,
     };
   }
 }
