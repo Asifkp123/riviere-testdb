@@ -2913,6 +2913,22 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
     if (totalQty > 0) {
       const itemName = 'FIVE_GALLON_BOTTLE';
 
+      // ✅ Get deposit quantity to subtract (if needed)
+      double depositQtyToSubtract = 0;
+      if (billData['FIVE_GALLON_BOTTLE'] != null &&
+          billData['FIVE_GALLON_BOTTLE'] is Map) {
+        final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+        depositQtyToSubtract = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
+
+        // Check for RETURN agreement - if RETURN exists, don't subtract
+        List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
+        if (agreements.contains('RETURN')) {
+          depositQtyToSubtract = 0;
+        }
+      }
+
+      print('   Total Qty: $totalQty, Deposit to subtract: $depositQtyToSubtract');
+
       // ✅ Process each payment type separately
       for (var payment in paymentList) {
         String modeOfSale = payment.toString().toUpperCase();
@@ -2935,10 +2951,11 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
         }
         // ✅ Handle CASH/CREDIT payment
         else if (modeOfSale == 'CASH' || modeOfSale == 'CREDIT') {
-          // Reduce qty by coupon count if coupons were used
-          qty = totalQty - couponCount;
+          // ✅ Subtract both coupon AND deposit from total
+          qty = totalQty - couponCount ;
+          // qty = totalQty - couponCount - depositQtyToSubtract;
           price = customerPrice;
-          print('   → $modeOfSale: qty=$qty (total $totalQty - coupon $couponCount), price=$price');
+          print('   → $modeOfSale: qty=$qty (total $totalQty - coupon $couponCount - deposit $depositQtyToSubtract), price=$price');
         }
 
         if (qty > 0 && price > 0) {
@@ -2983,19 +3000,22 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
       }
     }
 
-    /// Process DEPOSIT data......................
+    /// Process DEPOSIT and FACILITY data......................
     if (billData['FIVE_GALLON_BOTTLE'] != null &&
         billData['FIVE_GALLON_BOTTLE'] is Map) {
       final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
 
       final double depositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
       final double depositPrice = (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
+      final double facilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
+      final double facilityPrice = (fiveGallonMap['FACILITY_PRICE'] ?? 0).toDouble();
 
       // ✅ Check if AGREEMENTS contains "RETURN"
       List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
       bool hasReturnAgreement = agreements.contains('RETURN');
 
       print('   Agreements: $agreements, Has RETURN: $hasReturnAgreement');
+      print('   Facility Qty: $facilityQty, Facility Price: $facilityPrice');
 
       // Only process deposit if qty > 0, price > 0, AND no RETURN agreement
       if (depositQty > 0 && depositPrice > 0 && !hasReturnAgreement) {
@@ -3040,6 +3060,47 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
         }
       } else if (hasReturnAgreement) {
         print('   ⚠️ Skipping DEPOSIT - RETURN agreement found');
+      }
+
+      // ✅ Process FACILITY data
+// ✅ Process FACILITY data
+      if (facilityQty > 0) {
+        const facilityItemName = 'FIVE_GALLON_BOTTLE (FACILITY)';
+
+        // Find non-COUPON payment type for facility
+        String facilityMode = 'UNKNOWN';
+        for (var payment in paymentList) {
+          String mode = payment.toString().toUpperCase();
+          if (mode == 'CARD') mode = 'CASH';
+
+          if (mode != 'COUPON') {
+            facilityMode = mode;
+            break;
+          }
+        }
+
+        if (facilityMode != 'UNKNOWN') {
+          // 🚫 Facility should show only QTY, everything else is 0
+          final double facilityTaxable = 0;
+          final double facilityVat = 0;
+          final double facilityNet = 0;
+
+          final facilityKey = '$facilityItemName-$facilityMode-0';
+
+          if (groupedData.containsKey(facilityKey)) {
+            groupedData[facilityKey]!['qty'] += facilityQty;
+          } else {
+            groupedData[facilityKey] = {
+              'item': facilityItemName,
+              'mode': facilityMode,
+              'qty': facilityQty,
+              'price': 0,
+              'taxable': 0,
+              'vat': 0,
+              'net': 0,
+            };
+          }
+        }
       }
     }
 
@@ -3311,4 +3372,3 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap) {
     ],
   );
 }
-
