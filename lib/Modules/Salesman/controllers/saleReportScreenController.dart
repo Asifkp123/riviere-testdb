@@ -400,6 +400,7 @@ for(var element in filterSalesByCardList){
   }
 
   int fiveGallonBottleCount = 0;
+  int focBottlesCount = 0;
   List<ProductDetail> productReportPetBottles = [];
   List<ProductDetail> productReportAccessories = [];
   List<ProductDetail> productReportOthers = [];
@@ -419,6 +420,7 @@ for(var element in filterSalesByCardList){
       productReportAccessories.clear();
       productReportOthers.clear();
       fiveGallonBottleCount = 0;
+      focBottlesCount = 0;
       totalCouponBookSaleCountDetails = 0;
       totalCouponBookSaleDetails = 0;
       couponSalesQuantityMap={};
@@ -434,6 +436,18 @@ for(var element in filterSalesByCardList){
       fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       print("Five gallon count: $fiveGallonBottleCount");
       notifyListeners();
+
+      final focBottlesQuery = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('FOC_BOTTLES'))
+          .get();
+      focBottlesCount = focBottlesQuery.getSum('FOC_BOTTLES')?.toInt() ?? 0;
+      print("FOC bottles count: $focBottlesCount");
+
+      notifyListeners();
+
 
 
       QuerySnapshot productCategories = await db

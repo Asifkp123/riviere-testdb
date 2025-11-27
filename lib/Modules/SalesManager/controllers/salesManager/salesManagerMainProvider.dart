@@ -3795,6 +3795,7 @@ resetFocDate(){
   }
 
   num fiveGallonBottleCountForSm = 0;
+  num focBottlesCountForSm = 0;
   double totalPriceAmount = 0;
   List<ProductDetail> productReportPetBottlesForSm = [];
   List<ProductDetail> productReportAccessoriesForSm = [];
@@ -3829,6 +3830,7 @@ resetFocDate(){
       productReportAccessoriesForSm.clear();
       others.clear();
       fiveGallonBottleCountForSm = 0;
+      focBottlesCountForSm = 0;
       totalPriceAmount = 0;
       notifyListeners();
 
@@ -3963,6 +3965,12 @@ resetFocDate(){
           final bottleData = billData["FILLED_FIVE_GALLON_BOTTLE"];
           final bottleCount = _safeIntConversion(bottleData);
           fiveGallonBottleCountForSm += bottleCount;
+
+
+          final focBottleData = billData["FOC_BOTTLES"];
+          final focBottleCount = _safeIntConversion(focBottleData);
+          focBottlesCountForSm += focBottleCount;
+          // print("FOC Bottles in Bill $billId: $focBottleCount");
 
           final customerPrice = double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ?? 0;
           final fiveGallonVatTotal = double.tryParse(billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ?? '0') ?? 0;

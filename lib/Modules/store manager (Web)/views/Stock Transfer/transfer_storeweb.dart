@@ -2046,14 +2046,14 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                     // Continue Button
                     Row(
                       children: [
-
+                        (!executiveVisible && routeNumber == null)?
                         Expanded(
                             child: SecondaryButton_Widget(
                           text: 'Clear',
                           onPressed: () {
                             dashPro.backToPreviousScreen();
                           },
-                        )),
+                        )):SizedBox(),
                         sizedBoxWT20,
 
                         Expanded(
