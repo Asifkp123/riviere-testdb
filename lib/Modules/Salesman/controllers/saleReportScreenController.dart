@@ -141,7 +141,7 @@ for(var element in filterSalesByCardList){
       // Run parallel queries
       final results = await Future.wait([
         // Sums from BILLS (individual)
-        billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
         billsBaseQuery.aggregate(sum('CARD')).get(),
         billsBaseQuery.aggregate(sum('CREDIT')).get(),
         billsBaseQuery.aggregate(sum('CASH')).get(),
@@ -186,7 +186,7 @@ for(var element in filterSalesByCardList){
       ]);
 
       // Assign values
-      totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
+      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       creditAmount = results[2].getSum('CREDIT') ?? 0;
       totalSalesByCashAmount = results[3].getSum('CASH') ?? 0;
