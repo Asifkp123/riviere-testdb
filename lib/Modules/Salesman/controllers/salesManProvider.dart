@@ -4365,7 +4365,11 @@ print("here reached");
             salesMap['GRAND_TOTAL'] = finalAmountForDB;
             salesMap['TOTAL_BILL_AMOUNT'] = finalAmountForDB;
             salesMap['TOTAL_SALES_AMOUNT'] = finalAmountForDB;
-            salesMap['RETURN_AMOUNT'] = 0;
+            if (finalAmountForDB < 0) {
+              salesMap['RETURN_AMOUNT'] = finalAmountForDB;
+            } else {
+              salesMap['RETURN_AMOUNT'] = 0;
+            }
           }
 
           salesMap['LOST_AMOUNT'] = lostAmount;
@@ -4865,8 +4869,7 @@ print("here reached");
     print("processcancel with lost agreement called");
     salesMap["STATUS"] = "COMPLETED";
     // salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
-    salesMap["RETURN_BOTTLES"] =
-        cancelledDepositFiveGallon + cancelledFacilityFiveGallon;
+    salesMap["RETURN_BOTTLES"] = cancelledDepositFiveGallon + cancelledFacilityFiveGallon;
 
     Map<String, dynamic> cancelProductsMap = {};
 
@@ -4890,6 +4893,7 @@ print("here reached");
           customerData.fiveGallonBottle.depositPrice,
       "TOTAL_COUNT": cancelledDepositFiveGallon + cancelledFacilityFiveGallon,
     };
+
     double finalReturnAmount = (salesMap['RETURN_AMOUNT'] ?? cancelAgreementDepositReturnAmount).toDouble();
     double finalTotalBillAmount = (salesMap['TOTAL_BILL_AMOUNT'] ?? cancelAgreementGrandTotal).toDouble();
     cancelAgreementMap.addAll({
