@@ -10,6 +10,51 @@ class ServiceAgreementProviderForSE with ChangeNotifier {
 
   String get selectedCategory => _selectedCategory;
   final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  // Bill details for invoice
+  Map<String, dynamic>? _billData;
+  bool _isBillDataLoading = false;
+
+  Map<String, dynamic>? get billData => _billData;
+  bool get isBillDataLoading => _isBillDataLoading;
+
+  // Fetch bill details by billId
+  Future<void> fetchBillDetails(String billId) async {
+    if (billId.isEmpty) return;
+
+    _isBillDataLoading = true;
+    notifyListeners();
+
+    try {
+      DocumentSnapshot billDoc = await db
+          .collection('BILLS')
+          .doc(billId)
+          .get();
+
+      if (billDoc.exists) {
+        _billData = billDoc.data() as Map<String, dynamic>?;
+      } else {
+        _billData = null;
+      }
+    } catch (e) {
+      print('Error fetching bill details: $e');
+      _billData = null;
+    }
+
+    _isBillDataLoading = false;
+    notifyListeners();
+  }
+
+  // Get credit customer status from bill data
+  String? getBillCreditCustomerStatus() {
+    // If bill data exists and has CREDIT_CUSTOMER_STATUS field, return it
+    if (_billData != null && _billData!.containsKey('CREDIT_CUSTOMER_STATUS')) {
+      String? status = _billData!['CREDIT_CUSTOMER_STATUS'];
+      return status?.isNotEmpty == true ? status : "PENDING";
+    }
+    // If bill document doesn't have CREDIT_CUSTOMER_STATUS field, default to PENDING
+    return "PENDING";
+  }
   void setSelectedCategory(String category) {
     _selectedCategory = category;
     notifyListeners(); // Notify listeners to rebuild the UI

@@ -1488,7 +1488,7 @@ class SalesDetailsScreen extends StatelessWidget {
               ),
 
                   // if ((salesmanPro.salesDetailsGrandTotal - salesmanPro.bankTransferAmount> 0 || (int.tryParse(salesmanPro.paymentControllers['Coupon']?.text ?? '0') ?? 0) > 0))
-                  if (customerData.approvedCreditCustomer != "YES" || salesmanPro.salesDetailsGrandTotal > 0)
+                  if (customerData.approvedCreditCustomer != "YES")
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
                       print("creditCustomer Value: ${customerData.approvedCreditCustomer}");

@@ -24,7 +24,7 @@ import '../models/serviceAgreement_model.dart';
 import '../pdfGenerate/invoicePdfForSalesMan.dart';
 import 'InvoicePreviewScreen.dart';
 
-class CompletedSalesDetailsScreen extends StatelessWidget {
+class CompletedSalesDetailsScreen extends StatefulWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
@@ -34,17 +34,51 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
   String fromWhere;
   CompletedSalesDetailsScreen({super.key, required this.customerData,required this.addedById,
     required this.addedByName,required this.addedByPhone,required this.summaryData,required this.from,required this.fromWhere});
+
+  @override
+  State<CompletedSalesDetailsScreen> createState() => _CompletedSalesDetailsScreenState();
+}
+
+class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScreen> {
   final ValueNotifier<CustomerDetailsModel?> customerNotifier = ValueNotifier(null);
+
+  // Helper method to get credit customer status from bill data
+  String getCreditCustomerStatus(SalesManProvider salesmanPro, String billId) {
+    // Only return bill data after it's loaded (don't use customer data while loading)
+    if (!salesmanPro.isBillDataLoadingFor(billId)) {
+      String? billStatus = salesmanPro.getBillCreditCustomerStatus(billId);
+      return billStatus ?? "PENDING";
+    }
+    // Return PENDING while loading (don't use customer data)
+    return "PENDING";
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch bill details when screen loads for all summary items
+    if (widget.summaryData.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+        // Fetch bill details for each unique billId in summaryData
+        Set<String> uniqueBillIds = widget.summaryData.map((summary) => summary.billId).toSet();
+        for (String billId in uniqueBillIds) {
+          await salesmanPro.fetchBillDetails(billId);
+        }
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    print(from+' FRKMFRKFRF ');
+    print(widget.from+' FRKMFRKFRF ');
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
     bool shouldHideFab =
-        customerData.customerStatus == "CANCEL" ||
-            fromWhere == "PENDING_TASK" ||
-            from == "Sales Manager"||from == "Branch Manager";
+        widget.customerData.customerStatus == "CANCEL" ||
+            widget.fromWhere == "PENDING_TASK" ||
+            widget.from == "Sales Manager"||widget.from == "Branch Manager";
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -61,7 +95,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             child: Column(
               children: [
-                SalesDetailsContainer_Widget(customerData: customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+                SalesDetailsContainer_Widget(customerData: widget.customerData,addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
                 sizedBoxHT10,
                 // Consumer<SalesManProvider>(
                 //   builder: (context32,salesmanPro,child) {
@@ -394,13 +428,12 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                 Consumer<SalesManProvider>(
                     builder: (context32, salesmanPro, child) {
                       return ListView.builder(
-                        itemCount: summaryData.length,
+                        itemCount: widget.summaryData.length,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemBuilder: (context55, index) {
-                          SummaryDetailsModel summary = summaryData[index];
-                          print(summary);
-                          print("summary1234");
+                          SummaryDetailsModel summary = widget.summaryData[index];
+
                           return Column(
                             children: [
                               // Agreement Section
@@ -443,10 +476,10 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                             .toLowerCase()
                                                         : "",
                                                     customerData:
-                                                    ServiceAgreementModelForSalesman.fromCustomerModel(customerData,summary.agreementType,summary.agreementId),
+                                                    ServiceAgreementModelForSalesman.fromCustomerModel(widget.customerData,summary.agreementType,summary.agreementId),
                                                     serviceProvider: serviceProvider,
                                                     totalAmount: summary.agreementPrice,
-                                                    userPhone: addedByPhone,
+                                                    userPhone: widget.addedByPhone,
                                                     context: context,
                                                     summaryData: summary, agreementId: summary.agreementId,
                                                   );
@@ -454,7 +487,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                 },
                                                 child: Container(
                                                   height: height / 19,
-                                                  width: width/2.4,
+                                                  width: width/2.5,
                                                   alignment: Alignment.center,
                                                   decoration: BoxDecoration(
                                                     color: Colors.white,
@@ -469,17 +502,20 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                       child: CircularProgressIndicator(
                                                           color: blue2C3F))
                                                       : Row(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    mainAxisAlignment: MainAxisAlignment.start,
                                                     children: [
                                                       Image.asset(
                                                         "assets/images/export.png",
                                                         scale: 3,
                                                       ),
                                                       const SizedBox(width: 7),
-                                                      Text_Widget(
-                                                        text: "Share Agreement",
-                                                        fontSize: 13,
-                                                        fontweight: wt500,
+                                                      Expanded(
+                                                        child: Text_Widget(
+                                                          text: "Share Agreement",
+                                                          fontSize: 13,
+                                                          fontweight: wt500,
+                                                          textOverflow: TextOverflow.ellipsis,
+                                                        ),
                                                       )
                                                     ],
                                                   ),
@@ -499,10 +535,10 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                             .toLowerCase()
                                                         : "",
                                                     customerData:
-                                                    ServiceAgreementModelForSalesman.fromCustomerModel(customerData,summary.agreementType,summary.agreementId),
+                                                    ServiceAgreementModelForSalesman.fromCustomerModel(widget.customerData,summary.agreementType,summary.agreementId),
                                                     serviceProvider: serviceProvider,
                                                     totalAmount: summary.agreementPrice,
-                                                    userPhone: addedByPhone,
+                                                    userPhone: widget.addedByPhone,
                                                     context: context,
                                                     summaryData: summary,
                                                     agreementId: summary.agreementId,
@@ -515,7 +551,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                 },
                                                 child: Container(
                                                   height: height / 19,
-                                                  width: width/2.4,
+                                                  width: width/2.5,
                                                   alignment: Alignment.center,
                                                   decoration: BoxDecoration(
                                                     color: Colors.white,
@@ -614,10 +650,16 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
 
                               Consumer2<SalesManProvider, ServiceAgreementProviderForSalesMan>(
                                   builder: (context23, salesManPro, serviceProvider, child) {
-                                    print(summary.filledfivegallonbottle );
-                                    print("summary.filledfivegallonbottle ");
-                                    final bool showDeliveryNote = !(customerData.creditCustomerStatus == "PENDING" ||
-                                        (customerData.creditCustomerStatus?.isEmpty ?? true));
+                                    // print(summary.filledfivegallonbottle );
+                                    // print( summary.billId);
+                                    //
+                                    // print("summary.filledfivegallonbottle ");
+                                    // print(summary.billId);
+                                    final bool showDeliveryNote = getCreditCustomerStatus(salesmanPro, summary.billId) == "YES";
+                                    // print( summary.billId);
+                                    // print( showDeliveryNote );
+                                    // print(" showDeliveryNote ");
+                                    // print("1111111111");
                                     final String documentTitle = showDeliveryNote ? "Delivery Note" : "Tax Invoice";
                                     final String shareLabel = showDeliveryNote ? "Share Delivery Note" : "Share Invoice";
                                     final String viewLabel = showDeliveryNote ? "View Delivery Note" : "View Invoice";
@@ -630,7 +672,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                     final bool isOnlyCouponPayment = paymentTypes.length == 1 && 
                                         paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON");
 
-                                    return !isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(summaryData)?
+                                    return !isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(widget.summaryData)?
                                     Container(
                                       margin: const EdgeInsets.only(top: 15,bottom: 10),
                                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
@@ -656,7 +698,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                   salesManPro.invoiceLoaderAt(index,true);
                                                   await ServiceAgreementsPdfExportInDb.downloadInvoiceForCompleteSale(
                                                     agreementType: formattedAgreement,
-                                                    customerData: customerData,
+                                                    customerData: widget.customerData,
                                                     totalAmount: summary.grandTotal,
                                                     context: context,
                                                     billId: summary.billId,
@@ -667,7 +709,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                 },
                                                 child: Container(
                                                   height: height / 19,
-                                                  width: width/2.4,
+                                                  width: width/2.5,
                                                   alignment: Alignment.center,
                                                   decoration: BoxDecoration(
                                                     color: Colors.white,
@@ -681,17 +723,20 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                       width: 18,
                                                       child: CircularProgressIndicator(color: blue2C3F))
                                                       : Row(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    mainAxisAlignment: MainAxisAlignment.start,
                                                     children: [
                                                       Image.asset(
                                                         "assets/images/export.png",
                                                         scale: 3,
                                                       ),
                                                       const SizedBox(width: 7),
-                                                      Text_Widget(
-                                                        text: shareLabel,
-                                                        fontSize: 13,
-                                                        fontweight: wt500,
+                                                      Expanded(
+                                                        child: Text_Widget(
+                                                          text: shareLabel,
+                                                          fontSize: 13,
+                                                          fontweight: wt500,
+                                                          textOverflow: TextOverflow.ellipsis,
+                                                        ),
                                                       )
                                                     ],
                                                   ),
@@ -704,7 +749,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                   salesManPro.viewInvoiceLoaderAt(index,true);
                                                   final pdfBytes = await ServiceAgreementsPdfExportInDb.generateInvoicePdfBytes(
                                                     agreementType: formattedAgreement,
-                                                    customerData: customerData,
+                                                    customerData: widget.customerData,
                                                     totalAmount: summary.grandTotal,
                                                     context: context,
                                                     billId: summary.billId,
@@ -720,7 +765,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                         fromWhere: documentTitle,
                                                         meta: {
                                                           'title': documentTitle,
-                                                          'customer': 'Customer: ${customerData.customerName}',
+                                                          'customer': 'Customer: ${widget.customerData.customerName}',
                                                           'billId': '${showDeliveryNote ? 'Delivery Note #' : 'Invoice #'}: ${summary.billId}',
                                                           if (showDeliveryNote)
                                                             'deliveryType': 'Delivery Type: Standard Delivery'
@@ -734,7 +779,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                 },
                                                 child: Container(
                                                   height: height / 19,
-                                                  width: width/2.4,
+                                                  width: width/2.5,
                                                   alignment: Alignment.center,
                                                   decoration: BoxDecoration(
                                                     color: Colors.white,
@@ -748,14 +793,17 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                       width: 18,
                                                       child: CircularProgressIndicator(color: blue2C3F))
                                                       : Row(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    mainAxisAlignment: MainAxisAlignment.start,
                                                     children: [
                                                       Icon(Icons.remove_red_eye,color: blue3F9D,),
                                                       const SizedBox(width: 7),
-                                                      Text_Widget(
-                                                        text: viewLabel,
-                                                        fontSize: 13,
-                                                        fontweight: wt500,
+                                                      Expanded(
+                                                        child: Text_Widget(
+                                                          text: viewLabel,
+                                                          fontSize: 13,
+                                                          fontweight: wt500,
+                                                          textOverflow: TextOverflow.ellipsis,
+                                                        ),
                                                       )
                                                     ],
                                                   ),
@@ -1252,8 +1300,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         // Calculate amount for water purchased with OTHER payment methods
 
                                         double waterAmountByOtherPayment = summary.customerPrice * waterByOtherPayment;
-                                        print(waterAmountByOtherPayment);
-                                        print("waterAmountByOtherPayment11");
+
                                         // Calculate products amount (pet bottles and accessories sold)
                                         double petBottlesAmount = summary.products.values
                                             .where((e) => e.productCategory == "Pet Bottles")
@@ -1300,27 +1347,42 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
 
                                         // Calculate VAT ONLY on taxable items (excluding deposits)
                                         // Only for EXCLUDING customers (or empty/null tax category)
-                                        if ((customerData.customerTaxCategory == "EXCLUDING" ||
-                                            (customerData.customerTaxCategory?.isEmpty ?? true)) &&
+                                        if ((widget.customerData.customerTaxCategory == "EXCLUDING" ||
+                                            (widget.customerData.customerTaxCategory?.isEmpty ?? true)) &&
                                             taxableAmount > 0) {
                                           vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
                                           // Final total = taxable amount + VAT
                                           // Deposits are already excluded from taxable amount
-                                          // Deposits reduce the total (subtract positive deposits, negative returns already handled)
                                           finalTotal = taxableAmount + vatAmount;
-                                          // Subtract deposits from total (they reduce the amount customer pays)
-                                          // If deposits are negative (returns), subtracting them adds to total (correct)
-                                          finalTotal = finalTotal - totalDepositAmount;
+
+                                          // Handle deposits based on agreement type
+                                          if (summary.agreementType == "NEW" || summary.agreementType == "LOST") {
+                                            // Customers pay deposits for NEW and LOST agreements
+                                            finalTotal = finalTotal + totalDepositAmount;
+                                          } else if (summary.agreementType == "RETURN") {
+                                            // Customers get deposits back for RETURN agreements (refund)
+                                            finalTotal = finalTotal - totalDepositAmount;
+                                          }
+                                          // For other agreement types, deposits stay excluded (no change to finalTotal)
                                         } else {
-                                          // If no VAT, subtract deposits from subtotal
-                                          finalTotal = subtotalIncludingCoupon - totalDepositAmount;
+                                          // If no VAT, handle deposits based on agreement type
+                                          if (summary.agreementType == "NEW" || summary.agreementType == "LOST") {
+                                            // Customers pay deposits for NEW and LOST agreements
+                                            finalTotal = subtotalIncludingCoupon + totalDepositAmount;
+                                          } else if (summary.agreementType == "RETURN") {
+                                            // Customers get deposits back for RETURN agreements (refund)
+                                            finalTotal = subtotalIncludingCoupon - totalDepositAmount;
+                                          } else {
+                                            // For other agreement types, deposits stay excluded
+                                            finalTotal = subtotalIncludingCoupon;
+                                          }
                                         }
 
                                         return Column(
                                           children: [
                                             // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
-                                            if ((customerData.customerTaxCategory == "EXCLUDING" ||
-                                                (customerData.customerTaxCategory?.isEmpty ?? true)) &&
+                                            if ((widget.customerData.customerTaxCategory == "EXCLUDING" ||
+                                                (widget.customerData.customerTaxCategory?.isEmpty ?? true)) &&
                                                 taxableAmount > 0) ...[
                                               Row(
                                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1364,7 +1426,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                       fontweight: wt500,
                                                     ),
                                                     Text_Widget(
-                                                      text: '${totalDepositAmount.toStringAsFixed(2)} AED',
+                                                      text: '${summary.agreementType == "RETURN" ? "-" : "+"}${totalDepositAmount.toStringAsFixed(2)} AED',
                                                       fontSize: font14,
                                                       fontweight: wt500,
                                                     ),
@@ -1399,7 +1461,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
 
         
                               // Add some spacing between each summary item
-                              if (index < summaryData.length - 1) const SizedBox(height: 20),
+                              if (index < widget.summaryData.length - 1) const SizedBox(height: 20),
                             ],
                           );
                         },
@@ -1469,7 +1531,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                       salesmanPro.clearSaleDetailsControllers();
                       salesmanPro.notifyAgreementPdf(false);
 
-                      var fetchedCustomerDetails = await salesmanPro.getCustomerDetails(customerData.customerId);
+                      var fetchedCustomerDetails = await salesmanPro.getCustomerDetails(widget.customerData.customerId);
 
                       if (fetchedCustomerDetails != null) {
                         final prefs = await SharedPreferences.getInstance();
@@ -1496,13 +1558,13 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                         salesmanPro.notifySalesShowCount(updatedCustomerDetails);
                         salesmanPro.getCustomerCoupons(updatedCustomerDetails.customerId);
 
-                        if (from != 'salesman' && from != 'driver') {
+                        if (widget.from != 'salesman' && widget.from != 'driver') {
                           callNext(
                             SalesDetailsScreen(
                               customerData: updatedCustomerDetails, // Pass the updated model here
-                              addedByPhone: addedByPhone,
-                              addedById: addedById,
-                              addedByName: addedByName,
+                              addedByPhone: widget.addedByPhone,
+                              addedById: widget.addedById,
+                              addedByName: widget.addedByName,
                               fromWhere: 'SALES',
                               phoneOrderId: '',
                               userDesignation: '',

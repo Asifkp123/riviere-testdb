@@ -176,7 +176,12 @@ import '../../../controllers/salesManProvider.dart';
                                   shrinkWrap: true,
                                   itemBuilder: (BuildContext context5,int index){
                                     var productItem=item.products.values.where((e)=>e.productCategory == "Pet Bottles").toList()[index];
-                                    return  Padding(
+                                    return
+
+
+
+
+                                      Padding(
                                       padding: const EdgeInsets.symmetric(vertical:2),
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -205,7 +210,9 @@ import '../../../controllers/salesManProvider.dart';
                                 physics: const NeverScrollableScrollPhysics(),
                                 shrinkWrap: true,
                                 itemBuilder: (BuildContext context5,int index){
+
                                   var accessoriesItem= item.products.values.where((e)=>e.productCategory == "Accessories").toList()[index];
+
                                   return  accessoriesItem.quantity!=0?
                                     Padding(
                                     padding: const EdgeInsets.only(top: 5),
@@ -221,8 +228,17 @@ import '../../../controllers/salesManProvider.dart';
                                           ),
                                         ),
                                         Text_Widget(
-                                          text: '${accessoriesItem.plans=="Sale"||accessoriesItem.agreementType=="LOST"?accessoriesItem.price*accessoriesItem.quantity:0} AED',
-                                          fontSize: font12h,
+                                          // text: '${accessoriesItem.plans=="Sale"||accessoriesItem.agreementType=="LOST"?accessoriesItem.price*accessoriesItem.quantity:0} AED',
+                                            text: '${
+                                                (accessoriesItem.agreementType == "LOST"
+                                                    && accessoriesItem.lostQuantity == accessoriesItem.quantity)
+                                                    ? 0
+                                                    : (accessoriesItem.plans=="Sale" || accessoriesItem.agreementType=="LOST"
+                                                    ? (accessoriesItem.quantity - accessoriesItem.lostQuantity ) * accessoriesItem.price
+                                                    : 0)
+                                            } AED',
+
+                                            fontSize: font12h,
                                             fontweight: wt400,
                                             color: Colors.black
                                         )
