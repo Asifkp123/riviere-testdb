@@ -911,6 +911,25 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                       ),
                                     ],
         
+                                    // FOC Water Section
+                                    if (summary.focBottles > 0)
+                                      Padding(
+                                        padding: const EdgeInsets.only(bottom: 4),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: 'FOC Water (${summary.focBottles})',
+                                              fontSize: font14,
+                                            ),
+                                            Text_Widget(
+                                              text: "0.0 AED",
+                                              fontSize: font14,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+        
                                     // Pet Bottles Section
                                     summary.products.values
                                         .where((e) => e.productCategory == "Pet Bottles")
@@ -1337,8 +1356,12 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                       builder: (context90, salesManPro, child) {
                                         // Calculate total deposit amount (NO VAT on deposits)
                                         // 1. Five Gallon deposits from agreement
+
                                         double fiveGallonDepositAmount = summary.fiveGallonBottle.deposit *
                                             summary.fiveGallonBottle.depositPrice;
+                                        print(summary);
+                                        print(fiveGallonDepositAmount);
+                                        print("fiveGallonDepositAmount121121");
                                         final int waterByCoupon = summary.couponCount;
                                         final int waterByOtherPayment = summary.filledfivegallonbottle - waterByCoupon;
 
@@ -1427,11 +1450,21 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
 
                                           // Handle deposits based on agreement type
                                           if (summary.agreementType == "NEW" || summary.agreementType == "LOST") {
+
                                             // Customers pay deposits for NEW and LOST agreements
                                             finalTotal = finalTotal + totalDepositAmount;
+                                            finalTotal = subtotalIncludingCoupon + totalDepositAmount;
+                                            print(subtotalIncludingCoupon);
+                                            print(totalDepositAmount);
+                                            print(finalTotal);
+                                            print("finalTotal111111");
                                           } else if (summary.agreementType == "RETURN") {
                                             // Customers get deposits back for RETURN agreements (refund)
                                             finalTotal = finalTotal - totalDepositAmount;
+                                            print(subtotalIncludingCoupon);
+                                            print(totalDepositAmount);
+                                            print(finalTotal);
+                                            print("finalTotal22222222");
                                           }
                                           // For other agreement types, deposits stay excluded (no change to finalTotal)
                                         } else {
@@ -1439,12 +1472,27 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                           if (summary.agreementType == "NEW" || summary.agreementType == "LOST") {
                                             // Customers pay deposits for NEW and LOST agreements
                                             finalTotal = subtotalIncludingCoupon + totalDepositAmount;
+                                            print(subtotalIncludingCoupon);
+                                            print(totalDepositAmount);
+                                            print(finalTotal);
+                                            print("finalTotal111111");
+
                                           } else if (summary.agreementType == "RETURN") {
+
                                             // Customers get deposits back for RETURN agreements (refund)
                                             finalTotal = subtotalIncludingCoupon - totalDepositAmount;
+                                            finalTotal = subtotalIncludingCoupon + totalDepositAmount;
+                                            print(subtotalIncludingCoupon);
+                                            print(totalDepositAmount);
+                                            print(finalTotal);
+                                            print("finalTotal22222222");
                                           } else {
                                             // For other agreement types, deposits stay excluded
                                             finalTotal = subtotalIncludingCoupon;
+                                            print(subtotalIncludingCoupon);
+                                            print(totalDepositAmount);
+                                            print(finalTotal);
+                                            print("finalTotal3333333");
                                           }
                                         }
 
@@ -1515,7 +1563,7 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                                   fontweight: wt600,
                                                 ),
                                                 Text_Widget(
-                                                  text: '${finalTotal.toStringAsFixed(2)} AED',
+                                                  text: '${summary.totalBillAmount.toStringAsFixed(2)} AED',
                                                   fontSize: font14,
                                                   fontweight: wt600,
                                                 ),

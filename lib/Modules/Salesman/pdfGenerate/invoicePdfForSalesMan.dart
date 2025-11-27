@@ -10564,6 +10564,9 @@ class ServiceAgreementsPdfExportInDb {
     
     addRow('Five Gallon Water', waterQuantityForDeliveryNote);
 
+    // Add FOC Water
+    addRow('FOC Water', summaryData.focBottles);
+
     for (final item in summaryData.products.values) {
       if (item.productCategory == "Accessories" && item.plans == "Facility") {
         print("SKIPPING: Accessories with Facility plan - ${item.productName}");
@@ -10713,6 +10716,25 @@ class ServiceAgreementsPdfExportInDb {
             _buildTableDataCell('5%', font: font),
             _buildTableDataCell(vatAmount.toStringAsFixed(2), font: font),
             _buildTableDataCell(netAmount.toStringAsFixed(2), font: font),
+          ],
+        ),
+      );
+      slNo++;
+    }
+
+    // Add FOC Water
+    if (summaryData.focBottles > 0) {
+      rows.add(
+        pw.TableRow(
+          children: [
+            _buildTableDataCell(slNo.toString(), font: font),
+            _buildTableDataCell('FOC Water', font: font),
+            _buildTableDataCell(summaryData.focBottles.toString(), font: font),
+            _buildTableDataCell('0.00', font: font),
+            _buildTableDataCell('0.00', font: font),
+            _buildTableDataCell('5%', font: font),
+            _buildTableDataCell('0.00', font: font),
+            _buildTableDataCell('0.00', font: font),
           ],
         ),
       );
@@ -10960,11 +10982,40 @@ class ServiceAgreementsPdfExportInDb {
     }
 
     for (var item in summaryData.products.values) {
-      if (item.productCategory == "Accessories" && item.plans == "Sale") {
-        total += calculateNetAmount(item.price, item.quantity);
+      // Check if it's tissue (case-insensitive)
+      bool isTissue = item.productName.toLowerCase().contains("tissue");
+
+
+
+      // Determine if this product should be included in total
+      bool shouldInclude = false;
+
+      if (item.productCategory == "Accessories") {
+        // Include Accessories with Sale plan OR Tissue (regardless of plan)
+        shouldInclude = item.plans == "Sale" || isTissue;
+        print("Accessories - shouldInclude: $shouldInclude (plan: ${item.plans}, isTissue: $isTissue)");
       } else if (item.productCategory == "Pet Bottles") {
-        total += calculateNetAmount(item.price, item.quantity);
+        // Include all Pet Bottles (which includes tissue)
+        shouldInclude = true;
+        print("Pet Bottles - shouldInclude: true");
+      } else if (item.productCategory == "Others" || isTissue) {
+        // Include Others category products (includes tissue) - always include regardless of plan
+        shouldInclude = true;
+        print("Others category (${item.productCategory}) - shouldInclude: true (isTissue: $isTissue)");
+      } else {
+        // Include any other category that might contain tissue
+        shouldInclude = isTissue;
+        print("Other category (${item.productCategory}) - shouldInclude: $shouldInclude (isTissue: $isTissue)");
       }
+
+      if (shouldInclude && item.quantity > 0) {
+        double itemTotal = calculateNetAmount(item.price, item.quantity);
+        total += itemTotal;
+        print("ADDED TO TOTAL: ${item.productName} - Amount: $itemTotal");
+      } else {
+        print("SKIPPED: ${item.productName} - shouldInclude: $shouldInclude, quantity: ${item.quantity}");
+      }
+      print("====================");
     }
 
     for (var coupon in summaryData.couponDataList.values) {
