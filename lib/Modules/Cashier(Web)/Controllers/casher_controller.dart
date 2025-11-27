@@ -173,6 +173,7 @@ class CashierProvider with ChangeNotifier {
     double totalDepositPrice = 0.0;
     double totalDsrBottles = 0.0;
     double totalDsrBottlesAmount = 0.0;
+    double totalFocBottles = 0.0; // ADD THIS
 
     totalSalesProductsHistory.clear();
 
@@ -203,6 +204,7 @@ class CashierProvider with ChangeNotifier {
 
       // WATER
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
+      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
       final vat = (data["VAT_AMOUNT"] ?? 0).toDouble();
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
@@ -210,6 +212,7 @@ class CashierProvider with ChangeNotifier {
 
       totalDsrBottles += filled;
       totalDsrBottlesAmount += waterAmount;
+      totalFocBottles += foc; // ADD THIS
 
       // Ensure Water category exists
       if (!productMap.containsKey("Water")) {
@@ -233,6 +236,29 @@ class CashierProvider with ChangeNotifier {
         'vat': vat,
         'amount': waterAmount,
       });
+
+      // ---- ADD FOC BOTTLES TRACKING ----
+      if (foc > 0) {
+        if (!productMap.containsKey("FOC Bottles")) {
+          productMap["FOC Bottles"] = {
+            'name': "FOC Bottles",
+            'count': 0.0,
+            'totalAmount': 0.0,
+            'category': "FOC",
+            'details': []
+          };
+        }
+
+        productMap["FOC Bottles"]!['count'] += foc;
+        productMap["FOC Bottles"]!['totalAmount'] += 0; // FOC = no amount
+        productMap["FOC Bottles"]!['details'].add({
+          'billId': billId,
+          'date': data["ADDED_BY_DATE"],
+          'quantity': foc,
+          'unitPrice': 0,
+          'amount': 0,
+        });
+      }
 
       // -----------------------------
       // PRODUCTS SECTION
@@ -360,6 +386,14 @@ class CashierProvider with ChangeNotifier {
       }
     }
 
+    // Aggregate details by unit price for each product
+    productMap.forEach((key, item) {
+      List details = item['details'] ?? [];
+      if (details.isEmpty) return;
+
+      item['details'] = aggregateDetailsByUnitPrice(details);
+    });
+
     // Convert map to list (hide zeros)
     totalSalesProductsHistory = productMap.values
         .where((item) =>
@@ -367,7 +401,7 @@ class CashierProvider with ChangeNotifier {
         (item['totalAmount'] ?? 0) > 0)
         .toList();
 
-    // Add summary row
+    // Add summary row at the end
     totalSalesProductsHistory.add({
       'name': 'Total',
       'count': totalSalesProductsHistory.fold(
@@ -378,23 +412,8 @@ class CashierProvider with ChangeNotifier {
       'details': []
     });
 
-
-    productMap.forEach((key, item) {
-      List details = item['details'] ?? [];
-      if (details.isEmpty) return;
-
-      item['details'] = aggregateDetailsByUnitPrice(details);
-    });
-
-// Convert map to list (hide zeros)
-    totalSalesProductsHistory = productMap.values
-        .where((item) => (item['count'] ?? 0) > 0 || (item['totalAmount'] ?? 0) > 0)
-        .toList();
-
-
     notifyListeners();
   }
-
 
   List<Map<String, dynamic>> aggregateDetailsByUnitPrice(List details) {
     final Map<String, Map<String, dynamic>> grouped = {};
@@ -3059,6 +3078,7 @@ class CashierProvider with ChangeNotifier {
     double totalDepositPrice = 0.0;
     double totalDsrBottles = 0.0;
     double totalDsrBottlesAmount = 0.0;
+    double totalFocBottles = 0.0; // ADD THIS
     totalSalesProductsHistory.clear();
 
     DateTime startDate = DateTime(selectedCashierDateTime.year,
@@ -3071,7 +3091,6 @@ class CashierProvider with ChangeNotifier {
         59,
         59,
         999);
-
 
     QuerySnapshot<Map<String, dynamic>> billsSnapshot = await db
         .collection('BILLS')
@@ -3086,14 +3105,15 @@ class CashierProvider with ChangeNotifier {
 
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
+      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
       final netFilled = filled - coupon;
 
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
       final waterAmount = netFilled * waterPrice;
 
       totalDsrBottles += netFilled;
-      totalDsrBottlesAmount +=
-          waterAmount;
+      totalDsrBottlesAmount += waterAmount;
+      totalFocBottles += foc; // ADD THIS
 
       // ---- Ensure WATER exists ----
       if (!productMap.containsKey("Water")) {
@@ -3117,6 +3137,28 @@ class CashierProvider with ChangeNotifier {
         'amount': waterAmount,
       });
 
+      // ---- ADD FOC BOTTLES TRACKING ----
+      if (foc > 0) {
+        if (!productMap.containsKey("FOC Bottles")) {
+          productMap["FOC Bottles"] = {
+            'name': "FOC Bottles",
+            'count': 0.0,
+            'totalAmount': 0.0,
+            'category': "FOC",
+            'details': []
+          };
+        }
+
+        productMap["FOC Bottles"]!['count'] += foc;
+        productMap["FOC Bottles"]!['totalAmount'] += 0; // FOC = no amount
+        productMap["FOC Bottles"]!['details'].add({
+          'billId': billId,
+          'date': data["ADDED_BY_DATE"],
+          'quantity': foc,
+          'unitPrice': 0,
+          'amount': 0,
+        });
+      }
 
       // ----------------------------------------------------------
       // PRODUCTS
@@ -3164,7 +3206,6 @@ class CashierProvider with ChangeNotifier {
             'unitPrice': price,
             'amount': lineAmount,
           });
-
         }
       }
 
@@ -3173,7 +3214,7 @@ class CashierProvider with ChangeNotifier {
       // ----------------------------------------------------------
       if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
         final bottleData =
-            Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+        Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
         final agreementType = (data["AGREEMENT_TYPE"] ?? "").toString();
         if (agreementType == "NEW" || agreementType == "EXTRA") {
@@ -3202,7 +3243,6 @@ class CashierProvider with ChangeNotifier {
             'unitPrice': depositPrice,
             'amount': deposit * depositPrice,
           });
-
         }
       }
 
@@ -3241,18 +3281,24 @@ class CashierProvider with ChangeNotifier {
             'unitPrice': price,
             'amount': quantity * price,
           });
-
         }
       }
     }
 
-    // Convert map to list
-    totalSalesProductsHistory =
-        productMap.values.where((item) =>
-    (item['count'] ?? 0) > 0 ||
-        (item['totalAmount'] ?? 0) > 0).toList();
+    // Aggregate details by unit price for each product
+    productMap.forEach((key, item) {
+      List details = item['details'] ?? [];
+      if (details.isEmpty) return;
 
-    // Add summary row
+      item['details'] = aggregateDetailsByUnitPrice(details);
+    });
+
+    // Convert map to list (hide zeros)
+    totalSalesProductsHistory = productMap.values
+        .where((item) => (item['count'] ?? 0) > 0 || (item['totalAmount'] ?? 0) > 0)
+        .toList();
+
+    // Add summary row at the end
     totalSalesProductsHistory.add({
       'name': 'Total',
       'count': totalSalesProductsHistory.fold(
@@ -3263,23 +3309,8 @@ class CashierProvider with ChangeNotifier {
       'details': []
     });
 
-
-    productMap.forEach((key, item) {
-      List details = item['details'] ?? [];
-      if (details.isEmpty) return;
-
-      item['details'] = aggregateDetailsByUnitPrice(details);
-    });
-
-// Convert map to list (hide zeros)
-    totalSalesProductsHistory = productMap.values
-        .where((item) => (item['count'] ?? 0) > 0 || (item['totalAmount'] ?? 0) > 0)
-        .toList();
-
-
     notifyListeners();
   }
-
   Future<void> fetchTotalProductsByRouteFromTotalSales(
       String routeId, regionId) async {
     print("sataffid" + routeId);

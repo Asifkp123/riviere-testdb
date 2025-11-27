@@ -356,6 +356,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
 
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
     final isTotal = row["name"] == "Total";
+    final isFOC = row["name"] == "FOC Bottles";
     final bool hasDetails = (row['details'] ?? []).isNotEmpty;
     final bool isExpanded = expandedItems.contains(index);
     print("ROW = ${row['name']} → details count = ${(row['details'] ?? []).length}");
@@ -376,7 +377,9 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
           }
               : null,
           child: Container(
-            color: isTotal ? const Color(0xFFF0F0F0) : Colors.transparent,
+            color: isTotal
+                ? const Color(0xFFF0F0F0)
+                : Colors.transparent,
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
             child: Row(
               children: [
@@ -394,8 +397,8 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                       style: GoogleFonts.poppins(
                         textStyle: TextStyle(
                           fontSize: 14,
-                          fontWeight: isTotal ? FontWeight.w600 : FontWeight.w500,
-                          color: Colors.black,
+                          fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
+                          color:  Colors.black,
                         ),
                       ),
                     ),
@@ -412,9 +415,11 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                       style: GoogleFonts.poppins(
                         textStyle: TextStyle(
                           fontSize: 14,
-                          fontWeight:
-                          isTotal ? FontWeight.w600 : FontWeight.w500,
-                          color: Colors.black,
+                          fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
+                          color:
+                          // isFOC ?
+                          // Colors.orange.shade800 :
+                          Colors.black,
                         ),
                       ),
                     ),
@@ -431,9 +436,10 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                       style: GoogleFonts.poppins(
                         textStyle: TextStyle(
                           fontSize: 14,
-                          fontWeight:
-                          isTotal ? FontWeight.w600 : FontWeight.w500,
-                          color: Colors.black,
+                          fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
+                          color:
+                          // isFOC ? Colors.orange.shade800 :
+                          Colors.black,
                         ),
                       ),
                     ),
@@ -446,13 +452,17 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                   child: Align(
                     alignment: Alignment.center,
                     child: Text(
-                      '${row['totalAmount'].toStringAsFixed(2)} AED',
+                      isFOC
+                          ? 'FOC'
+                          : '${row['totalAmount'].toStringAsFixed(2)} AED',
                       style: GoogleFonts.poppins(
                         textStyle: TextStyle(
                           fontSize: 14,
-                          fontWeight:
-                          isTotal ? FontWeight.w600 : FontWeight.w500,
-                          color: Colors.black,
+                          fontWeight: (isTotal) ? FontWeight.w600 :
+                          FontWeight.w500,
+                          color:
+                          // isFOC ? Colors.orange.shade800 :
+                          Colors.black,
                         ),
                       ),
                     ),
@@ -464,12 +474,13 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
         ),
 
         // EXPANDED DETAILS SECTION
-        if (isExpanded) _buildExpandedDetails(row),
+        if (isExpanded) _buildExpandedDetails(row, isFOC),
       ],
     );
   }
 
-  Widget _buildExpandedDetails(Map<String, dynamic> row) {
+
+  Widget _buildExpandedDetails(Map<String, dynamic> row, bool isFOC) {
     List details = (row['details'] ?? []).where((d) {
       final qty = (d['quantity'] ?? d['deposit'] ?? 0);
       final amount = (d['amount'] ?? 0);
@@ -478,7 +489,9 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
 
     return Container(
       width: double.infinity,
-      color: Colors.grey.shade100,
+      color:
+      // isFOC ? Colors.orange.shade50 :
+      Colors.grey.shade100,
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -486,10 +499,12 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
           Text(
             "EXPANDED DETAILS - ${row['name']}",
             style: GoogleFonts.poppins(
-              textStyle: const TextStyle(
+              textStyle: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: Colors.black54,
+                color:
+                // isFOC ? Colors.orange.shade800 :
+                Colors.black54,
               ),
             ),
           ),
@@ -501,36 +516,64 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
             child: Row(
               children: const [
                 Expanded(flex: 1, child: Text("Sl No")),
-                // Expanded(flex: 2, child: Text("Bill ID")),
-                // Expanded(flex: 1, child: Text("Date")),
                 Expanded(flex: 1, child: Text("Qty")),
                 Expanded(flex: 1, child: Text("Unit Price")),
                 Expanded(flex: 1, child: Text("Amount")),
               ],
-
             ),
           ),
           const Divider(),
 
           // DETAILS LIST
-        ...details.asMap().entries.map((entry) {
-      int index = entry.key + 1;
-      var d = entry.value;
+          ...details.asMap().entries.map((entry) {
+            int index = entry.key + 1;
+            var d = entry.value;
 
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4.0),
-        child: Row(
-          children: [
-            Expanded(flex: 1, child: Text(index.toString())),
-            Expanded(flex: 1, child: Text('${d['quantity'] ?? d['deposit'] ?? "-"}')),
-            Expanded(flex: 1, child: Text('${(d['unitPrice'] ?? 0).toStringAsFixed(2)} AED')),
-            Expanded(flex: 1, child: Text('${(d['amount'] ?? 0).toStringAsFixed(2)} AED')),
-          ],
-        ),
-      );
-    }).toList(),
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4.0),
+              child: Row(
+                children: [
+                  Expanded(flex: 1, child: Text(index.toString())),
+                  Expanded(flex: 1, child: Text('${d['quantity'] ?? d['deposit'] ?? "-"}')),
+                  Expanded(
+                      flex: 1,
+                      child: Text(
+                          isFOC
+                              ? 'FOC'
+                              : '${(d['unitPrice'] ?? 0).toStringAsFixed(2)} AED'
+                      )
+                  ),
+                  Expanded(
+                      flex: 1,
+                      child: Text(
+                          isFOC
+                              ? 'FOC'
+                              : '${(d['amount'] ?? 0).toStringAsFixed(2)} AED'
+                      )
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
         ],
       ),
     );
+  }
+
+  // Helper method to prepare your data list including FOC bottles
+  List<Map<String, dynamic>> _preparePaymentData(List<Map<String, dynamic>> originalData, Map<String, dynamic>? focBottlesData) {
+    List<Map<String, dynamic>> result = List.from(originalData);
+
+    // Add FOC Bottles row if FOC_BOTTLES > 0
+    if (focBottlesData != null && (focBottlesData['count'] ?? 0) > 0) {
+      result.add({
+        'name': 'FOC Bottles',
+        'count': focBottlesData['count'],
+        'totalAmount': 0, // FOC items have no amount
+        'details': focBottlesData['details'] ?? [],
+      });
+    }
+
+    return result;
   }
 }
