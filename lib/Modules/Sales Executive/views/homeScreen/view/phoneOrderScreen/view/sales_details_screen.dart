@@ -66,7 +66,7 @@ class SalesDetailsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Sales Details',
+        title: 'Sales Detail',
         fontSize: font16,
         fontWeight: wt600,
         onBackPressed: () {
