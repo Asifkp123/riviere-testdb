@@ -189,6 +189,7 @@ class AgreementProductModel {
   final int quantity;
   final String? plans;
   final String? productCategory;
+  final int lostQuantity;
 
   AgreementProductModel({
     required this.agreementType,
@@ -201,6 +202,7 @@ class AgreementProductModel {
     required this.quantity,
     this.plans,
     this.productCategory,
+    this.lostQuantity = 0,
   });
 
   factory AgreementProductModel.fromMap(Map<String, dynamic> map) {
@@ -217,6 +219,7 @@ class AgreementProductModel {
       quantity: map['QUANTITY'] ?? 0,
       plans: map['PLAN']??"",
       productCategory: map['CATEGORY']??"",
+      lostQuantity: map['LOST_QUANTITY'] ?? 0,
     );
   }
 
@@ -232,6 +235,8 @@ class AgreementProductModel {
       'QUANTITY': quantity,
       'PLAN': plans,
       'CATEGORY': productCategory,
+      'LOST_QUANTITY': lostQuantity,
+
     };
   }
 }

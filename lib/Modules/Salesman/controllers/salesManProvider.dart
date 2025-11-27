@@ -66,6 +66,72 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Bill details for invoice
+  Map<String, Map<String, dynamic>?> _billDataMap = {};
+  Map<String, bool> _billDataLoadingMap = {};
+
+  Map<String, Map<String, dynamic>?> get billDataMap => _billDataMap;
+  Map<String, bool> get billDataLoadingMap => _billDataLoadingMap;
+
+  // Fetch bill details by billId
+  Future<void> fetchBillDetails(String billId) async {
+    if (billId.isEmpty) {
+      print('Bill ID is empty, cannot fetch bill details');
+      return;
+    }
+
+    print('Fetching bill details for billId: $billId');
+    _billDataLoadingMap[billId] = true;
+    notifyListeners();
+
+    try {
+      DocumentSnapshot billDoc = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .doc(billId)
+          .get();
+
+      if (billDoc.exists) {
+        _billDataMap[billId] = billDoc.data() as Map<String, dynamic>?;
+        print('Bill document exists for $billId, data: ${_billDataMap[billId]}');
+        if (_billDataMap[billId] != null && _billDataMap[billId]!.containsKey('CREDIT_CUSTOMER_STATUS')) {
+          print('CREDIT_CUSTOMER_STATUS found: ${_billDataMap[billId]!['CREDIT_CUSTOMER_STATUS']}');
+        } else {
+          print('CREDIT_CUSTOMER_STATUS field not found in bill document');
+        }
+      } else {
+        print('Bill document does not exist for billId: $billId');
+        _billDataMap[billId] = null;
+      }
+    } catch (e) {
+      print('Error fetching bill details for billId $billId: $e');
+      _billDataMap[billId] = null;
+    }
+
+    _billDataLoadingMap[billId] = false;
+    print(billId);
+    print("111111111111");
+    notifyListeners();
+  }
+
+  // Get credit customer status from bill data for specific billId
+  String? getBillCreditCustomerStatus(String billId) {
+    // print(_billDataMap[billId]);
+    // print("_billData for $billId");
+    // If bill data exists and has APPROVED_CREDIT_CUSTOMER field, return it
+    if (_billDataMap[billId] != null && _billDataMap[billId]!.containsKey('APPROVED_CREDIT_CUSTOMER')) {
+      String? status = _billDataMap[billId]!['APPROVED_CREDIT_CUSTOMER'];
+      // print('APPROVED_CREDIT_CUSTOMER found: $status for billId: $billId');
+      return status?.isNotEmpty == true ? status : "NO";
+    }
+    // If bill document doesn't have APPROVED_CREDIT_CUSTOMER field, default to NO
+    print('APPROVED_CREDIT_CUSTOMER field not found in bill document for billId: $billId');
+    return "NO";
+  }
+
+  // Check if bill data is loading for specific billId
+  bool isBillDataLoadingFor(String billId) {
+    return _billDataLoadingMap[billId] ?? false;
+  }
 
   // fetch products .....
   List<ProductClass> accessoriesList = [];
@@ -4031,6 +4097,8 @@ print("here reached");
   async {
     try {
       print("callType..................${callType ?? 'No Value'}");
+      print(customerData.creditCustomerStatus);
+      print("customerData.creditCustomerStatus");
       productsMapToBills = {};
       final userData = await getUserData();
       Map<String, dynamic> salesMap = {};
@@ -4105,8 +4173,9 @@ print("here reached");
       double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
 
 
-      salesMap["SALES_AMOUNT_TOTAL_ONLY"] =
-          totalSalesOnly - (parsedCoupon * customerData.customerPrice);
+      salesMap["SALES_AMOUNT_TOTAL_ONLY"] = totalSalesOnly - (parsedCoupon * customerData.customerPrice);
+      salesMap["CREDIT_CUSTOMER_STATUS"] = customerData.creditCustomerStatus;
+      ///asif
 
       salesMap["TOTAL_SALES_AMOUNT"] = salesDetailsGrandTotal;
       salesMap["LOST_AMOUNT"] = lostAgreementGrandTotal;
@@ -5114,7 +5183,8 @@ print("here reached");
           key,
           customerData.customerTaxCategory!,
         );
-
+        final int typedQty = accessory.salesCount;
+        productMap["LOST_QUANTITY"] = typedQty;
         productMap["PRICE"] = accessory.price;
         productMap["PRODUCT_VAT_AMOUNT_TOTAL"] = 0;
 
@@ -5728,15 +5798,17 @@ print("here reached");
     }
     final int newInHandQty = inHandFiveGallonQty;
 
-    final int finalFacility =
-    (fiveGallonLostFacility - newInHandQty) < 0
-        ? 0
-        : (fiveGallonLostFacility - newInHandQty);
+    // final int finalFacility =
+    // (fiveGallonLostFacility - newInHandQty) < 0
+    //     ? 0
+    //     : (fiveGallonLostFacility - newInHandQty);
+
     final fiveGallonData = {
       "DEPOSIT_PRICE": 20,
       "FACILITY_PRICE": 0,
+      "LOST_FIVE_GALLON": newInHandQty,
       "DEPOSIT": fiveGallonLostDeposit,
-      "FACILITY": finalFacility,
+      "FACILITY": fiveGallonLostFacility,
       "TOTAL_PRICE": 0,
       "TOTAL_COUNT": fiveGallonLostDeposit + fiveGallonLostFacility,
     };
