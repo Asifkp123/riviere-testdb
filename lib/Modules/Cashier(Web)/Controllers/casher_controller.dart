@@ -173,7 +173,8 @@ class CashierProvider with ChangeNotifier {
     double totalDepositPrice = 0.0;
     double totalDsrBottles = 0.0;
     double totalDsrBottlesAmount = 0.0;
-    double totalFocBottles = 0.0; // ADD THIS
+    double totalFocBottles = 0.0;
+    double totalCouponCount = 0.0; // ADD THIS to track total coupons
 
     totalSalesProductsHistory.clear();
 
@@ -204,15 +205,21 @@ class CashierProvider with ChangeNotifier {
 
       // WATER
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
-      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
+      final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
       final vat = (data["VAT_AMOUNT"] ?? 0).toDouble();
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble(); // ADD THIS
 
+      // Calculate water amount (coupons reduce the amount automatically)
       final waterAmount = filled * waterPrice + vat;
+
+      // Actual billable water bottles (filled - coupons used)
+      final actualWaterBottles = filled - couponCount;
 
       totalDsrBottles += filled;
       totalDsrBottlesAmount += waterAmount;
-      totalFocBottles += foc; // ADD THIS
+      totalFocBottles += foc;
+      totalCouponCount += couponCount; // ADD THIS
 
       // Ensure Water category exists
       if (!productMap.containsKey("Water")) {
@@ -225,13 +232,14 @@ class CashierProvider with ChangeNotifier {
         };
       }
 
-      // Add WATER details
+      // Add WATER details (using filled bottles for tracking)
       productMap["Water"]!['count'] += filled;
       productMap["Water"]!['totalAmount'] += waterAmount;
       productMap["Water"]!['details'].add({
         'billId': billId,
         'date': data["ADDED_BY_DATE"],
         'quantity': filled,
+        'couponCount': couponCount, // Track coupon usage per bill
         'unitPrice': waterPrice,
         'vat': vat,
         'amount': waterAmount,
@@ -386,6 +394,12 @@ class CashierProvider with ChangeNotifier {
       }
     }
 
+    // SUBTRACT COUPON COUNT FROM WATER COUNT
+    if (productMap.containsKey("Water")) {
+      productMap["Water"]!['count'] -= totalCouponCount;
+      // Amount is already reduced because COUPON_COUNT bottles don't contribute to waterAmount
+    }
+
     // Aggregate details by unit price for each product
     productMap.forEach((key, item) {
       List details = item['details'] ?? [];
@@ -414,7 +428,6 @@ class CashierProvider with ChangeNotifier {
 
     notifyListeners();
   }
-
   List<Map<String, dynamic>> aggregateDetailsByUnitPrice(List details) {
     final Map<String, Map<String, dynamic>> grouped = {};
 
