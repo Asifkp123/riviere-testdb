@@ -1064,11 +1064,15 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                     )
                                         : const SizedBox.shrink(),
         
-                                    // Accessories Section
-                                    summary.products.values
-                                        .where((e) => e.productCategory == "Accessories")
-                                        .toList()
-                                        .isNotEmpty
+                                    // Accessories Section - Show all Accessories (including tissue)
+                                    Builder(
+                                      builder: (context) {
+
+
+                                        return summary.products.values
+                                            .where((e) => e.productCategory == "Accessories")
+                                            .toList()
+                                            .isNotEmpty
                                         ? ListView.builder(
                                         itemCount: summary.products.values
                                             .where((e) => e.productCategory == "Accessories")
@@ -1080,6 +1084,19 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                               .where((e) => e.productCategory == "Accessories")
                                               .toSet()
                                               .toList()[index];
+                                          
+                                          // Check if it's tissue (case-insensitive)
+                                          bool isTissue = item.productName.toLowerCase().contains("tissue");
+                                          
+                                          // Calculate price: Show price for Sale plan, tissue, or Facility (for LOST agreements)
+                                          double displayPrice = 0.0;
+                                          if (summary.agreementType == "LOST") {
+                                            displayPrice = item.plans == "Facility" ? item.price * item.quantity : 0.0;
+                                          } else {
+                                            // For non-LOST: Show price for Sale plan or tissue
+                                            displayPrice = (item.plans == "Sale" || isTissue) ? item.price * item.quantity : 0.0;
+                                          }
+                                          
                                           return Padding(
                                             padding: const EdgeInsets.only(top: 5),
                                             child: Row(
@@ -1089,15 +1106,57 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                                   text: '${item.productName}(${item.quantity})',
                                                   fontSize: font13,
                                                 ),
-                                                summary.agreementType=="LOST"?
                                                 Text_Widget(
-                                                  text: summary.agreementType=="LOST"&&item.plans=="Facility"?
-                                                  '${item.price * item.quantity} AED':"0 AED",
+                                                  text: displayPrice > 0 
+                                                      ? '${displayPrice.toStringAsFixed(2)} AED'
+                                                      : "0 AED",
                                                   fontSize: font13,
-                                                ):
+                                                )
+                                              ],
+                                            ),
+                                          );
+                                        })
+                                        : const SizedBox.shrink();
+                                      },
+                                    ),
+        
+                                    // Others Category Section (includes tissue)
+                                    summary.products.values
+                                        .where((e) => e.productCategory == "Others" || 
+                                            (e.productCategory != "Accessories" && 
+                                             e.productCategory != "Pet Bottles" &&
+                                             e.productName.toLowerCase().contains("tissue")))
+                                        .toList()
+                                        .isNotEmpty
+                                        ? ListView.builder(
+                                        itemCount: summary.products.values
+                                            .where((e) => e.productCategory == "Others" || 
+                                                (e.productCategory != "Accessories" && 
+                                                 e.productCategory != "Pet Bottles" &&
+                                                 e.productName.toLowerCase().contains("tissue")))
+                                            .length,
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        shrinkWrap: true,
+                                        itemBuilder: (BuildContext context5, int index) {
+                                          var item = summary.products.values
+                                              .where((e) => e.productCategory == "Others" || 
+                                                  (e.productCategory != "Accessories" && 
+                                                   e.productCategory != "Pet Bottles" &&
+                                                   e.productName.toLowerCase().contains("tissue")))
+                                              .toSet()
+                                              .toList()[index];
+                                          
+                                          return Padding(
+                                            padding: const EdgeInsets.only(top: 5),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
                                                 Text_Widget(
-                                                  text: item.plans=="Sale"?
-                                                  '${item.price * item.quantity} AED':"0 AED",
+                                                  text: '${item.productName}(${item.quantity})',
+                                                  fontSize: font13,
+                                                ),
+                                                Text_Widget(
+                                                  text: '${item.price * item.quantity} AED',
                                                   fontSize: font13,
                                                 )
                                               ],
@@ -1301,13 +1360,24 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
 
                                         double waterAmountByOtherPayment = summary.customerPrice * waterByOtherPayment;
 
-                                        // Calculate products amount (pet bottles and accessories sold)
+                                        // Calculate products amount (pet bottles, accessories, and others sold)
+                                        // Include all Pet Bottles
                                         double petBottlesAmount = summary.products.values
                                             .where((e) => e.productCategory == "Pet Bottles")
                                             .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
 
+                                        // Include Accessories with Sale plan OR Tissue (case-insensitive check)
                                         double accessoriesSaleAmount = summary.products.values
-                                            .where((e) => e.productCategory == "Accessories" && e.plans == "Sale")
+                                            .where((e) => e.productCategory == "Accessories" && 
+                                                (e.plans == "Sale" || e.productName.toLowerCase().contains("tissue")))
+                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+
+                                        // Include Others category products (includes tissue)
+                                        double othersAmount = summary.products.values
+                                            .where((e) => e.productCategory == "Others" || 
+                                                (e.productCategory != "Accessories" && 
+                                                 e.productCategory != "Pet Bottles" &&
+                                                 e.productName.toLowerCase().contains("tissue")))
                                             .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
 
                                         // ========== COUPON PRICE CALCULATION - ADDED ==========
@@ -1333,11 +1403,11 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                             print("Error processing couponDataList: $e");
                                           }
                                         }
-                                        print("totalCouponPrice: $totalCouponPrice");
-                                        print("couponDataList length: ${summary.couponDataList.length}");
+                                        // print("totalCouponPrice: $totalCouponPrice");
+                                        // print("couponDataList length: ${summary.couponDataList.length}");
 
-                                        // Calculate subtotal including coupon prices
-                                        double subtotalIncludingCoupon = waterAmountByOtherPayment + petBottlesAmount + accessoriesSaleAmount + totalCouponPrice;
+                                        // Calculate subtotal including coupon prices and others category
+                                        double subtotalIncludingCoupon = waterAmountByOtherPayment + petBottlesAmount + accessoriesSaleAmount + othersAmount + totalCouponPrice;
 
                                         // Taxable amount = Subtotal (including coupon) - All deposits
                                         double taxableAmount = subtotalIncludingCoupon - totalDepositAmount;

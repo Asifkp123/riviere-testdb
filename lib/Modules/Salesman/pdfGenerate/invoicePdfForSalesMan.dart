@@ -10661,38 +10661,44 @@ class ServiceAgreementsPdfExportInDb {
     }
 
     // Add products
+    print("Total products in summary: ${summaryData.products.length}");
     for (var item in summaryData.products.values) {
-      print(item.productCategory);
-      print("item.productCategory");
-      if (item.productCategory == "Accessories" && item.plans == "Facility") {
+      print("Processing product: ${item.productName}, Category: ${item.productCategory}, Plan: ${item.plans}, Quantity: ${item.quantity}, Price: ${item.price}");
+      
+      // Check if it's tissue (case-insensitive)
+      bool isTissue = item.productName.toLowerCase().contains("tissue");
+      if (isTissue) {
+        print("FOUND TISSUE: ${item.productName}");
+      }
+      
+      // Skip Facility plan items (except tissue and except for LOST agreements)
+      if (item.productCategory == "Accessories" && item.plans == "Facility" && !isTissue) {
         print("SKIPPING: Accessories with Facility plan - ${item.productName}");
         continue; // Skip this item
       }
 
-      if (item.productCategory == "Accessories" && item.plans == "Sale") {
-        double rate = item.price;
-        int quantity = item.quantity;
-        double unitPrice = calculateUnitPrice(rate, taxCategory);
-        double grossAmount = calculateGrossAmount(unitPrice, quantity);
-        double vatAmount = calculateVATAmount(grossAmount);
-        double netAmount = calculateNetAmount(grossAmount, vatAmount);
-
-        rows.add(
-          pw.TableRow(
-            children: [
-              _buildTableDataCell(slNo.toString(), font: font),
-              _buildTableDataCell(item.productName, font: font),
-              _buildTableDataCell(quantity.toString(), font: font),
-              _buildTableDataCell(unitPrice.toStringAsFixed(2), font: font),
-              _buildTableDataCell(grossAmount.toStringAsFixed(2), font: font),
-              _buildTableDataCell('5%', font: font),
-              _buildTableDataCell(vatAmount.toStringAsFixed(2), font: font),
-              _buildTableDataCell(netAmount.toStringAsFixed(2), font: font),
-            ],
-          ),
-        );
-        slNo++;
+      // Include products based on category and plan
+      bool shouldInclude = false;
+      
+      if (item.productCategory == "Accessories") {
+        // Include Accessories with Sale plan OR Tissue (regardless of plan)
+        shouldInclude = item.plans == "Sale" || isTissue;
+        print("Accessories - shouldInclude: $shouldInclude (plan: ${item.plans}, isTissue: $isTissue)");
       } else if (item.productCategory == "Pet Bottles") {
+        // Include all Pet Bottles (which includes tissue)
+        shouldInclude = true;
+        print("Pet Bottles - shouldInclude: true");
+      } else if (item.productCategory == "Others" || isTissue) {
+        // Include Others category products (includes tissue) - always include regardless of plan
+        shouldInclude = true;
+        print("Others category (${item.productCategory}) - shouldInclude: true (isTissue: $isTissue)");
+      } else {
+        // Include any other category that might contain tissue
+        shouldInclude = isTissue;
+        print("Other category (${item.productCategory}) - shouldInclude: $shouldInclude (isTissue: $isTissue)");
+      }
+      
+      if (shouldInclude && item.quantity > 0) {
         double rate = item.price;
         int quantity = item.quantity;
         double unitPrice = calculateUnitPrice(rate, taxCategory);
