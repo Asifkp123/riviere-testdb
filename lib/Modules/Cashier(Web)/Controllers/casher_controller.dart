@@ -318,7 +318,8 @@ class CashierProvider with ChangeNotifier {
     notifyListeners();
   }
   Future<void> fetchCustomersByCashReceivedForHC(
-      String regionId, BuildContext context) async {
+      String regionId, BuildContext context)
+  async {
     customersByCashReceivedList.clear();
 
     final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
@@ -400,6 +401,27 @@ class CashierProvider with ChangeNotifier {
               'productId': product["PRODUCT_ID"] ?? "",
               'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
               'imageUrl': product["IMAGE_URL"] ?? "",
+            });
+          }
+        });
+      }
+      if (data["COUPON_DATA"] != null && data["COUPON_DATA"] is Map) {
+        final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
+
+        couponMap.forEach((key, value) {
+          if (value is Map) {
+            final coupon = Map<String, dynamic>.from(value);
+
+            productsList.add({
+              'productName': coupon["NAME"] ?? key,
+              'category': "Coupon",
+              'price': (coupon["PRICE"] ?? 0).toDouble(),
+              'qty': (coupon["QUANTITY"] ?? 0).toDouble(),
+              'agreementType': "",
+              'plan': "",
+              'productId': coupon["COUPON_ID"] ?? "",
+              'returnProductId': "",
+              'imageUrl': coupon["IMAGE_URL"] ?? "",
             });
           }
         });

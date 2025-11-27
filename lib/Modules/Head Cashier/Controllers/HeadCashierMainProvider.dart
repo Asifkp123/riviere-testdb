@@ -3657,7 +3657,8 @@ DateTime selectedDateForCashier=DateTime.now();
       String fromWhere,
       String regionId,
       DateTime startDate,
-      DateTime endDate) async {
+      DateTime endDate)
+  async {
 
     print(fromWhere+' FRHJB RHJFR ');
     customersByPaymentTypeList.clear();
@@ -3799,7 +3800,27 @@ DateTime selectedDateForCashier=DateTime.now();
             }
           }
         }
+        if (data["COUPON_DATA"] != null && data["COUPON_DATA"] is Map) {
+          final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
 
+          couponMap.forEach((key, value) {
+            if (value is Map) {
+              final coupon = Map<String, dynamic>.from(value);
+
+              productsList.add({
+                'productName': coupon["NAME"] ?? key,
+                'category': "Coupon",
+                'price': (coupon["PRICE"] ?? 0).toDouble(),
+                'qty': (coupon["QUANTITY"] ?? 0).toDouble(),
+                'agreementType': "",
+                'plan': "",
+                'productId': coupon["COUPON_ID"] ?? "",
+                'returnProductId': "",
+                'imageUrl': coupon["IMAGE_URL"] ?? "",
+              });
+            }
+          });
+        }
 
         print('productsList  ${doc.id}');
         print('${productsList} FRHJB RHJFR ');
