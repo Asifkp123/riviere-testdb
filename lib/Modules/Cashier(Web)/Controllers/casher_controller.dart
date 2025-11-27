@@ -4649,7 +4649,8 @@ class CashierProvider with ChangeNotifier {
     regionId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersCreditList.clear();
     totalSalesByCreditAmount = 0;
     totalCreditCount = 0;

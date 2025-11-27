@@ -3216,6 +3216,7 @@ DateTime selectedDateForCashier=DateTime.now();
   int shortageCount = 0;
   double excessAmount = 0;
   int excessCount = 0;
+  double totalLostAmount =0;
 
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
@@ -3249,6 +3250,7 @@ DateTime selectedDateForCashier=DateTime.now();
       shortageCount=0;
       excessCount=0;
       excessAmount=0;
+      totalLostAmount =0;
 // print(totalSalesAmount);
 // print("totalSalesAmounttotalSalesAmount");
       final results = await Future.wait([
@@ -3389,6 +3391,17 @@ DateTime selectedDateForCashier=DateTime.now();
         .aggregate(sum('COUPON_AMOUNT'))
         .get(),
 
+         db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('LOST_AMOUNT'))
+            .get(),
+
     ]);
 
 
@@ -3480,6 +3493,10 @@ DateTime selectedDateForCashier=DateTime.now();
       salesByCreditCountInfo = results[14].count ?? 0;
       totalCouponBookSaleCount = results[15].count ?? 0;
       totalCouponBookSaleAmount = results[16].getSum('COUPON_AMOUNT') ?? 0;
+      totalLostAmount = results[17].getSum('LOST_AMOUNT') ?? 0;
+      totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
+      salesByCreditInfo = (salesByCreditInfo! - totalLostAmount);
+
       totalSalesCouponCount = totalCouponBookSaleCount;
       totalSalesCouponAmount = totalCouponBookSaleAmount;
 
@@ -3503,8 +3520,7 @@ DateTime selectedDateForCashier=DateTime.now();
       ];
 
 
-      double totalReceivedDebug =
-          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
+      double totalReceivedDebug = (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
 
       debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
       debugPrint("totalSalesByCashAmount: $totalSalesAmount");
