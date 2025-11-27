@@ -152,7 +152,7 @@ void _handleSidebarTap(
         financeProvider.resetRegionToAll();
         financeProviderM.resetTabToAll();
         financeProvider.refreshSettlement();
-        financeProvider.fetchCreditSettlementReportAlgolia();
+        financeProvider.fetchCreditSettlementReportAlgolia(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
         break;
 
       case 5:
