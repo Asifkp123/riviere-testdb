@@ -7901,7 +7901,8 @@ class ServiceAgreementsPdfExportInDb {
     required String userPhone,
     required String agreementType,
     required BuildContext context,
-  }) async {
+  })
+  async {
     // Create a PDF document
     try {
       final ByteData backImageBytes =
