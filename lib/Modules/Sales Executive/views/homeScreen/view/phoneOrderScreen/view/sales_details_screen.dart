@@ -1494,6 +1494,8 @@ class SalesDetailsScreen extends StatelessWidget {
                       print("creditCustomer Value: ${customerData.approvedCreditCustomer}");
                       int count =(int.tryParse(salesmanPro.paymentControllers['Coupon']?.text ?? '0') ?? 0);
                       return
+
+                        salesmanPro.salesDetailsGrandTotal >0 ?
                         // customerData.isCreditCustomer!="YES"?
                         // salesmanPro.salesDetailsGrandTotal >0 || count>0 ?
                         Container(
@@ -1788,7 +1790,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                      );
+                      ):SizedBox();
                             // :emptySizedBox;
                     },
                   ),

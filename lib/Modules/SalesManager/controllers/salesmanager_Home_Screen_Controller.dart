@@ -3253,7 +3253,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
-
+      filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
+      notifyListeners();
       final complaintsDoc =
           await db.collection('CUSTOMER_COMPLAINTS').doc(docId).get();
       if (complaintsDoc.exists) {
@@ -3273,9 +3274,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           'CALL_TYPE_STATUS': "APPROVED",
         }, SetOptions(merge: true));
       }
-
-      filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
-      notifyListeners();
     } catch (e) {
       print('Error updating bottle count: $e');
     }
@@ -3286,38 +3284,28 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
 
-      print("🔄 Starting Lost update for: $docId");
-
-      // Get agreementsIdArray from the model
       CustomerCareTaskClass? taskItem = filteredPendingCustomerCareList.firstWhere(
             (item) => item.id == docId,
       );
 
       List<String> docIdsToUpdate = taskItem.agreementsIdArray ?? [docId];
-
-      print("📋 Updating ${docIdsToUpdate.length} documents: ${docIdsToUpdate.join(', ')}");
-
-      // Update data map
+      filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
+      notifyListeners();
       Map<String, dynamic> updateData = {
         'APPROVED_BY_ID': userId,
         'APPROVED_STATUS': "APPROVED",
         'CALL_TYPE_STATUS': "APPROVED",
       };
 
-      // Update all documents in both collections
       for (String id in docIdsToUpdate) {
         await db.collection('CUSTOMER_COMPLAINTS').doc(id).set(updateData, SetOptions(merge: true));
         await db.collection('CUSTOMER_CARE_LOGS').doc(id).set(updateData, SetOptions(merge: true));
-        print("✅ Updated: $id");
       }
 
-      filteredPendingCustomerCareList.removeWhere((item) => item.id == docId);
-      notifyListeners();
-
-      print("🎉 Completed! Updated ${docIdsToUpdate.length} documents");
+      print(" Completed! Updated ${docIdsToUpdate.length} documents");
 
     } catch (e) {
-      print('❌ Error: $e');
+      print('Error: $e');
     }
   }
 
