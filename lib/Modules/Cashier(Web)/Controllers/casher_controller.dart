@@ -944,9 +944,11 @@ class CashierProvider with ChangeNotifier {
   double totalVatAmount = 0.0;
   int couponLeafCount = 0;
   int totalCouponsFromData = 0;
+  double totalLostAmount =0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired = false}) async {
+      {bool isSalesmenRequired = false})
+  async {
     print(
         "fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
@@ -979,6 +981,7 @@ class CashierProvider with ChangeNotifier {
       totalCreditCustomerAmount = 0;
       totalCreditCustomerCount = 0;
       depositReturnedCount = 0;
+      totalLostAmount = 0;
       cashierSalesReportAmountList.clear();
 
       print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
@@ -1162,6 +1165,18 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('COUPON_COUNT'))
             .get(),
+
+
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('LOST_AMOUNT'))
+            .get(),
       ]);
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot = await db
@@ -1228,7 +1243,9 @@ class CashierProvider with ChangeNotifier {
       depositReturnedCount = results[16].count ?? 0;
       totalVatAmount = results[17].getSum('VAT_AMOUNT') ?? 0;
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
-
+       totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
+      totalCreditCustomerAmount = totalCreditCustomerAmount - totalLostAmount;
+      totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
       // shortageAmount = results[15].getSum('PRICE') ?? 0;
       // shortageCount  = results[16].count ?? 0;
       // excessAmount   = results[17].getSum('PRICE') ?? 0;
@@ -1331,8 +1348,7 @@ class CashierProvider with ChangeNotifier {
           totalSalesAmount, // index 0 totel sale amount
           // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
-          (totalSalesByCashAmount + totalSalesByCardAmount) -
-              depositReturnedAmount.abs(),
+          (totalSalesByCashAmount + totalSalesByCardAmount) - depositReturnedAmount.abs(),
           totalSalesByCashAmount, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
@@ -4733,7 +4749,8 @@ class CashierProvider with ChangeNotifier {
     regionId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersCreditList.clear();
     totalSalesByCreditAmount = 0;
     totalCreditCount = 0;

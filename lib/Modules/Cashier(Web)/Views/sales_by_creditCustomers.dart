@@ -281,7 +281,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildSummaryColumn('${cashierPro.totalCreditCount}', 'Count'),
-                    _buildSummaryColumn('${amountFormat(cashierPro.totalSalesByCreditAmount)}', 'Total Amount'),
+                    _buildSummaryColumn('${amountFormat(cashierPro.totalSalesByCreditAmount-cashierPro.totalLostAmount)}', 'Total Amount'),
                   ],
                 );
               }
