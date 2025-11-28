@@ -10576,25 +10576,50 @@ class ServiceAgreementsPdfExportInDb {
     }
 
     // Add coupons to delivery note
+    print('Delivery Note - Coupon data list check: isEmpty=${summaryData.couponDataList.isEmpty}, length=${summaryData.couponDataList.length}');
     if (summaryData.couponDataList.isNotEmpty) {
+      print('Processing ${summaryData.couponDataList.length} coupons for delivery note');
       summaryData.couponDataList.forEach((key, val) {
         try {
+          print('Processing coupon for delivery note: key=$key, val type=${val.runtimeType}');
           String name = key.toString();
           int qty = 1;
 
           if (val is Map<String, dynamic>) {
             name = val['NAME']?.toString() ?? val['name']?.toString() ?? name;
             qty = (val['QUANTITY'] ?? val['qty'] ?? val['quantity'] ?? 1).toInt();
+            print('Coupon from Map: name=$name, qty=$qty');
           } else if (val is CouponModel) {
             name = val.name;
-            qty = (val.toJson()['QUANTITY'] ?? val.qty ?? 1).toInt();
+            qty = val.qty;
+            print('Coupon from CouponModel: name=$name, qty=$qty');
+          } else {
+            // Fallback: try to convert to string and parse
+            print('Unknown coupon type: ${val.runtimeType}, trying to extract data');
+            try {
+              final json = val as dynamic;
+              if (json != null) {
+                name = json['NAME']?.toString() ?? json['name']?.toString() ?? json.toString();
+                qty = (json['QUANTITY'] ?? json['qty'] ?? json['quantity'] ?? 1).toInt();
+              }
+            } catch (e) {
+              print('Error in fallback coupon parsing: $e');
+            }
           }
 
-          addRow(name, qty);
-        } catch (e) {
+          if (qty > 0) {
+            addRow(name, qty);
+            print('Added coupon to delivery note: $name, qty=$qty');
+          } else {
+            print('Skipping coupon with zero quantity: $name');
+          }
+        } catch (e, stackTrace) {
           debugPrint('Error processing coupon $key in delivery note: $e');
+          debugPrint('Stack trace: $stackTrace');
         }
       });
+    } else {
+      print('No coupons found in couponDataList for delivery note');
     }
 
     return pw.Table(
@@ -10806,9 +10831,12 @@ class ServiceAgreementsPdfExportInDb {
     }
 
     // Add coupons to invoice table
+    print('Coupon data list check: isEmpty=${summaryData.couponDataList.isEmpty}, length=${summaryData.couponDataList.length}');
     if (summaryData.couponDataList.isNotEmpty) {
+      print('Processing ${summaryData.couponDataList.length} coupons');
       summaryData.couponDataList.forEach((key, val) {
         try {
+          print('Processing coupon: key=$key, val type=${val.runtimeType}');
           String name = key.toString();
           double price = 0.0;
           int qty = 1;
@@ -10817,36 +10845,59 @@ class ServiceAgreementsPdfExportInDb {
             name = val['NAME']?.toString() ?? val['name']?.toString() ?? name;
             price = (val['PRICE'] ?? val['price'] ?? 0).toDouble();
             qty = (val['QUANTITY'] ?? val['qty'] ?? val['quantity'] ?? 1).toInt();
+            print('Coupon from Map: name=$name, price=$price, qty=$qty');
           } else if (val is CouponModel) {
             name = val.name;
-            price = (val.toJson()['PRICE'] ?? val.price ?? 0).toDouble();
-            qty = (val.toJson()['QUANTITY'] ?? val.qty ?? 1).toInt();
+            price = val.price;
+            qty = val.qty;
+            print('Coupon from CouponModel: name=$name, price=$price, qty=$qty');
+          } else {
+            // Fallback: try to convert to string and parse
+            print('Unknown coupon type: ${val.runtimeType}, trying to extract data');
+            try {
+              final json = val as dynamic;
+              if (json != null) {
+                name = json['NAME']?.toString() ?? json['name']?.toString() ?? json.toString();
+                price = (json['PRICE'] ?? json['price'] ?? 0).toDouble();
+                qty = (json['QUANTITY'] ?? json['qty'] ?? json['quantity'] ?? 1).toInt();
+              }
+            } catch (e) {
+              print('Error in fallback coupon parsing: $e');
+            }
           }
 
-          double unitPrice = calculateUnitPrice(price, taxCategory);
-          double grossAmount = calculateGrossAmount(unitPrice, qty);
-          double vatAmount = calculateVATAmount(grossAmount);
-          double netAmount = calculateNetAmount(grossAmount, vatAmount);
+          if (price > 0 || qty > 0) {
+            double unitPrice = calculateUnitPrice(price, taxCategory);
+            double grossAmount = calculateGrossAmount(unitPrice, qty);
+            double vatAmount = calculateVATAmount(grossAmount);
+            double netAmount = calculateNetAmount(grossAmount, vatAmount);
 
-          rows.add(
-            pw.TableRow(
-              children: [
-                _buildTableDataCell(slNo.toString(), font: font),
-                _buildTableDataCell(name, font: font),
-                _buildTableDataCell(qty.toString(), font: font),
-                _buildTableDataCell(unitPrice.toStringAsFixed(2), font: font),
-                _buildTableDataCell(grossAmount.toStringAsFixed(2), font: font),
-                _buildTableDataCell('5%', font: font),
-                _buildTableDataCell(vatAmount.toStringAsFixed(2), font: font),
-                _buildTableDataCell(netAmount.toStringAsFixed(2), font: font),
-              ],
-            ),
-          );
-          slNo++;
-        } catch (e) {
+            rows.add(
+              pw.TableRow(
+                children: [
+                  _buildTableDataCell(slNo.toString(), font: font),
+                  _buildTableDataCell(name, font: font),
+                  _buildTableDataCell(qty.toString(), font: font),
+                  _buildTableDataCell(unitPrice.toStringAsFixed(2), font: font),
+                  _buildTableDataCell(grossAmount.toStringAsFixed(2), font: font),
+                  _buildTableDataCell('5%', font: font),
+                  _buildTableDataCell(vatAmount.toStringAsFixed(2), font: font),
+                  _buildTableDataCell(netAmount.toStringAsFixed(2), font: font),
+                ],
+              ),
+            );
+            slNo++;
+            print('Added coupon row: $name');
+          } else {
+            print('Skipping coupon with zero price and quantity: $name');
+          }
+        } catch (e, stackTrace) {
           debugPrint('Error processing coupon $key: $e');
+          debugPrint('Stack trace: $stackTrace');
         }
       });
+    } else {
+      print('No coupons found in couponDataList');
     }
 
     // Calculate totals

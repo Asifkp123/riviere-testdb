@@ -51,9 +51,11 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
   // Helper method to get credit customer status from bill data
   String getCreditCustomerStatus(SalesManProvider salesmanPro) {
+    // Use the same billId format as when fetching (with route prefix)
+    String fullBillId = '${widget.customerData.route}_${widget.billId}';
     // Only return bill data after it's loaded (don't use customer data while loading)
-    if (!salesmanPro.isBillDataLoadingFor(widget.billId)) {
-      String? billStatus = salesmanPro.getBillCreditCustomerStatus(widget.billId);
+    if (!salesmanPro.isBillDataLoadingFor(fullBillId)) {
+      String? billStatus = salesmanPro.getBillCreditCustomerStatus(fullBillId);
       return billStatus ?? "PENDING";
     }
 
@@ -76,7 +78,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
           title: provider.selectedIndexforinvoice==1&&salesmanPro.shouldShowInvoice()?
-          getCreditCustomerStatus(salesmanPro) == "PENDING"||getCreditCustomerStatus(salesmanPro) == ""?
+          getCreditCustomerStatus(salesmanPro) == "PENDING"||getCreditCustomerStatus(salesmanPro) == ""||getCreditCustomerStatus(salesmanPro) == "NO"?
           "Tax Invoice":'Delivery Note':'Service Agreement',
           fontSize: 16,
           fontWeight: wt500,
@@ -95,7 +97,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                 children: [
                   provider.selectedIndexforinvoice == 1&&salesmanPro.shouldShowInvoice()
                       ?
-                  getCreditCustomerStatus(salesmanPro) == "PENDING"||getCreditCustomerStatus(salesmanPro) == ""?
+                  getCreditCustomerStatus(salesmanPro) == "PENDING"||getCreditCustomerStatus(salesmanPro) == ""||getCreditCustomerStatus(salesmanPro) == "NO"?
 
                   AspectRatio(
                     aspectRatio: 1 / 1.41,
@@ -1646,7 +1648,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                     salesmanPro.shouldShowInvoice()?
                     ///bill to and invoice details container
                     ///here11
-                    getCreditCustomerStatus(salesmanPro) == "PENDING"||getCreditCustomerStatus(salesmanPro) == ""?
+                    getCreditCustomerStatus(salesmanPro) == "PENDING"||getCreditCustomerStatus(salesmanPro) == ""||getCreditCustomerStatus(salesmanPro) == "NO"?
 
                     AspectRatio(
                       aspectRatio: 1 / 1.41,
@@ -3531,7 +3533,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                     Consumer2<SalesManProvider, ServiceAgreementProviderForSE>(
                       builder: (ctx, salesmanPro, agreementPro, _) {
                         final bool showDeliveryNote = !(getCreditCustomerStatus(salesmanPro) == "PENDING" ||
-                            getCreditCustomerStatus(salesmanPro).isEmpty);
+                            getCreditCustomerStatus(salesmanPro).isEmpty || getCreditCustomerStatus(salesmanPro) == "NO");
                         // agreementPro.isGeneratePdf= false;
                         if (agreementPro.isGeneratePdf) {
                           return const Expanded(
