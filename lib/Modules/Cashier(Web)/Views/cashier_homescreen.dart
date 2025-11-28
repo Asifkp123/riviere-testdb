@@ -1381,7 +1381,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                     ),
                                                   ],
                                                 ),
-                                              )
+                                              ),
 
                                             ],
                                           ),
@@ -1697,6 +1697,29 @@ class CashierHomeScreen extends StatelessWidget {
                                                         ),
                                                       ],
                                                     ),
+                                              if (label == "Deposit Returned") ...[
+                                                SizedBox(width: width / 16),
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text_Widget(
+                                                        text: "${cashierPro.totalDepositReturnBottles}",
+                                                        fontSize: 24,
+                                                        fontweight: wt600,
+                                                        color: Colors.blue,
+                                                      ),
+                                                      Text_Widget(
+                                                        text: "Total Bottles",
+                                                        fontSize: 15,
+                                                        fontweight: wt500,
+                                                        color: grey5454,
+                                                        textOverflow: TextOverflow.ellipsis,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
                                             ],
                                           ),
                                         ],

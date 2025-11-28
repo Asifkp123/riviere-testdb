@@ -23,6 +23,7 @@ class StatCardForHeadCashier extends StatelessWidget {
   final bool? notShowAED;
   // final Color iconColor;
   final Color themeColor;
+  final String? bottleCount;
 
   StatCardForHeadCashier({
     required this.title,
@@ -35,6 +36,7 @@ class StatCardForHeadCashier extends StatelessWidget {
     required this.themeColor,
     this.subTitle2,
     this.notShowAED = false,
+    this.bottleCount,
   });
 
   @override
@@ -129,9 +131,35 @@ class StatCardForHeadCashier extends StatelessWidget {
                     ),
                     Text(subTitle2 ?? 'Amount',
                         style: TextStyle(
-                            fontSize: 12, color: grey5454, fontWeight: wt500)),
+                            fontSize: 12, color: grey5454, fontWeight: wt500
+                        )
+                    ),
                   ],
                 ),
+                if (bottleCount != null) ...[
+                  Spacer(),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                          bottleCount!,
+                          style: TextStyle(
+                              fontSize: 24,
+                              color: Colors.blue,
+                              fontWeight: wt600
+                          )
+                      ),
+                      Text(
+                          'Total Bottles',
+                          style: TextStyle(
+                              fontSize: 12,
+                              color: grey5454,
+                              fontWeight: wt500
+                          )
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
         ],
