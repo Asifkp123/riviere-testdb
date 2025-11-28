@@ -203,7 +203,7 @@ class CashierProvider with ChangeNotifier {
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
       final billId = doc.id;
-      final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
+      final fiveGallonVatAmount = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
@@ -213,7 +213,8 @@ class CashierProvider with ChangeNotifier {
       final waterAmount = netFilled * waterPrice;
 
       totalDsrBottles += netFilled;
-      totalDsrBottlesAmount += waterAmount;
+      // totalDsrBottlesAmount += waterAmount;
+      totalDsrBottlesAmount += fiveGallonVatAmount;
       totalFocBottles += foc; // ADD THIS
 
       // ---- Ensure WATER exists ----
@@ -229,13 +230,14 @@ class CashierProvider with ChangeNotifier {
 
       // ---- Add WATER details ----
       productMap["Water"]!['count'] += netFilled;
-      productMap["Water"]!['totalAmount'] += waterAmount+ vatAmount;
+      // productMap["Water"]!['totalAmount'] += waterAmount;
+      productMap["Water"]!['totalAmount'] += fiveGallonVatAmount;
       productMap["Water"]!['details'].add({
         'billId': billId,
         'date': data["ADDED_BY_DATE"],
         'quantity': netFilled,
         'unitPrice': waterPrice,
-        'amount': waterAmount,
+        'amount': fiveGallonVatAmount,
       });
 
       // ---- ADD FOC BOTTLES TRACKING ----
@@ -276,7 +278,7 @@ class CashierProvider with ChangeNotifier {
           final category = (productData["CATEGORY"] ?? "").toString();
           final agreement = (productData["AGREEMENT_TYPE"] ?? "").toString();
           final plan = (productData["PLAN"] ?? "").toString();
-
+          final productVatAmount = (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
           if (name.isEmpty) continue;
           if (!(agreement == "NEW" || agreement == "EXTRA" || agreement == "NIL"))
             continue;
@@ -295,8 +297,8 @@ class CashierProvider with ChangeNotifier {
           (category.toLowerCase() == "facility" ||
               plan.toLowerCase() == "facility")
               ? 0
-              : quantity * price;
-
+          // : quantity * price;
+              : productVatAmount;
           productMap[name]!['count'] += quantity;
           productMap[name]!['totalAmount'] += lineAmount;
 
@@ -359,7 +361,7 @@ class CashierProvider with ChangeNotifier {
           final name = (couponData["NAME"] ?? "").toString();
           final quantity = (couponData["QUANTITY"] ?? 0).toDouble();
           final price = (couponData["PRICE"] ?? 0).toDouble();
-
+          final couponVatAmount = (couponData["COUPON_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
           if (name.isEmpty) continue;
 
           if (!productMap.containsKey(name)) {
@@ -373,14 +375,15 @@ class CashierProvider with ChangeNotifier {
           }
 
           productMap[name]!['count'] += quantity;
-          productMap[name]!['totalAmount'] += quantity * price;
-
+          // productMap[name]!['totalAmount'] += quantity * price;
+          productMap[name]!['totalAmount'] += couponVatAmount;
           productMap[name]!['details'].add({
             'billId': billId,
             'date': data["ADDED_BY_DATE"],
             'quantity': quantity,
             'unitPrice': price,
-            'amount': quantity * price,
+            // 'amount': quantity * price,
+            'amount': couponVatAmount,
           });
         }
       }
@@ -409,6 +412,7 @@ class CashierProvider with ChangeNotifier {
       'category': 'Total',
       'details': []
     });
+
 
     notifyListeners();
   }
@@ -3523,7 +3527,7 @@ class CashierProvider with ChangeNotifier {
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
       final billId = doc.id;
-      final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
+      final fiveGallonVatAmount = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
@@ -3533,7 +3537,8 @@ class CashierProvider with ChangeNotifier {
       final waterAmount = netFilled * waterPrice;
 
       totalDsrBottles += netFilled;
-      totalDsrBottlesAmount += waterAmount;
+      // totalDsrBottlesAmount += waterAmount;
+      totalDsrBottlesAmount += fiveGallonVatAmount;
       totalFocBottles += foc; // ADD THIS
 
       // ---- Ensure WATER exists ----
@@ -3549,13 +3554,14 @@ class CashierProvider with ChangeNotifier {
 
       // ---- Add WATER details ----
       productMap["Water"]!['count'] += netFilled;
-      productMap["Water"]!['totalAmount'] += waterAmount+ vatAmount;
+      // productMap["Water"]!['totalAmount'] += waterAmount;
+      productMap["Water"]!['totalAmount'] += fiveGallonVatAmount;
       productMap["Water"]!['details'].add({
         'billId': billId,
         'date': data["ADDED_BY_DATE"],
         'quantity': netFilled,
         'unitPrice': waterPrice,
-        'amount': waterAmount,
+        'amount': fiveGallonVatAmount,
       });
 
       // ---- ADD FOC BOTTLES TRACKING ----
@@ -3596,7 +3602,7 @@ class CashierProvider with ChangeNotifier {
           final category = (productData["CATEGORY"] ?? "").toString();
           final agreement = (productData["AGREEMENT_TYPE"] ?? "").toString();
           final plan = (productData["PLAN"] ?? "").toString();
-
+          final productVatAmount = (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
           if (name.isEmpty) continue;
           if (!(agreement == "NEW" || agreement == "EXTRA" || agreement == "NIL"))
             continue;
@@ -3615,8 +3621,8 @@ class CashierProvider with ChangeNotifier {
           (category.toLowerCase() == "facility" ||
               plan.toLowerCase() == "facility")
               ? 0
-              : quantity * price;
-
+              // : quantity * price;
+              : productVatAmount;
           productMap[name]!['count'] += quantity;
           productMap[name]!['totalAmount'] += lineAmount;
 
@@ -3679,7 +3685,7 @@ class CashierProvider with ChangeNotifier {
           final name = (couponData["NAME"] ?? "").toString();
           final quantity = (couponData["QUANTITY"] ?? 0).toDouble();
           final price = (couponData["PRICE"] ?? 0).toDouble();
-
+          final couponVatAmount = (couponData["COUPON_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
           if (name.isEmpty) continue;
 
           if (!productMap.containsKey(name)) {
@@ -3693,14 +3699,15 @@ class CashierProvider with ChangeNotifier {
           }
 
           productMap[name]!['count'] += quantity;
-          productMap[name]!['totalAmount'] += quantity * price;
-
+          // productMap[name]!['totalAmount'] += quantity * price;
+          productMap[name]!['totalAmount'] += couponVatAmount;
           productMap[name]!['details'].add({
             'billId': billId,
             'date': data["ADDED_BY_DATE"],
             'quantity': quantity,
             'unitPrice': price,
-            'amount': quantity * price,
+            // 'amount': quantity * price,
+            'amount': couponVatAmount,
           });
         }
       }
@@ -3765,7 +3772,7 @@ class CashierProvider with ChangeNotifier {
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
       final billId = doc.id;
-      final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
+      final fiveGallonVatAmount = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble(); // ADD THIS
@@ -3775,7 +3782,8 @@ class CashierProvider with ChangeNotifier {
       final waterAmount = netFilled * waterPrice;
 
       totalDsrBottles += netFilled;
-      totalDsrBottlesAmount += waterAmount;
+      // totalDsrBottlesAmount += waterAmount;
+      totalDsrBottlesAmount += fiveGallonVatAmount;
       totalFocBottles += foc; // ADD THIS
 
       // ---- Ensure WATER exists ----
@@ -3791,13 +3799,14 @@ class CashierProvider with ChangeNotifier {
 
       // ---- Add WATER details ----
       productMap["Water"]!['count'] += netFilled;
-      productMap["Water"]!['totalAmount'] += waterAmount+ vatAmount;
+      // productMap["Water"]!['totalAmount'] += waterAmount;
+      productMap["Water"]!['totalAmount'] += fiveGallonVatAmount;
       productMap["Water"]!['details'].add({
         'billId': billId,
         'date': data["ADDED_BY_DATE"],
         'quantity': netFilled,
         'unitPrice': waterPrice,
-        'amount': waterAmount,
+        'amount': fiveGallonVatAmount,
       });
 
       // ---- ADD FOC BOTTLES TRACKING ----
@@ -3838,7 +3847,7 @@ class CashierProvider with ChangeNotifier {
           final category = (productData["CATEGORY"] ?? "").toString();
           final agreement = (productData["AGREEMENT_TYPE"] ?? "").toString();
           final plan = (productData["PLAN"] ?? "").toString();
-
+          final productVatAmount = (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
           if (name.isEmpty) continue;
           if (!(agreement == "NEW" || agreement == "EXTRA" || agreement == "NIL"))
             continue;
@@ -3857,8 +3866,8 @@ class CashierProvider with ChangeNotifier {
           (category.toLowerCase() == "facility" ||
               plan.toLowerCase() == "facility")
               ? 0
-              : quantity * price;
-
+          // : quantity * price;
+              : productVatAmount;
           productMap[name]!['count'] += quantity;
           productMap[name]!['totalAmount'] += lineAmount;
 
@@ -3921,7 +3930,7 @@ class CashierProvider with ChangeNotifier {
           final name = (couponData["NAME"] ?? "").toString();
           final quantity = (couponData["QUANTITY"] ?? 0).toDouble();
           final price = (couponData["PRICE"] ?? 0).toDouble();
-
+          final couponVatAmount = (couponData["COUPON_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
           if (name.isEmpty) continue;
 
           if (!productMap.containsKey(name)) {
@@ -3935,14 +3944,15 @@ class CashierProvider with ChangeNotifier {
           }
 
           productMap[name]!['count'] += quantity;
-          productMap[name]!['totalAmount'] += quantity * price;
-
+          // productMap[name]!['totalAmount'] += quantity * price;
+          productMap[name]!['totalAmount'] += couponVatAmount;
           productMap[name]!['details'].add({
             'billId': billId,
             'date': data["ADDED_BY_DATE"],
             'quantity': quantity,
             'unitPrice': price,
-            'amount': quantity * price,
+            // 'amount': quantity * price,
+            'amount': couponVatAmount,
           });
         }
       }
@@ -4491,7 +4501,8 @@ class CashierProvider with ChangeNotifier {
         }
 
         // CANCEL CASE
-        if (agreementType == "CANCEL") {
+        if (agreementType == "CANCEL"&&fromWhere!="LOST") {
+          print("wsdffffffffffffff");
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit(cancel)",
@@ -4566,18 +4577,41 @@ class CashierProvider with ChangeNotifier {
         }
       });
 
-      customersByPaymentTypeList.add({
-        'customer name': data["CUSTOMER_NAME"] ?? "",
-        'customer phone': data["CUSTOMER_PHONE"] ?? "",
-        'customer id': data["CUSTOMER_ID"] ?? "",
-        'by cash': (data["CASH"] ?? 0).toDouble(),
-        'by card': (data["CARD"] ?? 0).toDouble(),
-        'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-        'time': data["ADDED_BY_DATE"] != null
-            ? data["ADDED_BY_DATE"].toDate()
-            : DateTime.now(),
-        'products': productsList,
-      });
+if(agreementType == "CANCEL"&&fromWhere!="LOST"){
+  print("eeeeeeeeeeeeeee");
+  customersByPaymentTypeList.add({
+    'customer name': data["CUSTOMER_NAME"] ?? "",
+    'customer phone': data["CUSTOMER_PHONE"] ?? "",
+    'customer id': data["CUSTOMER_ID"] ?? "",
+    'by cash': (data["CASH"] ?? 0).toDouble(),
+    'by card': (data["CARD"] ?? 0).toDouble(),
+    'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+    'time': data["ADDED_BY_DATE"] != null
+        ? data["ADDED_BY_DATE"].toDate()
+        : DateTime.now(),
+    'products': productsList,
+  });
+}else if(agreementType == "LOST"){
+  print("fffffffffffffffff");
+
+  customersByPaymentTypeList.add({
+    'customer name': data["CUSTOMER_NAME"] ?? "",
+    'customer phone': data["CUSTOMER_PHONE"] ?? "",
+    'customer id': data["CUSTOMER_ID"] ?? "",
+    'by cash': (data["CASH"] ?? 0).toDouble(),
+    'by card': (data["CARD"] ?? 0).toDouble(),
+    'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+    'time': data["ADDED_BY_DATE"] != null
+        ? data["ADDED_BY_DATE"].toDate()
+        : DateTime.now(),
+    'products': productsList,
+  });
+}else{
+  print("rggggggggggggggggg");
+
+  continue;
+}
+
     }
 
     notifyListeners();
@@ -5100,7 +5134,7 @@ class CashierProvider with ChangeNotifier {
         }
 
         // CANCEL CASE
-        if (agreementType == "CANCEL") {
+        if (agreementType == "CANCEL"&&fromWhere!="LOST") {
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit(cancel)",
@@ -5175,18 +5209,40 @@ class CashierProvider with ChangeNotifier {
         }
       });
 
-      customersByPaymentTypeList.add({
-        'customer name': data["CUSTOMER_NAME"] ?? "",
-        'customer phone': data["CUSTOMER_PHONE"] ?? "",
-        'customer id': data["CUSTOMER_ID"] ?? "",
-        'by cash': (data["CASH"] ?? 0).toDouble(),
-        'by card': (data["CARD"] ?? 0).toDouble(),
-        'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-        'time': data["ADDED_BY_DATE"] != null
-            ? data["ADDED_BY_DATE"].toDate()
-            : DateTime.now(),
-        'products': productsList,
-      });
+      if(agreementType == "CANCEL"&&fromWhere!="LOST"){
+        print("eeeeeeeeeeeeeee");
+        customersByPaymentTypeList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': (data["CASH"] ?? 0).toDouble(),
+          'by card': (data["CARD"] ?? 0).toDouble(),
+          'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+          'time': data["ADDED_BY_DATE"] != null
+              ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.now(),
+          'products': productsList,
+        });
+      }else if(agreementType == "LOST"){
+        print("fffffffffffffffff");
+
+        customersByPaymentTypeList.add({
+          'customer name': data["CUSTOMER_NAME"] ?? "",
+          'customer phone': data["CUSTOMER_PHONE"] ?? "",
+          'customer id': data["CUSTOMER_ID"] ?? "",
+          'by cash': (data["CASH"] ?? 0).toDouble(),
+          'by card': (data["CARD"] ?? 0).toDouble(),
+          'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+          'time': data["ADDED_BY_DATE"] != null
+              ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.now(),
+          'products': productsList,
+        });
+      }else{
+        print("rggggggggggggggggg");
+
+        continue;
+      }
     }
 
     notifyListeners();
@@ -5424,9 +5480,10 @@ class CashierProvider with ChangeNotifier {
           }
 
           else if (agreementType == "RETURN") {
+            print("rfgf");
             if (depositCount > 0) {
               productsList.add({
-                'productName': "Five Gallon Deposit(Lost)",
+                'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
                 'price': -20.0,
                 'qty': depositCount.toDouble(),

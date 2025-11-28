@@ -10773,9 +10773,7 @@ class ServiceAgreementsPdfExportInDb {
       
       // Check if it's tissue (case-insensitive)
       bool isTissue = item.productName.toLowerCase().contains("tissue");
-      if (isTissue) {
-        print("FOUND TISSUE: ${item.productName}");
-      }
+
       
       // Skip Facility plan items (except tissue and except for LOST agreements)
       if (item.productCategory == "Accessories" && item.plans == "Facility" && !isTissue) {
@@ -11025,11 +11023,25 @@ class ServiceAgreementsPdfExportInDb {
       return grossAmount + vatAmount;
     }
 
-    if (summaryData.filledfivegallonbottle > 0) {
+    // Check if coupons are used as payment
+    final List<dynamic> paymentTypes = summaryData.paymentsTypes ?? [];
+    final bool hasCouponPayment = paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON");
+    
+    // Calculate water quantity excluding coupon payments (coupons are prepaid)
+    int waterQuantityForInvoice = summaryData.filledfivegallonbottle;
+    if (hasCouponPayment) {
+      // Subtract coupon count from total water count (coupons already prepaid)
+      waterQuantityForInvoice = summaryData.filledfivegallonbottle - summaryData.couponCount;
+      print("Coupon payment detected: Excluding ${summaryData.couponCount} coupon bottles from water quantity");
+    }
+
+    // Add water (excluding coupon-purchased water)
+    if (waterQuantityForInvoice > 0) {
       total += calculateNetAmount(
         customerData.customerPrice,
-        summaryData.filledfivegallonbottle,
+        waterQuantityForInvoice,
       );
+      print("Added water to total: quantity=$waterQuantityForInvoice (excluding ${summaryData.couponCount} coupon bottles)");
     }
 
     for (var item in summaryData.products.values) {
@@ -11069,8 +11081,16 @@ class ServiceAgreementsPdfExportInDb {
       print("====================");
     }
 
-    for (var coupon in summaryData.couponDataList.values) {
-      total += calculateNetAmount(coupon.price, 1);
+    // DO NOT add coupon amounts to total - coupons are prepaid and should only be listed for transparency
+    // Coupons are already excluded from water quantity calculation above
+    if (hasCouponPayment) {
+      print("Coupons are NOT included in total (prepaid items)");
+    } else {
+      // Only add coupons if they're NOT used as payment (regular coupon sales)
+      for (var coupon in summaryData.couponDataList.values) {
+        total += calculateNetAmount(coupon.price, 1);
+        print("Added coupon to total (not used as payment): ${coupon.name}, price: ${coupon.price}");
+      }
     }
 
     return total;
