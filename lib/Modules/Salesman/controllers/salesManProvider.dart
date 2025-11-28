@@ -3704,10 +3704,8 @@ print("here reached");
     // 🧾 STEP 2 — BASE (NO VAT)
     // ❗ FIXED: Do NOT subtract couponCount * customerPrice (this caused total = 0)
     double baseTotal = (customerData.customerPrice * dsrSaleCount) +
-        productTotal +
-        couponAmount +
-        extraAgreementGrandTotal -
-        returnAgreementGrandTotal;
+        (productTotal + couponAmount + extraAgreementGrandTotal) -
+        (returnAgreementGrandTotal) - (couponCount*customerData.customerPrice);
 
     // -----------------------------------------
     // 🧱 STEP 3 — DEPOSITS (EXTRA, RETURN, LOST)

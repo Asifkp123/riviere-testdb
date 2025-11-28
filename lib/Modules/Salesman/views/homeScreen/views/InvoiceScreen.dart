@@ -24,51 +24,21 @@ import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../controllers/serviceAgreementController.dart';
 import '../../../pdfGenerate/invoicePdfForSalesMan.dart';
 
-class InvoiceScreenForSalesMan extends StatefulWidget {
+class InvoiceScreenForSalesMan extends StatelessWidget {
   final CustomerDetailsModel customerData;
   String billId;
   String userPhone;
   double totalAmount;
   String fromWhere;
   String userDesignation;
-  InvoiceScreenForSalesMan({super.key,required this.customerData,required this.billId,required this.userPhone,
-    required this.totalAmount,required this.fromWhere,required this.userDesignation,});
-
-  @override
-  State<InvoiceScreenForSalesMan> createState() => _InvoiceScreenForSalesManState();
-}
-
-class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
-  @override
-  void initState() {
-    super.initState();
-    // Fetch bill details when screen loads
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
-      await salesmanPro.fetchBillDetails('${widget.customerData.route}_${widget.billId}');
-    });
-  }
-
-  // Helper method to get credit customer status from bill data
-  String getCreditCustomerStatus(SalesManProvider salesmanPro) {
-    // Use the same billId format as when fetching (with route prefix)
-    String fullBillId = '${widget.customerData.route}_${widget.billId}';
-    // Only return bill data after it's loaded (don't use customer data while loading)
-    if (!salesmanPro.isBillDataLoadingFor(fullBillId)) {
-      String? billStatus = salesmanPro.getBillCreditCustomerStatus(fullBillId);
-      return billStatus ?? "PENDING";
-    }
-
-    // Return PENDING while loading (don't use customer data)
-    return "PENDING";
-  }
+    InvoiceScreenForSalesMan({super.key,required this.customerData,required this.billId,required this.userPhone,
+      required this.totalAmount,required this.fromWhere,required this.userDesignation,});
 
   @override
   Widget build(BuildContext context) {
-    print(widget.fromWhere);
-    print(widget.billId);
+    print(fromWhere);
+    print(billId);
     print("fromWherefromWhere");
-    print("222222222222222");
     SalesManProvider salesmanPro=Provider.of<SalesManProvider>(context,listen: false);
     var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
@@ -78,7 +48,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
           title: provider.selectedIndexforinvoice==1&&salesmanPro.shouldShowInvoice()?
-          getCreditCustomerStatus(salesmanPro) == "PENDING"||getCreditCustomerStatus(salesmanPro) == ""||getCreditCustomerStatus(salesmanPro) == "NO"?
+          customerData.creditCustomerStatus == "PENDING"||customerData.creditCustomerStatus == ""?
           "Tax Invoice":'Delivery Note':'Service Agreement',
           fontSize: 16,
           fontWeight: wt500,
@@ -97,7 +67,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                 children: [
                   provider.selectedIndexforinvoice == 1&&salesmanPro.shouldShowInvoice()
                       ?
-                  getCreditCustomerStatus(salesmanPro) == "PENDING"||getCreditCustomerStatus(salesmanPro) == ""||getCreditCustomerStatus(salesmanPro) == "NO"?
+                  customerData.creditCustomerStatus == "PENDING"||customerData.creditCustomerStatus == ""?
 
                   AspectRatio(
                     aspectRatio: 1 / 1.41,
@@ -235,7 +205,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
                                                 Text(
-                                                  widget.customerData.customerName,
+                                                  customerData.customerName,
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
@@ -243,7 +213,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   ),
                                                 ),
                                                 Text(
-                                                  "${widget.customerData.buildingName}, ${widget.customerData.buildingNumber}",
+                                                  "${customerData.buildingName}, ${customerData.buildingNumber}",
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
@@ -251,7 +221,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   ),
                                                 ),
                                                 Text(
-                                                  "TEL: ${widget.customerData.customerPhone}",
+                                                  "TEL: ${customerData.customerPhone}",
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
@@ -259,7 +229,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   ),
                                                 ),
                                                 Text(
-                                                  "${widget.customerData.region}, ${widget.customerData.route}",
+                                                  "${customerData.region}, ${customerData.route}",
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
@@ -267,17 +237,17 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   ),
                                                 ),
                                                 Text(
-                                                  "${widget.customerData.location}, ${widget.customerData.mainRoad}",
+                                                  "${customerData.location}, ${customerData.mainRoad}",
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
                                                     fontWeight: FontWeight.w400,
                                                   ),
                                                 ),
-                                                if(widget.customerData.trnNumber.isNotEmpty)
+                                                if(customerData.trnNumber.isNotEmpty)
 
                                                   Text(
-                                                  "TRN : ${widget.customerData.trnNumber}",
+                                                  "TRN : ${customerData.trnNumber}",
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
@@ -362,7 +332,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                       ),
                                                       Expanded(
                                                         child: Text(
-                                                          '${widget.customerData.route}_${widget.billId}',
+                                                          '${customerData.route}_$billId',
                                                           textAlign: TextAlign.right,
                                                           style: GoogleFonts.inter(
                                                             fontSize: 8,
@@ -405,9 +375,9 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                       SalesTableItem(
                                         itemName: 'Water',
                                         saleType: 'Sale',
-                                        price: widget.customerData.customerPrice,
+                                        price: customerData.customerPrice,
                                         quantity: waterQuantityForInvoice,
-                                        amount: widget.customerData.customerPrice * waterQuantityForInvoice,
+                                        amount: customerData.customerPrice * waterQuantityForInvoice,
                                       ),
                                     );
                                   }
@@ -687,7 +657,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
                                                   // Calculate unitPrice based on tax category
                                                   double unitPrice;
-                                                  if (widget.customerData.customerTaxCategory == "INCLUDING") {
+                                                  if (customerData.customerTaxCategory == "INCLUDING") {
                                                     // Rate includes VAT, extract base price
                                                     unitPrice = rate / 1.05;
                                                   } else {
@@ -820,7 +790,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
                                                           // Calculate unitPrice based on tax category
                                                           double unitPrice;
-                                                          if (widget.customerData.customerTaxCategory == "INCLUDING") {
+                                                          if (customerData.customerTaxCategory == "INCLUDING") {
                                                             unitPrice = rate / 1.05;
                                                           } else {
                                                             unitPrice = rate;
@@ -845,7 +815,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
                                                           // Calculate unitPrice based on tax category
                                                           double unitPrice;
-                                                          if (widget.customerData.customerTaxCategory == "INCLUDING") {
+                                                          if (customerData.customerTaxCategory == "INCLUDING") {
                                                             unitPrice = rate / 1.05;
                                                           } else {
                                                             unitPrice = rate;
@@ -870,7 +840,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
                                                           // Calculate unitPrice based on tax category
                                                           double unitPrice;
-                                                          if (widget.customerData.customerTaxCategory == "INCLUDING") {
+                                                          if (customerData.customerTaxCategory == "INCLUDING") {
                                                             unitPrice = rate / 1.05;
                                                           } else {
                                                             unitPrice = rate;
@@ -924,7 +894,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   text: "${tableItems.fold<double>(0.0, (sum, item) {
                                                     double quantity = item.quantity.toDouble();
                                                     double rate = item.price;
-                                                    double unitPrice = widget.customerData.customerTaxCategory == "INCLUDING"
+                                                    double unitPrice = customerData.customerTaxCategory == "INCLUDING"
                                                         ? rate / 1.05
                                                         : rate;
                                                     double grossAmount = quantity * unitPrice;
@@ -1104,7 +1074,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
                                                 Text(
-                                                  widget.customerData.customerName,
+                                                  customerData.customerName,
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
@@ -1112,7 +1082,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   ),
                                                 ),
                                                 Text(
-                                                  "${widget.customerData.buildingName}, ${widget.customerData.buildingNumber}",
+                                                  "${customerData.buildingName}, ${customerData.buildingNumber}",
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
@@ -1120,7 +1090,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   ),
                                                 ),
                                                 Text(
-                                                  "TEL: ${widget.customerData.customerPhone}",
+                                                  "TEL: ${customerData.customerPhone}",
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
@@ -1128,7 +1098,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   ),
                                                 ),
                                                 Text(
-                                                  "${widget.customerData.region}, ${widget.customerData.route}",
+                                                  "${customerData.region}, ${customerData.route}",
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
@@ -1136,17 +1106,17 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   ),
                                                 ),
                                                 Text(
-                                                  "${widget.customerData.location}, ${widget.customerData.mainRoad}",
+                                                  "${customerData.location}, ${customerData.mainRoad}",
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
                                                     fontWeight: FontWeight.w400,
                                                   ),
                                                 ),
-                                                if(widget.customerData.trnNumber.isNotEmpty)
+                                                if(customerData.trnNumber.isNotEmpty)
 
                                                   Text(
-                                                  'TRN: ${widget.customerData.trnNumber}',
+                                                  'TRN: ${customerData.trnNumber}',
                                                   style: GoogleFonts.inter(
                                                     fontSize: 9,
                                                     color: Colors.black,
@@ -1231,7 +1201,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                       ),
                                                       Expanded(
                                                         child: Text(
-                                                          '${widget.customerData.route}_${widget.billId}',
+                                                          '${customerData.route}_$billId',
                                                           textAlign: TextAlign.right,
                                                           style: GoogleFonts.inter(
                                                             fontSize: 8,
@@ -1301,7 +1271,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                     children: [
                                                       Expanded(
                                                         child: Text(
-                                      widget.customerData.poNumber!.isNotEmpty ? widget.customerData.poNumber! : 'N/A',
+                                      customerData.poNumber!.isNotEmpty ? customerData.poNumber! : 'N/A',
                                                           style: GoogleFonts.inter(
                                                             fontSize: 8,
                                                             color: Colors.black,
@@ -1354,9 +1324,9 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                       SalesTableItem(
                                         itemName: 'Water',
                                         saleType: 'Sale',
-                                        price: widget.customerData.customerPrice,
+                                        price: customerData.customerPrice,
                                         quantity: waterQuantityForInvoice,
-                                        amount: widget.customerData.customerPrice * waterQuantityForInvoice,
+                                        amount: customerData.customerPrice * waterQuantityForInvoice,
                                       ),
                                     );
                                   }
@@ -1641,14 +1611,14 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
 
                       :
-                  ServiceAgreementContainer(customerData: widget.customerData, totalAmount: widget.totalAmount, userPhone: widget.userPhone,billId: widget.billId,),
+                  ServiceAgreementContainer(customerData: customerData, totalAmount: totalAmount, userPhone: userPhone,billId: billId,),
                 ],
               )
                         :
                     salesmanPro.shouldShowInvoice()?
                     ///bill to and invoice details container
                     ///here11
-                    getCreditCustomerStatus(salesmanPro) == "PENDING"||getCreditCustomerStatus(salesmanPro) == ""||getCreditCustomerStatus(salesmanPro) == "NO"?
+                    customerData.creditCustomerStatus == "PENDING"||customerData.creditCustomerStatus == ""?
 
                     AspectRatio(
                       aspectRatio: 1 / 1.41,
@@ -1786,7 +1756,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
                                                   Text(
-                                                    widget.customerData.customerName,
+                                                    customerData.customerName,
                                                     style: GoogleFonts.inter(
                                                       fontSize: 9,
                                                       color: Colors.black,
@@ -1794,7 +1764,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                     ),
                                                   ),
                                                   Text(
-                                                    "${widget.customerData.buildingName}, ${widget.customerData.buildingNumber}",
+                                                    "${customerData.buildingName}, ${customerData.buildingNumber}",
                                                     style: GoogleFonts.inter(
                                                       fontSize: 9,
                                                       color: Colors.black,
@@ -1802,7 +1772,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                     ),
                                                   ),
                                                   Text(
-                                                    "TEL: ${widget.customerData.customerPhone}",
+                                                    "TEL: ${customerData.customerPhone}",
                                                     style: GoogleFonts.inter(
                                                       fontSize: 9,
                                                       color: Colors.black,
@@ -1810,7 +1780,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                     ),
                                                   ),
                                                   Text(
-                                                    "${widget.customerData.region}, ${widget.customerData.route}",
+                                                    "${customerData.region}, ${customerData.route}",
                                                     style: GoogleFonts.inter(
                                                       fontSize: 9,
                                                       color: Colors.black,
@@ -1818,17 +1788,17 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                     ),
                                                   ),
                                                   Text(
-                                                    "${widget.customerData.location}, ${widget.customerData.mainRoad}",
+                                                    "${customerData.location}, ${customerData.mainRoad}",
                                                     style: GoogleFonts.inter(
                                                       fontSize: 9,
                                                       color: Colors.black,
                                                       fontWeight: FontWeight.w400,
                                                     ),
                                                   ),
-                                                  if(widget.customerData.trnNumber.isNotEmpty)
+                                                  if(customerData.trnNumber.isNotEmpty)
 
                                                     Text(
-                                                    "TRN : ${widget.customerData.trnNumber}",
+                                                    "TRN : ${customerData.trnNumber}",
                                                     style: GoogleFonts.inter(
                                                       fontSize: 9,
                                                       color: Colors.black,
@@ -1913,7 +1883,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                         ),
                                                         Expanded(
                                                           child: Text(
-                                                            '${widget.customerData.route}_${widget.billId}',
+                                                            '${customerData.route}_$billId',
                                                             textAlign: TextAlign.right,
                                                             style: GoogleFonts.inter(
                                                               fontSize: 8,
@@ -1963,9 +1933,9 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                         SalesTableItem(
                                           itemName: 'Water',
                                           saleType: 'Sale',
-                                          price: widget.customerData.customerPrice,
+                                          price: customerData.customerPrice,
                                           quantity: waterQuantityForInvoice,
-                                          amount: widget.customerData.customerPrice * waterQuantityForInvoice,
+                                          amount: customerData.customerPrice * waterQuantityForInvoice,
                                         ),
                                       );
                                     }
@@ -2028,8 +1998,8 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   return const SizedBox.shrink();
                                                 }
                                                 return DataTable(
-                                                  columnSpacing: 8,
-                                                  horizontalMargin: 5,
+                                                  columnSpacing: 6,
+                                                  horizontalMargin: 3,
                                                   dataRowMinHeight: 7,
                                                   dataRowMaxHeight: 18,
                                                   headingRowColor: MaterialStateColor.resolveWith(
@@ -2142,7 +2112,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
                                                       // Calculate unitPrice based on tax category
                                                       double unitPrice;
-                                                      if (widget.customerData.customerTaxCategory == "INCLUDING") {
+                                                      if (customerData.customerTaxCategory == "INCLUDING") {
                                                         // Rate includes VAT, extract base price
                                                         unitPrice = rate / 1.05;
                                                       } else {
@@ -2275,7 +2245,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
                                                               // Calculate unitPrice based on tax category
                                                               double unitPrice;
-                                                              if (widget.customerData.customerTaxCategory == "INCLUDING") {
+                                                              if (customerData.customerTaxCategory == "INCLUDING") {
                                                                 unitPrice = rate / 1.05;
                                                               } else {
                                                                 unitPrice = rate;
@@ -2300,7 +2270,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
                                                               // Calculate unitPrice based on tax category
                                                               double unitPrice;
-                                                              if (widget.customerData.customerTaxCategory == "INCLUDING") {
+                                                              if (customerData.customerTaxCategory == "INCLUDING") {
                                                                 unitPrice = rate / 1.05;
                                                               } else {
                                                                 unitPrice = rate;
@@ -2325,7 +2295,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
                                                               // Calculate unitPrice based on tax category
                                                               double unitPrice;
-                                                              if (widget.customerData.customerTaxCategory == "INCLUDING") {
+                                                              if (customerData.customerTaxCategory == "INCLUDING") {
                                                                 unitPrice = rate / 1.05;
                                                               } else {
                                                                 unitPrice = rate;
@@ -2379,7 +2349,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                       text: "${tableItems.fold<double>(0.0, (sum, item) {
                                                         double quantity = item.quantity.toDouble();
                                                         double rate = item.price;
-                                                        double unitPrice = widget.customerData.customerTaxCategory == "INCLUDING"
+                                                        double unitPrice = customerData.customerTaxCategory == "INCLUDING"
                                                             ? rate / 1.05
                                                             : rate;
                                                         double grossAmount = quantity * unitPrice;
@@ -2419,7 +2389,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                             //             SalesTableItem(
                             //               itemName: 'Water',
                             //               saleType: 'Sale',
-                            //               price: widget.customerData.customerPrice,
+                            //               price: customerData.customerPrice,
                             //               quantity: salesManPro.dsrSaleCount,
                             //               amount: customerData.customerPrice *salesManPro.dsrSaleCount,
                             //             ),
@@ -2847,7 +2817,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                         ),
                                       ),
                                       Text(
-                                        "TRN :${widget.customerData.trnNumber}",
+                                        "TRN :${customerData.trnNumber}",
                                         style: GoogleFonts.inter(
                                           fontSize: 9,
                                           color: Colors.black,
@@ -2953,7 +2923,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
-                                                      widget.customerData.customerName,
+                                                      customerData.customerName,
                                                       style: GoogleFonts.inter(
                                                         fontSize: 9,
                                                         color: Colors.black,
@@ -2961,7 +2931,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                       ),
                                                     ),
                                                     Text(
-                                                      "${widget.customerData.buildingName}, ${widget.customerData.buildingNumber}",
+                                                      "${customerData.buildingName}, ${customerData.buildingNumber}",
                                                       style: GoogleFonts.inter(
                                                         fontSize: 9,
                                                         color: Colors.black,
@@ -2969,7 +2939,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                       ),
                                                     ),
                                                     Text(
-                                                      "TEL: ${widget.customerData.customerPhone}",
+                                                      "TEL: ${customerData.customerPhone}",
                                                       style: GoogleFonts.inter(
                                                         fontSize: 9,
                                                         color: Colors.black,
@@ -2977,7 +2947,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                       ),
                                                     ),
                                                     Text(
-                                                      "${widget.customerData.region}, ${widget.customerData.route}",
+                                                      "${customerData.region}, ${customerData.route}",
                                                       style: GoogleFonts.inter(
                                                         fontSize: 9,
                                                         color: Colors.black,
@@ -2985,17 +2955,17 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                       ),
                                                     ),
                                                     Text(
-                                                      "${widget.customerData.location}, ${widget.customerData.mainRoad}",
+                                                      "${customerData.location}, ${customerData.mainRoad}",
                                                       style: GoogleFonts.inter(
                                                         fontSize: 9,
                                                         color: Colors.black,
                                                         fontWeight: FontWeight.w400,
                                                       ),
                                                     ),
-                                                    if(widget.customerData.trnNumber.isNotEmpty)
+                                                    if(customerData.trnNumber.isNotEmpty)
 
                                                       Text(
-                                                      "TRN :${widget.customerData.trnNumber}",
+                                                      "TRN :${customerData.trnNumber}",
                                                       style: GoogleFonts.inter(
                                                         fontSize: 9,
                                                         color: Colors.black,
@@ -3080,7 +3050,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                           ),
                                                           Expanded(
                                                             child: Text(
-                                                              '${widget.customerData.route}_${widget.billId}',
+                                                              '${customerData.route}_$billId',
                                                               textAlign: TextAlign.right,
                                                               style: GoogleFonts.inter(
                                                                 fontSize: 8,
@@ -3150,7 +3120,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                         children: [
                                                           Expanded(
                                                             child: Text(
-                                                              widget.customerData.poNumber!.isNotEmpty ? widget.customerData.poNumber! : 'N/A',
+                                                              customerData.poNumber!.isNotEmpty ? customerData.poNumber! : 'N/A',
                                                               style: GoogleFonts.inter(
                                                                 fontSize: 8,
                                                                 color: Colors.black,
@@ -3203,9 +3173,9 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                           SalesTableItem(
                                             itemName: 'Water',
                                             saleType: 'Sale',
-                                            price: widget.customerData.customerPrice,
+                                            price: customerData.customerPrice,
                                             quantity: waterQuantityForInvoice,
-                                            amount: widget.customerData.customerPrice * waterQuantityForInvoice,
+                                            amount: customerData.customerPrice * waterQuantityForInvoice,
                                           ),
                                         );
                                       }
@@ -3532,8 +3502,8 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                   children: [
                     Consumer2<SalesManProvider, ServiceAgreementProviderForSE>(
                       builder: (ctx, salesmanPro, agreementPro, _) {
-                        final bool showDeliveryNote = !(getCreditCustomerStatus(salesmanPro) == "PENDING" ||
-                            getCreditCustomerStatus(salesmanPro).isEmpty || getCreditCustomerStatus(salesmanPro) == "NO");
+                        final bool showDeliveryNote = !(customerData.creditCustomerStatus == "PENDING" ||
+                            (customerData.creditCustomerStatus?.isEmpty ?? true));
                         // agreementPro.isGeneratePdf= false;
                         if (agreementPro.isGeneratePdf) {
                           return const Expanded(
@@ -3560,11 +3530,11 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                 print("dfgh");
                                 CombinedPdfExport.generateAndShareCombinedPdf(
                                   context: context,
-                                  customerData: widget.customerData,
-                                  billId: widget.billId,
+                                  customerData: customerData,
+                                  billId: billId,
                                   salesmanPro: salesmanPro,
-                                  totalAmount: widget.totalAmount,
-                                  userPhone: widget.userPhone,
+                                  totalAmount: totalAmount,
+                                  userPhone: userPhone,
                                   agreementType: salesmanPro.serviceAgreementType(),showInvoice: true,
                                   showDeliveryNote: showDeliveryNote,
                                 );
@@ -3572,11 +3542,11 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                 print("eeeeeee");
                                 CombinedPdfExport.generateAndShareCombinedPdf(
                                   context: context,
-                                  customerData: widget.customerData,
-                                  billId: widget.billId,
+                                  customerData: customerData,
+                                  billId: billId,
                                   salesmanPro: salesmanPro,
-                                  totalAmount: widget.totalAmount,
-                                  userPhone: widget.userPhone,
+                                  totalAmount: totalAmount,
+                                  userPhone: userPhone,
                                   agreementType: salesmanPro.serviceAgreementType(),showInvoice: false,
                                   showDeliveryNote: showDeliveryNote,
                                 );
@@ -3586,10 +3556,10 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                 print("aesfdeasfd");
                                 InvoicePdfExport.generateAndSharePdf(
                                   context: context,
-                                  customerData: widget.customerData,
-                                  billId: "${widget.customerData.route}_${widget.billId}",
+                                  customerData: customerData,
+                                  billId: "${customerData.route}_$billId",
                                   salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
-                                  totalAmount: widget.totalAmount,
+                                  totalAmount: totalAmount,
                                   showDeliveryNote: showDeliveryNote,
                                 );
                               }
@@ -3619,13 +3589,13 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                               List<String>? routeId = prefs.getStringList('routeId');
                               // String jobRole=
 
-                              if((jobRole=="Driver"||smJobRole=="Driver")||(widget.userDesignation=="Driver"&&widget.fromWhere=="PHONE_ORDER")){
+                              if((jobRole=="Driver"||smJobRole=="Driver")||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
                                 DateTime day = DateTime.now();
                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                 driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!,regionId!);
                                 pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!, userName: userName!, userPhone: phoneNumber!, userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!, userRouteId: routeId!.first,), context);
-                              }else if(jobRole=="Sales Executive"||(widget.userDesignation=="Sales Executive"&&widget.fromWhere=="PHONE_ORDER")){
+                              }else if(jobRole=="Sales Executive"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
                                 pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
                               } else{
                                 pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!,
