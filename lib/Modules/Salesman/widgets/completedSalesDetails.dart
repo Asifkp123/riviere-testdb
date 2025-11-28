@@ -1359,9 +1359,7 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
 
                                         double fiveGallonDepositAmount = summary.fiveGallonBottle.deposit *
                                             summary.fiveGallonBottle.depositPrice;
-                                        print(summary);
-                                        print(fiveGallonDepositAmount);
-                                        print("fiveGallonDepositAmount121121");
+
                                         final int waterByCoupon = summary.couponCount;
                                         final int waterByOtherPayment = summary.filledfivegallonbottle - waterByCoupon;
 
@@ -1454,17 +1452,11 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                             // Customers pay deposits for NEW and LOST agreements
                                             finalTotal = finalTotal + totalDepositAmount;
                                             finalTotal = subtotalIncludingCoupon + totalDepositAmount;
-                                            print(subtotalIncludingCoupon);
-                                            print(totalDepositAmount);
-                                            print(finalTotal);
-                                            print("finalTotal111111");
+
                                           } else if (summary.agreementType == "RETURN") {
                                             // Customers get deposits back for RETURN agreements (refund)
                                             finalTotal = finalTotal - totalDepositAmount;
-                                            print(subtotalIncludingCoupon);
-                                            print(totalDepositAmount);
-                                            print(finalTotal);
-                                            print("finalTotal22222222");
+
                                           }
                                           // For other agreement types, deposits stay excluded (no change to finalTotal)
                                         } else {
@@ -1472,27 +1464,18 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                           if (summary.agreementType == "NEW" || summary.agreementType == "LOST") {
                                             // Customers pay deposits for NEW and LOST agreements
                                             finalTotal = subtotalIncludingCoupon + totalDepositAmount;
-                                            print(subtotalIncludingCoupon);
-                                            print(totalDepositAmount);
-                                            print(finalTotal);
-                                            print("finalTotal111111");
+
 
                                           } else if (summary.agreementType == "RETURN") {
 
                                             // Customers get deposits back for RETURN agreements (refund)
                                             finalTotal = subtotalIncludingCoupon - totalDepositAmount;
                                             finalTotal = subtotalIncludingCoupon + totalDepositAmount;
-                                            print(subtotalIncludingCoupon);
-                                            print(totalDepositAmount);
-                                            print(finalTotal);
-                                            print("finalTotal22222222");
+
                                           } else {
                                             // For other agreement types, deposits stay excluded
                                             finalTotal = subtotalIncludingCoupon;
-                                            print(subtotalIncludingCoupon);
-                                            print(totalDepositAmount);
-                                            print(finalTotal);
-                                            print("finalTotal3333333");
+
                                           }
                                         }
 
