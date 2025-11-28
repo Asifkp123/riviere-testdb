@@ -3735,30 +3735,30 @@ print("here reached");
     
     // Calculate extra agreement deposits (positive values) - these should be excluded from taxable amount
     double totalExtraDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit;
-
-    print('============= VAT CALCULATION DEBUG =============');
-    print('baseTotal (without lost agreement): $baseTotal');
-    print('extraAgreementDepositAmount: $extraAgreementDepositAmount');
-    print('extraAgreementItemsDeposit: $extraAgreementItemsDeposit');
-    print('returnAgreementDepositAmount: $returnAgreementDepositAmount');
-    print('returnAgreementItemsDeposit: $returnAgreementItemsDeposit');
-    print('lostAgreementDepositAmount: $lostAgreementDepositAmount');
-    print('lostAgreementItemsDeposit: $lostAgreementItemsDeposit');
-    print('lostAgreementTotalFacility: $lostAgreementTotalFacility');
-    print('totalDepositAmount (all deposits): $totalDepositAmount');
-    print('totalExtraDepositAmount (extra deposits, positive): $totalExtraDepositAmount');
-    print('totalReturnDepositAmount (only returns, negative): $totalReturnDepositAmount');
-    print('extraAgreementGrandTotal: $extraAgreementGrandTotal');
-    print('returnAgreementGrandTotal: $returnAgreementGrandTotal');
-    print('lostAgreementGrandTotal: $lostAgreementGrandTotal');
+    //
+    // print('============= VAT CALCULATION DEBUG =============');
+    // print('baseTotal (without lost agreement): $baseTotal');
+    // print('extraAgreementDepositAmount: $extraAgreementDepositAmount');
+    // print('extraAgreementItemsDeposit: $extraAgreementItemsDeposit');
+    // print('returnAgreementDepositAmount: $returnAgreementDepositAmount');
+    // print('returnAgreementItemsDeposit: $returnAgreementItemsDeposit');
+    // print('lostAgreementDepositAmount: $lostAgreementDepositAmount');
+    // print('lostAgreementItemsDeposit: $lostAgreementItemsDeposit');
+    // print('lostAgreementTotalFacility: $lostAgreementTotalFacility');
+    // print('totalDepositAmount (all deposits): $totalDepositAmount');
+    // print('totalExtraDepositAmount (extra deposits, positive): $totalExtraDepositAmount');
+    // print('totalReturnDepositAmount (only returns, negative): $totalReturnDepositAmount');
+    // print('extraAgreementGrandTotal: $extraAgreementGrandTotal');
+    // print('returnAgreementGrandTotal: $returnAgreementGrandTotal');
+    // print('lostAgreementGrandTotal: $lostAgreementGrandTotal');
 
     // 💸 Step 4: Taxable amount = Total - extra deposits - return deposits
     // Lost agreement items are excluded from subtotal - they will be added to final total separately
     // Extra deposits (positive) should be excluded from taxable amount
     // Return deposits (negative) reduce taxable amount when subtracted
     double taxableAmount = baseTotal - totalExtraDepositAmount - totalReturnDepositAmount;
-    print('taxableAmount (baseTotal - totalExtraDepositAmount - totalReturnDepositAmount, excluding lost agreement): $taxableAmount');
-    print('============= END DEBUG =============');
+    // print('taxableAmount (baseTotal - totalExtraDepositAmount - totalReturnDepositAmount, excluding lost agreement): $taxableAmount');
+    // print('============= END DEBUG =============');
 
     // ⚖️ Step 5: VAT logic
     double vatAmount = 0.0;
