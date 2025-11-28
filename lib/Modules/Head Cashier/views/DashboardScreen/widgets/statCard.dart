@@ -150,7 +150,7 @@ class StatCardForHeadCashier extends StatelessWidget {
                           )
                       ),
                       Text(
-                          'Total Bottles',
+                          'Total Amount',
                           style: TextStyle(
                               fontSize: 12,
                               color: grey5454,

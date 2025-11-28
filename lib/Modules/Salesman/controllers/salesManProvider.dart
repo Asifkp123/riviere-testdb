@@ -2237,6 +2237,7 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
   void clearOnlySelectedProducts() {
+    print("clikkkkkkkkkkkkkk");
     for (var item in petBottlesWithTissueList) {
       if (item.isSelected) {
         item.isSelected = false;
@@ -2246,6 +2247,14 @@ class SalesManProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  void clearCouponSelection() {
+    for (var coupon in couponsDataList) {
+      coupon.isSelected = false;
+    }
+    notifyListeners();
+  }
+
 
   clearPhoneOrderControllers() {
     phoneOrderSelectDate = "";

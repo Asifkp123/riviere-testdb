@@ -1710,7 +1710,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                         color: Colors.blue,
                                                       ),
                                                       Text_Widget(
-                                                        text: "Total Bottles",
+                                                        text: "Total Amount",
                                                         fontSize: 15,
                                                         fontweight: wt500,
                                                         color: grey5454,
