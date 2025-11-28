@@ -952,7 +952,7 @@ class DepositReturn extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    const headers = ['SL No.','Customer Name', 'Mobile number', 'Customer Id',"Amount","Time"];
+    const headers = ['SL No.', 'Customer Name', 'Mobile number', 'Customer Id', 'Product', 'Amount', 'Time'];
     return Container(
       color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1034,6 +1034,22 @@ class DepositReturn extends StatelessWidget {
                   color:  Colors.black,
                 ),
               )),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(
+                'Five Gallon (${row['product_count'] ?? 0})',
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: 14,
+                    fontWeight: wt500,
+                    color: Colors.black,
+                  ),
+                ),
+              ),
             ),
           ),
           Expanded(
