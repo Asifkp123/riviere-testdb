@@ -3767,6 +3767,26 @@ DateTime selectedDateForCashier=DateTime.now();
 
       final agreementType = data["AGREEMENT_TYPE"] ?? "";
 
+      if (data.containsKey("FOC_BOTTLES")) {
+
+        final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+
+        if (foc > 0) {
+
+          productsList.add({
+            'productName': "FOC Bottle",
+            'category':"FOC Bottle",
+            'price':0.0,
+
+            'qty': foc,
+            'agreementType': agreementType,
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
@@ -3882,8 +3902,6 @@ DateTime selectedDateForCashier=DateTime.now();
           });
         }
       }
-
-// ---------------- CASE 2: NO FIVE_GALLON_BOTTLE ----------------
       else {
         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
 
