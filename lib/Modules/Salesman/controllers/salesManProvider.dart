@@ -3672,6 +3672,7 @@ print("here reached");
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
   void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
+    // RESET ALL VALUES
     salesDetailsGrandTotal = 0;
     salesGrandTotal = 0.0;
     totalSalesAmount = 0.0;
@@ -3679,137 +3680,145 @@ print("here reached");
     vatValue = 0.0;
     depositTotal = 0.0;
     taxableTotal = 0.0;
+
     int couponCount = int.tryParse(paymentControllers['Coupon']?.text ?? '') ?? 0;
 
-    // 🧮 Step 1: Base amounts
+    // 🧮 STEP 1 — NORMAL PRODUCT TOTALS
     double productTotal = petBottlesWithTissueList
         .where((e) => e.isSelected)
         .fold(0.0, (total, product) => total + (product.price * product.salesCount));
 
     double couponAmount = couponsDataList
         .where((e) => e.isSelected)
-        .fold(0.0, (total, product) => total + (product.couponPrice));
+        .fold(0.0, (total, product) => total + product.couponPrice);
 
-    // 🧾 Step 2: Base total (before VAT, including deposits)
-    // ⚠️ Lost agreement items are excluded from baseTotal - they will be added separately
+    // 🧾 STEP 2 — BASE (NO VAT)
+    // ❗ FIXED: Do NOT subtract couponCount * customerPrice (this caused total = 0)
     double baseTotal = (customerData.customerPrice * dsrSaleCount) +
-        (productTotal + couponAmount + extraAgreementGrandTotal) -
-        (returnAgreementGrandTotal) - (couponCount*customerData.customerPrice);
+        productTotal +
+        couponAmount +
+        extraAgreementGrandTotal -
+        returnAgreementGrandTotal;
 
-    // 💰 Step 3: Calculate ONLY deposit amounts (NOT regular sales)
-    // ⚠️ CRITICAL: Only count items that are SPECIFICALLY marked as deposits
-    // Do NOT include extraFiveGallonTotalPrice if it includes regular sales
+    // -----------------------------------------
+    // 🧱 STEP 3 — DEPOSITS (EXTRA, RETURN, LOST)
+    // -----------------------------------------
 
-    // Extra agreements - deposits added
+    // EXTRA AGREEMENTS (Deposits)
     double extraAgreementDepositAmount = extraFiveGallonTotalPrice;
+
     double extraAgreementItemsDeposit = getSelectedExtraAgreementItems()
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
 
-    // Return agreements - deposits returned (negative value)
+    // RETURN AGREEMENTS (Deposits returned)
     double returnAgreementDepositAmount = -returnFiveGallonTotalPrice;
+
     double returnAgreementItemsDeposit = getSelectedReturnAgreementItems()
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum - (item.price * item.salesCount));
 
-    // Lost agreements - calculate deposits and facility charges separately
-    double lostAgreementDepositAmount = fiveGallonLostDeposit * customerData.fiveGallonBottle.depositPrice;
+    // LOST AGREEMENTS — DEPOSIT PORTION
+    double lostAgreementDepositAmount =
+        fiveGallonLostDeposit * customerData.fiveGallonBottle.depositPrice;
+
     double lostAgreementItemsDeposit = getSelectedLostAgreementItems()
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
-    
-    // Lost agreement facility charges (should be taxable)
-    double lostAgreementFacilityAmount = fiveGallonLostFacility * customerData.fiveGallonBottle.facilityPrice;
+
+    // LOST AGREEMENTS — FACILITY PART (Taxable)
+    double lostAgreementFacilityAmount =
+        fiveGallonLostFacility * customerData.fiveGallonBottle.facilityPrice;
+
     double lostAgreementItemsFacility = getSelectedLostAgreementItems()
         .where((item) => item.plans == "Facility")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
-    double lostAgreementTotalFacility = lostAgreementFacilityAmount + lostAgreementItemsFacility;
 
-    double totalDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit + 
-                                returnAgreementDepositAmount + returnAgreementItemsDeposit +
-                                lostAgreementDepositAmount + lostAgreementItemsDeposit;
+    double lostAgreementTotalFacility =
+        lostAgreementFacilityAmount + lostAgreementItemsFacility;
 
-    // Calculate only return deposits (negative values) for taxable amount calculation
-    // Only deposit returns should be subtracted from taxable amount, not added deposits
-    double totalReturnDepositAmount = returnAgreementDepositAmount + returnAgreementItemsDeposit;
-    
-    // Calculate extra agreement deposits (positive values) - these should be excluded from taxable amount
-    double totalExtraDepositAmount = extraAgreementDepositAmount + extraAgreementItemsDeposit;
+    // SUM of all deposits
+    double totalDepositAmount = extraAgreementDepositAmount +
+        extraAgreementItemsDeposit +
+        returnAgreementDepositAmount +
+        returnAgreementItemsDeposit +
+        lostAgreementDepositAmount +
+        lostAgreementItemsDeposit;
 
-    print('============= VAT CALCULATION DEBUG =============');
-    print('baseTotal (without lost agreement): $baseTotal');
-    print('extraAgreementDepositAmount: $extraAgreementDepositAmount');
-    print('extraAgreementItemsDeposit: $extraAgreementItemsDeposit');
-    print('returnAgreementDepositAmount: $returnAgreementDepositAmount');
-    print('returnAgreementItemsDeposit: $returnAgreementItemsDeposit');
-    print('lostAgreementDepositAmount: $lostAgreementDepositAmount');
-    print('lostAgreementItemsDeposit: $lostAgreementItemsDeposit');
-    print('lostAgreementTotalFacility: $lostAgreementTotalFacility');
-    print('totalDepositAmount (all deposits): $totalDepositAmount');
-    print('totalExtraDepositAmount (extra deposits, positive): $totalExtraDepositAmount');
-    print('totalReturnDepositAmount (only returns, negative): $totalReturnDepositAmount');
-    print('extraAgreementGrandTotal: $extraAgreementGrandTotal');
-    print('returnAgreementGrandTotal: $returnAgreementGrandTotal');
-    print('lostAgreementGrandTotal: $lostAgreementGrandTotal');
+    // Needed for VAT
+    double totalExtraDepositAmount =
+        extraAgreementDepositAmount + extraAgreementItemsDeposit;
 
-    // 💸 Step 4: Taxable amount = Total - extra deposits - return deposits
-    // Lost agreement items are excluded from subtotal - they will be added to final total separately
-    // Extra deposits (positive) should be excluded from taxable amount
-    // Return deposits (negative) reduce taxable amount when subtracted
-    double taxableAmount = baseTotal - totalExtraDepositAmount - totalReturnDepositAmount;
-    print('taxableAmount (baseTotal - totalExtraDepositAmount - totalReturnDepositAmount, excluding lost agreement): $taxableAmount');
-    print('============= END DEBUG =============');
+    double totalReturnDepositAmount =
+        returnAgreementDepositAmount + returnAgreementItemsDeposit;
 
-    // ⚖️ Step 5: VAT logic
+    // ----------------------------------------
+    // 🧮 STEP 4 — TAXABLE AMOUNT
+    // ----------------------------------------
+
+    double taxableAmount =
+        baseTotal - totalExtraDepositAmount - totalReturnDepositAmount;
+
+    if (taxableAmount < 0) taxableAmount = 0;
+
+    // ----------------------------------------
+    // ⚖️ STEP 5 — VAT CALCULATION
+    // ----------------------------------------
+
     double vatAmount = 0.0;
-    double finalTotal = baseTotal; // Default (no VAT)
+    double finalTotal = 0.0;
 
-    if ((customerData.customerTaxCategory == "EXCLUDING" ||
-        (customerData.customerTaxCategory?.isEmpty ?? true)) &&
-        taxableAmount != 0) {
-      // Apply 5% VAT only on non-deposit items (for both sales and returns)
-      // Lost agreement items are excluded from subtotal but included in final total
-      // Lost agreement items do NOT have VAT applied
+    bool isExcludingTax = (customerData.customerTaxCategory == "EXCLUDING" ||
+        (customerData.customerTaxCategory?.isEmpty ?? true));
+
+    if (isExcludingTax && taxableAmount > 0) {
       vatAmount = taxableAmount * 0.05;
-      // Final total = baseTotal (already includes extra deposits, already subtracted return deposits) 
-      //              + VAT on base + lost agreement total (no VAT on lost agreement)
-      // Use lostAgreementGrandTotal which already includes facility + deposits
+
       finalTotal = baseTotal + vatAmount + lostAgreementGrandTotal;
     } else {
-      // If no VAT, add lost agreement items to final total
-      // baseTotal already excludes lost agreement, so add the full lost agreement total
       finalTotal = baseTotal + lostAgreementGrandTotal;
     }
-    // 🧾 Step 6: Assign calculated values
-    salesDetailsGrandTotal = finalTotal ;
-    salesGrandTotal = (customerData.customerPrice * dsrSaleCount) +
-        (productTotal + couponAmount + extraAgreementGrandTotal + lostAgreementGrandTotal) ;
-    totalSalesAmount = (customerData.customerPrice * dsrSaleCount) +
-        (productTotal + couponAmount + extraAgreementGrandTotal);
 
-    // Calculate totalSalesOnly: regular sales + extra agreement (including deposits)
-    // Excludes: return deposits, lost agreement
-    // Return deposits are excluded (not added) - they don't count as sales
-    double baseSalesOnly = (customerData.customerPrice * dsrSaleCount) + 
-                          productTotal + 
-                          couponAmount + 
-                          extraAgreementGrandTotal;
-    
-    // Calculate taxable amount for totalSalesOnly (exclude extra deposits)
+    // ----------------------------------------
+    // 🧾 STEP 6 — ASSIGN MAIN TOTALS
+    // ----------------------------------------
+
+    salesDetailsGrandTotal = finalTotal;
+
+    salesGrandTotal = (customerData.customerPrice * dsrSaleCount) +
+        productTotal +
+        couponAmount +
+        extraAgreementGrandTotal +
+        lostAgreementGrandTotal;
+
+    totalSalesAmount = (customerData.customerPrice * dsrSaleCount) +
+        productTotal +
+        couponAmount +
+        extraAgreementGrandTotal;
+
+    // ----------------------------------------
+    // 🔄 STEP 7 — totalSalesOnly (Sales + VAT, no returns, no lost)
+    // ----------------------------------------
+
+    double baseSalesOnly = (customerData.customerPrice * dsrSaleCount) +
+        productTotal +
+        couponAmount +
+        extraAgreementGrandTotal;
+
     double taxableSalesOnly = baseSalesOnly - totalExtraDepositAmount;
-    
-    // Add VAT if tax category is EXCLUDING
+
     double salesOnlyVAT = 0.0;
-    if ((customerData.customerTaxCategory == "EXCLUDING" ||
-        (customerData.customerTaxCategory?.isEmpty ?? true)) &&
-        taxableSalesOnly != 0) {
+
+    if (isExcludingTax && taxableSalesOnly > 0) {
       salesOnlyVAT = taxableSalesOnly * 0.05;
     }
-    
-    totalSalesOnly = baseSalesOnly + salesOnlyVAT;
-    // Note: Return deposits are already excluded since they're not included in the base calculation
 
-    // Store for UI display
+    totalSalesOnly = baseSalesOnly + salesOnlyVAT;
+
+    // ----------------------------------------
+    // SAVE FOR UI
+    // ----------------------------------------
+
     vatValue = vatAmount;
     depositTotal = totalDepositAmount;
     taxableTotal = taxableAmount;
