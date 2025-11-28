@@ -3217,6 +3217,7 @@ DateTime selectedDateForCashier=DateTime.now();
   double excessAmount = 0;
   int excessCount = 0;
   double totalLostAmount =0;
+  double totalDepositReturnBottles =0;
 
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
@@ -3251,6 +3252,7 @@ DateTime selectedDateForCashier=DateTime.now();
       excessCount=0;
       excessAmount=0;
       totalLostAmount =0;
+      totalDepositReturnBottles =0;
 // print(totalSalesAmount);
 // print("totalSalesAmounttotalSalesAmount");
       final results = await Future.wait([
@@ -3473,6 +3475,36 @@ DateTime selectedDateForCashier=DateTime.now();
         debugPrint("ADDED_BY_DATE: ${data['ADDED_BY_DATE']}");
         debugPrint("REGION_ID: ${data['REGION_ID']}");
       }
+
+
+      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await db
+          .collection("SERVICE_AGREEMENTS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+          .where("RETURN_AMOUNT", isLessThan: 0)
+          .get();
+      for (var doc in depositReturnSnapshot.docs) {
+        final data = doc.data();
+
+        int bottleCount = 0;
+
+        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+          var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
+          bottleCount = depositValue is int ? depositValue :
+          (depositValue is double ? depositValue.toInt() :
+          int.tryParse(depositValue.toString()) ?? 0);
+        } else {
+          var dsrValue = data["DSR_BOTTLES"];
+          bottleCount = dsrValue is int ? dsrValue :
+          (dsrValue is double ? dsrValue.toInt() :
+          int.tryParse(dsrValue.toString()) ?? 0);
+        }
+
+        totalDepositReturnBottles += 20.0 * bottleCount;
+      }
+
 
       debugPrint("====================================");
 
