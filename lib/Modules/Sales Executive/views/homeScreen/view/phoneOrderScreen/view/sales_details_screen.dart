@@ -1008,7 +1008,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             salesmanPro.clearCancelAgreement();
                       salesmanPro.clearAgreements();
                       salesmanPro.clearInHandControllers();
-                      salesmanPro.clearOnlySelectedProducts();
+                      salesmanPro.clearCouponSelection();
               salesmanPro.salesDetailsGrandTotalSum(customerData);
                                   callNext(ServiceAgreementSubscreen(customerData: customerData,
                                     fromWhere: fromWhere, phoneOrderId: phoneOrderId, fromShiftLocation: fromShiftLocation,), context);
